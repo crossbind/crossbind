@@ -22,6 +22,7 @@ crossbind compiles C++ and Rust libraries to WebAssembly, native iOS/Android bin
 - `docs/playbooks/` — integration, package-authoring and contributor workflows.
 - `docs/known-issues.md` — defects that are real but unfixed, each with the check that proves it.
 - `agents/` — the single distributable crossbind skill and contributor context source.
+- `app/` — the crossbind app (`@crossbind/app`, private): Learn and the Playground from `@crossbind/learn`, the previews of the account it signs in to, and its own run (`app/e2e/`).
 - `landing/` — crossbind.dev application.
 
 Read `docs/ARCHITECTURE.md` for the system flow and `docs/CODEMAP.md` before guessing where a change belongs.
@@ -56,6 +57,7 @@ The middle segment of the branch is the commit scope, verbatim; the branch spell
 | WASI/bin/license contract | Package E2E plus `node scripts/check-publish-hygiene.js` |
 | Agent guidance | `pnpm check:agents` |
 | Landing UI/copy | `pnpm --filter @crossbind/landing build` |
+| The crossbind app (`app/`) | `pnpm --filter @crossbind/app test`, then its test build (`CROSSBIND_APP_E2E=1`) and `node app/e2e/run.mjs` on one platform |
 | Docs/config only | Relevant generated-content check and targeted link/content review |
 
 Do not run the full native matrix when a narrow test proves the changed surface. Do not claim validation that was not executed.

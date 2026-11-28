@@ -51,6 +51,7 @@ crossbind/
 ├── examples/                         ← reference integrations, published as create-crossbind templates
 ├── e2e/                              ← internal test benches + conformance kit
 ├── agents/                           ← one portable skill, generated references, contributor context
+├── app/                              ← the crossbind app (@crossbind/app, private): Learn and the Playground, and an account's previews
 ├── landing/                          ← crossbind.dev site (guide, /api, /agent, /ports, /examples, /changelog)
 └── scripts/site/                     ← site build helpers: release+catalog+demos prepare step, ports catalog, live example demos, link/redirect check
 ```
@@ -367,6 +368,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 | `dependency-update-candidate.yml` | Per-candidate Linux/macOS validation and short-lived GitHub App draft-PR creation |
 | `validate-dependency-pr.yml` | Re-run native-family and toolchain gates on bot and human dependency PR heads |
 | `scan-toolchain-images.yml` | Daily immutable GHCR digest vulnerability scan plus idempotent security issue lifecycle |
+| `test-crossbind-app.yml` | The crossbind app (`app/`): its page's tests and its samples' WebAssembly on Linux, then a test build on macOS, the iOS Simulator, the Android emulator, Linux (its `.deb`) and Windows x64 and arm64 (its MSIX), each running `app/e2e/run.mjs` |
 
 ## Common recipes
 
