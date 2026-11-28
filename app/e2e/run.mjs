@@ -1,0 +1,279 @@
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import {
+    existsSync, mkdirSync, rmSync, writeFileSync,
+} from 'node:fs';
+import { join, resolve } from 'node:path';
+import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
+import config from '../crossbind.config.js';
+import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
+
+// The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
+// the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
+// flow says in the app's output, restarts the app, turns a phone's system dark and light, and then holds every rule
+// the flow reports on. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
+// package installed, and `--shots <folder>` keeps a screenshot of each screen the flow shows, on macOS, in the
+// Simulator and on the emulator.
+
+const RUN_MS = 1500000;
+const START_MS = 300000;
+const SETTLE_MS = 1000;
+const MAX_SHARE = 0.8;
+const SHOTS = 12;
+const ROOT = resolve(import.meta.dirname, '..');
+const NAME = config.general.name;
+const ID = config.app.id;
+const platform = process.env.CROSSBIND_APP_PLATFORM;
+const isPhone = platform === 'ios' || platform === 'android';
+const args = process.argv.slice(2);
+const isInstalled = args.includes('--installed');
+const isMsix = args.includes('--msix');
+const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
+const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
+const ORIGIN = /^(crossbind:\/\/app|https:\/\/appassets\.androidplatform\.net)$/;
+const SAID = /APP E2E ([A-Z0-9]+)(?: (.*))?$/;
+
+const output = [];
+const said = [];
+const parts = new Map();
+const shotsTaken = [];
+let opened = null;
+let built = null;
+let device = null;
+let adb = null;
+let isFinished = false;
+
+function endTree(child) {
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
+    else child.kill('SIGTERM');
+}
+
+function finish(problems) {
+    if (isFinished) return;
+    isFinished = true;
+    opened?.child?.off('exit', opened.onExit);
+    opened?.close?.();
+    if (problems.length) {
+        console.error(`--- the app:\n${output.join('\n')}`);
+        console.error(`FAIL: ${problems.join('\nFAIL: ')}`);
+        process.exit(1);
+    }
+    console.log(`APP E2E PASS on ${leg}: ${said.filter(({ what }) => what === 'RAN').length} runs, every check held`);
+    process.exit(0);
+}
+
+// A phone's system turned dark or light, as its user turns it.
+function turnTheme(theme) {
+    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'ui', device, 'appearance', theme]);
+    if (platform === 'android') execFileSync(adb, ['shell', 'cmd', 'uimode', 'night', theme === 'dark' ? 'yes' : 'no']);
+}
+
+// macOS: the app's window, by the window server's list, which needs no permission to read.
+const WINDOW_OF = (pid) => `ObjC.import('CoreGraphics');
+const list = $.CGWindowListCopyWindowInfo(0, 0);
+const windows = Array.from({ length: $.CFArrayGetCount(list) }, (_, at) => ObjC.deepUnwrap(ObjC.castRefToObject($.CFArrayGetValueAtIndex(list, at))));
+const found = windows.find((window) => window.kCGWindowOwnerPID === ${pid} && window.kCGWindowLayer === 0 && window.kCGWindowIsOnscreen);
+found ? String(found.kCGWindowNumber) : ''`;
+
+function screenshot(name) {
+    if (!shotsDir) return;
+    mkdirSync(shotsDir, { recursive: true });
+    const file = join(shotsDir, `${leg}-${name}.png`);
+    rmSync(file, { force: true });
+    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'io', device, 'screenshot', file]);
+    else if (platform === 'android') writeFileSync(file, execFileSync(adb, ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
+    else if (process.platform === 'darwin') {
+        const window = execFileSync('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' }).trim();
+        if (window) execFileSync('screencapture', ['-o', '-x', `-l${window}`, file]);
+    }
+    if (existsSync(file)) shotsTaken.push(name);
+}
+
+async function launch() {
+    const env = { CROSSBIND_APP_CONSOLE: '1' };
+    if (isPhone) {
+        const project = `${ROOT}/dist/${NAME}-${platform}`;
+        if (!existsSync(project)) finish([`${project} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
+        if (platform === 'android') {
+            const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
+            const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
+            adb = adbPath();
+            if (!built) {
+                built = buildApk(project);
+                // A run starts with none of the app's data.
+                spawnSync(adb, ['uninstall', ID]);
+            }
+            opened = openOnDevice(built, { env });
+        } else {
+            const { default: openInSimulator, buildForSimulator } = await import('crossbind/src/actions/iosSimulator.js');
+            if (!built) {
+                built = buildForSimulator(project);
+                spawnSync('xcrun', ['simctl', 'uninstall', 'booted', ID]);
+            }
+            opened = openInSimulator(built, { env });
+            device = opened.device;
+        }
+    } else {
+        const executable = isMsix ? join(process.env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', `${NAME}.exe`)
+            : isInstalled ? `/usr/bin/${NAME}`
+                : process.platform === 'darwin' ? `${ROOT}/dist/${NAME}.app/Contents/MacOS/${NAME}`
+                    : `${ROOT}/dist/${NAME}-${process.platform}-${process.arch}/${NAME}${process.platform === 'win32' ? '.exe' : ''}`;
+        // An MSIX package's alias is a reparse point that only Windows' process creation follows.
+        if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
+        const child = spawn(executable, [], { env: { ...process.env, ...env } });
+        opened = { child, close: () => endTree(child) };
+    }
+    let partial = '';
+    const take = (chunk) => {
+        const lines = `${partial}${chunk}`.split(/\r?\n/);
+        partial = lines.pop();
+        lines.forEach(heard);
+    };
+    opened.child.stdout.on('data', take);
+    opened.child.stderr.on('data', take);
+    opened.onExit = (code) => setTimeout(() => finish([`the app exited with ${code}`]), SETTLE_MS);
+    opened.child.once('exit', opened.onExit);
+}
+
+async function relaunch() {
+    const { child, onExit } = opened;
+    child.off('exit', onExit);
+    const ended = new Promise((done) => {
+        if (child.exitCode !== null || child.signalCode !== null) done();
+        else child.once('exit', done);
+    });
+    opened.close();
+    if (!isPhone) await ended;
+    await launch();
+}
+
+function act(what, value) {
+    if (what === 'START' && !value.restarted && said.some((entry) => entry.what === 'RESTART')) {
+        finish(['the page started anew after the restart: what it stored before it went did not reach the disk']);
+    }
+    said.push({ what, value });
+    if (what === 'FAIL') finish([`the flow: ${value}`]);
+    if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));
+    if (what === 'THEME' && isPhone) turnTheme(value);
+    if (what === 'SHOT') screenshot(value);
+    if (what === 'END') finish(checks());
+}
+
+function heard(line) {
+    output.push(line);
+    const found = SAID.exec(line);
+    if (!found) return;
+    const [, what, json] = found;
+    const value = json === undefined ? null : JSON.parse(json);
+    if (what !== 'PART') {
+        act(what, value);
+        return;
+    }
+    const texts = parts.get(value.report) ?? [];
+    texts[value.at] = value.text;
+    parts.set(value.report, texts);
+    if (texts.filter((text) => text !== undefined).length === value.count) {
+        parts.delete(value.report);
+        act(value.what, JSON.parse(texts.join('')));
+    }
+}
+
+const textOf = (run) => run.lines.map((line) => line.text).join('\n');
+
+// The frame's probe: no channel to the app's functions but one the app's host refuses it, none of the page's storage,
+// and no request off the frame: each the sandbox page's policy blocked before it was sent, as its violation shows.
+const PROBE_REQUESTS = Object.freeze({
+    fetchSite: 'https://crossbind.dev/', image: 'https://crossbind.dev/og.png', beacon: 'https://crossbind.dev/', socket: 'wss://crossbind.dev/', dynamicImport: 'https://crossbind.dev/probe.js',
+});
+function probeProblems(probe) {
+    if (!probe) return ["the frame's probe printed nothing"];
+    const { results, blocked } = probe;
+    const problems = [];
+    const check = (isHeld, problem) => {
+        if (!isHeld) problems.push(problem);
+    };
+    check(results.token === 'answered undefined', `the frame has the page's token: ${results.token}`);
+    check(/^answered no channel$|does not carry the page's token|may not call the app's module/.test(results.webkit), `the frame's call through WebKit's handler: ${results.webkit}`);
+    check(results.webview2 === 'answered no channel', `the frame has WebView2's channel: ${results.webview2}`);
+    for (const store of ['localStorage', 'indexedDB', 'opfs']) check(results[store].startsWith('refused'), `the frame reached ${store}: ${results[store]}`);
+    check(results.cookie.startsWith('refused') || results.cookie === 'answered ""', `the frame read cookies: ${results.cookie}`);
+    const unblocked = [...blocked];
+    const take = (test) => {
+        const at = unblocked.findIndex(test);
+        if (at >= 0) unblocked.splice(at, 1);
+        return at >= 0;
+    };
+    for (const [request, url] of Object.entries(PROBE_REQUESTS)) check(take((uri) => uri === url), `the frame's ${request} was not blocked before it was sent: ${results[request]}, blocked ${JSON.stringify(blocked)}`);
+    check(take((uri) => uri.endsWith('/index.html')), `the frame's request of the app's own page was not blocked: ${results.fetchApp}, blocked ${JSON.stringify(blocked)}`);
+    return problems;
+}
+
+// What the flow reported, held to each rule.
+function checks() {
+    const problems = [];
+    const check = (isHeld, problem) => {
+        if (!isHeld) problems.push(problem);
+    };
+    const all = (what) => said.filter((entry) => entry.what === what).map((entry) => entry.value);
+    const one = (what) => all(what)[0];
+
+    const starts = all('START');
+    check(starts.length === 2 && !starts[0].restarted && starts[1].restarted, `the flow did not start, restart and start again: ${JSON.stringify(starts)}`);
+    starts.forEach((start) => check(ORIGIN.test(start.origin), `the page's origin is ${start.origin}`));
+
+    const themed = one('THEMED');
+    check(themed?.shown === themed?.system, `the page's theme is ${themed?.shown} where the system's is ${themed?.system}`);
+    check(themed && themed.background !== themed.flipped && themed.after === themed.background, `the page's colours do not follow [data-theme]: ${JSON.stringify(themed)}`);
+    if (isPhone) check(all('FOLLOWED').length >= 2, `the page did not follow the system's dark and light: ${JSON.stringify(all('FOLLOWED'))}`);
+
+    // Every step and every sample ran from the app's own files, its output as the site's demo build checks it.
+    const steps = stepsOf('');
+    const rows = sectionsOf(steps).map((section) => ({ part: section.label, rows: section.pages.map((page) => `${page.number} ${page.title}`) }));
+    check(JSON.stringify(one('LEARN')) === JSON.stringify(rows), `Learn lists ${JSON.stringify(one('LEARN'))}`);
+    const sampleOfRow = new Map(rows.flatMap((section) => section.rows).map((row, index) => [row, steps[index].sample]));
+    const expected = new Map(DEMOS.filter((demo) => demo.kind === 'sample').map((demo) => [demo.id.replace(/^sample-/, ''), demo.expect]));
+    const ran = all('RAN');
+    const learnRuns = ran.filter((run) => run.area === 'learn').length;
+    const playgroundRuns = ran.filter((run) => run.area === 'playground').length;
+    check(learnRuns === steps.length, `${learnRuns} steps of Learn ran, of ${steps.length}`);
+    check(playgroundRuns === expected.size, `${playgroundRuns} samples of the Playground ran, of ${expected.size}`);
+    for (const run of ran) {
+        const sample = run.sample ?? sampleOfRow.get(run.row);
+        const where = `${run.area} ${run.row ?? run.sample}`;
+        check(!run.notice && run.lines.every((line) => !line.isError), `${where} failed: ${run.notice ?? textOf(run)}`);
+        check(textOf(run).includes(expected.get(sample)), `${where} did not print "${expected.get(sample)}": ${textOf(run)}`);
+        check(run.frame?.hidden === true && run.frame.sandbox === 'allow-scripts' && run.frame.src === '/playground/sandbox.html'
+            && run.frame.width === 0 && run.frame.height === 0, `${where} ran in ${JSON.stringify(run.frame)}`);
+    }
+
+    const r6 = one('R6');
+    check(r6 && r6.out.height <= MAX_SHARE * r6.viewport.height + 1, `the output takes ${r6?.out.height} of ${r6?.viewport.height} px with ${r6?.row}'s ${r6?.lines} lines`);
+    check(r6 && r6.areas.top >= 0 && r6.areas.left >= 0 && r6.areas.bottom <= r6.viewport.height + 1 && r6.areas.right <= r6.viewport.width + 1, `the areas are not in view: ${JSON.stringify(r6)}`);
+    check(r6?.frame?.hidden === true, `R6's run was not hidden: ${JSON.stringify(r6?.frame)}`);
+
+    const [main, native] = all('EDITED');
+    check(main && textOf(main).includes('Hello, a typed edit!') && !main.notice, `an edited main.js did not run: ${main && (main.notice ?? textOf(main))}`);
+    check(native?.runOff === true && native.why === COMPILE_OFF.playground && native.title === COMPILE_OFF.playground, `an edited C++ file left Run ${JSON.stringify(native)}`);
+    const reset = one('RESET');
+    check(reset?.runOff === false && reset.why === null, `Reset left Run ${JSON.stringify(reset)}`);
+
+    const line = one('FRAME')?.lines.find((each) => each.text.startsWith('PROBE '));
+    const probe = line ? JSON.parse(line.text.slice('PROBE '.length)) : null;
+    console.log(`APP E2E FRAME on ${leg}: ${JSON.stringify(probe)}`);
+    problems.push(...probeProblems(probe));
+
+    for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
+
+    const kept = one('KEPT');
+    check(kept?.kept === true, `an edit of ${kept?.row} was not kept across the app's restart`);
+    check(kept?.gone === true, `Reset did not remove the edit of ${kept?.row}`);
+    if (shotsDir && (isPhone || process.platform === 'darwin')) check(shotsTaken.length === SHOTS, `${shotsTaken.length} screenshots were taken, of ${SHOTS}: ${shotsTaken.join(', ')}`);
+    return problems;
+}
+
+setTimeout(() => finish([`the run did not end in ${RUN_MS / 1000} s`]), RUN_MS).unref();
+setTimeout(() => {
+    if (!said.some(({ what }) => what === 'START')) finish([`the page said nothing in ${START_MS / 1000} s: is this a test build (CROSSBIND_APP_E2E=1)?`]);
+}, START_MS).unref();
+process.on('SIGINT', () => finish(['the run was stopped']));
+await launch();
