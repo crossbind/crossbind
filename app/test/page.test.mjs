@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
+import {
+    ABOUT, AREAS, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, stepsOf,
+} from '../src/parts.js';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const SOURCES = readdirSync(new URL('../src/', import.meta.url)).map((name) => ({ name, text: read(`../src/${name}`) }));
+
+test('the page has Learn first, then the Playground and Settings', () => {
+    assert.deepEqual(AREAS, ['Learn', 'Playground', 'Settings']);
+});
+
+test("every sample's prebuilt module comes from the app's own files, and nothing else does", () => {
+    for (const { id } of SAMPLE_LIST) {
+        assert.deepEqual(appPrebuilt(id), { script: `/samples/${id}/sample.js`, wasm: `/samples/${id}/sample.wasm`, imports: `/samples/${id}/imports.json` });
+    }
+    assert.equal(appPrebuilt('../index'), null);
+    assert.equal(appPrebuilt('missing'), null);
+});
+
+test("every step of Learn runs a sample the app carries, and its links lead to the site's own pages", () => {
+    const steps = stepsOf('2.0.0-beta.83');
+    assert.ok(steps.length > 0);
+    for (const step of steps) {
+        assert.ok(appPrebuilt(step.sample), `${step.sample} is carried`);
+        const links = JSON.stringify(step).match(/\]\(([^)\s]+)\)/g) ?? [];
+        links.forEach((link) => assert.match(link, /^\]\(https:\/\/crossbind\.dev\//, `${step.sample}: ${link}`));
+    }
+    assert.deepEqual(sectionsOf(steps).map((section) => section.label), ['Start', 'C++', 'Rust', 'Libraries', 'Runtime']);
+});
+
+test('the command that starts a project installs from the channel of the crossbind the app was built with', () => {
+    assert.equal(createCommandOf('2.0.0-beta.83'), 'npm create crossbind@beta');
+    assert.equal(createCommandOf('2.0.0-rc.1'), 'npm create crossbind@next');
+    assert.equal(createCommandOf('2.0.0'), 'npm create crossbind');
+});
+
+test("a bench's tabs are the native files, headers first, then main.js, its scripts and the packages' config", () => {
+    const project = {
+        files: {
+            'main.js': '', 'catalog.js': '', 'native/native.cpp': '', 'native/native.h': '', 'native/units.rs': '',
+        },
+        packages: ['port:sqlite3'],
+    };
+    assert.deepEqual(filesOf(project), ['native/native.h', 'native/native.cpp', 'native/units.rs', 'main.js', 'catalog.js', CONFIG]);
+    assert.deepEqual(filesOf({ ...project, packages: [] }).at(-1), 'catalog.js');
+});
+
+test("About names the preview protocols the extension takes, as its header has them", () => {
+    const header = readFileSync(new URL('../../extensions/preview/native/preview.h', import.meta.url), 'utf8');
+    assert.equal(PROTOCOLS.least, Number(/LEAST_PROTOCOL = (\d+);/.exec(header)[1]));
+    assert.equal(PROTOCOLS.most, Number(/MOST_PROTOCOL = (\d+);/.exec(header)[1]));
+    assert.equal(protocolLine({ least: 1, most: 1 }), 'Preview protocol 1');
+    assert.equal(protocolLine({ least: 1, most: 2 }), 'Preview protocols 1 to 2');
+});
+
+test("the theme is the system's, as [data-theme], and follows it", () => {
+    const root = { dataset: {} };
+    const listeners = [];
+    const media = { matches: true, addEventListener: (event, listener) => listeners.push([event, listener]) };
+    followTheme(root, media);
+    assert.equal(root.dataset.theme, 'dark');
+    media.matches = false;
+    listeners.forEach(([event, listener]) => event === 'change' && listener());
+    assert.equal(root.dataset.theme, 'light');
+});
+
+test('the page takes nothing from its own address and never sets its window full screen', () => {
+    for (const { name, text } of SOURCES) {
+        assert.doesNotMatch(text, /\blocation\b|document\.URL|URLSearchParams|\bhistory\./, `${name} reads the page's address`);
+        assert.doesNotMatch(text, /requestFullscreen|fullScreen|windows\.set/, `${name} asks for full screen`);
+    }
+});
+
+// R1: the app says of itself that it is an educational developer tool, and nowhere that it builds, ships or publishes
+// apps, in its own words, the lessons' and the samples'.
+test("the page's words lead with learning and speak of no app making", () => {
+    assert.equal(ABOUT, 'crossbind is an educational developer tool for learning to build with C++, Rust and JavaScript.');
+    const samples = readdirSync(new URL('../../tooling/learn/src/samples/', import.meta.url), { recursive: true })
+        .filter((name) => /\.(js|h|cpp|rs)$/.test(name))
+        .map((name) => read(`../../tooling/learn/src/samples/${name}`));
+    const words = [
+        ...SOURCES.map(({ text }) => text), JSON.stringify(stepsOf('2.0.0-beta.83')), JSON.stringify(SAMPLE_LIST), JSON.stringify(COMPILE_OFF), ...samples,
+    ].join('\n');
+    const said = [...words.matchAll(/.{0,40}(build(ing)? an app|\bship(s|ped|ping)?\b|\bpublish(es|ed|ing)?\b|no app store).{0,40}/gi)].map((found) => found[0]);
+    assert.deepEqual(said, []);
+});
