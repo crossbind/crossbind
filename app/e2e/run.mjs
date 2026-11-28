@@ -278,4 +278,5 @@ setTimeout(() => {
     if (!said.some(({ what }) => what === 'START')) finish([`the page said nothing in ${START_MS / 1000} s: is this a test build (CROSSBIND_APP_E2E=1)?`]);
 }, START_MS).unref();
 process.on('SIGINT', () => finish(['the run was stopped']));
+process.on('SIGTERM', () => finish(['the run was stopped']));
 await launch();
