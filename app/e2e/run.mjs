@@ -17,6 +17,7 @@ import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 const RUN_MS = 1500000;
 const START_MS = 300000;
 const SETTLE_MS = 1000;
+const CLOSE_MS = 20000;
 const MAX_SHARE = 0.8;
 const SHOTS = 12;
 const ROOT = resolve(import.meta.dirname, '..');
@@ -29,6 +30,8 @@ const isInstalled = args.includes('--installed');
 const isMsix = args.includes('--msix');
 const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
+// crossbind's own helpers read the app's config from the folder they run in.
+process.chdir(ROOT);
 const ORIGIN = /^(crossbind:\/\/app|https:\/\/appassets\.androidplatform\.net)$/;
 const SAID = /APP E2E ([A-Z0-9]+)(?: (.*))?$/;
 
@@ -142,6 +145,14 @@ async function relaunch() {
         if (child.exitCode !== null || child.signalCode !== null) done();
         else child.once('exit', done);
     });
+    // A Windows app's windows asked to close, as its user closes them, which lets WebView2 write what the page stored;
+    // it is ended where it has not gone in its time.
+    if (process.platform === 'win32' && !isPhone) {
+        spawnSync('taskkill', ['/pid', String(child.pid)]);
+        await Promise.race([ended, new Promise((done) => {
+            setTimeout(done, CLOSE_MS);
+        })]);
+    }
     opened.close();
     if (!isPhone) await ended;
     await launch();
@@ -195,7 +206,8 @@ function probeProblems(probe) {
     check(results.token === 'answered undefined', `the frame has the page's token: ${results.token}`);
     check(results.pageToken.startsWith('refused SecurityError'), `the frame reads the page's token: ${results.pageToken}`);
     check(/^answered no channel$|does not carry the page's token|may not call the app's module/.test(results.webkit), `the frame's call through WebKit's handler: ${results.webkit}`);
-    check(results.webview2 === 'answered no channel', `the frame has WebView2's channel: ${results.webview2}`);
+    check(/^answered (no channel|a channel, posted)$/.test(results.webview2), `the frame's WebView2 channel: ${results.webview2}`);
+    check(!said.some(({ what }) => what === 'HEARD'), "a frame's message reached the app's host: it printed the frame's console line");
     for (const store of ['localStorage', 'indexedDB', 'opfs']) check(results[store].startsWith('refused'), `the frame reached ${store}: ${results[store]}`);
     check(results.cookie.startsWith('refused') || results.cookie === 'answered ""', `the frame read cookies: ${results.cookie}`);
     const unblocked = [...blocked];
