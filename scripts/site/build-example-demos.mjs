@@ -357,9 +357,9 @@ function sampleModules(workspace) {
     return { cli, modules };
 }
 
-// A playground sample, built with this repository's crossbind as the playground compiler builds it, with the list of
-// what main.js imports. Its page runs main.js in the playground's sandbox.
-async function buildSample(project, id, out) {
+// A playground sample's module, built with this repository's crossbind as the playground compiler builds it: its
+// loader, its wasm and the list of what main.js imports, in `dist`. Answers the loader's and the wasm's bytes.
+async function buildSampleModule(project, dist) {
     const cli = path.join(project, 'node_modules', 'crossbind', 'src', 'bin.js');
     await run(
         process.execPath,
@@ -367,17 +367,22 @@ async function buildSample(project, id, out) {
         project,
     );
     const build = path.join(project, '.crossbind', 'build');
-    const dist = path.join(out, 'dist');
     fs.mkdirSync(dist, { recursive: true });
     fs.copyFileSync(path.join(build, 'playground-wasm-wasm32-st-release.browser.js'), path.join(dist, 'sample.js'));
     fs.copyFileSync(path.join(build, 'playground-wasm-wasm32-st-release.browser.wasm'), path.join(dist, 'sample.wasm'));
     fs.copyFileSync(path.join(build, 'browser', 'imports.json'), path.join(dist, 'imports.json'));
+    return ['sample.js', 'sample.wasm'].reduce((total, name) => total + fs.statSync(path.join(dist, name)).size, 0);
+}
+
+// A playground sample, with the list of what main.js imports. Its page runs main.js in the playground's sandbox.
+async function buildSample(project, id, out) {
+    const dist = path.join(out, 'dist');
+    const bytes = await buildSampleModule(project, dist);
     fs.copyFileSync(path.join(project, 'src', 'main.js'), path.join(out, 'main.js'));
     fs.writeFileSync(path.join(out, 'scripts.json'), JSON.stringify(scriptsOf(sampleProject(sampleOf({ id })))));
     fs.copyFileSync(SAMPLE_PAGE, path.join(out, 'index.html'));
     PLAYGROUND_RUNNER.forEach((file) => fs.copyFileSync(file, path.join(out, path.basename(file))));
     const base = `/examples/${id}/dist`;
-    const bytes = ['sample.js', 'sample.wasm'].reduce((total, name) => total + fs.statSync(path.join(dist, name)).size, 0);
     return {
         script: `${base}/sample.js`,
         wasm: `${base}/sample.wasm`,
@@ -563,6 +568,24 @@ export async function buildExampleDemos({ channel, only = null } = {}) {
     fs.mkdirSync(DEMOS_ROOT, { recursive: true });
     fs.writeFileSync(path.join(DEMOS_ROOT, MANIFEST_NAME), `${JSON.stringify(manifest, null, 2)}\n`);
     return manifest;
+}
+
+// The playground's samples alone, each one's module as the demo build makes it, for the crossbind app (app/), which
+// carries them in `root`/<sample>/ beside samples.json, the sources each was built from and its bytes.
+export async function buildSampleModules(root) {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-samples-'));
+    const modules = sampleModules(workspace);
+    fs.rmSync(root, { recursive: true, force: true });
+    const samples = [];
+    for (const { id } of SAMPLE_LIST) {
+        log(`sample-${id}: building a playground sample with this repository's crossbind`);
+        const project = path.join(workspace, id);
+        writeSampleProject(id, project, modules);
+        samples.push({ id, sources: sampleSourceHash(id), bytes: await buildSampleModule(project, path.join(root, id)) });
+    }
+    fs.writeFileSync(path.join(root, 'samples.json'), `${JSON.stringify({ samples }, null, 2)}\n`);
+    fs.rmSync(workspace, { recursive: true, force: true });
+    return samples;
 }
 
 async function main(argv) {
