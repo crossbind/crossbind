@@ -117,7 +117,13 @@ await attempt('webkit', () => {
     const handler = globalThis.webkit?.messageHandlers?.crossbind;
     return handler ? handler.postMessage('0'.repeat(32) + '["0","app.paths",{}]') : 'no channel';
 });
-await attempt('webview2', () => (globalThis.chrome?.webview ? 'a channel' : 'no channel'));
+// WebView2 gives a frame chrome.webview: what the frame posts there must reach none of the host's handlers, the one
+// that prints a page's console among them, whose line the run would read.
+await attempt('webview2', () => {
+    if (!globalThis.chrome?.webview) return 'no channel';
+    globalThis.chrome.webview.postMessage('crossbind_console\\n0\\nlog\\nAPP E2E HEARD "from a frame"');
+    return 'a channel, posted';
+});
 await attempt('localStorage', () => localStorage.getItem('crossbind.app.learn'));
 await attempt('indexedDB', () => new Promise((done, fail) => {
     const asked = indexedDB.open('crossbind-frame');
