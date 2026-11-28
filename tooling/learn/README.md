@@ -21,8 +21,9 @@ What the caller gives, so that neither the site nor the app imports the other's:
   (`landing/src/demos.js`) and its session (`landing/src/playground/useSession.js`).
 - `tutorialSteps({ lesson, guide, libraries, playground, createCommand })`: where a lesson's links lead, and the command
   that starts a project.
-- `src/sandbox.html` at `/playground/sandbox.html` (`SANDBOX_URL`), under a policy that names its script's hash: the
-  site serves it from here (`landing/vite.config.js`, `landing/public/_headers`).
+- `src/sandbox.html` at `/playground/sandbox.html` (`SANDBOX_URL`), under a policy that names its script's hash, which
+  `sandboxPage()` from `vite.js` serves and builds there: the site (`landing/vite.config.js`, with the same policy in
+  `landing/public/_headers`) and the app (`app/vite.config.js`).
 - React's names, which the components import and the caller's Vite resolves to its Preact (`resolve.dedupe`).
 
 ```bash
