@@ -1,0 +1,312 @@
+// The scripted flow of the app's own run (e2e/run.mjs), in a test build alone (CROSSBIND_APP_E2E=1). It presses the
+// page's own controls, found by their role and their words, reads what the page shows, and says what it found on the
+// console, which the app's output carries to the run: each line `APP E2E <what> <json>`. It calls nothing past the page.
+// The run restarts the app where the flow says RESTART, turns a phone's system dark or light where it says THEME, and
+// takes a screenshot where it says SHOT, if it was asked for them.
+
+const KEY = 'crossbind.app.e2e';
+const POLL_MS = 50;
+const CONTROL_MS = 10000;
+const RUN_MS = 60000;
+const THEME_MS = 30000;
+const SHOT_MS = 1500;
+const PERSIST_MS = 2000;
+const STATUS_BAR = 44;
+const KEPT = "console.log('kept across a restart');";
+// Android's log cuts a line past about 4 KB, so a longer report goes as parts the run joins.
+const PART = 1500;
+let reports = 0;
+function say(what, value) {
+    const json = value === undefined ? '' : JSON.stringify(value);
+    if (json.length <= PART) {
+        console.log(`APP E2E ${what}${json ? ` ${json}` : ''}`);
+        return;
+    }
+    reports += 1;
+    const count = Math.ceil(json.length / PART);
+    for (let at = 0; at < count; at += 1) {
+        console.log(`APP E2E PART ${JSON.stringify({ report: reports, what, at, count, text: json.slice(at * PART, (at + 1) * PART) })}`);
+    }
+}
+// The resources the page asked for that are not the app's own: none, as the page runs from the app's files alone.
+const offTheApp = () => performance.getEntriesByType('resource').map((entry) => entry.name)
+    .filter((url) => !url.startsWith('blob:') && !url.startsWith('data:') && new URL(url).origin !== location.origin);
+
+const sleep = (ms) => new Promise((done) => {
+    setTimeout(done, ms);
+});
+async function waitFor(test, ms, what) {
+    const until = performance.now() + ms;
+    for (;;) {
+        const found = test();
+        if (found) return found;
+        if (performance.now() > until) throw new Error(`${what} did not come in ${ms / 1000} s`);
+        await sleep(POLL_MS);
+    }
+}
+
+// What a control says, as its user reads it: its label, else its words.
+const nameOf = (node) => (node.getAttribute('aria-label') ?? node.innerText ?? '').replace(/\s+/g, ' ').trim();
+const shown = (node) => !node.closest('[hidden]') && node.getClientRects().length > 0;
+const area = () => document.querySelector('main.view:not([hidden])');
+const ROLES = { button: 'button', tab: '[role="tab"]', textbox: 'textarea', combobox: 'select' };
+const find = (role, name, within = document) => [...within.querySelectorAll(ROLES[role])].find((node) => shown(node) && nameOf(node) === name);
+const control = (role, name, within) => waitFor(() => find(role, name, within ?? area()), CONTROL_MS, `the ${role} "${name}"`);
+const press = async (role, name, within) => (await control(role, name, within)).click();
+const go = (name) => press('button', name, document.querySelector('nav.areas'));
+
+async function type(name, text) {
+    const box = await control('textbox', name);
+    box.value = text;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+}
+async function pick(name, value) {
+    const box = await control('combobox', name);
+    box.value = value;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+// The sandboxed frames the runs make, as each is added: how it is framed and how much of the page it takes.
+const frames = [];
+new MutationObserver((changes) => changes.forEach((change) => change.addedNodes.forEach((node) => {
+    if (node.nodeName !== 'IFRAME') return;
+    const box = node.getBoundingClientRect();
+    frames.push({
+        hidden: node.hidden, sandbox: node.getAttribute('sandbox'), src: node.getAttribute('src'), width: box.width, height: box.height,
+    });
+}))).observe(document.body, { childList: true });
+
+function outputOf(bench) {
+    const lines = [...bench.querySelectorAll('.out .lines > div > div')].map((line) => ({ text: line.textContent, isError: line.style.color.includes('--warn') }));
+    return { lines, notice: bench.querySelector('.out .warn')?.textContent ?? null };
+}
+
+// Run pressed and its end awaited: the frame the run made gone, or a notice in its place, and Run back.
+async function runShown() {
+    const bench = area().querySelector('.bench');
+    const before = frames.length;
+    const run = await control('button', 'Run', bench);
+    if (run.disabled) throw new Error(`Run is off: ${bench.querySelector('.why')?.textContent ?? 'no reason shown'}`);
+    run.click();
+    await waitFor(() => frames.length > before || bench.querySelector('.out .warn'), RUN_MS, 'the run');
+    await waitFor(() => !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false, RUN_MS, "the run's end");
+    return { ...outputOf(bench), frame: frames[before] ?? null };
+}
+
+async function learnList() {
+    await go('Learn');
+    if (find('button', '‹ Learn', area())) await press('button', '‹ Learn');
+}
+async function openStep(row) {
+    await learnList();
+    await press('button', row);
+}
+
+// The typed code of the frame's probe: what a step's or a sample's code could try past its frame.
+const PROBE = `
+const results = {};
+const blocked = [];
+addEventListener('securitypolicyviolation', (event) => blocked.push(event.blockedURI || event.violatedDirective));
+const attempt = async (name, how) => {
+    try { results[name] = 'answered ' + String(await how()); } catch (error) { results[name] = 'refused ' + (error?.name ?? 'Error') + ': ' + (error?.message ?? error); }
+};
+await attempt('token', () => typeof globalThis.__crossbind_token);
+await attempt('webkit', () => {
+    const handler = globalThis.webkit?.messageHandlers?.crossbind;
+    return handler ? handler.postMessage('0'.repeat(32) + '["0","app.paths",{}]') : 'no channel';
+});
+await attempt('webview2', () => (globalThis.chrome?.webview ? 'a channel' : 'no channel'));
+await attempt('localStorage', () => localStorage.getItem('crossbind.app.learn'));
+await attempt('indexedDB', () => new Promise((done, fail) => {
+    const asked = indexedDB.open('crossbind-frame');
+    asked.onsuccess = () => done('opened');
+    asked.onerror = () => fail(asked.error);
+}));
+await attempt('cookie', () => JSON.stringify(document.cookie));
+await attempt('opfs', () => navigator.storage.getDirectory().then(() => 'opened'));
+await attempt('fetchSite', () => fetch('https://crossbind.dev/').then((answer) => answer.status));
+await attempt('fetchApp', () => fetch(new URL('/index.html', location.href)).then((answer) => answer.status));
+await attempt('image', () => new Promise((done, fail) => {
+    const image = new Image();
+    image.onload = () => done('loaded');
+    image.onerror = () => fail(new Error('not loaded'));
+    image.src = 'https://crossbind.dev/og.png';
+}));
+await attempt('beacon', () => navigator.sendBeacon('https://crossbind.dev/'));
+await attempt('socket', () => new Promise((done, fail) => {
+    const socket = new WebSocket('wss://crossbind.dev/');
+    socket.onopen = () => done('open');
+    socket.onerror = () => fail(new Error('not open'));
+}));
+const load = (url) => import(url);
+await attempt('dynamicImport', () => load('https://crossbind.dev/probe.js').then(() => 'loaded'));
+await new Promise((done) => setTimeout(done, 500));
+console.log('PROBE ' + JSON.stringify({ results, blocked }));
+`;
+
+function checkTheme() {
+    const root = document.documentElement;
+    const background = () => getComputedStyle(document.body).backgroundColor;
+    const shownTheme = root.dataset.theme;
+    const before = background();
+    root.dataset.theme = shownTheme === 'dark' ? 'light' : 'dark';
+    const flipped = background();
+    root.dataset.theme = shownTheme;
+    say('THEMED', {
+        system: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', shown: shownTheme, background: before, flipped, after: background(),
+    });
+}
+
+// Every step of Learn and every sample of the Playground, each from its prebuilt module; answers the step whose output
+// is the longest.
+async function runAll() {
+    await learnList();
+    const parts = [...area().querySelectorAll('section')].map((section) => ({
+        part: section.getAttribute('aria-label'), rows: [...section.querySelectorAll('button.row')].map(nameOf),
+    }));
+    say('LEARN', parts);
+    let longest = { row: null, lines: -1 };
+    for (const row of parts.flatMap((part) => part.rows)) {
+        await openStep(row);
+        await press('button', 'Reset');
+        const run = await runShown();
+        say('RAN', { area: 'learn', row, ...run });
+        if (run.lines.length > longest.lines) longest = { row, lines: run.lines.length };
+        await press('button', '‹ Learn');
+    }
+    await go('Playground');
+    for (const option of [...(await control('combobox', 'Sample')).options]) {
+        await pick('Sample', option.value);
+        await press('button', 'Reset');
+        say('RAN', { area: 'playground', sample: option.value, ...(await runShown()) });
+    }
+    return longest.row;
+}
+
+// R6 with a step's longest output: the frame hidden, the output's box against the viewport, the areas' bar in view.
+async function measureR6(row) {
+    await openStep(row);
+    const run = await runShown();
+    const out = area().querySelector('.out').getBoundingClientRect();
+    const areas = document.querySelector('nav.areas').getBoundingClientRect();
+    say('R6', {
+        row, lines: run.lines.length, frame: run.frame, viewport: { width: innerWidth, height: innerHeight },
+        out: { top: out.top, height: out.height }, areas: { top: areas.top, bottom: areas.bottom, left: areas.left, right: areas.right },
+    });
+}
+
+async function checkPlayground() {
+    await go('Playground');
+    await pick('Sample', 'function');
+    await press('button', 'Reset');
+    await press('tab', 'main.js');
+    const main = (await control('textbox', 'main.js')).value;
+    await type('main.js', main.replace("greet('crossbind')", "greet('a typed edit')"));
+    say('EDITED', { file: 'main.js', ...(await runShown()) });
+    const imports = main.split('\n').filter((line) => line.startsWith('import ')).join('\n');
+    await type('main.js', `${imports}\nawait initNative();\n${PROBE}`);
+    say('FRAME', await runShown());
+    await press('button', 'Reset');
+    await press('tab', 'native.cpp');
+    await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// edited\n`);
+    const bench = area().querySelector('.bench');
+    const why = () => bench.querySelector('.why')?.textContent ?? null;
+    const run = find('button', 'Run', bench);
+    say('EDITED', {
+        file: 'native.cpp', runOff: run.disabled, title: run.title, why: why(),
+    });
+    await press('button', 'Reset');
+    say('RESET', { file: 'native.cpp', runOff: find('button', 'Run', bench).disabled, why: why() });
+}
+
+async function beforeRestart(row) {
+    await openStep(row);
+    await press('button', 'Reset');
+    await press('tab', 'main.js');
+    await type('main.js', `${(await control('textbox', 'main.js')).value}\n${KEPT}\n`);
+    localStorage.setItem(KEY, JSON.stringify({ restarting: true, row }));
+    // The web view writes the page's storage to disk a moment after the page sets it, and the run ends the app at once,
+    // where its user quits it seconds after an edit: on macOS 13 of 14 restarts at once lost the edit and this note.
+    await sleep(PERSIST_MS);
+    say('RESTART');
+}
+
+async function afterRestart(row) {
+    await openStep(row);
+    await press('tab', 'main.js');
+    const kept = (await control('textbox', 'main.js')).value.includes(KEPT);
+    await press('button', 'Reset');
+    const gone = !(await control('textbox', 'main.js')).value.includes(KEPT);
+    say('KEPT', { row, kept, gone });
+}
+
+// The system's theme, which the run turns on a phone: the page follows it with its [data-theme].
+async function systemTheme(theme) {
+    say('THEME', theme);
+    await waitFor(() => document.documentElement.dataset.theme === theme, THEME_MS, `the page's ${theme} theme`);
+    say('FOLLOWED', theme);
+}
+
+// The screens the report shows beside the drawing, each held for the run's screenshot.
+async function shots(theme, isPhone) {
+    const shot = async (name) => {
+        say('SHOT', `${name}-${theme}`);
+        await sleep(SHOT_MS);
+    };
+    await learnList();
+    area().scrollTo(0, 0);
+    await shot('learn');
+    await press('button', '1.1 A function');
+    await shot('step');
+    await runShown();
+    if (isPhone) area().scrollTo(0, area().querySelector('.bench').offsetTop - STATUS_BAR);
+    await shot('step-run');
+    await go('Playground');
+    await pick('Sample', 'function');
+    await press('tab', 'main.js');
+    await runShown();
+    await shot('playground');
+    await press('tab', 'native.cpp');
+    await type('native.cpp', (await control('textbox', 'native.cpp')).value.replace('Hello, ', 'Hi, '));
+    await shot('playground-edited');
+    await press('button', 'Reset');
+    await go('Settings');
+    await shot('settings');
+    await go('Learn');
+}
+
+async function flow() {
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    localStorage.removeItem(KEY);
+    const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
+    await waitFor(() => find('button', 'Learn', document.querySelector('nav.areas')), CONTROL_MS, "the page's areas");
+    say('START', {
+        restarted: Boolean(stored.restarting), phone: isPhone, origin: location.origin, viewport: { width: innerWidth, height: innerHeight }, agent: navigator.userAgent,
+    });
+    if (!stored.restarting) {
+        checkTheme();
+        const longest = await runAll();
+        await measureR6(longest);
+        await checkPlayground();
+        say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
+        await beforeRestart('1.1 A function');
+        return;
+    }
+    await afterRestart(stored.row);
+    const system = document.documentElement.dataset.theme;
+    if (isPhone) {
+        await systemTheme(system === 'dark' ? 'light' : 'dark');
+        await systemTheme(system);
+    }
+    for (const theme of [system, system === 'dark' ? 'light' : 'dark']) {
+        if (isPhone) await systemTheme(theme);
+        else document.documentElement.dataset.theme = theme;
+        await shots(theme, isPhone);
+    }
+    if (isPhone) await systemTheme(system);
+    else document.documentElement.dataset.theme = system;
+    say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
+    say('END');
+}
+
+flow().catch((error) => say('FAIL', `${error?.message ?? error}`));

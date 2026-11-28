@@ -1,0 +1,30 @@
+{
+    "name": "@crossbind/app",
+    "version": "1.0.0",
+    "private": true,
+    "description": "crossbind, the app: an educational developer tool for learning to build with C++, Rust and JavaScript",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/app#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "samples": "node scripts/samples.mjs",
+        "dev": "crossbind app dev",
+        "build": "crossbind app build",
+        "test": "node --test test/*.test.mjs",
+        "e2e": "node e2e/run.mjs"
+    },
+    "dependencies": {
+        "@crossbind/learn": "workspace:^",
+        "@fontsource/geist-mono": "5.3.0",
+        "preact": "11.2.0"
+    },
+    "devDependencies": {
+        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-clipboard": "workspace:^",
+        "@crossbind/extension-preview": "workspace:^",
+        "@preact/preset-vite": "2.10.6",
+        "crossbind": "workspace:^",
+        "vite": "8.3.8"
+    }
+}
