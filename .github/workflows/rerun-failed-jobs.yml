@@ -10,6 +10,7 @@ on:
             - test android sample
             - test ios sample
             - test node addon conformance
+            - test crossbind app
             - test e2e fixtures
             - test bridge-tools
         types:
