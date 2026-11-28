@@ -10,6 +10,7 @@ const CONTROL_MS = 10000;
 const RUN_MS = 60000;
 const THEME_MS = 30000;
 const SHOT_MS = 1500;
+const SETTLE_MS = 500;
 const PERSIST_MS = 2000;
 const STATUS_BAR = 44;
 const KEPT = "console.log('kept across a restart');";
@@ -111,6 +112,7 @@ const attempt = async (name, how) => {
     try { results[name] = 'answered ' + String(await how()); } catch (error) { results[name] = 'refused ' + (error?.name ?? 'Error') + ': ' + (error?.message ?? error); }
 };
 await attempt('token', () => typeof globalThis.__crossbind_token);
+await attempt('pageToken', () => typeof parent.__crossbind_token);
 await attempt('webkit', () => {
     const handler = globalThis.webkit?.messageHandlers?.crossbind;
     return handler ? handler.postMessage('0'.repeat(32) + '["0","app.paths",{}]') : 'no channel';
@@ -249,7 +251,10 @@ async function systemTheme(theme) {
 
 // The screens the report shows beside the drawing, each held for the run's screenshot.
 async function shots(theme, isPhone) {
+    // Shown once the web view had a moment to put the screen's frame on the display, which a phone's emulator does late
+    // after its theme turned; no animation frame is awaited, as a window behind others draws none.
     const shot = async (name) => {
+        await sleep(SETTLE_MS);
         say('SHOT', `${name}-${theme}`);
         await sleep(SHOT_MS);
     };

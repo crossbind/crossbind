@@ -193,6 +193,7 @@ function probeProblems(probe) {
         if (!isHeld) problems.push(problem);
     };
     check(results.token === 'answered undefined', `the frame has the page's token: ${results.token}`);
+    check(results.pageToken.startsWith('refused SecurityError'), `the frame reads the page's token: ${results.pageToken}`);
     check(/^answered no channel$|does not carry the page's token|may not call the app's module/.test(results.webkit), `the frame's call through WebKit's handler: ${results.webkit}`);
     check(results.webview2 === 'answered no channel', `the frame has WebView2's channel: ${results.webview2}`);
     for (const store of ['localStorage', 'indexedDB', 'opfs']) check(results[store].startsWith('refused'), `the frame reached ${store}: ${results[store]}`);
@@ -248,7 +249,8 @@ function checks() {
 
     const r6 = one('R6');
     check(r6 && r6.out.height <= MAX_SHARE * r6.viewport.height + 1, `the output takes ${r6?.out.height} of ${r6?.viewport.height} px with ${r6?.row}'s ${r6?.lines} lines`);
-    check(r6 && r6.areas.top >= 0 && r6.areas.left >= 0 && r6.areas.bottom <= r6.viewport.height + 1 && r6.areas.right <= r6.viewport.width + 1, `the areas are not in view: ${JSON.stringify(r6)}`);
+    check(r6 && r6.areas.bottom > r6.areas.top && r6.areas.right > r6.areas.left && r6.areas.top >= 0 && r6.areas.left >= 0
+        && r6.areas.bottom <= r6.viewport.height + 1 && r6.areas.right <= r6.viewport.width + 1, `the areas are not in view: ${JSON.stringify(r6)}`);
     check(r6?.frame?.hidden === true, `R6's run was not hidden: ${JSON.stringify(r6?.frame)}`);
 
     const [main, native] = all('EDITED');
