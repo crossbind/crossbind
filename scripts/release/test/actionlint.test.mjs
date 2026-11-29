@@ -182,12 +182,13 @@ test('repository and Node-facing package engines match the exact Node LTS major'
 test('the unpublished toolchain image train uses the reviewed stable versions', () => {
     const dockerDirectory = path.join(ROOT, 'tooling', 'docker');
     const base = fs.readFileSync(path.join(dockerDirectory, 'base.Dockerfile'), 'utf8');
+    const rust = fs.readFileSync(path.join(dockerDirectory, 'rust.Dockerfile'), 'utf8');
     const sysroot = fs.readFileSync(path.join(dockerDirectory, 'rust-sysroot.Dockerfile'), 'utf8');
     const web = fs.readFileSync(path.join(dockerDirectory, 'web.Dockerfile'), 'utf8');
     const android = fs.readFileSync(path.join(dockerDirectory, 'android.Dockerfile'), 'utf8');
     const linuxWorkflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'build-linux.yml'), 'utf8');
 
-    const rustVersion = /^ARG RUST_VERSION=(\d+\.\d+\.\d+)$/m.exec(base)?.[1];
+    const rustVersion = /^ARG RUST_VERSION=(\d+\.\d+\.\d+)$/m.exec(rust)?.[1];
     const emsdkVersion = /^ARG EMSDK_VERSION=(\d+\.\d+\.\d+)$/m.exec(web)?.[1];
     const wasiVersion = /^ARG WASI_SDK_VERSION=(\d+)$/m.exec(web)?.[1];
     const ndkVersion = /^ENV NDK_VERSION=(\d+\.\d+\.\d+)$/m.exec(android)?.[1];
@@ -196,6 +197,10 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     assert.ok(wasiVersion);
     assert.ok(ndkVersion);
     assert.match(sysroot, new RegExp(`^ARG RUST_VERSION=${rustVersion.replaceAll('.', '\\.')}$`, 'm'));
+    // Both bootstrap the toolchain from one digest-pinned image, so the sysroots' compiler is the tool images'.
+    const bootstrap = /^FROM (rust:\S+@sha256:[0-9a-f]{64}) AS builder$/m;
+    assert.ok(bootstrap.exec(rust)?.[1]);
+    assert.equal(bootstrap.exec(rust)?.[1], bootstrap.exec(sysroot)?.[1]);
     assert.match(sysroot, new RegExp(`^ARG EMSDK_VERSION=${emsdkVersion.replaceAll('.', '\\.')}$`, 'm'));
     assert.match(web, /^FROM emscripten\/emsdk:\$\{EMSDK_VERSION\}@sha256:[0-9a-f]{64} AS emsdk$/m);
     assert.match(web, /^ARG CROSSBIND_EMSCRIPTEN_REV=[0-9a-f]{40}$/m);
@@ -314,6 +319,23 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     assert.ok(webview2Version);
     assert.match(windows, new RegExp(`^ARG WEBVIEW2_VERSION=${webview2Version.replaceAll('.', '\\.')}$`, 'm'));
     assert.match(windows, new RegExp(`^ARG WEBVIEW2_SHA256=${webview2Sha256}$`, 'm'));
+});
+
+test('Rust is a tool image of its own: no platform image installs it, and every tool image builds on rust', () => {
+    const dockerDirectory = path.join(ROOT, 'tooling', 'docker');
+    for (const image of ['base', 'web', 'android', 'android-app', 'linux', 'windows']) {
+        const instructions = fs
+            .readFileSync(path.join(dockerDirectory, `${image}.Dockerfile`), 'utf8')
+            .split('\n')
+            .filter((line) => !line.trimStart().startsWith('#'))
+            .join('\n');
+        assert.doesNotMatch(instructions, /rustup|RUSTUP_HOME|\/usr\/local\/cargo|RUST_SYSROOT_IMAGE/, `${image}.Dockerfile installs Rust`);
+    }
+    const rust = fs.readFileSync(path.join(dockerDirectory, 'rust.Dockerfile'), 'utf8');
+    assert.match(rust, /^FROM scratch AS rust$/m);
+    for (const tool of ['rust-web', 'rust-android', 'rust-linux', 'rust-windows']) {
+        assert.match(rust, new RegExp(`^FROM \\$\\{RUST_IMAGE\\} AS ${tool}$`, 'm'));
+    }
 });
 
 test('legacy package scripts cannot publish with a stored npm credential', () => {

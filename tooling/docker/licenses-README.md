@@ -8,17 +8,22 @@ release ships no texts of its own.
 `web` and `android` are built on `base`, so both inherit every `base` row; `android-app`, built on
 `android`, inherits those and the `android` rows.
 
+Rust is not in these images. It is a tool image of its own, which a build mounts beside the image:
+`rust-web`, `rust-android`, `rust-linux` and `rust-windows`, each built on `rust`. Its texts travel in
+it, under `/toolchain/share/doc/rust/`: the exact Rust 1.99.1 distribution installed by rustup from the
+digest-pinned bootstrap image (`COPYRIGHT.html` and `COPYRIGHT-library.html` plus the `licenses/` texts
+they reference). `rust-web`'s wasm sysroots are rebuilt from the same pinned Rust release. A build
+copies the standard library's notice beside what it links.
+
 | Image       | Component                                      | File(s) here                                                    | Origin                                                                                                                                                |
 | ----------- | ---------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | base        | Node.js                                        | `node-LICENSE`                                                  | copied from the digest-pinned `node:26.13.1-trixie-slim` image                                                                                        |
-| base        | Rust (rustc, cargo, std)                       | `rust/`                                                         | exact Rust 1.99.1 distribution installed by rustup from the digest-pinned bootstrap image (`COPYRIGHT.html` plus the `licenses/` texts it references) |
 | base        | swig (crossbind fork)                          | `swig-LICENSE*`                                                 | built from crossbind/swig @ `d1ad8a01`; only the binary ships, so the texts are copied out of the build stage                                         |
 | base        | Conan and its Python packages                  | `conan/<package>-<version>/`                                    | copied from the `.dist-info` of each wheel `conan-requirements.txt` pins by SHA-256; the Python they run on is Debian's (apt row)                     |
 | base        | sccache                                        | `sccache-LICENSE`                                               | copied from the sha256-pinned mozilla/sccache 0.19.0 static musl release (Apache-2.0)                                                                 |
 | base        | apt packages (cmake, sqlite3, ...)             | not duplicated                                                  | Debian convention: `/usr/share/doc/<package>/copyright`                                                                                               |
-| web         | emsdk                                          | `emsdk-LICENSE`                                                 | copied from the digest-pinned `emscripten/emsdk:6.0.13` image                                                                                          |
-| web         | emscripten                                     | `emscripten-LICENSE`                                            | copied from the digest-pinned `emscripten/emsdk:6.0.13` image                                                                                          |
-| web         | Rust sysroots (`/opt/crossbind/rust`)          | `rust/` (same texts as the base toolchain)                      | rebuilt from the same pinned Rust release                                                                                                             |
+| web         | emsdk                                          | `emsdk-LICENSE`                                                 | copied from the digest-pinned `emscripten/emsdk:6.0.13` image                                                                                         |
+| web         | emscripten                                     | `emscripten-LICENSE`                                            | copied from the digest-pinned `emscripten/emsdk:6.0.13` image                                                                                         |
 | web         | wasi-sdk                                       | `wasi-sdk-LICENSE`                                              | fetched: WebAssembly/wasi-sdk @ `wasi-sdk-34` (the binary tarball ships no texts)                                                                     |
 | web         | LLVM (both toolchains' runtimes)               | `llvm-LICENSE.TXT`                                              | fetched: llvm/llvm-project @ `895aa2c896ad` (wasi-sdk's clang revision; the same text governs the emsdk-side LLVM)                                    |
 | web         | wasi-libc                                      | `wasi-libc-LICENSE*`                                            | fetched: WebAssembly/wasi-libc @ `2e6fb9d8ee0c` (wasi-sdk's pinned submodule)                                                                         |

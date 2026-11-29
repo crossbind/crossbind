@@ -45,7 +45,20 @@ if (!PRIMARY_ONLY && !MIRROR) {
     process.exit(1);
 }
 
-const IMAGES = ['rust-sysroot', 'base', 'web', 'android', 'android-app', 'linux', 'windows'];
+const IMAGES = [
+    'rust-sysroot',
+    'rust',
+    'rust-web',
+    'rust-android',
+    'rust-linux',
+    'rust-windows',
+    'base',
+    'web',
+    'android',
+    'android-app',
+    'linux',
+    'windows',
+];
 let failed = 0;
 const ok = (m) => console.log(`  ok    ${m}`);
 const bad = (m, d = '') => {
@@ -150,14 +163,25 @@ console.log(`gate-referrers: ${PRIMARY} (${PRIMARY_MODE})${PRIMARY_ONLY ? '' : `
 for (const image of IMAGES) check(`${image} root`, image, indexDigest(`${PRIMARY}/${image}:${TAG}`));
 
 // The linux/amd64 leaves of android and android-app are signed subjects in their own right: the CLI pins them
-// directly, because a classic image store holds one platform per digest reference.
-for (const image of ['android', 'android-app']) {
+// directly, because a classic image store holds one platform per digest reference. So is each leaf of a tool image,
+// which a build pulls by digest for its platform image's architecture.
+const SIGNED_LEAVES = {
+    android: ['amd64'],
+    'android-app': ['amd64'],
+    'rust-web': ['amd64', 'arm64'],
+    'rust-android': ['amd64'],
+    'rust-linux': ['amd64', 'arm64'],
+    'rust-windows': ['amd64', 'arm64'],
+};
+for (const [image, architectures] of Object.entries(SIGNED_LEAVES)) {
     const root = indexDigest(`${PRIMARY}/${image}:${TAG}`);
-    const leaf = (rawIndex(`${PRIMARY}/${image}@${root}`).manifests ?? []).find(
-        (m) => m.platform?.os === 'linux' && m.platform?.architecture === 'amd64',
-    );
-    if (!leaf) bad(`the ${image} index carries no linux/amd64 leaf`);
-    else check(`${image} linux/amd64 leaf`, image, leaf.digest);
+    for (const architecture of architectures) {
+        const leaf = (rawIndex(`${PRIMARY}/${image}@${root}`).manifests ?? []).find(
+            (m) => m.platform?.os === 'linux' && m.platform?.architecture === architecture,
+        );
+        if (!leaf) bad(`the ${image} index carries no linux/${architecture} leaf`);
+        else check(`${image} linux/${architecture} leaf`, image, leaf.digest);
+    }
 }
 
 for (const registry of PRIMARY_ONLY ? [PRIMARY] : [PRIMARY, MIRROR]) assertNoLegacySignatureTags(registry);

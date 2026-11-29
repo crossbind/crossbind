@@ -135,13 +135,13 @@ async function planNode(root, policy, proposals, dependencies) {
 }
 
 async function planRust(root, policy, proposals, dependencies) {
-    const base = readText(root, 'tooling/docker/base.Dockerfile');
-    const current = currentArg(base, 'RUST_VERSION', 'base Rust version');
+    const rust = readText(root, 'tooling/docker/rust.Dockerfile');
+    const current = currentArg(rust, 'RUST_VERSION', 'Rust tool image version');
     const channel = await (dependencies.fetchText ?? ((url) => fetchText(url, {}, dependencies)))(
         'https://static.rust-lang.org/dist/channel-rust-stable.toml',
     );
     const target = parseRustStableToml(channel);
-    const from = dockerFrom(base, 'rust', 'Rust bootstrap Docker image');
+    const from = dockerFrom(rust, 'rust', 'Rust bootstrap Docker image');
     const targetDigest = await dockerHubDigest(policy.bootstrapDockerImage, from.tag, dependencies);
     addVersionProposal(proposals, {
         kind: 'toolchain',

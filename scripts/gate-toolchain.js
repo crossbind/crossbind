@@ -1,22 +1,25 @@
 #!/usr/bin/env node
-// Release gate: the toolchain in the image cannot be talked out of being stable.
+// Release gate: the Rust toolchain the web image builds with cannot be talked out of being stable.
 //
 //   node scripts/gate-toolchain.js                  # the locally built web image
 //   node scripts/gate-toolchain.js --published      # what the registry serves
 //   node scripts/gate-toolchain.js --arch amd64
 //
 // smoke-images.js asserts the image HAS what it promises. This asserts what it must REFUSE, and it
-// runs against the real Linux cargo inside the image rather than a mocked one, because every
-// mechanism here - config discovery, flag precedence, RUSTC_BOOTSTRAP - is cargo's behaviour, not
-// ours. A unit test can only pin what we pass; this pins what cargo does with it.
+// runs against the real Linux cargo of the rust-web tool image, mounted into the web image as a
+// build mounts it, rather than a mocked one, because every mechanism here - config discovery, flag
+// precedence, RUSTC_BOOTSTRAP - is cargo's behaviour, not ours. A unit test can only pin what we
+// pass; this pins what cargo does with it.
 
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 // The version lives in one place - the Dockerfile that builds the sysroot - because a copy here
 // would agree with it right up until someone bumps one and not the other.
-const RUST_VERSION = fs.readFileSync(new URL('../tooling/docker/rust-sysroot.Dockerfile', import.meta.url), 'utf8')
-    .match(/^ARG RUST_VERSION=(.+)$/m)?.[1]?.trim();
+const RUST_VERSION = fs
+    .readFileSync(new URL('../tooling/docker/rust-sysroot.Dockerfile', import.meta.url), 'utf8')
+    .match(/^ARG RUST_VERSION=(.+)$/m)?.[1]
+    ?.trim();
 if (!RUST_VERSION) throw new Error('cannot read ARG RUST_VERSION from tooling/docker/rust-sysroot.Dockerfile');
 const PUBLISHED = process.argv.includes('--published');
 const archIndex = process.argv.indexOf('--arch');
@@ -24,7 +27,11 @@ const ARCH = archIndex !== -1 ? process.argv[archIndex + 1] : 'arm64';
 const VERSION = fs.readFileSync(new URL('../tooling/docker/VERSION', import.meta.url), 'utf8').trim();
 // The release is built and gated under a staging tag, then promoted; --tag points the gate at it.
 const TAG = (process.argv.includes('--tag') ? process.argv[process.argv.indexOf('--tag') + 1] : null) || VERSION;
-const REF = PUBLISHED ? `ghcr.io/crossbind/web:${TAG}` : `crossbind/web:dev${ARCH === 'amd64' ? '-amd64' : ''}`;
+const LOCAL_SUFFIX = ARCH === 'amd64' ? '-amd64' : '';
+const REF = PUBLISHED ? `ghcr.io/crossbind/web:${TAG}` : `crossbind/web:dev${LOCAL_SUFFIX}`;
+const TOOL = PUBLISHED ? `ghcr.io/crossbind/rust-web:${TAG}` : `crossbind/rust-web:dev${LOCAL_SUFFIX}`;
+// Where a build mounts Rust's tool image (core/crossbind/src/utils/rustTool.js).
+const RUST_TOOL = '/opt/crossbind/tools/rust/rust';
 const HOST_UID = '1000:1000';
 
 // Cargo splits this on 0x1F, one argv per flag - the same separator runCargo uses.
@@ -38,7 +45,7 @@ printf '[package]\\nname="feat"\\nversion="0.0.0"\\nedition="2021"\\n[lib]\\ncra
 printf '#![feature(never_type)]\\npub fn f() {}\\n' > src/lib.rs
 for variant in st mt; do
   if CARGO_HOME=/tmp/feat/.cargo \\
-     CARGO_ENCODED_RUSTFLAGS="--sysroot${SEP}/opt/crossbind/rust/current/\$variant" \\
+     CARGO_ENCODED_RUSTFLAGS="--sysroot${SEP}${RUST_TOOL}/sysroot/current/\$variant" \\
      cargo build --release --target wasm32-unknown-emscripten --target-dir "/tmp/feat/t-\$variant" >/dev/null 2>/tmp/feat/err; then
     echo "FAIL  #![feature] was accepted on the \$variant sysroot"; exit 1
   fi
@@ -129,23 +136,44 @@ const CHECKS = [
 ];
 
 if (PUBLISHED) {
-    execFileSync('docker', ['pull', '--platform', `linux/${ARCH}`, REF], { stdio: ['ignore', 'ignore', 'pipe'] });
+    for (const ref of [REF, TOOL]) execFileSync('docker', ['pull', '--platform', `linux/${ARCH}`, ref], { stdio: ['ignore', 'ignore', 'pipe'] });
 }
-console.log(`gate-toolchain: ${REF} (linux/${ARCH}), rustc ${RUST_VERSION}\n`);
+console.log(`gate-toolchain: ${REF} with ${TOOL} (linux/${ARCH}), rustc ${RUST_VERSION}\n`);
 
 let failed = 0;
 for (const [name, script] of CHECKS) {
     try {
-        const out = execFileSync('docker', [
-            'run', '--rm', '--platform', `linux/${ARCH}`, '--user', HOST_UID, REF,
-            'sh', '-c', `set -e\n${script}`,
-        ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-        out.trim().split('\n').filter(Boolean).forEach((line) => console.log(`  ${line}`));
+        const out = execFileSync(
+            'docker',
+            [
+                'run',
+                '--rm',
+                '--platform',
+                `linux/${ARCH}`,
+                '--user',
+                HOST_UID,
+                '--mount',
+                `type=image,source=${TOOL},target=${RUST_TOOL}`,
+                REF,
+                'sh',
+                '-c',
+                `set -e\nexport PATH=${RUST_TOOL}/toolchain/bin:$PATH\n${script}`,
+            ],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+        );
+        out.trim()
+            .split('\n')
+            .filter(Boolean)
+            .forEach((line) => console.log(`  ${line}`));
     } catch (e) {
         failed += 1;
         const detail = (e.stdout?.toString() || '') + (e.stderr?.toString() || e.message);
         console.error(`  FAIL  ${name}`);
-        detail.trim().split('\n').slice(-6).forEach((line) => console.error(`        ${line}`));
+        detail
+            .trim()
+            .split('\n')
+            .slice(-6)
+            .forEach((line) => console.error(`        ${line}`));
     }
 }
 console.log(`\ngate-toolchain: ${CHECKS.length - failed}/${CHECKS.length} checks passed`);

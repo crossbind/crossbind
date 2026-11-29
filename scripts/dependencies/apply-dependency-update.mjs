@@ -113,7 +113,7 @@ function applyNode(proposal) {
 }
 
 function applyRust(proposal) {
-    for (const relativePath of ['tooling/docker/base.Dockerfile', 'tooling/docker/rust-sysroot.Dockerfile']) {
+    for (const relativePath of ['tooling/docker/rust.Dockerfile', 'tooling/docker/rust-sysroot.Dockerfile']) {
         updateFile(relativePath, (text) => {
             let updated = replaceLiteral(
                 text,

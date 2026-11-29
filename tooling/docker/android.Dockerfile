@@ -43,9 +43,6 @@ RUN set -eu; \
     rm -rf "${site}"/setuptools "${site}"/setuptools-*.dist-info "${site}"/pkg_resources "${site}"/_distutils_hack "${site}"/distutils-precedence.pth; \
     test ! -e "${site}/setuptools"
 
-# Stock stable target stds - no bootstrap, unlike the emscripten MT sysroot.
-RUN rustup target add aarch64-linux-android x86_64-linux-android
-
 RUN cp "${NDK_ROOT}/NOTICE" /opt/licenses/ndk-NOTICE && \
     cp "${NDK_ROOT}/NOTICE.toolchain" /opt/licenses/ndk-NOTICE.toolchain
 

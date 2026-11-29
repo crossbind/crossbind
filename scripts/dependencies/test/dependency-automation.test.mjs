@@ -900,14 +900,46 @@ test('docker docs that no image copies do not select toolchain validation', () =
     assert.equal(changedDependencyUnits(['tooling/docker/licenses-README.md']).toolchain, 'build');
 });
 
+// The *_IMAGE arguments a Dockerfile's target starts from: those its stage and every stage it reaches by FROM or
+// COPY --from name, as BuildKit builds no other.
+function imagesOfTarget(dockerfile, target) {
+    const stages = new Map();
+    let stage = null;
+    for (const line of dockerfile.split('\n')) {
+        const from = /^FROM (?:--platform=\S+ )?(\S+)(?: AS (\S+))?$/.exec(line);
+        if (from) {
+            stage = { base: from[1], copies: [] };
+            if (from[2]) stages.set(from[2], stage);
+        } else if (stage) {
+            stage.copies.push(...[...line.matchAll(/--from=(\S+)/g)].map((match) => match[1]));
+        }
+    }
+    const images = new Set();
+    const seen = new Set();
+    const walk = (name) => {
+        if (seen.has(name) || !stages.has(name)) return;
+        seen.add(name);
+        const { base, copies } = stages.get(name);
+        const argument = /^\$\{([A-Z_]+_IMAGE)\}$/.exec(base)?.[1];
+        if (argument) images.add(argument);
+        [base, ...copies].forEach(walk);
+    };
+    walk(target);
+    return images;
+}
+
 test('the toolchain gate builds, smoke-tests and scans each image of the family in a job of its own', () => {
     const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/validate-dependency-pr.yml'), 'utf8');
     const smoke = fs.readFileSync(path.join(ROOT, 'scripts/smoke-images.js'), 'utf8');
     const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tooling/docker/package.json'), 'utf8'));
     const build = workflowJob(workflow, 'toolchain');
-    const smokeTags = Object.fromEntries(
-        [...smoke.matchAll(/\{ name: '([a-z-]+)', ref: refFor\('\1', '([^']+)'\), arch: 'amd64'/g)].map((match) => [match[1], match[2]]),
-    );
+    const smokeEntries = [
+        ...smoke.matchAll(
+            /\{\s*name: '([a-z-]+)',\s*ref: refFor\('\1', '([^']+)'\),\s*arch: 'amd64',?(?:\s*rust: refFor\('rust-[a-z]+', '([^']+)'\))?/g,
+        ),
+    ];
+    const smokeTags = Object.fromEntries(smokeEntries.map((match) => [match[1], match[2]]));
+    const smokeTools = Object.fromEntries(smokeEntries.filter((match) => match[3]).map((match) => [match[1], match[3]]));
     const legs = [...build.matchAll(/- image: ([a-z-]+)\n\s+builds: ([^\n]+)\n\s+tag: ([^\n]+)\n/g)].map((match) => ({
         image: match[1],
         builds: match[2].split(' '),
@@ -918,11 +950,16 @@ test('the toolchain gate builds, smoke-tests and scans each image of the family 
     for (const leg of legs) {
         assert.equal(leg.tag, smokeTags[leg.image], `${leg.image}: the job scans what the smoke test checks`);
         assert.equal(tagOf(leg.builds.at(-1)), leg.tag, `${leg.image}: the last build makes the image the job tests`);
+        if (smokeTools[leg.image]) {
+            assert.ok(leg.builds.map(tagOf).includes(smokeTools[leg.image]), `${leg.image}: the job builds the Rust tool image its smoke mounts`);
+        }
         leg.builds.forEach((script, index) => {
             assert.ok(scripts[script], `${leg.image}: tooling/docker has no ${script} script`);
             const made = leg.builds.slice(0, index).map(tagOf);
             const dockerfile = fs.readFileSync(path.join(ROOT, 'tooling/docker', / -f (\S+)/.exec(scripts[script])[1]), 'utf8');
+            const used = imagesOfTarget(dockerfile, / --target (\S+)/.exec(scripts[script])[1]);
             for (const [, name, fallback] of dockerfile.matchAll(/^ARG ([A-Z_]+_IMAGE)=(\S+)$/gm)) {
+                if (!used.has(name)) continue;
                 const needed = new RegExp(`--build-arg ${name}=(\\S+)`).exec(scripts[script])?.[1] ?? fallback;
                 assert.ok(made.includes(needed), `${leg.image}: ${script} starts from ${needed}, which no earlier build makes`);
             }
@@ -937,6 +974,7 @@ test('the toolchain gate builds, smoke-tests and scans each image of the family 
     assert.match(buildSteps[0], /node scripts\/smoke-images\.js "\$IMAGE:amd64"/);
     assert.match(cliSteps[0], /\n {14}if: \$\{\{ matrix\.image == 'web' \}\}\n/);
     assert.match(cliSteps[0], /\n {18}CROSSBIND_IMAGE_WEB: crossbind\/web:dev-amd64\n/);
+    assert.match(cliSteps[0], /\n {18}CROSSBIND_TOOL_RUST_WEB: crossbind\/rust-web:dev-amd64\n/);
     assert.match(build, /\n {8}if: \$\{\{ needs\.changes\.outputs\.toolchain == 'build' \}\}\n/);
     assert.match(build, /\n {12}fail-fast: false\n/);
     assert.match(build, /scan-ref: \$\{\{ matrix\.tag \}\}/);

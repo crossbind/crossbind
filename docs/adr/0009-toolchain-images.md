@@ -195,6 +195,22 @@ The release contract is tightened in four other places:
   This is least-privilege defence, not a promise that Docker safely executes hostile multi-tenant
   code; enterprise runners must still isolate secrets, caches and network egress.
 
+### Revision, 2026-11-29: Rust in tool images of its own
+
+Rust leaves `base`: the negative above, every C++-only or wasi-only user carrying the toolchain, is
+gone, and a language becomes something a build mounts rather than something every image installs.
+`rust.Dockerfile` builds `rust`, the exact-version toolchain with its host's std alone, and FROM it
+`rust-web` (with the `rust-sysroot` image's sysroots), `rust-android`, `rust-linux` and
+`rust-windows`, each FROM scratch with the std of its platform's targets. They share the toolchain
+layer as the platform images share `base`'s. A build mounts the one of its platform image read-only
+into each cargo step's container (`docker run --mount type=image`), pulled by the leaf digest of the
+platform image's architecture; the digest table pins them beside the platform images, and the
+release signs every leaf, as a build pulls the leaves. Archives are the bytes of 1.0.24 but on wasm,
+where the sysroot's path in the archives' name table moves with the sysroot.
+
+The cost is a floor: an image mount takes Docker Engine 28 or later, which every GitHub-hosted
+Ubuntu runner had when this was measured, and which the CLI checks before it mounts a tool.
+
 ## See also
 
 - Related ADRs: ADR-0005 (wasi platform), ADR-0006 (rust bindings), ADR-0007 (`cargo:` imports)

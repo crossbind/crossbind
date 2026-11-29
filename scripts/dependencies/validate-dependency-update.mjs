@@ -41,7 +41,7 @@ export function dependencyPathAllowed(proposal, file) {
                 (proposal.current.split('.')[0] !== proposal.target.split('.')[0] && path.basename(file) === 'package.json')
             );
         case 'rust':
-            return ['tooling/docker/base.Dockerfile', 'tooling/docker/rust-sysroot.Dockerfile', 'tooling/docker/licenses-README.md'].includes(file);
+            return ['tooling/docker/rust.Dockerfile', 'tooling/docker/rust-sysroot.Dockerfile', 'tooling/docker/licenses-README.md'].includes(file);
         case 'debian':
             return ['tooling/docker/base.Dockerfile', 'tooling/docker/linux.Dockerfile'].includes(file);
         case 'swig':
@@ -93,6 +93,9 @@ function validateToolchain(proposal, platform) {
         return;
     }
     if (proposal.component === 'android-ndk') {
+        // The smoke mounts the Rust tool image of the android image, as a build does.
+        run('pnpm', ['build:rust:amd64'], { cwd: path.join(ROOT, 'tooling/docker') });
+        run('pnpm', ['build:rust-android'], { cwd: path.join(ROOT, 'tooling/docker') });
         run('pnpm', ['build:base:amd64'], { cwd: path.join(ROOT, 'tooling/docker') });
         run('pnpm', ['build:android'], { cwd: path.join(ROOT, 'tooling/docker') });
         run('pnpm', ['build:android-app'], { cwd: path.join(ROOT, 'tooling/docker') });
@@ -102,7 +105,9 @@ function validateToolchain(proposal, platform) {
     run('pnpm', ['build:family'], { cwd: path.join(ROOT, 'tooling/docker') });
     run(process.execPath, ['scripts/smoke-images.js', 'base:amd64', 'web:amd64', 'android:amd64', 'android-app:amd64']);
     run('pnpm', ['run', 'gate:pinned-local-sysroot']);
-    run('pnpm', ['run', 'check:release:web'], { environment: { CROSSBIND_IMAGE_WEB: 'crossbind/web:dev-amd64' } });
+    run('pnpm', ['run', 'check:release:web'], {
+        environment: { CROSSBIND_IMAGE_WEB: 'crossbind/web:dev-amd64', CROSSBIND_TOOL_RUST_WEB: 'crossbind/rust-web:dev-amd64' },
+    });
 }
 
 export function validateChangeScope(proposal) {
