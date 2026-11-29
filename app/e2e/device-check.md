@@ -5,8 +5,8 @@ Each step says what it must show; a step that shows otherwise is written down wi
 
 ## Learn and the Playground, with no account
 
-1. Open the app: it opens on Learn, with the tutorial's steps by part, and the tabs Learn, Playground and Settings at
-   the bottom of the screen, above the system's own bar.
+1. Open the app: it opens on Learn, with the tutorial's steps by part, and the tabs Learn, Playground, Projects and
+   Settings at the bottom of the screen, above the system's own bar.
 2. Open 1.1 A function and press Run: the output reads `Hello, crossbind!` and `2 + 3 = 5`. Change `'crossbind'` in
    `main.js` and press Run again: the output has the new name.
 3. Wait two seconds, quit the app and open it again: 1.1's `main.js` still has the change. Change it once more and
@@ -16,7 +16,7 @@ Each step says what it must show; a step that shows otherwise is written down wi
 4. Turn on airplane mode. Run three steps and three samples of the Playground, among them 4.1 A library in your C++ and
    the sample SQLite: each prints its output, and nothing says the network is needed.
 5. In the Playground, change a line of `native.cpp`: Run is off, and under it reads "Sign in to compile your own C++ and
-   Rust. The samples run as they are." Reset and Discard turn Run on again.
+   Rust. The samples run as they are." with Sign in. Reset and Discard turn Run on again.
 6. Turn the phone's appearance from light to dark and back while a step shows: the app follows each at once, its bars
    with it.
 7. Settings: About names the app's version and the crossbind it was built with; Licenses lists what the app carries,
@@ -24,5 +24,25 @@ Each step says what it must show; a step that shows otherwise is written down wi
 8. With a step's longest output on the screen (3.2 Option and Result, or what the run's R6 line names), the output takes
    at most four fifths of the screen's height, and the tabs stay in view.
 
-Compiling with an account, Projects and Settings' account come with the app's next pull request, and the steps that
-use the device with the one after it; their device checks are added here then.
+## The account, Projects and Settings
+
+1. Projects reads "Sign in to open your projects on this device." Press Sign in: the sheet shows a code and the minutes
+   it works for. Copy code and open page opens crossbind.dev's device page in the phone's browser, the code on the
+   clipboard; enter it there, and type in the app the number the page shows: Projects names the account at its top.
+2. On a computer on the same network, run `crossbind app preview` in a project signed in to the same account, then
+   press Refresh: the project is listed with its address. Tap it: the sheet says it checks the address, then reads
+   "Open <project>?", Runs as the account, From the address. Open shows the project; the preview's own menu closes it,
+   and Projects shows again.
+3. On an iPhone, a link `https://crossbind.dev/open/?s=<session>` from Messages or Notes opens the app with no question,
+   on that session's Open sheet. A link `dev.crossbind.app://open?s=<session>` asks "Open in “crossbind”?" first, and
+   Open opens the same sheet.
+4. In the Playground, change a line of `native.cpp` and press Run: "Compiling…", then the output, and under Run how many
+   compiles are left today. In airplane mode the output reads "Compiling needs the network. The samples run as they
+   are."
+5. Settings: the account with Sign out; Delete account… asks to type delete before its button turns on. Project data
+   lists the project opened in 2; once the project asked for the camera and its user allowed it, Camera reads Allowed
+   with Revoke. Clear data… asks before it clears.
+6. On Android, Back closes a sheet or a page under an area; at an area's root, and on the app's page after a preview
+   ended, it leaves the app.
+
+The steps that use the device come with the app's next pull request; their device checks are added here then.
