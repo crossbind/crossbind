@@ -125,6 +125,18 @@ describe('rustMt', () => {
         expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/rust/current/st']);
     });
 
+    test("cargoBuildInvocation points st at the rust tool's sysroot where one is pinned", async () => {
+        vi.stubEnv('CROSSBIND_TOOL_RUST_WEB', 'crossbind/rust-web:dev');
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const { cargoBuildInvocation } = await importFresh();
+        const { rustflags } = cargoBuildInvocation({
+            target: ST, triple: TRIPLE, targetDir: '/x/target', manifestPath: '/x/Cargo.toml', sysroot: true,
+        });
+        expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/tools/rust/rust/sysroot/current/st']);
+        vi.unstubAllEnvs();
+        vi.restoreAllMocks();
+    });
+
     test('cargoBuildInvocation keeps the nightly rebuild when no sysroot answers', async () => {
         // RUNNER=LOCAL has no image to take a sysroot from until the artifact channel is live.
         const { cargoBuildInvocation } = await importFresh();

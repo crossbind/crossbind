@@ -43,9 +43,12 @@ import { resolveHostPlatform } from './utils/hostPlatform.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbindNapi.js';
 
 import logger from './utils/logger.js';
-import { getDockerImage, getDockerContainerName } from './utils/pullDockerImage.js';
+import pullDockerImage, { getDockerImage, getDockerContainerName } from './utils/pullDockerImage.js';
+import { buildTools } from './utils/buildTools.js';
+import { toolsRunArgs } from './utils/toolImages.js';
 import {
-    RUNNER_PLATFORMS, RUNNER_ROLES, connectCommands, deleteRunner, deploySteps, initRunner, newRunnerToken, runnerHostPort, startRunner,
+    RUNNER_PLATFORMS, RUNNER_ROLES, assertRunnerInit, chooseRunnerTools, connectCommands, deleteRunner, deploySteps, initRunner, newRunnerToken,
+    runnerHostPort, startRunner, toolsNote,
 } from './actions/runnerCommands.js';
 import { cargoHome } from './utils/runCargo.js';
 import { containerRootOf, sourceRoot } from './utils/runPackageSource.js';
@@ -358,6 +361,10 @@ imageArgument(commandDocker.command('create').description('create docker contain
         const sources = sourceNamesOf(state.config);
         // Docker on Linux makes a missing mount source owned by root, which the user's builds cannot write.
         [cargoHome(), ...sources.map((name) => sourceRoot(name))].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+        // The tools the project's builds need, as Rust's for a project with Rust: a step in a container made without one
+        // stops, naming how to make it again.
+        const tools = buildTools(image).filter((tool) => tool.isNeededBy(state.config));
+        if (tools.length > 0) pullDockerImage(image, platform);
         dockerExec([
             'run', '-dit',
             ...(platform ? ['--platform', platform] : []),
@@ -367,6 +374,7 @@ imageArgument(commandDocker.command('create').description('create docker contain
             // source's store and work directories, which every other container build of it uses.
             '-v', `${cargoHome()}:/var/cache/crossbind/cargo`,
             ...sources.flatMap((name) => ['-v', `${sourceRoot(name)}:${containerRootOf(name)}`]),
+            ...toolsRunArgs(tools, getDockerImage(image, platform)),
             getDockerImage(image, platform),
             'bash',
         ]);
@@ -381,15 +389,16 @@ imageArgument(commandDocker.command('stop').description('stop docker container')
 imageArgument(commandDocker.command('delete').description('delete docker container'))
     .action((image) => dockerExec(['rm', dockerContainerName(image)]));
 
-const runnerAction = (fn) => (...args) => {
+const runnerAction = (fn) => async (...args) => {
     try {
-        fn(...args);
+        await fn(...args);
     } catch (e) {
         console.error(e.message);
         process.exit(1);
     }
 };
 const roleOption = () => new Option('--role <role>', 'toolchain image the runner serves').choices(RUNNER_ROLES).default('web');
+const withoutOption = () => new Option('--without <tool...>', 'tool images the builds pin to leave out of the runner (the command names the ones it holds)');
 
 const commandRunner = program.command('runner')
     .description('run the remote build runner that RUNNER=REMOTE sends builds to');
@@ -400,11 +409,12 @@ commandRunner.command('start')
     .option('--port <port>', `host port (default: ${RUNNER_ROLES.map((role) => `${runnerHostPort(role)} for ${role}`).join(', ')})`)
     .option('--host <address>', 'host address to listen on', '127.0.0.1')
     .option('--token <token>', 'token builds must send (default: $CROSSBIND_RUNNER_TOKEN, else a new one)')
+    .addOption(withoutOption())
     .action(runnerAction((options) => {
         const runner = startRunner({
-            role: options.role, port: options.port && Number(options.port), host: options.host, token: options.token,
+            role: options.role, port: options.port && Number(options.port), host: options.host, token: options.token, without: options.without,
         });
-        console.log(`crossbind: ${runner.name} is running. Build against it with:`);
+        console.log(`crossbind: ${runner.name} is running${toolsNote(options.role, runner.tools)}. Build against it with:`);
         connectCommands(options.role, runner.url, runner.displayToken).forEach((line) => console.log(`  ${line}`));
     }));
 
@@ -419,15 +429,19 @@ commandRunner.command('init')
     .addOption(roleOption())
     .option('--dir <dir>', 'folder to write (default: crossbind-runner-<platform>-<role>)')
     .option('--vcpu <count>', 'cloudflare: vCPUs of the container (1-4), with the least memory Cloudflare allows them (default: standard-4)')
-    .action(runnerAction((platform, options) => {
-        const { dir, url } = initRunner({
+    .addOption(withoutOption())
+    .action(runnerAction(async (platform, options) => {
+        const runner = {
             platform,
             role: options.role,
             dir: options.dir ?? `crossbind-runner-${platform}-${options.role}`,
             vcpu: options.vcpu === undefined ? undefined : Number(options.vcpu),
-        });
-        console.log(`crossbind: wrote ${dir}. Deploy it:`);
-        deploySteps(platform, dir, newRunnerToken(), options.role, url).forEach((step) => console.log(`  ${step}`));
+        };
+        assertRunnerInit(runner);
+        const tools = await chooseRunnerTools({ platform, role: options.role, without: options.without });
+        const { dir, url } = initRunner({ ...runner, tools });
+        console.log(`crossbind: wrote ${dir}${toolsNote(options.role, tools)}. Deploy it:`);
+        deploySteps(platform, dir, newRunnerToken(), options.role, url, tools).forEach((step) => console.log(`  ${step}`));
     }));
 
 addSystemCommands(program);

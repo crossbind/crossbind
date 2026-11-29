@@ -114,7 +114,7 @@ describe.skipIf(process.platform === 'win32')('runner server', () => {
         const refused = await fetch(`${runner.url}/v1/missing`, { method: 'POST', body: '{"hashes":[]}' });
 
         expect(health).toEqual({
-            ok: true, protocol: PROTOCOL_VERSION, role: 'web', image: IMAGE,
+            ok: true, protocol: PROTOCOL_VERSION, role: 'web', image: IMAGE, tools: {},
         });
         expect(refused.status).toBe(401);
     });
@@ -341,6 +341,23 @@ describe.skipIf(process.platform === 'win32')('runner server', () => {
 
         expect(mirrored.status).toBe(200);
         expect(other.status).toBe(409);
+    });
+
+    test('takes a step that names its tools only where it holds the same, from any registry, and says which it holds', async () => {
+        const runner = await start({ tools: { rust: 'ghcr.io/crossbind/rust@sha256:3333' } });
+        const step = (tools) => exec(runner.call, {
+            tools, mounts: [mount(runner.live)], cwd: runner.live, argv: ['true'],
+        });
+
+        const held = await step({ rust: 'registry.example.dev/crossbind/rust@sha256:3333' });
+        const other = await step({ rust: 'ghcr.io/crossbind/rust@sha256:4444' });
+        const missing = await step({ zig: 'ghcr.io/acme/zig@sha256:5555' });
+        const health = await (await fetch(`${runner.url}/v1/health`)).json();
+
+        expect(held.status).toBe(200);
+        expect([other.status, other.body.error]).toEqual([409, 'tool mismatch: runner has ghcr.io/crossbind/rust@sha256:3333, build pins ghcr.io/crossbind/rust@sha256:4444']);
+        expect([missing.status, missing.body.error]).toEqual([409, 'this runner has no zig tool, and the build pins ghcr.io/acme/zig@sha256:5555: start or deploy the runner again with it (no --without zig)']);
+        expect(health.tools).toEqual({ rust: 'ghcr.io/crossbind/rust@sha256:3333' });
     });
 
     test('refuses mounts, paths and folders that leave what the runner allows', async () => {

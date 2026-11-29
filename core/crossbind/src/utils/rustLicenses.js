@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { RUST_TOOL_NOTICES, RUST_TOOL_ROOT } from './rustTool.js';
 import toolchainNoticesDir from './toolchainNotices.js';
 
 // What a Rust build links, known where its cargo ran and recorded beside the archive it made, for crossbind licenses,
@@ -8,15 +9,16 @@ import toolchainNoticesDir from './toolchainNotices.js';
 // own notice, which a build copies beside it with the other toolchains' (RUST_NOTICES).
 export const RUST_LICENSES = 'rust-licenses.json';
 
-// What a toolchain keeps of Rust's standard library in its share/doc/rust, the image in /opt/licenses/rust
-// (base.Dockerfile): the notice of the library and of every crate it carries, and the texts of the licenses it names.
+// What a toolchain keeps of Rust's standard library in its share/doc/rust, a platform image in /opt/licenses/rust
+// (base.Dockerfile) and the rust tool in its tree: the notice of the library and of every crate it carries, and the texts
+// of the licenses it names.
 export const RUST_NOTICES = {
     dir: 'rust',
     notice: 'COPYRIGHT-library.html',
     licenses: 'licenses',
     version: 'rustc-version.txt',
 };
-const IMAGE_RUST = '/opt/licenses/rust';
+const CONTAINER_RUST = ['/opt/licenses/rust', `${RUST_TOOL_ROOT}${RUST_TOOL_NOTICES}`];
 
 const TEXT_FILE = /^(licen[cs]e|copying|copyright|notice|unlicense)([._-].*)?$/i;
 // A crate cargo fetched; a path crate is the project's own code.
@@ -172,23 +174,36 @@ export function rustNotice(dir) {
     return { version, licenseText: [`=== ${RUST_NOTICES.notice} ===\n\n${notice}`, textsOf(dir, texts.sort())].filter(Boolean).join('\n\n') };
 }
 
-// The lines a toolchain image's link runs to copy Rust's notice beside the build, into `dir`/rust.
+// The lines a toolchain image's link runs to copy Rust's notice beside the build, into `dir`/rust: the platform image's
+// own, or the rust tool's where the container has it.
 export function rustNoticeScript(dir) {
     const to = `${dir}/${RUST_NOTICES.dir}`;
     return [
-        `if [ -f ${IMAGE_RUST}/${RUST_NOTICES.notice} ]; then mkdir -p ${to} && cp ${IMAGE_RUST}/${RUST_NOTICES.notice} ${to}/ && cp -r ${IMAGE_RUST}/${RUST_NOTICES.licenses} ${to}/; fi`,
+        `for from in ${CONTAINER_RUST.join(' ')}; do if [ -f $from/${RUST_NOTICES.notice} ]; then mkdir -p ${to} && cp $from/${RUST_NOTICES.notice} ${to}/ && cp -r $from/${RUST_NOTICES.licenses} ${to}/; break; fi; done`,
         `if [ -d ${to} ] && command -v rustc >/dev/null 2>&1; then rustc --version > ${to}/${RUST_NOTICES.version}; fi`,
     ];
 }
 
-// The same, from the toolchain of this machine, where a LOCAL build's cargo ran: rustc answers its sysroot and version.
-export function copyHostRustNotice(build, platform, rustc) {
-    const sysroot = rustc(['--print', 'sysroot']).stdout?.trim();
-    const from = sysroot ? path.join(sysroot, 'share', 'doc', 'rust') : null;
+// Rust's notice beside the build, from `from`, a share/doc/rust; `versionOf` tells the rustc that keeps it, or null.
+function copyRustNotice(build, platform, from, versionOf) {
     if (!build || !from || !fs.existsSync(path.join(from, RUST_NOTICES.notice))) return;
     const to = path.join(build, toolchainNoticesDir(platform), RUST_NOTICES.dir);
     fs.mkdirSync(to, { recursive: true });
     fs.copyFileSync(path.join(from, RUST_NOTICES.notice), path.join(to, RUST_NOTICES.notice));
     fs.cpSync(path.join(from, RUST_NOTICES.licenses), path.join(to, RUST_NOTICES.licenses), { recursive: true });
-    fs.writeFileSync(path.join(to, RUST_NOTICES.version), `${rustc(['--version']).stdout?.trim() ?? ''}\n`);
+    const version = versionOf();
+    if (version !== null) fs.writeFileSync(path.join(to, RUST_NOTICES.version), `${version}\n`);
+}
+
+// From the toolchain of this machine, where a LOCAL build's cargo ran: rustc answers its sysroot and version.
+export function copyHostRustNotice(build, platform, rustc) {
+    const sysroot = rustc(['--print', 'sysroot']).stdout?.trim();
+    copyRustNotice(build, platform, sysroot ? path.join(sysroot, 'share', 'doc', 'rust') : null, () => rustc(['--version']).stdout?.trim() ?? '');
+}
+
+// From the notices this machine keeps of the rust tool a container's cargo ran with, where the tool's build wrote its
+// rustc's version.
+export function copyToolRustNotice(build, platform, from) {
+    const versionFile = from ? path.join(from, RUST_NOTICES.version) : null;
+    copyRustNotice(build, platform, from, () => (versionFile && fs.existsSync(versionFile) ? fs.readFileSync(versionFile, 'utf8').trim() : null));
 }

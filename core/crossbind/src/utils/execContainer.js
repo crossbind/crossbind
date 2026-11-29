@@ -14,10 +14,17 @@ function samePath(a, b) {
     return real(a) === real(b);
 }
 
+// A mount's source: an image by its name, a folder by its path.
+const isByName = (mount) => mount.Type === 'image';
+const isSource = (mount, source) => (isByName(mount) ? mount.Name === source : samePath(mount.Source, source));
+
 // docker exec attaches to a container the user created, so nothing else checks what it mounts. A
 // container without a tool's cache mount keeps that cache inside itself, where the host reads paths
 // that were never written: fail first, with the way to fix it.
-export default function assertExecContainer({ name, mounts, workdir, hint, mountNote }) {
+// `pathHas` is a folder the container's PATH has to hold: a tool's bin.
+export default function assertExecContainer({
+    name, mounts, pathHas, workdir, hint, mountNote,
+}) {
     let info;
     try {
         // stderr is dropped: docker's own "No such container" would land before the message below.
@@ -32,12 +39,16 @@ export default function assertExecContainer({ name, mounts, workdir, hint, mount
     }
     for (const [destination, source] of mounts) {
         const mount = (info.Mounts ?? []).find((m) => m.Destination === destination);
-        if (!mount || !samePath(mount.Source, source)) {
-            const found = mount ? ` - it mounts ${mount.Source} there` : '';
+        if (!mount || !isSource(mount, source)) {
+            const found = mount ? ` - it mounts ${isByName(mount) ? mount.Name : mount.Source} there` : '';
             throw new Error(
                 `crossbind: the container '${name}' does not mount ${source} at ${destination}${found}. ${mountNote}\n${hint}`,
             );
         }
+    }
+    const containerPath = (info.Config?.Env ?? []).find((variable) => variable.startsWith('PATH='))?.slice('PATH='.length) ?? '';
+    if (pathHas && !containerPath.split(':').includes(pathHas)) {
+        throw new Error(`crossbind: the container '${name}' has no ${pathHas} on its PATH, as it was made without the tool: remove it with \`docker rm -f ${name}\` and create it again.\n${hint}`);
     }
     // `docker run --workdir` creates the directory; `docker exec --workdir` does not, and the tool
     // dies with an OCI "chdir to cwd" error that names nothing the user can act on.

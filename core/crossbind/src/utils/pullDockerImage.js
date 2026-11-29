@@ -91,7 +91,11 @@ function isImagePresent(ref) {
 }
 
 export default function pullDockerImage(role = 'web', platform) {
-    const ref = getDockerImage(role, platform);
+    pullImage(getDockerImage(role, platform));
+}
+
+// An image this machine lacks, pulled by its reference: a platform image or a tool image.
+export function pullImage(ref) {
     if (pulledRefs.has(ref)) return;
 
     if (!isImagePresent(ref)) {

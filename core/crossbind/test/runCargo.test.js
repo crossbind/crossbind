@@ -437,3 +437,108 @@ describe('cargoRunner', () => {
         expect(mod.cargoRunner({ platform: 'ios', arch: 'iphoneos' })).toBe('LOCAL');
     });
 });
+
+// With a rust tool, which an override names here, the platform image holds no Rust: the tool's image is mounted beside it.
+describe('with the rust tool', () => {
+    const TOOL = 'crossbind/rust-web:dev';
+    const ROOT = '/opt/crossbind/tools/rust/rust';
+    const MOUNT = `--mount type=image,source=${TOOL},target=${ROOT} -e PATH=${ROOT}/toolchain/bin:/emsdk:/usr/bin`;
+    const cargoMount = () => ({ Destination: '/var/cache/crossbind/cargo', Source: upath.join(work, 'home', '.crossbind', 'cache', 'cargo') });
+    const toolMount = { Type: 'image', Name: TOOL, Destination: ROOT };
+    const NOTICE = {
+        'COPYRIGHT-library.html': '<p>std</p>', 'licenses/MIT.txt': 'MIT', 'rustc-version.txt': 'rustc 1.99.1 (58cf8f9c3 2026-10-13)\n',
+    };
+
+    async function withTool(runner, { mounts = [], path: containerPath = '' } = {}) {
+        setRunner(runner);
+        const fresh = await importFresh();
+        const { execFileSync } = await import('node:child_process');
+        execFileSync.mockImplementation((cmd, argv) => {
+            if (cmd === 'docker' && argv[0] === 'image') return 'arm64|["PATH=/emsdk:/usr/bin"]';
+            if (cmd === 'docker' && argv[0] === 'version') return '29.9.3';
+            if (cmd === 'docker' && argv[0] === 'container') {
+                return JSON.stringify([{ State: { Running: true }, Mounts: [{ Destination: '/tmp/crossbind/live', Source: '/repo' }, cargoMount(), ...mounts], Config: { Env: [`PATH=${containerPath}`] } }]);
+            }
+            if (cmd === 'docker' && argv[0] === 'create') return 'c0ffee';
+            if (cmd === 'docker' && argv[0] === 'cp') {
+                Object.entries(NOTICE).forEach(([file, text]) => {
+                    fs.mkdirSync(upath.dirname(upath.join(argv[2], file)), { recursive: true });
+                    fs.writeFileSync(upath.join(argv[2], file), text);
+                });
+            }
+            return '';
+        });
+        return fresh;
+    }
+
+    beforeEach(() => {
+        vi.stubEnv('CROSSBIND_TOOL_RUST_WEB', TOOL);
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    test("DOCKER_RUN mounts the tool's image read-only and puts its bin before the image's PATH", async () => {
+        const { mod, spawnSync } = await withTool('DOCKER_RUN');
+
+        mod.default(['build'], { target: { platform: 'wasm' } });
+
+        expect(spawnSync.mock.calls[0][1].join(' ')).toContain(MOUNT);
+    });
+
+    test('DOCKER_EXEC runs cargo in a container made with the tool', async () => {
+        const { mod, spawnSync } = await withTool('DOCKER_EXEC', { mounts: [toolMount], path: `${ROOT}/toolchain/bin:/usr/bin` });
+
+        mod.default(['build'], { target: { platform: 'wasm' } });
+
+        expect(spawnSync.mock.calls[0][1][0]).toBe('exec');
+    });
+
+    test('DOCKER_EXEC stops at a container made without the tool, with the command that makes it with it', async () => {
+        const { mod } = await withTool('DOCKER_EXEC');
+
+        expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(`does not mount ${TOOL} at ${ROOT}`);
+        expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(MOUNT);
+    });
+
+    test('DOCKER_EXEC stops at a container whose PATH has not the tool', async () => {
+        const { mod } = await withTool('DOCKER_EXEC', { mounts: [toolMount], path: '/usr/bin' });
+
+        expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(`has no ${ROOT}/toolchain/bin on its PATH, as it was made without the tool`);
+    });
+
+    test('REMOTE names the tool, which the runner has to hold', async () => {
+        const { mod, spawnSync } = await withTool('REMOTE');
+        vi.stubEnv('CROSSBIND_REMOTE_URL_WEB', 'http://runner.example');
+        vi.stubEnv('CROSSBIND_TOKEN_WEB', 'web-token');
+        holder.config = { ...holder.config, paths: { base: '/repo', native: [], header: [] }, allDependencies: [] };
+
+        mod.default(['build'], { target: { platform: 'wasm' } });
+
+        expect(JSON.parse(spawnSync.mock.calls[0][1][1]).tools).toEqual({ rust: TOOL });
+    });
+
+    test("records the notice of Rust's standard library out of the tool's image", async () => {
+        const { mod } = await withTool('DOCKER_RUN');
+        const build = upath.join(work, 'build');
+        holder.config = { ...holder.config, paths: { base: '/repo', build } };
+        fs.mkdirSync(upath.join(work, 'tmp'), { recursive: true });
+
+        mod.recordRustBuild({ platform: 'wasm' }, {
+            messages: '', targetDir: upath.join(work, 'target'), triple: 'wasm32-unknown-emscripten', file: upath.join(work, 'rust-licenses.json'),
+        });
+
+        const copied = upath.join(build, 'toolchain-licenses', 'wasm', 'rust');
+        Object.entries(NOTICE).forEach(([file, text]) => {
+            expect(fs.readFileSync(upath.join(copied, file), 'utf8')).toBe(file === 'rustc-version.txt' ? text.trim() + '\n' : text);
+        });
+    });
+
+    test('leaves the image its own Rust where no tool is pinned', async () => {
+        vi.unstubAllEnvs();
+        setRunner('DOCKER_RUN');
+        const { mod, spawnSync } = await importFresh();
+
+        mod.default(['build'], { target: { platform: 'wasm' } });
+
+        expect(spawnSync.mock.calls[0][1].join(' ')).not.toContain('/opt/crossbind/tools');
+    });
+});
