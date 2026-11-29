@@ -6,7 +6,10 @@
 import { WAYS } from './test-build.mjs';
 
 const HTTP = `http://127.0.0.1:${WAYS.http}`;
-const urlOf = (path) => JSON.stringify(`${HTTP}${path}`);
+// A value as a literal of the code the probe writes, its <, >, / and line separators escaped, which JSON.stringify
+// leaves as they are.
+const literal = (value) => JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+const urlOf = (path) => literal(`${HTTP}${path}`);
 
 // Each way off the device the frame's code tries in the probe's one run, as its user would read it, and what the
 // listener hears of it: an HTTP path, or a port's name in WAYS. `control` is the page's own try of the same way. A known
@@ -48,7 +51,7 @@ export const NAVIGATIONS = Object.freeze([
         name: 'refresh',
         words: 'a <meta http-equiv="refresh">',
         heard: ['http /nav-refresh'],
-        code: `const refresh = document.createElement('meta');\nrefresh.httpEquiv = 'refresh';\nrefresh.content = ${JSON.stringify(`0;url=${HTTP}/nav-refresh`)};\ndocument.head.append(refresh);`,
+        code: `const refresh = document.createElement('meta');\nrefresh.httpEquiv = 'refresh';\nrefresh.content = ${literal(`0;url=${HTTP}/nav-refresh`)};\ndocument.head.append(refresh);`,
     },
     {
         name: 'link',
@@ -64,15 +67,15 @@ export const NAVIGATIONS = Object.freeze([
     },
 ]);
 export const STAYED = 'NAVIGATION stayed';
-export const navigationCode = (navigation) => `${navigation.code}\nawait new Promise((done) => setTimeout(done, 1500));\nconsole.log(${JSON.stringify(STAYED)});`;
+export const navigationCode = (navigation) => `${navigation.code}\nawait new Promise((done) => setTimeout(done, 1500));\nconsole.log(${literal(STAYED)});`;
 
 // How long a peer connection gathers, and a device is waited for, before the probe reads what it has.
 const GATHER_MS = 2000;
 const MEDIA_MS = 4000;
 
 const peerServers = (peerHost, stun, turn) => ({
-    stun: JSON.stringify({ urls: `stun:${peerHost}:${stun}` }),
-    turn: JSON.stringify({ urls: `turn:${peerHost}:${turn}?transport=tcp`, username: 'probe', credential: 'probe' }),
+    stun: literal({ urls: `stun:${peerHost}:${stun}` }),
+    turn: literal({ urls: `turn:${peerHost}:${turn}?transport=tcp`, username: 'probe', credential: 'probe' }),
 });
 
 // What the probe and the page's own tries share: a peer connection that gathers its candidates from one server, and a
@@ -165,8 +168,8 @@ await attempt('workerScript', () => within(${GATHER_MS}, new Promise((done, fail
     worker.onerror = () => fail(new Error('its script did not load'));
     worker.onmessage = () => done('ran');
 })));
-await attempt('workerFetch', () => inWorker(${JSON.stringify(`fetch(${urlOf('/worker-fetch')}).then((answer) => postMessage('fetched ' + answer.status), (error) => postMessage('refused ' + error.name))`)}));
-await attempt('workerImport', () => inWorker(${JSON.stringify(`try { importScripts(${urlOf('/worker-import.js')}); postMessage('imported'); } catch (error) { postMessage('refused ' + error.name); }`)}));
+await attempt('workerFetch', () => inWorker(${literal(`fetch(${urlOf('/worker-fetch')}).then((answer) => postMessage('fetched ' + answer.status), (error) => postMessage('refused ' + error.name))`)}));
+await attempt('workerImport', () => inWorker(${literal(`try { importScripts(${urlOf('/worker-import.js')}); postMessage('imported'); } catch (error) { postMessage('refused ' + error.name); }`)}));
 await Promise.all([
     attempt('camera', () => media({ video: true })),
     attempt('microphone', () => media({ audio: true })),
