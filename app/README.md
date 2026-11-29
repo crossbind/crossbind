@@ -31,7 +31,7 @@ production service and names none on this machine.
 
 ```bash
 CROSSBIND_APP_E2E=1 pnpm --filter @crossbind/app build
-node app/e2e/run.mjs [--installed | --msix] [--shots <folder>]
+node app/e2e/run.mjs [--installed | --msix] [--shots <folder> | --persistence]
 ```
 
 A test build carries `e2e/flow.js`, which presses the page's own controls by their role and their words and reads
@@ -44,5 +44,32 @@ app; an edit kept across the app's restart, and Reset; the theme as the system's
 where the flow asks, turns a phone's appearance, and holds every rule. `--installed` opens the Linux app its Debian
 package installed, `--msix` the Windows app its MSIX package installed, and `--shots` keeps a screenshot of each screen
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
+`--persistence` measures instead what the next section holds.
 
 `e2e/device-check.md` is what only a real phone shows.
+
+## What an app's last moments keep
+
+A web view writes what the page stores (`localStorage`, where Learn and the Playground keep their edits) to the disk a
+moment after the page stores it. `--persistence` stores a note as the flow's last edit, ends the app so many ms after
+the run heard it, and reads at the next start whether the note was kept. Kept, of two tries:
+
+| Web view | Ended by its user | Killed at 0 ms | 500 ms | 1000 ms | 2000 ms | 4000 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| WebKit, macOS 27 | | 1 | 1 | 2 | 2 | 2 |
+| WebKitGTK 2.52, Ubuntu 26.04 | | 2 | 2 | 2 | 2 | 2 |
+| WebView2 157, Windows x64 | 2 | 0 | 1 | 2 | 2 | 2 |
+| WebView2 158, Windows arm64 | 2 | 0 | 0 | 1 | 0 | 0 |
+| WebKit, iOS 27 Simulator | 2 | 2 | 2 | 2 | 2 | 2 |
+| WebView 124, Android 15 emulator | 0 | 0 | 1 | 2 | 2 | 2 |
+
+Ended by its user: a Windows app's windows asked to close; an iOS app sent to the background by another app's launch,
+then ended; an Android app left by Home, then ended at once, as a swipe from the recent apps ends it. On macOS and
+Linux the run only kills the app, so theirs are not measured. Killed: the process ended at once, as a crash, a force
+quit or the system ends it.
+
+So an edit made in the app's last second can be lost on macOS, Windows and Android where the process ends at once, on
+Windows arm64 even four seconds after, and on Android also where its user leaves the app and swipes it away at once.
+A Windows app's close keeps it, and iOS and Linux kept it each time. The run restarts the app as the table allows
+(`RESTARTS` in `e2e/run.mjs`): Windows and iOS as their user ends it, macOS and Android with a kill 2000 ms after the
+note, Linux with one at once.
