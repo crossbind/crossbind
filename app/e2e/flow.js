@@ -11,6 +11,8 @@ const RUN_MS = 60000;
 const THEME_MS = 30000;
 const SHOT_MS = 1500;
 const SETTLE_MS = 500;
+// How long an edit holds a run, to be seen while it goes.
+const HELD_RUN_MS = 2000;
 const STATUS_BAR = 44;
 const KEPT = "console.log('kept across a restart');";
 // Android's log cuts a line past about 4 KB, so a longer report goes as parts the run joins.
@@ -290,6 +292,35 @@ async function checkInset() {
     view.scrollTo(0, 0);
 }
 
+// Reset while a run goes, as its user meets it: asked, and then a run started from the keyboard, which closes the
+// question; while it goes, Stop in Run's place and neither Reset nor its question, and both back once it has ended.
+async function checkResetWhileRunning(where) {
+    if (where === 'learn') {
+        await openStep('1.1 A function');
+    } else {
+        await go('Playground');
+        await pick('Sample', 'function');
+    }
+    await discardEdits();
+    const bench = area().querySelector('.bench');
+    await press('tab', 'main.js');
+    await type('main.js', `${(await control('textbox', 'main.js')).value}\nawait new Promise((done) => setTimeout(done, ${HELD_RUN_MS}));\n`);
+    await press('button', 'Reset', bench);
+    await control('button', 'Discard', bench);
+    bench.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+    const state = () => ({
+        stop: Boolean(find('button', 'Stop', bench)), run: Boolean(find('button', 'Run', bench)), reset: Boolean(find('button', 'Reset', bench)), asking: Boolean(bench.querySelector('.ask')),
+    });
+    await waitFor(() => document.querySelector('iframe'), RUN_MS, 'the run');
+    await sleep(SETTLE_MS);
+    const during = state();
+    await waitFor(() => !document.querySelector('iframe'), RUN_MS, "the run's end");
+    await sleep(SETTLE_MS);
+    const after = state();
+    await discardEdits();
+    say('RUNNING', { where, during, after });
+}
+
 // Settings' Licenses as its user meets it: each row, its name and what it says under it, and the row of Rust's own
 // library closed, with no text on the page, until its user opens it, its text there once it is open and gone once closed.
 async function checkLicenses() {
@@ -389,6 +420,8 @@ async function flow() {
         await checkPlayground();
         await checkReset('learn');
         await checkReset('playground');
+        await checkResetWhileRunning('learn');
+        await checkResetWhileRunning('playground');
         say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
         await checkInset();
         await checkLicenses();

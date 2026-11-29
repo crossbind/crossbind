@@ -14,7 +14,8 @@ const textOf = (project, name) => (name === CONFIG ? configSource([...project.pa
 
 // Where a project is read, run and answered: its files' tabs, the open file's editor, Run and Reset, why Run is off, and
 // the output. A project runs while the sample's prebuilt module serves it; one that needs a compile has Run off and
-// says why under it. Reset shows once a file is edited, and asks in its own row before it discards the edits.
+// says why under it. Reset shows once a file is edited, and asks in its own row before it discards the edits; while a
+// run goes, Stop stands in Run's place, and neither Reset nor its question is offered.
 // `grow` fills the bench's container, else the editor is as tall as the open file.
 export default function Bench({
     sample, project, runner, offWords, grow = false, onEdit, onReset,
@@ -28,7 +29,10 @@ export default function Bench({
     const isIdle = runner.phase === 'idle';
     const height = grow ? undefined : fitHeight(textOf(project, shown), LINE_PX);
     const lines = runner.lines.filter((line) => line.stream !== 'done');
-    const run = () => runner.run({ sampleId: sample.id, project, original: sample.project });
+    const run = () => {
+        setAsking(false);
+        runner.run({ sampleId: sample.id, project, original: sample.project });
+    };
     const discard = () => {
         setAsking(false);
         onReset();
@@ -59,7 +63,7 @@ export default function Bench({
                 />
             </div>
             <div class="tools">
-                {isAsking && isEdited ? (
+                {isAsking && isEdited && isIdle ? (
                     <>
                         <span class="ask">Discard your changes?</span>
                         <button type="button" class="quiet" onClick={() => setAsking(false)}>Keep</button>
@@ -70,7 +74,7 @@ export default function Bench({
                         {runner.phase === 'running'
                             ? <button type="button" class="run" onClick={runner.stop}>Stop</button>
                             : <button type="button" class="run" disabled={!isIdle || !isServed} title={isServed ? undefined : offWords} onClick={run}>Run</button>}
-                        {isEdited && <button type="button" class="quiet" onClick={() => setAsking(true)}>Reset</button>}
+                        {isEdited && isIdle && <button type="button" class="quiet" onClick={() => setAsking(true)}>Reset</button>}
                     </>
                 )}
             </div>
