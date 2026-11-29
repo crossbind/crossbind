@@ -66,6 +66,22 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
+    test('writes the project anew in the folder it had, emptied, which a container that holds the folder goes on seeing', () => {
+        const root = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-gradle-')));
+        const to = upath.join(root, 'demo-app-android');
+        const write = () => writeGradleProject(to, { parts: [part(root, 'x86_64')], id: 'com.example.demo', label: 'Demo', version: { name: '1.0.0', code: 1 } });
+        write();
+        const { ino } = fs.statSync(to);
+        fs.writeFileSync(upath.join(to, 'stale.txt'), 'from an earlier build');
+
+        write();
+
+        expect(fs.statSync(to).ino).toBe(ino);
+        expect(fs.existsSync(upath.join(to, 'stale.txt'))).toBe(false);
+        expect(fs.existsSync(upath.join(to, 'app', 'src', 'main', 'AndroidManifest.xml'))).toBe(true);
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
     test('asks Maven for nothing the android-app image did not resolve, so the image builds it offline', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const to = path.join(root, 'demo-app-android');

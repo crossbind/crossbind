@@ -297,7 +297,10 @@ export default function writeGradleProject(to, {
         fs.readFileSync(path.join(resolveAppHostRoot(), 'android-verification-metadata.xml'), 'utf8'),
         maven.map(({ name: extension, verification: file }) => ({ name: extension, xml: fs.readFileSync(file, 'utf8') })),
     ) : null;
-    fs.rmSync(to, { recursive: true, force: true });
+    // The project's folder stays, emptied: a container that holds it, as a development session's Gradle does, may for a
+    // moment see a folder made anew as the one removed, and Gradle starts there in a folder that is gone.
+    fs.mkdirSync(to, { recursive: true });
+    fs.readdirSync(to).forEach((entry) => fs.rmSync(path.join(to, entry), { recursive: true, force: true }));
     fs.cpSync(path.join(resolveAppHostRoot(), 'android'), to, { recursive: true });
     if (verification) fs.writeFileSync(path.join(to, 'gradle', 'verification-metadata.xml'), verification);
     const main = path.join(to, 'app', 'src', 'main');
