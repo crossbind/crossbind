@@ -27,7 +27,8 @@ export const preview = {
     // Serves the session check() answered last and gives { url }, which the page goes to.
     open: async (session) => invoke('preview.open', { session }),
     close: async () => invoke('preview.close'),
-    // The playground's compile, signed in: { status, ...what crossbind cloud answered }.
+    // The playground's compile, signed in: { status, ...what crossbind cloud answered }. One whose token the cloud no
+    // longer takes signs the device out, and rejects with the words to sign in.
     compile: async ({ files, packages }) => invoke('preview.compile', { files, packages }),
     removeSnapshot: async (session) => invoke('preview.removeSnapshot', { session }),
     // The projects opened on this device, signed in or not, in the order of their names: { projects: [{ id, name, account,
