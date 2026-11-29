@@ -570,22 +570,22 @@ export async function buildExampleDemos({ channel, only = null } = {}) {
     return manifest;
 }
 
-// What a sample's module carries, as `crossbind licenses` lists a wasm build's, in `dist`/licenses.json. Answers the
-// file's hash.
-async function writeSampleLicenses(project, dist) {
+// What a sample's module carries, as `crossbind licenses` lists a wasm build's, in `file`. Answers its hash.
+async function writeSampleLicenses(project, file) {
     const cli = path.join(project, 'node_modules', 'crossbind', 'src', 'bin.js');
-    const file = path.join(dist, 'licenses.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     await run(process.execPath, [cli, 'licenses', '--platform', 'wasm', '--json', file], project);
     return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
 
-// The playground's samples alone, each one's module as the demo build makes it and the licenses of what it carries,
-// for the crossbind app (app/), which carries them in `root`/<sample>/ beside samples.json: the sources each was built
-// from, its bytes and its licenses' hash.
-export async function buildSampleModules(root) {
+// The playground's samples alone, each one's module as the demo build makes it, for the crossbind app (app/), which
+// carries them in `root`/<sample>/ beside samples.json: the sources each was built from, its bytes and its licenses'
+// hash. The licenses of what each carries go to `licensesRoot`/<sample>.json, which the app's build reads.
+export async function buildSampleModules(root, licensesRoot) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-samples-'));
     const modules = sampleModules(workspace);
     fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(licensesRoot, { recursive: true, force: true });
     const samples = [];
     for (const { id } of SAMPLE_LIST) {
         log(`sample-${id}: building a playground sample with this repository's crossbind`);
@@ -593,7 +593,8 @@ export async function buildSampleModules(root) {
         const dist = path.join(root, id);
         writeSampleProject(id, project, modules);
         const bytes = await buildSampleModule(project, dist);
-        samples.push({ id, sources: sampleSourceHash(id), bytes, licenses: await writeSampleLicenses(project, dist) });
+        const licenses = await writeSampleLicenses(project, path.join(licensesRoot, `${id}.json`));
+        samples.push({ id, sources: sampleSourceHash(id), bytes, licenses });
     }
     fs.writeFileSync(path.join(root, 'samples.json'), `${JSON.stringify({ samples }, null, 2)}\n`);
     fs.rmSync(workspace, { recursive: true, force: true });

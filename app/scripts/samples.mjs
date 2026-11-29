@@ -9,16 +9,18 @@ import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 // page under samples/<id>/, so that Learn and the Playground run them with no compile and no network. Needs Docker's
 // pinned web image. Generated, not committed.
 export const SAMPLES_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'samples');
+// The licenses of what each sample's module carries, which the app's build reads into its list, out of the page's
+// files: Vite copies public/ whole.
+export const SAMPLE_LICENSES_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'samples-licenses');
 const MANIFEST = 'samples.json';
-const LICENSES = 'licenses.json';
 const MB = 1024 * 1024;
 const AGAIN = 'run `pnpm --filter @crossbind/app samples` again';
 
 const hashOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 // Why the samples in `root` cannot go into the app, or null: each sample's module is there, built from its sources as
-// they are now, and beside it the licenses of what it carries that its build wrote, which the manifest records.
-export function samplesProblem(root = SAMPLES_ROOT) {
+// they are now, and in `licensesRoot` the licenses of what it carries that its build wrote, which the manifest records.
+export function samplesProblem(root = SAMPLES_ROOT, licensesRoot = SAMPLE_LICENSES_ROOT) {
     const manifest = path.join(root, MANIFEST);
     if (!fs.existsSync(manifest)) return 'the samples are not built: run `pnpm --filter @crossbind/app samples` first';
     const built = new Map(JSON.parse(fs.readFileSync(manifest, 'utf8')).samples.map((sample) => [sample.id, sample]));
@@ -26,7 +28,7 @@ export function samplesProblem(root = SAMPLES_ROOT) {
         || !['sample.js', 'sample.wasm', 'imports.json'].every((name) => fs.existsSync(path.join(root, id, name))));
     if (stale.length) return `the samples ${stale.map(({ id }) => id).join(', ')} changed since they were built: ${AGAIN}`;
     const unlisted = SAMPLE_LIST.filter(({ id }) => {
-        const file = path.join(root, id, LICENSES);
+        const file = path.join(licensesRoot, `${id}.json`);
         return !fs.existsSync(file) || built.get(id)?.licenses !== hashOf(file);
     });
     if (unlisted.length) return `the licenses of the samples ${unlisted.map(({ id }) => id).join(', ')} are missing or older than the samples: ${AGAIN}`;
@@ -39,8 +41,8 @@ const entryOf = (row) => ({
 });
 
 // What the samples' modules carry, as entries of the page's list.
-export const sampleLicenses = (root = SAMPLES_ROOT) => SAMPLE_LIST
-    .flatMap(({ id }) => JSON.parse(fs.readFileSync(path.join(root, id, LICENSES), 'utf8')).map(entryOf));
+export const sampleLicenses = (licensesRoot = SAMPLE_LICENSES_ROOT) => SAMPLE_LIST
+    .flatMap(({ id }) => JSON.parse(fs.readFileSync(path.join(licensesRoot, `${id}.json`), 'utf8')).map(entryOf));
 
 // The page's list with the samples' entries, each component once for each version, by name.
 export function withSampleLicenses(listed, samples) {
@@ -51,7 +53,7 @@ export function withSampleLicenses(listed, samples) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    const samples = await buildSampleModules(SAMPLES_ROOT);
+    const samples = await buildSampleModules(SAMPLES_ROOT, SAMPLE_LICENSES_ROOT);
     const bytes = samples.reduce((total, sample) => total + sample.bytes, 0);
     process.stderr.write(`${samples.length} samples in ${SAMPLES_ROOT}: ${(bytes / MB).toFixed(1)} MB\n`);
 }

@@ -24,8 +24,9 @@ pnpm --filter @crossbind/app test      # the page's own parts and the config
 ```
 
 The samples are built as the site's demo build builds them (`scripts/site/build-example-demos.mjs`), generated and not
-committed, each with the licenses of what its module carries (`crossbind licenses --platform wasm`), which Settings'
-Licenses lists with the page's and the host's; a build stops when they are missing or older than their sources. The app's config asks crossbind cloud's
+committed, each with the licenses of what its module carries (`crossbind licenses --platform wasm`, in `samples-licenses/`,
+which the page does not carry), which the app's build lists in Settings' Licenses with the page's and the host's; a build
+stops when they are missing or older than their sources. The app's config asks crossbind cloud's
 production service and names none on this machine.
 
 ## The app's own run

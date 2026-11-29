@@ -76,7 +76,10 @@ jobs:
                   name: crossbind-app-samples
                   if-no-files-found: error
                   overwrite: true
-                  path: app/public/samples/
+                  # Their common folder, app/, is the artifact's root: a leg restores both into app.
+                  path: |
+                      app/public/samples/
+                      app/samples-licenses/
                   retention-days: 1
     bridge-tools:
         needs: tested
@@ -131,7 +134,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-samples
-                  path: app/public/samples
+                  path: app
             - name: Stand in for Docker, SWIG and emscripten, which the leg must not use
               run: |
                   mkdir -p "$RUNNER_TEMP/stand-ins"
@@ -213,7 +216,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-samples
-                  path: app/public/samples
+                  path: app
             - name: Stand in for Docker, SWIG and emscripten, which the leg must not use
               run: |
                   mkdir -p "$RUNNER_TEMP/stand-ins"
@@ -275,7 +278,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-samples
-                  path: app/public/samples
+                  path: app
             - name: Build the app as its run's test build
               run: pnpm --filter=@crossbind/app run build
             - name: Install the app's Debian package, whose dependencies bring the WebKitGTK it runs on
@@ -326,7 +329,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-samples
-                  path: app/public/samples
+                  path: app
             - name: Make a throwaway key, with which the build signs the app and its package
               run: >-
                   keytool -genkeypair -alias "crossbind e2e" -keyalg RSA -keysize 2048 -validity 2 -dname "CN=crossbind e2e"
@@ -445,7 +448,7 @@ jobs:
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: crossbind-app-samples
-                  path: app/public/samples
+                  path: app
             - name: Build the app as its run's test build
               run: pnpm --filter=@crossbind/app run build
             - name: Enable KVM
