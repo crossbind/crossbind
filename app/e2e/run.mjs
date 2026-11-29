@@ -94,6 +94,8 @@ let opened = null;
 let stand = null;
 // Where the run's last link was handed among what the flow said.
 let linkedAt = null;
+// What Android resumed after the app, once Back at an area's root left it: BACK says it.
+let leftAfterBack = null;
 let built = null;
 let device = null;
 let adb = null;
@@ -393,12 +395,15 @@ async function linePrinted(from, pattern, what) {
 async function pressBack(isLeaving) {
     execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_BACK']);
     if (!isLeaving) return { left: false };
-    const resumed = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1];
-    for (let tries = 0; resumed() === TEST_ID; tries += 1) {
-        if (tries > 50) throw new Error(`Back on the app's page at an area's root did not leave the app: ${TEST_ID} is still resumed`);
+    const resumed = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1] ?? null;
+    // A moment with no activity resumed, between the app's and the next, is no leave: the run waits for the next.
+    let left = resumed();
+    for (let tries = 0; left === null || left === TEST_ID; tries += 1) {
+        if (tries > 50) throw new Error(`Back on the app's page at an area's root did not leave the app: ${left ?? 'no activity'} is resumed`);
         await sleep(300);
+        left = resumed();
     }
-    const left = resumed();
+    leftAfterBack = left;
     await endAppKept();
     await launch();
     return { left };
@@ -656,7 +661,8 @@ function checks() {
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
     const account = accountProblems({
-        one, terminal: stand.terminal, names: stand.names, secrets: stand.secrets, output: output.join('\n'), isPhone, isAndroid: platform === 'android', canPressMenu: platform === 'android' || leg === 'windows',
+        one: (what) => (what === 'BACK' && one('BACK') ? { ...one('BACK'), left: leftAfterBack } : one(what)),
+        terminal: stand.terminal, names: stand.names, secrets: stand.secrets, output: output.join('\n'), isPhone, isAndroid: platform === 'android', canPressMenu: platform === 'android' || leg === 'windows',
     });
     console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
     problems.push(...account.problems);
