@@ -1,5 +1,6 @@
 import { COMPILE_OFF } from '../src/parts.js';
 import { sweepProblems } from './stand-in.mjs';
+import { TEST_ID } from './test-build.mjs';
 
 // What the flow's part of the account, Projects and Settings reported (e2e/account.js), each held to its rule: the
 // page's own words where the drawing has them, the extension's words where it gives them, as it gives them.
@@ -103,7 +104,7 @@ export function accountProblems({
     check(account?.blocks.length > 0 && account.blocks.every((block) => block.side === 'account deleted'), `after the deletion the projects read ${shown(account?.blocks)}`);
 
     const back = one('BACK');
-    check(!isAndroid || (back?.page && back.sheet), `Back on Android left ${shown(back)}`);
+    check(!isAndroid || (back?.page && back.sheet && typeof back.left === 'string' && back.left !== TEST_ID), `Back on Android left ${shown(back)}`);
     check(one('COLDLINK')?.title === `Open ${DEV}?`, `a link at a cold start opened ${shown(one('COLDLINK'))}`);
 
     // The sweep of the app's own functions by a project's page, in the app's own build.
