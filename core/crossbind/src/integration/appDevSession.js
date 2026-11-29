@@ -41,7 +41,9 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
         const changed = await buildProjectApp(target);
         if (!isMobile() || (!changed && mobileApp)) return changed;
         // A mobile app links in Xcode or packages in Gradle, as a desktop host links in its build: before the app that
-        // runs gives way. Its project holds no page, which the dev server serves.
+        // runs gives way. Its project holds no page, which the dev server serves. One that fails to package leaves no app,
+        // so the next build packages again, its host maybe new though that build makes none.
+        mobileApp = null;
         const project = publishApp(target, { to: `${state.config.paths.build}/${appOutputName(target)}.debug` });
         if (target.platform === 'android') mobileApp = buildApk(project);
         else mobileApp = iosDevice ? buildForIosDevice(project, iosDevice) : buildForSimulator(project, 'Debug');
