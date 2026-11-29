@@ -650,6 +650,19 @@ export async function vendoringLibraries() {
 const CRATES_IO = /^(registry\+https:\/\/github\.com\/rust-lang\/crates\.io-index|sparse\+https:\/\/index\.crates\.io\/?)$/;
 const RUST_STD_LICENSE = 'Apache-2.0 OR MIT';
 
+// Where a crate's source is, from its record, which a package's prebuilt brings as a download's data: its page on
+// crates.io, or the https address its source names past its `+`; any other scheme gives none.
+function crateSourceUrl({ name, version, source }) {
+    if (typeof source !== 'string') return null;
+    if (CRATES_IO.test(source)) return `https://crates.io/crates/${encodeURIComponent(name)}/${encodeURIComponent(version)}`;
+    try {
+        const address = new URL(source.replace(/^[a-z]+\+/, '').replace(/[?#].*$/, ''));
+        return address.protocol === 'https:' ? address.href : null;
+    } catch {
+        return null;
+    }
+}
+
 // A license file a crate's manifest names and its build did not read: outside its source, or no regular file of it.
 const unreadLicenseFile = ({ file, isOutside }) => `its manifest names ${JSON.stringify(file)} as its license file, ${isOutside ? 'outside its source' : 'which is no regular file of its source'}, and it was not read`;
 
@@ -668,9 +681,7 @@ const crateRow = (crate) => ({
     ].join('; '),
     licenseFileUnread: crate.licenseFileUnread ?? null,
     sha256: null,
-    sourceUrl: CRATES_IO.test(crate.source)
-        ? `https://crates.io/crates/${crate.name}/${crate.version}`
-        : crate.source.replace(/^[a-z]+\+/, '').replace(/[?#].*$/, ''),
+    sourceUrl: crateSourceUrl(crate),
     licenseText: crate.licenseText,
     isCopyleft: isCopyleft(crate.license),
     isRust: true,

@@ -806,6 +806,33 @@ describe('collectLicenseRows for a build with Rust', () => {
         expect(rows.map((row) => row.name)).toEqual(['memchr', 'rust-std', 'semver']);
     });
 
+    test("gives a crate an address where its record's source names an https one, and none for any other scheme", async () => {
+        const at = (name, source) => ({ ...SEMVER, name, source });
+        appArchive([
+            at('semver', CRATES_IO),
+            at('git-https', 'git+https://github.com/dtolnay/semver.git?rev=abc#semver@1.0.29'),
+            at('git-ssh', 'git+ssh://git@github.com/dtolnay/semver.git#semver@1.0.29'),
+            at('file-registry', 'registry+file:///home/someone/registry'),
+            at('http-index', 'sparse+http://index.example.com/'),
+            at('script', 'javascript:alert(1)'),
+            at('number', 42),
+        ]);
+        rustNoticeOf('wasm');
+
+        const rows = await collectLicenseRows('wasm');
+        const urls = Object.fromEntries(rows.filter((row) => row.isCrate).map((row) => [row.name, row.sourceUrl]));
+
+        expect(urls).toEqual({
+            semver: 'https://crates.io/crates/semver/1.0.28',
+            'git-https': 'https://github.com/dtolnay/semver.git',
+            'git-ssh': null,
+            'file-registry': null,
+            'http-index': null,
+            script: null,
+            number: null,
+        });
+    });
+
     test('lists no Rust for a build with none', async () => {
         rustNoticeOf('wasm');
 
