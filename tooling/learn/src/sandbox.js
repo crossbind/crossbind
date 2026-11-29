@@ -6,8 +6,9 @@ const STREAMS = new Set(['log', 'stdout', 'stderr', 'warn', 'error']);
 
 const randomToken = () => `crossbind-${[...crypto.getRandomValues(new Uint8Array(12))].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 
-// Runs the compiled module and main.js in a fresh frame with an opaque origin (see sandbox.html):
-// it can reach neither this page, its cookies nor the network. `imports` is the build's import list, which maps
+// Runs the compiled module and main.js in a fresh frame with an opaque origin (see sandbox.html): it can reach neither
+// this page, its cookies, a device of the page's nor the network, but by a peer connection's servers or a preconnect,
+// which no page's policy closes (docs/known-issues.md). `imports` is the build's import list, which maps
 // main.js's native imports (modules.js); `scripts` are the project's other scripts, by name. `onOutput` gets one
 // { stream, text } per printed line. Returns { done, stop }; `done` settles with 'done', 'error', 'timeout' or
 // 'stopped', after which the frame is gone.
@@ -23,6 +24,8 @@ export function runInSandbox({ js, wasm, imports, code, scripts, onOutput }) {
     }
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-scripts');
+    // No device of its page's: a web view hands a frame's own request to the app as its page's.
+    frame.setAttribute('allow', "camera 'none'; microphone 'none'; display-capture 'none'; geolocation 'none'; clipboard-read 'none'");
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.title = 'Playground sandbox';
     frame.hidden = true;
