@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { TEST_CLOUD, TEST_ID } from '../e2e/test-build.mjs';
 
 const APP = new URL('..', import.meta.url);
 const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snapshots.crossbind.dev' };
@@ -15,10 +16,14 @@ console.log(JSON.stringify({ app: config.app, cloud: preview.fromApp({ app: { ve
     return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: APP, env: { ...inherited, ...env }, encoding: 'utf8' }));
 }
 
-test("a build asks crossbind cloud's production service, the app's own run's as well: the config names no cloud on this machine", () => {
-    for (const env of [{}, { CROSSBIND_APP_E2E: '1' }, { CROSSBIND_APP_PLATFORM: 'ios' }]) {
+test("a build asks crossbind cloud's production service, and the run's test build alone the run's stand-in on this machine", () => {
+    for (const env of [{}, { CROSSBIND_APP_E2E: '0' }, { CROSSBIND_APP_PLATFORM: 'ios' }, { CROSSBIND_APP_PLATFORM: 'android' }]) {
         assert.deepEqual(configIn(env).cloud, { ...PRODUCTION, version: '1.0.0' }, JSON.stringify(env));
     }
+    for (const env of [{ CROSSBIND_APP_E2E: '1' }, { CROSSBIND_APP_E2E: '1', CROSSBIND_APP_PLATFORM: 'android' }]) {
+        assert.deepEqual(configIn(env).cloud, { api: TEST_CLOUD.cloud, snapshots: TEST_CLOUD.snapshots, version: '1.0.0' }, JSON.stringify(env));
+    }
+    assert.match(TEST_CLOUD.cloud, /^http:\/\/127\.0\.0\.1:\d+$/);
     assert.doesNotMatch(readFileSync(new URL('crossbind.config.js', APP), 'utf8'), /127\.0\.0\.1|localhost|\[::1\]|loopback|cloud:/);
 });
 
@@ -39,9 +44,17 @@ test("a phone's system bars and launch screen show the page's own background in 
 test('the app is dev.crossbind.app, sandboxed on macOS, with no updater, and private for good', () => {
     const { app } = configIn({});
     assert.equal(app.id, 'dev.crossbind.app');
+    assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'android' }).app.id, 'dev.crossbind.app');
     assert.equal(app.macos.sandbox, true);
     assert.deepEqual(app.without, ['updater', 'activities', 'shortcuts']);
     const manifest = JSON.parse(readFileSync(new URL('package.json', APP), 'utf8'));
     assert.equal(manifest.private, true);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
+});
+
+test("the run's test build is an app of its own beside the app: its package, its data and its token's item are its own", () => {
+    for (const env of [{ CROSSBIND_APP_E2E: '1' }, { CROSSBIND_APP_E2E: '1', CROSSBIND_APP_PLATFORM: 'ios' }]) {
+        assert.equal(configIn(env).app.id, TEST_ID, JSON.stringify(env));
+    }
+    assert.equal(TEST_ID, 'dev.crossbind.app.e2e');
 });

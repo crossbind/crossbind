@@ -400,7 +400,7 @@ jobs:
             - name: Install the package, which names the build's key as its publisher
               run: |
                   Add-AppxPackage -Path app\dist\crossbind-win32-${{ matrix.arch }}.msix
-                  $package = Get-AppxPackage dev.crossbind.app
+                  $package = Get-AppxPackage dev.crossbind.app.e2e
                   if ($package.Status -ne 'Ok') { throw "the package is $($package.Status)" }
                   if ($package.Architecture -ne '${{ matrix.arch }}') { throw "the package is for $($package.Architecture)" }
             - name: Close what keeps the front from the app on the windows-11-arm runners
