@@ -55,7 +55,7 @@ export function componentRows({ swig, pcre2, versions, licenseText = () => undef
             license: 'MIT',
             sourceUrl: 'https://github.com/crossbind/crossbind',
             licenseText: licenseText('crossbind-LICENSE'),
-            licenseNotes: 'index.js, which runs SWIG and names the headers for clang.',
+            licenseNotes: 'index.js, which runs SWIG and names the headers for clang, and swig-in-bun.js, which runs SWIG in a Bun of its own.',
         },
         {
             name: 'swig',
