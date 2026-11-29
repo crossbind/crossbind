@@ -281,6 +281,11 @@ jobs:
               run: |
                   sudo apt-get update
                   sudo apt-get install -y --no-install-recommends ./app/dist/crossbind-linux-x64.deb
+            - name: Measure how long WebKitGTK takes to keep what the page stored before a restart
+              env:
+                  WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1'
+                  WEBKIT_DISABLE_COMPOSITING_MODE: '1'
+              run: xvfb-run -a node app/e2e/run.mjs --installed --persistence
             - name: Run its page's flow in the installed app
               # WebKitGTK runs without its sandbox and GPU compositing, as in the containers the app was measured in.
               env:
@@ -364,7 +369,7 @@ jobs:
                     - { runner: windows-latest, arch: x64 }
                     - { runner: windows-11-arm, arch: arm64 }
         runs-on: ${{ matrix.runner }}
-        timeout-minutes: 20
+        timeout-minutes: 60
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             - name: Install pnpm
@@ -403,6 +408,8 @@ jobs:
               # windows-11-arm runs Windows 11, where windows-latest runs Server: it signs in to a full screen privacy
               # settings page, which covers the app's window.
               run: Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+            - name: Measure how long WebView2 takes to keep what the page stored before a restart
+              run: node app/e2e/run.mjs --msix --persistence
             - name: Run its page's flow in the app from its package
               run: node app/e2e/run.mjs --msix
             - name: Show what Windows logged about the package
