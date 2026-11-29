@@ -7,6 +7,7 @@ Private, never published.
 | Files | What they hold |
 | --- | --- |
 | `src/sampleList.js`, `src/samples/`, `src/samples.js` | The samples in picker order, their files, each as a project |
+| `src/device/` | The files of the crossbind app's Learn steps that use the device, which the app lists and builds, and the site neither |
 | `src/tutorial.js`, `src/sections.js` | The lessons in reading order, one per sample, and their contents by part |
 | `src/project.js`, `src/drafts.js` | A project as the playground compiler takes it, and the edits kept per sample |
 | `src/useRunner.js`, `src/prebuilt.js`, `src/compiled.js`, `src/runReason.js` | The runner, a sample's prebuilt module, a compile's answer, and why Run is off |

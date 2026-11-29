@@ -6,7 +6,7 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 
 | Area | What it holds |
 | --- | --- |
-| Learn | The tutorial's steps by part; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
+| Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog and write the clipboard once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
 | Playground | Every sample, its files in the editor's tabs, Run and the output, and Packages. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed compiles with the account signed in, and signed out has Run off and says why, with Sign in |
 | Projects | The previews `crossbind app preview` runs on the account signed in, newest first; a tap checks one, then its Open sheet opens it in the app's window |
 | Settings | The account, with its sign-out and its deletion; each project opened on this device, the kinds its user answered with Revoke beside an Allow, and Clear data…; what the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
@@ -19,6 +19,20 @@ alone. A peer connection's servers and a preconnect, which no policy of a page c
 that have them (`docs/known-issues.md`): what can leave by them is what the code itself wrote. The page reads nothing of
 its own address, and of Learn and the Playground nothing leaves the device but a compile: no step or sample asks the
 network. Its look follows the system's light or dark appearance, by the variables `[data-theme]` keys.
+
+A step of This device calls a function of the app's through its frame, `learn.call(name, options)`, which a device
+step's run alone has. The page takes a message of that run's own frame alone, in its shape (`id` a number, `name` a
+string, `options` an object or nothing), and drops any other unanswered. The name is one of the step's own list, a
+closed one in the page's source (`src/device.js`, `src/relay.js`): `dialog.message` and `clipboard.writeText`, and any
+other is refused in words. The page makes what it passes on from the fields it knows of that name, each checked (a
+message of 500 characters at most, a text of 10,000), and passes nothing of the frame's object. Before a name's first
+call in a run it asks in the tools' row, "This step asks to show a dialog." with Don’t Allow and Allow, one question at
+a time; the answer holds for that name until the run ends and is kept nowhere, so the next Run asks again. A run calls a
+name three times at most, and its 20 s stop while a call waits. A run that ends, as its step is left, Learn hides, the
+app stops being the active one or its page stops showing, takes its question with it, and nothing is called after. The
+page calls the function in its own role and answers that frame alone: a dialog's call once it closed, with nothing of
+what the system gave. The steps' files lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this
+folder, whose every `main.js` the app's build would read as the app's own native imports.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
 functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;
@@ -77,7 +91,12 @@ With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one st
 signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
 signed out, with the app open and at a cold start; the dev session's and a snapshot's Open sheets, a snapshot changed
 since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;
-each answer of a compile; Packages; Android's Back. The run stands in for crossbind cloud with the projects fixture's
+each answer of a compile; Packages; Android's Back. Learn's device steps (`e2e/device.js`): each step's question with
+its two answers alone in its row, Don’t Allow refusing a second call with no question, Allow writing the clipboard, read
+by the run past the page where it can (macOS, the iOS Simulator, Windows), and showing the dialog, which the run reads
+and presses where it can (Windows, Android); each refusal in the relay's words; the messages it drops; a run ended with
+its question up each way; a question left up past the run's 20 s; and no `learn` in a tutorial step's run or the
+Playground's. The run stands in for crossbind cloud with the projects fixture's
 stand-in (`e2e/app-projects/e2e/cloud.mjs`, one stand-in for both runs), runs `crossbind app preview` of
 `e2e/app-preview` as the dev session, whose page calls each function the app registers (the sweep), and answers the
 flow on `127.0.0.1:27852` with what the stand-in answers next. `e2e/run.mjs` opens the app on this machine, in the

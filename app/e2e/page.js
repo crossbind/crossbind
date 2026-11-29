@@ -6,6 +6,8 @@
 import { RUN_PORT, WAYS } from './test-build.mjs';
 
 export const POLL_MS = 50;
+// What a phone's screenshot scrolls a bench below, past the status bar.
+export const STATUS_BAR = 44;
 export const CONTROL_MS = 10000;
 export const RUN_MS = 60000;
 const RUN = `http://127.0.0.1:${RUN_PORT}`;

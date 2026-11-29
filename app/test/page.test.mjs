@@ -93,9 +93,9 @@ test('nothing on the page writes markup from a value: what the list, the cloud a
 // apps, in its own words, the lessons' and the samples'.
 test("the page's words lead with learning and speak of no app making", () => {
     assert.equal(ABOUT, 'crossbind is an educational developer tool for learning to build with C++, Rust and JavaScript.');
-    const samples = readdirSync(new URL('../../tooling/learn/src/samples/', import.meta.url), { recursive: true })
+    const samples = ['../../tooling/learn/src/samples/', '../../tooling/learn/src/device/'].flatMap((folder) => readdirSync(new URL(folder, import.meta.url), { recursive: true })
         .filter((name) => /\.(js|h|cpp|rs)$/.test(name))
-        .map((name) => read(`../../tooling/learn/src/samples/${name}`));
+        .map((name) => read(`${folder}${name}`)));
     const words = [
         ...SOURCES.map(({ text }) => text), JSON.stringify(stepsOf('2.0.0-beta.83')), JSON.stringify(SAMPLE_LIST), JSON.stringify(COMPILE_OFF), ...samples,
     ].join('\n');

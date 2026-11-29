@@ -9,8 +9,10 @@ import {
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
+import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
+import { deviceProblems } from './device-checks.mjs';
 import { ownPids } from './copies.mjs';
 import { listenForWays } from './listener.mjs';
 import { LINK_SCHEME } from './links.mjs';
@@ -71,8 +73,10 @@ const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
-// 6a's twelve screens, and 6b's twenty-six in both themes (e2e/account.js).
-const SHOTS = 12 + 26 * 2;
+// 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js).
+const SHOTS = 24 + 26 * 2;
+// How long the app stays in the background before its user brings it back.
+const AWAY_MS = 2000;
 const ROOT = resolve(import.meta.dirname, '..');
 const NAME = config.general.name;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
@@ -387,6 +391,40 @@ async function handLink(url) {
     }
 }
 // The app sent to the background as its user sends it: Home on Android, another app opened on iOS.
+// The system's clipboard as the run reads it, past the page, where this leg has a way to: macOS's pbpaste, the
+// Simulator's own, Windows PowerShell's. A Linux job has no tool of its own that reads X's clipboard, and Android's shell
+// reads no app's.
+const canReadClipboard = platform === 'ios' || (!isPhone && process.platform !== 'linux');
+function clipboardText() {
+    if (!canReadClipboard) return null;
+    if (platform === 'ios') return execFileSync('xcrun', ['simctl', 'pbpaste', device], { encoding: 'utf8' });
+    if (process.platform === 'darwin') return execFileSync('pbpaste', { encoding: 'utf8' });
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
+    const read = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw'], { encoding: 'utf8', env });
+    if (read.status !== 0) throw new Error(`Windows PowerShell read no clipboard: ${read.stderr}`);
+    return read.stdout.replace(/\r?\n$/, '');
+}
+// The system's message dialog, read and pressed as its user would where a run can: through UI Automation on Windows and
+// uiautomator on Android. Elsewhere no run reaches its buttons.
+const canPressDialog = platform === 'android' || leg === 'windows';
+let dialogs = null;
+async function dialogOf({ read, press: button }) {
+    if (!canPressDialog) return { canPress: false };
+    dialogs ??= questionsOn({
+        platform: leg, adb: () => adb, applicationId: () => TEST_ID, appPid: () => opened.child.pid, appTitle: NAME,
+    });
+    if (read) return { canPress: true, dialog: await dialogs.read() };
+    if (button) await dialogs.press(null, button);
+    return { canPress: true };
+}
+// A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon.
+async function awayAndBack() {
+    await sendAway();
+    await sleep(AWAY_MS);
+    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, TEST_ID]);
+    if (platform === 'android') execFileSync(adb, ['shell', 'monkey', '-p', TEST_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
+    return {};
+}
 async function sendAway() {
     if (platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
     if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, 'com.apple.Preferences']);
@@ -607,9 +645,10 @@ function checks() {
 
     // Every step and every sample ran from the app's own files, its output as the site's demo build checks it.
     const steps = stepsOf('');
-    const rows = sectionsOf(steps).map((section) => ({ part: section.label, rows: section.pages.map((page) => `${page.number} ${page.title}`) }));
+    const learnSteps = [...steps, ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
+    const rows = sectionsOf(learnSteps).map((section) => ({ part: section.label, rows: section.pages.map((page) => `${page.number} ${page.title}`) }));
     check(JSON.stringify(one('LEARN')) === JSON.stringify(rows), `Learn lists ${JSON.stringify(one('LEARN'))}`);
-    const sampleOfRow = new Map(rows.flatMap((section) => section.rows).map((row, index) => [row, steps[index].sample]));
+    const sampleOfRow = new Map(rows.flatMap((section) => section.rows).map((row, index) => [row, learnSteps[index].sample]));
     const expected = new Map(DEMOS.filter((demo) => demo.kind === 'sample').map((demo) => [demo.id.replace(/^sample-/, ''), demo.expect]));
     const ran = all('RAN');
     const learnRuns = ran.filter((run) => run.area === 'learn').length;
@@ -700,6 +739,10 @@ function checks() {
     });
     console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
     problems.push(...account.problems);
+    console.log(`APP E2E DEVICE on ${leg}: the clipboard ${canReadClipboard ? 'read' : 'not read'} past the page, the dialog ${canPressDialog ? 'pressed' : 'not pressed'}`);
+    problems.push(...deviceProblems({
+        one, isPhone, canReadClipboard, canPressDialog,
+    }));
 
     const hiddenSheets = all('HIDDEN');
     check(hiddenSheets.length === 0, `a sheet stayed open in an area that does not show at the end of ${hiddenSheets.map((value) => value.step).join(', ')}`);
@@ -746,6 +789,9 @@ try {
                 if (!isPhone && process.platform === 'darwin') execFileSync('open', ['-a', shippedApp()]);
                 return {};
             },
+            clipboard: () => ({ text: clipboardText() }),
+            dialog: dialogOf,
+            awayAndBack,
         },
     });
 } catch (error) {

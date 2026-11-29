@@ -100,6 +100,9 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 .quiet, .ask { font-size: 15px; line-height: 36px; color: var(--dim); }
 .ask { margin-right: auto; color: var(--text); }
 .quiet.danger { color: var(--warn); }
+.quiet.allow { color: var(--accent); }
+.tools .ask { line-height: 1.45; }
+.tools .quiet { white-space: nowrap; }
 .why { margin: 0; padding: 0 16px 12px; font-size: 13px; line-height: 1.45; color: var(--dim); }
 .why .act { margin-left: 6px; color: var(--accent); font-size: 13px; }
 .tools .end { margin-left: auto; }

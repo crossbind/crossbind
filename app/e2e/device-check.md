@@ -45,4 +45,19 @@ Each step says what it must show; a step that shows otherwise is written down wi
 6. On Android, Back closes a sheet or a page under an area; at an area's root, and on the app's page after a preview
    ended, it leaves the app.
 
-The steps that use the device come with the app's next pull request; their device checks are added here then.
+## Learn's steps that use the device
+
+1. Learn ends with the part This device: 6.1 A dialog and 6.2 The clipboard.
+2. Open 6.1 A dialog and press Run: where Run and Reset were, the row reads "This step asks to show a dialog." with
+   Don’t Allow and Allow. Press Allow: the system's dialog shows a greeting for the hour, as "Good evening, crossbind!";
+   close it, and the output reads "The dialog closed:" with the same greeting. Press Run again: the step asks again.
+3. Press Run, then Don’t Allow: no dialog shows, and the output reads "Error: This step was not allowed to show a
+   dialog." in the warning's colour.
+4. Copy a word in another app. Open 6.2 The clipboard, press Run, then Don’t Allow: pasting elsewhere still pastes that
+   word. Press Run, then Allow: the output reads "On the clipboard: steps-that-use-the-device", and pasting elsewhere
+   pastes it.
+5. In 6.2's `main.js`, call `learn.call('clipboard.writeText', { text })` four times: one question, and the fourth call
+   ends the run with "Error: This step has called clipboard.writeText 3 times." Reset and Discard.
+6. Press Run, and with the question up press the Playground's tab and come back to Learn: the question is gone, Run is
+   back, and nothing was written to the clipboard. The same with the phone's home screen and back to the app; on
+   Android, Back with the question up leaves the step, and the run with it.
