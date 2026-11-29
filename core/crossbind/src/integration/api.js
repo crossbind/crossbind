@@ -46,6 +46,10 @@ function filesUnder(dir) {
     });
 }
 
+// A folder a tool gives as written, as plain Rollup gives it, is its working directory's: codesign and the images' steps
+// run in other directories. One it gives absolute stays as it is: on Windows, resolving /dist would put a drive in it.
+const fromTool = (dir) => (upath.isAbsolute(dir) ? dir : upath.resolve(dir));
+
 // A Rust package ships no JS entry, so a tool that resolves a bare import as Node does finds its crate root instead.
 function rustPackages() {
     return (state.config.allDependencies ?? [])
@@ -115,16 +119,15 @@ export default function integrationApi() {
         },
         // The page, once written, goes into the app beside it: one project of every SDK or ABI for iOS and Android, one
         // app per arch for a desktop, which then ships with what installs it. The installers write beside the apps, so
-        // they run once every app has its page, which would take their files in. A folder given as written, as plain
-        // Rollup gives it, is the tool's working directory's: codesign and the images' steps run in other directories.
+        // they run once every app has its page, which would take their files in.
         async publish(dir) {
-            const out = upath.resolve(dir);
+            const out = fromTool(dir);
             const { release, all } = pageTargets();
             const apps = ['ios', 'android'].includes(release.platform) ? [release] : all;
             const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${out}/${appOutputName(target)}`, page: out }) }));
             for (const { target, to } of published) await shipApp(target, to);
         },
-        emptyOutDir: (dir) => emptyAppOutDir(upath.resolve(dir)),
+        emptyOutDir: (dir) => emptyAppOutDir(fromTool(dir)),
         dev: (tool) => appDevSession(tool, kindOf),
     });
 
