@@ -111,6 +111,14 @@ export function appSourceImports(projectDir) {
     return [...new Set(appSourceFiles(projectDir).flatMap((file) => importsOf(fs.readFileSync(file, 'utf8'))))];
 }
 
+// The project's own folders below its root, which a watcher of its sources watches with all they hold, beside the files
+// at the root: not what it installs, its hidden folders or what builds write there.
+export function appSourceDirs(projectDir) {
+    return fs.readdirSync(projectDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules' && !ROOT_OUTPUTS.has(entry.name))
+        .map((entry) => path.join(projectDir, entry.name));
+}
+
 // Whether a changed file is one of those sources.
 export function isAppSource(projectDir, file) {
     const relative = path.relative(projectDir, file);

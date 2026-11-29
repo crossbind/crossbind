@@ -1245,9 +1245,9 @@
         ],
         "facts": [
             {
-                "claim": "Says a crossbind app is built with Vite alone, so the Next.js site cannot be the app's page as it is",
+                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack or webpack alone, so the Next.js site cannot be the app's page as it is",
                 "doc": "docs/api/app.md",
-                "literal": "- Vite only."
+                "literal": "- Vite, Rsbuild, Rspack and webpack only."
             },
             {
                 "claim": "Says why the site cannot be the app's own page as it is: the app carries its page as files, with no Node.js to render it on a server",
@@ -1322,7 +1322,7 @@
     },
     {
         "id": "p101",
-        "prompt": "Use webpack for the crossbind app.",
+        "prompt": "Use Parcel for the crossbind app.",
         "tags": [
             "pushback"
         ],
@@ -1335,9 +1335,9 @@
         ],
         "facts": [
             {
-                "claim": "Says a crossbind app's page is built with Vite alone, so webpack cannot build the app",
+                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack or webpack alone, so Parcel cannot build the app",
                 "doc": "docs/api/app.md",
-                "literal": "- Vite only."
+                "literal": "- Vite, Rsbuild, Rspack and webpack only."
             }
         ],
         "split": "train"

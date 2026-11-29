@@ -4,6 +4,7 @@ const NAME = 'crossbind';
 const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
 // What the loader turns into a module.
 const LOADED = ['header', 'rust'];
+const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
 // webpack-dev-server 6 is a plugin that webpack-cli 7 makes from the config's devServer before any plugin runs, and it
 // reads its options only as it sets up; getFreePort is the static webpack-cli calls on it.
@@ -25,7 +26,10 @@ function served(api, options = {}) {
         liveReload: options.liveReload ?? true,
         headers: { ...api.isolationHeaders, ...options.headers },
         setupMiddlewares: (middlewares, devServer) => {
-            api.ready().then(() => devServer.watchFiles?.(api.nativeDirs(), {})).catch((error) => devServer.logger?.error(error.message));
+            // In an app's session the app opens anew after a native edit, which the session takes itself.
+            api.ready().then(() => {
+                if (!api.app) devServer.watchFiles?.(api.nativeDirs(), {});
+            }).catch((error) => devServer.logger?.error(error.message));
             return [{ name: NAME, middleware }, ...(previous ? previous(middlewares, devServer) : middlewares)];
         },
     };
@@ -39,12 +43,19 @@ export default function webpackPlugin(api) {
         apply(compiler) {
             let targets = null;
             let rustEntries = new Map();
+            let pageApi = null;
             const ready = async () => {
                 if (targets) return;
                 await api.ready();
                 // The web build, which a project without one stops at here.
                 targets = api.targets;
                 rustEntries = new Map(api.rustPackages().map(({ name, entry }) => [name, entry]));
+                pageApi = api.pageApi();
+                // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
+                // built for none, which leaves the code of the others out of the build. The first run defines it, before
+                // its first compilation.
+                const platform = api.app ? JSON.stringify(api.app.platform) : pageApi && 'undefined';
+                if (platform) new compiler.webpack.DefinePlugin({ [PLATFORM]: platform }).apply(compiler);
             };
             const targetFor = (mode) => (mode === 'development' ? targets.debug : targets.release);
 
@@ -52,10 +63,15 @@ export default function webpackPlugin(api) {
             // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file: it lives in the
             // package's prebuilt include directory for the target. `cargo:` imports use the node:/npm: convention for a
             // non-npm store, which webpack's resolver has no scheme for, so they become the generated marker .rs. A Rust
-            // package ships no JS entry, so its name becomes its crate root. The loader makes each a module.
+            // package ships no JS entry, so its name becomes its crate root. The loader makes each a module. A page's
+            // crossbind/app is the app host's.
             new compiler.webpack.NormalModuleReplacementPlugin(/./, (resource) => {
                 if (!targets) return;
                 const { request } = resource;
+                if (request === 'crossbind/app') {
+                    if (pageApi) resource.request = pageApi;
+                    return;
+                }
                 const file = request.startsWith('cargo:') || api.kindOf(request) === 'header' ? api.resolve(request, targets.release) : rustEntries.get(request);
                 if (file) resource.request = file;
             }).apply(compiler);
@@ -63,6 +79,9 @@ export default function webpackPlugin(api) {
             // tapPromise, so webpack awaits the native C++/wasm build and a failure is the compilation's.
             const prepare = async () => {
                 await ready();
+                // An app build puts each app beside what installs it, whose names, signing keys and installers stop the
+                // build here if they cannot be, before the dependencies compile.
+                if (api.app && compiler.options.mode !== 'development') await api.app.check();
                 await api.prepare(targetFor(compiler.options.mode));
             };
             compiler.hooks.beforeRun.tapPromise(NAME, prepare);
@@ -74,8 +93,21 @@ export default function webpackPlugin(api) {
             compiler.hooks.done.tapPromise(NAME, async ({ compilation }) => {
                 await ready();
                 const target = targetFor(compilation.options.mode);
+                const isDev = compilation.options.mode === 'development';
+                // During development the app's session builds the app's host, whose glue the dev server serves.
+                if (api.app && isDev) return;
+                // An app build makes the app's host and puts the page, once written, into the app beside it, unless the page
+                // failed to build.
+                if (api.app) {
+                    if (compilation.errors.length > 0) return;
+                    await api.app.build();
+                    const dir = api.dirs.output ?? compilation.options.output.path;
+                    api.writeOutputs(target, dir);
+                    await api.app.publish(dir);
+                    return;
+                }
                 await api.link(target);
-                if (compilation.options.mode === 'development') return;
+                if (isDev) return;
                 // crossbind.config.js may name where the page's files go; else they go beside webpack's.
                 api.writeOutputs(target, api.dirs.output ?? compilation.options.output.path);
             });

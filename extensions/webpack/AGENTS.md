@@ -7,17 +7,22 @@
 - `crossbind.extension.js` — the descriptor: contract 5, an `integration` with `calls: ['apply']`, which claims an `apply` whose argument has `hooks` and `options`, a compiler.
 - `src/plugin.js` — `webpackPlugin(api)`, the plugin itself. `apply(compiler)` adds all of crossbind's part: the loader's rule, the request rewrites and the dev server's options.
 - `src/loader.cjs` — the loader for headers and `.rs` files, which gets the api in the rule's options.
+- `src/tool.js` — what `crossbind app` runs: `rspack serve` and `rspack build` of `@rspack/cli` for an
+  `rspack.config.*`, else `webpack serve` and `webpack build` of `webpack-cli` for a `webpack.config.*`; the dev server
+  goes on the port of crossbind's own app session (`devArgs`: `--port`, `--host` for an iPhone or iPad), with
+  `--mode development` before the command line's own options, as `webpack serve` builds for production where the
+  config names no mode, and the plugin takes the mode for whether the app's session or the build makes the app.
 
 ## What `apply` adds
 
 | Where | What it does |
 |-------|--------------|
 | `module.rules` | A rule whose `test` asks `api.kindOf` (a header or a Rust file), once the api is ready, with the loader |
-| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), and a Rust package's name its crate root (`api.rustPackages`) |
-| `beforeRun`, `watchRun` | `api.ready()`, then `api.prepare` for the mode's target |
+| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.rustPackages`), and `crossbind/app` the app host's page api (`api.pageApi()`) |
+| `beforeRun`, `watchRun` | `api.ready()`, a `DefinePlugin` of `process.env.CROSSBIND_APP_PLATFORM` on the first run (an app's platform, or `undefined` in the web build of a project with the app host), `app.check()` in an app build, then `api.prepare` for the mode's target |
 | `afterCompile` | Adds `api.nativeDirs()` to `compilation.contextDependencies`, so watch mode picks up `.cpp`/`.h` edits |
-| `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output |
-| `devServer` | COOP/COEP `headers` under the project's own, `hot` and `liveReload` unless the project sets them, and `setupMiddlewares` with crossbind's middleware in front; once ready, the server's `watchFiles(api.nativeDirs())` reloads the page after a native change |
+| `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output. In an app build, unless the compilation failed, `app.build()`, `api.writeOutputs` and `app.publish(dir)` in place of the link; in an app's development nothing, as crossbind's session builds the host |
+| `devServer` | COOP/COEP `headers` under the project's own, `hot` and `liveReload` unless the project sets them, and `setupMiddlewares` with crossbind's middleware in front; once ready, the server's `watchFiles(api.nativeDirs())` reloads the page after a native change, but in an app's session, which opens the app anew instead |
 
 The middleware, `api.serve(debug, { isolate: true })`, answers `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` under webpack's public path from the build directory, waiting for a link in flight.
 
@@ -55,7 +60,9 @@ pnpm --filter=@crossbind/example-web-react-rspack exec rspack serve
 # verify in browser: COOP/COEP headers present, /crossbind.wasm 200
 ```
 
-A plain webpack 5 build through `crossbind()` runs in `core/crossbind/test/bundlerRuns.test.js`.
+A plain webpack 5 build through `crossbind()` runs in `core/crossbind/test/bundlerRuns.test.js`; the app steps in
+`core/crossbind/test/webpackApps.test.js`, and an Rspack app's and a webpack app's build and dev session on macOS in
+`node e2e/app-tools/run.mjs rspack webpack`.
 
 ## Reference
 

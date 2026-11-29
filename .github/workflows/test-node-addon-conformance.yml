@@ -15,6 +15,7 @@ on:
             - e2e/desktop-app/**
             - e2e/app-page-requests/**
             - e2e/app-bare/**
+            - e2e/app-tools/**
             - e2e/app-preview/**
             - e2e/app-projects/**
             - e2e/conformance/**
@@ -38,6 +39,7 @@ on:
             - e2e/desktop-app/**
             - e2e/app-page-requests/**
             - e2e/app-bare/**
+            - e2e/app-tools/**
             - e2e/app-preview/**
             - e2e/app-projects/**
             - e2e/conformance/**
@@ -240,6 +242,8 @@ jobs:
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
               run: pnpm --filter=@crossbind/e2e-app-bare run build
+            - name: Build apps whose page Rsbuild, Rspack and webpack build, and run each built and on its dev server
+              run: pnpm --filter=@crossbind/e2e-app-tools run e2e
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}

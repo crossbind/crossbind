@@ -109,21 +109,30 @@ export default defineConfig({ plugins: [crossbind()] });
 
 `crossbind app` runs the project's tool, which the tool's integration finds by its config file (see
 [Integrations](./extensions.md#integrations)): Vite's, for a project with a `vite.config.js`, runs `vite` and
-`vite build`. It sets `CROSSBIND_APP_PLATFORM` to the platform `-p` names, `macos`, `linux`, `windows`, `ios` or
-`android`; without `-p` it keeps the variable the environment sets, and without that builds this machine's desktop app.
-`--device` sets `CROSSBIND_APP_DEVICE` to the device it names, or to the UDID of the only one connected. `vite` and
-`vite build` take the variables as well, and the tool's own options, as Vite's `--port` or `--mode`, pass through
+`vite build`; Rsbuild's, for an `rsbuild.config.js`, `rsbuild dev` and `rsbuild build`; webpack's, for an
+`rspack.config.js`, `rspack serve` and `rspack build` of `@rspack/cli`, and for a `webpack.config.js` `webpack serve` and
+`webpack build` of `webpack-cli`. It sets `CROSSBIND_APP_PLATFORM` to the platform `-p` names, `macos`, `linux`,
+`windows`, `ios` or `android`; without `-p` it keeps the variable the environment sets, and without that builds this
+machine's desktop app. `--device` sets `CROSSBIND_APP_DEVICE` to the device it names, or to the UDID of the only one
+connected. The tool takes the variables as well, and its own options, as `--port` or `--mode`, pass through
 `crossbind app` to it. Vite's integration runs the `vite` command of the package `vite` resolves to, or, where that
 package has none, as `@voidzero-dev/vite-plus-core` that vite-plus maps `vite` to, Vite's `cli.js` beside the package's
-entry. A macOS or iOS build fetches Hermes once; Linux, Windows and Android
+entry.
+
+`crossbind app dev` opens the app on the tool's dev server. Vite's dev server opens it itself. For Rsbuild, Rspack and
+webpack, crossbind holds the app's session: it starts the dev server for development, unless the command line's
+`--mode` names another mode, on the port `--port` names, or the first free one from 5173, opens the app once the server
+listens, at its root, and opens it anew as the native code or the page's sources change. Closing the app ends the dev server, and ending the dev server closes the app. A macOS or iOS build fetches Hermes once; Linux, Windows and Android
 apps build in crossbind's linux, windows and android-app images, which carry what they compile and link against (see
 [Hermes](#hermes)).
 They need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`, and another runner stops the build before its first step.
 
-A build keeps in `dist/` what builds for the app's other platforms wrote there, so `crossbind app build`, `-p linux`,
-`-p windows`, `-p ios` and `-p android` leave their apps and what installs them side by side. It empties the rest, as Vite
-would, and writes its own platform's anew. With `build.emptyOutDir` in the project's Vite config, or Vite's
-`--emptyOutDir`, Vite empties the folder as it does for any build.
+A build keeps in the tool's output folder, as `dist/`, what builds for the app's other platforms wrote there, so
+`crossbind app build`, `-p linux`, `-p windows`, `-p ios` and `-p android` leave their apps and what installs them side
+by side. It empties the rest, as Vite and Rsbuild would, and writes its own platform's anew; webpack and Rspack empty
+nothing there, as for any build. With `build.emptyOutDir` in the project's Vite config, or Vite's `--emptyOutDir`, with
+`output.cleanDistPath` in Rsbuild's, or with `output.clean` in webpack's or Rspack's, the tool empties the folder as it
+does for any build.
 
 ## The same page on the web
 
@@ -2314,7 +2323,7 @@ writes to logcat, under the tag `Crossbind`: the URL only on `localhost`, and th
   or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the
   version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page
   under the system bars' insets.
-- Vite only.
+- Vite, Rsbuild, Rspack and webpack only.
 
 Where the platforms differ:
 

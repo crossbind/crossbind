@@ -737,13 +737,18 @@ describe("an extension's integration", () => {
         expect(taken.command('build', ['--x'])).toEqual({ script: 'tool.js', args: ['build', '--x'] });
         expect(taken).toMatchObject({ options: ['mode', 'outDir'], previews: true });
         expect(checked({ wraps: () => true, wrap: () => ({}), tool: { owns: () => false, command: () => ({}) } }).tool).toMatchObject({ options: [], previews: false });
+        expect(taken.devArgs).toBeUndefined();
+        // A tool whose dev server crossbind's own session opens the app on gives the arguments that put it on the port.
+        const served = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, devArgs: ({ port }) => ['--port', String(port)] } }).tool;
+        expect(served.devArgs({ port: 5173 })).toEqual(['--port', '5173']);
     });
 
     test("stops on a tool that is no object, lacks owns or command, or names its build's options otherwise", () => {
         const plugin = { claims: () => true, plugin: () => ({}) };
         const step = () => {};
         expect(() => checked({ ...plugin, tool: 'vite' })).toThrow(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
-        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews, devArgs; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, devArgs: ['--port'] } })).toThrow(`crossbind: ${where}'s tool's devArgs is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step } })).toThrow(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);
         expect(() => checked({ ...plugin, tool: { owns: 'vite.config.js', command: step } })).toThrow(`crossbind: ${where}'s tool's owns is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step, command: step, options: ['out-dir'] } })).toThrow(
