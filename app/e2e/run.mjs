@@ -672,6 +672,9 @@ function checks() {
     console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
     problems.push(...account.problems);
 
+    const hiddenSheets = all('HIDDEN');
+    check(hiddenSheets.length === 0, `a sheet stayed open in an area that does not show at the end of ${hiddenSheets.map((value) => value.step).join(', ')}`);
+
     const kept = one('KEPT');
     check(kept?.kept === true, `an edit of ${kept?.row} was not kept across the app's restart`);
     check(kept?.gone === true, `Reset did not remove the edit of ${kept?.row}`);

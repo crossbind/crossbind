@@ -179,22 +179,35 @@ async function signIns() {
     });
 }
 
-// A link handed as the system hands one while the app is signed out: Projects shows, and the session opens once its
-// user signed in.
+// A link handed as the system hands one while the app is signed out: Projects shows, and the link waits for a sign-in,
+// here made from Settings. The link's check runs as the account comes, Projects not showing: its sheet opens in no area
+// that does not show, and the page takes the next press, on Android a touch.
 async function linkSignedOut() {
-    const { dev } = await toRun('sessions');
+    const { dev, isAndroid } = await toRun('sessions');
     await go('Learn');
     await toRun('link', { session: dev.id });
     await showing('Projects');
     const waiting = { signIn: Boolean(await control('button', SIGN_IN)), sheet: Boolean(sheet(OPEN)) };
+    await go('Settings');
     await signIn('main');
+    await waitFor(() => document.querySelector('main.view[aria-label="Projects"] dialog.sheet dl.kv'), SHEET_MS, "the link's sheet, checked as the account came");
+    const openInHidden = document.querySelectorAll('main.view[hidden] dialog[open]').length;
+    if (isAndroid) await touch('Learn', tabs()).catch(() => null);
+    else await go('Learn');
+    const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Learn', PRESS_MS, 'Learn after a press').then(() => true, () => false);
+    say('LINKWAITED', { waiting, hidden: { openInHidden, took } });
+}
+
+// The link that waited opens once Projects shows.
+async function linkOpens() {
+    await go('Projects');
     const shown = await up(OPEN);
     await linesUp(shown, "the dev session's Open sheet");
     const lines = openLines(shown);
     await shot('open');
     await press('button', 'Cancel', shown);
     await down(OPEN);
-    say('LINKWAITED', { waiting, lines });
+    say('LINKOPENED', { lines });
 }
 
 async function list() {
@@ -582,6 +595,7 @@ export const ACCOUNT_STEPS = Object.freeze([
     ['signedOut', signedOut],
     ['signIns', signIns],
     ['linkSignedOut', linkSignedOut],
+    ['linkOpens', linkOpens],
     ['list', list],
     ['linkWhileAway', linkWhileAway],
     ['failures', failures],

@@ -363,7 +363,6 @@ async function restarted() {
     if (isPhone) await systemTheme(system);
     else document.documentElement.dataset.theme = system;
     say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
-    say('END');
 }
 
 // A run starts signed out: an iOS keychain keeps the test build's token past its removal, as a run that stopped signed
@@ -414,8 +413,12 @@ async function flow() {
                 return new Promise(() => {});
             },
         });
+        // No sheet stays open in an area that does not show: a modal one there leaves the page taking no press.
+        const hidden = document.querySelectorAll('main.view[hidden] dialog[open]').length;
+        if (hidden) say('HIDDEN', { step: name, sheets: hidden });
     }
     localStorage.removeItem(KEY);
+    if (!only) say('END');
 }
 
 flow().catch((error) => say('FAIL', `${error?.message ?? error}`));
