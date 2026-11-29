@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "6c5099991286f70a2730f5ecd7c9c6ac00036efe9d71df39c81db8cc52cc2e50"
+      "sha256": "3ee3e1f29286a4c1dc8f261d975e2e2d24950ce67e6c9bf9c27f60ae68a1cb92"
     },
     {
       "source": "docs/api/filesystem.md",
