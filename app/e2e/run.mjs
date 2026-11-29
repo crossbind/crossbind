@@ -1,13 +1,14 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
-    existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync,
+    existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
 import {
-    basename, join, relative, resolve,
+    basename, dirname, join, relative, resolve,
 } from 'node:path';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
+import { TEST_ID } from './test-build.mjs';
 
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
 // the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
@@ -49,7 +50,6 @@ const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zl
 const SHOTS = 12;
 const ROOT = resolve(import.meta.dirname, '..');
 const NAME = config.general.name;
-const ID = config.app.id;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const isPhone = platform === 'ios' || platform === 'android';
 const args = process.argv.slice(2);
@@ -157,15 +157,17 @@ async function launch() {
             adb = adbPath();
             if (!built) {
                 built = buildApk(project);
+                refuseAnotherId(JSON.parse(readFileSync(join(dirname(built), 'output-metadata.json'), 'utf8')).applicationId, built);
                 // A run starts with none of the app's data.
-                spawnSync(adb, ['uninstall', ID]);
+                spawnSync(adb, ['uninstall', TEST_ID]);
             }
             opened = openOnDevice(built, { env });
         } else {
             const { default: openInSimulator, buildForSimulator } = await import('crossbind/src/actions/iosSimulator.js');
             if (!built) {
                 built = buildForSimulator(project);
-                spawnSync('xcrun', ['simctl', 'uninstall', 'booted', ID]);
+                refuseAnotherId(bundleIdOf(built), built);
+                spawnSync('xcrun', ['simctl', 'uninstall', 'booted', TEST_ID]);
             }
             opened = openInSimulator(built, { env });
             device = opened.device;
@@ -177,6 +179,7 @@ async function launch() {
                     : `${ROOT}/dist/${NAME}-${process.platform}-${process.arch}/${NAME}${process.platform === 'win32' ? '.exe' : ''}`;
         // An MSIX package's alias is a reparse point that only Windows' process creation follows.
         if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
+        refuseAnotherId(desktopIdOf(executable), shippedApp());
         const child = spawn(executable, [], { env: { ...process.env, ...env } });
         opened = { child, close: () => endTree(child) };
     }
@@ -195,6 +198,19 @@ async function launch() {
 const sleep = (ms) => new Promise((done) => {
     setTimeout(done, ms);
 });
+
+// The run installs, opens and removes the test build's own id alone (e2e/test-build.mjs): a build of the app's id would
+// take the place of the app its user installed, its data and its sign-in.
+function refuseAnotherId(id, app) {
+    if (id !== TEST_ID) finish([`${app} is ${id ?? 'of no id the run reads'}, not the run's own ${TEST_ID}: build it with CROSSBIND_APP_E2E=1`]);
+}
+const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }).trim();
+// A desktop build's id: its bundle's on macOS, its package's identity for an MSIX, else the one its executable carries.
+function desktopIdOf(executable) {
+    if (process.platform === 'darwin') return bundleIdOf(`${ROOT}/dist/${NAME}.app/Contents`);
+    if (isMsix) return /<Identity\b[^>]*\bName="([^"]+)"/.exec(execFileSync('tar', ['-xOf', shippedApp(), 'AppxManifest.xml'], { encoding: 'utf8' }))?.[1];
+    return readFileSync(executable).includes(TEST_ID) ? TEST_ID : null;
+}
 
 // The app ended `kill`, at once: a desktop app's process, the Simulator's terminate, Android's force-stop; or `user`,
 // as its user ends it where a run can: a Windows app's windows asked to close, an iOS app sent to the background by

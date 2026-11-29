@@ -1,9 +1,13 @@
 import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
 import preview from '@crossbind/extension-preview/crossbind.extension.js';
+import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
 
 // The crossbind app: Learn and the Playground, which run the samples it carries, and the previews of the account it
 // signs in to, against crossbind cloud's production service. It carries the clipboard for the projects it opens and
 // lists the devices they are asked for, with the texts the system shows before the app asks again for each project.
+// A test build, for the app's own run, is an app of its own with the run's stand-in for the cloud (e2e/test-build.mjs).
+const isTestBuild = process.env.CROSSBIND_APP_E2E === '1';
+
 export default {
     general: {
         name: 'crossbind',
@@ -12,7 +16,7 @@ export default {
         runtimeEnv: 'app',
     },
     app: {
-        id: 'dev.crossbind.app',
+        id: isTestBuild ? TEST_ID : 'dev.crossbind.app',
         name: 'crossbind',
         category: 'developer-tools',
         icon: 'icon.png',
@@ -28,7 +32,7 @@ export default {
         installers: ['deb', 'tar-gz', 'msix'],
         without: ['updater', 'activities', 'shortcuts'],
     },
-    extensions: [preview(), clipboard()],
+    extensions: [preview(isTestBuild ? TEST_CLOUD : undefined), clipboard()],
     paths: {
         config: import.meta.url,
         base: '..',
