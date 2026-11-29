@@ -292,7 +292,9 @@ take their roles:
   on Windows WebView2 shows its own downloads. The host's `page-downloads` saves them
   ([extensions.md](./extensions.md#downloads)).
 
-On Android, Back goes back in the page's history first, and leaves the app when there is none.
+On Android, Back goes back in the page's history first, and leaves the app when there is none. Once an origin an
+extension served has ended, the app's page that shows holds none of that origin's history, behind or ahead of it, so
+Back on it leaves the app ([extensions.md](./extensions.md#origins)).
 
 An app that cannot start, for want of the WebView2 Runtime or of a file it carries, writes why to its output; a desktop
 app its user opened says so in a message box as well.

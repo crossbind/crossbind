@@ -266,6 +266,9 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     // Back walks the page's history first, as in a browser; with none left, the system's own back leaves the app.
     private final OnBackInvokedCallback back = () -> webView.goBack();
     private boolean isBackTaken;
+    // A served origin ended: once the app's own page is the one the WebView shows, its history holds that page alone,
+    // back and forward, so that Back leaves the app as before, however the origin's page went.
+    private boolean forgetsHistory;
     // The downloads the page started, in turn: page-downloads hears of each once the page has handed it over, and the
     // save picker, which shows one at a time, takes those ask() saves. Their ids are the process's, as the host keeps
     // each one's owner by its id.
@@ -569,8 +572,19 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
             if (activity != null) activity.dialogsGone((dialog) -> dialog.origin.equals(ended));
             if (activity != null) activity.filesGone(ended::equals);
             if (activity == null || activity.webView == null || activity.webView.getUrl() == null) return;
+            activity.forgetsHistory = true;
             if (ended.equals(documentOriginOf(activity.webView.getUrl()))) activity.webView.loadUrl(activity.firstUrl);
+            else activity.forgetHistory(activity.webView.getUrl());
         });
+    }
+
+    // The history cleared, once a served origin ended, as the app's own page is the one shown: the page its window came
+    // back to as the origin ended, or the first page loaded in place of the origin's; and Back matched again.
+    private void forgetHistory(String shown) {
+        if (!forgetsHistory || !origins.contains(documentOriginOf(shown))) return;
+        forgetsHistory = false;
+        webView.clearHistory();
+        matchBack();
     }
 
     // The file input whose page went, as its origin ended or another page started: unanswered, it answers as
@@ -1225,11 +1239,15 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
             nativeNewPage(url.getBytes(StandardCharsets.UTF_8));
             // A page of an origin that ended while it was on its way, which endOrigin() did not see, gives way to the
             // app's first page as well.
-            if (isServedForm(documentUriOf(url))) view.loadUrl(firstUrl);
+            if (isServedForm(documentUriOf(url))) {
+                forgetsHistory = true;
+                view.loadUrl(firstUrl);
+            }
         }
 
         @Override
         public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+            forgetHistory(url);
             matchBack();
         }
     }
