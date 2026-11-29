@@ -268,8 +268,18 @@ function checks() {
     const [main, native] = all('EDITED');
     check(main && textOf(main).includes('Hello, a typed edit!') && !main.notice, `an edited main.js did not run: ${main && (main.notice ?? textOf(main))}`);
     check(native?.runOff === true && native.why === COMPILE_OFF.playground && native.title === COMPILE_OFF.playground, `an edited C++ file left Run ${JSON.stringify(native)}`);
-    const reset = one('RESET');
-    check(reset?.runOff === false && reset.why === null, `Reset left Run ${JSON.stringify(reset)}`);
+    const unedited = one('UNEDITED');
+    check(unedited?.runOff === false && unedited.why === null && unedited.reset === false, `Discard left the bench ${JSON.stringify(unedited)}`);
+    for (const where of ['learn', 'playground']) {
+        const reset = all('RESETTING').find((entry) => entry.where === where);
+        check(reset?.none === true && reset.noneAfter === true, `${where} shows Reset with nothing edited: ${JSON.stringify(reset)}`);
+        check(reset?.shown === true, `${where} shows no Reset once a file is edited: ${JSON.stringify(reset)}`);
+        check(reset?.asking.words === 'Discard your changes?' && reset.asking.keep && !reset.asking.run, `${where}'s Reset does not ask in its row: ${JSON.stringify(reset?.asking)}`);
+        check(reset && Math.abs(reset.asking.height - reset.height) < 0.5, `${where}'s question changes its row's height: ${reset?.height} to ${reset?.asking.height}`);
+        check(reset && reset.asking.discard === reset.asking.warn, `${where}'s Discard is not the warning's colour: ${reset?.asking.discard}`);
+        check(reset?.kept === true, `${where}'s Keep does not keep the edit`);
+        check(reset?.discarded === true, `${where}'s Discard does not remove the edit`);
+    }
 
     const line = one('FRAME')?.lines.find((each) => each.text.startsWith('PROBE '));
     const probe = line ? JSON.parse(line.text.slice('PROBE '.length)) : null;
