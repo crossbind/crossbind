@@ -339,8 +339,8 @@ export async function checkClearing(run) {
     }
 
     // Clear from the menu: the preview ends with it, preview.ended and preview.cleared held, the indicator down, nothing
-    // asked of the snapshot's host meanwhile; the snapshot's stores, answers, note and version noted gone, its worker and
-    // its cache where one registered, and a kind allowed before asked again; the kept project's stores still there.
+    // asked of the snapshot's host meanwhile; the snapshot's stores, answers, note and version noted gone, and a kind
+    // allowed before asked again; the kept project's stores still there.
     await openSession(snapshot.session, snapshot.origin);
     back = appLoaded("the app's page after the clearing from the menu");
     await pressMenu({ isLeaving: true });
