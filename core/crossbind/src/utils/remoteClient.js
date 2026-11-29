@@ -45,6 +45,7 @@ async function runStep(payload, described, present, indexes, received) {
     const body = {
         role: payload.role,
         image: payload.image,
+        ...(payload.tools ? { tools: payload.tools } : {}),
         rules: payload.rules,
         cwd: payload.cwd,
         argv: payload.argv,

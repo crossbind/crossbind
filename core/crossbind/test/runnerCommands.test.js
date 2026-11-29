@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import upath from 'upath';
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 vi.mock('../src/utils/pullDockerImage.js', async (importOriginal) => ({ ...(await importOriginal()), default: vi.fn() }));
@@ -11,7 +12,7 @@ const { execFileSync } = await import('node:child_process');
 const { spawnSync } = await vi.importActual('node:child_process');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
 const {
-    runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps,
+    runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
 } = await import('../src/actions/runnerCommands.js');
 
 describe('crossbind runner start', () => {
@@ -29,6 +30,16 @@ describe('crossbind runner start', () => {
         expect(args).toContain(`CROSSBIND_RUNNER_IMAGE=${getDockerImage('web')}`);
         expect(args.slice(-2)).toEqual([getDockerImage('web'), '/opt/crossbind/runner/server.js']);
         expect(args[args.indexOf('CROSSBIND_RUNNER_TOKEN') - 1]).toBe('-e');
+    });
+
+    test('puts the tools a build pins beside the image, and tells the runner which it holds', () => {
+        const toolArgs = ['--mount', 'type=image,source=r,target=/opt/crossbind/tools/rust/rust', '-e', 'CROSSBIND_RUNNER_TOOLS={"rust":"r"}'];
+
+        const args = runnerStartArgs({
+            role: 'web', port: 9000, host: '127.0.0.1', toolArgs,
+        });
+
+        expect(args.join(' ')).toContain(`CROSSBIND_RUNNER_ROLE=web ${toolArgs.join(' ')} --entrypoint node`);
     });
 
     test('runs an android runner on amd64, the only platform the NDK ships for', () => {
@@ -151,6 +162,20 @@ describe('crossbind runner init fly', () => {
         expect(deploySteps('fly', dir, 't', 'web', url)).toContain(`crossbind config set REMOTE_URL_WEB https://${app}.fly.dev`);
     });
 
+    test("holds the rust tool a build pins, from a stage of the runner's own platform", () => {
+        vi.stubEnv('CROSSBIND_TOOL_RUST_ANDROID', 'crossbind/rust-android:dev');
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        initRunner({ platform: 'fly', role: 'android', dir });
+
+        const dockerfile = fs.readFileSync(upath.join(dir, 'Dockerfile'), 'utf8');
+        vi.unstubAllEnvs();
+        vi.restoreAllMocks();
+        expect(dockerfile).toContain('FROM --platform=linux/amd64 crossbind/rust-android:dev AS rust-tool');
+        expect(dockerfile).toContain('COPY --from=rust-tool / /opt/crossbind/tools/rust/rust/');
+        expect(dockerfile).toContain('ENV PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:$PATH');
+        expect(dockerfile).toContain(`CROSSBIND_RUNNER_TOOLS='{"rust":"crossbind/rust-android:dev"}'`);
+    });
+
     test('pins the amd64 image for an android runner', () => {
         initRunner({ platform: 'fly', role: 'android', dir });
 
@@ -202,7 +227,9 @@ describe('crossbind runner init fly', () => {
     });
 
     test('writes a cloud run folder: the pinned image deploys straight from its registry and the runner rides in env.yaml', () => {
-        const { url } = initRunner({ platform: 'cloudrun', role: 'web', dir });
+        const { url } = initRunner({
+            platform: 'cloudrun', role: 'web', dir, tools: [],
+        });
 
         const env = readEnvYaml(dir);
         const files = JSON.parse(zlib.gunzipSync(Buffer.from(env.CROSSBIND_RUNNER_BUNDLE, 'base64')).toString('utf8'));
@@ -217,7 +244,9 @@ describe('crossbind runner init fly', () => {
     });
 
     test.skipIf(process.platform === 'win32')('boots a cloud run runner from env.yaml alone: the script unpacks the runner and starts it', () => {
-        initRunner({ platform: 'cloudrun', role: 'web', dir });
+        initRunner({
+            platform: 'cloudrun', role: 'web', dir, tools: [],
+        });
         const env = readEnvYaml(dir);
         // The server starts only when run by its real path; macOS's temp folder is reached through a link.
         const unpacked = path.join(fs.realpathSync(path.dirname(dir)), 'unpacked');
@@ -234,9 +263,11 @@ describe('crossbind runner init fly', () => {
     });
 
     test('prints cloud run deploy steps: one instance, an hour per step, the token read from Secret Manager by an account of its own', () => {
-        const { url } = initRunner({ platform: 'cloudrun', role: 'android', dir });
+        const { url } = initRunner({
+            platform: 'cloudrun', role: 'android', dir, tools: [],
+        });
 
-        const steps = deploySteps('cloudrun', dir, 'token-for-the-test', 'android', url);
+        const steps = deploySteps('cloudrun', dir, 'token-for-the-test', 'android', url, []);
         const deploy = steps.find((line) => line.startsWith('gcloud run deploy'));
         const text = steps.join('\n');
         expect(text).toContain('printf %s token-for-the-test | gcloud secrets create crossbind-runner-android-token --data-file=-');
@@ -256,7 +287,9 @@ describe('crossbind runner init fly', () => {
     });
 
     test('writes an azure folder: one container app from the pinned image, with the runner in containerapp.yaml and no token in it', () => {
-        const { url } = initRunner({ platform: 'azure', role: 'web', dir });
+        const { url } = initRunner({
+            platform: 'azure', role: 'web', dir, tools: [],
+        });
 
         const yaml = fs.readFileSync(path.join(dir, 'containerapp.yaml'), 'utf8');
         const bundle = JSON.parse(yaml.match(/- name: CROSSBIND_RUNNER_BUNDLE\n\s+value: (".*")/)[1]);
@@ -274,9 +307,11 @@ describe('crossbind runner init fly', () => {
     });
 
     test('prints azure deploy steps that put the token in only as the container app is created', () => {
-        const { url } = initRunner({ platform: 'azure', role: 'linux', dir });
+        const { url } = initRunner({
+            platform: 'azure', role: 'linux', dir, tools: [],
+        });
 
-        const steps = deploySteps('azure', dir, 'token-for-the-test', 'linux', url);
+        const steps = deploySteps('azure', dir, 'token-for-the-test', 'linux', url, []);
         const text = steps.join('\n');
         expect(text).toContain('az provider register -n Microsoft.App --wait');
         expect(text).toContain('az containerapp env create -n crossbind-runner -g $RG -l $LOCATION --logs-destination none');
@@ -308,5 +343,134 @@ describe('crossbind runner init fly', () => {
         fs.writeFileSync(path.join(dir, 'keep.txt'), 'x');
 
         expect(() => initRunner({ platform: 'fly', role: 'web', dir })).toThrow(/not empty/);
+    });
+});
+
+describe('the tool images a runner holds', () => {
+    let dir;
+    const runArgs = () => execFileSync.mock.calls.find((call) => call[1][0] === 'run')[1].join(' ');
+
+    beforeEach(() => {
+        dir = upath.join(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-runner-tools-')), 'deploy');
+        execFileSync.mockReset();
+        execFileSync.mockImplementation((file, args) => {
+            if (args[0] === 'image') return 'arm64|["PATH=/emsdk:/usr/bin"]';
+            if (args[0] === 'version') return '29.9.3\n';
+            return '';
+        });
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+        vi.stubEnv('CROSSBIND_TOOL_RUST_WEB', 'crossbind/rust-web:dev');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        vi.restoreAllMocks();
+        execFileSync.mockReset();
+        fs.rmSync(upath.dirname(dir), { recursive: true, force: true });
+    });
+
+    test('are the ones its builds pin, each mounted at its root, their bins first on the PATH and named to the runner', () => {
+        const runner = startRunner({ role: 'web', token: 'token-for-the-tools-test' });
+
+        expect(runArgs()).toContain('--mount type=image,source=crossbind/rust-web:dev,target=/opt/crossbind/tools/rust/rust');
+        expect(runArgs()).toContain('-e PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:/emsdk:/usr/bin');
+        expect(runArgs()).toContain('-e CROSSBIND_RUNNER_TOOLS={"rust":"crossbind/rust-web:dev"} --entrypoint node');
+        expect(toolsNote('web', runner.tools)).toBe(', with rust');
+    });
+
+    test('leave out the ones --without names, which the runner then tells no build it holds', () => {
+        const runner = startRunner({ role: 'web', token: 'token-for-the-tools-test', without: ['rust'] });
+
+        expect(runArgs()).not.toContain('--mount');
+        expect(runArgs()).not.toContain('CROSSBIND_RUNNER_TOOLS');
+        expect(toolsNote('web', runner.tools)).toBe(', without rust: a build step that needs it stops there');
+    });
+
+    test('stop a --without that names a tool the builds do not pin, before anything starts', () => {
+        expect(() => startRunner({ role: 'web', token: 'token-for-the-tools-test', without: ['zig'] }))
+            .toThrow('crossbind: --without names zig, which no build of the web image pins; they pin rust.');
+        expect(execFileSync).not.toHaveBeenCalled();
+    });
+
+    test('are asked about on cloud run and azure, by what they change there, and left out on a no', async () => {
+        const ask = vi.fn(async () => false);
+
+        expect(await chooseRunnerTools({
+            platform: 'cloudrun', role: 'web', ask, canAsk: true,
+        })).toEqual([]);
+        expect(ask.mock.calls[0][0]).toBe("crossbind: the builds of the web image pin rust (crossbind/rust-web:dev). On Cloud Run they make the deploy build the runner's image from a Dockerfile with Cloud Build, which keeps it in Artifact Registry; without them it runs the web image from GHCR as it is. Take them? [Y/n] ");
+        expect(await chooseRunnerTools({
+            platform: 'azure', role: 'web', ask, canAsk: true,
+        })).toEqual([]);
+        expect(ask.mock.calls[1][0]).toContain('On Azure they make the deploy build the runner\'s image from a Dockerfile into a registry of your own (ACR)');
+    });
+
+    test('go in on a yes, with no one at a terminal and on fly and cloudflare, and stay out once --without is given, asking nothing', async () => {
+        const ask = vi.fn(async () => true);
+        const names = async (options) => (await chooseRunnerTools({
+            role: 'web', ask, canAsk: true, ...options,
+        })).map((tool) => tool.name);
+
+        expect(await names({ platform: 'cloudrun' })).toEqual(['rust']);
+        expect(ask).toHaveBeenCalledTimes(1);
+        expect(await names({ platform: 'azure', canAsk: false })).toEqual(['rust']);
+        expect(await names({ platform: 'fly' })).toEqual(['rust']);
+        expect(await names({ platform: 'cloudflare' })).toEqual(['rust']);
+        expect(await names({ platform: 'cloudrun', without: ['rust'] })).toEqual([]);
+        expect(ask).toHaveBeenCalledTimes(1);
+    });
+
+    test('make cloud run build the runner from its Dockerfile with Cloud Build, the runner and the tools in its image', async () => {
+        const tools = await chooseRunnerTools({ platform: 'cloudrun', role: 'web', canAsk: false });
+        const { url } = initRunner({
+            platform: 'cloudrun', role: 'web', dir, tools,
+        });
+
+        const steps = deploySteps('cloudrun', dir, 'token-for-the-test', 'web', url, tools);
+        const deploy = steps.find((line) => line.startsWith('gcloud run deploy'));
+        expect(fs.readFileSync(upath.join(dir, 'Dockerfile'), 'utf8')).toContain('FROM crossbind/rust-web:dev AS rust-tool');
+        expect(fs.existsSync(upath.join(dir, 'env.yaml'))).toBe(false);
+        expect(steps).toContain('gcloud services enable run.googleapis.com secretmanager.googleapis.com iam.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com');
+        // Cloud Build builds as the project's default compute account, which no Editor role reaches in a new organization.
+        expect(steps.join('\n')).toContain("--member=serviceAccount:$(gcloud projects describe $PROJECT --format='value(projectNumber)')-compute@developer.gserviceaccount.com --role=roles/run.builder");
+        expect(deploy).toMatch(/^gcloud run deploy crossbind-runner-web --source \. --region \$REGION /);
+        expect(deploy).not.toContain('--image');
+        // A deploy right after the role fails until Cloud Build has it, a few minutes (Cloud Run, 29 Nov).
+        expect(deploy).toMatch(/ --set-secrets CROSSBIND_RUNNER_TOKEN=crossbind-runner-web-token:latest {3}\(if Cloud Build cannot read the sources yet, the new role is still on its way: run it again in a minute or two\)$/);
+    });
+
+    test("make azure build the runner from its Dockerfile into the user's registry, which the app pulls from with its own identity", async () => {
+        const tools = await chooseRunnerTools({ platform: 'azure', role: 'web', canAsk: false });
+        const { url } = initRunner({
+            platform: 'azure', role: 'web', dir, tools,
+        });
+
+        const yaml = fs.readFileSync(upath.join(dir, 'containerapp.yaml'), 'utf8');
+        const text = deploySteps('azure', dir, 'token-for-the-test', 'web', url, tools).join('\n');
+        const filled = yaml.replaceAll('<token>', 't').replaceAll('<registry>', 'acr').replaceAll('<identity>', '/subscriptions/s/id');
+        expect(fs.readFileSync(upath.join(dir, 'Dockerfile'), 'utf8')).toContain('COPY --from=rust-tool / /opt/crossbind/tools/rust/rust/');
+        expect(yaml).toMatch(/^identity:\n {2}type: UserAssigned\n {2}userAssignedIdentities:\n {4}"<identity>": \{\}\nproperties:\n/m);
+        // The identity only pulls the image: no build step can take a token for it.
+        expect(yaml).toContain('    registries:\n      - server: <registry>.azurecr.io\n        identity: "<identity>"\n    identitySettings:\n      - identity: "<identity>"\n        lifecycle: None\n    secrets:\n');
+        expect(yaml).toContain('        image: "<registry>.azurecr.io/crossbind-runner-web"\n        resources:\n');
+        expect(yaml).not.toContain('CROSSBIND_RUNNER_BUNDLE');
+        // The deploy steps fill in every placeholder there is.
+        expect(filled).not.toMatch(/<[a-z]+>/);
+        expect(text).toMatch(/^ACR=crossbindrunner[0-9a-f]{6}$/m);
+        expect(text).toContain('az acr build -r $ACR -t crossbind-runner-web .');
+        expect(text).toContain('az role assignment create --role AcrPull --assignee-object-id $(az identity show -n crossbind-runner-web -g $RG --query principalId -o tsv) --assignee-principal-type ServicePrincipal --scope $(az acr show -n $ACR --query id -o tsv)');
+        expect(text).toContain(`sed -e 's/<token>/token-for-the-test/' -e "s/<registry>/$ACR/g" -e "s|<identity>|$(az identity show -n crossbind-runner-web -g $RG --query id -o tsv)|g" containerapp.yaml | az containerapp create -n crossbind-runner-web -g $RG --environment crossbind-runner --yaml /dev/stdin`);
+        // The registry lets the identity pull before the app that pulls with it is made.
+        expect(text.indexOf('az role assignment create')).toBeLessThan(text.indexOf('az containerapp create'));
+    });
+
+    test('leave a cloud run or azure runner that takes none as it is today: the pinned image from GHCR, the runner in variables', () => {
+        initRunner({
+            platform: 'cloudrun', role: 'web', dir, tools: [],
+        });
+
+        expect(fs.existsSync(upath.join(dir, 'Dockerfile'))).toBe(false);
+        expect(fs.existsSync(upath.join(dir, 'env.yaml'))).toBe(true);
+        expect(deploySteps('cloudrun', dir, 't', 'web', 'u', []).find((line) => line.startsWith('gcloud run deploy'))).toContain(`--image ${getDockerImage('web')}`);
     });
 });

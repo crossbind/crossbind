@@ -189,6 +189,7 @@ copyToDist: { 'assets/cacert.pem': ['ssl/certs/cacert.pem'] }
 - **`DOCKER_IMAGE_WEB`**, default `''`: the image for wasm and wasi builds instead of the pinned one. A reference without the release digest loses the reproducibility guarantee. Env: `CROSSBIND_IMAGE_WEB`.
 - **`DOCKER_IMAGE_ANDROID`**, default `''`: the same, for android builds. Env: `CROSSBIND_IMAGE_ANDROID`.
 - **`DOCKER_IMAGE_ANDROID_APP`**, default `''`: the same, for Android apps, which build and package in the android-app image. Env: `CROSSBIND_IMAGE_ANDROID_APP`.
+- **`CROSSBIND_TOOL_RUST_WEB`**, **`_ANDROID`**, **`_LINUX`**, **`_WINDOWS`**, environment only: an image of this machine's Docker that builds of that image mount as Rust's tool image, to test one. It loses the reproducibility guarantee. Mounting an image takes Docker Engine 28 or later.
 
 These apply to every crossbind project on the machine. Use sparingly — they don't travel with the project.
 

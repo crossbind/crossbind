@@ -8,10 +8,13 @@ import pullDockerImage, { getDockerImage } from '../utils/pullDockerImage.js';
 import { DOCKER_RUN_SECURITY_ARGS } from '../utils/dockerSecurity.js';
 import { remoteVariables } from '../utils/selectRunner.js';
 import { MIN_TOKEN_LENGTH } from '../runner/server.js';
+import { askYesNo, hasTerminal } from '../utils/ask.js';
+import { buildTools, runnerTools, toolRefs } from '../utils/buildTools.js';
+import { toolRef, toolsRunArgs } from '../utils/toolImages.js';
 
 // `crossbind runner`: a runner is the toolchain image this CLI pins plus the server in src/runner, which
 // reaches the image mounted (start), copied by a generated Dockerfile or packed into Cloud Run or Azure variables
-// (init); no runner image is published.
+// (init); no runner image is published. The tool images its builds pin go in too, unless --without leaves one out.
 
 export const RUNNER_ROLES = ['web', 'android', 'linux', 'windows'];
 const RUNNER_PORT = 8787;
@@ -19,14 +22,15 @@ const RUNNER_SOURCE = fileURLToPath(new URL('../runner', import.meta.url));
 const CONTAINER_RUNNER = '/opt/crossbind/runner';
 const TOKEN_BYTES = 24;
 const FLY_SUFFIX_BYTES = 3;
+const REGISTRY_SUFFIX_BYTES = 3;
 // Cloudflare sizes a custom container by its vCPUs: at least 3 GiB of memory each, at most 2 GB of disk per GiB,
 // up to 20 GB. Memory is most of the price while a container runs, so a runner takes the least.
 const CLOUDFLARE_MAX_VCPU = 4;
 const CLOUDFLARE_MIB_PER_VCPU = 3072;
 const CLOUDFLARE_DISK_MB_PER_VCPU = 6000;
 const CLOUDFLARE_MAX_DISK_MB = 20000;
-// Cloud Run and Azure deploy the pinned image straight from its registry. One variable carries the runner gzipped
-// (Cloud Run allows 32 KB each) and another a boot script that unpacks it and starts the server.
+// Without tools, Cloud Run and Azure deploy the pinned image straight from its registry. One variable carries the
+// runner gzipped (Cloud Run allows 32 KB each) and another a boot script that unpacks it and starts the server.
 const BOOT_SOURCE = '/tmp/crossbind-runner-src';
 const BOOT_UNPACK = 'const fs = require("node:fs"); const path = require("node:path"); '
     + 'for (const [name, text] of Object.entries(JSON.parse(fs.readFileSync(0, "utf8")))) fs.writeFileSync(path.join(process.argv[1], name), text);';
@@ -60,7 +64,10 @@ function assertRole(role) {
     if (!RUNNER_ROLES.includes(role)) throw new Error(`crossbind: unknown image "${role}" - expected one of ${RUNNER_ROLES.join(', ')}.`);
 }
 
-export function runnerStartArgs({ role, port, host }) {
+// `toolArgs` put the tools a build pins beside the image, and tell the runner which it has.
+export function runnerStartArgs({
+    role, port, host, toolArgs = [],
+}) {
     const platform = platformOf(role);
     return [
         'run', '-d', '--name', localRunnerName(role), '--restart', 'unless-stopped',
@@ -72,25 +79,34 @@ export function runnerStartArgs({ role, port, host }) {
         '-e', 'CROSSBIND_RUNNER_TOKEN',
         '-e', `CROSSBIND_RUNNER_IMAGE=${runnerImage(role)}`,
         '-e', `CROSSBIND_RUNNER_ROLE=${role}`,
+        ...toolArgs,
         '--entrypoint', 'node',
         runnerImage(role),
         `${CONTAINER_RUNNER}/server.js`,
     ];
 }
 
-export function startRunner({ role = 'web', port = runnerHostPort(role), host = '127.0.0.1', token } = {}) {
+export function startRunner({
+    role = 'web', port = runnerHostPort(role), host = '127.0.0.1', token, without = [],
+} = {}) {
     assertRole(role);
     const fromEnvironment = !token && process.env.CROSSBIND_RUNNER_TOKEN;
     const secret = token || fromEnvironment || newRunnerToken();
     if (secret.length < MIN_TOKEN_LENGTH) throw new Error(`crossbind: a runner token needs at least ${MIN_TOKEN_LENGTH} characters.`);
+    const tools = runnerTools(role, without);
     pullDockerImage(role, platformOf(role));
-    execFileSync('docker', runnerStartArgs({ role, port, host }), {
+    const toolArgs = tools.length > 0
+        ? [...toolsRunArgs(tools, runnerImage(role)), '-e', `CROSSBIND_RUNNER_TOOLS=${JSON.stringify(toolRefs(tools))}`]
+        : [];
+    execFileSync('docker', runnerStartArgs({
+        role, port, host, toolArgs,
+    }), {
         stdio: ['ignore', 'ignore', 'inherit'],
         env: { ...process.env, CROSSBIND_RUNNER_TOKEN: secret },
     });
     // A token taken from the environment is shown by its variable, so the line printed for it puts no secret in a log.
     return {
-        name: localRunnerName(role), url: `http://${host}:${port}`, token: secret, displayToken: fromEnvironment ? '$CROSSBIND_RUNNER_TOKEN' : secret,
+        name: localRunnerName(role), url: `http://${host}:${port}`, token: secret, displayToken: fromEnvironment ? '$CROSSBIND_RUNNER_TOKEN' : secret, tools,
     };
 }
 
@@ -110,13 +126,20 @@ export function deleteRunner({ role = 'web' } = {}) {
     removeContainer(runnerName(role));
 }
 
-function dockerfile(role) {
+// A deployed runner holds its tools in its own image, each from a stage of the same platform.
+function dockerfile(role, tools) {
     const platform = platformOf(role);
+    const from = platform ? `--platform=${platform} ` : '';
+    const bins = tools.flatMap((tool) => tool.bins);
+    const held = tools.length > 0 ? ` CROSSBIND_RUNNER_TOOLS='${JSON.stringify(toolRefs(tools))}'` : '';
     return [
         `# Generated by crossbind ${VERSION}: the ${role} toolchain image this CLI pins, plus its runner.`,
-        `FROM ${platform ? `--platform=${platform} ` : ''}${runnerImage(role)}`,
+        ...tools.map((tool) => `FROM ${from}${toolRef(tool.pin)} AS ${tool.name}-tool`),
+        `FROM ${from}${runnerImage(role)}`,
         `COPY runner ${CONTAINER_RUNNER}`,
-        `ENV CROSSBIND_RUNNER_IMAGE=${runnerImage(role)} CROSSBIND_RUNNER_ROLE=${role}`,
+        ...tools.map((tool) => `COPY --from=${tool.name}-tool / ${tool.root}/`),
+        ...(bins.length > 0 ? [`ENV PATH=${bins.join(':')}:$PATH`] : []),
+        `ENV CROSSBIND_RUNNER_IMAGE=${runnerImage(role)} CROSSBIND_RUNNER_ROLE=${role}${held}`,
         `EXPOSE ${RUNNER_PORT}`,
         `ENTRYPOINT ["node", "${CONTAINER_RUNNER}/server.js"]`,
         '',
@@ -297,11 +320,16 @@ function cloudRunEnv(role) {
     ].join('\n');
 }
 
-// One replica at most, scaled to zero when idle. The token reaches the app's secrets only as the app is created.
-function azureApp(role) {
-    const variables = bootVariables(role);
+// One replica at most, scaled to zero when idle. The token reaches the app's secrets only as the app is created. A
+// runner with tools runs an image built from its Dockerfile into a registry of the user's, which an identity pulls.
+function azureApp(role, tools) {
+    const isBuilt = tools.length > 0;
+    const variables = isBuilt ? {} : bootVariables(role);
     return [
-        `# Generated by crossbind ${VERSION}: an Azure Container Apps ${role} runner. The deploy step fills in <token>.`,
+        isBuilt
+            ? `# Generated by crossbind ${VERSION}: an Azure Container Apps ${role} runner built from the Dockerfile. The deploy steps fill in <token>, <registry> and <identity>.`
+            : `# Generated by crossbind ${VERSION}: an Azure Container Apps ${role} runner. The deploy step fills in <token>.`,
+        ...(isBuilt ? ['identity:', '  type: UserAssigned', '  userAssignedIdentities:', '    "<identity>": {}'] : []),
         'properties:',
         '  workloadProfileName: Consumption',
         '  configuration:',
@@ -312,14 +340,19 @@ function azureApp(role) {
         '      transport: auto',
         '      # Left unset, it makes Azure refuse the app with an error that names no field.',
         '      allowInsecure: false',
+        // The identity pulls the image and reaches no build step (lifecycle None).
+        ...(isBuilt ? [
+            '    registries:', '      - server: <registry>.azurecr.io', '        identity: "<identity>"',
+            '    identitySettings:', '      - identity: "<identity>"', '        lifecycle: None',
+        ] : []),
         '    secrets:',
         '      - name: runner-token',
         '        value: "<token>"',
         '  template:',
         '    containers:',
         '      - name: runner',
-        `        image: ${JSON.stringify(variables.CROSSBIND_RUNNER_IMAGE)}`,
-        `        command: ["sh", "-c", ${JSON.stringify('eval "$CROSSBIND_RUNNER_BOOT"')}]`,
+        `        image: ${JSON.stringify(isBuilt ? `<registry>.azurecr.io/${runnerName(role)}` : variables.CROSSBIND_RUNNER_IMAGE)}`,
+        ...(isBuilt ? [] : [`        command: ["sh", "-c", ${JSON.stringify('eval "$CROSSBIND_RUNNER_BOOT"')}]`]),
         '        resources:',
         '          cpu: 4',
         '          memory: 8Gi',
@@ -334,47 +367,75 @@ function azureApp(role) {
     ].join('\n');
 }
 
-function azureSteps(dir, token, role) {
-    return [
+// With tools, ACR Tasks build the Dockerfile into a registry of the user's (its name is global, like a Fly app's), and
+// an identity of the app's own, which the registry lets pull, takes the image from there.
+function azureSteps(dir, token, role, tools) {
+    const app = runnerName(role);
+    const create = `az containerapp create -n ${app} -g $RG --environment crossbind-runner --yaml /dev/stdin`;
+    const identity = (field) => `$(az identity show -n ${app} -g $RG --query ${field} -o tsv)`;
+    const head = [
         `cd ${dir}`,
         'RG=crossbind-runner LOCATION=germanywestcentral   (any Container Apps region that takes new apps)',
         'az provider register -n Microsoft.App --wait',
         'az group create -n $RG -l $LOCATION',
         'az containerapp env create -n crossbind-runner -g $RG -l $LOCATION --logs-destination none   (the first one can take 20 minutes)',
-        `sed 's/<token>/${token}/' containerapp.yaml | az containerapp create -n ${runnerName(role)} -g $RG --environment crossbind-runner --yaml /dev/stdin`,
+    ];
+    if (tools.length === 0) return [...head, `sed 's/<token>/${token}/' containerapp.yaml | ${create}`];
+    return [
+        ...head,
+        `ACR=crossbindrunner${crypto.randomBytes(REGISTRY_SUFFIX_BYTES).toString('hex')}`,
+        'az provider register -n Microsoft.ContainerRegistry --wait',
+        'az provider register -n Microsoft.ManagedIdentity --wait',
+        'az acr create -n $ACR -g $RG --sku Basic',
+        `az acr build -r $ACR -t ${app} .   (a subscription without ACR Tasks, as a free trial, builds with Docker: docker build --platform linux/amd64 -t $ACR.azurecr.io/${app} . && az acr login -n $ACR && docker push $ACR.azurecr.io/${app})`,
+        `az identity create -n ${app} -g $RG`,
+        `az role assignment create --role AcrPull --assignee-object-id ${identity('principalId')} --assignee-principal-type ServicePrincipal --scope $(az acr show -n $ACR --query id -o tsv)`,
+        `sed -e 's/<token>/${token}/' -e "s/<registry>/$ACR/g" -e "s|<identity>|${identity('id')}|g" containerapp.yaml | ${create}   (if it cannot pull the image yet, the new role is still on its way: run it again in a minute)`,
     ];
 }
 
 // One instance (--max is the service's limit, which the regional CPU quota is checked against; --max-instances the
 // revision's), an hour per step, and the token in Secret Manager, read by an account that may read nothing else:
 // the default compute account can hold broad roles, and a build step could take its token from the metadata server.
-function cloudRunSteps(dir, token, role) {
+// With tools, Cloud Build builds the Dockerfile as that default account, which takes the Cloud Run Builder role for it.
+function cloudRunSteps(dir, token, role, tools) {
     const app = runnerName(role);
     const account = `${app}@$PROJECT.iam.gserviceaccount.com`;
+    const isBuilt = tools.length > 0;
+    const services = ['run', 'secretmanager', 'iam', ...(isBuilt ? ['cloudbuild', 'artifactregistry'] : [])];
+    const source = isBuilt ? '--source .' : `--image ${runnerImage(role)}`;
+    const boot = isBuilt
+        ? '   (if Cloud Build cannot read the sources yet, the new role is still on its way: run it again in a minute or two)'
+        : ' --env-vars-file env.yaml --command sh --args=\'-c,eval "$CROSSBIND_RUNNER_BOOT"\'';
     return [
         `cd ${dir}`,
         'PROJECT=$(gcloud config get-value project) REGION=europe-west1   (any Cloud Run region)',
-        'gcloud services enable run.googleapis.com secretmanager.googleapis.com iam.googleapis.com',
+        `gcloud services enable ${services.map((service) => `${service}.googleapis.com`).join(' ')}`,
+        ...(isBuilt ? ['gcloud projects add-iam-policy-binding $PROJECT --member=serviceAccount:$(gcloud projects describe $PROJECT --format=\'value(projectNumber)\')-compute@developer.gserviceaccount.com --role=roles/run.builder'] : []),
         `gcloud iam service-accounts create ${app}`,
         `printf %s ${token} | gcloud secrets create ${app}-token --data-file=-`,
         `gcloud secrets add-iam-policy-binding ${app}-token --member=serviceAccount:${account} --role=roles/secretmanager.secretAccessor`,
-        `gcloud run deploy ${app} --image ${runnerImage(role)} --region $REGION --execution-environment gen2 --cpu 4 --memory 8Gi`
+        `gcloud run deploy ${app} ${source} --region $REGION --execution-environment gen2 --cpu 4 --memory 8Gi`
             + ` --port ${RUNNER_PORT} --max 1 --max-instances 1 --timeout 3600 --allow-unauthenticated --service-account ${account}`
-            + ` --set-secrets CROSSBIND_RUNNER_TOKEN=${app}-token:latest --env-vars-file env.yaml --command sh --args='-c,eval "$CROSSBIND_RUNNER_BOOT"'`,
+            + ` --set-secrets CROSSBIND_RUNNER_TOKEN=${app}-token:latest${boot}`,
     ];
 }
 
+// `toolsCost`, on a platform where tools change how a runner deploys, says how, for the question runner init asks.
 const PLATFORMS = {
     azure: {
         appName: runnerName,
         url: (app) => `https://${app}.<environment-domain>`,
-        files: (role) => ({ 'containerapp.yaml': azureApp(role) }),
+        files: (role, app, vcpu, tools) => ({
+            ...(tools.length > 0 ? { Dockerfile: dockerfile(role, tools) } : {}), 'containerapp.yaml': azureApp(role, tools),
+        }),
         steps: azureSteps,
+        toolsCost: (role) => `On Azure they make the deploy build the runner's image from a Dockerfile into a registry of your own (ACR), which the app pulls with an identity of its own; without them it runs the ${role} image from GHCR as it is.`,
     },
     cloudflare: {
         appName: (role) => `crossbind-runner-${role}`,
         url: (app) => `https://${app}.<account>.workers.dev`,
-        files: (role, app, vcpu) => ({ Dockerfile: dockerfile(role), 'wrangler.jsonc': wranglerConfig(app, vcpu), 'src/worker.js': cloudflareWorker(role) }),
+        files: (role, app, vcpu, tools) => ({ Dockerfile: dockerfile(role, tools), 'wrangler.jsonc': wranglerConfig(app, vcpu), 'src/worker.js': cloudflareWorker(role) }),
         steps: (dir, token) => [
             `cd ${dir}`,
             'npx wrangler deploy   (Docker must be running: wrangler builds the image locally)',
@@ -384,15 +445,16 @@ const PLATFORMS = {
     cloudrun: {
         appName: runnerName,
         url: (app) => `https://${app}-<project-number>.<region>.run.app`,
-        files: (role) => ({ 'env.yaml': cloudRunEnv(role) }),
+        files: (role, app, vcpu, tools) => (tools.length > 0 ? { Dockerfile: dockerfile(role, tools) } : { 'env.yaml': cloudRunEnv(role) }),
         steps: cloudRunSteps,
+        toolsCost: (role) => `On Cloud Run they make the deploy build the runner's image from a Dockerfile with Cloud Build, which keeps it in Artifact Registry; without them it runs the ${role} image from GHCR as it is.`,
     },
     fly: {
         // Fly app names are global, and fly starts the machine for any request, one without the token too: the
         // random part keeps the name free and the address hard to guess.
         appName: (role) => `crossbind-runner-${role}-${crypto.randomBytes(FLY_SUFFIX_BYTES).toString('hex')}`,
         url: (app) => `https://${app}.fly.dev`,
-        files: (role, app) => ({ Dockerfile: dockerfile(role), 'fly.toml': flyToml(app) }),
+        files: (role, app, vcpu, tools) => ({ Dockerfile: dockerfile(role, tools), 'fly.toml': flyToml(app) }),
         steps: (dir, token) => [
             `cd ${dir}`,
             'fly launch --copy-config --no-deploy --ha=false',
@@ -404,13 +466,14 @@ const PLATFORMS = {
 
 export const RUNNER_PLATFORMS = Object.keys(PLATFORMS);
 
-export const deploySteps = (platform, dir, token, role, url) => [
-    ...PLATFORMS[platform].steps(dir, token, role),
+export const deploySteps = (platform, dir, token, role, url, tools = runnerTools(role)) => [
+    ...PLATFORMS[platform].steps(dir, token, role, tools),
     'then build against it:',
     ...connectCommands(role, url, token),
 ];
 
-export function initRunner({
+// What runner init refuses, checked before it asks or writes anything.
+export function assertRunnerInit({
     platform, role = 'web', dir, vcpu,
 }) {
     assertRole(role);
@@ -422,10 +485,40 @@ export function initRunner({
         throw new Error(`crossbind: a cloudflare runner takes 1 to ${CLOUDFLARE_MAX_VCPU} vCPUs, not ${vcpu}.`);
     }
     if (fs.existsSync(dir) && fs.readdirSync(dir).length > 0) throw new Error(`crossbind: ${dir} is not empty; runner init writes a fresh folder.`);
+}
+
+// The tools a new runner takes: all its builds pin but those `without` names. Where they change how the platform
+// deploys, someone at a terminal reads how and says whether they go in.
+export async function chooseRunnerTools({
+    platform, role = 'web', without, ask = askYesNo, canAsk = hasTerminal(),
+}) {
+    const tools = runnerTools(role, without ?? []);
+    const cost = PLATFORMS[platform]?.toolsCost;
+    if (without !== undefined || tools.length === 0 || !cost || !canAsk) return tools;
+    const pinned = tools.map((tool) => `${tool.name} (${toolRef(tool.pin)})`).join(', ');
+    return (await ask(`crossbind: the builds of the ${role} image pin ${pinned}. ${cost(role)} Take them? [Y/n] `)) ? tools : [];
+}
+
+// What a runner holds of the tools its builds pin, said after its name.
+export function toolsNote(role, tools) {
+    const names = (list) => list.map((tool) => tool.name).join(', ');
+    const left = buildTools(role).filter((tool) => !tools.some((held) => held.name === tool.name));
+    return [
+        ...(tools.length > 0 ? [`, with ${names(tools)}`] : []),
+        ...(left.length > 0 ? [`, without ${names(left)}: a build step that needs ${left.length === 1 ? 'it' : 'one'} stops there`] : []),
+    ].join('');
+}
+
+export function initRunner({
+    platform, role = 'web', dir, vcpu, tools = runnerTools(role),
+}) {
+    assertRunnerInit({
+        platform, role, dir, vcpu,
+    });
     const app = PLATFORMS[platform].appName(role);
     fs.mkdirSync(path.join(dir, 'runner'), { recursive: true });
     runnerFiles().forEach((file) => fs.copyFileSync(path.join(RUNNER_SOURCE, file), path.join(dir, 'runner', file)));
-    Object.entries(PLATFORMS[platform].files(role, app, vcpu)).forEach(([name, text]) => {
+    Object.entries(PLATFORMS[platform].files(role, app, vcpu, tools)).forEach(([name, text]) => {
         fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
         fs.writeFileSync(path.join(dir, name), text);
     });

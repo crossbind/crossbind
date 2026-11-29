@@ -108,9 +108,16 @@ function validateMount(mount, mountPrefixes) {
     }
 }
 
-function validateExec(body, { mountPrefixes, scratchDirs, image, role }) {
+function validateExec(body, {
+    mountPrefixes, scratchDirs, image, role, tools,
+}) {
     if (body.role !== role) throw new RequestError(409, `this runner serves the ${role} toolchain, not ${body.role}`);
     if (image && digestOf(body.image) !== digestOf(image)) throw new RequestError(409, `toolchain mismatch: runner has ${image}, build pins ${body.image}`);
+    // A step names the tool images it runs, which the runner has to hold: one started or deployed with --without lacks it.
+    Object.entries(body.tools ?? {}).forEach(([name, ref]) => {
+        if (!tools[name]) throw new RequestError(409, `this runner has no ${name} tool, and the build pins ${ref}: start or deploy the runner again with it (no --without ${name})`);
+        if (digestOf(tools[name]) !== digestOf(ref)) throw new RequestError(409, `tool mismatch: runner has ${tools[name]}, build pins ${ref}`);
+    });
     validateRules(body.rules);
     const { mounts, cwd, argv, env } = body;
     if (!Array.isArray(mounts) || mounts.length === 0 || mounts.length > MAX_MOUNTS) throw new RequestError(400, `mounts must list 1 to ${MAX_MOUNTS} folders`);
@@ -150,7 +157,7 @@ function runCommand({ argv: given, cwd, env }, line, jobs) {
 }
 
 export function createRunnerServer({
-    mountPrefixes = DEFAULT_MOUNT_PREFIXES, scratchDirs = DEFAULT_SCRATCH_DIRS, blobDir, token, image, role, heartbeatMs = HEARTBEAT_MS,
+    mountPrefixes = DEFAULT_MOUNT_PREFIXES, scratchDirs = DEFAULT_SCRATCH_DIRS, blobDir, token, image, role, tools = {}, heartbeatMs = HEARTBEAT_MS,
     jobs = os.availableParallelism(),
 }) {
     if (!token) throw new Error('crossbind runner: a token is required - the runner runs build commands for whoever holds it.');
@@ -212,7 +219,7 @@ export function createRunnerServer({
     async function handleExec(req, res) {
         const body = await readJson(req);
         validateExec(body, {
-            mountPrefixes, scratchDirs, image, role,
+            mountPrefixes, scratchDirs, image, role, tools,
         });
         const hashes = body.mounts.flatMap((mount) => Object.values(mount.manifest).map((entry) => entry.sha256));
         const missing = [...new Set(hashes)].filter((hash) => !blobs.has(hash));
@@ -248,7 +255,9 @@ export function createRunnerServer({
 
     async function route(req, res) {
         const url = new URL(req.url, 'http://runner');
-        if (req.method === 'GET' && url.pathname === '/v1/health') return send(res, 200, { ok: true, protocol: PROTOCOL_VERSION, role, image });
+        if (req.method === 'GET' && url.pathname === '/v1/health') return send(res, 200, {
+            ok: true, protocol: PROTOCOL_VERSION, role, image, tools,
+        });
         if (!tokenMatches(req.headers.authorization, token)) return send(res, 401, { error: 'invalid token' });
 
         if (req.method === 'POST' && url.pathname === '/v1/blobs') return handleBatchUpload(req, res);
@@ -314,6 +323,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
         token,
         image: process.env.CROSSBIND_RUNNER_IMAGE || '',
         role: process.env.CROSSBIND_RUNNER_ROLE || 'web',
+        tools: JSON.parse(process.env.CROSSBIND_RUNNER_TOOLS || '{}'),
     });
     const port = Number(process.env.CROSSBIND_RUNNER_PORT || DEFAULT_PORT);
     server.listen(port, '0.0.0.0', () => process.stdout.write(`crossbind runner (${process.env.CROSSBIND_RUNNER_ROLE || 'web'}) listening on ${port}\n`));
