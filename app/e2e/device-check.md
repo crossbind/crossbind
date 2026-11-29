@@ -9,11 +9,12 @@ Each step says what it must show; a step that shows otherwise is written down wi
    the bottom of the screen, above the system's own bar.
 2. Open 1.1 A function and press Run: the output reads `Hello, crossbind!` and `2 + 3 = 5`. Change `'crossbind'` in
    `main.js` and press Run again: the output has the new name.
-3. Quit the app and open it again: 1.1's `main.js` still has the change. Press Reset: the change goes.
+3. Quit the app and open it again: 1.1's `main.js` still has the change. Press Reset: the row reads "Discard your
+   changes?"; Keep leaves the change, and Discard takes it away and Reset with it.
 4. Turn on airplane mode. Run three steps and three samples of the Playground, among them 4.1 A library in your C++ and
    the sample SQLite: each prints its output, and nothing says the network is needed.
 5. In the Playground, change a line of `native.cpp`: Run is off, and under it reads "Sign in to compile your own C++ and
-   Rust. The samples run as they are." Reset turns Run on again.
+   Rust. The samples run as they are." Reset and Discard turn Run on again.
 6. Turn the phone's appearance from light to dark and back while a step shows: the app follows each at once, its bars
    with it.
 7. Settings: About names the app's version and the crossbind it was built with; Licenses lists what the app carries,
