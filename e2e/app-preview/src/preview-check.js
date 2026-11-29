@@ -32,6 +32,17 @@ async function checkDialog() {
     say('dialog', { dialog: first, answer: await within(shown, ANSWER_MS, 'no answer once cancelled') });
 }
 
+// What the crossbind app's own run asks where it previews this page: each of the app's functions called past the
+// module, as the projects fixture's sweep calls them, for the app's own set of extensions. Nothing where no run asks.
+async function appRun() {
+    const asked = await fetch('/__e2e/app-run', { cache: 'no-store' }).then((answer) => (answer.ok ? answer.json() : null), () => null);
+    if (!asked) return;
+    if (asked.text) await invoke('clipboard.writeText', { text: asked.text });
+    const answers = {};
+    for (const name of asked.sweep) answers[name] = await answered(invoke(name, { filters: 1 }));
+    say('sweep', answers);
+}
+
 export async function checkPreview(initNative) {
     say('load', {
         isReload, ticks, greeting, platform: process.env.CROSSBIND_APP_PLATFORM, device: device.platform, origin: location.origin, secure: isSecureContext,
@@ -39,6 +50,7 @@ export async function checkPreview(initNative) {
     try {
         if (initNative) await initNative();
         say('paths', await answered(app.paths()));
+        await appRun();
         if (!isReload) await checkDialog();
         await runSteps(invoke, api);
     } catch (error) {
