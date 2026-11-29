@@ -36,6 +36,8 @@ const RESTARTS = Object.freeze({
     android: { how: 'kill', waitMs: 2000 },
 });
 const MAX_SHARE = 0.8;
+// What the samples' picker adds to its title on a phone: its padding, its border, and its arrow's room (styles.css).
+const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
@@ -371,6 +373,11 @@ function checks() {
         const going = all('RUNNING').find((entry) => entry.where === where);
         check(going?.during.stop && !going.during.reset && !going.during.asking, `${where} offers Reset, or its question stands in Stop's place, while a run goes: ${JSON.stringify(going?.during)}`);
         check(going?.after.run && going.after.reset && !going.after.asking, `${where}'s Run and Reset are not back once its run ended: ${JSON.stringify(going?.after)}`);
+    }
+    const picker = one('PICKER');
+    console.log(`APP E2E PICKER on ${leg}: ${JSON.stringify(picker?.titles)}`);
+    if (picker?.phone) {
+        picker.titles.forEach(({ title, pick, text }) => check(pick - text <= PICK_CHROME_PX, `the samples' picker does not hug "${title}": ${Math.round(pick)} px for ${Math.round(text)} px of title`));
     }
     const inset = one('INSET');
     console.log(`APP E2E INSET on ${leg}: ${JSON.stringify(inset)}`);
