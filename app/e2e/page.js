@@ -1,0 +1,121 @@
+// What the scripted flow of the app's own run (e2e/flow.js, e2e/account.js) does with the page, in a test build alone:
+// it finds the page's own controls by their role and their words, presses and types as its user does, reads what the
+// page shows, and says what it found on the console, which the app's output carries to the run, each line
+// `APP E2E <what> <json>`. What the run's stand-in for crossbind cloud answers next it asks of the run itself, on the
+// device's loopback. It calls nothing past the page.
+import { RUN_PORT } from './test-build.mjs';
+
+export const POLL_MS = 50;
+export const CONTROL_MS = 10000;
+export const RUN_MS = 60000;
+const RUN = `http://127.0.0.1:${RUN_PORT}`;
+// Android's log cuts a line past about 4 KB, so a longer report goes as parts the run joins.
+const PART = 1500;
+let reports = 0;
+export function say(what, value) {
+    const json = value === undefined ? '' : JSON.stringify(value);
+    if (json.length <= PART) {
+        console.log(`APP E2E ${what}${json ? ` ${json}` : ''}`);
+        return;
+    }
+    reports += 1;
+    const count = Math.ceil(json.length / PART);
+    for (let at = 0; at < count; at += 1) {
+        console.log(`APP E2E PART ${JSON.stringify({ report: reports, what, at, count, text: json.slice(at * PART, (at + 1) * PART) })}`);
+    }
+}
+
+// What the run does for the flow, its answer once done: the stand-in's next answers, a link handed, a call counted.
+export async function toRun(what, options = {}) {
+    const answer = await fetch(`${RUN}/${what}`, { method: 'POST', body: JSON.stringify(options), cache: 'no-store' });
+    if (!answer.ok) throw new Error(`the run answered ${what} with ${answer.status}: ${await answer.text()}`);
+    return answer.json();
+}
+
+// The resources the page asked for that are not the app's own: none, as the page runs from the app's files alone and
+// the extension makes every call to the cloud. The flow's own asks of the run are its, not the page's.
+export const offTheApp = () => performance.getEntriesByType('resource').map((entry) => entry.name)
+    .filter((url) => !url.startsWith('blob:') && !url.startsWith('data:') && !url.startsWith(`${RUN}/`) && new URL(url).origin !== location.origin);
+
+export const sleep = (ms) => new Promise((done) => {
+    setTimeout(done, ms);
+});
+export async function waitFor(test, ms, what) {
+    const until = performance.now() + ms;
+    for (;;) {
+        const found = test();
+        if (found) return found;
+        if (performance.now() > until) throw new Error(`${what} did not come in ${ms / 1000} s`);
+        await sleep(POLL_MS);
+    }
+}
+
+// What a control says, as its user reads it: its label, else its words.
+export const nameOf = (node) => (node.getAttribute('aria-label') ?? node.innerText ?? '').replace(/\s+/g, ' ').trim();
+export const shown = (node) => !node.closest('[hidden]') && node.getClientRects().length > 0;
+export const area = () => document.querySelector('main.view:not([hidden])');
+// The sheet up, by its label: the page's own modal <dialog>.
+export const sheet = (label) => document.querySelector(`dialog[open][aria-label="${label}"]`);
+const ROLES = {
+    button: 'button', tab: '[role="tab"]', textbox: 'textarea, input', combobox: 'select', group: '[role="group"]', region: 'section[aria-label]',
+};
+export const find = (role, name, within = document) => [...within.querySelectorAll(ROLES[role])].find((node) => shown(node) && nameOf(node) === name);
+export const control = (role, name, within) => waitFor(() => find(role, name, within ?? area()), CONTROL_MS, `the ${role} "${name}"`);
+export const press = async (role, name, within) => (await control(role, name, within)).click();
+export const go = (name) => press('button', name, document.querySelector('nav.areas'));
+
+export async function type(name, text, within) {
+    const box = await control('textbox', name, within);
+    box.value = text;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+}
+export async function pick(name, value) {
+    const box = await control('combobox', name);
+    box.value = value;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+// The sandboxed frames the runs make, as each is added: how it is framed and how much of the page it takes.
+export const frames = [];
+new MutationObserver((changes) => changes.forEach((change) => change.addedNodes.forEach((node) => {
+    if (node.nodeName !== 'IFRAME') return;
+    const box = node.getBoundingClientRect();
+    frames.push({
+        hidden: node.hidden, sandbox: node.getAttribute('sandbox'), src: node.getAttribute('src'), width: box.width, height: box.height,
+    });
+}))).observe(document.body, { childList: true });
+
+export function outputOf(bench) {
+    const lines = [...bench.querySelectorAll('.out .lines > div > div')].map((line) => ({ text: line.textContent, isError: line.style.color.includes('--warn') }));
+    return { lines, notice: bench.querySelector('.out .warn')?.textContent ?? null };
+}
+
+// Run pressed and its end awaited: the frame the run made gone, or a notice or a build's log in its place, and Run back.
+export async function runShown() {
+    const bench = area().querySelector('.bench');
+    const before = frames.length;
+    const run = await control('button', 'Run', bench);
+    if (run.disabled) throw new Error(`Run is off: ${bench.querySelector('.why')?.textContent ?? 'no reason shown'}`);
+    run.click();
+    await waitFor(() => frames.length > before || bench.querySelector('.out .warn') || bench.querySelector('.out .lines > div > div'), RUN_MS, 'the run');
+    await waitFor(() => !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false && !bench.querySelector('.dimline'), RUN_MS, "the run's end");
+    return { ...outputOf(bench), frame: frames[before] ?? null };
+}
+
+export async function learnList() {
+    await go('Learn');
+    if (find('button', '‹ Learn', area())) await press('button', '‹ Learn');
+}
+export async function openStep(row) {
+    await learnList();
+    await press('button', row);
+}
+
+// A step's or a sample's edits discarded as its user discards them, Reset and then Discard; none where none were made.
+export async function discardEdits() {
+    const bench = area().querySelector('.bench');
+    if (!find('button', 'Reset', bench)) return;
+    await press('button', 'Reset', bench);
+    await press('button', 'Discard', bench);
+    await waitFor(() => !find('button', 'Reset', bench), CONTROL_MS, "Reset's going after Discard");
+}

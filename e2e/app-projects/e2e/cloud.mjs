@@ -107,7 +107,9 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         secrets.add(secret);
         return secret;
     };
-    const settings = { page: null };
+    const settings = { page: null, compiled: () => ({ status: 200, body: COMPILED }) };
+    // The calls that reach no one, as with the network off: their connection closes as they come.
+    const unreachable = new Set();
     // The readings of a session the run holds the answer of until it lets them go, by the session's id.
     const held = new Map();
     let api = '';
@@ -244,7 +246,8 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         }
         if (call === 'POST /playground/compile') {
             const held = signedIn(asked, answer, app);
-            return held && json(answer, 200, COMPILED);
+            if (!held) return null;
+            return Promise.resolve(settings.compiled(JSON.parse(text))).then(({ status, body }) => json(answer, status, body));
         }
         return json(answer, 404, { error: 'Not found.' });
     }
@@ -255,6 +258,11 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         calls.push({
             host: 'api', call: `${asked.method} ${asked.url}`, authorization: asked.headers.authorization, body: isArchive || text.length === 0 ? undefined : JSON.parse(text.toString('utf8')), at: Date.now(),
         });
+        const { pathname } = new URL(asked.url, 'http://cloud');
+        if (unreachable.has(`${asked.method} ${pathname.replace(/[A-Za-z0-9_-]{22}$/, '<id>')}`)) {
+            asked.socket.destroy();
+            return;
+        }
         answerApi(asked, answer, isArchive ? text : text.toString('utf8'));
     });
 
@@ -342,6 +350,16 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         // The device page the next sign-in names.
         pageAt(page) {
             settings.page = page;
+        },
+        // A call that reaches no one from now on, as `GET /v1/sessions`, or <id> for a session's id; and one that
+        // reaches the cloud again.
+        unreachable(call, isUnreachable = true) {
+            if (isUnreachable) unreachable.add(call);
+            else unreachable.delete(call);
+        },
+        // What a compile is answered from now on: { status, body }, or a promise of it, from the project it sends.
+        answerCompiles(answered) {
+            settings.compiled = answered;
         },
         snapshotOf: (account) => [...sessions.values()].find((each) => each.source === 'snapshot' && each.account.id === account.id && each.version > 0),
         // The tokens it gave or took, the sessions' keys and each key's gate's token.

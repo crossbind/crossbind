@@ -1,4 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import {
     existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
@@ -7,8 +8,13 @@ import {
 } from 'node:path';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
+import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
-import { TEST_ID } from './test-build.mjs';
+import { accountProblems } from './account-checks.mjs';
+import { standIn } from './stand-in.mjs';
+import {
+    CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID,
+} from './test-build.mjs';
 
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
 // the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
@@ -22,6 +28,13 @@ const RUN_MS = 1500000;
 const MEASURE_MS = 5400000;
 const START_MS = 300000;
 const SETTLE_MS = 1000;
+// This run's own, which the flow keeps beside its step: a step another run kept is none of this one's.
+const RUN_ID = randomUUID();
+// A copy of the app that lives this long beside the run's own fails the run; it is looked for this often.
+const COPY_MS = 3000;
+const COPY_CHECK_MS = 1000;
+// A second start with a link on Windows and Linux hands it over and leaves within this.
+const HAND_MS = 10000;
 const CLOSE_MS = 20000;
 const DELAYS_MS = [0, 500, 1000, 2000, 4000];
 const TRIALS = 2;
@@ -47,7 +60,8 @@ const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
-const SHOTS = 12;
+// 6a's twelve screens, and 6b's twenty-six in both themes (e2e/account.js).
+const SHOTS = 12 + 26 * 2;
 const ROOT = resolve(import.meta.dirname, '..');
 const NAME = config.general.name;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
@@ -68,6 +82,7 @@ const said = [];
 const parts = new Map();
 const shotsTaken = [];
 let opened = null;
+let stand = null;
 let built = null;
 let device = null;
 let adb = null;
@@ -77,6 +92,50 @@ function endTree(child) {
     if (!child || child.exitCode !== null || child.signalCode !== null) return;
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
     else child.kill('SIGTERM');
+}
+
+// The desktop app's processes, its executable's own; a phone's system keeps its app to one.
+function appPids() {
+    if (process.platform === 'win32') {
+        const { stdout } = spawnSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Name '${NAME}' -ErrorAction SilentlyContinue).Id`], { encoding: 'utf8' });
+        return stdout.split(/\s+/).filter(Boolean).map(Number);
+    }
+    if (!opened?.executable) return [];
+    return execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
+        .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
+        .filter((match) => match?.[2].startsWith(opened.executable))
+        .map((match) => Number(match[1]));
+}
+function endCopies(pids) {
+    for (const pid of pids) {
+        if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(pid), '/T', '/F']);
+        else {
+            try {
+                process.kill(pid, 'SIGKILL');
+            } catch {
+                // Gone already.
+            }
+        }
+    }
+}
+// A launch the running app does not take is a second app, whose test page runs the flow as well, which asks the run
+// again: each copy that lives beside the run's own is ended, and the run fails.
+function watchCopies() {
+    if (isPhone) return;
+    const seen = new Map();
+    const timer = setInterval(() => {
+        const now = Date.now();
+        const pids = appPids();
+        for (const pid of [...seen.keys()]) if (!pids.includes(pid)) seen.delete(pid);
+        for (const pid of pids) if (!seen.has(pid)) seen.set(pid, now);
+        const lasting = pids.filter((pid) => now - seen.get(pid) >= COPY_MS);
+        if (lasting.length < 2) return;
+        clearInterval(timer);
+        const copies = lasting.filter((pid) => pid !== opened?.child?.pid);
+        endCopies(copies);
+        finish([`${copies.length} more copies of the app ran beside the run's own: a launch the running app did not take`]);
+    }, COPY_CHECK_MS);
+    timer.unref();
 }
 
 // The app as this leg ships or installs it: a Windows MSIX, a Linux Debian package, an Android APK, an Apple .app, or
@@ -110,7 +169,10 @@ function finish(problems) {
     isFinished = true;
     opened?.child?.off('exit', opened.onExit);
     opened?.close?.();
+    if (!isPhone) endCopies(appPids().filter((pid) => pid !== opened?.child?.pid));
+    stand?.close();
     if (problems.length) {
+        console.error(`--- the preview's terminal:\n${stand?.terminal.lines.join('\n') ?? ''}`);
         console.error(`--- the app:\n${output.join('\n')}`);
         console.error(`FAIL: ${problems.join('\nFAIL: ')}`);
         process.exit(1);
@@ -146,7 +208,7 @@ function screenshot(name) {
     if (existsSync(file)) shotsTaken.push(name);
 }
 
-async function launch() {
+async function launch(args = []) {
     const env = { CROSSBIND_APP_CONSOLE: '1' };
     if (isPhone) {
         const project = `${ROOT}/dist/${NAME}-${platform}`;
@@ -155,6 +217,7 @@ async function launch() {
             const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
             const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
             adb = adbPath();
+            for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
             if (!built) {
                 built = buildApk(project);
                 refuseAnotherId(JSON.parse(readFileSync(join(dirname(built), 'output-metadata.json'), 'utf8')).applicationId, built);
@@ -180,8 +243,8 @@ async function launch() {
         // An MSIX package's alias is a reparse point that only Windows' process creation follows.
         if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         refuseAnotherId(desktopIdOf(executable), shippedApp());
-        const child = spawn(executable, [], { env: { ...process.env, ...env } });
-        opened = { child, close: () => endTree(child) };
+        const child = spawn(executable, args, { env: { ...process.env, ...env } });
+        opened = { child, close: () => endTree(child), executable };
     }
     let partial = '';
     const take = (chunk) => {
@@ -240,6 +303,80 @@ async function relaunch() {
     await launch();
 }
 
+// A link handed to the running app as its system hands one: Android's app link to the app it names; on iOS the app's
+// scheme opened in the Simulator; on macOS LaunchServices' open; on Windows and Linux a second start with the link,
+// which hands it to the running app's instance and leaves.
+async function handLink(url) {
+    if (platform === 'android') {
+        execFileSync(adb, ['shell', `am start -W -a android.intent.action.VIEW -p ${TEST_ID} -d '${url}'`]);
+    } else if (platform === 'ios') {
+        execFileSync('xcrun', ['simctl', 'openurl', device, url]);
+    } else if (process.platform === 'darwin') {
+        // macOS hands a link to the app that runs by an Apple Event, as LaunchServices opens it: a second start of its
+        // executable would be a second app.
+        execFileSync('open', ['-a', shippedApp(), url]);
+    } else {
+        const second = spawn(opened.executable, [url], { stdio: 'ignore' });
+        const hasLeft = await Promise.race([new Promise((done) => {
+            second.once('exit', () => done(true));
+        }), sleep(HAND_MS).then(() => false)]);
+        if (!hasLeft) {
+            endTree(second);
+            throw new Error(`a second start with a link did not leave in ${HAND_MS / 1000} s: the app that runs did not take it`);
+        }
+    }
+}
+// A link at a cold start: on a desktop the app started with it; on a phone, started and handed it before its page loads.
+async function coldLink(url) {
+    await endApp('kill');
+    if (isPhone) {
+        await launch();
+        await handLink(url);
+    } else {
+        await launch([url]);
+    }
+}
+// Back on Android, as its user presses it; one that leaves the app leaves it to the launcher, and the run starts it again.
+async function pressBack(isLeaving) {
+    execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_BACK']);
+    if (!isLeaving) return { left: false };
+    const resumed = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1];
+    for (let tries = 0; resumed() === TEST_ID; tries += 1) {
+        if (tries > 50) throw new Error(`Back on the app's page at an area's root did not leave the app: ${TEST_ID} is still resumed`);
+        await sleep(300);
+    }
+    const left = resumed();
+    await endApp('kill');
+    await launch();
+    return { left };
+}
+// Close preview, in the preview's own menu: on Android its pill and the menu's item, by uiautomator and a tap; on Windows
+// the item of the window's system menu, by the command its click sends.
+async function pressClose() {
+    if (leg === 'windows') {
+        await questionsOn({ platform: 'windows', appPid: () => opened.child.pid, appTitle: NAME }).pressMenu('Close preview');
+        return;
+    }
+    const screen = () => execFileSync(adb, ['exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8' });
+    const centerOf = (node) => {
+        const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).slice(1).map(Number);
+        return [String(Math.round((left + right) / 2)), String(Math.round((top + bottom) / 2))];
+    };
+    const nodeOf = (test) => screen().match(/<node\b[^>]*>/g)?.find(test);
+    const pill = nodeOf((node) => node.includes(`package="${TEST_ID}"`) && / – crossbind preview"/.test(node));
+    if (!pill) throw new Error('no pill is up to press Close preview');
+    execFileSync(adb, ['shell', 'input', 'tap', ...centerOf(pill)]);
+    for (let tries = 0; ; tries += 1) {
+        const item = nodeOf((node) => node.includes('text="Close preview"'));
+        if (item) {
+            execFileSync(adb, ['shell', 'input', 'tap', ...centerOf(item)]);
+            return;
+        }
+        if (tries > 30) throw new Error('the pill opened no menu with Close preview');
+        await sleep(300);
+    }
+}
+
 // --persistence: the flow's restart note, which it writes after an edit as its user's last moment would, and the app
 // ended as the plan has it, so many ms after the run heard the note: the start that follows says whether it reached
 // the disk.
@@ -273,15 +410,15 @@ async function measure(what, value) {
     }
     if (what !== 'START') return;
     if (pending) {
-        measured.push({ ...pending, isKept: value.restarted });
-        console.log(`APP E2E PERSISTENCE on ${leg}: ${pending.how} ${pending.delay} ms ${value.restarted ? 'kept' : 'lost'}`);
+        measured.push({ ...pending, isKept: value.step === 'restarted' });
+        console.log(`APP E2E PERSISTENCE on ${leg}: ${pending.how} ${pending.delay} ms ${value.step === 'restarted' ? 'kept' : 'lost'}`);
         pending = null;
         if (!plan.length) {
             await report();
             return;
         }
     }
-    if (value.restarted) {
+    if (value.step === 'restarted') {
         await settle();
         await launch();
     }
@@ -294,7 +431,7 @@ function act(what, value) {
         measure(what, value).catch((error) => finish([`the measure: ${error.message}`]));
         return;
     }
-    if (what === 'START' && !value.restarted && said.some((entry) => entry.what === 'RESTART')) {
+    if (what === 'START' && value.step !== 'restarted' && said.some((entry) => entry.what === 'RESTART')) {
         finish(['the page started anew after the restart: what it stored before it went did not reach the disk']);
     }
     said.push({ what, value });
@@ -367,7 +504,9 @@ function checks() {
     const one = (what) => all(what)[0];
 
     const starts = all('START');
-    check(starts.length === 2 && !starts[0].restarted && starts[1].restarted, `the flow did not start, restart and start again: ${JSON.stringify(starts)}`);
+    const restarts = said.findIndex(({ what }) => what === 'RESTART');
+    check(starts[0]?.at === 0 && starts.at(-1)?.step === 'restarted' && said.slice(restarts).filter(({ what }) => what === 'START').every(({ value }) => value.step === 'restarted'),
+        `the flow did not start, go on where each load left it, and start again after the restart: ${JSON.stringify(starts.map(({ at, step }) => [at, step]))}`);
     starts.forEach((start) => check(ORIGIN.test(start.origin), `the page's origin is ${start.origin}`));
 
     const themed = one('THEMED');
@@ -403,7 +542,7 @@ function checks() {
 
     const [main, native] = all('EDITED');
     check(main && textOf(main).includes('Hello, a typed edit!') && !main.notice, `an edited main.js did not run: ${main && (main.notice ?? textOf(main))}`);
-    check(native?.runOff === true && native.why === COMPILE_OFF.playground && native.title === COMPILE_OFF.playground, `an edited C++ file left Run ${JSON.stringify(native)}`);
+    check(native?.runOff === true && native.why === COMPILE_OFF.playground && native.title === COMPILE_OFF.playground && native.signIn === true, `an edited C++ file left Run ${JSON.stringify(native)}`);
     const unedited = one('UNEDITED');
     check(unedited?.runOff === false && unedited.why === null && unedited.reset === false, `Discard left the bench ${JSON.stringify(unedited)}`);
     for (const where of ['learn', 'playground']) {
@@ -457,6 +596,12 @@ function checks() {
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
+    const account = accountProblems({
+        one, terminal: stand.terminal, names: stand.names, secrets: stand.secrets, output: output.join('\n'), isPhone, isAndroid: platform === 'android', canPressMenu: platform === 'android' || leg === 'windows',
+    });
+    console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
+    problems.push(...account.problems);
+
     const kept = one('KEPT');
     check(kept?.kept === true, `an edit of ${kept?.row} was not kept across the app's restart`);
     check(kept?.gone === true, `Reset did not remove the edit of ${kept?.row}`);
@@ -470,4 +615,25 @@ setTimeout(() => {
 }, START_MS).unref();
 process.on('SIGINT', () => finish(['the run was stopped']));
 process.on('SIGTERM', () => finish(['the run was stopped']));
+// A token a run before left in this Mac's file-based keychain, which a rebuilt app would ask its user for.
+if (!platform && process.platform === 'darwin') spawnSync('security', ['delete-generic-password', '-s', `${TEST_ID}.cloud`, '-a', `http://127.0.0.1:${CLOUD_PORT}`]);
+try {
+    stand = await standIn({
+        config,
+        app: {
+            handLink,
+            coldLink,
+            back: pressBack,
+            pressClose,
+            fail: (problem) => finish([problem]),
+            isPhone,
+            isAndroid: platform === 'android',
+            canPressMenu: platform === 'android' || leg === 'windows',
+        },
+        routes: { plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID }) },
+    });
+} catch (error) {
+    finish([`the stand-in for crossbind cloud: ${error.message}`]);
+}
 await launch();
+watchCopies();

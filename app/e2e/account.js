@@ -1,0 +1,548 @@
+// The scripted flow's part of the account, Projects and Settings (e2e/flow.js runs it, in a test build alone). Each
+// step presses the page's own controls by their role and their words and reads what the page shows; what the run's
+// stand-in for crossbind cloud answers next, a link the system hands, or a press of the preview's own menu, it asks of
+// the run. A step whose page goes, as a preview opens or a clearing begins, ends there: `leave()` keeps that the flow
+// goes on from the next step as the page loads anew.
+import { events } from 'crossbind/app';
+import {
+    area, control, discardEdits, find, go, nameOf, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
+} from './page.js';
+
+const NUMBER = 47;
+const WRONG = 46;
+// A sign-in's number is asked once the stand-in's polls, a second apart, have found the code approved.
+const SHEET_MS = 30000;
+const QUIET_MS = 60000;
+// How long a sign-in let go may still poll: one poll on its way.
+const LET_GO_MS = 3000;
+const OPEN = 'Open a preview';
+const SIGN_IN = 'Sign in';
+const DELETE = 'Delete account';
+
+const textIn = (node, selector) => node?.querySelector(selector)?.textContent ?? null;
+const textsIn = (node, selector) => [...(node?.querySelectorAll(selector) ?? [])].map((each) => each.textContent);
+const up = (label) => waitFor(() => sheet(label), SHEET_MS, `the sheet "${label}"`);
+const down = (label) => waitFor(() => !sheet(label), SHEET_MS, `the sheet "${label}" gone`);
+const showing = (name) => waitFor(() => area()?.getAttribute('aria-label') === name, SHEET_MS, `${name} showing`);
+const linesUp = (shown, what) => waitFor(() => shown.querySelector('dl.kv'), SHEET_MS, what);
+
+// A screen beside the drawing: in the theme shown, then in the other, which the page's own variables key.
+async function shot(name) {
+    const root = document.documentElement;
+    const theme = root.dataset.theme;
+    for (const each of [theme, theme === 'dark' ? 'light' : 'dark']) {
+        root.dataset.theme = each;
+        await sleep(500);
+        say('SHOT', `6b-${name}-${each}`);
+        await sleep(1500);
+    }
+    root.dataset.theme = theme;
+}
+
+const rows = () => [...area().querySelectorAll('.rows > button.row')];
+const nameOfRow = (row) => row.querySelector('.main')?.firstChild?.textContent ?? '';
+const listed = () => rows().map((row) => ({ name: nameOfRow(row), sub: textIn(row, '.sub') }));
+const rowOf = (name) => waitFor(() => rows().find((row) => nameOfRow(row) === name), SHEET_MS, `the row of ${name}`);
+// The Open sheet's lines as its user reads them.
+const openLines = (shown) => ({
+    title: textIn(shown, 'h2'), terms: textsIn(shown, 'dl.kv dt'), lines: textsIn(shown, 'dl.kv dd'), remove: Boolean(find('button', 'Remove snapshot…', shown)),
+});
+async function failed() {
+    const shown = await up(OPEN);
+    await control('button', 'OK', shown);
+    return { title: textIn(shown, 'h2'), words: textIn(shown, '.say') };
+}
+async function okay() {
+    await press('button', 'OK', sheet(OPEN));
+    await down(OPEN);
+}
+
+async function digits(shown, number) {
+    const [first, second] = String(number);
+    await type('First digit', first, shown);
+    await type('Second digit', second, shown);
+}
+
+// A sign-in as its user makes one: the run approves the next code for an account, the page shows the code, then asks
+// for the number the cloud's page shows, which is typed once.
+async function signIn(account) {
+    await toRun('approve', { account, match: NUMBER });
+    await press('button', SIGN_IN);
+    const shown = await up(SIGN_IN);
+    const code = await waitFor(() => textIn(shown, '.bigcode'), SHEET_MS, 'the code');
+    await waitFor(() => find('textbox', 'First digit', shown), SHEET_MS, 'the number asked');
+    await digits(shown, NUMBER);
+    await press('button', SIGN_IN, shown);
+    await down(SIGN_IN);
+    return code;
+}
+
+// A bench with a C++ edit: Run, why it is off, and Sign in where it is.
+async function editedBench() {
+    await go('Playground');
+    await pick('Sample', 'function');
+    await discardEdits();
+    await press('tab', 'native.cpp');
+    await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// an edit of the run's\n`);
+    const bench = area().querySelector('.bench');
+    const why = bench.querySelector('.why');
+    return {
+        runOff: find('button', 'Run', bench)?.disabled ?? null, why: why?.firstChild?.textContent ?? null, signIn: Boolean(find('button', SIGN_IN, why ?? bench)),
+    };
+}
+
+async function signedOut() {
+    await go('Projects');
+    const projects = area();
+    await control('button', SIGN_IN, projects);
+    const shownProjects = { hint: textIn(projects, '.hint'), signIn: Boolean(find('button', SIGN_IN, projects)), side: textIn(projects, '.head .side') };
+    await shot('projects-out');
+    await go('Settings');
+    const settings = area();
+    await control('button', SIGN_IN, settings);
+    const shownSettings = { row: textIn(settings, '.rows .row .main'), labels: textsIn(settings, '.label') };
+    await shot('settings-out');
+    const bench = await editedBench();
+    await shot('pg-signin');
+    await discardEdits();
+    say('SIGNEDOUT', { projects: shownProjects, settings: shownSettings, bench });
+}
+
+async function signIns() {
+    await go('Projects');
+    // A wrong number: its words, and the page signed out.
+    await toRun('approve', { account: 'empty', match: NUMBER });
+    await press('button', SIGN_IN);
+    const shown = await up(SIGN_IN);
+    const code = await waitFor(() => textIn(shown, '.bigcode'), SHEET_MS, 'the code');
+    const words = textIn(shown, '.say');
+    await waitFor(() => find('textbox', 'First digit', shown), SHEET_MS, 'the number asked');
+    const asked = textIn(shown, '.say');
+    await digits(shown, WRONG);
+    await shot('signin-number');
+    await press('button', SIGN_IN, shown);
+    const refused = await waitFor(() => textIn(shown, '.say.warn'), SHEET_MS, 'the refusal of a wrong number');
+    await shot('signin-refused');
+    // Start again, then Cancel: the sign-in under way ends, and its polls with it.
+    await press('button', 'Start again', shown);
+    await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, 'the code again');
+    // This code has no approval waiting, so it stays at its code, as a user's does until they enter it.
+    await shot('signin-code');
+    const polls = (await toRun('calls', { call: 'POST /v1/device/token' })).count;
+    await press('button', 'Cancel', sheet(SIGN_IN));
+    await down(SIGN_IN);
+    await sleep(LET_GO_MS);
+    const pollsAfter = (await toRun('calls', { call: 'POST /v1/device/token' })).count;
+    await sleep(LET_GO_MS);
+    const cancelled = { polls: pollsAfter - polls, later: (await toRun('calls', { call: 'POST /v1/device/token' })).count - pollsAfter, hint: textIn(area(), '.hint') };
+    // A sign-in started over another before its code came: one sheet, and nothing of the first's end.
+    const button = await control('button', SIGN_IN);
+    button.click();
+    await sleep(0);
+    button.click();
+    const over = await up(SIGN_IN);
+    await waitFor(() => textIn(over, '.bigcode'), SHEET_MS, 'the code of the second');
+    await sleep(LET_GO_MS);
+    const overShown = { warn: textIn(over, '.say.warn'), sheets: document.querySelectorAll('dialog[open]').length };
+    await press('button', 'Cancel', over);
+    await down(SIGN_IN);
+    // The empty account: the page's own words for an empty list, the account's name at the head's side and in Settings.
+    const emptyCode = await signIn('empty');
+    await showing('Projects');
+    await waitFor(() => textIn(area(), '.hint'), SHEET_MS, 'the empty list');
+    const empty = {
+        code: emptyCode, hint: textIn(area(), '.hint'), side: textIn(area(), '.head .side'), refresh: Boolean(find('button', 'Refresh')),
+    };
+    await shot('projects-empty');
+    await go('Settings');
+    empty.settings = await waitFor(() => area().querySelector('.rows .row .main.name')?.firstChild?.textContent, SHEET_MS, "Settings' account");
+    await press('button', 'Sign out');
+    await control('button', SIGN_IN);
+    say('SIGNIN', {
+        wrong: {
+            code, words, asked, refused,
+        },
+        cancelled,
+        over: overShown,
+        empty,
+        signedOut: textIn(area(), '.rows .row .main'),
+    });
+}
+
+// A link handed as the system hands one while the app is signed out: Projects shows, and the session opens once its
+// user signed in.
+async function linkSignedOut() {
+    const { dev } = await toRun('sessions');
+    await go('Learn');
+    await toRun('link', { session: dev.id });
+    await showing('Projects');
+    const waiting = { signIn: Boolean(await control('button', SIGN_IN)), sheet: Boolean(sheet(OPEN)) };
+    await signIn('main');
+    const shown = await up(OPEN);
+    await linesUp(shown, "the dev session's Open sheet");
+    const lines = openLines(shown);
+    await shot('open');
+    await press('button', 'Cancel', shown);
+    await down(OPEN);
+    say('LINKWAITED', { waiting, lines });
+}
+
+async function list() {
+    await go('Projects');
+    await waitFor(() => rows().length > 0, SHEET_MS, 'the list');
+    say('LIST', { side: textIn(area(), '.head .side'), rows: listed() });
+    await shot('projects');
+    // Read as Projects comes to show, as the app comes to the front with it showing, and at Refresh, and by no timer:
+    // the minute's reads are one, and one for each time the app came to the front in it, as its user brought it.
+    await go('Learn');
+    const before = (await toRun('calls', { call: 'GET /v1/sessions' })).count;
+    let actives = 0;
+    const stopHearing = events.on('active', () => {
+        actives += 1;
+    });
+    await go('Projects');
+    await sleep(QUIET_MS);
+    stopHearing();
+    const quiet = (await toRun('calls', { call: 'GET /v1/sessions' })).count - before;
+    await press('button', 'Refresh');
+    await sleep(LET_GO_MS);
+    const refreshed = (await toRun('calls', { call: 'GET /v1/sessions' })).count - before - quiet;
+    // A list that could not be read: its words, then the list again.
+    await toRun('unreachable', { call: 'GET /v1/sessions' });
+    await press('button', 'Refresh');
+    const failure = await waitFor(() => rows().length === 0 && textIn(area(), '.hint'), SHEET_MS, 'the list unread');
+    await shot('projects-offline');
+    await toRun('unreachable', { call: 'GET /v1/sessions', isUnreachable: false });
+    await press('button', 'Refresh');
+    await waitFor(() => rows().length > 0, SHEET_MS, 'the list again');
+    say('LISTREAD', {
+        quiet, actives, refreshed, failure,
+    });
+}
+
+// Each session that stops before anything of its project loads: its words with OK, its source asked for its check alone.
+async function failures() {
+    const { failing, plain } = await toRun('sessions');
+    const words = {};
+    for (const [key, name] of Object.entries(failing)) {
+        (await rowOf(name)).click();
+        words[key] = await failed();
+        if (key === 'other') await shot('open-failed');
+        await okay();
+    }
+    // A link to a session the account's list does not have, and one that names none.
+    await toRun('link', { session: 'unlisted' });
+    words.unlisted = await failed();
+    await okay();
+    await toRun('link', { session: 'none' });
+    words.noSession = await waitFor(() => textIn(area(), '.note'), SHEET_MS, "the link's words");
+    // One at a time: a second tap while a check goes starts nothing; Cancel on the Open sheet opens nothing.
+    const plainRow = await rowOf(plain.name);
+    const otherRow = await rowOf(Object.values(failing)[0]);
+    plainRow.click();
+    otherRow.click();
+    const shown = await up(OPEN);
+    await linesUp(shown, "the plain project's Open sheet");
+    const second = { title: textIn(shown, 'h2'), sheets: document.querySelectorAll('dialog[open]').length };
+    await press('button', 'Cancel', shown);
+    await down(OPEN);
+    say('FAILURES', { words, second, asked: await toRun('asked') });
+}
+
+// A compile with the account signed in, as its user meets each of its answers.
+async function compiling() {
+    const compiled = {};
+    await toRun('compiles', { as: 'module', isHeld: true });
+    await editedBench();
+    const bench = area().querySelector('.bench');
+    find('button', 'Run', bench).click();
+    await waitFor(() => bench.querySelector('.dimline'), SHEET_MS, 'Compiling…');
+    compiled.compiling = { words: textIn(bench, '.dimline'), runOff: find('button', 'Run', bench)?.disabled, packages: Boolean(find('button', 'Packages', bench)) };
+    await shot('pg-compiling');
+    await toRun('compiles', { as: 'module' });
+    await waitFor(() => !bench.querySelector('.dimline') && !document.querySelector('iframe') && find('button', 'Run', bench)?.disabled === false, SHEET_MS, "the compile's run");
+    compiled.module = { lines: textsIn(bench, '.out .lines > div > div'), left: textIn(bench, '.why'), sent: await toRun('compiled') };
+    await shot('pg-compiled');
+    await toRun('compiles', { as: 'failed' });
+    compiled.failed = await runShown();
+    await shot('pg-error');
+    await toRun('compiles', { as: 'unreachable' });
+    compiled.unreachable = await runShown();
+    await shot('pg-notice');
+    await toRun('compiles', { as: 'last' });
+    compiled.last = await runShown();
+    // In a step of Learn too.
+    await toRun('compiles', { as: 'module' });
+    await go('Learn');
+    await press('button', '1.1 A function');
+    await press('tab', 'native.cpp');
+    await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// an edit of the run's\n`);
+    compiled.learn = await runShown();
+    await discardEdits();
+    await press('button', '‹ Learn');
+    // The cloud no longer takes the token: the device signs out, and Run is off with Sign in under it.
+    await toRun('revoke');
+    await go('Playground');
+    const playground = area().querySelector('.bench');
+    find('button', 'Run', playground).click();
+    await waitFor(() => find('button', SIGN_IN, playground), SHEET_MS, 'Sign in under Run');
+    compiled.signedOut = { notice: textIn(playground, '.out .warn'), why: playground.querySelector('.why')?.firstChild?.textContent, runOff: find('button', 'Run', playground)?.disabled };
+    await discardEdits();
+    await go('Projects');
+    await signIn('main');
+    say('COMPILED', compiled);
+}
+
+async function packages() {
+    await go('Playground');
+    await pick('Sample', 'function');
+    await discardEdits();
+    await press('button', 'Packages');
+    await control('region', 'crates.io');
+    await shot('packages');
+    const rowIn = (source, name) => find('group', name, find('region', source));
+    await press('button', 'Add', rowIn('crossbind ports', 'sqlite3'));
+    await press('button', 'Add', rowIn('crossbind ports', 'zlib'));
+    const lines = { sqlite3: textIn(rowIn('crossbind ports', 'sqlite3'), '.use'), zlib: textIn(rowIn('crossbind ports', 'zlib'), '.use') };
+    await press('button', '‹ Playground');
+    const tabs = [...area().querySelectorAll('.files [role="tab"]')].map(nameOf);
+    await press('tab', 'main.js');
+    const main = (await control('textbox', 'main.js')).value.split('\n')[0];
+    await press('button', 'Packages');
+    await press('button', 'Remove', rowIn('crossbind ports', 'zlib'));
+    const removed = !textIn(rowIn('crossbind ports', 'zlib'), '.use');
+    for (const [source, name] of [['crossbind ports', 'expat'], ['crossbind ports', 'iconv'], ['crossbind ports', 'zlib'], ['crossbind ports', 'zstd'], ['crates.io', 'uuid'], ['crates.io', 'semver'], ['ConanCenter', 'fmt']]) {
+        await press('button', 'Add', rowIn(source, name));
+    }
+    const full = { hint: textIn(area(), '.hint'), addOff: find('button', 'Add', rowIn('crossbind ports', 'tiff'))?.disabled ?? null };
+    await shot('packages-full');
+    await press('button', '‹ Playground');
+    await discardEdits();
+    say('PACKAGES', {
+        lines, tabs, main, removed, full,
+    });
+}
+
+// The dev session opened from its row: the page goes to the project's; the run hands a link to the snapshot once the
+// project's page has said its lines in the preview's terminal, which ends the preview and brings the app's page back.
+async function openDev({ leave }) {
+    const { dev } = await toRun('sessions');
+    await go('Projects');
+    (await rowOf(dev.name)).click();
+    const shown = await up(OPEN);
+    await linesUp(shown, "the dev session's Open sheet");
+    await toRun('arm', { session: dev.id, then: 'link' });
+    const left = leave();
+    await press('button', 'Open', shown);
+    return left;
+}
+
+// Back with the snapshot's link: its Open sheet and its removal asked and kept; then opened, the run raising its version
+// as its page loads and handing the dev session's link.
+async function openSnapshot({ leave }) {
+    const { snapshot } = await toRun('sessions');
+    const shown = await up(OPEN);
+    await linesUp(shown, "the snapshot's Open sheet");
+    const lines = openLines(shown);
+    await shot('open-snapshot');
+    await press('button', 'Remove snapshot…', shown);
+    const asked = textIn(shown, '.confirm .ask');
+    await shot('open-snapshot-remove');
+    await press('button', 'Keep', shown);
+    say('SNAPSHOTSHEET', { lines, asked, kept: Boolean(await control('button', 'Open', shown)) });
+    await toRun('arm', { session: snapshot.id, then: 'raise' });
+    const left = leave();
+    await press('button', 'Open', shown);
+    return left;
+}
+
+// Back with the dev session's link: its sheet closed; the list says the snapshot changed since the version opened. Then
+// the snapshot opened again, which the run removes as its page loads: its page's next request ends the preview.
+async function snapshotChanged({ leave }) {
+    const { snapshot } = await toRun('sessions');
+    const shown = await up(OPEN);
+    await linesUp(shown, "the dev session's Open sheet");
+    await press('button', 'Cancel', shown);
+    await down(OPEN);
+    await waitFor(() => listed().some((row) => row.name === snapshot.name && row.sub.includes('changed')), SHEET_MS, 'the snapshot changed');
+    say('CHANGED', listed().find((row) => row.name === snapshot.name));
+    (await rowOf(snapshot.name)).click();
+    const again = await up(OPEN);
+    await linesUp(again, "the snapshot's Open sheet again");
+    await toRun('arm', { session: snapshot.id, then: 'remove' });
+    const left = leave();
+    await press('button', 'Open', again);
+    return left;
+}
+
+async function snapshotGone() {
+    const { snapshot } = await toRun('sessions');
+    await showing('Projects');
+    const note = await waitFor(() => textIn(area(), '.note'), SHEET_MS, "Projects' note");
+    await waitFor(() => rows().length > 0, SHEET_MS, 'the list after the end');
+    await shot('projects-ended');
+    say('GONE', { note, listed: listed().some((row) => row.name === snapshot.name) });
+}
+
+// Close preview pressed in the preview's own menu, where the run can press it: Projects shows, with no note.
+async function closedFromMenu({ leave }) {
+    const { plain, canPressMenu } = await toRun('sessions');
+    if (!canPressMenu) return undefined;
+    await go('Projects');
+    (await rowOf(plain.name)).click();
+    const shown = await up(OPEN);
+    await linesUp(shown, "the plain project's Open sheet");
+    await toRun('arm', { session: plain.id, then: 'close' });
+    const left = leave();
+    await press('button', 'Open', shown);
+    return left;
+}
+
+async function afterMenuClose() {
+    const { canPressMenu } = await toRun('sessions');
+    if (!canPressMenu) {
+        say('CLOSED', { pressed: false });
+        return;
+    }
+    await showing('Projects');
+    await waitFor(() => rows().length > 0, SHEET_MS, 'the list after Close preview');
+    say('CLOSED', { pressed: true, note: textIn(area(), '.note') });
+}
+
+// Settings' data of the projects opened, and Clear data…, which asks in the project's block: Keep, then Clear, which
+// clears it in the page's window, the app's page coming back after it.
+async function projectData({ leave }) {
+    const { dev } = await toRun('sessions');
+    await go('Settings');
+    const settings = area();
+    const block = await waitFor(() => find('region', dev.name, settings), SHEET_MS, "the dev session's project data");
+    const blocks = [...settings.querySelectorAll('section.row.block')].map((each) => ({
+        name: each.getAttribute('aria-label'), side: textIn(each, '.title .of'), kinds: textsIn(each, '.kinds > *'),
+    }));
+    await shot('settings');
+    await press('button', 'Clear data…', block);
+    const asked = textIn(block, '.confirm .ask');
+    await shot('settings-clear');
+    await press('button', 'Keep', block);
+    const kept = Boolean(await control('button', 'Clear data…', block));
+    say('DATA', {
+        host: textIn(settings, '.rows .row .main .sub'), blocks, asked, kept,
+    });
+    await press('button', 'Clear data…', block);
+    const left = leave();
+    await press('button', 'Clear', block);
+    return left;
+}
+
+async function cleared() {
+    const { dev } = await toRun('sessions');
+    await showing('Settings');
+    await waitFor(() => !find('region', dev.name, area()), SHEET_MS, 'the cleared project gone from Settings');
+    say('CLEARED', { blocks: [...area().querySelectorAll('section.row.block')].map((each) => each.getAttribute('aria-label')) });
+}
+
+// Sign out with the network off: signed out on the device, with the words of a token that could not be revoked. Then the
+// account's deletion: its button off until delete is typed; with the network off, its words, the account staying; then
+// deleted, its answer under Not signed in.
+async function account() {
+    await go('Settings');
+    await toRun('unreachable', { call: 'DELETE /v1/token' });
+    await press('button', 'Sign out');
+    const unrevoked = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the sign-out's words");
+    await toRun('unreachable', { call: 'DELETE /v1/token', isUnreachable: false });
+    await go('Projects');
+    await signIn('main');
+    await go('Settings');
+    await press('button', 'Delete account…');
+    const shown = await up(DELETE);
+    const words = { title: textIn(shown, 'h2'), says: textsIn(shown, '.say') };
+    await shot('delete-account');
+    await type('Type delete to confirm', 'delet', shown);
+    const offShort = find('button', DELETE, shown)?.disabled;
+    await type('Type delete to confirm', 'delete', shown);
+    const onTyped = find('button', DELETE, shown)?.disabled === false;
+    await toRun('unreachable', { call: 'DELETE /v1/account' });
+    await press('button', DELETE, shown);
+    const refused = await waitFor(() => textIn(shown, '.say.warn'), SHEET_MS, "the deletion's words");
+    await shot('delete-account-failed');
+    await press('button', 'Cancel', shown);
+    await down(DELETE);
+    const stays = area().querySelector('.rows .row .main.name')?.firstChild?.textContent ?? null;
+    await toRun('unreachable', { call: 'DELETE /v1/account', isUnreachable: false });
+    await press('button', 'Delete account…');
+    const again = await up(DELETE);
+    await type('Type delete to confirm', 'delete', again);
+    await press('button', DELETE, again);
+    await down(DELETE);
+    const deleted = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the deletion's answer");
+    await shot('settings-deleted');
+    const blocks = [...area().querySelectorAll('section.row.block')].map((each) => ({ name: each.getAttribute('aria-label'), side: textIn(each, '.title .of') }));
+    await shot('settings-accounts');
+    say('ACCOUNT', {
+        unrevoked, words, offShort, onTyped, refused, stays, deleted, blocks, gone: await toRun('accountGone'),
+    });
+}
+
+// Back on Android: a page under an area and a sheet each close, and at an area's root the app leaves; the run starts it
+// again. Elsewhere no Back is a run's to press.
+async function back({ leave }) {
+    const { isAndroid } = await toRun('sessions');
+    if (!isAndroid) return undefined;
+    await go('Settings');
+    await press('button', 'Licenses');
+    await control('button', '‹ Settings');
+    await toRun('back');
+    const page = Boolean(await waitFor(() => find('button', 'Licenses', area()), SHEET_MS, 'Settings after Back on Licenses'));
+    await go('Projects');
+    await press('button', SIGN_IN);
+    await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
+    await toRun('back');
+    const closed = Boolean(await waitFor(() => !sheet(SIGN_IN), SHEET_MS, 'the sign-in closed by Back'));
+    say('BACK', { page, sheet: closed });
+    const left = leave();
+    await toRun('back', { leaves: true });
+    return left;
+}
+
+// A link at a cold start: the run starts the app anew with the dev session's link, which opens once signed in.
+async function coldLink({ leave }) {
+    await go('Projects');
+    if (find('button', SIGN_IN, area())) await signIn('main');
+    const { dev } = await toRun('sessions');
+    const left = leave();
+    await toRun('coldLink', { session: dev.id });
+    return left;
+}
+
+async function afterColdLink() {
+    await showing('Projects');
+    if (await waitFor(() => sheet(OPEN) || find('button', SIGN_IN, area()), SHEET_MS, 'the cold link or Sign in') && !sheet(OPEN)) await signIn('main');
+    const shown = await up(OPEN);
+    await linesUp(shown, "the cold link's Open sheet");
+    say('COLDLINK', openLines(shown));
+    await press('button', 'Cancel', shown);
+    await down(OPEN);
+}
+
+// The steps in their order; a step that leaves the page is the last of its load.
+export const ACCOUNT_STEPS = Object.freeze([
+    ['signedOut', signedOut],
+    ['signIns', signIns],
+    ['linkSignedOut', linkSignedOut],
+    ['list', list],
+    ['failures', failures],
+    ['compiling', compiling],
+    ['packages', packages],
+    ['openDev', openDev],
+    ['openSnapshot', openSnapshot],
+    ['snapshotChanged', snapshotChanged],
+    ['snapshotGone', snapshotGone],
+    ['closedFromMenu', closedFromMenu],
+    ['afterMenuClose', afterMenuClose],
+    ['projectData', projectData],
+    ['cleared', cleared],
+    ['coldLink', coldLink],
+    ['afterColdLink', afterColdLink],
+    ['account', account],
+    ['back', back],
+]);

@@ -13,6 +13,9 @@ on:
             - core/app-host/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
+            - e2e/app-preview/**
+            - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/questions.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - '!**/*.md'
@@ -28,6 +31,9 @@ on:
             - core/app-host/**
             - core/crossbind/src/**
             - scripts/site/build-example-demos.mjs
+            - e2e/app-preview/**
+            - e2e/app-projects/e2e/cloud.mjs
+            - e2e/app-projects/e2e/questions.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - '!**/*.md'
@@ -381,8 +387,8 @@ jobs:
                   # The runner opens the app of Node's arch: an emulated x64 Node.js would open the x64 app on the
                   # arm64 runner.
                   architecture: ${{ matrix.arch }}
-            - name: Install what the run reads of the app
-              run: pnpm install --frozen-lockfile --filter "@crossbind/app..."
+            - name: Install what the run reads of the app, and what previews e2e/app-preview
+              run: pnpm install --frozen-lockfile --filter "@crossbind/app..." --filter "@crossbind/e2e-app-preview..."
             - name: Restore the app's packages
               uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
@@ -405,8 +411,11 @@ jobs:
                   if ($package.Architecture -ne '${{ matrix.arch }}') { throw "the package is for $($package.Architecture)" }
             - name: Close what keeps the front from the app on the windows-11-arm runners
               # windows-11-arm runs Windows 11, where windows-latest runs Server: it signs in to a full screen privacy
-              # settings page, which covers the app's window.
-              run: Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+              # settings page, and Windows Firewall asks about crossbind app preview's dev server, which listens on the
+              # runner's address. Either covers the app's window.
+              run: |
+                  Stop-Process -Name WWAHost -Force -ErrorAction SilentlyContinue
+                  Set-NetFirewallProfile -All -NotifyOnListen False
             - name: Run its page's flow in the app from its package
               run: node app/e2e/run.mjs --msix
             - name: Show what Windows logged about the package
