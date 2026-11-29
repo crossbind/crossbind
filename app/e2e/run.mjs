@@ -367,6 +367,11 @@ function checks() {
         check(reset?.kept === true, `${where}'s Keep does not keep the edit`);
         check(reset?.discarded === true, `${where}'s Discard does not remove the edit`);
     }
+    for (const where of ['learn', 'playground']) {
+        const going = all('RUNNING').find((entry) => entry.where === where);
+        check(going?.during.stop && !going.during.reset && !going.during.asking, `${where} offers Reset, or its question stands in Stop's place, while a run goes: ${JSON.stringify(going?.during)}`);
+        check(going?.after.run && going.after.reset && !going.after.asking, `${where}'s Run and Reset are not back once its run ended: ${JSON.stringify(going?.after)}`);
+    }
     const inset = one('INSET');
     console.log(`APP E2E INSET on ${leg}: ${JSON.stringify(inset)}`);
 
