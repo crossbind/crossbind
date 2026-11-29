@@ -11,7 +11,6 @@ const RUN_MS = 60000;
 const THEME_MS = 30000;
 const SHOT_MS = 1500;
 const SETTLE_MS = 500;
-const PERSIST_MS = 2000;
 const STATUS_BAR = 44;
 const KEPT = "console.log('kept across a restart');";
 // Android's log cuts a line past about 4 KB, so a longer report goes as parts the run joins.
@@ -276,7 +275,6 @@ async function checkReset(where) {
     });
 }
 
-
 // Nothing the page scrolls shows under a phone's status bar: the scroller begins below the top inset, its list scrolled.
 async function checkInset() {
     await learnList();
@@ -297,9 +295,6 @@ async function beforeRestart(row) {
     await press('tab', 'main.js');
     await type('main.js', `${(await control('textbox', 'main.js')).value}\n${KEPT}\n`);
     localStorage.setItem(KEY, JSON.stringify({ restarting: true, row }));
-    // The web view writes the page's storage to disk a moment after the page sets it, and the run ends the app at once,
-    // where its user quits it seconds after an edit: on macOS 13 of 14 restarts at once lost the edit and this note.
-    await sleep(PERSIST_MS);
     say('RESTART');
 }
 

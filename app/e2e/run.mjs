@@ -12,12 +12,23 @@ import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 // flow says in the app's output, restarts the app, turns a phone's system dark and light, and then holds every rule
 // the flow reports on. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
 // package installed, and `--shots <folder>` keeps a screenshot of each screen the flow shows, on macOS, in the
-// Simulator and on the emulator.
+// Simulator and on the emulator. `--persistence` measures instead how long after the page stores something an end of
+// the app at once still loses it, and whether an end as its user makes one keeps it.
 
 const RUN_MS = 1500000;
+const MEASURE_MS = 5400000;
 const START_MS = 300000;
 const SETTLE_MS = 1000;
 const CLOSE_MS = 20000;
+const DELAYS_MS = [0, 500, 1000, 2000, 4000];
+const TRIALS = 2;
+// How long a start after a restart stays before the measure ends it, so that what it changed stays.
+const SETTLE_WRITE_MS = 5000;
+const USER_ENDS = new Set(['windows', 'ios', 'android']);
+// How long the run waits before it kills a desktop app it cannot let its user close, measured by --persistence: the
+// shortest wait from which every end kept the restart's note, doubled. macOS 27's WebKit lost it at 0 and 500 ms, and
+// kept it from 1000 ms on.
+const WRITE_MS = Object.freeze({ macos: 2000, linux: 2000 });
 const MAX_SHARE = 0.8;
 const SHOTS = 12;
 const ROOT = resolve(import.meta.dirname, '..');
@@ -28,6 +39,7 @@ const isPhone = platform === 'ios' || platform === 'android';
 const args = process.argv.slice(2);
 const isInstalled = args.includes('--installed');
 const isMsix = args.includes('--msix');
+const isMeasuring = args.includes('--persistence');
 const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
 // crossbind's own helpers read the app's config from the folder they run in.
@@ -138,27 +150,93 @@ async function launch() {
     opened.child.once('exit', opened.onExit);
 }
 
-async function relaunch() {
+const sleep = (ms) => new Promise((done) => {
+    setTimeout(done, ms);
+});
+
+// The app ended `kill`, at once: a desktop app's process, the Simulator's terminate, Android's force-stop; or `user`,
+// as its user ends it where a run can: a Windows app's windows asked to close, an iOS app sent to the background by
+// another's launch and then ended, as a swipe ends it, and an Android app left by Home and then ended. macOS and Linux
+// give a run no such way without the system's permission, and their run kills the app.
+async function endApp(how) {
     const { child, onExit } = opened;
     child.off('exit', onExit);
     const ended = new Promise((done) => {
         if (child.exitCode !== null || child.signalCode !== null) done();
         else child.once('exit', done);
     });
-    // A Windows app's windows asked to close, as its user closes them, which lets WebView2 write what the page stored;
-    // it is ended where it has not gone in its time.
-    if (process.platform === 'win32' && !isPhone) {
+    if (how === 'user' && platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, 'com.apple.Preferences']);
+    if (how === 'user' && platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
+    if (how === 'user' && leg === 'windows') {
         spawnSync('taskkill', ['/pid', String(child.pid)]);
-        await Promise.race([ended, new Promise((done) => {
-            setTimeout(done, CLOSE_MS);
-        })]);
+        await Promise.race([ended, sleep(CLOSE_MS)]);
     }
     opened.close();
     if (!isPhone) await ended;
+}
+
+// The restart its user makes where a run can; elsewhere an end at once, after the time the web view takes to write
+// what the page stored, measured by --persistence (README, "What an app's last moments keep").
+async function relaunch() {
+    if (USER_ENDS.has(leg)) {
+        await endApp('user');
+    } else {
+        await sleep(WRITE_MS[leg]);
+        await endApp('kill');
+    }
     await launch();
 }
 
+// --persistence: the flow's restart note, which it writes after an edit as its user's last moment would, and the app
+// ended as the plan has it, so many ms after the run heard the note: the start that follows says whether it reached
+// the disk. A start after the restart is ended a moment later, its own start's note kept, and the next comes anew.
+const plan = [
+    ...DELAYS_MS.flatMap((delay) => Array.from({ length: TRIALS }, () => ({ how: 'kill', delay }))),
+    ...(USER_ENDS.has(leg) ? Array.from({ length: TRIALS }, () => ({ how: 'user', delay: 0 })) : []),
+];
+const measured = [];
+let pending = null;
+function report() {
+    const keys = [...new Set(measured.map(({ how, delay }) => `${how} ${delay}`))];
+    const rows = keys.map((key) => {
+        const of = measured.filter(({ how, delay }) => `${how} ${delay}` === key);
+        return `${key} ms: kept ${of.filter(({ isKept }) => isKept).length} of ${of.length}`;
+    });
+    console.log(`APP E2E PERSISTENCE on ${leg}:\n${rows.join('\n')}`);
+    isFinished = true;
+    opened?.child?.off('exit', opened.onExit);
+    opened?.close?.();
+    process.exit(0);
+}
+async function measure(what, value) {
+    if (what === 'RESTART') {
+        pending = plan.shift();
+        await sleep(pending.delay);
+        await endApp(pending.how);
+        await launch();
+        return;
+    }
+    if (what !== 'START') return;
+    if (pending) {
+        measured.push({ ...pending, isKept: value.restarted });
+        console.log(`APP E2E PERSISTENCE on ${leg}: ${pending.how} ${pending.delay} ms ${value.restarted ? 'kept' : 'lost'}`);
+        pending = null;
+        if (!plan.length) report();
+    }
+    if (value.restarted) {
+        await sleep(SETTLE_WRITE_MS);
+        await endApp('kill');
+        await launch();
+    }
+}
+
 function act(what, value) {
+    if (isMeasuring) {
+        if (what === 'FAIL') finish([`the flow: ${value}`]);
+        said.push({ what, value });
+        measure(what, value).catch((error) => finish([`the measure: ${error.message}`]));
+        return;
+    }
     if (what === 'START' && !value.restarted && said.some((entry) => entry.what === 'RESTART')) {
         finish(['the page started anew after the restart: what it stored before it went did not reach the disk']);
     }
@@ -280,6 +358,8 @@ function checks() {
         check(reset?.kept === true, `${where}'s Keep does not keep the edit`);
         check(reset?.discarded === true, `${where}'s Discard does not remove the edit`);
     }
+    const inset = one('INSET');
+    check(inset && inset.scrolled > 0 && inset.viewTop >= inset.inset - 0.5, `what the page scrolls shows under the status bar: ${JSON.stringify(inset)}`);
 
     const line = one('FRAME')?.lines.find((each) => each.text.startsWith('PROBE '));
     const probe = line ? JSON.parse(line.text.slice('PROBE '.length)) : null;
@@ -288,9 +368,6 @@ function checks() {
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
-    const inset = one('INSET');
-    check(inset && inset.scrolled > 0 && inset.viewTop >= inset.inset - 0.5, `what the page scrolls shows under the status bar: ${JSON.stringify(inset)}`);
-
     const kept = one('KEPT');
     check(kept?.kept === true, `an edit of ${kept?.row} was not kept across the app's restart`);
     check(kept?.gone === true, `Reset did not remove the edit of ${kept?.row}`);
@@ -298,7 +375,7 @@ function checks() {
     return problems;
 }
 
-setTimeout(() => finish([`the run did not end in ${RUN_MS / 1000} s`]), RUN_MS).unref();
+setTimeout(() => finish([`the run did not end in ${RUN_MS / 1000} s`]), isMeasuring ? MEASURE_MS : RUN_MS).unref();
 setTimeout(() => {
     if (!said.some(({ what }) => what === 'START')) finish([`the page said nothing in ${START_MS / 1000} s: is this a test build (CROSSBIND_APP_E2E=1)?`]);
 }, START_MS).unref();
