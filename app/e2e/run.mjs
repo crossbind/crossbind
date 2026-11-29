@@ -370,11 +370,12 @@ async function sendAway() {
     if (platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
     if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, 'com.apple.Preferences']);
 }
-// The app ended at once after the flow kept its next step, which the web view writes to the disk a moment after, as
-// before a restart.
+// The app ended after the flow kept its next step, which the web view writes to the disk a moment after: as the restart
+// ends it, so many ms after or as its user ends it (a Windows app's windows asked to close).
 async function endAppKept() {
-    await sleep(RESTARTS[leg].waitMs);
-    await endApp('kill');
+    const { how, waitMs } = RESTARTS[leg];
+    await sleep(waitMs);
+    await endApp(how);
 }
 // A link at a cold start: on a desktop the app started with it; on a phone, started and handed it before its page loads.
 // `simctl launch` goes on after it returns: a link handed before the app runs starts the app itself, which the launch
