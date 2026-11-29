@@ -242,7 +242,12 @@ jobs:
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
               run: pnpm --filter=@crossbind/e2e-app-bare run build
-            - name: Build apps whose page Rsbuild, Rspack, webpack and Next build, and run each built and on its dev server
+            # One of the apps below builds with Bun.
+            - name: Install Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version: 1.4.5
+            - name: Build apps with each tool crossbind integrates, and run each built and on its dev server where it has one
               run: pnpm --filter=@crossbind/e2e-app-tools run e2e
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache

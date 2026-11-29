@@ -5,7 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const holder = { integrations: [], session: null, published: [] };
-const appState = { config: { paths: { project: '/project', native: [] } } };
+const appState = { config: { paths: { project: '/project', native: [] }, app: {} } };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
 vi.mock('../src/state/index.js', () => ({ default: appState }));
 vi.mock('../src/integration/api.js', () => ({
@@ -41,6 +41,7 @@ beforeEach(() => {
     project = madeDir('app-tool-');
     holder.integrations = [madeUp('alpha'), madeUp('beta'), { name: 'gamma', integration: {} }];
     appState.config.paths.native = [];
+    appState.config.app = {};
     holder.published = [];
 });
 afterEach(() => {
@@ -63,7 +64,7 @@ describe("the tool that builds an app's page", () => {
 
     test('names the integrations that run one, and how to give the project its tool, when it has none', () => {
         expect(() => appTool(project)).toThrow(
-            `crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (alpha and beta) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, or list the extension for that tool in crossbind.config.js.`,
+            `crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (alpha and beta) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, list the extension for that tool in crossbind.config.js, or name the command that builds the page in its app.build, as ['node', 'build.mjs'].`,
         );
     });
 
@@ -79,6 +80,22 @@ describe("the tool that builds an app's page", () => {
         expect(fs.realpathSync(context.binOf('made-up-tool', 'made-up'))).toBe(fs.realpathSync(upath.join(pkg, 'bin', 'cli.js')));
         expect(context.binOf('made-up-tool', 'other')).toBeNull();
         expect(context.binOf('missing-tool', 'missing')).toBeNull();
+    });
+
+    test("is the command crossbind.config.js's app.build names, before any tool's config, and builds alone", async () => {
+        fs.writeFileSync(upath.join(project, 'beta.config.js'), '');
+        const out = upath.join(project, 'ran.json');
+        const script = upath.join(project, 'build.cjs');
+        fs.writeFileSync(script, `require('node:fs').writeFileSync(${JSON.stringify(out)}, JSON.stringify(process.argv.slice(2)));\nprocess.exit(5);\n`);
+        appState.config.app = { build: [process.execPath, script, '--minify'] };
+
+        const owner = appTool(project);
+        const code = await runTool(owner, 'build', ['--mode', 'staging'], process.env);
+
+        expect(owner.name).toBe('app.build');
+        expect(code).toBe(5);
+        expect(JSON.parse(fs.readFileSync(out, 'utf8'))).toEqual(['--minify', '--mode', 'staging']);
+        expect(() => runTool(owner, 'dev', [], process.env)).toThrow("crossbind: crossbind.config.js's app.build builds the app alone, and crossbind app dev opens it on a dev server: build it with crossbind app build.");
     });
 
     test('names both tools a project has', () => {

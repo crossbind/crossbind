@@ -109,7 +109,11 @@ export default defineConfig({ plugins: [crossbind()] });
 [Integrations](./extensions.md#integrations)): Vite's, for a project with a `vite.config.js`, runs `vite` and
 `vite build`; Rsbuild's, for an `rsbuild.config.js`, `rsbuild dev` and `rsbuild build`; webpack's, for an
 `rspack.config.js`, `rspack serve` and `rspack build` of `@rspack/cli`, and for a `webpack.config.js` `webpack serve` and
-`webpack build` of `webpack-cli`; Next's, for a `next.config.js`, `next dev` and `next build`. It sets
+`webpack build` of `webpack-cli`; Next's, for a `next.config.js`, `next dev` and `next build`; Rollup's, for a
+`rollup.config.js`, `rollup -c`. A tool that no integration finds by a config file, as an esbuild or Bun script, runs as
+`crossbind.config.js`'s `app.build` names it, a program and its arguments, as `app: { build: ['node', 'build.mjs'] }`
+or `['bun', 'build.bun.mjs']` does, with the command line's other options after them; `app.build` comes before any
+tool's config. It sets
 `CROSSBIND_APP_PLATFORM` to the platform `-p` names, `macos`, `linux`, `windows`, `ios` or `android`; without `-p` it
 keeps the variable the environment sets, and without that builds this machine's desktop app. `--device` sets
 `CROSSBIND_APP_DEVICE` to the device it names, or to the UDID of the only one connected. The tool takes the variables as
@@ -124,7 +128,8 @@ They need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`, and another runner stops the bui
 webpack and Next, crossbind holds the app's session: it starts the dev server for development, unless the command
 line's `--mode` names another mode, on the port `--port` names, or the first free one from 5173, opens the app once the
 server listens, at its root, and opens it anew as the native code or the page's sources change. Closing the app ends
-the dev server, and ending the dev server closes the app.
+the dev server, and ending the dev server closes the app. Rollup and the command of `app.build` build alone, with no dev
+server to open the app on: `crossbind app dev` stops there, naming `crossbind app build`.
 
 An app's page from Next is its static export: `crossbind app build` sets `output: 'export'`, and stops where the Next
 config sets another `output`, or a `distDir`, which would move the export. `next build` exports the page into `out/`
@@ -134,8 +139,9 @@ cannot have.
 
 A build keeps in the tool's output folder, as `dist/`, what builds for the app's other platforms wrote there, so
 `crossbind app build`, `-p linux`, `-p windows`, `-p ios` and `-p android` leave their apps and what installs them side
-by side. It empties the rest, as Vite and Rsbuild would, and writes its own platform's anew; webpack and Rspack empty
-nothing there, as for any build, and neither does Next, whose apps are in `dist/` beside the export. With
+by side. It empties the rest, as Vite and Rsbuild would, and writes its own platform's anew; webpack, Rspack, Rollup,
+esbuild and Bun empty nothing there, as for any build, and neither does Next, whose apps are in `dist/` beside the
+export. With
 `build.emptyOutDir` in the project's Vite config, or Vite's `--emptyOutDir`, with `output.cleanDistPath` in Rsbuild's,
 or with `output.clean` in webpack's or Rspack's, the tool empties the folder as it does for any build.
 
@@ -2330,7 +2336,8 @@ writes to logcat, under the tag `Crossbind`: the URL only on `localhost`, and th
   or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the
   version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page
   under the system bars' insets.
-- Vite, Rsbuild, Rspack, webpack and Next's static export only.
+- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild and Bun only; Rollup, esbuild and Bun build the
+  app with no dev session.
 
 Where the platforms differ:
 

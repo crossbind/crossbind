@@ -5,6 +5,8 @@
 ## What lives here
 
 - `crossbind.extension.js` — the descriptor: contract 5, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
+- `src/tool.js` — what `crossbind app` runs for a project with a `rollup.config.*`: `rollup -c`; a dev run stops, as
+  Rollup has no dev server.
 - `src/plugin.js` — `rollupPlugin(api)`. `api` is the one `crossbind()` hands the integration (`core/crossbind/src/integration/apiHandle.js`); each hook that needs crossbind's state awaits `api.ready()` first. The Vite plugin runs it with its own api, so both keep one bridge set per project.
 
 ## Hooks the plugin implements
@@ -13,6 +15,7 @@
 |-------------|--------------|
 | `resolveId('crossbind')` | Mark the crossbind loader as `external: true` so consumers fetch it at runtime, not bundle it |
 | `transform(code, '.h')` | `api.transform`: SWIG bridge generation; the JS module for the header |
+| `transform(code)`, plain Rollup | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, or `undefined` in the web build of a project with the app host, as plain Rollup has no define; under Vite, which calls `configResolved`, Vite's define does it |
 | `buildStart` | `api.prepare` builds the dependencies, then `addWatchFile` for every file under `api.nativeFiles()` (the existing entries of `paths.native`). Watch mode sees `.cpp`/`.h` edits |
 | `generateBundle` | `api.link` (`createLib` + `buildWasm`, forced when `isSourceNewer(...)`); emit `api.outputs` (`crossbind.js`, `crossbind.wasm`, `crossbind.data.txt`) as bundle assets, and `crossbind-licenses.json` (`api.licenses`) when the page imports `crossbind/licenses` |
 

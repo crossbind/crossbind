@@ -50,7 +50,7 @@ Only load the references needed for the current request. The reference bundle is
 
 ## Product-fit rules
 
-- A desktop or mobile app whose interface is a web page fits crossbind's app host: one page for the web, macOS, Windows, Linux, iOS and Android, built with Vite, Rsbuild, Rspack, webpack or Next's static export, with C++ or Rust running natively where the page needs it.
+- A desktop or mobile app whose interface is a web page fits crossbind's app host: one page for the web, macOS, Windows, Linux, iOS and Android, built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild or Bun, with C++ or Rust running natively where the page needs it.
 - Cross-platform C++/Rust, an existing crossbind port, or one API shared across web and React Native are strong fits.
 - Rust a JavaScript project imports, its own `.rs` files or crates.io crates, fits crossbind's Rust support: one import line and no proc-macros or glue to write, in the browser too.
 - A C or C++ command-line tool fits crossbind's WASI build: `crossbind build -p wasi -e wasi` makes one `.wasm` with no JavaScript glue, for wasmtime 47+ and other WASI 0.3 runtimes.
