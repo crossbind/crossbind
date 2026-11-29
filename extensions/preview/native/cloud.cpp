@@ -26,6 +26,7 @@ const std::string WRONG_NUMBER = "That was not the number the page showed. Start
 const std::string DENIED = "The sign-in was denied on the page.";
 const std::string EXPIRED = "The code ran out after 10 minutes. Start again.";
 const std::string NO_LIST = "Projects needs the network to read your account's list.";
+const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
 
 std::string unreachableCloud(const std::string &failure) { return "crossbind cannot reach crossbind cloud: " + failure; }
 
@@ -318,6 +319,8 @@ void sessions(Call call) {
 }
 
 // The playground's compile with the app's token, answered as the cloud answers: its status, then its answer's members.
+// A token the cloud no longer takes, as of an account deleted or signed out everywhere elsewhere, signs the device out,
+// as a list read so does.
 void compile(Call call) {
     std::string body;
     try {
@@ -332,12 +335,16 @@ void compile(Call call) {
     }
     withAccount([call, body](std::optional<Account> account, std::string token) {
         if (!account) {
-            call.reject("Sign in to compile your own C++ and Rust. The samples run as they are.");
+            call.reject(SIGN_IN_TO_COMPILE);
             return;
         }
         askCloud("POST", "/playground/compile", token, body, [call](Failure failure, int status, Value answer) {
             if (failure) {
                 call.reject("Compiling needs the network. The samples run as they are.");
+                return;
+            }
+            if (status == 401) {
+                forgetSignIn([call] { call.reject(SIGN_IN_TO_COMPILE); });
                 return;
             }
             Value::Object compiled{{"status", status}};

@@ -72,6 +72,7 @@ const WORDS = {
     wrongNumber: 'That was not the number the page showed. Start again.',
     checkFirst: 'crossbind opens the preview it checked last: check it first.',
     signedInAs: (account) => `crossbind is signed in as ${account}: sign out first.`,
+    signInToCompile: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
 };
 
 const root = resolve(import.meta.dirname, '..');
@@ -959,6 +960,16 @@ async function checkTokenCalls(snapshot) {
     expect(!removed.sessions.some((session) => session.id === snapshot.id) && cloud.calls.some((call) => call.call === `DELETE /v1/snapshots/${snapshot.id}`), `the snapshot stayed: ${JSON.stringify(removed)}`);
 }
 
+// A compile the cloud answers 401, as one of an account deleted or signed out everywhere elsewhere: the device is signed
+// out, as a list read so is, and the compile says to sign in; then the run signs in again.
+async function checkCompileRefused() {
+    cloud.revokeApps();
+    const refused = await errorOf('a compile after the token was refused', { do: 'compile', files: { 'main.js': 'console.log(1);' }, packages: [] });
+    const after = await valueOf('the account after the compile was refused', { do: 'account' });
+    expect(refused === WORDS.signInToCompile && after.account === null, `a compile the cloud answered 401 left ${JSON.stringify({ refused, account: after.account })}`);
+    await signIn(ACCOUNTS.main, NUMBER);
+}
+
 // The system's store: a start again keeps the sign-in where the store took the token, and the account's deletion signs
 // out, which a start again keeps.
 async function checkStore(keyring) {
@@ -1183,6 +1194,7 @@ async function flow() {
     expect(relisted.sessions.find((session) => session.id === snapshot.id)?.opened === 1, `the snapshot's version opened was not noted: ${JSON.stringify(relisted)}`);
 
     await checkTokenCalls(snapshot);
+    await checkCompileRefused();
     await checkStore(keyring);
 
     const source = `http://${dev.addresses[0]}`;
