@@ -5,7 +5,7 @@
 > the web (emscripten embind), on iOS and Android, and in Node.js addons for macOS, Linux (glibc and
 > musl) and Windows (embind-jsi). `platform: 'wasi'` skips Rust: there is no wasm32-wasip3 Rust
 > target yet. The wasm `mt` runtime needs a std built with the atomics and bulk-memory features:
-> the toolchain images carry one, and under `RUNNER=LOCAL` crossbind downloads it for the pinned
+> Rust's tool image for the web carries one, and under `RUNNER=LOCAL` crossbind downloads it for the pinned
 > `rustc`; with any other `rustc` it rebuilds std on nightly through `-Zbuild-std`, which needs
 > `rustup toolchain install nightly --component rust-src` once.
 
@@ -18,9 +18,10 @@ pnpm add -D @crossbind/core-embind-rust@beta
 ```
 
 crossbind brings it for Vite, Rollup and webpack, and `@crossbind/extension-react-native` for React
-Native. Builds in the toolchain images need no Rust on your machine; iOS and macOS builds, and
-every build under `RUNNER=LOCAL`, use your own (`cargo` and the platform targets). An unchanged
-crate does not rebuild.
+Native. Builds in the toolchain images need no Rust on your machine: each Rust step mounts Rust's
+tool image for its platform beside the image, read-only, which takes Docker Engine 28 or later
+(`docker version` shows the Server's). iOS and macOS builds, and every build under `RUNNER=LOCAL`,
+use your own (`cargo` and the platform targets). An unchanged crate does not rebuild.
 
 ## Three import models
 

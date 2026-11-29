@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { RUST_TOOL_SYSROOT, rustTool } from './rustTool.js';
+import { RUST_TOOL_SYSROOT } from './rustTool.js';
 
 // One argv per flag: runCargo joins these with cargo's 0x1F separator, so a flag must not
 // contain a space of its own.
@@ -36,17 +36,14 @@ export function cargoTargetDirFor(baseDir, target) {
     return `${baseDir}/${isMtWasm(target) ? 'target-mt' : 'target'}`;
 }
 
-// The wasm sysroots a container has, each a COMPLETE sysroot (see web.Dockerfile): --sysroot is
-// global, so build scripts and proc-macros compiled for the host resolve there too. `current`
-// points at whatever version was pinned, so the CLI carries no version of its own. They are the
-// rust tool's where the digest table pins it, or where a CLI runs inside an image that holds it,
-// and else the platform image's own.
-const IMAGE_SYSROOT = '/opt/crossbind/rust/current';
-const containerSysroot = () => (rustTool('web') || fs.existsSync(RUST_TOOL_SYSROOT) ? RUST_TOOL_SYSROOT : IMAGE_SYSROOT);
+// The wasm sysroots of the rust-web tool image a container mounts, each a COMPLETE sysroot (see
+// rust.Dockerfile): --sysroot is global, so build scripts and proc-macros compiled for the host
+// resolve there too. `current` points at whatever version was pinned, so the CLI carries no version
+// of its own.
 
-// True only inside the toolchain image. A CLI running there with RUNNER=LOCAL (the playground
-// compiler) has these trees, but not rustup's stock wasm target.
-export const hasContainerSysroot = () => fs.existsSync(containerSysroot());
+// True only where the rust-web tool sits at its mount point. A CLI running there with RUNNER=LOCAL
+// (the playground compiler) has these trees, but not rustup's stock wasm target.
+export const hasContainerSysroot = () => fs.existsSync(RUST_TOOL_SYSROOT);
 
 export function cargoBuildInvocation({
     target, triple, targetDir, manifestPath, sysroot = false,
@@ -74,7 +71,7 @@ export function cargoBuildInvocation({
     const variant = isMt ? 'mt' : 'st';
     let wasmSysroot = null;
     if (sysroot && target.platform === 'wasm') {
-        wasmSysroot = sysroot === true ? `${containerSysroot()}/${variant}` : path.join(sysroot, variant);
+        wasmSysroot = sysroot === true ? `${RUST_TOOL_SYSROOT}/${variant}` : path.join(sysroot, variant);
     }
     return {
         args,

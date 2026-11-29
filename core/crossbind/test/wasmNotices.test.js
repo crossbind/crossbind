@@ -57,7 +57,7 @@ describe("a wasm build's toolchain notices", () => {
         copyWasmNotices(target);
 
         const [, [, script]] = run.mock.calls[0];
-        expect(script).toContain('for from in /opt/licenses/rust /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust; do if [ -f $from/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/wasm/rust && cp $from/COPYRIGHT-library.html toolchain-licenses/wasm/rust/');
+        expect(script).toContain('if [ -f /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/wasm/rust && cp /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html toolchain-licenses/wasm/rust/');
         expect(script).toContain('rustc --version > toolchain-licenses/wasm/rust/rustc-version.txt');
     });
 

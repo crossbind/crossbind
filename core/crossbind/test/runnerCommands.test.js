@@ -15,9 +15,20 @@ const {
     runnerStartArgs, startRunner, deleteRunner, initRunner, connectCommands, deploySteps, chooseRunnerTools, toolsNote,
 } = await import('../src/actions/runnerCommands.js');
 
+// Docker as `runner start` meets it: the platform image's architecture and PATH, and an Engine that mounts the Rust
+// tool image the digest table pins. toolImages.js keeps an image's facts for the process, so every test here gives
+// the same.
+const answerDocker = (file, args) => {
+    if (args[0] === 'image') return 'arm64|["PATH=/emsdk:/usr/bin"]';
+    if (args[0] === 'version') return '29.9.3\n';
+    return '';
+};
+const runCalls = () => execFileSync.mock.calls.filter((call) => call[1][0] === 'run');
+
 describe('crossbind runner start', () => {
     beforeEach(() => {
         execFileSync.mockClear();
+        execFileSync.mockImplementation(answerDocker);
         vi.unstubAllEnvs();
     });
 
@@ -53,7 +64,7 @@ describe('crossbind runner start', () => {
         const made = startRunner({ role: 'web' });
 
         expect(given.token).toBe('given-token-for-tests');
-        expect(execFileSync.mock.calls[0][2].env.CROSSBIND_RUNNER_TOKEN).toBe('given-token-for-tests');
+        expect(runCalls()[0][2].env.CROSSBIND_RUNNER_TOKEN).toBe('given-token-for-tests');
         expect(made.token).toMatch(/^[\w-]{32}$/);
         expect(execFileSync.mock.calls.flatMap((call) => call[1])).not.toContain('given-token-for-tests');
     });
@@ -68,7 +79,7 @@ describe('crossbind runner start', () => {
 
         expect(web.url).toBe('http://127.0.0.1:8787');
         expect(linux.url).toBe('http://127.0.0.1:8789');
-        expect(execFileSync.mock.calls[1][1]).toContain('127.0.0.1:8789:8787');
+        expect(runCalls()[1][1]).toContain('127.0.0.1:8789:8787');
     });
 
     test('says how builds pick the runner: RUNNER and the address of the runner\'s own image in the system config, its token in the environment', () => {
@@ -100,7 +111,7 @@ describe('crossbind runner start', () => {
         const runner = startRunner({ role: 'web', token: 'token-for-the-name-test' });
 
         expect(runner.name).toBe('crossbind-local-runner-web');
-        expect(execFileSync.mock.calls[0][1].slice(0, 4)).toEqual(['run', '-d', '--name', 'crossbind-local-runner-web']);
+        expect(runCalls()[0][1].slice(0, 4)).toEqual(['run', '-d', '--name', 'crossbind-local-runner-web']);
     });
 
     test('delete removes the local runner of that role, and one an older crossbind started under the deployed runners\' name', () => {

@@ -9,16 +9,15 @@ import toolchainNoticesDir from './toolchainNotices.js';
 // own notice, which a build copies beside it with the other toolchains' (RUST_NOTICES).
 export const RUST_LICENSES = 'rust-licenses.json';
 
-// What a toolchain keeps of Rust's standard library in its share/doc/rust, a platform image in /opt/licenses/rust
-// (base.Dockerfile) and the rust tool in its tree: the notice of the library and of every crate it carries, and the texts
-// of the licenses it names.
+// What a toolchain keeps of Rust's standard library in its share/doc/rust, the rust tool image's too: the notice of the
+// library and of every crate it carries, and the texts of the licenses it names.
 export const RUST_NOTICES = {
     dir: 'rust',
     notice: 'COPYRIGHT-library.html',
     licenses: 'licenses',
     version: 'rustc-version.txt',
 };
-const CONTAINER_RUST = ['/opt/licenses/rust', `${RUST_TOOL_ROOT}${RUST_TOOL_NOTICES}`];
+const TOOL_RUST = `${RUST_TOOL_ROOT}${RUST_TOOL_NOTICES}`;
 
 const TEXT_FILE = /^(licen[cs]e|copying|copyright|notice|unlicense)([._-].*)?$/i;
 // A crate cargo fetched; a path crate is the project's own code.
@@ -174,12 +173,12 @@ export function rustNotice(dir) {
     return { version, licenseText: [`=== ${RUST_NOTICES.notice} ===\n\n${notice}`, textsOf(dir, texts.sort())].filter(Boolean).join('\n\n') };
 }
 
-// The lines a toolchain image's link runs to copy Rust's notice beside the build, into `dir`/rust: the platform image's
-// own, or the rust tool's where the container has it.
+// The lines a toolchain image's link runs to copy Rust's notice beside the build, into `dir`/rust: the rust tool's,
+// which the container mounts.
 export function rustNoticeScript(dir) {
     const to = `${dir}/${RUST_NOTICES.dir}`;
     return [
-        `for from in ${CONTAINER_RUST.join(' ')}; do if [ -f $from/${RUST_NOTICES.notice} ]; then mkdir -p ${to} && cp $from/${RUST_NOTICES.notice} ${to}/ && cp -r $from/${RUST_NOTICES.licenses} ${to}/; break; fi; done`,
+        `if [ -f ${TOOL_RUST}/${RUST_NOTICES.notice} ]; then mkdir -p ${to} && cp ${TOOL_RUST}/${RUST_NOTICES.notice} ${to}/ && cp -r ${TOOL_RUST}/${RUST_NOTICES.licenses} ${to}/; fi`,
         `if [ -d ${to} ] && command -v rustc >/dev/null 2>&1; then rustc --version > ${to}/${RUST_NOTICES.version}; fi`,
     ];
 }

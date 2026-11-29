@@ -73,10 +73,10 @@ describe("a native build's toolchain notices", () => {
         expect(run).not.toHaveBeenCalled();
     });
 
-    test.each(['win32', 'linux', 'linuxmusl', 'android'])("copy, from the %s image or its rust tool, the notice of Rust's standard library and its version", (platform) => {
+    test.each(['win32', 'linux', 'linuxmusl', 'android'])("copy, from the rust tool of the %s image, the notice of Rust's standard library and its version", (platform) => {
         const script = scriptFor({ platform, arch: 'x64' });
 
-        expect(script).toContain(`for from in /opt/licenses/rust /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust; do if [ -f $from/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/${platform}/rust && cp $from/COPYRIGHT-library.html toolchain-licenses/${platform}/rust/ && cp -r $from/licenses toolchain-licenses/${platform}/rust/; break; fi; done`);
+        expect(script).toContain(`if [ -f /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/${platform}/rust && cp /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/COPYRIGHT-library.html toolchain-licenses/${platform}/rust/ && cp -r /opt/crossbind/tools/rust/rust/toolchain/share/doc/rust/licenses toolchain-licenses/${platform}/rust/; fi`);
         expect(script).toContain(`rustc --version > toolchain-licenses/${platform}/rust/rustc-version.txt`);
     });
 });

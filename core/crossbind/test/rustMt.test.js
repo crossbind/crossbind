@@ -100,7 +100,7 @@ describe('rustMt', () => {
         });
         expect(args).not.toContain('+nightly');
         expect(args.join(' ')).not.toContain('-Zbuild-std');
-        expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/rust/current/mt', '-Ctarget-feature=+atomics,+bulk-memory,+mutable-globals']);
+        expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/tools/rust/rust/sysroot/current/mt', '-Ctarget-feature=+atomics,+bulk-memory,+mutable-globals']);
         expect(allowUnstable).toBe(false);
     });
 
@@ -117,24 +117,12 @@ describe('rustMt', () => {
         expect(allowUnstable).toBe(false);
     });
 
-    test('cargoBuildInvocation points st at its own sysroot', async () => {
-        const { cargoBuildInvocation } = await importFresh();
-        const { rustflags } = cargoBuildInvocation({
-            target: ST, triple: TRIPLE, targetDir: '/x/target', manifestPath: '/x/Cargo.toml', sysroot: true,
-        });
-        expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/rust/current/st']);
-    });
-
-    test("cargoBuildInvocation points st at the rust tool's sysroot where one is pinned", async () => {
-        vi.stubEnv('CROSSBIND_TOOL_RUST_WEB', 'crossbind/rust-web:dev');
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
+    test("cargoBuildInvocation points st at its own sysroot, in the rust tool's tree", async () => {
         const { cargoBuildInvocation } = await importFresh();
         const { rustflags } = cargoBuildInvocation({
             target: ST, triple: TRIPLE, targetDir: '/x/target', manifestPath: '/x/Cargo.toml', sysroot: true,
         });
         expect(rustflags).toEqual(['--sysroot', '/opt/crossbind/tools/rust/rust/sysroot/current/st']);
-        vi.unstubAllEnvs();
-        vi.restoreAllMocks();
     });
 
     test('cargoBuildInvocation keeps the nightly rebuild when no sysroot answers', async () => {
