@@ -10,8 +10,9 @@ export const UNREACHABLE = 'The playground service cannot be reached right now.'
 // Runs a project's main.js in the sandboxed frame (sandbox.js) against a module: the sample's prebuilt one while it
 // serves the project, otherwise one the playground compiler builds. The caller says where a sample's prebuilt module
 // is (`prebuilt(sampleId)`, prebuilt.js), how a project compiles (`compile(request)`, which sends the project as a
-// compile takes it and resolves to the compiler's answer, compiled.js) and whether it can now (`canCompile`).
-export function useRunner({ compile, canCompile, prebuilt }) {
+// compile takes it and resolves to the compiler's answer, compiled.js) and whether it can now (`canCompile`). A caller
+// that relays the frame's `learn` gives `relay()`, which makes each run its own `{ call(name, options), end() }`.
+export function useRunner({ compile, canCompile, prebuilt, relay }) {
     const [phase, setPhase] = useState('idle');
     const [notice, setNotice] = useState(null);
     const [lines, setLines] = useState([]);
@@ -42,12 +43,14 @@ export function useRunner({ compile, canCompile, prebuilt }) {
         clear();
         const started = performance.now();
         setPhase(fromPrebuilt ? 'loading' : 'compiling');
+        let relayed = null;
         try {
             const module = fromPrebuilt ? await loadPrebuilt(sample) : await compileProject(project);
             if (!module) return;
             setPhase('running');
+            relayed = relay?.() ?? null;
             const runner = runInSandbox({
-                js: module.js, wasm: module.wasm, imports: module.imports, code: project.files[MAIN] ?? '', scripts: scriptsOf(project), onOutput: print,
+                js: module.js, wasm: module.wasm, imports: module.imports, code: project.files[MAIN] ?? '', scripts: scriptsOf(project), onOutput: print, relay: relayed?.call,
             });
             stopRun.current = runner.stop;
             if (await runner.done === 'done') {
@@ -57,6 +60,7 @@ export function useRunner({ compile, canCompile, prebuilt }) {
         } catch (error) {
             setNotice({ text: error.message || UNREACHABLE });
         } finally {
+            relayed?.end();
             stopRun.current = null;
             setPhase('idle');
         }

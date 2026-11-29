@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vSePJPR4hTWkoFFSbcEZUeL8WGCK4NzYltij0J1+x/s=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1TieQnAdWw4bt+9BWWHmpbCYNrt+VygV9NTmDI8KuGw=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
 <title>crossbind playground sandbox</title>
 <script>
 (() => {
@@ -42,9 +42,33 @@
         });
     }
 
+    // `learn`, which a run the page relays gets: learn.call(name, options) asks the page for one of the functions it
+    // relays, and the page answers this frame alone, with a value or the words of an error.
+    const answers = new Map();
+    let calls = 0;
+    const call = (name, options) => new Promise((resolve, reject) => {
+        calls += 1;
+        const id = calls;
+        answers.set(id, { resolve, reject });
+        try {
+            parent.postMessage({ channel: 'crossbind-learn', id, name, options }, '*');
+        } catch (error) {
+            answers.delete(id);
+            reject(error);
+        }
+    });
+    addEventListener('message', (event) => {
+        if (event.source !== parent || event.data?.channel !== 'crossbind-learn') return;
+        const waiting = answers.get(event.data.id);
+        if (!waiting) return;
+        answers.delete(event.data.id);
+        if (typeof event.data.error === 'string') waiting.reject(new Error(event.data.error));
+        else waiting.resolve(event.data.value);
+    });
+
     // main.js comes last in `modules` (modules.js); a module names an earlier one as <token>:<index>,
     // which becomes that module's URL here, where the frame made it.
-    async function run({ js, wasm, modules, token }) {
+    async function run({ js, wasm, modules, token, relays }) {
         if (!TOKEN.test(token) || !Array.isArray(modules) || modules.length === 0) throw new Error('the page sent nothing to run');
         const compiled = await WebAssembly.compile(decode(wasm));
         await loadScript(js);
@@ -58,6 +82,7 @@
         const urls = [];
         modules.forEach((source) => urls.push(blobUrl(String(source).replace(reference, (match, index) => urls[Number(index)] ?? match))));
         globalThis.console = sandboxConsole;
+        if (relays === true) globalThis.learn = Object.freeze({ call });
         mainUrl = urls[urls.length - 1];
         await import(mainUrl);
     }
