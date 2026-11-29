@@ -20,6 +20,8 @@ import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
 const APP = resolve(import.meta.dirname, '..');
 const FIXTURE = join(resolve(APP, '..'), 'e2e', 'app-preview');
 const START_MS = 300000;
+// How long the app is left in the background before a link brings it back.
+const AWAY_MS = 2000;
 const LOAD_MS = 180000;
 const POLL_MS = 200;
 const SETTLE_MS = 1000;
@@ -144,7 +146,7 @@ function moduleOf() {
 }
 
 // `app`: what the run does to the app as its user or its system would: handLink(url), coldLink(url), back(isLeaving),
-// pressClose(), touch(words) on Android, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
+// pressClose(), touch(words) on Android, away() on a phone, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
 export async function standIn({ config, app, routes: own = {} }) {
     const address = await defaultRouteAddress();
     if (!address) throw new Error('this machine has no address on a network, at which a device reaches a dev server');
@@ -257,6 +259,7 @@ export async function standIn({ config, app, routes: own = {} }) {
             failing: Object.fromEntries(Object.entries(failing).map(([key, { session }]) => [key, session.project.name])),
             canPressMenu: app.canPressMenu,
             isAndroid: app.isAndroid,
+            isPhone: app.isPhone,
         }),
         approve: ({ account, match }) => cloud.approve(ACCOUNTS[account], match),
         calls: ({ call }) => ({ count: callsOf(call) }),
@@ -265,6 +268,13 @@ export async function standIn({ config, app, routes: own = {} }) {
         compiled: () => ({ edited: Boolean(lastProject?.files?.['native/native.cpp']?.includes(EDIT)) }),
         revoke: () => cloud.revokeApps(),
         link: ({ session }) => app.handLink(linkOf(session)),
+        // The app sent to the background, then a link handed, which brings it back to the front.
+        linkWhileAway: async ({ session }) => {
+            const url = linkOf(session);
+            await app.away();
+            await sleep(AWAY_MS);
+            await app.handLink(url);
+        },
         coldLink: ({ session }) => app.coldLink(linkOf(session)),
         arm,
         back: ({ leaves = false }) => app.back(leaves),

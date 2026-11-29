@@ -104,6 +104,8 @@ export function accountProblems({
     check(account?.blocks.length > 0 && account.blocks.every((block) => block.side === 'account deleted'), `after the deletion the projects read ${shown(account?.blocks)}`);
 
     check(account?.hidden.openInHidden === 0 && account.hidden.took, `a link that hid Settings with its deletion's sheet up left ${shown(account?.hidden)}`);
+    const away = one('AWAYLINK');
+    check(!isPhone || (away?.reads >= 1 && away.area === 'Projects' && away.note === NO_PREVIEW), `a link of no session handed to the app in the background showed ${shown(away)}`);
 
     const back = one('BACK');
     check(!isAndroid || (back?.page && back.sheet && typeof back.left === 'string' && back.left !== TEST_ID), `Back on Android left ${shown(back)}`);

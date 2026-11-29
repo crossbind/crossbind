@@ -156,8 +156,9 @@ export default function Projects({
         if (isShown && account) read({ keepsNote: true });
         if (!account) setListed(null);
     }, [isShown, account]);
+    // A phone hands a link before it tells the app is in front, so the read as it comes to the front keeps a link's words.
     useEffect(() => events.on('active', () => {
-        if (shown.current.isShown && shown.current.account) read();
+        if (shown.current.isShown && shown.current.account) read({ keepsNote: true });
     }), []);
     useEffect(() => {
         if (note) setNoteShown(note.words);
