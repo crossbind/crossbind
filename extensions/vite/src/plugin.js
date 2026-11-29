@@ -27,7 +27,7 @@ function appDevPart(api) {
         config(userConfig, { command }) {
             const watch = { ignored: [`${api.dirs.cache}/**`, `${api.dirs.build}/**`] };
             const resolve = { alias: [{ find: /^crossbind\/app$/, replacement: api.pageApi() }] };
-            const define = { 'import.meta.env.CROSSBIND_APP_PLATFORM': JSON.stringify(api.app.platform) };
+            const define = { 'process.env.CROSSBIND_APP_PLATFORM': JSON.stringify(api.app.platform) };
             // A build for one platform keeps the apps that builds for the others wrote beside the page, so crossbind empties
             // the folder in Vite's place, unless the project says how Vite does.
             isEmptiedHere = command === 'build' && userConfig.build?.emptyOutDir === undefined;
@@ -84,7 +84,7 @@ function previewPart(preview) {
     return {
         config(userConfig, { command }) {
             const page = {
-                define: { 'import.meta.env.CROSSBIND_APP_PLATFORM': 'globalThis.__crossbind_device?.platform' },
+                define: { 'process.env.CROSSBIND_APP_PLATFORM': 'globalThis.__crossbind_device?.platform' },
                 optimizeDeps: { exclude: ['crossbind/app', 'crossbind/app/core'] },
             };
             if (command !== 'serve') return page;
@@ -142,7 +142,7 @@ function webPart(api) {
             if (!pageApi) return {};
             return {
                 resolve: { alias: [{ find: /^crossbind\/app$/, replacement: pageApi }] },
-                define: { 'import.meta.env.CROSSBIND_APP_PLATFORM': 'undefined' },
+                define: { 'process.env.CROSSBIND_APP_PLATFORM': 'undefined' },
             };
         },
         async load(source) {

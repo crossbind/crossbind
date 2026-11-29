@@ -435,8 +435,8 @@ function checkDevice(isDesktop, isAndroid) {
     const agent = navigator.userAgent;
     const seen = isAndroid ? 'android' : !isDesktop ? 'ios' : agent.includes('Macintosh') ? 'macos' : agent.includes('Windows') ? 'windows' : 'linux';
     const { platform, arch, formFactor, os, isVirtual } = device;
-    if (platform !== seen || platform !== import.meta.env.CROSSBIND_APP_PLATFORM) {
-        throw new Error(`device.platform is ${platform}, where the build is for ${import.meta.env.CROSSBIND_APP_PLATFORM} and the webview is ${seen}'s`);
+    if (platform !== seen || platform !== process.env.CROSSBIND_APP_PLATFORM) {
+        throw new Error(`device.platform is ${platform}, where the build is for ${process.env.CROSSBIND_APP_PLATFORM} and the webview is ${seen}'s`);
     }
     if (!['arm64', 'x64'].includes(arch)) throw new Error(`device.arch is ${arch}`);
     if (!(isDesktop ? ['desktop'] : ['phone', 'tablet', 'desktop']).includes(formFactor)) throw new Error(`device.formFactor is ${formFactor} on ${platform}`);

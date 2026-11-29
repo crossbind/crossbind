@@ -151,7 +151,7 @@ export default {
 }
 ```
 
-`import.meta.env.CROSSBIND_APP_PLATFORM` is undefined in a web build, which tells the page where it runs and leaves the
+`process.env.CROSSBIND_APP_PLATFORM` is undefined in a web build, which tells the page where it runs and leaves the
 apps' code out of the build. `crossbind/app` still resolves there, from the app host, so code the two share bundles:
 what it calls rejects, and `device` throws, as outside an app. The native code compiles without `CROSSBIND_APP`, and
 cannot include `<crossbind/app.h>`.
@@ -212,12 +212,14 @@ A foldable or a Chromebook keeps the `formFactor` it started with when it unfold
 by its window's size, with CSS, as on the web. Reading `device` outside an app throws, as the rest of `crossbind/app`
 does.
 
-The page also has the platform at build time: crossbind's Vite plugin sets `import.meta.env.CROSSBIND_APP_PLATFORM` to
-the platform `-p` names, else this machine's desktop, so a build leaves out the code of the other platforms. The page's
-types have it with `/// <reference types="@crossbind/core-app-host/app" />`.
+The page also has the platform at build time: the integration of the tool that builds it sets
+`process.env.CROSSBIND_APP_PLATFORM` to the platform `-p` names, else this machine's desktop, so a build leaves out the
+code of the other platforms. The page reads it as written, as the build replaces just that, and a page has no `process`
+of its own. The page's types have it with `/// <reference types="@crossbind/core-app-host/app" />`, with `@types/node`
+or without.
 
 ```js
-if (import.meta.env.CROSSBIND_APP_PLATFORM === 'ios') registerSwipeBack();
+if (process.env.CROSSBIND_APP_PLATFORM === 'ios') registerSwipeBack();
 ```
 
 ## The window
