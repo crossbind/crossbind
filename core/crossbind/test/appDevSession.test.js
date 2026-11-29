@@ -220,6 +220,22 @@ describe("an app's dev session on crossbind's own server", () => {
         expect(await session.prepare()).toBe(2);
     });
 
+    test('a host whose mobile app failed to package is a new one at the next preparation, which opens the app anew', async () => {
+        holder.target = { ...desktop, platform: 'ios' };
+        const session = served();
+        await session.prepare();
+        await session.relaunch();
+        buildForSimulator.mockImplementationOnce(() => {
+            throw new Error('crossbind: xcodebuild failed');
+        });
+
+        await expect(session.prepare()).rejects.toThrow('crossbind: xcodebuild failed');
+        holder.changed = false;
+
+        expect(await session.prepare()).toBe(2);
+        expect(session.runningVersion).toBe(1);
+    });
+
     test("names the runtime file the host's build wrote", () => {
         expect(served().glueFile()).toBe(`${work}/build/demo.js`);
     });
@@ -239,6 +255,21 @@ describe('on iOS', () => {
         expect(session.host(undefined)).toBe('10.0.0.2');
         expect(connectedIosDevice).toHaveBeenCalledWith('My iPhone');
         expect(iosDevServer).toHaveBeenCalledWith({ name: 'My iPhone' }, undefined);
+    });
+
+    test('an app whose packaging failed packages again at the next edit, though its host built nothing anew', async () => {
+        holder.target = { ...desktop, platform: 'ios' };
+        const session = await started();
+        buildForSimulator.mockImplementationOnce(() => {
+            throw new Error('crossbind: xcodebuild failed');
+        });
+
+        expect(await session.changed(`${work}/src/native.cpp`)).toEqual({ reopened: false, native: true });
+        holder.changed = false;
+        expect(await session.changed(`${work}/src/native.cpp`)).toEqual({ reopened: true, native: true });
+
+        expect(tool.error).toHaveBeenCalledWith('crossbind: xcodebuild failed');
+        expect(buildForSimulator).toHaveBeenCalledTimes(3);
     });
 
     test('an app for the Simulator builds its project, opens there, and closes with the session', async () => {
