@@ -6,10 +6,13 @@ import { spawn } from 'node:child_process';
 import upath from 'upath';
 import state from '../state/index.js';
 import integrationApi from '../integration/api.js';
+import runServedSession from './appServedSession.js';
+import {
+    SESSION_OPTIONS, openAppSession, takeAppEnv, withoutOptions,
+} from './appSessionSetup.js';
 import { projectIntegrations } from '../integration/crossbind.js';
 import { appBuildCommand } from '../utils/appOptions.js';
-import { appSourceDirs } from '../utils/appSources.js';
-import { previewPort } from '../utils/previewAddress.js';
+import watchEdits from '../utils/watchEdits.js';
 
 // The tool that builds an app's page, which crossbind app runs: the one integration whose tool the project has, as its
 // tool's owns says. The core names no tool.
@@ -18,7 +21,6 @@ const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 // session takes it, as an editor's save writes a file more than once.
 const POLL_MS = 250;
 const SETTLE_MS = 100;
-const EVERY_ADDRESS = [true, '0.0.0.0', '::'];
 
 const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 const namesOf = (integrations) => listed(integrations.map(({ name }) => name));
@@ -38,16 +40,12 @@ function binOf(project, packageName, command) {
     return script ? upath.join(upath.dirname(manifestPath), script) : null;
 }
 
-// The command crossbind.config.js's app.build names, for a tool no integration finds by its config file, which builds
-// and has no dev server: it runs as written, with the command line's other options after it.
+// The command crossbind.config.js's app.build names, for a tool no integration finds by its config file: it runs as
+// written, with the command line's other options after it, and anew in crossbind's own dev session, which serves the page.
 const commandTool = (command) => Object.freeze({
-    command(action, args) {
-        if (action !== 'build') {
-            throw new Error("crossbind: crossbind.config.js's app.build builds the app alone, and crossbind app dev opens it on a dev server: build it with crossbind app build.");
-        }
-        return { program: command[0], args: [...command.slice(1), ...args] };
-    },
+    command: (action, args) => ({ program: command[0], args: [...command.slice(1), ...args] }),
     options: [],
+    rebuilds: true,
 });
 
 export function appTool(project = state.config.paths.project) {
@@ -80,24 +78,6 @@ function startTool({ integration, context }, action, args, env) {
     return { child, exited };
 }
 
-// The app's platform and device as the command line set them for the tool, which the app's session and a publish in
-// this process read from its environment, as the tool reads them from its own.
-function takeAppEnv(env) {
-    Object.entries(env).filter(([key]) => key.startsWith('CROSSBIND_APP_')).forEach(([key, value]) => {
-        process.env[key] = value;
-    });
-}
-
-// An option of the tool's on the command line, `--port 3000` or `--port=3000`: its value, true where it stands bare.
-function optionOf(args, name) {
-    const flag = `--${name}`;
-    const at = args.findIndex((arg) => arg === flag || arg.startsWith(`${flag}=`));
-    if (at === -1) return undefined;
-    if (args[at] !== flag) return args[at].slice(flag.length + 1);
-    const next = args[at + 1];
-    return next === undefined || next.startsWith('-') ? true : next;
-}
-
 const accepts = (port, host) => new Promise((resolve) => {
     const socket = net.connect({ port, host });
     socket.once('connect', () => {
@@ -116,32 +96,6 @@ async function listened(port, host, child) {
         });
     }
     return false;
-}
-
-// The edits the app's session takes, which the tool's own watching keeps to itself: the native code's, and those of the
-// page's sources, as a dev server watches them, the project's own folders. It returns what stops the watching.
-function watchEdits(project, changed, report) {
-    const pending = new Map();
-    const take = (dir) => (event, name) => {
-        if (!name) return;
-        const file = upath.join(dir, name);
-        clearTimeout(pending.get(file));
-        pending.set(file, setTimeout(() => {
-            pending.delete(file);
-            changed(file);
-        }, SETTLE_MS));
-    };
-    const watched = [
-        ...state.config.paths.native.filter((dir) => fs.existsSync(dir)).map((dir) => [dir, true]),
-        [project, false],
-        ...appSourceDirs(project).map((dir) => [dir, true]),
-    ];
-    const watchers = watched.map(([dir, recursive]) => fs.watch(dir, { recursive }, take(dir))
-        .on('error', (error) => report(`crossbind: the app's session watches ${dir} no more: ${error.message}`)));
-    return () => {
-        watchers.forEach((watcher) => watcher.close());
-        pending.forEach((timer) => clearTimeout(timer));
-    };
 }
 
 // The app's session in crossbind's own process, for a tool whose dev server leaves the app to crossbind, as its
@@ -164,15 +118,9 @@ async function runDevSession(owner, args, env) {
         tool.child.kill('SIGTERM');
         tool.exited.then(() => finish(status));
     };
-    const session = integrationApi().app.dev({ invalidate: () => {}, end, error: (message) => console.error(message) });
-    // An iPhone or iPad reaches the dev server at the address the session names, which the server then listens on.
-    const requested = optionOf(args, 'host');
-    const host = session.host(requested);
-    const listen = host === true ? '0.0.0.0' : host;
-    const at = [host, requested].find((value) => typeof value === 'string' && !EVERY_ADDRESS.includes(value)) ?? 'localhost';
-    const asked = optionOf(args, 'port');
-    const port = await previewPort(at, typeof asked === 'string' ? asked : undefined);
-    session.begin();
+    const {
+        session, port, listen, at,
+    } = await openAppSession(args, end);
     tool = startTool(owner, 'dev', [...owner.integration.tool.devArgs({ port, host: listen }), ...args], env);
     tool.exited.then(async (code) => {
         if (isEnding) return;
@@ -191,7 +139,15 @@ async function runDevSession(owner, args, env) {
         return finished;
     }
     if (!isEnding) {
-        stopWatching = watchEdits(owner.context.project, (file) => session.changed(file).catch((error) => console.error(error.message)), console.error);
+        // The edits the session takes, which the tool's own watching keeps to itself: the native code's, and the page's
+        // sources'.
+        const watching = watchEdits({
+            project: owner.context.project,
+            native: state.config.paths.native,
+            settleMs: SETTLE_MS,
+            onEdits: (files) => files.forEach((file) => session.changed(file).catch((error) => console.error(error.message))),
+        });
+        stopWatching = () => watching.close();
     }
     return finished;
 }
@@ -214,6 +170,14 @@ async function runBuild(owner, args, env) {
 export function runTool(owner, action, args, env) {
     const { tool } = owner.integration;
     if (action === 'dev' && tool.devArgs) return runDevSession(owner, args, env);
+    if (action === 'dev' && (tool.watch || tool.rebuilds)) {
+        const options = withoutOptions(args, SESSION_OPTIONS);
+        if (tool.watch && options.length > 0) {
+            throw new Error(`crossbind: crossbind app dev runs ${owner.name}'s own watch, which takes its options from its config: set ${options.join(' ')} there.`);
+        }
+        takeAppEnv(env);
+        return runServedSession({ owner, args, env: { ...env, CROSSBIND_APP_DEV: '1' } });
+    }
     if (action === 'build' && tool.page) return runBuild(owner, args, env);
     return startTool(owner, action, args, env).exited;
 }

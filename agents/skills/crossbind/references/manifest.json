@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "68fd4ee851e257e3d7d70918bfdd7b5ab075bb1f7488f82566451724725bb79e"
+      "sha256": "a47b75e372a9a3f85f7ab713fef852f42abac17dee84fb8018f2e9ebc56dda80"
     },
     {
       "source": "docs/api/build-state.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "31bb2e34b514d7616ed46b2fccc6a585917e6b77878b6f70fb2716a29a877086"
+      "sha256": "e418474280ab38428352b01b788cee8f6e34d36521855c73be67dcfa8a65094a"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -129,12 +129,12 @@
     {
       "source": "docs/playbooks/integration/desktop-app.md",
       "output": "integration/desktop-app.md",
-      "sha256": "c666bb39137ebaf976ddd76da686816bb512fe7689bb11d37949f538bae2fc3c"
+      "sha256": "0f41ad618867d9c9aaaa3451f3b546e0b923326930c16c4d055985252de314b3"
     },
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",
       "output": "integration/esbuild-bun.md",
-      "sha256": "f12ffa55965ec7c97f97484938f9499a18f66cfb42ea0f65ed0eeea5526815a7"
+      "sha256": "44a133c5ba14ffe99a4374a8b2e96c6ca380c530e601a87475ea868f76d1061e"
     },
     {
       "source": "docs/playbooks/integration/nextjs.md",
@@ -159,7 +159,7 @@
     {
       "source": "docs/playbooks/integration/rollup.md",
       "output": "integration/rollup.md",
-      "sha256": "28bb2b57da4a4917cfe6b6043143c1b084aa43e641a5622bc37e5fd86e627838"
+      "sha256": "f285202ddd03485620300f7e8a072392f691a6f0f76fd977bdf629e6bef92acd"
     },
     {
       "source": "docs/playbooks/integration/rsbuild.md",

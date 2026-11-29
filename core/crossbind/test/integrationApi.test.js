@@ -394,6 +394,30 @@ describe("an app's build", () => {
         expect(emptyAppOutDir).toHaveBeenCalledWith(dist);
     });
 
+    test("says a dev run of crossbind's own session, and records where the page went, which the session serves", async () => {
+        holder.isApp = true;
+        holder.app = apps;
+        const { takeServedPageDir } = await import('../src/utils/servedPage.js');
+        const record = upath.join(fs.mkdtempSync(upath.join(os.tmpdir(), 'served-record-')), 'page.json');
+        vi.stubEnv('CROSSBIND_APP_DEV', '');
+        expect(integrationApi().app.isDev).toBe(false);
+        vi.stubEnv('CROSSBIND_APP_DEV', '1');
+        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', record);
+        const { app } = integrationApi();
+
+        app.served('dist');
+
+        expect(app.isDev).toBe(true);
+        // The session takes the record as it reads it, which the next build writes anew.
+        expect(takeServedPageDir(record)).toBe(upath.resolve('dist'));
+        expect(takeServedPageDir(record)).toBeNull();
+        // A dev run with no session to tell records nothing.
+        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', '');
+        app.served('dist');
+        expect(takeServedPageDir(record)).toBeNull();
+        vi.unstubAllEnvs();
+    });
+
     test("puts the apps in a folder of their own where the tool empties the page's at every build", async () => {
         holder.isApp = true;
         holder.app = apps;

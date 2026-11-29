@@ -4,7 +4,7 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const holder = { integrations: [], session: null, published: [] };
+const holder = { integrations: [], session: null, published: [], served: [] };
 const appState = { config: { paths: { project: '/project', native: [] }, app: {} } };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
 vi.mock('../src/state/index.js', () => ({ default: appState }));
@@ -17,6 +17,14 @@ vi.mock('../src/integration/api.js', () => ({
             },
         },
     }),
+}));
+
+// crossbind's own session, which serves the page of a tool with no dev server of its own.
+vi.mock('../src/actions/appServedSession.js', () => ({
+    default: async (run) => {
+        holder.served.push(run);
+        return 0;
+    },
 }));
 
 const { appTool, runTool } = await import('../src/actions/appTool.js');
@@ -82,7 +90,7 @@ describe("the tool that builds an app's page", () => {
         expect(context.binOf('missing-tool', 'missing')).toBeNull();
     });
 
-    test("is the command crossbind.config.js's app.build names, before any tool's config, and builds alone", async () => {
+    test("is the command crossbind.config.js's app.build names, before any tool's config, which a dev session runs anew", async () => {
         fs.writeFileSync(upath.join(project, 'beta.config.js'), '');
         const out = upath.join(project, 'ran.json');
         const script = upath.join(project, 'build.cjs');
@@ -95,7 +103,6 @@ describe("the tool that builds an app's page", () => {
         expect(owner.name).toBe('app.build');
         expect(code).toBe(5);
         expect(JSON.parse(fs.readFileSync(out, 'utf8'))).toEqual(['--minify', '--mode', 'staging']);
-        expect(() => runTool(owner, 'dev', [], process.env)).toThrow("crossbind: crossbind.config.js's app.build builds the app alone, and crossbind app dev opens it on a dev server: build it with crossbind app build.");
     });
 
     test('names both tools a project has', () => {
@@ -245,6 +252,33 @@ describe("a dev run of a tool whose dev server leaves the app to crossbind's own
 
         expect(code).toBe(4);
         expect(calls.at(-1)).toEqual(['stop']);
+    });
+
+    test("leaves a dev run of app.build's command, or of a tool that watches alone, to crossbind's own session, as a dev run", async () => {
+        appState.config.app = { build: ['node', 'build.mjs'] };
+        const env = { PATH: process.env.PATH, CROSSBIND_APP_PLATFORM: 'macos' };
+        const command = appTool(project);
+        holder.served.length = 0;
+
+        expect(await runTool(command, 'dev', ['--port', '4000'], env)).toBe(0);
+        appState.config.app = {};
+        const watcher = { name: 'gamma', integration: { tool: { ...madeUp('gamma').integration.tool, watch: () => ({ script: 'watch.js', args: [] }) } } };
+        expect(await runTool(watcher, 'dev', [], env)).toBe(0);
+
+        expect(holder.served.map(({ owner, args, env: given }) => [owner, args, given])).toEqual([
+            [command, ['--port', '4000'], { ...env, CROSSBIND_APP_DEV: '1' }],
+            [watcher, [], { ...env, CROSSBIND_APP_DEV: '1' }],
+        ]);
+        expect(process.env.CROSSBIND_APP_PLATFORM).toBe('macos');
+    });
+
+    test("refuses options a tool's own watch would not take, naming them, before any session", () => {
+        const watcher = { name: 'gamma', integration: { tool: { ...madeUp('gamma').integration.tool, watch: () => ({ script: 'watch.js', args: [] }) } } };
+        holder.served.length = 0;
+
+        expect(() => runTool(watcher, 'dev', ['--port', '4000', '--environment', 'staging'], process.env))
+            .toThrow("crossbind: crossbind app dev runs gamma's own watch, which takes its options from its config: set --environment staging there.");
+        expect(holder.served).toEqual([]);
     });
 
     test("hands the session an edit of the native code once the app is open", async () => {

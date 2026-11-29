@@ -31,6 +31,9 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
     let closeApp = null;
     let mobileApp = null;
     let building = Promise.resolve(false);
+    // The hosts built so far that a build made anew, and the one the app that runs was opened with.
+    let builtVersion = 0;
+    let runningVersion = null;
     const isMobile = () => ['ios', 'android'].includes(target.platform);
 
     async function build() {
@@ -62,6 +65,7 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
     function launch() {
         const child = open();
         app = child;
+        runningVersion = builtVersion;
         child.once('error', (failure) => {
             error(`crossbind: the app did not start: ${failure.message}`);
             if (app === child) end(1);
@@ -87,13 +91,25 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
         return ended.finally(() => clearTimeout(killer));
     }
 
-    // One build at a time, so an edit during a build waits for it. The window keeps running until a new host is ready,
-    // and a build that changed nothing leaves it alone, unless no app runs because the last one failed to open.
-    // Resolves to whether the app opened anew.
+    // One build at a time, so an edit during a build waits for it.
+    function serialized(step) {
+        const next = building.catch(() => {}).then(step);
+        building = next;
+        return next;
+    }
+
+    async function counted() {
+        const changed = await build();
+        if (changed) builtVersion += 1;
+        return changed;
+    }
+
+    // The window keeps running until a new host is ready, and a build that changed nothing leaves it alone, unless no app
+    // runs because the last one failed to open. Resolves to whether the app opened anew.
     function refresh({ always = false } = {}) {
         // The app opens anew within the same turn as its build, so a second edit meanwhile opens no second app.
-        const next = building.catch(() => {}).then(async () => {
-            const changed = await build();
+        return serialized(async () => {
+            const changed = await counted();
             if (!changed && !always && app) return false;
             // A new host may bind other names, so its page transforms the header modules again.
             invalidate();
@@ -101,8 +117,10 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
             launch();
             return true;
         });
-        building = next;
-        return next;
+    }
+
+    function serveAt({ port, base }) {
+        appEnv = iosDevice ? iosDeviceAppEnv(address, port, base) : { CROSSBIND_APP_URL: `http://localhost:${port}${base}` };
     }
 
     return Object.freeze({
@@ -123,9 +141,27 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
         },
         // An iPhone or iPad opens its own localhost, which its debug host relays to the dev server at this Mac's address.
         open({ port, base }) {
-            appEnv = iosDevice ? iosDeviceAppEnv(address, port, base) : { CROSSBIND_APP_URL: `http://localhost:${port}${base}` };
+            serveAt({ port, base });
             return refresh({ always: true });
         },
+        // For a page crossbind serves itself, which waits for the page's build and the host's both: where the app opens,
+        // the host's build alone, which resolves to the version of the host built last or rejects with what failed, and
+        // the app opened anew on that host, the one that runs first gone.
+        serveAt,
+        prepare: () => serialized(async () => {
+            await counted();
+            return builtVersion;
+        }),
+        async relaunch(between = () => {}) {
+            invalidate();
+            await stop();
+            await between();
+            launch();
+        },
+        get runningVersion() {
+            return runningVersion;
+        },
+        glueFile: () => `${state.config.paths.build}/${target.appJsName}`,
         // Null when the edit is none of the app's; else whether the app opened anew, and whether the edit was native code.
         async changed(file) {
             const { build: buildDir, cache, project } = state.config.paths;

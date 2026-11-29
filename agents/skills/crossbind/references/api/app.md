@@ -130,8 +130,18 @@ They need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`, and another runner stops the bui
 webpack and Next, crossbind holds the app's session: it starts the dev server for development, unless the command
 line's `--mode` names another mode, on the port `--port` names, or the first free one from 5173, opens the app once the
 server listens, at its root, and opens it anew as the native code or the page's sources change. Closing the app ends
-the dev server, and ending the dev server closes the app. Rollup and the command of `app.build` build alone, with no dev
-server to open the app on: `crossbind app dev` stops there, naming `crossbind app build`.
+the dev server, and ending the dev server closes the app.
+
+Rollup and the command of `app.build` have no dev server, so crossbind serves the page itself, on the same port, and
+rebuilds it as you edit: Rollup through its own watch, of the files its config and plugins know, and `app.build`'s
+command by running it anew, the whole script, at each edit of the project's own folders but the page's, or of the
+native code. The build runs with `CROSSBIND_APP_DEV=1`, in which `crossbind()` builds the page alone and crossbind the
+debug host. A page whose host must change waits for it while the app goes on working, and then the app opens anew with
+both; any other page reloads in the same window. A page or a host that fails to build leaves the app as it is, and the
+next edit builds again. A script that writes into the project's own folders, but for the page's folder, sets itself
+off again, which crossbind notes. Rollup's watch takes its options from its config alone, and crossbind serves the page
+of one folder: `crossbind app dev` stops at an option of Rollup's on the command line, or at a config whose outputs go
+to more than one folder.
 
 An app's page from Next is its static export: `crossbind app build` sets `output: 'export'`, and stops where the Next
 config sets another `output`, or a `distDir`, which would move the export. `next build` exports the page into `out/`

@@ -1,99 +1,33 @@
 // crossbind app build and crossbind app dev of a macOS app whose page each tool builds, one tool after another. The built
-// app tells its sum and platform and quits, and its page holds no other platform's code. On the dev server the app tells
-// them too, opens anew with the sum an edit of its native code makes and quits, which ends the tool's dev server and
-// crossbind; a tool that builds alone refuses crossbind app dev, naming the build. Usage: node run.mjs [tool ...], every
-// tool without one.
-import { spawn } from 'node:child_process';
+// app tells its sum and platform and quits, and its page holds no other platform's code. On the tool's dev server the app
+// tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the tool's dev server
+// and crossbind; for a tool with no dev server of its own crossbind serves the page itself, which served.mjs checks edit
+// by edit. Usage: node run.mjs [tool ...], every tool without one.
 import fs from 'node:fs';
-import net from 'node:net';
 import path from 'node:path';
+import {
+    APP_TIMEOUT_MS, BUILD_TIMEOUT_MS, CROSSBIND, DEV_TIMEOUT_MS, ENV, accepts, assert, filesUnder, started, timedOut,
+} from './helpers.mjs';
+import checkServed from './served.mjs';
 
 // Whether the tool empties the folder of the apps for a build, which crossbind does in Rsbuild's place, keeping the apps
 // of the other platforms, the rest emptying nothing there, as Next's apps are in dist/, beside the export in out/ which
-// every next build empties; and whether it has a dev server to open the app on.
+// every next build empties; whether crossbind serves the page itself, as for a tool with no dev server of its own; and
+// the folder the page goes to, which esbuild's script names apart, as crossbind's session must leave it out.
 const TOOL_RUNS = {
-    rsbuild: { empties: true, serves: true },
-    rspack: { empties: false, serves: true },
-    webpack: { empties: false, serves: true },
-    next: { empties: false, serves: true },
-    rollup: { empties: false, serves: false },
-    esbuild: { empties: false, serves: false },
-    bun: { empties: false, serves: false },
+    rsbuild: { empties: true },
+    rspack: { empties: false },
+    webpack: { empties: false },
+    next: { empties: false },
+    rollup: { empties: false, isServed: true },
+    esbuild: { empties: false, isServed: true, out: 'www' },
+    bun: { empties: false, isServed: true },
 };
 const TOOLS = Object.keys(TOOL_RUNS);
-const BUILD_TIMEOUT_MS = 600000;
-const APP_TIMEOUT_MS = 60000;
-const DEV_TIMEOUT_MS = 600000;
-const CROSSBIND = path.join(import.meta.dirname, 'node_modules', '.bin', 'crossbind');
-// The page's console reaches a built app's output with CROSSBIND_APP_CONSOLE alone. Next asks for no telemetry.
-const ENV = { ...process.env, CROSSBIND_APP_CONSOLE: '1', NEXT_TELEMETRY_DISABLED: '1' };
-
-const assert = (isTrue, message) => {
-    if (!isTrue) throw new Error(message);
-};
-
-const filesUnder = (dir) => fs.readdirSync(dir, { withFileTypes: true })
-    .flatMap((entry) => (entry.isDirectory() ? filesUnder(path.join(dir, entry.name)) : [path.join(dir, entry.name)]));
-
-const timedOut = (promise, ms, what) => Promise.race([
-    promise,
-    new Promise((resolve, reject) => {
-        setTimeout(() => reject(new Error(`${what} took over ${ms / 1000} s`)), ms).unref();
-    }),
-]);
-
-const accepts = (port) => new Promise((resolve) => {
-    const socket = net.connect({ port, host: 'localhost' });
-    socket.once('connect', () => {
-        socket.destroy();
-        resolve(true);
-    });
-    socket.once('error', () => resolve(false));
-});
-
-// A process whose output goes on to this one's and is kept, for a line of it to be awaited.
-function started(command, args, options) {
-    const child = spawn(command, args, { ...options, stdio: ['ignore', 'pipe', 'pipe'] });
-    let output = '';
-    const checks = new Set();
-    const take = (chunk) => {
-        output += chunk;
-        process.stdout.write(chunk);
-        checks.forEach((check) => check());
-    };
-    child.stdout.on('data', take);
-    child.stderr.on('data', take);
-    const exited = new Promise((resolve) => {
-        child.on('exit', (code, signal) => resolve(code ?? signal));
-    });
-    const line = (pattern, timeoutMs) => new Promise((resolve, reject) => {
-        const fail = (reason) => {
-            checks.delete(check);
-            clearTimeout(timer);
-            reject(new Error(`${reason} with no line matching ${pattern}`));
-        };
-        const timer = setTimeout(() => fail(`${timeoutMs / 1000} s went by`), timeoutMs);
-        function check() {
-            const match = output.match(pattern);
-            if (!match) return;
-            checks.delete(check);
-            clearTimeout(timer);
-            resolve(match[0]);
-        }
-        checks.add(check);
-        check();
-        exited.then((code) => {
-            check();
-            if (checks.has(check)) fail(`${command} ended with ${code}`);
-        });
-    });
-    return { child, exited, line, output: () => output };
-}
-
 async function checkBuild(tool) {
     const project = path.join(import.meta.dirname, tool);
     const name = `crossbind-e2e-app-${tool}`;
-    const dist = path.join(project, 'dist');
+    const dist = path.join(project, TOOL_RUNS[tool].out ?? 'dist');
     // What a build for another platform left, and a file of no build's.
     const kept = path.join(dist, `${name}-linux-x64`, 'kept.txt');
     const stale = path.join(dist, 'stale.txt');
@@ -118,17 +52,8 @@ async function checkBuild(tool) {
     return [told];
 }
 
-// A tool that builds alone refuses crossbind app dev, naming the build.
-async function checkRefusedDev(tool) {
-    const dev = started(CROSSBIND, ['app', 'dev', '-p', 'macos'], { cwd: path.join(import.meta.dirname, tool), env: ENV });
-    const refusal = await dev.line(/crossbind: .*build (the app|it) with crossbind app build\./, APP_TIMEOUT_MS).catch((error) => error);
-    const code = await timedOut(dev.exited, APP_TIMEOUT_MS, 'crossbind app dev');
-    assert(code !== 0 && typeof refusal === 'string', `crossbind app dev ended with ${code}, naming no build`);
-    return [refusal];
-}
-
 async function checkDev(tool) {
-    if (!TOOL_RUNS[tool].serves) return checkRefusedDev(tool);
+    if (TOOL_RUNS[tool].isServed) return checkServed(tool, { project: path.join(import.meta.dirname, tool), isCopyingStyle: tool === 'esbuild' });
     const project = path.join(import.meta.dirname, tool);
     const source = path.join(project, 'src', 'native', 'sample.cpp');
     const original = fs.readFileSync(source, 'utf8');
