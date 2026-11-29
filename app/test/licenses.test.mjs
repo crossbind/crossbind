@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { packagesFor } from '../../tooling/cloud/compiler/packages.js';
-import { sampleLicenses, withSampleLicenses } from '../scripts/samples.mjs';
+import { sampleLicenses, samplesProblem, withSampleLicenses } from '../scripts/samples.mjs';
 
 // The name crossbind licenses gives a package: a port's upstream name where its package carries one, else the port's
 // own, as the ports of beta.63 the playground's compiler builds with carry none (SQLite reads sqlite3, 29 Nov).
@@ -11,10 +11,16 @@ const upstreamOf = (port) => JSON.parse(readFileSync(new URL(`../../ports/${port
     .crossbind?.upstream?.name;
 const namesOf = (pkg) => (pkg.source === 'port' ? [upstreamOf(pkg.name), pkg.name] : [pkg.name]);
 
-// The samples as `pnpm --filter @crossbind/app samples` built them, which a build of the app stops without.
-const listed = withSampleLicenses([], sampleLicenses());
+// The samples as `pnpm --filter @crossbind/app samples` built them, which a build of the app stops without; on a tree
+// without them, a test that reads them says so in the words the build stops with.
+const problem = samplesProblem();
+const sampleList = () => {
+    if (problem) assert.fail(problem);
+    return withSampleLicenses([], sampleLicenses());
+};
 
 test('Licenses lists every package a sample names, by the name crossbind licenses gives it, with its version and its text', () => {
+    const listed = sampleList();
     const ids = [...new Set(SAMPLE_LIST.flatMap(({ packages }) => packages))];
     assert.deepEqual(ids.sort(), ['conan:zlib', 'crate:semver', 'port:sqlite3', 'port:zstd']);
     for (const pkg of packagesFor(ids)) {
@@ -26,6 +32,7 @@ test('Licenses lists every package a sample names, by the name crossbind license
 });
 
 test("Licenses lists what the samples' modules link beside them: the toolchains' runtimes, Rust's own library, crossbind's", () => {
+    const listed = sampleList();
     ['emscripten', 'llvm-runtimes', 'rust-std', 'crossbind'].forEach((name) => {
         const row = listed.find((entry) => entry.name === name);
         assert.ok(row?.version && row.license && row.text, `${name}: ${JSON.stringify(row && { ...row, text: row.text?.length })}`);
