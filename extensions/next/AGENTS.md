@@ -23,7 +23,7 @@
 | `rewrites` (dev only) | `/_crossbind/:file` to crossbind's own server, which links and serves the debug glue as the page asks; an app's glue it serves unlinked, as the app's session builds the host |
 | `headers` (mt only) | COOP/COEP on every route, but in an app's run, whose page the app host serves |
 | `output` (app build) | `'export'`; another `output`, or a `distDir` of the config's own, which would move the export, stops the build naming the fix |
-| `compiler.define` (app) | `process.env.CROSSBIND_APP_PLATFORM`, the app's platform, which Next writes as JSON |
+| `compiler.define` | `process.env.CROSSBIND_APP_PLATFORM`: an app's platform, which Next writes as JSON, or in the web build of a project with the app host `undefined`, which Next writes as undefined, so the apps' code leaves the bundle |
 | `compiler.runAfterProductionCompile` | The release link (`allBridges`), and the glue into `<distDir>/static/crossbind/`; in an app build `app.build()` in place of the link, after `app.check()` ran before the dependencies compiled |
 
 ## Why it is shaped so
