@@ -292,6 +292,24 @@ async function checkInset() {
     view.scrollTo(0, 0);
 }
 
+// The samples' picker as its user sees it: as wide as the chosen title, its padding and its arrow, for a short title and
+// a long one; the title's own width read as the page draws it.
+async function checkPicker() {
+    await go('Playground');
+    const titles = [];
+    for (const [id, title] of [['function', 'A function'], ['collections', 'Collections and bytes']]) {
+        await pick('Sample', id);
+        await sleep(SETTLE_MS);
+        const select = await control('combobox', 'Sample');
+        const style = getComputedStyle(select);
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        titles.push({ title, pick: select.closest('.pick').getBoundingClientRect().width, text: context.measureText(title).width });
+    }
+    await pick('Sample', 'function');
+    say('PICKER', { phone: /iPhone|iPad|Android/.test(navigator.userAgent), titles });
+}
+
 // Reset while a run goes, as its user meets it: asked, and then a run started from the keyboard, which closes the
 // question; while it goes, Stop in Run's place and neither Reset nor its question, and both back once it has ended.
 async function checkResetWhileRunning(where) {
@@ -424,6 +442,7 @@ async function flow() {
         await checkResetWhileRunning('playground');
         say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
         await checkInset();
+        await checkPicker();
         await checkLicenses();
         await beforeRestart('1.1 A function');
         return;

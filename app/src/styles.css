@@ -96,7 +96,8 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 .pg { display: flex; flex-direction: column; height: 100%; }
 .pg .bench { flex: 1; min-height: 0; margin-top: 6px; border-bottom: 0; }
 .pick { position: relative; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 15px; }
-.pick select { appearance: none; -webkit-appearance: none; padding-right: 20px; outline: none; }
+/* The system's own picker, as wide as the chosen title and its arrow, as the drawing's: one is as wide as its longest. */
+.pick select { appearance: none; -webkit-appearance: none; padding-right: 20px; outline: none; field-sizing: content; }
 .pick i { position: absolute; right: 12px; font-style: normal; color: var(--muted); pointer-events: none; }
 .pick:focus-within { border-color: var(--accent); }
 
