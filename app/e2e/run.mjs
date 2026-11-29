@@ -11,6 +11,7 @@ import config from '../crossbind.config.js';
 import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
+import { ownPids } from './copies.mjs';
 import { LINK_SCHEME } from './links.mjs';
 import { standIn } from './stand-in.mjs';
 import {
@@ -106,15 +107,23 @@ function endTree(child) {
 
 // The desktop app's processes, its executable's own; a phone's system keeps its app to one.
 function appPids() {
+    if (!opened?.place) return [];
     if (process.platform === 'win32') {
-        const { stdout } = spawnSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Name '${NAME}' -ErrorAction SilentlyContinue).Id`], { encoding: 'utf8' });
-        return stdout.split(/\s+/).filter(Boolean).map(Number);
+        const { stdout } = spawnSync('powershell', ['-NoProfile', '-Command', `Get-Process -Name '${NAME}' -ErrorAction SilentlyContinue | Select-Object Id, Path | ConvertTo-Json -Compress`], { encoding: 'utf8' });
+        const listed = stdout.trim() ? [JSON.parse(stdout)].flat() : [];
+        return ownPids(listed.map(({ Id, Path }) => ({ pid: Id, path: Path })), opened.place, { isCaseBlind: true });
     }
-    if (!opened?.executable) return [];
-    return execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
-        .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line))
-        .filter((match) => match?.[2].startsWith(opened.executable))
-        .map((match) => Number(match[1]));
+    const listed = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n')
+        .map((line) => /^\s*(\d+)\s+(.*)$/.exec(line)).filter(Boolean).map((match) => ({ pid: Number(match[1]), path: match[2] }));
+    return ownPids(listed, opened.place);
+}
+// Where the test build's processes run from: its executable, or an MSIX's package's location.
+function placeOf(executable) {
+    if (!isMsix) return process.platform === 'win32' ? resolve(executable) : executable;
+    const { stdout } = spawnSync('powershell', ['-NoProfile', '-Command', `(Get-AppxPackage ${TEST_ID}).InstallLocation`], { encoding: 'utf8' });
+    const location = stdout.trim();
+    if (!location) finish([`${TEST_ID}'s package is not installed`]);
+    return `${location}\\`;
 }
 function endCopies(pids) {
     for (const pid of pids) {
@@ -259,7 +268,9 @@ async function launch(args = []) {
         if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         refuseAnotherId(desktopIdOf(executable), shippedApp());
         const child = spawn(executable, args, { env: { ...process.env, ...env } });
-        opened = { child, close: () => endTree(child), executable };
+        opened = {
+            child, close: () => endTree(child), executable, place: placeOf(executable),
+        };
     }
     let partial = '';
     const take = (chunk) => {
