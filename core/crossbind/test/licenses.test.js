@@ -828,6 +828,19 @@ describe('collectLicenseRows for a build with Rust', () => {
         await expect(collectLicenseRows('darwin')).rejects.toThrow(/the Rust of @crossbind\/conformance-rust \(.+darwin-arm64-mt-release\) was built before/);
     });
 
+    test('fails a check on a crate whose manifest names a license file its build did not read, beside the texts it has', async () => {
+        appArchive([{ ...SEMVER, licenseFileUnread: { file: '../../../../.ssh/id_ed25519', isOutside: true } }]);
+        rustNoticeOf('wasm');
+
+        const rows = await collectLicenseRows('wasm');
+
+        expect(rows.find((row) => row.name === 'semver').licenseNotes)
+            .toBe('a crate the module links, as cargo fetched it; its manifest names "../../../../.ssh/id_ed25519" as its license file, outside its source, and it was not read');
+        expect(missingTexts(rows)).toEqual([
+            'x semver 1.0.28: its manifest names "../../../../.ssh/id_ed25519" as its license file, outside its source, and it was not read',
+        ]);
+    });
+
     test("fails a check on a crate whose source holds no license text, and on Rust's own library with no notice", async () => {
         appArchive([{ ...SEMVER, licenseText: null }]);
 

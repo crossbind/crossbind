@@ -650,6 +650,9 @@ export async function vendoringLibraries() {
 const CRATES_IO = /^(registry\+https:\/\/github\.com\/rust-lang\/crates\.io-index|sparse\+https:\/\/index\.crates\.io\/?)$/;
 const RUST_STD_LICENSE = 'Apache-2.0 OR MIT';
 
+// A license file a crate's manifest names and its build did not read: outside its source, or no regular file of it.
+const unreadLicenseFile = ({ file, isOutside }) => `its manifest names ${JSON.stringify(file)} as its license file, ${isOutside ? 'outside its source' : 'which is no regular file of its source'}, and it was not read`;
+
 const crateRow = (crate) => ({
     name: crate.name,
     npmName: null,
@@ -658,7 +661,12 @@ const crateRow = (crate) => ({
     license: crate.license,
     licenseDeclared: crate.license,
     licenseSelected: null,
-    licenseNotes: `a crate the module links, as cargo fetched it${crate.licenseText ? '' : '; its source holds no license text'}`,
+    licenseNotes: [
+        'a crate the module links, as cargo fetched it',
+        ...(crate.licenseText ? [] : ['its source holds no license text']),
+        ...(crate.licenseFileUnread ? [unreadLicenseFile(crate.licenseFileUnread)] : []),
+    ].join('; '),
+    licenseFileUnread: crate.licenseFileUnread ?? null,
     sha256: null,
     sourceUrl: CRATES_IO.test(crate.source)
         ? `https://crates.io/crates/${crate.name}/${crate.version}`
@@ -719,14 +727,19 @@ function rustRows(platform) {
     return [...[...crates.values()].map(crateRow), rustStdRow(notice)];
 }
 
-// The Rust a list carries with no text of its license, which `--check` fails on as on a package's own: a crate whose
-// source holds none, or Rust's own library where the build copied no notice of it from its toolchain.
+// The Rust a list carries without the text of its license, which `--check` fails on as on a package's own: a crate whose
+// source holds none, or whose manifest names a license file the build did not read, or Rust's own library where the
+// build copied no notice of it from its toolchain.
 export function missingTexts(rows) {
     return rows
-        .filter((row) => row.isRust && !row.licenseText)
-        .map((row) => (row.isCrate
-            ? `x ${row.name} ${row.nativeVersion}: its source, as cargo fetched it, holds no license text`
-            : `x ${row.name}: no notice of Rust's standard library was copied beside the build; a build whose cargo runs, or which links in a toolchain image, copies its toolchain's`));
+        .filter((row) => row.isRust && (!row.licenseText || row.licenseFileUnread))
+        .map((row) => {
+            if (!row.isCrate) {
+                return `x ${row.name}: no notice of Rust's standard library was copied beside the build; a build whose cargo runs, or which links in a toolchain image, copies its toolchain's`;
+            }
+            const why = row.licenseFileUnread ? unreadLicenseFile(row.licenseFileUnread) : 'its source, as cargo fetched it, holds no license text';
+            return `x ${row.name} ${row.nativeVersion}: ${why}`;
+        });
 }
 
 // platform (optional, e.g. 'wasi') additionally includes what that platform's
