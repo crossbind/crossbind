@@ -128,12 +128,12 @@ const entityOf = (entity, body) => {
     return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
 };
 
+// Tags taken out, and with them a `<` that no `>` ends: the notice gives a `<` of its text as `&#60;`, read after.
+const withoutTags = (html) => html.replace(/<[^>]*>/g, '').replaceAll('<', '');
+
 // The text of an HTML notice: its markup taken out, each of its blocks on lines of its own, and its entities read.
 export function noticeText(html) {
-    return html
-        .replace(/<head\b[\s\S]*?<\/head>/i, '')
-        .replace(LINE_ENDS, '\n')
-        .replace(/<[^>]*>/g, '')
+    return withoutTags(html.replace(/<head\b[\s\S]*?<\/head>/i, '').replace(LINE_ENDS, '\n'))
         .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, entityOf)
         .split('\n')
         .map((line) => line.trimEnd())

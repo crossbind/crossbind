@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
-    crateLicense, linkedCrates, packageOfId, rustNotice,
+    crateLicense, linkedCrates, noticeText, packageOfId, rustNotice,
 } from '../src/utils/rustLicenses.js';
 
 const CRATES_IO = 'registry+https://github.com/rust-lang/crates.io-index';
@@ -244,6 +244,10 @@ describe('rustNotice', () => {
         expect(licenseText.match(/^=== .+ ===$/gm)).toEqual([
             '=== COPYRIGHT-library.html ===', '=== licenses/Apache-2.0.txt ===', '=== licenses/BSD-2-Clause.txt ===', '=== licenses/MIT.txt ===', '=== licenses/Unicode-3.0.txt ===',
         ]);
+    });
+
+    test('leaves no tag a notice holds, a tag no > ends among them, and keeps the < its text gives as an entity', () => {
+        expect(noticeText('<p>a<scr<script>ipt>b &#60;c&#62;</p><script src=x')).toBe('aipt>b <c>\nscript src=x');
     });
 
     test('gives no text where the build copied no notice', () => {
