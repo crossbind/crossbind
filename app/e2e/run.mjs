@@ -1,8 +1,10 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
-    existsSync, mkdirSync, rmSync, writeFileSync,
+    existsSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
+import {
+    basename, join, relative, resolve,
+} from 'node:path';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
@@ -36,6 +38,9 @@ const RESTARTS = Object.freeze({
     android: { how: 'kill', waitMs: 2000 },
 });
 const MAX_SHARE = 0.8;
+const MB = 1024 * 1024;
+// A sample's own licenses in an app's page, which its build reads into Licenses' list and the page does not carry.
+const SAMPLE_LICENSES = /(^|\/)samples\/[^/]+\/licenses\.json$/;
 // What the samples' picker adds to its title on a phone: its padding, its border, and its arrow's room (styles.css).
 const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
@@ -72,6 +77,30 @@ function endTree(child) {
     if (!child || child.exitCode !== null || child.signalCode !== null) return;
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
     else child.kill('SIGTERM');
+}
+
+// The app as this leg ships or installs it: a Windows MSIX, a Linux Debian package, an Android APK, an Apple .app, or
+// a desktop app's folder as its build left it.
+function shippedApp() {
+    if (isMsix) return `${ROOT}/dist/${NAME}-win32-${process.arch}.msix`;
+    if (isInstalled) return `${ROOT}/dist/${NAME}-linux-${process.arch}.deb`;
+    if (isPhone) return built;
+    return process.platform === 'darwin' ? `${ROOT}/dist/${NAME}.app` : `${ROOT}/dist/${NAME}-${process.platform}-${process.arch}`;
+}
+
+// A folder's files, a link left as it is.
+const filesIn = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const file = join(dir, entry.name);
+    return entry.isDirectory() ? filesIn(file) : [file];
+});
+const sizeOf = (file) => (lstatSync(file).isDirectory() ? filesIn(file) : [file]).reduce((bytes, each) => bytes + lstatSync(each).size, 0);
+
+// What a shipped app holds, by path: a folder's files, a package's entries as its own tools list them.
+function filesOf(app) {
+    if (lstatSync(app).isDirectory()) return filesIn(app).map((file) => relative(app, file));
+    if (app.endsWith('.deb')) return execFileSync('dpkg-deb', ['-c', app], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n');
+    // An APK and an MSIX are zip files, which bsdtar lists on macOS and Windows.
+    return execFileSync('tar', ['-tf', app], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/);
 }
 
 function finish(problems) {
@@ -381,6 +410,15 @@ function checks() {
     }
     const inset = one('INSET');
     console.log(`APP E2E INSET on ${leg}: ${JSON.stringify(inset)}`);
+
+    const app = shippedApp();
+    if (app && existsSync(app)) {
+        console.log(`APP E2E SIZE on ${leg}: ${basename(app)} ${(sizeOf(app) / MB).toFixed(1)} MB`);
+        const kept = filesOf(app).filter((file) => SAMPLE_LICENSES.test(file.replaceAll('\\', '/')));
+        check(kept.length === 0, `the app carries ${kept.length} of the samples' own licenses beside the list they went into: ${kept.slice(0, 3).join(', ')}`);
+    } else {
+        check(false, `the app this leg ships is not at ${app}`);
+    }
 
     const listed = one('LICENSES');
     console.log(`APP E2E LICENSES on ${leg}: ${listed?.rows.length} rows; Rust's own library opened in ${listed?.opened?.ms} ms, ${listed?.opened?.length} characters`);
