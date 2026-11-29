@@ -39,6 +39,28 @@ async function importFresh() {
 
 const envOf = (spawnSync) => spawnSync.mock.calls[0][2].env;
 
+// The Rust tool images the digest table pins, which a containerized cargo step mounts at TOOL_ROOT.
+const TABLE = JSON.parse(fs.readFileSync(new URL('../src/assets/toolchain-digests.json', import.meta.url), 'utf8'));
+const pinnedTool = (name, arch) => `${TABLE.registry}/${name}@${TABLE.images[name].platforms[`linux/${arch}`]}`;
+const TOOL_ROOT = '/opt/crossbind/tools/rust/rust';
+const TOOL_BIN = `${TOOL_ROOT}/toolchain/bin`;
+
+// Docker as a containerized cargo step meets it: each platform image's architecture (amd64 for the android images,
+// as Google ships the NDK for x86_64 alone) and PATH, an Engine that mounts images, and `container`, the DOCKER_EXEC
+// container, which is missing when not given.
+function answerDocker(execFileSync, { container } = {}) {
+    execFileSync.mockImplementation((cmd, argv) => {
+        if (cmd !== 'docker') return '';
+        if (argv[0] === 'image') return `${argv.some((arg) => /\/android(-app)?[@:]/.test(arg)) ? 'amd64' : 'arm64'}|["PATH=/emsdk:/usr/bin"]`;
+        if (argv[0] === 'version') return '29.9.3';
+        if (argv[0] === 'container') {
+            if (!container) throw new Error('No such container');
+            return JSON.stringify([container]);
+        }
+        return '';
+    });
+}
+
 beforeEach(() => {
     setRunner('LOCAL');
     work =fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-runcargo-'));
@@ -147,6 +169,7 @@ describe('where cargo runs', () => {
         // The point of the whole move: a project needs Docker and Node, not a host Rust install.
         setRunner('DOCKER_RUN');
         const { mod, spawnSync } = await importFresh();
+        answerDocker((await import('node:child_process')).execFileSync);
 
         mod.default(['build', '--manifest-path', '/repo/pkg/Cargo.toml'], { target: { platform: 'wasm' } });
 
@@ -161,6 +184,8 @@ describe('where cargo runs', () => {
         // The registry cache is bind-mounted, which is what keeps crate sources readable from the
         // host for bridge generation.
         expect(upath.toUnix(argv.join(' '))).toContain(`${upath.join(work, 'home', '.crossbind', 'cache', 'cargo')}:/var/cache/crossbind/cargo`);
+        // Rust is the tool image the digest table pins for the web image's architecture, its bin first on the PATH.
+        expect(argv.join(' ')).toContain(`--mount type=image,source=${pinnedTool('rust-web', 'arm64')},target=${TOOL_ROOT} -e PATH=${TOOL_BIN}:/emsdk:/usr/bin`);
     });
 
     test('ios stays on the host even under a containerized runner', async () => {
@@ -178,16 +203,13 @@ describe('where cargo runs', () => {
     // registry inside itself, so bridge generation reads a host path that was never written and
     // binds nothing - the same silent failure the host-path mapping just fixed, by another route.
     const inspectReturning = (execFileSync, mounts, running = true) => {
-        execFileSync.mockImplementation((cmd, argv) => {
-            if (cmd === 'docker' && argv[0] === 'container') {
-                return JSON.stringify([{ State: { Running: running }, Mounts: mounts }]);
-            }
-            return '';
-        });
+        answerDocker(execFileSync, { container: { State: { Running: running }, Mounts: mounts, Config: { Env: [`PATH=${TOOL_BIN}:/usr/bin`] } } });
     };
+    // What `crossbind docker create` mounts: the project, cargo's home and Rust's tool image.
     const bothMounts = () => [
         { Destination: '/tmp/crossbind/live', Source: '/repo' },
         { Destination: '/var/cache/crossbind/cargo', Source: upath.join(work, 'home', '.crossbind', 'cache', 'cargo') },
+        { Type: 'image', Name: pinnedTool('rust-web', 'arm64'), Destination: TOOL_ROOT },
     ];
 
     test('DOCKER_EXEC runs cargo in the existing container when its mounts are right', async () => {
@@ -224,13 +246,12 @@ describe('where cargo runs', () => {
         setRunner('DOCKER_EXEC');
         const { mod } = await importFresh();
         const { execFileSync } = await import('node:child_process');
-        execFileSync.mockImplementation(() => {
-            throw new Error('No such container');
-        });
+        answerDocker(execFileSync);
 
         expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(
             /does not exist[\s\S]*docker run -d --name crossbind-[\s\S]*--cap-drop ALL[\s\S]*no-new-privileges=true/,
         );
+        expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(`--mount type=image,source=${pinnedTool('rust-web', 'arm64')},target=${TOOL_ROOT}`);
     });
 
     test('DOCKER_EXEC fails when the container predates the cargo mount', async () => {
@@ -251,13 +272,15 @@ describe('where cargo runs', () => {
         expect(() => mod.default(['build'], { target: { platform: 'wasm' } })).toThrow(/not running[\s\S]*docker start/);
     });
 
-    test('android forces the amd64 platform', async () => {
+    test('android forces the amd64 platform, and mounts the amd64 build of its Rust tool', async () => {
         setRunner('DOCKER_RUN');
         const { mod, spawnSync } = await importFresh();
+        answerDocker((await import('node:child_process')).execFileSync);
 
         mod.default(['build'], { target: { platform: 'android' } });
 
         expect(argvOf(spawnSync).join(' ')).toContain('--platform linux/amd64');
+        expect(argvOf(spawnSync).join(' ')).toContain(`--mount type=image,source=${pinnedTool('rust-android', 'amd64')},target=${TOOL_ROOT}`);
     });
 });
 
@@ -326,6 +349,7 @@ describe('on a remote runner', () => {
         vi.stubEnv('CROSSBIND_REMOTE_URL_WEB', 'http://runner.example');
         vi.stubEnv('CROSSBIND_TOKEN_WEB', 'web-token');
         const { mod, spawnSync } = await importFresh();
+        answerDocker((await import('node:child_process')).execFileSync);
 
         mod.default(['build'], { target: { platform: 'wasm' } });
 
@@ -532,13 +556,4 @@ describe('with the rust tool', () => {
         });
     });
 
-    test('leaves the image its own Rust where no tool is pinned', async () => {
-        vi.unstubAllEnvs();
-        setRunner('DOCKER_RUN');
-        const { mod, spawnSync } = await importFresh();
-
-        mod.default(['build'], { target: { platform: 'wasm' } });
-
-        expect(spawnSync.mock.calls[0][1].join(' ')).not.toContain('/opt/crossbind/tools');
-    });
 });

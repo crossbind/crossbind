@@ -94,7 +94,7 @@
     {
       "source": "docs/api/rust.md",
       "output": "api/rust.md",
-      "sha256": "4b7715ea1f5adedacfda7d67467d11573f7104229fbee3160ee7cb8a725fbc97"
+      "sha256": "f45bcb70befec979f4f367744d21cb28b80b073572b36690c2257099cd482eef"
     },
     {
       "source": "docs/api/swig-escape.md",

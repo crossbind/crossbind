@@ -16,11 +16,11 @@ vi.mock('../src/utils/rustSysrootPin.js', () => ({ get default() { return pin.cu
 const ensure = vi.fn();
 vi.mock('../src/utils/ociArtifact.js', () => ({ default: (...a) => ensure(...a) }));
 
-// Whether this process runs inside the toolchain image, which carries the sysroot trees on disk.
+// Whether this process runs where the rust-web tool sits at its mount point, with the sysroot trees on disk.
 const container = { present: false };
 vi.mock('node:fs', async (importOriginal) => {
     const fs = await importOriginal();
-    const existsSync = (p) => (p === '/opt/crossbind/rust/current' ? container.present : fs.existsSync(p));
+    const existsSync = (p) => (p === '/opt/crossbind/tools/rust/rust/sysroot/current' ? container.present : fs.existsSync(p));
     return { ...fs, existsSync, default: { ...fs.default, existsSync } };
 });
 
