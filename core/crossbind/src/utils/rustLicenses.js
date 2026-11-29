@@ -119,8 +119,8 @@ export function writeRustLicenses(file, crates) {
 const ENTITIES = {
     amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
 };
-// Where a line of an HTML notice ends: a block's end, a break, and a <pre>'s start.
-const LINE_ENDS = /<\/(?:p|h[1-6]|li|ul|div|summary|details|pre|title)\s*>|<br\s*\/?>|<pre\b[^>]*>/gi;
+// A tag, by what it holds between its < and >, that ends a line of an HTML notice: a block's end, a break, a <pre>'s start.
+const LINE_ENDS = /^(?:\/(?:p|h[1-6]|li|ul|div|summary|details|pre|title)|br|pre)(?![\w-])/i;
 
 const entityOf = (entity, body) => {
     if (body[0] !== '#') return ENTITIES[body.toLowerCase()] ?? entity;
@@ -128,12 +128,26 @@ const entityOf = (entity, body) => {
     return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
 };
 
-// Tags taken out, and with them a `<` that no `>` ends: the notice gives a `<` of its text as `&#60;`, read after.
-const withoutTags = (html) => html.replace(/<[^>]*>/g, '').replaceAll('<', '');
+// The text outside a notice's tags, from its head's end: from a < to the next > is markup, and so is all after a < that
+// no > ends. The notice gives a < of its text as &#60;, which is read after.
+function withoutTags(html) {
+    const head = html.search(/<\/head\s*>/i);
+    let text = '';
+    let at = head === -1 ? 0 : head;
+    for (;;) {
+        const open = html.indexOf('<', at);
+        if (open === -1) return text + html.slice(at);
+        text += html.slice(at, open);
+        const close = html.indexOf('>', open);
+        if (close === -1) return text;
+        if (LINE_ENDS.test(html.slice(open + 1, close))) text += '\n';
+        at = close + 1;
+    }
+}
 
 // The text of an HTML notice: its markup taken out, each of its blocks on lines of its own, and its entities read.
 export function noticeText(html) {
-    return withoutTags(html.replace(/<head\b[\s\S]*?<\/head>/i, '').replace(LINE_ENDS, '\n'))
+    return withoutTags(html)
         .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, entityOf)
         .split('\n')
         .map((line) => line.trimEnd())

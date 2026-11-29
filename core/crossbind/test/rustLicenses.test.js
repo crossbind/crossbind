@@ -246,8 +246,8 @@ describe('rustNotice', () => {
         ]);
     });
 
-    test('leaves no tag a notice holds, a tag no > ends among them, and keeps the < its text gives as an entity', () => {
-        expect(noticeText('<p>a<scr<script>ipt>b &#60;c&#62;</p><script src=x')).toBe('aipt>b <c>\nscript src=x');
+    test('leaves no tag a notice holds, nor what follows a < no > ends, and keeps the < its text gives as an entity', () => {
+        expect(noticeText('<p>a<scr<script>ipt>b &#60;c&#62;</p><script src=x')).toBe('aipt>b <c>');
     });
 
     test('gives no text where the build copied no notice', () => {
