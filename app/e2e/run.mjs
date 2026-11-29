@@ -11,7 +11,7 @@ import config from '../crossbind.config.js';
 import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
-import { standIn } from './stand-in.mjs';
+import { LINK_SCHEME, standIn } from './stand-in.mjs';
 import {
     CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID,
 } from './test-build.mjs';
@@ -28,6 +28,7 @@ const RUN_MS = 1500000;
 const MEASURE_MS = 5400000;
 const START_MS = 300000;
 const SETTLE_MS = 1000;
+const POLL_MS = 200;
 // This run's own, which the flow keeps beside its step: a step another run kept is none of this one's.
 const RUN_ID = randomUUID();
 // A copy of the app that lives this long beside the run's own fails the run; it is looked for this often.
@@ -35,6 +36,12 @@ const COPY_MS = 3000;
 const COPY_CHECK_MS = 1000;
 // A second start with a link on Windows and Linux hands it over and leaves within this.
 const HAND_MS = 10000;
+// iOS hands an app a link of its custom scheme that comes from outside it only once its user answered "Open in
+// “crossbind”?", and keeps the answer in the Simulator's own preferences, by the side that asked and the scheme;
+// `simctl openurl` asks through the Simulator's bridge. The run writes that answer for the test build before its first
+// link and removes it as it ends: a setting of the Simulator's alone, nothing of the app, the extension or the host.
+const SCHEME_APPROVALS = 'com.apple.launchservices.schemeapproval';
+const APPROVAL_KEY = `com.apple.CoreSimulator.CoreSimulatorBridge-->${LINK_SCHEME}`;
 const CLOSE_MS = 20000;
 const DELAYS_MS = [0, 500, 1000, 2000, 4000];
 const TRIALS = 2;
@@ -83,6 +90,8 @@ const parts = new Map();
 const shotsTaken = [];
 let opened = null;
 let stand = null;
+// Where the run's last link was handed among what the flow said.
+let linkedAt = null;
 let built = null;
 let device = null;
 let adb = null;
@@ -170,6 +179,7 @@ function finish(problems) {
     opened?.child?.off('exit', opened.onExit);
     opened?.close?.();
     if (!isPhone) endCopies(appPids().filter((pid) => pid !== opened?.child?.pid));
+    if (platform === 'ios') spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'delete', SCHEME_APPROVALS, APPROVAL_KEY]);
     stand?.close();
     if (problems.length) {
         console.error(`--- the preview's terminal:\n${stand?.terminal.lines.join('\n') ?? ''}`);
@@ -231,6 +241,10 @@ async function launch(args = []) {
                 built = buildForSimulator(project);
                 refuseAnotherId(bundleIdOf(built), built);
                 spawnSync('xcrun', ['simctl', 'uninstall', 'booted', TEST_ID]);
+                const others = otherOwnersOf(LINK_SCHEME);
+                if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
+                const approved = spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID], { encoding: 'utf8' });
+                if (approved.status !== 0) finish([`the Simulator took no answer for ${LINK_SCHEME}'s links: ${approved.stderr.trim()}`]);
             }
             opened = openInSimulator(built, { env });
             device = opened.device;
@@ -261,6 +275,16 @@ async function launch(args = []) {
 const sleep = (ms) => new Promise((done) => {
     setTimeout(done, ms);
 });
+
+// iOS hands a link of a scheme two apps claim to either of them: the run's links need the test build to be its only
+// owner in the Simulator, as in CI's.
+function otherOwnersOf(scheme) {
+    const listed = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', '--', '-'], {
+        input: execFileSync('xcrun', ['simctl', 'listapps', 'booted']), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+    }));
+    return Object.values(listed).filter((app) => app.ApplicationType === 'User' && spawnSync('plutil', ['-extract', 'CFBundleURLTypes', 'json', '-o', '-', join(app.Path, 'Info.plist')], { encoding: 'utf8' }).stdout.includes(`"${scheme}"`))
+        .map((app) => app.CFBundleIdentifier);
+}
 
 // The run installs, opens and removes the test build's own id alone (e2e/test-build.mjs): a build of the app's id would
 // take the place of the app its user installed, its data and its sign-in.
@@ -307,6 +331,7 @@ async function relaunch() {
 // scheme opened in the Simulator; on macOS LaunchServices' open; on Windows and Linux a second start with the link,
 // which hands it to the running app's instance and leaves.
 async function handLink(url) {
+    linkedAt = said.length;
     if (platform === 'android') {
         execFileSync(adb, ['shell', `am start -W -a android.intent.action.VIEW -p ${TEST_ID} -d '${url}'`]);
     } else if (platform === 'ios') {
@@ -327,13 +352,23 @@ async function handLink(url) {
     }
 }
 // A link at a cold start: on a desktop the app started with it; on a phone, started and handed it before its page loads.
+// `simctl launch` goes on after it returns: a link handed before the app runs starts the app itself, which the launch
+// then ends (--terminate-running-process), so on iOS the link waits for the line the launch prints as the app runs.
 async function coldLink(url) {
     await endApp('kill');
-    if (isPhone) {
-        await launch();
-        await handLink(url);
-    } else {
+    if (!isPhone) {
         await launch([url]);
+        return;
+    }
+    const from = output.length;
+    await launch();
+    if (platform === 'ios') await linePrinted(from, new RegExp(`^${TEST_ID.replaceAll('.', '\\.')}: \\d+$`), "the app's launch in the Simulator");
+    await handLink(url);
+}
+async function linePrinted(from, pattern, what) {
+    for (let waited = 0; !output.slice(from).some((line) => pattern.test(line.trim())); waited += POLL_MS) {
+        if (waited > START_MS) throw new Error(`${what} printed nothing in ${START_MS / 1000} s`);
+        await sleep(POLL_MS);
     }
 }
 // Back on Android, as its user presses it; one that leaves the app leaves it to the launcher, and the run starts it again.
@@ -435,7 +470,12 @@ function act(what, value) {
         finish(['the page started anew after the restart: what it stored before it went did not reach the disk']);
     }
     said.push({ what, value });
-    if (what === 'FAIL') finish([`the flow: ${value}`]);
+    if (what === 'FAIL') {
+        // The step the link was handed in, or for a link at a cold start the step that read it.
+        const isAfterLink = platform === 'ios' && linkedAt !== null && said.slice(linkedAt).filter((entry) => entry.what === 'STEP').length <= 1;
+        const question = `iOS hands a link of ${LINK_SCHEME} from outside the app once its user answered "Open in “${NAME}”?": the answer the run wrote in the Simulator's ${SCHEME_APPROVALS} did not hold`;
+        finish([`the flow: ${value}`, ...(isAfterLink ? [question] : [])]);
+    }
     if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));
     if (what === 'THEME' && isPhone) turnTheme(value);
     if (what === 'SHOT') screenshot(value);
