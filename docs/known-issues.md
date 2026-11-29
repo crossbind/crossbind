@@ -103,6 +103,26 @@ pickers that WebKitGTK on Linux and WebView2 on Windows show themselves.
   goes, and the line says `"closed"`; then make `checkPickers()` in `e2e/app-projects/e2e/pickers.mjs` expect it closed
   on iOS as on macOS.
 
+## Typed code reaches the network by a peer connection and a preconnect
+
+The frame in which Learn and the Playground run typed code, on the site and in the crossbind app (`@crossbind/learn`'s
+`sandbox.js` and `sandbox.html`), has a policy that allows it no request, and in the app it asks for no device and loads
+no other origin. Two ways off the device stay open to its code, as no policy of a page closes them: a peer
+connection's STUN and TURN servers, which the code names, and a `<link rel="preconnect">`, whose host the code names
+and whose name a lookup resolves. CSP's `webrtc` directive, which would close the first, is implemented by no web view
+(WebKit ignored `webrtc 'block'`, measured on macOS 27); no directive covers a preconnect. The app's run measured
+both against a listener of its own on the loopback on 29 Nov 2026: open on macOS 27, the iOS 27 Simulator, Windows
+(WebView2 157 and 158) and the Android 15 emulator (WebView 124); on Ubuntu 26.04 (WebKitGTK 2.52) the preconnect
+alone, as it has no `RTCPeerConnection`. The frame holds nothing of the device or of the app's, so what can leave by
+them is what the code itself wrote.
+
+- Seen: 2026-11-29, the app's run 46297102902.
+- Check: the last app run on main prints them open:
+  `gh run view "$(gh run list --workflow test-crossbind-app.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --log | grep -m1 -E 'APP E2E KNOWN a (preconnect|peer connection).* open on'`
+  prints a line.
+- Remove when the web views the app runs on close both to a frame, or typed code runs where neither is, as in a worker
+  of its frame; then drop `isKnown` from the probe's three ways in `app/e2e/probe.mjs`, so that one open fails the run.
+
 ## fsync in a Node.js wasm build does not reach the disk
 
 Emscripten's WasmFS Node backend has no `NodeFile::flush`, so an `fsync` or `fdatasync` on a host file used to

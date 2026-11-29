@@ -13,9 +13,12 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 
 Typed code runs as on the site, in a hidden frame of `sandbox="allow-scripts"` whose page (`/playground/sandbox.html`,
 `@crossbind/learn`'s) allows no request: it reaches none of the app's functions or storage, and prints its lines to the
-page. The page reads nothing of its own address, and of Learn and the Playground nothing leaves the device but a
-compile: no step or sample asks the network. Its look follows the system's light or dark appearance, by the variables
-`[data-theme]` keys.
+page. Its frame gets no device of the app's: each web view refuses a frame of an opaque origin what it asks of one, and
+its `allow` names each `'none'`. It loads no other origin, as the page's own policy lets its frames load the app's
+alone. A peer connection's servers and a preconnect, which no policy of a page closes, stay open to it on the web views
+that have them (`docs/known-issues.md`): what can leave by them is what the code itself wrote. The page reads nothing of
+its own address, and of Learn and the Playground nothing leaves the device but a compile: no step or sample asks the
+network. Its look follows the system's light or dark appearance, by the variables `[data-theme]` keys.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
 functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;
@@ -64,8 +67,11 @@ desktop the test build keeps its data from run to run; a phone's run installs it
 A test build carries `e2e/flow.js`, which presses the page's own controls by their role and their words and reads
 what the page shows: every step of Learn and every sample, each from the app's own files and checked against what the
 site's demo build checks; an edited `main.js`; an edited C++ file with Run off; the frame's probe (no channel to the
-app's functions but one the host refuses, none of the page's storage, every request blocked before it was sent); the
-output's box at most 80% of the viewport's height with a step's longest output, the areas in view; no request off the
+app's functions but one the host refuses, none of the page's storage, every request blocked before it was sent, no
+device of the app's, the run giving WebView2 fake devices and the emulator a camera for it, as Chromium looks for one
+before it reads the frame's origin, and each way off the device a frame's code may try, against a listener of the run's
+own on the loopback: an open one fails the run but the two known ones, which it prints); the output's box at most 80% of
+the viewport's height with a step's longest output, the areas in view; no request off the
 app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it.
 With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; Projects
 signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
