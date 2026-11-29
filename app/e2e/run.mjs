@@ -278,6 +278,9 @@ function checks() {
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
+    const inset = one('INSET');
+    check(inset && inset.scrolled > 0 && inset.viewTop >= inset.inset - 0.5, `what the page scrolls shows under the status bar: ${JSON.stringify(inset)}`);
+
     const kept = one('KEPT');
     check(kept?.kept === true, `an edit of ${kept?.row} was not kept across the app's restart`);
     check(kept?.gone === true, `Reset did not remove the edit of ${kept?.row}`);

@@ -227,6 +227,20 @@ async function checkPlayground() {
     say('RESET', { file: 'native.cpp', runOff: find('button', 'Run', bench).disabled, why: why() });
 }
 
+// Nothing the page scrolls shows under a phone's status bar: the scroller begins below the top inset, its list scrolled.
+async function checkInset() {
+    await learnList();
+    const view = area();
+    view.scrollTo(0, view.scrollHeight / 2);
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position: fixed; top: 0; height: 0; padding-top: env(safe-area-inset-top, 0px)';
+    document.body.append(probe);
+    const inset = Number.parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    probe.remove();
+    say('INSET', { inset, viewTop: view.getBoundingClientRect().top, scrolled: view.scrollTop });
+    view.scrollTo(0, 0);
+}
+
 async function beforeRestart(row) {
     await openStep(row);
     await press('button', 'Reset');
@@ -296,6 +310,7 @@ async function flow() {
     });
     if (!stored.restarting) {
         checkTheme();
+        await checkInset();
         const longest = await runAll();
         await measureR6(longest);
         await checkPlayground();
