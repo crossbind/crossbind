@@ -68,12 +68,14 @@ export async function checkBack(run) {
         const { length } = await step('app', { do: 'history' });
         expect(length === 1, `after ${what} the app's page has ${length} entries in its history, not its own alone`);
         await indicators.back('app');
+        // A moment with no activity resumed, between the app's and the next, or a read that took too long, is no leave.
         const deadline = Date.now() + LEFT_MS;
-        while (resumed() === applicationId()) {
-            expect(Date.now() < deadline, `Back on the app's page after ${what} did not leave the app: ${applicationId()} is still resumed`);
+        let shown = resumed();
+        while (shown === null || shown === applicationId()) {
+            expect(Date.now() < deadline, `Back on the app's page after ${what} did not leave the app: ${shown ?? 'no activity'} is resumed`);
             await sleep(POLL_MS);
+            shown = resumed();
         }
-        const shown = resumed();
         await relaunch();
         return shown;
     }
