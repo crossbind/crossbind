@@ -77,7 +77,9 @@ stand-in (`e2e/app-projects/e2e/cloud.mjs`, one stand-in for both runs), runs `c
 flow on `127.0.0.1:27852` with what the stand-in answers next. `e2e/run.mjs` opens the app on this machine, in the
 Simulator or on the emulator (`CROSSBIND_APP_PLATFORM`), restarts it where the flow asks, turns a phone's appearance,
 hands links as the system does (macOS's through LaunchServices, Windows' and Linux' by a second start, which hands its
-link to the app that runs), and holds every rule; a copy of the app that runs beside the run's own fails the run. `--installed` opens the Linux app its Debian
+link to the app that runs, Android's by an intent that names the test build, iOS's by `simctl openurl`, its question
+"Open in “crossbind”?" answered for the test build in the Simulator's own preferences while the run goes), and holds
+every rule; a copy of the app that runs beside the run's own fails the run. `--installed` opens the Linux app its Debian
 package installed, `--msix` the Windows app its MSIX package installed, and `--shots` keeps a screenshot of each screen
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
 `--persistence` measures instead what the next section holds.
