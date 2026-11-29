@@ -394,6 +394,11 @@ jobs:
               with:
                   name: crossbind-app-windows
                   path: app/dist
+            - name: Restore the samples, whose function module the run's stand-in answers a compile with
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+              with:
+                  name: crossbind-app-samples
+                  path: app
             - name: Trust the key the build signed with, as a user who installs a package handed out does
               run: |
                   # The build signs the app's executable with the same key.
