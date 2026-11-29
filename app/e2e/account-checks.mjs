@@ -41,8 +41,10 @@ export function accountProblems({
 
     const waited = one('LINKWAITED');
     check(waited?.waiting.signIn && !waited.waiting.sheet, `a link signed out did not wait for the sign-in: ${shown(waited?.waiting)}`);
-    check(waited?.lines.title === `Open ${DEV}?` && shown(waited.lines.terms) === shown(['Runs as', 'From']) && waited.lines.lines[0] === MAIN
-        && /^\S+:\d+, this network$/.test(waited.lines.lines[1]) && !waited.lines.remove, `the dev session's Open sheet read ${shown(waited?.lines)}`);
+    check(waited?.hidden.openInHidden === 0 && waited.hidden.took, `a sign-in made from Settings with a link waiting left ${shown(waited?.hidden)}`);
+    const opened = one('LINKOPENED');
+    check(opened?.lines.title === `Open ${DEV}?` && shown(opened.lines.terms) === shown(['Runs as', 'From']) && opened.lines.lines[0] === MAIN
+        && /^\S+:\d+, this network$/.test(opened.lines.lines[1]) && !opened.lines.remove, `the dev session's Open sheet read ${shown(opened?.lines)}`);
 
     const listed = one('LIST');
     const row = (name) => listed?.rows.find((each) => each.name === name);
