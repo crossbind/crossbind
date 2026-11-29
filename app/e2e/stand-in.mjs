@@ -200,14 +200,17 @@ export async function standIn({ config, app, routes: own = {} }) {
     // waits for the next answer the flow asks for.
     let release = null;
     let lastProject = null;
-    const answers = new Map([
-        ['module', () => ({ status: 200, body: { ...moduleOf(), remaining: REMAINING } })],
-        ['failed', () => ({ status: 200, body: { ok: false, reason: 'compile', log: BUILD_LOG, remaining: REMAINING - 1 } })],
-        ['last', () => ({ status: 429, body: { error: LAST, reason: 'quota', login: false } })],
-    ]);
+    const moduleAnswer = () => ({ status: 200, body: { ...moduleOf(), remaining: REMAINING } });
+    const failedAnswer = () => ({ status: 200, body: { ok: false, reason: 'compile', log: BUILD_LOG, remaining: REMAINING - 1 } });
+    const lastAnswer = () => ({ status: 429, body: { error: LAST, reason: 'quota', login: false } });
+    const answerOf = (as) => {
+        if (as === 'failed') return failedAnswer;
+        if (as === 'last') return lastAnswer;
+        return moduleAnswer;
+    };
     function answerCompiles({ as, isHeld }) {
         cloud.unreachable('POST /playground/compile', as === 'unreachable');
-        const answered = answers.get(as) ?? answers.get('module');
+        const answered = answerOf(as);
         const before = release;
         const held = isHeld ? new Promise((done) => { release = done; }) : null;
         if (!isHeld) release = null;
