@@ -13,6 +13,8 @@ const WRONG = 46;
 // A sign-in's number is asked once the stand-in's polls, a second apart, have found the code approved.
 const SHEET_MS = 30000;
 const QUIET_MS = 60000;
+// How long a press has to take.
+const PRESS_MS = 5000;
 // How long a sign-in let go may still poll: one poll on its way.
 const LET_GO_MS = 3000;
 const OPEN = 'Open a preview';
@@ -444,6 +446,27 @@ async function cleared() {
 // Sign out with the network off: signed out on the device, with the words of a token that could not be revoked. Then the
 // account's deletion: its button off until delete is typed; with the network off, its words, the account staying; then
 // deleted, its answer under Not signed in.
+// A sheet of an area a link hides closes with it, and the page takes the next press: left open and modal in a hidden
+// area, it would leave the page taking none. On Android a touch tells; elsewhere a script's click reaches what a modal
+// sheet keeps from its user, so a sheet left open in a hidden area tells.
+async function sheetInHiddenArea() {
+    await press('button', 'Delete account…');
+    await up(DELETE);
+    await toRun('link', { session: 'none' });
+    await showing('Projects');
+    // The sheet closes a moment after its area hides, as the page draws again.
+    const openInHidden = await waitFor(() => !document.querySelector('main.view[hidden] dialog[open]'), PRESS_MS, 'the sheet closed')
+        .then(() => 0, () => document.querySelectorAll('main.view[hidden] dialog[open]').length);
+    const { isAndroid } = await toRun('sessions');
+    if (isAndroid) await toRun('touch', { words: 'Settings' }).catch(() => null);
+    else await go('Settings');
+    const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Settings', PRESS_MS, 'Settings after a press').then(() => true, () => false);
+    // A run that found a sheet left open goes on as its Cancel would.
+    document.querySelectorAll('dialog[open]').forEach((dialog) => dialog.dispatchEvent(new Event('cancel', { cancelable: true })));
+    if (!took) await go('Settings');
+    return { openInHidden, took };
+}
+
 async function account() {
     await go('Settings');
     await toRun('unreachable', { call: 'DELETE /v1/token' });
@@ -453,6 +476,7 @@ async function account() {
     await go('Projects');
     await signIn('main');
     await go('Settings');
+    const hidden = await sheetInHiddenArea();
     await press('button', 'Delete account…');
     const shown = await up(DELETE);
     const words = { title: textIn(shown, 'h2'), says: textsIn(shown, '.say') };
@@ -479,7 +503,7 @@ async function account() {
     const blocks = [...area().querySelectorAll('section.row.block')].map((each) => ({ name: each.getAttribute('aria-label'), side: textIn(each, '.title .of') }));
     await shot('settings-accounts');
     say('ACCOUNT', {
-        unrevoked, words, offShort, onTyped, refused, stays, deleted, blocks, gone: await toRun('accountGone'),
+        unrevoked, hidden, words, offShort, onTyped, refused, stays, deleted, blocks, gone: await toRun('accountGone'),
     });
 }
 

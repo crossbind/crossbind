@@ -204,7 +204,7 @@ export default function Projects({
                 </div>
             )}
             {['empty', 'failed', 'list'].includes(state) && <button type="button" class="textlink" onClick={() => read()}>Refresh</button>}
-            <Sheet isOpen={opening !== null} label="Open a preview" onCancel={close}>
+            <Sheet isOpen={opening !== null} isShown={isShown} label="Open a preview" onCancel={close}>
                 {opening && (
                     <Opening
                         opening={opening}

@@ -51,7 +51,7 @@ function Licenses({ onBack }) {
 // one place on the page that deletes it. Words the call rejects with while the device stays signed in show in the
 // sheet; a deletion the cloud answered as signed out closes it, the device signed out.
 function DeleteAccount({
-    isOpen, account, onClose, onDeleted,
+    isOpen, isShown, account, onClose, onDeleted,
 }) {
     const [typed, setTyped] = useState('');
     const [refused, setRefused] = useState(null);
@@ -75,7 +75,7 @@ function DeleteAccount({
         }
     }
     return (
-        <Sheet isOpen={isOpen} label="Delete account" onCancel={onClose}>
+        <Sheet isOpen={isOpen} isShown={isShown} label="Delete account" onCancel={onClose}>
             {account && (
                 <>
                     <h2>{`Delete ${account.name}?`}</h2>
@@ -224,6 +224,7 @@ export default function Settings({
             </div>
             <DeleteAccount
                 isOpen={isDeleting}
+                isShown={isShown}
                 account={account}
                 onClose={() => setDeleting(false)}
                 onDeleted={(message) => {

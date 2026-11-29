@@ -103,6 +103,8 @@ export function accountProblems({
     check(account?.deleted === `${MAIN} is deleted, with its tokens, sessions and snapshots.` && account.gone.sessions === 0, `the deletion left ${shown({ deleted: account?.deleted, gone: account?.gone })}`);
     check(account?.blocks.length > 0 && account.blocks.every((block) => block.side === 'account deleted'), `after the deletion the projects read ${shown(account?.blocks)}`);
 
+    check(account?.hidden.openInHidden === 0 && account.hidden.took, `a link that hid Settings with its deletion's sheet up left ${shown(account?.hidden)}`);
+
     const back = one('BACK');
     check(!isAndroid || (back?.page && back.sheet && typeof back.left === 'string' && back.left !== TEST_ID), `Back on Android left ${shown(back)}`);
     check(one('COLDLINK')?.title === `Open ${DEV}?`, `a link at a cold start opened ${shown(one('COLDLINK'))}`);
