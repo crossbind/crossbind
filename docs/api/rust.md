@@ -237,6 +237,24 @@ The first build that links the app's Rust writes `crossbind.cargo.lock` next to
 Later builds follow it and add crates it does not list yet; delete it to resolve every version
 again. It is not named `Cargo.lock`, which a package with a crate at its root already has.
 
+## Licenses
+
+`crossbind licenses --platform <platform>` lists what the build's Rust links on that platform, in
+its rows, `--notices`, `--sbom`, `--check` and the page's `crossbind/licenses` alike:
+
+- each crate the module links for its target, with its version, the license its manifest declares
+  (an expression stays one: `MIT OR Apache-2.0`) and the texts of its own license files. A build
+  dependency, a procedural macro and a development dependency only build it, and are not listed;
+- `rust-std`, Rust's standard library, with the notice its toolchain keeps of it and of each crate
+  it carries (`COPYRIGHT-library.html`) and the texts of the licenses that notice names.
+
+The build knows them where its cargo runs: cargo reports each unit it compiled for the target, and
+the build writes those crates, read from the sources cargo fetched, beside the archive
+(`rust-licenses.json`, in a Rust package's prebuilt too). The rows of `rust-std` come from the
+toolchain the build used, the image's or this machine's. `crossbind licenses` reads both and runs no
+cargo. A target whose Rust was built before crossbind recorded this stops the list: build it again.
+`--check` fails on a crate whose source holds no license text.
+
 ## Editor types
 
 Generated declarations never live in your source tree — everything sits under
