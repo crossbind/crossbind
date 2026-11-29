@@ -488,13 +488,15 @@ async function account() {
 async function back({ leave }) {
     const { isAndroid } = await toRun('sessions');
     if (!isAndroid) return undefined;
+    // Each opens by a touch, as its user's: an entry the page adds with no activation of its user's is one Android's
+    // Back skips.
     await go('Settings');
-    await press('button', 'Licenses');
+    await toRun('touch', { words: 'Licenses' });
     await control('button', '‹ Settings');
     await toRun('back');
     const page = Boolean(await waitFor(() => find('button', 'Licenses', area()), SHEET_MS, 'Settings after Back on Licenses'));
     await go('Projects');
-    await press('button', SIGN_IN);
+    await toRun('touch', { words: SIGN_IN });
     await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
     await toRun('back');
     const closed = Boolean(await waitFor(() => !sheet(SIGN_IN), SHEET_MS, 'the sign-in closed by Back'));

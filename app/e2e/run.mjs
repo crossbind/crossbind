@@ -351,11 +351,17 @@ async function handLink(url) {
         }
     }
 }
+// The app ended at once after the flow kept its next step, which the web view writes to the disk a moment after, as
+// before a restart.
+async function endAppKept() {
+    await sleep(RESTARTS[leg].waitMs);
+    await endApp('kill');
+}
 // A link at a cold start: on a desktop the app started with it; on a phone, started and handed it before its page loads.
 // `simctl launch` goes on after it returns: a link handed before the app runs starts the app itself, which the launch
 // then ends (--terminate-running-process), so on iOS the link waits for the line the launch prints as the app runs.
 async function coldLink(url) {
-    await endApp('kill');
+    await endAppKept();
     if (!isPhone) {
         await launch([url]);
         return;
@@ -381,7 +387,7 @@ async function pressBack(isLeaving) {
         await sleep(300);
     }
     const left = resumed();
-    await endApp('kill');
+    await endAppKept();
     await launch();
     return { left };
 }
@@ -392,25 +398,26 @@ async function pressClose() {
         await questionsOn({ platform: 'windows', appPid: () => opened.child.pid, appTitle: NAME }).pressMenu('Close preview');
         return;
     }
-    const screen = () => execFileSync(adb, ['exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8' });
-    const centerOf = (node) => {
-        const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).slice(1).map(Number);
-        return [String(Math.round((left + right) / 2)), String(Math.round((top + bottom) / 2))];
-    };
-    const nodeOf = (test) => screen().match(/<node\b[^>]*>/g)?.find(test);
-    const pill = nodeOf((node) => node.includes(`package="${TEST_ID}"`) && / – crossbind preview"/.test(node));
-    if (!pill) throw new Error('no pill is up to press Close preview');
-    execFileSync(adb, ['shell', 'input', 'tap', ...centerOf(pill)]);
+    await touch((node) => node.includes(`package="${TEST_ID}"`) && / – crossbind preview"/.test(node), 'the pill');
+    await touch((node) => node.includes('text="Close preview"'), "the pill's menu's Close preview");
+}
+// A touch on Android, as its user's, at the first node of the screen's tree `test` takes, once it is there.
+async function touch(test, what) {
     for (let tries = 0; ; tries += 1) {
-        const item = nodeOf((node) => node.includes('text="Close preview"'));
-        if (item) {
-            execFileSync(adb, ['shell', 'input', 'tap', ...centerOf(item)]);
+        const node = execFileSync(adb, ['exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8' }).match(/<node\b[^>]*>/g)?.find(test);
+        if (node) {
+            const [left, top, right, bottom] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).slice(1).map(Number);
+            execFileSync(adb, ['shell', 'input', 'tap', String(Math.round((left + right) / 2)), String(Math.round((top + bottom) / 2))]);
             return;
         }
-        if (tries > 30) throw new Error('the pill opened no menu with Close preview');
+        if (tries > 30) throw new Error(`${what} is not on the screen to touch`);
         await sleep(300);
     }
 }
+// A control of the app's page touched by its words: Android's WebView makes an entry of the page's history that the
+// page added with no activation of its user's one Back skips, so a page or a sheet whose Back the flow checks opens by
+// a touch, as its user's would.
+const touchWords = (words) => touch((node) => node.includes(`package="${TEST_ID}"`) && node.includes(`text="${words}"`), `"${words}"`);
 
 // --persistence: the flow's restart note, which it writes after an edit as its user's last moment would, and the app
 // ended as the plan has it, so many ms after the run heard the note: the start that follows says whether it reached
@@ -665,6 +672,7 @@ try {
             coldLink,
             back: pressBack,
             pressClose,
+            touch: touchWords,
             fail: (problem) => finish([problem]),
             isPhone,
             isAndroid: platform === 'android',

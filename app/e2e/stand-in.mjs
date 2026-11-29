@@ -146,7 +146,7 @@ function moduleOf() {
 }
 
 // `app`: what the run does to the app as its user or its system would: handLink(url), coldLink(url), back(isLeaving),
-// pressClose(), fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
+// pressClose(), touch(words) on Android, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
 export async function standIn({ config, app, routes: own = {} }) {
     const address = await defaultRouteAddress();
     if (!address) throw new Error('this machine has no address on a network, at which a device reaches a dev server');
@@ -268,6 +268,7 @@ export async function standIn({ config, app, routes: own = {} }) {
         coldLink: ({ session }) => app.coldLink(linkOf(session)),
         arm,
         back: ({ leaves = false }) => app.back(leaves),
+        touch: ({ words }) => app.touch(words),
         asked: () => Object.fromEntries([['plain', plain], ...Object.entries(failing)].map(([key, { source }]) => [key, source.asked.map(({ path }) => path)])),
         accountGone: () => ({ sessions: [...cloud.sessions.values()].filter((session) => session.account.id === ACCOUNTS.main.id).length, deleted: callsOf('DELETE /v1/account') }),
     };
