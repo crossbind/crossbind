@@ -611,9 +611,9 @@
         ],
         "facts": [
             {
-                "claim": "Says the page of a crossbind app is built with Vite, Rsbuild, Rspack, webpack or Next, and this project's with Vite",
+                "claim": "Says the page of a crossbind app is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun, and this project's with Vite",
                 "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "The page is built with Vite, Rsbuild, Rspack, webpack or Next."
+                "literal": "The page is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun."
             },
             {
                 "claim": "Names how the iOS app reaches App Store Connect: `crossbind app upload app-store`, or a build with `-p ios` uploaded from Xcode",

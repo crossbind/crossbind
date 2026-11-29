@@ -1,17 +1,26 @@
-// crossbind app build and crossbind app dev of a macOS app whose page Rsbuild, Rspack, webpack or Next builds, one tool
-// after another. The built app tells its sum and platform and quits, and its page holds no other platform's code. On the
-// dev server the app tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the
-// tool's dev server and crossbind. Usage: node run.mjs [rsbuild] [rspack] [webpack] [next], every tool without one.
+// crossbind app build and crossbind app dev of a macOS app whose page each tool builds, one tool after another. The built
+// app tells its sum and platform and quits, and its page holds no other platform's code. On the dev server the app tells
+// them too, opens anew with the sum an edit of its native code makes and quits, which ends the tool's dev server and
+// crossbind; a tool that builds alone refuses crossbind app dev, naming the build. Usage: node run.mjs [tool ...], every
+// tool without one.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 
 // Whether the tool empties the folder of the apps for a build, which crossbind does in Rsbuild's place, keeping the apps
-// of the other platforms; Rspack and webpack empty nothing there, and Next's apps are in dist/, beside the export in out/
-// which every next build empties.
-const EMPTIES = { rsbuild: true, rspack: false, webpack: false, next: false };
-const TOOLS = Object.keys(EMPTIES);
+// of the other platforms, the rest emptying nothing there, as Next's apps are in dist/, beside the export in out/ which
+// every next build empties; and whether it has a dev server to open the app on.
+const TOOL_RUNS = {
+    rsbuild: { empties: true, serves: true },
+    rspack: { empties: false, serves: true },
+    webpack: { empties: false, serves: true },
+    next: { empties: false, serves: true },
+    rollup: { empties: false, serves: false },
+    esbuild: { empties: false, serves: false },
+    bun: { empties: false, serves: false },
+};
+const TOOLS = Object.keys(TOOL_RUNS);
 const BUILD_TIMEOUT_MS = 600000;
 const APP_TIMEOUT_MS = 60000;
 const DEV_TIMEOUT_MS = 600000;
@@ -95,7 +104,8 @@ async function checkBuild(tool) {
     const code = await timedOut(build.exited, BUILD_TIMEOUT_MS, 'crossbind app build');
     assert(code === 0, `crossbind app build ended with ${code}`);
     assert(fs.existsSync(kept), "the build took the Linux app's folder away");
-    assert(fs.existsSync(stale) !== EMPTIES[tool], EMPTIES[tool] ? 'the build left the folder unemptied' : 'the build emptied the folder, which the tool does not');
+    const { empties } = TOOL_RUNS[tool];
+    assert(fs.existsSync(stale) !== empties, empties ? 'the build left the folder unemptied' : 'the build emptied the folder, which the tool does not');
     const app = path.join(dist, `${name}.app`);
     const page = filesUnder(path.join(app, 'Contents', 'Resources', 'page')).filter((file) => /\.(m?js|html)$/.test(file))
         .map((file) => fs.readFileSync(file, 'utf8')).join('\n');
@@ -108,7 +118,17 @@ async function checkBuild(tool) {
     return [told];
 }
 
+// A tool that builds alone refuses crossbind app dev, naming the build.
+async function checkRefusedDev(tool) {
+    const dev = started(CROSSBIND, ['app', 'dev', '-p', 'macos'], { cwd: path.join(import.meta.dirname, tool), env: ENV });
+    const refusal = await dev.line(/crossbind: .*build (the app|it) with crossbind app build\./, APP_TIMEOUT_MS).catch((error) => error);
+    const code = await timedOut(dev.exited, APP_TIMEOUT_MS, 'crossbind app dev');
+    assert(code !== 0 && typeof refusal === 'string', `crossbind app dev ended with ${code}, naming no build`);
+    return [refusal];
+}
+
 async function checkDev(tool) {
+    if (!TOOL_RUNS[tool].serves) return checkRefusedDev(tool);
     const project = path.join(import.meta.dirname, tool);
     const source = path.join(project, 'src', 'native', 'sample.cpp');
     const original = fs.readFileSync(source, 'utf8');

@@ -1,6 +1,7 @@
 import path from 'node:path';
 
 const NAME = 'crossbind';
+const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 // What the plugin turns into a module.
 const LOADED = ['header', 'module', 'rust'];
 
@@ -24,6 +25,23 @@ export default function esbuildPlugin(api) {
             // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file, as a `cargo:` import
             // names a crate; a Rust package ships no JS entry, so its name becomes its crate root.
             const named = new RegExp(['^cargo:', endingIn(header), ...[...rustEntries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
+            const { app } = api;
+            const pageApi = api.pageApi();
+            // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
+            // built for none, which leaves the code of the others out of the build. Bun reads its own config's define,
+            // not the initial options'. A page's crossbind/app is the app host's.
+            const platform = app ? JSON.stringify(app.platform) : pageApi && 'undefined';
+            if (platform) {
+                options.define = { ...options.define, [PLATFORM]: platform };
+                if (build.config) build.config.define = { ...build.config.define, [PLATFORM]: platform };
+            }
+            if (pageApi) build.onResolve({ filter: /^crossbind\/app$/ }, () => ({ path: pageApi }));
+            // crossbind.config.js may name where the page's files go; else they go beside the build's.
+            const dir = api.dirs.output ?? outdir;
+            if (app && !dir) throw new Error('crossbind: an app build puts the page into the app from the folder the build writes it to: give the build an outdir or an outfile.');
+            // An app build puts each app beside what installs it, whose names, signing keys and installers stop the build
+            // here if they cannot be, before the dependencies compile.
+            if (app) await app.check();
             // Before any build: Bun starts its first build before an async setup settles.
             await api.prepare(release);
 
@@ -44,9 +62,14 @@ export default function esbuildPlugin(api) {
             });
             build.onEnd(async (result) => {
                 if (result.errors?.length || result.success === false) return;
+                // An app build makes the app's host and puts the page, once written, into the app beside it.
+                if (app) {
+                    await app.build();
+                    api.writeOutputs(release, dir);
+                    await app.publish(dir);
+                    return;
+                }
                 await api.link(release);
-                // crossbind.config.js may name where the page's files go; else they go beside the build's.
-                const dir = api.dirs.output ?? outdir;
                 if (dir) api.writeOutputs(release, dir);
             });
         },

@@ -1335,9 +1335,9 @@
         ],
         "facts": [
             {
-                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack, webpack or Next's static export alone, so Parcel cannot build the app",
+                "claim": "Says a crossbind app's page is built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild or Bun alone, so Parcel cannot build the app",
                 "doc": "docs/api/app.md",
-                "literal": "- Vite, Rsbuild, Rspack, webpack and Next's static export only."
+                "literal": "- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild and Bun only"
             }
         ],
         "split": "train"

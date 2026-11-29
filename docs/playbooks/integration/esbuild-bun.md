@@ -46,6 +46,14 @@ if (!result.success) process.exit(1);
 The page loads the glue from the build's `publicPath`, or from the root: set `publicPath` when `outdir` is served from a
 subfolder.
 
+## As an app's page
+
+`crossbind app build` builds a desktop or mobile app with the same script, which `crossbind.config.js` names, as no
+config file shows crossbind which script builds the page: `app: { build: ['node', 'build.mjs'] }`, or
+`['bun', 'build.bun.mjs']` (see `docs/playbooks/integration/desktop-app.md`). The script runs with the app's platform in
+`CROSSBIND_APP_PLATFORM`, and `crossbind()` builds the app's host and puts the page into the app once the build has
+written it, beside the build's `outdir`. There is no `crossbind app dev` for it yet.
+
 ## Multithread → COOP/COEP
 
 esbuild's `serve` sends no headers of the app's, so a multithreaded page needs another server in dev, any static server

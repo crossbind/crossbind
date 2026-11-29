@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 import p from 'node:path';
 
+const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
+const PLATFORM_READ = /\bprocess\.env\.CROSSBIND_APP_PLATFORM\b/g;
+
 // crossbind's Rollup plugin, which Vite runs too, on the api crossbind() hands it.
 export default function rollupPlugin(api) {
     // The page's build: wasm for a browser, or in an app build the app's host. A project without one stops at it.
@@ -17,12 +20,23 @@ export default function rollupPlugin(api) {
     // What the names of the files Vite's assets came from are relative to.
     let root = process.cwd();
     let isServe = false;
+    // Vite defines what a page reads of its platform, and plain Rollup, which calls no configResolved, nothing.
+    let isVite = false;
+    let platform;
 
     function emitOutputs(context) {
         api.outputs(release).forEach(({ name, path, optional }) => {
             if (optional && !fs.existsSync(path)) return;
             context.emitFile({ type: 'asset', source: fs.readFileSync(path), fileName: name });
         });
+    }
+
+    // An app's page reads the platform it is built for, and a page an app shares with its web build that it is built for
+    // none, which leaves the code of the others out of the build: under plain Rollup the expression becomes its value.
+    function platformRead(code) {
+        if (isVite || !code.includes(PLATFORM)) return null;
+        platform ??= api.app ? JSON.stringify(api.app.platform) : (api.pageApi() && 'undefined') || null;
+        return platform ? { code: code.replace(PLATFORM_READ, platform), map: null } : null;
     }
 
     // A page that reads its licenses with crossbind/licenses finds them beside it.
@@ -34,6 +48,7 @@ export default function rollupPlugin(api) {
     return {
         name: 'rollup-plugin-crossbind',
         configResolved(config) {
+            isVite = true;
             base = config.base;
             root = config.root;
             isServe = config.command === 'serve';
@@ -52,7 +67,7 @@ export default function rollupPlugin(api) {
         async transform(code, path) {
             await ready();
             const module = api.transform(path, release, { base });
-            if (module === null) return null;
+            if (module === null) return platformRead(code);
             // The names the app imports decide what a header binds, so watch mode transforms it again after any source edit.
             // Vite's dev server rebinds them itself: there, Vite would take the sources for imports of the header and, the
             // page importing the header, update nothing after an edit to the page.

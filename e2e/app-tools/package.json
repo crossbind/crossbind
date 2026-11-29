@@ -2,7 +2,7 @@
     "name": "@crossbind/e2e-app-tools",
     "version": "0.0.0",
     "private": true,
-    "description": "crossbind - apps whose page Rsbuild, Rspack, webpack or Next builds: crossbind app build and crossbind app dev of each on macOS.",
+    "description": "crossbind - apps whose page Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun builds: crossbind app build of each on macOS, and crossbind app dev of those with a dev server.",
     "license": "MIT",
     "type": "module",
     "scripts": {
@@ -10,14 +10,17 @@
     },
     "devDependencies": {
         "@crossbind/core-app-host": "workspace:^",
+        "@rollup/plugin-node-resolve": "^16.0.3",
         "@rsbuild/core": "^2.3.4",
         "@rspack/cli": "^2.2.6",
         "@rspack/core": "^2.2.6",
         "@rspack/dev-server": "^2.2.1",
         "crossbind": "workspace:^",
+        "esbuild": "^0.28.2",
         "next": "^16.4.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "rollup": "^4.68.8",
         "webpack": "^5.113.0",
         "webpack-cli": "^7.3.1",
         "webpack-dev-server": "^6.1.0"

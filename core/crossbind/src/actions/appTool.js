@@ -7,6 +7,7 @@ import upath from 'upath';
 import state from '../state/index.js';
 import integrationApi from '../integration/api.js';
 import { projectIntegrations } from '../integration/crossbind.js';
+import { appBuildCommand } from '../utils/appOptions.js';
 import { appSourceDirs } from '../utils/appSources.js';
 import { previewPort } from '../utils/previewAddress.js';
 
@@ -37,23 +38,37 @@ function binOf(project, packageName, command) {
     return script ? upath.join(upath.dirname(manifestPath), script) : null;
 }
 
+// The command crossbind.config.js's app.build names, for a tool no integration finds by its config file, which builds
+// and has no dev server: it runs as written, with the command line's other options after it.
+const commandTool = (command) => Object.freeze({
+    command(action, args) {
+        if (action !== 'build') {
+            throw new Error("crossbind: crossbind.config.js's app.build builds the app alone, and crossbind app dev opens it on a dev server: build it with crossbind app build.");
+        }
+        return { program: command[0], args: [...command.slice(1), ...args] };
+    },
+    options: [],
+});
+
 export function appTool(project = state.config.paths.project) {
     const context = Object.freeze({ project, binOf: (packageName, command) => binOf(project, packageName, command) });
+    const command = appBuildCommand(state.config);
+    if (command) return { name: 'app.build', integration: { tool: commandTool(command) }, context };
     const candidates = projectIntegrations(project).filter(({ integration }) => integration.tool);
     const owners = candidates.filter(({ integration }) => integration.tool.owns(context));
     if (owners.length === 1) return { name: owners[0].name, integration: owners[0].integration, context };
     if (owners.length === 0) {
-        throw new Error(`crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (${namesOf(candidates)}) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, or list the extension for that tool in crossbind.config.js.`);
+        throw new Error(`crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (${namesOf(candidates)}) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, list the extension for that tool in crossbind.config.js, or name the command that builds the page in its app.build, as ['node', 'build.mjs'].`);
     }
     throw new Error(`crossbind: crossbind app builds the page with one tool, and ${project} has those of ${namesOf(owners)}.`);
 }
 
 // The tool's process for an action, dev or build, with the arguments the command line gave crossbind, and its exit code
-// once it ends. A signal sent to crossbind alone reaches the tool too, which ends through its exit hooks; Ctrl-C reaches
+// once it ends: a script of the tool's, which Node runs, or the program app.build names. A signal sent to crossbind alone reaches the tool too, which ends through its exit hooks; Ctrl-C reaches
 // both. Once the tool has ended, signals stop crossbind again, as at the questions an upload asks after its build.
 function startTool({ integration, context }, action, args, env) {
-    const { script, args: toolArgs } = integration.tool.command(action, args, context);
-    const child = spawn(process.execPath, [script, ...toolArgs], { stdio: 'inherit', cwd: context.project, env });
+    const { script, program, args: toolArgs } = integration.tool.command(action, args, context);
+    const child = spawn(program ?? process.execPath, program ? toolArgs : [script, ...toolArgs], { stdio: 'inherit', cwd: context.project, env });
     const forwards = SIGNALS.map((signal) => [signal, () => child.kill(signal)]);
     forwards.forEach(([signal, forward]) => process.prependListener(signal, forward));
     const exited = new Promise((resolve) => {

@@ -23,6 +23,17 @@ const APP_CATEGORIES = {
     utilities: 'Utility', video: 'Video;AudioVideo', weather: 'Utility', ...Object.fromEntries(GAMES.map((category) => [category, 'Game'])),
 };
 
+// The command crossbind app build runs for a tool no integration finds by its config file, as an esbuild or Bun script:
+// app.build, its program and arguments, or none.
+export function appBuildCommand(config) {
+    const { build } = config.app;
+    if (build === undefined) return null;
+    if (!Array.isArray(build) || build.length === 0 || !build.every((part) => typeof part === 'string' && part !== '')) {
+        throw new Error(`crossbind: app.build ${JSON.stringify(build)} is no command, which is a list of its program and arguments, as ['node', 'build.mjs'] is.`);
+    }
+    return [...build];
+}
+
 // An app's bundle id, which also names its folders on the desktop: app.id, else one made from the project's name.
 export function appId(config) {
     const id = config.app.id ?? `dev.crossbind.${config.general.name.replace(/[^A-Za-z0-9.-]/g, '-')}`;

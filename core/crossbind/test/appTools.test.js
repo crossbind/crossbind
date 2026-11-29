@@ -4,10 +4,12 @@ import upath from 'upath';
 import { beforeEach, describe, expect, test } from 'vitest';
 import next from '../../../extensions/next/crossbind.extension.js';
 import rsbuild from '../../../extensions/rsbuild/crossbind.extension.js';
+import rollup from '../../../extensions/rollup/crossbind.extension.js';
 import webpack from '../../../extensions/webpack/crossbind.extension.js';
 
 const nextTool = next().integration.tool;
 const rsbuildTool = rsbuild().integration.tool;
+const rollupTool = rollup().integration.tool;
 const webpackTool = webpack().integration.tool;
 
 let project;
@@ -102,5 +104,23 @@ describe("Next's tool", () => {
 
     test('names the package a project without Next lacks', () => {
         expect(() => nextTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Next.js, which the project does not have: add next to it.");
+    });
+});
+
+describe("Rollup's tool", () => {
+    test('is the tool of a project with a Rollup config', () => {
+        expect(rollupTool.owns(contextOf())).toBe(false);
+        fs.writeFileSync(upath.join(project, 'rollup.config.mjs'), '');
+
+        expect(rollupTool.owns(contextOf())).toBe(true);
+    });
+
+    test("runs rollup -c for a build, with the command line's options", () => {
+        expect(rollupTool.command('build', ['--environment', 'X'], contextOf({ rollup: { rollup: '/rollup.js' } }))).toEqual({ script: '/rollup.js', args: ['-c', '--environment', 'X'] });
+    });
+
+    test('names the build for a dev run, as Rollup has no dev server, and the package a project without Rollup lacks', () => {
+        expect(() => rollupTool.command('dev', [], contextOf({ rollup: { rollup: '/rollup.js' } }))).toThrow('crossbind: Rollup has no dev server to open the app on: build the app with crossbind app build.');
+        expect(() => rollupTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Rollup, which the project does not have: add rollup to it.");
     });
 });

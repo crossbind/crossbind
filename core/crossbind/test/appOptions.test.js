@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-    appBackgroundColor, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appHeader, appId, appPermissions, appPrivacy,
+    appBackgroundColor, appBuildCommand, appCategory, appCopyright, appDarkBackgroundColor, appDisplayName, appEncryption, appHeader, appId, appPermissions, appPrivacy,
     appUrlSchemes, appWindow, iosAppGroup, iosMultipleWindows, macEntitlements, macMinimumVersion, macSandbox, urlSchemeOwners, usageDescriptions,
 } from '../src/utils/appOptions.js';
 
@@ -42,6 +42,19 @@ describe("an app's name", () => {
 
     test("names general.name and the fix when the project's name is the one it cannot show", () => {
         expect(() => appDisplayName({ general: { name: '@scope' }, app: {} })).toThrow('Set app.name');
+    });
+});
+
+describe("the command that builds an app's page, for a tool no integration finds", () => {
+    test('is none without app.build, and the program and arguments it lists', () => {
+        expect(appBuildCommand(config())).toBeNull();
+        expect(appBuildCommand(config({ build: ['bun', 'build.bun.mjs'] }))).toEqual(['bun', 'build.bun.mjs']);
+    });
+
+    test('takes a list of its program and arguments alone', () => {
+        for (const build of ['node build.mjs', [], ['node', ''], ['node', 3], { node: 'build.mjs' }]) {
+            expect(() => appBuildCommand(config({ build }))).toThrow(`crossbind: app.build ${JSON.stringify(build)} is no command, which is a list of its program and arguments, as ['node', 'build.mjs'] is.`);
+        }
     });
 });
 
