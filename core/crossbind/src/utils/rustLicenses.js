@@ -116,20 +116,46 @@ export function writeRustLicenses(file, crates) {
     fs.writeFileSync(file, `${JSON.stringify({ crates: crates.map(crateLicense) }, null, 2)}\n`);
 }
 
-// Rust's standard library as the notice a build copied tells of it: its version, and the notice with the texts of the
-// licenses it names.
+const ENTITIES = {
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+};
+// Where a line of an HTML notice ends: a block's end, a break, and a <pre>'s start.
+const LINE_ENDS = /<\/(?:p|h[1-6]|li|ul|div|summary|details|pre|title)\s*>|<br\s*\/?>|<pre\b[^>]*>/gi;
+
+const entityOf = (entity, body) => {
+    if (body[0] !== '#') return ENTITIES[body.toLowerCase()] ?? entity;
+    const code = body[1].toLowerCase() === 'x' ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+};
+
+// The text of an HTML notice: its markup taken out, each of its blocks on lines of its own, and its entities read.
+export function noticeText(html) {
+    return html
+        .replace(/<head\b[\s\S]*?<\/head>/i, '')
+        .replace(LINE_ENDS, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, entityOf)
+        .split('\n')
+        .map((line) => line.trimEnd())
+        .join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
+// Rust's standard library as the notice a build copied tells of it: its version, and the notice, kept as text, with the
+// texts of the licenses it names.
 export function rustNotice(dir) {
     const read = (file) => (dir && fs.existsSync(path.join(dir, file)) ? fs.readFileSync(path.join(dir, file), 'utf8') : null);
     const version = read(RUST_NOTICES.version)?.match(/^rustc (\S+)/)?.[1] ?? null;
-    const notice = read(RUST_NOTICES.notice);
-    if (!notice) return { version, licenseText: null };
-    const named = new Set([...notice.replace(/<[^>]*>/g, ' ').matchAll(/License:\s*([^\n]+)/g)]
-        .flatMap(([, expression]) => expression.match(/[\w.+-]+/g) ?? []));
+    const html = read(RUST_NOTICES.notice);
+    if (!html) return { version, licenseText: null };
+    const notice = noticeText(html);
+    const named = new Set([...notice.matchAll(/License:\s*([^\n]+)/g)].flatMap(([, expression]) => expression.match(/[\w.+-]+/g) ?? []));
     const licenses = path.join(dir, RUST_NOTICES.licenses);
     const texts = (fs.existsSync(licenses) ? fs.readdirSync(licenses) : [])
         .filter((file) => named.has(file.replace(/\.txt$/, '')))
         .map((file) => `${RUST_NOTICES.licenses}/${file}`);
-    return { version, licenseText: textsOf(dir, [RUST_NOTICES.notice, ...texts.sort()]) };
+    return { version, licenseText: [`=== ${RUST_NOTICES.notice} ===\n\n${notice}`, textsOf(dir, texts.sort())].filter(Boolean).join('\n\n') };
 }
 
 // The lines a toolchain image's link runs to copy Rust's notice beside the build, into `dir`/rust.
