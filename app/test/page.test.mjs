@@ -75,7 +75,8 @@ const OPEN_ONLY = { 'Projects.jsx': /location\.assign\(url\);/ };
 test('the page takes nothing from its own address and never sets its window full screen', () => {
     for (const { name, text } of SOURCES) {
         const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-        const rest = code.replace(OWN_HISTORY, '').replace(OPEN_ONLY[name] ?? /^$/, '');
+        const own = code.replace(OWN_HISTORY, '');
+        const rest = OPEN_ONLY[name] ? own.replace(OPEN_ONLY[name], '') : own;
         assert.doesNotMatch(rest, /(?<!['"])\blocation\b(?!['"])|document\.URL|URLSearchParams|\bhistory\.|popstate|\.state\b/, `${name} reads the page's address`);
         assert.doesNotMatch(text, /requestFullscreen|fullScreen|windows\.set/, `${name} asks for full screen`);
     }

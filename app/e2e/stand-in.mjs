@@ -200,14 +200,14 @@ export async function standIn({ config, app, routes: own = {} }) {
     // waits for the next answer the flow asks for.
     let release = null;
     let lastProject = null;
-    const answers = {
-        module: () => ({ status: 200, body: { ...moduleOf(), remaining: REMAINING } }),
-        failed: () => ({ status: 200, body: { ok: false, reason: 'compile', log: BUILD_LOG, remaining: REMAINING - 1 } }),
-        last: () => ({ status: 429, body: { error: LAST, reason: 'quota', login: false } }),
-    };
+    const answers = new Map([
+        ['module', () => ({ status: 200, body: { ...moduleOf(), remaining: REMAINING } })],
+        ['failed', () => ({ status: 200, body: { ok: false, reason: 'compile', log: BUILD_LOG, remaining: REMAINING - 1 } })],
+        ['last', () => ({ status: 429, body: { error: LAST, reason: 'quota', login: false } })],
+    ]);
     function answerCompiles({ as, isHeld }) {
         cloud.unreachable('POST /playground/compile', as === 'unreachable');
-        const answered = answers[as] ?? answers.module;
+        const answered = answers.get(as) ?? answers.get('module');
         const before = release;
         const held = isHeld ? new Promise((done) => { release = done; }) : null;
         if (!isHeld) release = null;
@@ -226,7 +226,9 @@ export async function standIn({ config, app, routes: own = {} }) {
     // or presses Close preview in the preview's own menu.
     function arm({ session, then }) {
         const from = { terminal: terminal.lines.length, calls: cloud.calls.length, asked: plain.source.asked.length };
-        const pageAsked = () => cloud.calls.slice(from.calls).some((call) => call.host === 'snapshots' && new RegExp(`^GET /${session}/(index\\.html)?(\\?|$)`).test(call.call));
+        const pages = [`GET /${session}/`, `GET /${session}/index.html`];
+        const isPage = (call) => pages.some((page) => call === page || call.startsWith(`${page}?`));
+        const pageAsked = () => cloud.calls.slice(from.calls).some((call) => call.host === 'snapshots' && isPage(call.call));
         const done = async () => {
             if (then === 'link') {
                 await terminal.waitFor(/PREVIEW sweep /, LOAD_MS, "the dev session's page's sweep", from.terminal);
