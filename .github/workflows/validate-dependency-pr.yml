@@ -135,7 +135,8 @@ jobs:
               if: ${{ always() && env.CROSSBIND_SCCACHE == '1' }}
               run: sccache --stop-server || echo "No sccache server ran in this job."
 
-    # One job per image, so the slow ones build side by side; each builds the base it starts from.
+    # One job per image, so the slow ones build side by side; each builds the base it starts from, and the Rust tool
+    # image that its smoke mounts as a build does.
     toolchain:
         name: toolchain (${{ matrix.image }})
         needs: changes
@@ -148,20 +149,24 @@ jobs:
                       builds: build:base:amd64
                       tag: crossbind/base:dev-amd64
                     - image: web
-                      builds: build:sysroot:amd64 build:base:amd64 build:web:amd64
+                      builds: build:sysroot:amd64 build:rust:amd64 build:rust-web:amd64 build:base:amd64 build:web:amd64
                       tag: crossbind/web:dev-amd64
+                      tool: crossbind/rust-web:dev-amd64
                     - image: android
-                      builds: build:base:amd64 build:android
+                      builds: build:rust:amd64 build:rust-android build:base:amd64 build:android
                       tag: crossbind/android:dev
+                      tool: crossbind/rust-android:dev
                     - image: android-app
-                      builds: build:base:amd64 build:android build:android-app
+                      builds: build:rust:amd64 build:rust-android build:base:amd64 build:android build:android-app
                       tag: crossbind/android-app:dev
                     - image: linux
-                      builds: build:base:amd64 build:linux:amd64
+                      builds: build:rust:amd64 build:rust-linux:amd64 build:base:amd64 build:linux:amd64
                       tag: crossbind/linux:dev-amd64
+                      tool: crossbind/rust-linux:dev-amd64
                     - image: windows
-                      builds: build:base:amd64 build:windows:amd64
+                      builds: build:rust:amd64 build:rust-windows:amd64 build:base:amd64 build:windows:amd64
                       tag: crossbind/windows:dev-amd64
+                      tool: crossbind/rust-windows:dev-amd64
         runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -184,6 +189,7 @@ jobs:
               if: ${{ matrix.image == 'web' }}
               env:
                   CROSSBIND_IMAGE_WEB: crossbind/web:dev-amd64
+                  CROSSBIND_TOOL_RUST_WEB: crossbind/rust-web:dev-amd64
               run: |
                   pnpm run gate:pinned-local-sysroot
                   pnpm run check:release:web
@@ -200,6 +206,21 @@ jobs:
                   cache: false
                   scan-type: image
                   scan-ref: ${{ matrix.tag }}
+                  scanners: vuln
+                  vuln-type: os,library
+                  severity: HIGH,CRITICAL
+                  ignore-unfixed: true
+                  exit-code: 1
+                  timeout: 20m
+            - name: Scan the rebuilt Rust tool image
+              if: ${{ matrix.tool }}
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+              with:
+                  version: v0.74.0
+                  skip-setup-trivy: true
+                  cache: false
+                  scan-type: image
+                  scan-ref: ${{ matrix.tool }}
                   scanners: vuln
                   vuln-type: os,library
                   severity: HIGH,CRITICAL

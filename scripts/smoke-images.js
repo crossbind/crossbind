@@ -8,7 +8,8 @@
 //
 // Asserts what the images promise: the pinned toolchain versions, a compile that actually runs,
 // the caches a container running as the host uid must be able to write, and the things that must
-// NOT be there - rust-src, RUSTC_BOOTSTRAP and the pip that installed Conan.
+// NOT be there - rust-src, RUSTC_BOOTSTRAP and the pip that installed Conan. Rust is a tool image of
+// its own: each image's run mounts the one of its platform, as a build does, and checks Rust there.
 
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -53,17 +54,32 @@ const PUBLISHED = process.argv.includes('--published');
 const VERSION = fs.readFileSync(new URL('../tooling/docker/VERSION', import.meta.url), 'utf8').trim();
 const refFor = (name, local) => (PUBLISHED ? `ghcr.io/crossbind/${name}:${VERSION}` : local);
 
+// Where a build mounts Rust's tool image (core/crossbind/src/utils/rustTool.js).
+const RUST_TOOL = '/opt/crossbind/tools/rust/rust';
+
 const IMAGES = [
     { name: 'base', ref: refFor('base', 'crossbind/base:dev'), arch: 'arm64' },
     { name: 'base', ref: refFor('base', 'crossbind/base:dev-amd64'), arch: 'amd64' },
-    { name: 'web', ref: refFor('web', 'crossbind/web:dev'), arch: 'arm64' },
-    { name: 'web', ref: refFor('web', 'crossbind/web:dev-amd64'), arch: 'amd64' },
-    { name: 'android', ref: refFor('android', 'crossbind/android:dev'), arch: 'amd64' },
-    { name: 'android-app', ref: refFor('android-app', 'crossbind/android-app:dev'), arch: 'amd64', offline: true, probe: PROBE },
-    { name: 'linux', ref: refFor('linux', 'crossbind/linux:dev'), arch: 'arm64' },
-    { name: 'linux', ref: refFor('linux', 'crossbind/linux:dev-amd64'), arch: 'amd64' },
-    { name: 'windows', ref: refFor('windows', 'crossbind/windows:dev'), arch: 'arm64' },
-    { name: 'windows', ref: refFor('windows', 'crossbind/windows:dev-amd64'), arch: 'amd64' },
+    { name: 'web', ref: refFor('web', 'crossbind/web:dev'), arch: 'arm64', rust: refFor('rust-web', 'crossbind/rust-web:dev') },
+    { name: 'web', ref: refFor('web', 'crossbind/web:dev-amd64'), arch: 'amd64', rust: refFor('rust-web', 'crossbind/rust-web:dev-amd64') },
+    { name: 'android', ref: refFor('android', 'crossbind/android:dev'), arch: 'amd64', rust: refFor('rust-android', 'crossbind/rust-android:dev') },
+    {
+        name: 'android-app',
+        ref: refFor('android-app', 'crossbind/android-app:dev'),
+        arch: 'amd64',
+        rust: refFor('rust-android', 'crossbind/rust-android:dev'),
+        offline: true,
+        probe: PROBE,
+    },
+    { name: 'linux', ref: refFor('linux', 'crossbind/linux:dev'), arch: 'arm64', rust: refFor('rust-linux', 'crossbind/rust-linux:dev') },
+    { name: 'linux', ref: refFor('linux', 'crossbind/linux:dev-amd64'), arch: 'amd64', rust: refFor('rust-linux', 'crossbind/rust-linux:dev-amd64') },
+    { name: 'windows', ref: refFor('windows', 'crossbind/windows:dev'), arch: 'arm64', rust: refFor('rust-windows', 'crossbind/rust-windows:dev') },
+    {
+        name: 'windows',
+        ref: refFor('windows', 'crossbind/windows:dev-amd64'),
+        arch: 'amd64',
+        rust: refFor('rust-windows', 'crossbind/rust-windows:dev-amd64'),
+    },
 ];
 
 // A container that cannot write these is a container that cannot build: crossbind runs docker with
@@ -80,14 +96,15 @@ mkdir -p /tmp/npm-probe
 printf '{"name":"npm-probe","version":"1.0.0"}\n' > /tmp/npm-probe/package.json
 (cd /tmp/npm-probe && npm_config_cache=/tmp/npm-cache npm pack --dry-run --json > /dev/null)
 echo "npm $(npm -v) packs with its patched copies"
-rustc -vV | sed -n 's/^release: //p' | grep -qx '${RUST_VERSION}'
-echo "rustc $(rustc -vV | sed -n 's/^release: //p') cargo $(cargo --version | cut -d' ' -f2)"
 swig -version | sed -n 's/.*SWIG Version //p' | head -1 | sed 's/^/swig /'
 cmake --version | head -1
 test -f /opt/licenses/README.md
 echo "licenses $(ls /opt/licenses | wc -l | tr -d ' ') entries + README"
-test ! -d /usr/local/rustup/toolchains/*/lib/rustlib/src
-echo "rust-src absent"
+test ! -e /usr/local/rustup
+test ! -e /usr/local/cargo
+test ! -e /opt/crossbind/rust
+test ! -e /opt/licenses/rust
+echo "no Rust of the image's own"
 touch "$CARGO_HOME/.probe"
 rm "$CARGO_HOME/.probe"
 echo "cargo home writable"
@@ -102,6 +119,18 @@ rm "$CONAN_HOME/.probe"
 echo "conan home writable"
 `;
 
+// Rust's tool, which every image but base runs with, mounted where a build mounts it.
+const RUST_SCRIPT = `set -e
+export PATH=${RUST_TOOL}/toolchain/bin:$PATH
+rustc -vV | sed -n 's/^release: //p' | grep -qx '${RUST_VERSION}'
+echo "rustc $(rustc -vV | sed -n 's/^release: //p') cargo $(cargo --version | cut -d' ' -f2), from the tool image"
+test ! -d ${RUST_TOOL}/toolchain/lib/rustlib/src
+echo "rust-src absent"
+test -f ${RUST_TOOL}/toolchain/share/doc/rust/COPYRIGHT-library.html
+test "$(cat ${RUST_TOOL}/toolchain/share/doc/rust/rustc-version.txt)" = "$(rustc --version)"
+echo "the std's notice and the rustc that keeps it"
+`;
+
 const WEB_SCRIPT = `${BASE_SCRIPT}
 emcc --version | head -1 | grep -F ' ${EMSDK_VERSION} '
 echo "emscripten ${EMSDK_VERSION}"
@@ -109,13 +138,17 @@ test -x /opt/wasi-sdk/bin/clang
 echo "wasi-sdk present"
 head -1 /opt/wasi-sdk/VERSION | grep -E '^${WASI_SDK_VERSION}(\\.0)?([+ -]|$)'
 echo "wasi-sdk $(head -1 /opt/wasi-sdk/VERSION)"
-node -e 'const m=require("/opt/crossbind/rust/${RUST_VERSION}/manifest.json");
+node -e 'const m=require("${RUST_TOOL}/sysroot/${RUST_VERSION}/manifest.json");
   if (m.rustc !== "${RUST_VERSION}") { console.error("sysroot rustc " + m.rustc); process.exit(1) }
   if (m.emsdk !== "${EMSDK_VERSION}") { console.error("sysroot emsdk " + m.emsdk); process.exit(1) }
   for (const v of ["st","mt"]) if (!m.variants[v]) { console.error("missing variant " + v); process.exit(1) }
   console.log("sysroot " + m.rustc + " emsdk=" + m.emsdk + " " + m.target + " panic=" + m.panic)'
-test -f /opt/crossbind/rust/${RUST_VERSION}/mt/lib/rustlib/wasm32-unknown-emscripten/lib/libstd-*.rlib
+test -f ${RUST_TOOL}/sysroot/${RUST_VERSION}/mt/lib/rustlib/wasm32-unknown-emscripten/lib/libstd-*.rlib
 echo "mt std present"
+for variant in st mt; do
+  test -d "${RUST_TOOL}/sysroot/current/\${variant}/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')"
+done
+echo "both sysroots reach the toolchain's host std"
 touch "$EM_CACHE/.probe"
 rm "$EM_CACHE/.probe"
 echo "em cache writable"
@@ -144,8 +177,8 @@ test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-andro
 echo "ndk arm64 clang present"
 test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android33-clang"
 echo "ndk x86_64 clang present"
-rustup target list --installed | grep -qx aarch64-linux-android
-rustup target list --installed | grep -qx x86_64-linux-android
+test -d ${RUST_TOOL}/toolchain/lib/rustlib/aarch64-linux-android
+test -d ${RUST_TOOL}/toolchain/lib/rustlib/x86_64-linux-android
 cd /tmp && printf 'extern "C" int crossbind_probe(){return 7;}\n' > android.cpp
 for target in aarch64-linux-android x86_64-linux-android; do
   "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/\${target}33-clang++" -c android.cpp -o "\${target}.o"
@@ -216,7 +249,7 @@ printf 'extern "C" int crossbind_rust_probe();\nextern "C" int crossbind_probe()
 for pair in x86_64-unknown-linux-gnu:x86_64-linux-gnu aarch64-unknown-linux-gnu:aarch64-linux-gnu; do
   rust="\${pair%%:*}"
   triple="\${pair#*:}"
-  rustup target list --installed | grep -qx "\${rust}"
+  test -d "${RUST_TOOL}/toolchain/lib/rustlib/\${rust}"
   rustc --target "\${rust}" --crate-type staticlib -O probe.rs -o "lib\${rust}.a"
   "/opt/crossbind/linux/bin/\${triple}-clang++" -shared -fPIC -Wl,-z,defs rust.cpp "lib\${rust}.a" -lgcc_s -lutil -lrt -lpthread -lm -ldl -o "\${rust}.so"
   newest=$(/usr/lib/llvm-19/bin/llvm-objdump -T "\${rust}.so" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
@@ -226,7 +259,7 @@ done
 for pair in x86_64-unknown-linux-musl:x86_64-alpine-linux-musl aarch64-unknown-linux-musl:aarch64-alpine-linux-musl; do
   rust="\${pair%%:*}"
   triple="\${pair#*:}"
-  rustup target list --installed | grep -qx "\${rust}"
+  test -d "${RUST_TOOL}/toolchain/lib/rustlib/\${rust}"
   rustc --target "\${rust}" --crate-type staticlib -O -C target-feature=-crt-static probe.rs -o "lib\${rust}.a"
   "/opt/crossbind/linux/bin/\${triple}-clang++" -shared -fPIC -Wl,-z,defs rust.cpp "lib\${rust}.a" -lgcc_s -o "\${rust}.so"
   needed=$(/usr/lib/llvm-19/bin/llvm-readelf --dynamic "\${rust}.so" | sed -n 's/.*Shared library: \\[\\(.*\\)\\]/\\1/p')
@@ -278,7 +311,7 @@ printf 'extern "C" int crossbind_rust_probe();\nextern "C" __declspec(dllexport)
 for pair in x86_64-pc-windows-gnullvm:x86_64-w64-mingw32 aarch64-pc-windows-gnullvm:aarch64-w64-mingw32; do
   rust="\${pair%%:*}"
   triple="\${pair#*:}"
-  rustup target list --installed | grep -qx "\${rust}"
+  test -d "${RUST_TOOL}/toolchain/lib/rustlib/\${rust}"
   rustc --target "\${rust}" --crate-type staticlib -O probe.rs -o "lib\${rust}.a"
   "/opt/llvm-mingw/bin/\${triple}-clang++" -shared -static rust.cpp "lib\${rust}.a" -lkernel32 -lntdll -luserenv -lws2_32 -ldbghelp -lunwind -o "\${rust}.dll"
   imports=$(/opt/llvm-mingw/bin/llvm-objdump -p "\${rust}.dll" | sed -n 's/^ *DLL Name: //p')
@@ -326,12 +359,16 @@ function inspect(ref, format) {
     return execFileSync('docker', ['image', 'inspect', ref, '--format', format], { encoding: 'utf8' }).trim();
 }
 
-function smoke({ name, ref, arch, offline = false, probe = null }) {
+function smoke({ name, ref, arch, rust = null, offline = false, probe = null }) {
     // A published ref is an index: inspect reads the local store, so the wanted platform has to be
-    // pulled first - and pulling it is itself part of what this checks.
+    // pulled first - and pulling it is itself part of what this checks. A mount takes an image the
+    // store holds, so the tool image is pulled for the same platform.
     if (PUBLISHED) {
-        execFileSync('docker', ['pull', '--platform', `linux/${arch}`, ref], { stdio: ['ignore', 'ignore', 'pipe'] });
+        for (const pulled of [ref, rust].filter(Boolean)) {
+            execFileSync('docker', ['pull', '--platform', `linux/${arch}`, pulled], { stdio: ['ignore', 'ignore', 'pipe'] });
+        }
     }
+    if (rust && inspect(rust, '{{.Architecture}}') !== arch) throw new Error(`${rust} is not ${arch}`);
     const actual = inspect(ref, '{{.Architecture}}');
     if (actual !== arch) throw new Error(`${ref} is ${actual}, expected ${arch}`);
     const env = inspect(ref, '{{json .Config.Env}}');
@@ -354,10 +391,11 @@ function smoke({ name, ref, arch, offline = false, probe = null }) {
             HOST_UID,
             ...(offline ? ['--network', 'none'] : []),
             ...(probe ? ['-v', `${probe}:/probe:ro`] : []),
+            ...(rust ? ['--mount', `type=image,source=${rust},target=${RUST_TOOL}`] : []),
             ref,
             'sh',
             '-c',
-            SCRIPTS[name],
+            rust ? `${RUST_SCRIPT}${SCRIPTS[name]}` : SCRIPTS[name],
         ],
         {
             encoding: 'utf8',

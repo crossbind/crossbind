@@ -1,5 +1,27 @@
 # @crossbind/docker
 
+## Image family 1.0.25
+
+### Minor Changes
+
+- **Rust moved out of the platform images into tool images of its own.** `base`, `web`, `android`,
+  `android-app`, `linux` and `windows` carry no Rust: no rustup, cargo or rustc, no Rust targets,
+  and in `web` no wasm sysroots, 718 MB of `web` among them. Five new images carry it. `rust` holds
+  the Rust 1.99.1 toolchain with its host's std alone. Built on it, `rust-web` adds the ST/MT wasm
+  sysroots, the `rust-sysroot` image's own bytes, and `rust-android`, `rust-linux` and
+  `rust-windows` add the std of the targets their platform image builds for. All four share the
+  toolchain layer of `rust`, so a machine downloads and keeps it once. A crossbind build mounts the
+  one of its platform image read-only into each cargo step's container
+  (`docker run --mount type=image`, Docker Engine 28 or later) once the CLI pins this family; until
+  then the CLI pins 1.0.24, whose images carry Rust themselves. Rust builds make the same archives as on 1.0.24 for
+  android, linux, linuxmusl and win32. On wasm only the sysroot's path in the archives' name table
+  changes, as the sysroots now sit in the tool image.
+- Rust's notice and license texts travel in its tool images, under `/toolchain/share/doc/rust/`,
+  beside the version of the rustc that keeps them; `/opt/licenses/rust` is gone from the platform
+  images.
+- The `web` image no longer probes the wasm sysroots: `rust-web`'s build does, with the same
+  stable rustc, flags and panic strategy a build uses.
+
 ## Image family 1.0.24
 
 ### Patch Changes

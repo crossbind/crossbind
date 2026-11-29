@@ -1,26 +1,11 @@
 # syntax=docker/dockerfile:1
 
-# The common layer of the crossbind image family: host build tools, Node and the pinned Rust
-# toolchain. Nothing above Debian is inherited. Node and (in web.Dockerfile) Emscripten are copied
-# out of digest-pinned upstream images. Rust is installed as an exact release by the rustup shipped
-# in a digest-pinned upstream image; the point-release Docker tag can lag the Rust release itself.
+# The common layer of the crossbind image family: host build tools and Node. Nothing above Debian
+# is inherited. Node and (in web.Dockerfile) Emscripten are copied out of digest-pinned upstream
+# images. Rust is a tool image of its own (rust.Dockerfile), which a build mounts beside the image.
 # The runtime layout - PATH, Node version, CARGO_HOME, cache permissions - is ours to guarantee.
 
-ARG RUST_VERSION=1.99.1
-
 FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS node
-FROM rust:1.98.1-slim@sha256:4cd829461bd5c4d511c32e269da9cb8929223b666519d8004e35fc8d1d771ab7 AS rust
-ARG RUST_VERSION
-# Only the pinned toolchain may survive: /opt/licenses/rust is copied through a toolchains/* glob.
-RUN set -eu; \
-    rustup toolchain install "${RUST_VERSION}" --profile minimal --no-self-update; \
-    rustup default "${RUST_VERSION}"; \
-    rustup toolchain list | cut -d' ' -f1 | while read -r toolchain; do \
-        case "${toolchain}" in "${RUST_VERSION}"-*) continue;; esac; \
-        rustup toolchain uninstall "${toolchain}"; \
-    done; \
-    test "$(rustup toolchain list | wc -l)" -eq 1; \
-    test "$(rustc -vV | sed -n 's/^release: //p')" = "${RUST_VERSION}"
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS os
 
@@ -149,16 +134,14 @@ RUN set -eu; \
         test "$(node -p "require('${vendored}/$1/package.json').version")" = "$2"; \
     done
 
-# The toolchain trees are read-only image content; CARGO_HOME and CONAN_HOME are the mutable halves
-# and live outside them so a named volume can take them over. 0777 because containers run as the
-# host uid, which has no passwd entry and therefore no writable HOME of its own.
-ENV RUSTUP_HOME=/usr/local/rustup \
-    CARGO_HOME=/var/cache/crossbind/cargo \
+# The toolchain trees are read-only image content; CARGO_HOME, for the cargo of Rust's tool image,
+# and CONAN_HOME are the mutable halves and live outside them so a named volume can take them over.
+# 0777 because containers run as the host uid, which has no passwd entry and therefore no writable
+# HOME of its own.
+ENV CARGO_HOME=/var/cache/crossbind/cargo \
     CONAN_HOME=/var/cache/crossbind/conan \
-    PATH=/usr/local/cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-COPY --from=rust /usr/local/rustup /usr/local/rustup
-COPY --from=rust /usr/local/cargo /usr/local/cargo
-RUN rm -rf /usr/local/cargo/registry && mkdir -p "${CARGO_HOME}" && chmod 0777 "${CARGO_HOME}"
+    PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+RUN mkdir -p "${CARGO_HOME}" && chmod 0777 "${CARGO_HOME}"
 
 COPY --from=conan /opt/conan /opt/conan
 RUN ln -s /opt/conan/bin/conan /usr/local/bin/conan && mkdir -p "${CONAN_HOME}" && chmod 0777 "${CONAN_HOME}"
@@ -170,7 +153,6 @@ COPY --from=sccache /out/sccache /usr/local/bin/sccache
 
 # Texts for what this layer redistributes; apt packages keep Debian's /usr/share/doc convention.
 COPY --from=node /usr/local/LICENSE /opt/licenses/node-LICENSE
-COPY --from=rust /usr/local/rustup/toolchains/*/share/doc/rust /opt/licenses/rust/
 COPY --from=swig /out/licenses/LICENSE /opt/licenses/swig-LICENSE
 COPY --from=swig /out/licenses/LICENSE-GPL /opt/licenses/swig-LICENSE-GPL
 COPY --from=swig /out/licenses/LICENSE-UNIVERSITIES /opt/licenses/swig-LICENSE-UNIVERSITIES

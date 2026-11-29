@@ -12,24 +12,35 @@ and Node and nothing else.
 
 ## The family
 
-| Image          | Carries                                                                    | Platforms    |
-| -------------- | -------------------------------------------------------------------------- | ------------ |
-| `base`         | Debian, Node, the pinned Rust toolchain, swig, cmake, Conan                | amd64, arm64 |
-| `web`          | base + Emscripten, wasi-sdk, the prebuilt Rust sysroots                    | amd64, arm64 |
-| `android`      | base + the NDK and the android Rust targets                                | amd64 only   |
-| `android-app`  | android + a JDK, the SDK, Gradle and its cache, Hermes                     | amd64 only   |
-| `linux`        | base + clang, glibc/musl sysroots, libc++, Rust targets, WebKitGTK, Hermes | amd64, arm64 |
-| `windows`      | base + llvm-mingw, Rust targets, Hermes, WebView2 SDK, zip, NSIS, jsign    | amd64, arm64 |
-| `rust-sysroot` | just the ST/MT Rust sysroots and their manifest                            | amd64, arm64 |
+| Image          | Carries                                                      | Platforms    |
+| -------------- | ------------------------------------------------------------ | ------------ |
+| `base`         | Debian, Node, swig, cmake, Conan                             | amd64, arm64 |
+| `web`          | base + Emscripten, wasi-sdk                                  | amd64, arm64 |
+| `android`      | base + the NDK                                               | amd64 only   |
+| `android-app`  | android + a JDK, the SDK, Gradle and its cache, Hermes       | amd64 only   |
+| `linux`        | base + clang, glibc/musl sysroots, libc++, WebKitGTK, Hermes | amd64, arm64 |
+| `windows`      | base + llvm-mingw, Hermes, WebView2 SDK, zip, NSIS, jsign    | amd64, arm64 |
+| `rust`         | the pinned Rust toolchain, with its host's std alone         | amd64, arm64 |
+| `rust-web`     | rust + the ST/MT wasm sysroots                               | amd64, arm64 |
+| `rust-android` | rust + the std of the android targets                        | amd64 only   |
+| `rust-linux`   | rust + the std of the glibc and musl targets                 | amd64, arm64 |
+| `rust-windows` | rust + the std of the gnullvm targets                        | amd64, arm64 |
+| `rust-sysroot` | just the ST/MT Rust sysroots and their manifest              | amd64, arm64 |
 
 `web`, `android`, `linux` and `windows` are built `FROM base`, so all five share one toolchain
-layer, and `android-app` is built `FROM android`, so an app build pulls only what it adds. `linux` and `windows` each cross-compile Node.js addons for both x64 and arm64, whichever
+layer, and `android-app` is built `FROM android`, so an app build pulls only what it adds.
+
+Rust is a tool image of its own. `rust-web`, `rust-android`, `rust-linux` and `rust-windows` are built
+`FROM rust`, so they share its toolchain layer, and they hold Rust's files and nothing else. A build mounts
+the one of its platform image read-only into the step's container, at `/opt/crossbind/tools/rust/rust`
+(`docker run --mount type=image`, which takes Docker Engine 28 or later), with its `toolchain/bin` first
+on the PATH. `rust-web`'s sysroots are the `rust-sysroot` image's own bytes, which `RUNNER=LOCAL` reads too. `linux` and `windows` each cross-compile Node.js addons for both x64 and arm64, whichever
 architecture they run on; `linux` builds them against glibc 2.28 and against musl 1.2.5 alike, and also carries what a Linux
 app's host links: WebKitGTK from Ubuntu 22.04 packages and Hermes, built here from its source. `windows` does the same for a
 Windows app's host: Hermes built here with llvm-mingw, the headers of WebView2's SDK, whose runtime the system carries, zip
 for the app's archive, NSIS for its installer and jsign, on Debian's OpenJDK, to sign both. Nothing above Debian is inherited here: Node and Emscripten are copied
-out of digest-pinned upstream images; Rust is installed as an exact release by the rustup from a
-digest-pinned bootstrap image. This keeps the upstream distributions authoritative while the
+out of digest-pinned upstream images; Rust, in its tool images, is installed as an exact release by
+the rustup from a digest-pinned bootstrap image. This keeps the upstream distributions authoritative while the
 runtime layout — PATH, Node version, `CARGO_HOME`, cache permissions — stays ours to guarantee.
 
 `android` is amd64-only because Google ships the Linux NDK host tools for x86_64 alone; the CLI
@@ -45,11 +56,12 @@ pnpm build:web             # just one
 Local builds are tagged `crossbind/<image>:dev`. Point the CLI at them without touching source:
 
 ```sh
-CROSSBIND_IMAGE_WEB=crossbind/web:dev crossbind build -p wasm
+CROSSBIND_IMAGE_WEB=crossbind/web:dev CROSSBIND_TOOL_RUST_WEB=crossbind/rust-web:dev crossbind build -p wasm
 ```
 
-`node scripts/smoke-images.js` checks each image on each architecture: pinned tool versions, a
-compile that actually runs, writable caches, and the absence of `rust-src` and `RUSTC_BOOTSTRAP`.
+`node scripts/smoke-images.js` checks each image on each architecture, with the Rust tool image of
+its platform mounted as a build mounts it: pinned tool versions, a compile that actually runs,
+writable caches, no Rust of the image's own, and the absence of `rust-src` and `RUSTC_BOOTSTRAP`.
 
 Source and license downloads use `crossbind-download`: five transfer attempts, with a 15-second
 DNS/connect timeout, a 60-second idle read timeout and increasing waits capped at five seconds.

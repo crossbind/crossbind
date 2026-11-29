@@ -6,9 +6,10 @@
 # run publishes hidden staging tags and promotes the same digests only after every gate passes.
 #
 # The order is forced, not stylistic: web, android, linux and windows are FROM base, and android-app is FROM
-# android; buildx resolves those references from the registry, so base and android must exist there before what
-# builds on them. Each stage consumes the previous one by DIGEST, so an image can never be built on top of a tag
-# that moved underneath.
+# android; Rust's tool images (rust-web, rust-android, rust-linux, rust-windows) are FROM rust, and rust-web takes
+# the rust-sysroot image's sysroots. buildx resolves those references from the registry, so what an image builds
+# on must exist there before it. Each stage consumes the previous one by DIGEST, so an image can never be built on
+# top of a tag that moved underneath.
 
 name: Publish images
 
@@ -99,11 +100,21 @@ jobs:
                   set -euo pipefail
                   docker build --platform "linux/${ARCH}" -f rust-sysroot.Dockerfile --target sysroot \
                     -t "crossbind/rust-sysroot:dev${SUFFIX}" .
+                  docker build --platform "linux/${ARCH}" -f rust.Dockerfile --target rust \
+                    -t "crossbind/rust:dev${SUFFIX}" .
+                  docker build --platform "linux/${ARCH}" -f rust.Dockerfile --target rust-web \
+                    --build-arg "RUST_IMAGE=crossbind/rust:dev${SUFFIX}" \
+                    --build-arg "RUST_SYSROOT_IMAGE=crossbind/rust-sysroot:dev${SUFFIX}" \
+                    -t "crossbind/rust-web:dev${SUFFIX}" .
+                  for tool in rust-linux rust-windows; do
+                    docker build --platform "linux/${ARCH}" -f rust.Dockerfile --target "${tool}" \
+                      --build-arg "RUST_IMAGE=crossbind/rust:dev${SUFFIX}" \
+                      -t "crossbind/${tool}:dev${SUFFIX}" .
+                  done
                   docker build --platform "linux/${ARCH}" -f base.Dockerfile --target base \
                     -t "crossbind/base:dev${SUFFIX}" .
                   docker build --platform "linux/${ARCH}" -f web.Dockerfile --target web \
                     --build-arg "BASE_IMAGE=crossbind/base:dev${SUFFIX}" \
-                    --build-arg "RUST_SYSROOT_IMAGE=crossbind/rust-sysroot:dev${SUFFIX}" \
                     -t "crossbind/web:dev${SUFFIX}" .
                   for image in linux windows; do
                     docker build --platform "linux/${ARCH}" -f "${image}.Dockerfile" --target "${image}" \
@@ -111,6 +122,9 @@ jobs:
                       -t "crossbind/${image}:dev${SUFFIX}" .
                   done
                   if [ "${BUILD_ANDROID}" = true ]; then
+                    docker build --platform linux/amd64 -f rust.Dockerfile --target rust-android \
+                      --build-arg "RUST_IMAGE=crossbind/rust:dev-amd64" \
+                      -t crossbind/rust-android:dev .
                     docker build --platform linux/amd64 -f android.Dockerfile --target android \
                       --build-arg "BASE_IMAGE=crossbind/base:dev-amd64" \
                       -t crossbind/android:dev .
@@ -214,6 +228,63 @@ jobs:
                   ignore-unfixed: true
                   exit-code: 1
                   timeout: 20m
+            - name: Scan local Rust tool image for web without writing a shared cache
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+              with:
+                  version: v0.74.0
+                  skip-setup-trivy: true
+                  cache: false
+                  scan-type: image
+                  scan-ref: crossbind/rust-web:dev${{ matrix.suffix }}
+                  scanners: vuln
+                  vuln-type: os,library
+                  severity: HIGH,CRITICAL
+                  ignore-unfixed: true
+                  exit-code: 1
+                  timeout: 20m
+            - name: Scan local Rust tool image for Linux without writing a shared cache
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+              with:
+                  version: v0.74.0
+                  skip-setup-trivy: true
+                  cache: false
+                  scan-type: image
+                  scan-ref: crossbind/rust-linux:dev${{ matrix.suffix }}
+                  scanners: vuln
+                  vuln-type: os,library
+                  severity: HIGH,CRITICAL
+                  ignore-unfixed: true
+                  exit-code: 1
+                  timeout: 20m
+            - name: Scan local Rust tool image for Windows without writing a shared cache
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+              with:
+                  version: v0.74.0
+                  skip-setup-trivy: true
+                  cache: false
+                  scan-type: image
+                  scan-ref: crossbind/rust-windows:dev${{ matrix.suffix }}
+                  scanners: vuln
+                  vuln-type: os,library
+                  severity: HIGH,CRITICAL
+                  ignore-unfixed: true
+                  exit-code: 1
+                  timeout: 20m
+            - name: Scan local Rust tool image for Android without writing a shared cache
+              if: ${{ matrix.android }}
+              uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+              with:
+                  version: v0.74.0
+                  skip-setup-trivy: true
+                  cache: false
+                  scan-type: image
+                  scan-ref: crossbind/rust-android:dev
+                  scanners: vuln
+                  vuln-type: os,library
+                  severity: HIGH,CRITICAL
+                  ignore-unfixed: true
+                  exit-code: 1
+                  timeout: 20m
 
     sysroot:
         needs: [setup, authorize]
@@ -229,6 +300,86 @@ jobs:
             tag: ${{ needs.setup.outputs.tag }}
             release-version: ${{ needs.setup.outputs.version }}
             runners: ${{ needs.setup.outputs.both }}
+
+    rust:
+        needs: [setup, authorize]
+        if: ${{ !inputs.dry_run }}
+        uses: ./.github/workflows/publish-image.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            image: rust
+            dockerfile: rust.Dockerfile
+            target: rust
+            tag: ${{ needs.setup.outputs.tag }}
+            release-version: ${{ needs.setup.outputs.version }}
+            runners: ${{ needs.setup.outputs.both }}
+
+    rust-web:
+        needs: [setup, rust, sysroot]
+        uses: ./.github/workflows/publish-image.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            image: rust-web
+            dockerfile: rust.Dockerfile
+            target: rust-web
+            tag: ${{ needs.setup.outputs.tag }}
+            release-version: ${{ needs.setup.outputs.version }}
+            runners: ${{ needs.setup.outputs.both }}
+            build-args: |
+                RUST_IMAGE=${{ needs.setup.outputs.registry }}/rust@${{ needs.rust.outputs.digest }}
+                RUST_SYSROOT_IMAGE=${{ needs.setup.outputs.registry }}/rust-sysroot@${{ needs.sysroot.outputs.digest }}
+
+    rust-android:
+        needs: [setup, rust]
+        uses: ./.github/workflows/publish-image.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            image: rust-android
+            dockerfile: rust.Dockerfile
+            target: rust-android
+            tag: ${{ needs.setup.outputs.tag }}
+            release-version: ${{ needs.setup.outputs.version }}
+            runners: ${{ needs.setup.outputs.amd64 }}
+            build-args: |
+                RUST_IMAGE=${{ needs.setup.outputs.registry }}/rust@${{ needs.rust.outputs.digest }}
+
+    rust-linux:
+        needs: [setup, rust]
+        uses: ./.github/workflows/publish-image.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            image: rust-linux
+            dockerfile: rust.Dockerfile
+            target: rust-linux
+            tag: ${{ needs.setup.outputs.tag }}
+            release-version: ${{ needs.setup.outputs.version }}
+            runners: ${{ needs.setup.outputs.both }}
+            build-args: |
+                RUST_IMAGE=${{ needs.setup.outputs.registry }}/rust@${{ needs.rust.outputs.digest }}
+
+    rust-windows:
+        needs: [setup, rust]
+        uses: ./.github/workflows/publish-image.yml
+        permissions:
+            contents: read
+            packages: write
+        with:
+            image: rust-windows
+            dockerfile: rust.Dockerfile
+            target: rust-windows
+            tag: ${{ needs.setup.outputs.tag }}
+            release-version: ${{ needs.setup.outputs.version }}
+            runners: ${{ needs.setup.outputs.both }}
+            build-args: |
+                RUST_IMAGE=${{ needs.setup.outputs.registry }}/rust@${{ needs.rust.outputs.digest }}
 
     base:
         needs: [setup, authorize]
@@ -246,7 +397,7 @@ jobs:
             runners: ${{ needs.setup.outputs.both }}
 
     web:
-        needs: [setup, base, sysroot]
+        needs: [setup, base]
         uses: ./.github/workflows/publish-image.yml
         permissions:
             contents: read
@@ -260,7 +411,6 @@ jobs:
             runners: ${{ needs.setup.outputs.both }}
             build-args: |
                 BASE_IMAGE=${{ needs.setup.outputs.registry }}/base@${{ needs.base.outputs.digest }}
-                RUST_SYSROOT_IMAGE=${{ needs.setup.outputs.registry }}/rust-sysroot@${{ needs.sysroot.outputs.digest }}
 
     android:
         needs: [setup, base]
@@ -334,15 +484,16 @@ jobs:
     # releases.
     # Signing (ADR rev 7.2). Two things are pinned here and neither is cosmetic.
     #
-    # SCOPE: every public image's root index, PLUS the linux/amd64 leaves of android and android-app. The CLI
-    # pins those leaves directly - a classic image store holds one platform per digest reference - and a consumer
+    # SCOPE: every public image's root index, PLUS the linux/amd64 leaves of android and android-app and every
+    # leaf of a Rust tool image. The CLI pins those leaves directly - a classic image store holds one platform per
+    # digest reference, and a build pulls a tool image for its platform image's architecture - and a consumer
     # verifying the leaf cannot discover a signature attached only to the root. Signing --recursive
-    # would attach one to every leaf of every image; we sign the one that is actually consumed.
+    # would attach one to every leaf of every image; we sign the ones that are actually consumed.
     #
     # STORAGE: GHCR's OCI 1.1 referrers TAG SCHEMA, pinned rather than negotiated. The cosign v2
     # `.sig` layout is a different scheme and is asserted absent.
     sign:
-        needs: [setup, sysroot, base, web, android, android-app, linux, windows]
+        needs: [setup, sysroot, rust, rust-web, rust-android, rust-linux, rust-windows, base, web, android, android-app, linux, windows]
         if: ${{ !inputs.dry_run }}
         runs-on: ubuntu-24.04
         permissions:
@@ -383,29 +534,32 @@ jobs:
                     echo "refusing to sign: the certificate identity would not match the verification policy"
                     exit 1
                   }
-            - name: Sign each root index, and the amd64-only leaves the CLI pins
+            - name: Sign each root index, and the leaves the CLI pins
               env:
                   V: ${{ needs.setup.outputs.tag }}
                   GHCR: ${{ needs.setup.outputs.registry }}
                   COSIGN_YES: 'true'
+                  SIGNED_LEAVES: android:amd64 android-app:amd64 rust-web:amd64 rust-web:arm64 rust-android:amd64 rust-linux:amd64 rust-linux:arm64 rust-windows:amd64 rust-windows:arm64
               run: |
                   set -euo pipefail
                   digest_of() { docker buildx imagetools inspect "$1" --raw | sha256sum | cut -d' ' -f1; }
 
-                  for image in rust-sysroot base web android android-app linux windows; do
+                  for image in rust-sysroot rust rust-web rust-android rust-linux rust-windows base web android android-app linux windows; do
                     root="sha256:$(digest_of "${GHCR}/${image}:${V}")"
                     cosign sign "${GHCR}/${image}@${root}"
                     echo "signed ${image} root ${root}"
                   done
 
-                  # The amd64-only leaves, each signed as its own subject.
-                  for image in android android-app; do
+                  # The leaves the CLI pins, each signed as its own subject.
+                  for subject in ${SIGNED_LEAVES}; do
+                    image="${subject%%:*}"
+                    arch="${subject#*:}"
                     root="sha256:$(digest_of "${GHCR}/${image}:${V}")"
                     leaf=$(docker buildx imagetools inspect "${GHCR}/${image}@${root}" --raw \
-                      | jq -r '.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest')
-                    [ -n "$leaf" ] || { echo "the ${image} index carries no linux/amd64 leaf"; exit 1; }
+                      | jq -r --arg arch "${arch}" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest')
+                    [ -n "$leaf" ] || { echo "the ${image} index carries no linux/${arch} leaf"; exit 1; }
                     cosign sign "${GHCR}/${image}@${leaf}"
-                    echo "signed ${image} linux/amd64 leaf ${leaf}"
+                    echo "signed ${image} linux/${arch} leaf ${leaf}"
                   done
 
             # Subject verification, on the primary, before anything is copied: each signature is found
@@ -432,7 +586,7 @@ jobs:
                     --primary "${{ needs.setup.outputs.registry }}"
 
     digests:
-        needs: [setup, sysroot, base, web, android, android-app, linux, windows]
+        needs: [setup, sysroot, rust, rust-web, rust-android, rust-linux, rust-windows, base, web, android, android-app, linux, windows]
         if: ${{ !inputs.dry_run }}
         runs-on: ubuntu-24.04
         permissions:
@@ -468,7 +622,7 @@ jobs:
                   }
                   jq -n --arg version "$RELEASE" --arg registry "$GHCR" --arg rust "$rust" \
                     '{version: $version, registry: $registry, toolchains: {rust: $rust}, images: {}}' > digests.json
-                  for image in rust-sysroot base web android android-app linux windows; do
+                  for image in rust-sysroot rust rust-web rust-android rust-linux rust-windows base web android android-app linux windows; do
                     docker buildx imagetools inspect "${GHCR}/${image}:${V}" --raw > "raw-${image}.json"
                     index="sha256:$(sha256sum "raw-${image}.json" | cut -d' ' -f1)"
                     jq --arg i "$image" --arg d "$index" --slurpfile m "raw-${image}.json" \
@@ -486,7 +640,7 @@ jobs:
                       raw-*.json
 
     gate-attestations:
-        needs: [setup, sysroot, base, web, android, android-app, linux, windows]
+        needs: [setup, sysroot, rust, rust-web, rust-android, rust-linux, rust-windows, base, web, android, android-app, linux, windows]
         if: ${{ !inputs.dry_run }}
         runs-on: ubuntu-24.04
         permissions:
@@ -513,7 +667,7 @@ jobs:
                     --registry "${{ needs.setup.outputs.registry }}"
 
     scan:
-        needs: [setup, sysroot, base, web, android, android-app, linux, windows]
+        needs: [setup, sysroot, rust, rust-web, rust-android, rust-linux, rust-windows, base, web, android, android-app, linux, windows]
         if: ${{ !inputs.dry_run }}
         strategy:
             fail-fast: false
@@ -521,6 +675,15 @@ jobs:
                 include:
                     - { image: rust-sysroot, platform: linux/amd64 }
                     - { image: rust-sysroot, platform: linux/arm64 }
+                    - { image: rust, platform: linux/amd64 }
+                    - { image: rust, platform: linux/arm64 }
+                    - { image: rust-web, platform: linux/amd64 }
+                    - { image: rust-web, platform: linux/arm64 }
+                    - { image: rust-android, platform: linux/amd64 }
+                    - { image: rust-linux, platform: linux/amd64 }
+                    - { image: rust-linux, platform: linux/arm64 }
+                    - { image: rust-windows, platform: linux/amd64 }
+                    - { image: rust-windows, platform: linux/arm64 }
                     - { image: base, platform: linux/amd64 }
                     - { image: base, platform: linux/arm64 }
                     - { image: web, platform: linux/amd64 }
@@ -554,6 +717,11 @@ jobs:
                   TAG: ${{ needs.setup.outputs.tag }}
                   REGISTRY: ${{ needs.setup.outputs.registry }}
                   RUST_SYSROOT_ROOT: ${{ needs.sysroot.outputs.digest }}
+                  RUST_ROOT: ${{ needs.rust.outputs.digest }}
+                  RUST_WEB_ROOT: ${{ needs.rust-web.outputs.digest }}
+                  RUST_ANDROID_ROOT: ${{ needs.rust-android.outputs.digest }}
+                  RUST_LINUX_ROOT: ${{ needs.rust-linux.outputs.digest }}
+                  RUST_WINDOWS_ROOT: ${{ needs.rust-windows.outputs.digest }}
                   BASE_ROOT: ${{ needs.base.outputs.digest }}
                   WEB_ROOT: ${{ needs.web.outputs.digest }}
                   ANDROID_ROOT: ${{ needs.android.outputs.digest }}
@@ -564,6 +732,11 @@ jobs:
                   set -euo pipefail
                   case "${IMAGE}" in
                     rust-sysroot) root="${RUST_SYSROOT_ROOT}" ;;
+                    rust) root="${RUST_ROOT}" ;;
+                    rust-web) root="${RUST_WEB_ROOT}" ;;
+                    rust-android) root="${RUST_ANDROID_ROOT}" ;;
+                    rust-linux) root="${RUST_LINUX_ROOT}" ;;
+                    rust-windows) root="${RUST_WINDOWS_ROOT}" ;;
                     base) root="${BASE_ROOT}" ;;
                     web) root="${WEB_ROOT}" ;;
                     android) root="${ANDROID_ROOT}" ;;
@@ -599,10 +772,11 @@ jobs:
 
     # Release gate (rev 6.6): what the toolchain must REFUSE. smoke-images asserts the image has what
     # it promises; this asserts it cannot be talked out of being stable - against the real Linux cargo
-    # in the image, because config discovery, flag precedence and RUSTC_BOOTSTRAP are cargo's
-    # behaviour, not ours. A unit test can only pin what we pass.
+    # of the rust-web tool image, mounted into the web image as a build mounts it, because config
+    # discovery, flag precedence and RUSTC_BOOTSTRAP are cargo's behaviour, not ours. A unit test can
+    # only pin what we pass.
     gate-toolchain:
-        needs: [setup, web]
+        needs: [setup, web, rust-web]
         if: ${{ !inputs.dry_run }}
         strategy:
             fail-fast: false
@@ -711,6 +885,7 @@ jobs:
                   V: ${{ needs.setup.outputs.tag }}
                   GHCR: ${{ needs.setup.outputs.registry }}
                   ISSUER: https://token.actions.githubusercontent.com
+                  SIGNED_LEAVES: android:amd64 android-app:amd64 rust-web:amd64 rust-web:arm64 rust-android:amd64 rust-linux:amd64 rust-linux:arm64 rust-windows:amd64 rust-windows:arm64
                   # Exact, not a pattern: this release has exactly one legitimate signer, and every
                   # character a regex leaves loose is a signer it would also accept.
                   IDENTITY: https://github.com/${{ github.repository }}/.github/workflows/publish-images.yml@refs/heads/main
@@ -724,16 +899,18 @@ jobs:
                     jq -r '.[0].optional.Subject // "(no subject)"' /tmp/v.json
                   }
 
-                  for image in rust-sysroot base web android android-app linux windows; do
+                  for image in rust-sysroot rust rust-web rust-android rust-linux rust-windows base web android android-app linux windows; do
                     root="sha256:$(docker buildx imagetools inspect "${GHCR}/${image}:${V}" --raw | sha256sum | cut -d' ' -f1)"
                     subject=$(verify "${GHCR}/${image}@${root}")
                     echo "ok  ${GHCR}/${image} root ${root}  signer=${subject}"
                   done
-                  for image in android android-app; do
+                  for leaf_of in ${SIGNED_LEAVES}; do
+                    image="${leaf_of%%:*}"
+                    arch="${leaf_of#*:}"
                     leaf=$(docker buildx imagetools inspect "${GHCR}/${image}:${V}" --raw \
-                      | jq -r '.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest')
+                      | jq -r --arg arch "${arch}" '.manifests[] | select(.platform.os=="linux" and .platform.architecture==$arch) | .digest')
                     subject=$(verify "${GHCR}/${image}@${leaf}")
-                    echo "ok  ${GHCR}/${image} linux/amd64 leaf ${leaf}  signer=${subject}"
+                    echo "ok  ${GHCR}/${image} linux/${arch} leaf ${leaf}  signer=${subject}"
                   done
 
                   # Negative cases, and they are deliberately NEAR misses. An obviously foreign identity

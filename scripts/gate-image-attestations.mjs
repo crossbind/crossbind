@@ -15,6 +15,11 @@ const SPDX_PREDICATES = new Set(['https://spdx.dev/Document', 'https://spdx.dev/
 
 export const IMAGE_PLATFORMS = Object.freeze({
     'rust-sysroot': ['linux/amd64', 'linux/arm64'],
+    rust: ['linux/amd64', 'linux/arm64'],
+    'rust-web': ['linux/amd64', 'linux/arm64'],
+    'rust-android': ['linux/amd64'],
+    'rust-linux': ['linux/amd64', 'linux/arm64'],
+    'rust-windows': ['linux/amd64', 'linux/arm64'],
     base: ['linux/amd64', 'linux/arm64'],
     web: ['linux/amd64', 'linux/arm64'],
     android: ['linux/amd64'],
