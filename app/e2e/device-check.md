@@ -9,8 +9,10 @@ Each step says what it must show; a step that shows otherwise is written down wi
    the bottom of the screen, above the system's own bar.
 2. Open 1.1 A function and press Run: the output reads `Hello, crossbind!` and `2 + 3 = 5`. Change `'crossbind'` in
    `main.js` and press Run again: the output has the new name.
-3. Quit the app and open it again: 1.1's `main.js` still has the change. Press Reset: the row reads "Discard your
-   changes?"; Keep leaves the change, and Discard takes it away and Reset with it.
+3. Wait two seconds, quit the app and open it again: 1.1's `main.js` still has the change. Change it once more and
+   quit at once: write down whether that change is there, beside what the README's "What an app's last moments keep"
+   says the Simulator and the emulator kept. Press Reset: the row reads "Discard your changes?"; Keep leaves the
+   change, and Discard takes it away and Reset with it.
 4. Turn on airplane mode. Run three steps and three samples of the Playground, among them 4.1 A library in your C++ and
    the sample SQLite: each prints its output, and nothing says the network is needed.
 5. In the Playground, change a line of `native.cpp`: Run is off, and under it reads "Sign in to compile your own C++ and
