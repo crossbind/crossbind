@@ -292,11 +292,11 @@ test('gives numbers sent at once one try between them, though each poll read the
         });
     }
 
-    // The right number three times signs in once. Of three numbers, whichever is compared first ends the code: a token
-    // at most, and the code used only if the right number came first.
+    // The right number three times signs in once, whichever poll compares first. Of three numbers, whichever is compared
+    // first ends the code: a token at most, and the code used only if the right number came first.
     const [same, mixed] = outcomes;
     const signedIn = mixed.statuses.filter((status) => status === 200).length;
-    assert.deepEqual(same, { statuses: [200, 400, 400], tokens: 1, state: 'used' });
+    assert.deepEqual({ ...same, statuses: same.statuses.toSorted((a, b) => a - b) }, { statuses: [200, 400, 400], tokens: 1, state: 'used' });
     assert.ok(signedIn <= 1 && mixed.tokens === signedIn && mixed.state === (signedIn === 1 ? 'used' : 'denied'), JSON.stringify(mixed));
 });
 
