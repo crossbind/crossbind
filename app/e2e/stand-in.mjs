@@ -280,7 +280,14 @@ export async function standIn({ config, app, routes: own = {} }) {
         back: ({ leaves = false }) => app.back(leaves),
         touch: ({ words }) => app.touch(words),
         asked: () => Object.fromEntries([['plain', plain], ...Object.entries(failing)].map(([key, { source }]) => [key, source.asked.map(({ path }) => path)])),
-        accountGone: () => ({ sessions: [...cloud.sessions.values()].filter((session) => session.account.id === ACCOUNTS.main.id).length, deleted: callsOf('DELETE /v1/account') }),
+        // The preview's own session, which its CLI renews every five minutes with a token the stand-in keeps, is listed
+        // again where a renewal came after the deletion; every other session of the account is gone.
+        accountGone: () => {
+            const deletion = cloud.calls.findLast((each) => each.host === 'api' && each.call === 'DELETE /v1/account');
+            const isRenewed = Boolean(deletion) && cloud.calls.some((each) => each.host === 'api' && each.at > deletion.at && each.call === `PUT /v1/sessions/${dev.id}`);
+            const left = [...cloud.sessions.values()].filter((session) => session.account.id === ACCOUNTS.main.id && !(isRenewed && session.id === dev.id));
+            return { sessions: left.length, deleted: callsOf('DELETE /v1/account'), renewed: isRenewed };
+        },
     };
     const endpoint = createServer((asked, answer) => {
         const chunks = [];
