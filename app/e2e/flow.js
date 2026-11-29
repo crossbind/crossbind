@@ -103,6 +103,15 @@ async function openStep(row) {
     await press('button', row);
 }
 
+// A step's or a sample's edits discarded as its user discards them, Reset and then Discard; none where none were made.
+async function discardEdits() {
+    const bench = area().querySelector('.bench');
+    if (!find('button', 'Reset', bench)) return;
+    await press('button', 'Reset', bench);
+    await press('button', 'Discard', bench);
+    await waitFor(() => !find('button', 'Reset', bench), CONTROL_MS, "Reset's going after Discard");
+}
+
 // The typed code of the frame's probe: what a step's or a sample's code could try past its frame.
 const PROBE = `
 const results = {};
@@ -176,7 +185,7 @@ async function runAll() {
     let longest = { row: null, lines: -1 };
     for (const row of parts.flatMap((part) => part.rows)) {
         await openStep(row);
-        await press('button', 'Reset');
+        await discardEdits();
         const run = await runShown();
         say('RAN', { area: 'learn', row, ...run });
         if (run.lines.length > longest.lines) longest = { row, lines: run.lines.length };
@@ -185,7 +194,7 @@ async function runAll() {
     await go('Playground');
     for (const option of [...(await control('combobox', 'Sample')).options]) {
         await pick('Sample', option.value);
-        await press('button', 'Reset');
+        await discardEdits();
         say('RAN', { area: 'playground', sample: option.value, ...(await runShown()) });
     }
     return longest.row;
@@ -206,7 +215,7 @@ async function measureR6(row) {
 async function checkPlayground() {
     await go('Playground');
     await pick('Sample', 'function');
-    await press('button', 'Reset');
+    await discardEdits();
     await press('tab', 'main.js');
     const main = (await control('textbox', 'main.js')).value;
     await type('main.js', main.replace("greet('crossbind')", "greet('a typed edit')"));
@@ -214,7 +223,7 @@ async function checkPlayground() {
     const imports = main.split('\n').filter((line) => line.startsWith('import ')).join('\n');
     await type('main.js', `${imports}\nawait initNative();\n${PROBE}`);
     say('FRAME', await runShown());
-    await press('button', 'Reset');
+    await discardEdits();
     await press('tab', 'native.cpp');
     await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// edited\n`);
     const bench = area().querySelector('.bench');
@@ -223,9 +232,50 @@ async function checkPlayground() {
     say('EDITED', {
         file: 'native.cpp', runOff: run.disabled, title: run.title, why: why(),
     });
-    await press('button', 'Reset');
-    say('RESET', { file: 'native.cpp', runOff: find('button', 'Run', bench).disabled, why: why() });
+    await discardEdits();
+    say('UNEDITED', {
+        file: 'native.cpp', runOff: find('button', 'Run', bench).disabled, why: why(), reset: Boolean(find('button', 'Reset', bench)),
+    });
 }
+
+// Reset as its user meets it: none where nothing is edited; beside Run once a file is; pressed, its own row asks at
+// Run's height, Keep leaving the edits and Discard, in the warning's colour, removing them.
+async function checkReset(where) {
+    if (where === 'learn') {
+        await openStep('1.1 A function');
+    } else {
+        await go('Playground');
+        await pick('Sample', 'function');
+    }
+    await discardEdits();
+    const bench = area().querySelector('.bench');
+    const rowHeight = () => bench.querySelector('.tools').getBoundingClientRect().height;
+    const isEdited = async () => (await control('textbox', 'main.js')).value.includes('// an edit');
+    const none = !find('button', 'Reset', bench);
+    await press('tab', 'main.js');
+    await type('main.js', `${(await control('textbox', 'main.js')).value}\n// an edit\n`);
+    const shown = Boolean(await control('button', 'Reset', bench));
+    const height = rowHeight();
+    await press('button', 'Reset', bench);
+    const discard = await control('button', 'Discard', bench);
+    const warn = document.createElement('span');
+    warn.style.color = 'var(--warn)';
+    bench.append(warn);
+    const asking = {
+        words: bench.querySelector('.ask')?.textContent ?? null, keep: Boolean(find('button', 'Keep', bench)), run: Boolean(find('button', 'Run', bench)),
+        height: rowHeight(), discard: getComputedStyle(discard).color, warn: getComputedStyle(warn).color,
+    };
+    warn.remove();
+    await press('button', 'Keep', bench);
+    const kept = Boolean(await control('button', 'Reset', bench)) && await isEdited();
+    await press('button', 'Reset', bench);
+    await press('button', 'Discard', bench);
+    await waitFor(() => !find('button', 'Reset', bench), CONTROL_MS, "Reset's going after Discard");
+    say('RESETTING', {
+        where, none, shown, height, asking, kept, discarded: !(await isEdited()), noneAfter: !find('button', 'Reset', bench),
+    });
+}
+
 
 // Nothing the page scrolls shows under a phone's status bar: the scroller begins below the top inset, its list scrolled.
 async function checkInset() {
@@ -243,7 +293,7 @@ async function checkInset() {
 
 async function beforeRestart(row) {
     await openStep(row);
-    await press('button', 'Reset');
+    await discardEdits();
     await press('tab', 'main.js');
     await type('main.js', `${(await control('textbox', 'main.js')).value}\n${KEPT}\n`);
     localStorage.setItem(KEY, JSON.stringify({ restarting: true, row }));
@@ -257,7 +307,7 @@ async function afterRestart(row) {
     await openStep(row);
     await press('tab', 'main.js');
     const kept = (await control('textbox', 'main.js')).value.includes(KEPT);
-    await press('button', 'Reset');
+    await discardEdits();
     const gone = !(await control('textbox', 'main.js')).value.includes(KEPT);
     say('KEPT', { row, kept, gone });
 }
@@ -294,7 +344,7 @@ async function shots(theme, isPhone) {
     await press('tab', 'native.cpp');
     await type('native.cpp', (await control('textbox', 'native.cpp')).value.replace('Hello, ', 'Hi, '));
     await shot('playground-edited');
-    await press('button', 'Reset');
+    await discardEdits();
     await go('Settings');
     await shot('settings');
     await go('Learn');
@@ -314,6 +364,8 @@ async function flow() {
         const longest = await runAll();
         await measureR6(longest);
         await checkPlayground();
+        await checkReset('learn');
+        await checkReset('playground');
         say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
         await beforeRestart('1.1 A function');
         return;

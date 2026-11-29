@@ -80,8 +80,10 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
 .tools { display: flex; align-items: center; gap: 18px; padding: 10px 16px; border-top: 1px solid var(--line); }
 .run { height: 36px; padding: 0 20px; border-radius: 6px; background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 600; }
 .run:disabled { opacity: 0.4; }
-.quiet { font-size: 15px; color: var(--dim); }
-.quiet:disabled { opacity: 0.4; }
+/* Reset's question takes its row as Run did, at Run's height. */
+.quiet, .ask { font-size: 15px; line-height: 36px; color: var(--dim); }
+.ask { margin-right: auto; color: var(--text); }
+.quiet.danger { color: var(--warn); }
 .why { margin: 0; padding: 0 16px 12px; font-size: 13px; line-height: 1.45; color: var(--dim); }
 .out { max-height: 80dvh; overflow-y: auto; border-top: 1px solid var(--line); padding: 10px 16px 14px; min-height: 84px; }
 .out .cap { margin-bottom: 4px; font-size: 12px; color: var(--muted); }
@@ -130,6 +132,7 @@ h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spa
     .lesson p, .lesson li { font-size: 14px; }
     .next { margin-top: 18px; padding: 0 16px; border-top: 1px solid var(--line); }
     .run { height: 32px; font-size: 14px; }
+    .quiet, .ask { font-size: 14px; line-height: 32px; }
     .why { font-size: 12.5px; }
     .out { min-height: 150px; }
     .pg .head { align-items: center; padding: 18px 20px 12px; }
