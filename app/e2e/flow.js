@@ -366,6 +366,18 @@ async function restarted() {
     say('END');
 }
 
+// A run starts signed out: an iOS keychain keeps the test build's token past its removal, as a run that stopped signed
+// in leaves it, where the other systems' runs remove it.
+async function signedOutFirst() {
+    await go('Settings');
+    const button = await waitFor(() => find('button', 'Sign out', area()) || find('button', 'Sign in', area()), CONTROL_MS, "Settings' account");
+    if (nameOf(button) === 'Sign out') {
+        await press('button', 'Sign out', area());
+        await control('button', 'Sign in', area());
+    }
+    await go('Learn');
+}
+
 const STEPS = Object.freeze([
     ['learnAndPlayground', learnAndPlayground],
     ...ACCOUNT_STEPS,
@@ -391,6 +403,7 @@ async function flow() {
         localStorage.removeItem(KEY);
         return;
     }
+    if (at === 0 && !only) await signedOutFirst();
     for (let step = at; step < steps.length; step += 1) {
         keep(step);
         const [name, run] = steps[step];
