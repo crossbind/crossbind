@@ -188,6 +188,15 @@ function filesOf(app) {
 function finish(problems) {
     if (isFinished) return;
     isFinished = true;
+    // A phone's screen as the run failed, kept with the screenshots: what the system showed there, as a question of its
+    // own, no log tells.
+    if (problems.length && isPhone && opened) {
+        try {
+            screenshot('failure');
+        } catch {
+            // The device went with the failure.
+        }
+    }
     opened?.child?.off('exit', opened.onExit);
     opened?.close?.();
     if (!isPhone) endCopies(appPids().filter((pid) => pid !== opened?.child?.pid));
@@ -349,6 +358,8 @@ async function handLink(url) {
     if (platform === 'android') {
         execFileSync(adb, ['shell', `am start -W -a android.intent.action.VIEW -p ${TEST_ID} -d '${url}'`]);
     } else if (platform === 'ios') {
+        // The answer written again before each link, as an install of the app may put it away.
+        spawnSync('xcrun', ['simctl', 'spawn', device, 'defaults', 'write', SCHEME_APPROVALS, APPROVAL_KEY, '-string', TEST_ID]);
         execFileSync('xcrun', ['simctl', 'openurl', device, url]);
     } else if (process.platform === 'darwin') {
         // macOS hands a link to the app that runs by an Apple Event, as LaunchServices opens it: a second start of its
