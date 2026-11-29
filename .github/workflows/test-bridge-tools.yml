@@ -93,6 +93,11 @@ jobs:
               with:
                   name: bridge-tools
                   path: tooling/bridge-tools
+            # The runner tests run SWIG under Bun too, which leaves the Memory64 of SWIG's wasm64 off.
+            - name: Install Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version: 1.4.5
             - name: SWIG runner tests
               run: node --test tooling/bridge-tools/test/swig.test.mjs
             - name: Check the package against the web image

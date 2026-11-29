@@ -13,6 +13,7 @@
     },
     "files": [
         "index.js",
+        "swig-in-bun.js",
         "dist",
         "LICENSE",
         "sbom.cdx.json"
