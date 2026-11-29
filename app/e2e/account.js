@@ -472,6 +472,8 @@ async function account() {
     await go('Settings');
     await toRun('unreachable', { call: 'DELETE /v1/token' });
     await press('button', 'Sign out');
+    // Its words show once the device is signed out: signed in, a system with no keyring has a note line of its own.
+    await control('button', SIGN_IN);
     const unrevoked = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the sign-out's words");
     await toRun('unreachable', { call: 'DELETE /v1/token', isUnreachable: false });
     await go('Projects');
@@ -499,6 +501,7 @@ async function account() {
     await type('Type delete to confirm', 'delete', again);
     await press('button', DELETE, again);
     await down(DELETE);
+    await control('button', SIGN_IN);
     const deleted = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the deletion's answer");
     await shot('settings-deleted');
     const blocks = [...area().querySelectorAll('section.row.block')].map((each) => ({ name: each.getAttribute('aria-label'), side: textIn(each, '.title .of') }));
