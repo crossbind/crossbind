@@ -745,13 +745,17 @@ describe("an extension's integration", () => {
         // A tool that writes the page after its own hooks have run says where it is, and where the apps go.
         const exported = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, page: () => ({ dir: 'out', apps: 'dist' }) } }).tool;
         expect(exported.page({ project: '/p' })).toEqual({ dir: 'out', apps: 'dist' });
+        // A tool with no dev server of its own may give its own watch, which crossbind's own session takes the page from.
+        const watched = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, watch: () => ({ script: 'watch.js', args: [] }) } }).tool;
+        expect(watched.watch({ project: '/p' })).toEqual({ script: 'watch.js', args: [] });
     });
 
     test("stops on a tool that is no object, lacks owns or command, or names its build's options otherwise", () => {
         const plugin = { claims: () => true, plugin: () => ({}) };
         const step = () => {};
         expect(() => checked({ ...plugin, tool: 'vite' })).toThrow(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
-        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews, devArgs, page; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews, devArgs, page, watch; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, watch: 'rollup -w' } })).toThrow(`crossbind: ${where}'s tool's watch is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step, command: step, page: 'out' } })).toThrow(`crossbind: ${where}'s tool's page is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step, command: step, devArgs: ['--port'] } })).toThrow(`crossbind: ${where}'s tool's devArgs is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step } })).toThrow(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);

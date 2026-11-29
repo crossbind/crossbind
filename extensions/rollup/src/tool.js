@@ -15,9 +15,12 @@ const BUILD_OPTIONS = [
     'systemNullSetters', 'treeshake', 'validate', 'waitForBundleInput', 'watch',
 ];
 
-// What crossbind app runs: `rollup -c` for a build, with the command line's other options. Rollup has no dev server.
+const configOf = (project) => CONFIGS.map((name) => path.join(project, name)).find((file) => fs.existsSync(file));
+
+// What crossbind app runs: `rollup -c` for a build, with the command line's other options. Rollup has no dev server, so
+// crossbind app dev serves the page itself, which Rollup's own watch rebuilds (watch.js).
 export default Object.freeze({
-    owns: ({ project }) => CONFIGS.some((name) => fs.existsSync(path.join(project, name))),
+    owns: ({ project }) => Boolean(configOf(project)),
     command(action, args, { binOf }) {
         if (action !== 'build') throw new Error('crossbind: Rollup has no dev server to open the app on: build the app with crossbind app build.');
         const script = binOf('rollup', 'rollup');
@@ -25,4 +28,5 @@ export default Object.freeze({
         return { script, args: ['-c', ...args] };
     },
     options: BUILD_OPTIONS,
+    watch: ({ project }) => ({ script: path.join(import.meta.dirname, 'watch.js'), args: [configOf(project)] }),
 });

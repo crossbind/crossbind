@@ -25,8 +25,8 @@ now.
    `webpack.config.js`, if it is not there yet; Next's takes the config in it, `export default crossbind(nextConfig)`
    in `next.config.js`. A Next app's page is its static export, which `crossbind app build` makes. With esbuild or
    Bun, `crossbind()` goes into the plugins of the script that builds the page, and `crossbind.config.js` names that
-   script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. Rollup, esbuild and Bun build the
-   app with no `crossbind app dev`.
+   script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. With Rollup, esbuild and Bun,
+   `crossbind app dev` serves the page itself.
 4. Write the page as for a worker-backed web build: `await initNative()`, then await every call. A function passed to
    the module runs in the page later, without an answer for native code. What the app's host does, the file and
    message dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the

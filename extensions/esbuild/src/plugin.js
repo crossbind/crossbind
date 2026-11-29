@@ -40,8 +40,9 @@ export default function esbuildPlugin(api) {
             const dir = api.dirs.output ?? outdir;
             if (app && !dir) throw new Error('crossbind: an app build puts the page into the app from the folder the build writes it to: give the build an outdir or an outfile.');
             // An app build puts each app beside what installs it, whose names, signing keys and installers stop the build
-            // here if they cannot be, before the dependencies compile.
-            if (app) await app.check();
+            // here if they cannot be, before the dependencies compile. A dev run of crossbind's own session builds the page
+            // alone, and leaves the host, its runtime and the app to the session.
+            if (app && !app.isDev) await app.check();
             // Before any build: Bun starts its first build before an async setup settles.
             await api.prepare(release);
 
@@ -62,6 +63,10 @@ export default function esbuildPlugin(api) {
             });
             build.onEnd(async (result) => {
                 if (result.errors?.length || result.success === false) return;
+                if (app?.isDev) {
+                    app.served(dir);
+                    return;
+                }
                 // An app build makes the app's host and puts the page, once written, into the app beside it.
                 if (app) {
                     await app.build();

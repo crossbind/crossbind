@@ -70,7 +70,9 @@ Standalone Rollup doesn't have a dev server. If the user needs hot reload, they 
 ## As an app's page
 
 `crossbind app build` runs `rollup -c` and makes a desktop or mobile app of the page (see
-`docs/playbooks/integration/desktop-app.md`); `crossbind app dev` stops, as Rollup has no dev server to open the app on.
+`docs/playbooks/integration/desktop-app.md`); `crossbind app dev` serves the page itself, which Rollup's own watch
+rebuilds, and opens the app on it. The watch takes its options from `rollup.config.js` alone, whose outputs must go to
+one folder, the page's.
 Plain Rollup has no define, so the plugin writes the app's platform where the page reads
 `process.env.CROSSBIND_APP_PLATFORM`, and `undefined` in the web build of a page an app shares.
 

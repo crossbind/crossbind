@@ -151,6 +151,80 @@ describe("an app's dev session", () => {
     });
 });
 
+describe("an app's dev session on crossbind's own server", () => {
+    // A session whose page crossbind serves: the host prepared apart from the app it opens, which a page build waits for.
+    function served() {
+        const session = appDevSession(tool, kindOf);
+        session.begin();
+        session.serveAt({ port: 5174, base: '/' });
+        return session;
+    }
+
+    test("prepares the host apart from opening the app, and counts the hosts that build made anew", async () => {
+        const session = served();
+
+        expect(await session.prepare()).toBe(1);
+        holder.changed = false;
+        expect(await session.prepare()).toBe(1);
+        holder.changed = true;
+        expect(await session.prepare()).toBe(2);
+        expect(opened()).toBe(0);
+        expect(session.runningVersion).toBeNull();
+    });
+
+    test('opens the host it built last at the address it serves, and anew, the old app first gone', async () => {
+        const session = served();
+        await session.prepare();
+
+        await session.relaunch();
+        expect(session.runningVersion).toBe(1);
+        expect(spawn).toHaveBeenLastCalledWith(`${work}/build/demo/Contents/MacOS/demo`, [], expect.objectContaining({
+            env: expect.objectContaining({ CROSSBIND_APP_URL: 'http://localhost:5174/' }),
+        }));
+        await session.prepare();
+        await session.relaunch();
+        expect(children[0].kill).toHaveBeenCalled();
+        expect(opened()).toBe(2);
+        expect(session.runningVersion).toBe(2);
+    });
+
+    test('opens the new app once the pair it opens with is served, the old app gone before', async () => {
+        const session = served();
+        await session.prepare();
+        let isServed = null;
+        const serving = new Promise((resolve) => {
+            isServed = resolve;
+        });
+
+        const relaunched = session.relaunch(() => serving);
+        await vi.waitFor(() => expect(session.runningVersion).toBeNull());
+        await new Promise((resolve) => {
+            setTimeout(resolve, 20);
+        });
+
+        expect(opened()).toBe(0);
+        isServed();
+        await relaunched;
+        expect(opened()).toBe(1);
+    });
+
+    test('a host that failed to build rejects its preparation, and leaves the app that runs and its version alone', async () => {
+        const session = served();
+        await session.prepare();
+        await session.relaunch();
+        buildDependencies.mockRejectedValueOnce(new Error('crossbind: the host did not build'));
+
+        await expect(session.prepare()).rejects.toThrow('crossbind: the host did not build');
+        expect(session.runningVersion).toBe(1);
+        expect(opened()).toBe(1);
+        expect(await session.prepare()).toBe(2);
+    });
+
+    test("names the runtime file the host's build wrote", () => {
+        expect(served().glueFile()).toBe(`${work}/build/demo.js`);
+    });
+});
+
 describe('on iOS', () => {
     test('a dev server for the Simulator listens as it was told', () => {
         expect(appDevSession(tool, kindOf).host('0.0.0.0')).toBeUndefined();

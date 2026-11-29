@@ -77,13 +77,18 @@ export default function rollupPlugin(api) {
         async buildStart() {
             await ready();
             // writeBundle puts each app beside what installs it, whose names, signing keys and installers stop the build
-            // here if they cannot be, before the dependencies compile.
-            if (api.app && !isServe) await api.app.check();
+            // here if they cannot be, before the dependencies compile. A dev run of crossbind's own session builds the page
+            // alone, and leaves the host, its runtime and the app to the session.
+            if (api.app && !isServe && !api.app.isDev) await api.app.check();
             await api.prepare(release);
             api.nativeFiles().forEach((file) => this.addWatchFile(file));
         },
         async generateBundle(_, bundle) {
             await ready();
+            if (api.app?.isDev) {
+                await emitLicenses(this, bundle);
+                return;
+            }
             if (api.app) await api.app.build();
             else await api.link(release);
             emitOutputs(this);
@@ -92,7 +97,9 @@ export default function rollupPlugin(api) {
         async writeBundle(outputOptions) {
             await ready();
             if (!api.app) return;
-            await api.app.publish(outputOptions.dir ?? p.dirname(outputOptions.file));
+            const dir = outputOptions.dir ?? p.dirname(outputOptions.file);
+            if (api.app.isDev) api.app.served(dir);
+            else await api.app.publish(dir);
         },
     };
 }

@@ -52,7 +52,8 @@ subfolder.
 config file shows crossbind which script builds the page: `app: { build: ['node', 'build.mjs'] }`, or
 `['bun', 'build.bun.mjs']` (see `docs/playbooks/integration/desktop-app.md`). The script runs with the app's platform in
 `CROSSBIND_APP_PLATFORM`, and `crossbind()` builds the app's host and puts the page into the app once the build has
-written it, beside the build's `outdir`. There is no `crossbind app dev` for it yet.
+written it, beside the build's `outdir`. `crossbind app dev` runs the script anew at each edit, with
+`CROSSBIND_APP_DEV=1`, and serves the page itself.
 
 ## Multithread → COOP/COEP
 

@@ -19,13 +19,15 @@ function buildOf({ isBun = false } = {}) {
 }
 
 // The api crossbind() hands the plugin, of an app build or a web build; what it is asked, recorded.
-function apiOf({ platform = null, pageApi = '/host/page-api.js' } = {}) {
+function apiOf({ platform = null, pageApi = '/host/page-api.js', isDev = false } = {}) {
     const calls = [];
     const record = (name) => async (...args) => { calls.push([name, ...args]); };
     const api = {
         ready: async () => api,
         targets: { release: { buildType: 'release' } },
-        app: platform && { platform, check: record('check'), build: record('build'), publish: record('publish') },
+        app: platform && {
+            platform, isDev, check: record('check'), build: record('build'), publish: record('publish'), served: (dir) => calls.push(['served', dir]),
+        },
         pageApi: () => pageApi,
         rustPackages: () => [],
         ext: { header: ['h'], module: ['i'] },
@@ -60,6 +62,17 @@ describe("crossbind's esbuild and Bun plugin", () => {
         await esbuildPlugin(api).setup(build);
 
         expect(build.config.define).toEqual({ OWN: '"yes"', [PLATFORM]: '"ios"' });
+    });
+
+    test("in a dev run of crossbind's own session, builds the page alone and says where it went", async () => {
+        const { api, calls } = apiOf({ platform: 'macos', isDev: true });
+        const { build, callbacks } = buildOf();
+
+        await esbuildPlugin(api).setup(build);
+        await callbacks.end({ errors: [] });
+
+        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: '"macos"' });
+        expect(calls).toEqual([['prepare', { buildType: 'release' }], ['served', '/project/dist']]);
     });
 
     test('leaves the app as it was when the page failed to build', async () => {

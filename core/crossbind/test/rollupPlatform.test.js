@@ -41,3 +41,28 @@ describe("the platform a page reads under plain Rollup, which has no define", ()
         expect(await transformed(apiOf({ pageApi: null }))).toBeNull();
     });
 });
+
+describe("the Rollup plugin in a dev run of crossbind's own session", () => {
+    test('builds the page alone and says where it went, leaving the host, its runtime and the app to the session', async () => {
+        const calls = [];
+        const record = (name) => async (...args) => { calls.push([name, ...args]); };
+        const api = {
+            ...apiOf({ platform: 'macos' }),
+            prepare: record('prepare'),
+            link: record('link'),
+            outputs: () => [],
+            nativeFiles: () => [],
+            licenses: async () => null,
+        };
+        api.ready = async () => api;
+        api.app = { platform: 'macos', isDev: true, check: record('check'), build: record('build'), publish: record('publish'), served: (dir) => calls.push(['served', dir]) };
+        const plugin = rollupPlugin(api);
+        const context = { addWatchFile: () => {}, emitFile: () => calls.push(['emit']) };
+
+        await plugin.buildStart.call(context);
+        await plugin.generateBundle.call(context, {}, {});
+        await plugin.writeBundle.call(context, { dir: '/project/dist' });
+
+        expect(calls).toEqual([['prepare', { buildType: 'release' }], ['served', '/project/dist']]);
+    });
+});

@@ -10,6 +10,7 @@ import {
     appOutputName, appPlatform, buildProjectApp, emptyAppOutDir, publishApp,
 } from '../actions/buildApp.js';
 import isAppBuild from '../utils/appBuild.js';
+import { recordServedPage } from '../utils/servedPage.js';
 import appSourceFiles, { appSourceImports } from '../utils/appSources.js';
 import { findAppPageApi, resolveAppPageApi } from '../utils/resolveAppHost.js';
 import {
@@ -131,6 +132,12 @@ export default function integrationApi() {
         },
         emptyOutDir: (dir) => emptyAppOutDir(fromTool(dir)),
         dev: (tool) => appDevSession(tool, kindOf),
+        // A dev run of crossbind's own session, for a tool with no dev server of its own: the build writes the page
+        // alone, says where, and leaves the host, its runtime and the app to the session.
+        get isDev() {
+            return process.env.CROSSBIND_APP_DEV === '1';
+        },
+        served: (dir) => recordServedPage(fromTool(dir)),
     });
 
     return Object.freeze({

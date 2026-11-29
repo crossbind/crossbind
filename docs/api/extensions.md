@@ -1756,19 +1756,24 @@ as its config file shows; `command(action, args, { project, binOf })`, `{ script
 with Node for `dev` or `build`, with the arguments the command line gave, where `binOf(package, command)` is the script
 of a package's command as the project resolves the package, or null; `options`, the names of the options the tool's
 build takes, which no store's publisher may take, as an upload hands the build the options no publisher takes;
-`previews`, whether `crossbind app preview` runs on the tool's dev server; and `devArgs({ port, host })`, for a dev
+`previews`, whether `crossbind app preview` runs on the tool's dev server; `devArgs({ port, host })`, for a dev
 server that leaves the app to crossbind, the arguments that put it on the port crossbind picks, and on the address an
 iPhone or iPad reaches it at, where `host` is given. With `devArgs` crossbind holds the app's session in its own
 process: it opens the app once the server listens, at the server's root, and opens it anew as the native code or the
 page's sources change; the app's end ends the server, and the server's the app. Without it the tool's dev server opens
-the app itself, through `app.dev(tool)`. And `page({ project })`, for a tool that writes the page after its own hooks
+the app itself, through `app.dev(tool)`. `page({ project })`, for a tool that writes the page after its own hooks
 have run, gives `{ dir, apps }`: the page's folder once the tool's build has ended, and the folder the apps go to, as
-Next's export in `out/`, which every `next build` empties; crossbind then puts the page into the apps. `crossbind app`
+Next's export in `out/`, which every `next build` empties; crossbind then puts the page into the apps. And
+`watch({ project })`, for a tool with no dev server of its own, gives `{ script, args }`, a script crossbind runs with
+Node and an IPC channel, which rebuilds the page as its sources change: it sends `{ type: 'start' }` as each round
+starts and `{ type: 'round', ok }` as it ends, and waits for `{ type: 'kept' }`, which crossbind sends once it has kept
+the page, before its next round.
+crossbind serves the page itself then, in `crossbind app dev`. `crossbind app`
 runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do.
 Vite's integration has one, which opens the app itself, and Rsbuild's, webpack's and Next's have one each, with
-`devArgs`, Next's with `page` as well; Rollup's has one with no dev server, whose `command` refuses `dev`. A tool that no
-integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it
-(see [`app.md`](./app.md)).
+`devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's own. A tool that no integration finds
+by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it, and anew at each
+edit in `crossbind app dev` (see [`app.md`](./app.md)).
 
 ### What the api gives
 
@@ -1783,7 +1788,10 @@ imports to make an api of its own, as its default export does, which Metro's tra
   build's, or null, and `nativeTarget(platform)` that of `ios` or `android`.
 - `app`: in an app build, `platform`, `targets`, `check()`, `build()`, `publish(dir, { apps })`, `emptyOutDir(dir)`
   and `dev(tool)`, the session that opens the app and opens it again after a native change; else null. `publish` puts
-  the apps beside the page, or in `apps` where it is given. A relative `dir` is the tool's working directory's. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
+  the apps beside the page, or in `apps` where it is given. A relative `dir` is the tool's working directory's. `isDev`
+  is true in a build crossbind's own session runs, with `CROSSBIND_APP_DEV=1`, where the plugin builds the page alone,
+  with no `check()`, `build()` or `publish()`, and calls `served(dir)` once the page is written, which tells the
+  session its folder. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
   null.
 - `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
   folder `crossbind.config.js` puts the page's files in, or null for the tool's own.

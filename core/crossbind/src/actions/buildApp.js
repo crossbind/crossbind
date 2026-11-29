@@ -407,6 +407,15 @@ function outputTarget(entry) {
         .some((app) => entry === app || entry.startsWith(`${app}.`) || entry.startsWith(`${app}-`)));
 }
 
+// The entries of the page's own directory that are the page's, past every app built there and what packages it: what is
+// named after a target of the app, and every installer's files as a build recorded them, which a folder the bundler left
+// as it was holds still.
+export function pageEntries(page) {
+    const shipped = shippedFiles();
+    const isApp = (entry) => entry.endsWith('.app') || Boolean(outputTarget(entry)) || shipped.has(path.resolve(page, entry));
+    return fs.readdirSync(page).filter((entry) => !isApp(entry));
+}
+
 // The paths a recorded output names: each desktop app with its installers' files, or a mobile app's project with its APK,
 // bundle and debug symbols.
 const outputPaths = (output) => (Array.isArray(output)
@@ -506,13 +515,8 @@ export function publishApp(target, { to = appOutputPath(target), page = null } =
         fs.cpSync(built, to, { recursive: true, verbatimSymlinks: true });
     }
     if (page) {
-        // The app may land inside the page's own directory, which it then leaves out, with every app built there and what
-        // packages it: what is named after a target of the app, and every installer's files as a build recorded them, which
-        // a folder the bundler left as it was holds still.
-        const shipped = shippedFiles();
-        const isApp = (entry) => entry === path.basename(to) || entry.endsWith('.app') || Boolean(outputTarget(entry))
-            || shipped.has(path.resolve(page, entry));
-        fs.readdirSync(page).filter((entry) => !isApp(entry)).forEach((entry) => {
+        // The app may land inside the page's own directory, which it then leaves out.
+        pageEntries(page).filter((entry) => entry !== path.basename(to)).forEach((entry) => {
             fs.cpSync(`${page}/${entry}`, `${to}/${appLayout(target).resources}/page/${entry}`, { recursive: true });
         });
     }

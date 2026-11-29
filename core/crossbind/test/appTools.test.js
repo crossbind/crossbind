@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import upath from 'upath';
 import { beforeEach, describe, expect, test } from 'vitest';
@@ -117,6 +119,29 @@ describe("Rollup's tool", () => {
 
     test("runs rollup -c for a build, with the command line's options", () => {
         expect(rollupTool.command('build', ['--environment', 'X'], contextOf({ rollup: { rollup: '/rollup.js' } }))).toEqual({ script: '/rollup.js', args: ['-c', '--environment', 'X'] });
+    });
+
+    test("watches through Rollup's own watch, of the project's config, for crossbind's own session", () => {
+        fs.writeFileSync(upath.join(project, 'rollup.config.mjs'), '');
+
+        const { script, args } = rollupTool.watch(contextOf());
+
+        expect(upath.basename(script)).toBe('watch.js');
+        expect(fs.existsSync(script)).toBe(true);
+        expect(args).toEqual([upath.join(project, 'rollup.config.mjs')]);
+    });
+
+    test("stops where the config's outputs go to more than one folder, naming them, as crossbind serves the page of one", () => {
+        fs.writeFileSync(upath.join(project, 'rollup.config.mjs'), "export default [{ input: 'a.js', output: { dir: 'www' } }, { input: 'b.js', output: { file: 'lib/b.js' } }];\n");
+        const { script, args } = rollupTool.watch(contextOf());
+        // The project's Rollup, which a project in the temporary folder finds where the workspace has it.
+        const rollupModules = upath.dirname(upath.dirname(createRequire(import.meta.url).resolve('rollup/package.json')));
+
+        const run = spawnSync(process.execPath, [script, ...args], { cwd: project, encoding: 'utf8', env: { ...process.env, NODE_PATH: rollupModules } });
+
+        expect(run.status).toBe(1);
+        expect(run.stderr).toContain("crossbind: crossbind app dev serves the page of one folder, and rollup.config.mjs's outputs go to ");
+        expect(run.stderr).toMatch(/www, .*lib: give the app's page a config of its own\./);
     });
 
     test('names the build for a dev run, as Rollup has no dev server, and the package a project without Rollup lacks', () => {

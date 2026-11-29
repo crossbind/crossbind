@@ -4,6 +4,8 @@
 class Sample {
 public:
     static int add(int a, int b);
+    // The process of the host the page calls, which an app opened anew changes.
+    static int pid();
 };
 
 #endif
