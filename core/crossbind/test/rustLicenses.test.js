@@ -143,6 +143,61 @@ describe('crateLicense', () => {
 
         expect(crateLicense(crate('own', '2.0.0'))).toMatchObject({ license: null, licenseText: '=== docs/TERMS.txt ===\n\nOur own terms' });
     });
+
+    // A file of this machine's, which the crate's own code could not read where its cargo ran in a container.
+    const secret = () => {
+        const file = upath.join(registry, 'secret.txt');
+        fs.mkdirSync(registry, { recursive: true });
+        fs.writeFileSync(file, 'a file of this machine');
+        return file;
+    };
+    const canLink = (() => {
+        const probe = fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-link-'));
+        try {
+            fs.symlinkSync(upath.join(probe, 'to'), upath.join(probe, 'from'));
+            return true;
+        } catch {
+            return false;
+        } finally {
+            fs.rmSync(probe, { recursive: true, force: true });
+        }
+    })();
+    const unread = (licenseFile, isOutside, files = {}) => {
+        addCrate('leaky', '0.1.0', { license: 'MIT', licenseFile, files: { 'LICENSE-MIT': 'MIT text\n', ...files } });
+        const row = crateLicense(crate('leaky', '0.1.0'));
+        expect(row.licenseText).toBe('=== LICENSE-MIT ===\n\nMIT text');
+        expect(row.licenseFileUnread).toEqual({ file: licenseFile, isOutside });
+    };
+
+    test('reads no license file its manifest names beside its source, by ..', () => {
+        secret();
+        unread('../secret.txt', true);
+    });
+
+    test('reads no license file its manifest names by an absolute path', () => {
+        unread(secret(), true);
+    });
+
+    test.runIf(canLink)('reads no license file its manifest names through a link it carries to a file outside it', () => {
+        const file = secret();
+        const dir = addCrate('leaky', '0.1.0');
+        fs.symlinkSync(file, upath.join(dir, 'TERMS'));
+        unread('TERMS', true);
+    });
+
+    test('reads no license file its manifest names that is a folder', () => {
+        unread('docs', false, { 'docs/README': 'not a license' });
+    });
+
+    test.runIf(canLink)('takes no link into the license files its folder holds', () => {
+        const file = secret();
+        const dir = addCrate('linked', '0.1.0', { license: 'MIT', files: { 'LICENSE-MIT': 'MIT text\n' } });
+        fs.symlinkSync(file, upath.join(dir, 'LICENSE-APACHE'));
+
+        expect(crateLicense(crate('linked', '0.1.0'))).toEqual({
+            name: 'linked', version: '0.1.0', source: CRATES_IO, license: 'MIT', licenseText: '=== LICENSE-MIT ===\n\nMIT text',
+        });
+    });
 });
 
 describe('rustNotice', () => {

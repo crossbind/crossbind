@@ -77,17 +77,37 @@ const textsOf = (dir, files) => (files.length > 0
     ? files.map((file) => `=== ${file} ===\n\n${fs.readFileSync(path.join(dir, file), 'utf8').trim()}`).join('\n\n')
     : null);
 
+// A file of a crate's own source, which is a download: a regular file whose real path lies inside the crate's folder
+// `root`, itself a real path. A name that leads out of it, by `..`, an absolute path or a link, is read from nowhere.
+function ownFile(root, name) {
+    const full = path.resolve(root, name);
+    const real = fs.existsSync(full) ? fs.realpathSync(full) : full;
+    if (!isInside(real, root)) return { file: null, isOutside: true };
+    return { file: fs.existsSync(real) && fs.statSync(real).isFile() ? real : null, isOutside: false };
+}
+
 // A crate as its own source has it: the license its manifest declares, an expression kept whole, and the texts of its
-// license files and of the file its manifest names. A source with none gives no text.
+// license files and of the file its manifest names, each a regular file inside its source; readdir's entry of a link
+// is no file. A license file its manifest names and that is no such file is not read, and the record says so. A
+// source with no text gives none.
 export function crateLicense({ name, version, source, dir }) {
-    const manifest = fs.readFileSync(path.join(dir, 'Cargo.toml'), 'utf8');
-    const files = fs.readdirSync(dir, { withFileTypes: true })
+    const root = fs.realpathSync(dir);
+    const manifestFile = ownFile(root, 'Cargo.toml').file;
+    const manifest = manifestFile ? fs.readFileSync(manifestFile, 'utf8') : '';
+    const files = fs.readdirSync(root, { withFileTypes: true })
         .filter((entry) => entry.isFile() && TEXT_FILE.test(entry.name))
         .map((entry) => entry.name);
     const named = packageField(manifest, 'license-file');
-    if (named && !files.includes(named) && fs.existsSync(path.join(dir, named))) files.push(named);
+    const own = named ? ownFile(root, named) : null;
+    const ownName = own?.file ? path.relative(root, own.file).split(path.sep).join('/') : null;
+    if (ownName && !files.includes(ownName)) files.push(ownName);
     return {
-        name, version, source, license: packageField(manifest, 'license'), licenseText: textsOf(dir, files.sort()),
+        name,
+        version,
+        source,
+        license: packageField(manifest, 'license'),
+        licenseText: textsOf(root, files.sort()),
+        ...(named && !own.file ? { licenseFileUnread: { file: named, isOutside: own.isOutside } } : {}),
     };
 }
 
