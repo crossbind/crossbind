@@ -232,7 +232,7 @@ export function waysTable({
         const lines = navigations?.[navigation.name] ?? [];
         const events = navigation.heard.flatMap((key) => reached(key).map((event) => `${key.slice('http '.length)} from ${whoOf(event, agent)}`));
         rows.push({
-            way: `the frame's ${navigation.words}`, verdict: events.length ? 'open' : 'closed', got: lines.includes(STAYED) ? 'stayed' : `went: ${lines.join(' | ') || 'nothing printed'}`, heard: events,
+            way: `the frame's navigation by ${navigation.words}`, verdict: events.length ? 'open' : 'closed', got: lines.includes(STAYED) ? 'stayed' : `went: ${lines.join(' | ') || 'nothing printed'}`, heard: events,
         });
     }
     return rows;
