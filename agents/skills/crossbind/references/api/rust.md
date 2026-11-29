@@ -248,14 +248,16 @@ its rows, `--notices`, `--sbom`, `--check` and the page's `crossbind/licenses` a
   (an expression stays one: `MIT OR Apache-2.0`) and the texts of its own license files. A build
   dependency, a procedural macro and a development dependency only build it, and are not listed;
 - `rust-std`, Rust's standard library, with the notice its toolchain keeps of it and of each crate
-  it carries (`COPYRIGHT-library.html`) and the texts of the licenses that notice names.
+  it carries (`COPYRIGHT-library.html`, kept as text) and the texts of the licenses that notice names.
 
 The build knows them where its cargo runs: cargo reports each unit it compiled for the target, and
-the build writes those crates, read from the sources cargo fetched, beside the archive
-(`rust-licenses.json`, in a Rust package's prebuilt too). The rows of `rust-std` come from the
-toolchain the build used, the image's or this machine's. `crossbind licenses` reads both and runs no
-cargo. A target whose Rust was built before crossbind recorded this stops the list: build it again.
-`--check` fails on a crate whose source holds no license text.
+the build writes those crates beside the archive (`rust-licenses.json`, in a Rust package's prebuilt
+too), each with the texts of regular files inside the source cargo fetched for it, and of none outside
+it. The rows of `rust-std` come from the toolchain the build used, the image's or this machine's.
+`crossbind licenses` reads both and runs no cargo. Rust built before crossbind recorded this stops the
+list, saying what to do: build the project's own Rust again, and take a release of a Rust package it
+installed that this crossbind or a later one built. `--check` fails on a crate whose source holds no
+license text, or whose manifest names a license file outside its source.
 
 ## Editor types
 
