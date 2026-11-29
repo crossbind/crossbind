@@ -128,7 +128,7 @@ describe("Rollup's tool", () => {
 
         expect(upath.basename(script)).toBe('watch.js');
         expect(fs.existsSync(script)).toBe(true);
-        expect(args).toEqual([upath.join(project, 'rollup.config.mjs')]);
+        expect(args.map((arg) => upath.normalize(arg))).toEqual([upath.join(project, 'rollup.config.mjs')]);
     });
 
     test("stops where the config's outputs go to more than one folder, naming them, as crossbind serves the page of one", () => {
