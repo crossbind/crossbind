@@ -152,9 +152,9 @@ The origin's own page does it, which is the extension's. Once a clearing begins 
 and no request reaches its source; the window loads `<origin>/__crossbind-preview/clear?token=<token>`, a page of the
 extension's own text, with a token made for this clearing, which it takes from its URL. The page removes each store,
 then tells its end at another path under the prefix, with the token and what it could not remove; the extension then
-removes its own, ends the origin, and the window shows the app's first page again. On Windows, where a project's service
-worker can answer before the extension, WebView2's own removal for the origin, its DevTools protocol's
-`Storage.clearDataForOrigin`, clears it first.
+removes its own, ends the origin, and the window shows the app's first page again. On Windows WebView2's own removal for
+the origin, its DevTools protocol's `Storage.clearDataForOrigin`, clears it first: it closes what holds one of the
+origin's databases open, and removes a service worker that a profile kept from before a preview refused one.
 
 The prefix `/__crossbind-preview/` is the extension's on every origin it serves: outside a clearing each path under it
 answers 404, and none reaches a source. A request without the clearing's token changes nothing. A clearing whose page
