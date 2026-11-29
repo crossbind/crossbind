@@ -365,6 +365,11 @@ async function handLink(url) {
         }
     }
 }
+// The app sent to the background as its user sends it: Home on Android, another app opened on iOS.
+async function sendAway() {
+    if (platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
+    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, 'com.apple.Preferences']);
+}
 // The app ended at once after the flow kept its next step, which the web view writes to the disk a moment after, as
 // before a restart.
 async function endAppKept() {
@@ -691,6 +696,7 @@ try {
             back: pressBack,
             pressClose,
             touch: touchWords,
+            away: sendAway,
             fail: (problem) => finish([problem]),
             isPhone,
             isAndroid: platform === 'android',

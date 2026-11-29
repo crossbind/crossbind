@@ -13,8 +13,9 @@ const WRONG = 46;
 // A sign-in's number is asked once the stand-in's polls, a second apart, have found the code approved.
 const SHEET_MS = 30000;
 const QUIET_MS = 60000;
-// How long a press has to take.
+// How long a press has to take, and how long a link handed to the app in the background has to bring a read.
 const PRESS_MS = 5000;
+const AWAY_MS = 10000;
 // How long a sign-in let go may still poll: one poll on its way.
 const LET_GO_MS = 3000;
 const OPEN = 'Open a preview';
@@ -550,12 +551,29 @@ async function afterColdLink() {
     await down(OPEN);
 }
 
+// A link that opens no preview, handed as the app comes back to the front with it, on a phone, which hands the link
+// before it tells the app is in front: its words stay once the list is read as the app came to the front.
+async function linkWhileAway() {
+    const { isPhone } = await toRun('sessions');
+    if (!isPhone) return;
+    await go('Projects');
+    await waitFor(() => rows().length > 0, SHEET_MS, 'the list');
+    const listReads = async () => (await toRun('calls', { call: 'GET /v1/sessions' })).count;
+    const before = await listReads();
+    await toRun('linkWhileAway', { session: 'none' });
+    let reads = 0;
+    for (const until = performance.now() + AWAY_MS; reads === 0 && performance.now() < until; await sleep(300)) reads = await listReads() - before;
+    await sleep(LET_GO_MS);
+    say('AWAYLINK', { reads, area: area()?.getAttribute('aria-label'), note: textIn(area(), '.note') });
+}
+
 // The steps in their order; a step that leaves the page is the last of its load.
 export const ACCOUNT_STEPS = Object.freeze([
     ['signedOut', signedOut],
     ['signIns', signIns],
     ['linkSignedOut', linkSignedOut],
     ['list', list],
+    ['linkWhileAway', linkWhileAway],
     ['failures', failures],
     ['compiling', compiling],
     ['packages', packages],
