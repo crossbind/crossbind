@@ -705,30 +705,42 @@ const rustStdRow = ({ version, licenseText }) => ({
     isRust: true,
 });
 
-// The archives Rust made for a platform, each with what builds it: the app's own Rust, and each Rust package's prebuilt,
-// which a package publishes with the record its build wrote beside it of the crates it links.
+// The archives Rust made for a platform, each with the node that builds it: the app's own Rust (none), and each Rust
+// package's prebuilt, which a package publishes with the record its build wrote beside it of the crates it links.
 function rustArchivesOf(platform) {
     const targets = TARGETS.filter((target) => target.platform === platform && cargoTripleFor(target));
     const cache = state.config.paths?.cache;
     const packages = [state.config, ...state.config.allDependencies]
         .filter((node) => node?.export?.type === 'cargo' && node.paths?.output)
-        .flatMap((node) => [...new Set(targets.map(targetPathOf))]
-            .map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, builder: node.package?.name ?? node.general?.name })))
+        .flatMap((node) => [...new Set(targets.map(targetPathOf))].map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, node })))
         .filter(({ dir }) => fs.existsSync(`${dir}/lib`));
-    const app = cache ? appRustReleaseDirs(cache, targets).map((dir) => ({ dir, builder: "this project's build" })) : [];
+    const app = cache ? appRustReleaseDirs(cache, targets).map((dir) => ({ dir, node: null })) : [];
     return [...app, ...packages];
+}
+
+// What the reader does about an archive built before its build recorded what it links: build the project's own Rust
+// again, or the package it is, or one of its workspace in its folder; for a package it installed, take a release of it
+// that this crossbind or a later one built.
+function remedyOf({ dir, node }, platform) {
+    if (!node) return `this project's Rust for ${platform} (${dir}): build it again`;
+    const name = node.package?.name ?? node.general?.name;
+    if (node === state.config) return `this package's prebuilt for ${platform} (${dir}): build it again`;
+    if (node.paths.project.split(/[\\/]/).includes('node_modules')) {
+        return `${name}'s prebuilt for ${platform} (${dir}): take a release of ${name} that crossbind ${versionOf(CROSSBIND_ROOT)} or a later one built`;
+    }
+    return `${name}'s prebuilt for ${platform} (${dir}): build ${name} again in ${node.paths.project}`;
 }
 
 // What the Rust of a platform's build links, as each archive's build recorded it where its cargo ran: each crate once,
 // and Rust's own library. An archive built before such a record was written stops the list instead of leaving its
-// crates out of it, naming what builds it again.
+// crates out of it, saying what to do about each.
 function rustRows(platform) {
     const archives = rustArchivesOf(platform);
     if (archives.length === 0) return [];
     const unrecorded = archives.filter(({ dir }) => !fs.existsSync(`${dir}/${RUST_LICENSES}`));
     if (unrecorded.length > 0) {
-        const named = unrecorded.map(({ dir, builder }) => `${builder} (${dir})`).join(', ');
-        throw new Error(`crossbind: the Rust of ${named} was built before crossbind recorded the crates it links; build it again for ${platform} to list them and Rust's own library.`);
+        const remedies = unrecorded.map((archive) => `  ${remedyOf(archive, platform)}`).join('\n');
+        throw new Error(`crossbind: Rust built before crossbind recorded the crates it links, which the list would leave out:\n${remedies}`);
     }
     const crates = new Map();
     archives.forEach(({ dir }) => JSON.parse(fs.readFileSync(`${dir}/${RUST_LICENSES}`, 'utf8')).crates

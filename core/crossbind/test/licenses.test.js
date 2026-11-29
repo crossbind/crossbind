@@ -842,7 +842,7 @@ describe('collectLicenseRows for a build with Rust', () => {
     test('stops at Rust built before its build recorded what it links, instead of leaving its crates out', async () => {
         appArchive(null);
 
-        await expect(collectLicenseRows('wasm')).rejects.toThrow(/the Rust of this project's build \(.+\) was built before crossbind recorded the crates it links; build it again for wasm/);
+        await expect(collectLicenseRows('wasm')).rejects.toThrow(/Rust built before crossbind recorded the crates it links, which the list would leave out:\n {2}this project's Rust for wasm \(.+\): build it again$/);
     });
 
     test('names the Rust package whose prebuilt was built before its build recorded what it links', async () => {
@@ -852,7 +852,21 @@ describe('collectLicenseRows for a build with Rust', () => {
         }];
         archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
 
-        await expect(collectLicenseRows('darwin')).rejects.toThrow(/the Rust of @crossbind\/conformance-rust \(.+darwin-arm64-mt-release\) was built before/);
+        await expect(collectLicenseRows('darwin')).rejects.toThrow(
+            /@crossbind\/conformance-rust's prebuilt for darwin \(.+darwin-arm64-mt-release\): build @crossbind\/conformance-rust again in .+conformance-rust$/,
+        );
+    });
+
+    test('asks for a release built with this crossbind or a later one of a Rust package the project installed before its build recorded what it links', async () => {
+        const installed = upath.join(work, 'node_modules', '.pnpm', 'rusty@1.0.0', 'node_modules', '@someone', 'rusty');
+        state.config.allDependencies = [{
+            general: { name: 'rusty' }, package: { name: '@someone/rusty' }, export: { type: 'cargo' }, paths: { project: installed, output: upath.join(installed, 'dist') },
+        }];
+        archive(upath.join(installed, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'librusty.a', null);
+
+        await expect(collectLicenseRows('darwin')).rejects.toThrow(
+            /@someone\/rusty's prebuilt for darwin \(.+\): take a release of @someone\/rusty that crossbind \d\S* or a later one built$/,
+        );
     });
 
     test('fails a check on a crate whose manifest names a license file its build did not read, beside the texts it has', async () => {
