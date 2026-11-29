@@ -1,5 +1,8 @@
-# The web toolchain image this repository's crossbind pins; scripts/build-image.mjs passes it in.
+# The web toolchain image this repository's crossbind pins, and its Rust tool image; scripts/build-image.mjs passes
+# both in.
 ARG BASE_IMAGE
+ARG RUST_TOOL
+FROM ${RUST_TOOL} AS rust-tool
 FROM ${BASE_IMAGE}
 
 USER root
@@ -9,6 +12,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends bubblewrap=0.12.0-1~deb13u1 tini=0.19.0-3+b8 \
     && rm -rf /var/lib/apt/lists/* \
     && find / -xdev -perm /6000 -type f -exec chmod a-s {} +
+
+# Rust, where a build mounts its tool image beside the web image: crossbind's LOCAL runner here finds cargo on the PATH
+# and the wasm sysroots in the tool's tree.
+COPY --from=rust-tool / /opt/crossbind/tools/rust/rust/
+ENV PATH=/opt/crossbind/tools/rust/rust/toolchain/bin:${PATH}
 
 # crossbind from this repository with the dependencies its lockfile pins (scripts/build-image.mjs), so the CLI and
 # the toolchain image it pins always match. Nothing is fetched or run.

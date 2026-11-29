@@ -26,16 +26,16 @@ export const OUTPUT_LIMITS = Object.freeze({ js: 2 * MiB, wasm: 6 * MiB, imports
 
 const EM_CACHE = '/emsdk/upstream/emscripten/cache';
 
-// The web image's toolchain environment; nothing of the server's own environment reaches a compile.
+// The web image's toolchain environment, with the Rust tool the image holds where a build mounts it; nothing of the
+// server's own environment reaches a compile.
 const TOOLCHAIN_ENV = Object.freeze({
-    PATH: '/emsdk/upstream/emscripten:/usr/local/cargo/bin:/usr/local/bin:/usr/bin:/bin',
+    PATH: '/emsdk/upstream/emscripten:/opt/crossbind/tools/rust/rust/toolchain/bin:/usr/local/bin:/usr/bin:/bin',
     HOME: '/tmp/home',
     EMSDK: '/emsdk',
     EM_CONFIG: '/emsdk/.emscripten',
     EM_CACHE,
     EMSDK_NODE: '/usr/local/bin/node',
     EM_FROZEN_CACHE: '1',
-    RUSTUP_HOME: '/usr/local/rustup',
     // The store holds every crate a package needs, and the sandbox has no network to fetch one with.
     CARGO_NET_OFFLINE: 'true',
 });
@@ -63,8 +63,8 @@ export class WorkspaceError extends Error {}
 export function compileSandboxArgv(paths, command, limits = LIMITS) {
     return sandboxArgv({
         workDir: paths.work,
-        // Rust's wasm sysroots and Conan's Python live outside /usr.
-        readOnly: ['/usr', '/etc/alternatives', '/emsdk', '/opt/crossbind/rust', '/opt/conan', paths.cli],
+        // Rust's tool and Conan's Python live outside /usr.
+        readOnly: ['/usr', '/etc/alternatives', '/emsdk', '/opt/crossbind/tools', '/opt/conan', paths.cli],
         // emcc takes a lock in its cache even for files it already has.
         overlays: [EM_CACHE],
         files: { '/tmp/home/.crossbind/config.json': `${paths.home}/.crossbind/config.json` },
