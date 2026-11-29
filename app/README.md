@@ -6,14 +6,30 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 
 | Area | What it holds |
 | --- | --- |
-| Learn | The tutorial's steps by part; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module. Edits are kept per step on the device until Reset |
-| Playground | Every sample, its files in the editor's tabs, Run and the output. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed has Run off and says why |
-| Settings | What the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
+| Learn | The tutorial's steps by part; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
+| Playground | Every sample, its files in the editor's tabs, Run and the output, and Packages. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed compiles with the account signed in, and signed out has Run off and says why, with Sign in |
+| Projects | The previews `crossbind app preview` runs on the account signed in, newest first; a tap checks one, then its Open sheet opens it in the app's window |
+| Settings | The account, with its sign-out and its deletion; each project opened on this device, the kinds its user answered with Revoke beside an Allow, and Clear data…; what the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
 
 Typed code runs as on the site, in a hidden frame of `sandbox="allow-scripts"` whose page (`/playground/sandbox.html`,
 `@crossbind/learn`'s) allows no request: it reaches none of the app's functions or storage, and prints its lines to the
-page. The page reads nothing of its own address, and nothing of it leaves the device: no step or sample asks the
-network. Its look follows the system's light or dark appearance, by the variables `[data-theme]` keys.
+page. The page reads nothing of its own address, and of Learn and the Playground nothing leaves the device but a
+compile: no step or sample asks the network. Its look follows the system's light or dark appearance, by the variables
+`[data-theme]` keys.
+
+The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
+functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;
+a sign-in, a sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change it. Every
+sheet and question is the page's own `<dialog>`, whose Escape and press outside are Cancel's. Projects reads its list as
+it comes to show, as the app comes back to the front with it showing, after a sign-in, after a preview ended or a
+snapshot was removed, and at Refresh: never on a timer, as crossbind cloud gives a network 120 calls a minute for all
+that asks it. A link reaches the page through the extension alone: it shows Projects with that session's sheet, which
+waits for a sign-in where the app is signed out. A preview that ended shows Projects, with its words where it has
+them; a clearing that ended shows Settings.
+
+The page makes an entry of its own history for each page under an area and each sheet, which holds nothing, so that
+Android's Back closes what is on top; at an area's root Back leaves the app. A sheet that opens with no touch behind it,
+as a link's at a cold start, makes an entry Android's Back skips: there Back leaves the app with the sheet up.
 
 ## Build
 
@@ -36,14 +52,32 @@ CROSSBIND_APP_E2E=1 pnpm --filter @crossbind/app build
 node app/e2e/run.mjs [--installed | --msix] [--shots <folder> | --persistence]
 ```
 
+A test build is an app of its own beside the one a user installs: its id is `dev.crossbind.app.e2e`, so its Android
+package, its data folder, its token's item in the system's store and its MSIX package are its own, and it asks the
+run's stand-in for crossbind cloud on the device's loopback (`e2e/test-build.mjs`). Every other build asks crossbind
+cloud's production service. The run installs, opens and removes the test build's id alone, and refuses a build of
+another id before it touches the device. Its links keep the scheme `dev.crossbind.app`, the extension's, which the test
+build declares as the app does, as each fixture with the extension does: on macOS, LaunchServices keeps each such
+bundle it has seen as one more owner of the scheme while it is on the disk, and a link opens the one it picks. On a
+desktop the test build keeps its data from run to run; a phone's run installs it anew.
+
 A test build carries `e2e/flow.js`, which presses the page's own controls by their role and their words and reads
 what the page shows: every step of Learn and every sample, each from the app's own files and checked against what the
 site's demo build checks; an edited `main.js`; an edited C++ file with Run off; the frame's probe (no channel to the
 app's functions but one the host refuses, none of the page's storage, every request blocked before it was sent); the
 output's box at most 80% of the viewport's height with a step's longest output, the areas in view; no request off the
 app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it.
-`e2e/run.mjs` opens the app on this machine, in the Simulator or on the emulator (`CROSSBIND_APP_PLATFORM`), restarts it
-where the flow asks, turns a phone's appearance, and holds every rule. `--installed` opens the Linux app its Debian
+With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; Projects
+signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
+signed out, with the app open and at a cold start; the dev session's and a snapshot's Open sheets, a snapshot changed
+since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;
+each answer of a compile; Packages; Android's Back. The run stands in for crossbind cloud with the projects fixture's
+stand-in (`e2e/app-projects/e2e/cloud.mjs`, one stand-in for both runs), runs `crossbind app preview` of
+`e2e/app-preview` as the dev session, whose page calls each function the app registers (the sweep), and answers the
+flow on `127.0.0.1:27852` with what the stand-in answers next. `e2e/run.mjs` opens the app on this machine, in the
+Simulator or on the emulator (`CROSSBIND_APP_PLATFORM`), restarts it where the flow asks, turns a phone's appearance,
+hands links as the system does (macOS's through LaunchServices, Windows' and Linux' by a second start, which hands its
+link to the app that runs), and holds every rule; a copy of the app that runs beside the run's own fails the run. `--installed` opens the Linux app its Debian
 package installed, `--msix` the Windows app its MSIX package installed, and `--shots` keeps a screenshot of each screen
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
 `--persistence` measures instead what the next section holds.
