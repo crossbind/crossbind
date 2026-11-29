@@ -7,6 +7,20 @@ import {
 // Settings: what the app is, the crossbind it was built with and the preview protocol it takes, for a support
 // question; its open-source licenses; and the privacy page, which opens outside as a link its user clicks.
 
+// A component, its row closed until its user opens it: its text, which for Rust's own library is 1.4 MB, is on the page
+// only while it is open.
+function LicenseRow({ component }) {
+    const [isOpen, setOpen] = useState(false);
+    return (
+        <details class="license" onToggle={(event) => setOpen(event.currentTarget.open)}>
+            <summary class="row">
+                <span class="main">{component.name}<span class="sub">{[component.version, component.license].filter(Boolean).join(' · ')}</span></span>
+            </summary>
+            {isOpen && component.text && <pre>{component.text}</pre>}
+        </details>
+    );
+}
+
 function Licenses({ onBack }) {
     const [listed, setListed] = useState({ components: null, failure: null });
     useEffect(() => {
@@ -18,14 +32,7 @@ function Licenses({ onBack }) {
             <div class="head"><h1>Licenses</h1></div>
             {listed.failure && <p class="hint">{listed.failure}</p>}
             <div class="rows">
-                {(listed.components ?? []).map((component) => (
-                    <details key={`${component.name}@${component.version}`} class="license">
-                        <summary class="row">
-                            <span class="main">{component.name}<span class="sub">{[component.version, component.license].filter(Boolean).join(' · ')}</span></span>
-                        </summary>
-                        {Object.entries(component.text ?? {}).map(([file, body]) => <pre key={file}>{body}</pre>)}
-                    </details>
-                ))}
+                {(listed.components ?? []).map((component) => <LicenseRow key={`${component.name}@${component.version}`} component={component} />)}
             </div>
         </div>
     );
