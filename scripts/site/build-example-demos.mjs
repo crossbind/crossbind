@@ -570,8 +570,18 @@ export async function buildExampleDemos({ channel, only = null } = {}) {
     return manifest;
 }
 
-// The playground's samples alone, each one's module as the demo build makes it, for the crossbind app (app/), which
-// carries them in `root`/<sample>/ beside samples.json, the sources each was built from and its bytes.
+// What a sample's module carries, as `crossbind licenses` lists a wasm build's, in `dist`/licenses.json. Answers the
+// file's hash.
+async function writeSampleLicenses(project, dist) {
+    const cli = path.join(project, 'node_modules', 'crossbind', 'src', 'bin.js');
+    const file = path.join(dist, 'licenses.json');
+    await run(process.execPath, [cli, 'licenses', '--platform', 'wasm', '--json', file], project);
+    return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+// The playground's samples alone, each one's module as the demo build makes it and the licenses of what it carries,
+// for the crossbind app (app/), which carries them in `root`/<sample>/ beside samples.json: the sources each was built
+// from, its bytes and its licenses' hash.
 export async function buildSampleModules(root) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-samples-'));
     const modules = sampleModules(workspace);
@@ -580,8 +590,10 @@ export async function buildSampleModules(root) {
     for (const { id } of SAMPLE_LIST) {
         log(`sample-${id}: building a playground sample with this repository's crossbind`);
         const project = path.join(workspace, id);
+        const dist = path.join(root, id);
         writeSampleProject(id, project, modules);
-        samples.push({ id, sources: sampleSourceHash(id), bytes: await buildSampleModule(project, path.join(root, id)) });
+        const bytes = await buildSampleModule(project, dist);
+        samples.push({ id, sources: sampleSourceHash(id), bytes, licenses: await writeSampleLicenses(project, dist) });
     }
     fs.writeFileSync(path.join(root, 'samples.json'), `${JSON.stringify({ samples }, null, 2)}\n`);
     fs.rmSync(workspace, { recursive: true, force: true });

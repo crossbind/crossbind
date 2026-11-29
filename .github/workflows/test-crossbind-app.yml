@@ -65,10 +65,11 @@ jobs:
                   cache: 'pnpm'
             - name: Install dependencies
               run: pnpm install
-            - name: Run the page's tests
-              run: pnpm --filter=@crossbind/app run test
             - name: Build the samples' WebAssembly in the pinned web image
               run: pnpm --filter=@crossbind/app run samples
+            # After the samples, whose licenses a test reads.
+            - name: Run the page's tests
+              run: pnpm --filter=@crossbind/app run test
             - name: Keep the samples for each platform's build
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:

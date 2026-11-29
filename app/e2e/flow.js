@@ -290,6 +290,34 @@ async function checkInset() {
     view.scrollTo(0, 0);
 }
 
+// Settings' Licenses as its user meets it: each row, its name and what it says under it, and the row of Rust's own
+// library closed, with no text on the page, until its user opens it, its text there once it is open and gone once closed.
+async function checkLicenses() {
+    await go('Settings');
+    await press('button', 'Licenses');
+    const rows = await waitFor(() => {
+        const found = [...area().querySelectorAll('details.license')];
+        return found.length > 0 && found;
+    }, CONTROL_MS, "Licenses' rows");
+    const rowName = (row) => row.querySelector('summary .main')?.firstChild?.textContent ?? '';
+    const rust = rows.find((row) => rowName(row) === 'rust-std');
+    const before = { open: rust?.open ?? null, text: Boolean(rust?.querySelector('pre')) };
+    let opened = null;
+    if (rust) {
+        const start = performance.now();
+        rust.querySelector('summary').click();
+        const text = (await waitFor(() => rust.querySelector('pre'), CONTROL_MS, "Rust's own library's text")).textContent;
+        opened = {
+            open: rust.open, ms: Math.round(performance.now() - start), length: text.length, notice: text.includes('Copyright notices for The Rust Standard Library'),
+        };
+        rust.querySelector('summary').click();
+        await waitFor(() => !rust.querySelector('pre'), CONTROL_MS, "Rust's own library's text gone, its row closed");
+    }
+    say('LICENSES', { rows: rows.map((row) => row.querySelector('summary').textContent.replace(/\s+/g, ' ').trim()), names: rows.map(rowName), before, opened });
+    await press('button', '‹ Settings');
+    await go('Learn');
+}
+
 async function beforeRestart(row) {
     await openStep(row);
     await discardEdits();
@@ -363,6 +391,7 @@ async function flow() {
         await checkReset('playground');
         say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
         await checkInset();
+        await checkLicenses();
         await beforeRestart('1.1 A function');
         return;
     }

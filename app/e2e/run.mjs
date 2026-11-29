@@ -36,6 +36,9 @@ const RESTARTS = Object.freeze({
     android: { how: 'kill', waitMs: 2000 },
 });
 const MAX_SHARE = 0.8;
+// What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
+// beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
+const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
 const SHOTS = 12;
 const ROOT = resolve(import.meta.dirname, '..');
 const NAME = config.general.name;
@@ -366,6 +369,13 @@ function checks() {
     }
     const inset = one('INSET');
     console.log(`APP E2E INSET on ${leg}: ${JSON.stringify(inset)}`);
+
+    const listed = one('LICENSES');
+    console.log(`APP E2E LICENSES on ${leg}: ${listed?.rows.length} rows; Rust's own library opened in ${listed?.opened?.ms} ms, ${listed?.opened?.length} characters`);
+    for (const [what, names] of SAMPLE_ROWS) check(listed?.names.some((name) => names.includes(name)), `Licenses has no row of ${what}: ${listed?.names.join(', ')}`);
+    check(listed && new Set(listed.rows).size === listed.rows.length, `Licenses lists a component more than once: ${listed?.rows.join(' | ')}`);
+    check(listed?.before.open === false && listed.before.text === false, `Rust's own library's row was open, or its text on the page, before its user opened it: ${JSON.stringify(listed?.before)}`);
+    check(listed?.opened?.open === true && listed.opened.notice, `Rust's own library's row did not show its notice once opened: ${JSON.stringify(listed?.opened)}`);
     check(inset && inset.scrolled > 0 && inset.viewTop >= inset.inset - 0.5, `what the page scrolls shows under the status bar: ${JSON.stringify(inset)}`);
 
     const line = one('FRAME')?.lines.find((each) => each.text.startsWith('PROBE '));

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,18 +10,44 @@ import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 // pinned web image. Generated, not committed.
 export const SAMPLES_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'samples');
 const MANIFEST = 'samples.json';
+const LICENSES = 'licenses.json';
 const MB = 1024 * 1024;
+const AGAIN = 'run `pnpm --filter @crossbind/app samples` again';
+
+const hashOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 // Why the samples in `root` cannot go into the app, or null: each sample's module is there, built from its sources as
-// they are now.
+// they are now, and beside it the licenses of what it carries that its build wrote, which the manifest records.
 export function samplesProblem(root = SAMPLES_ROOT) {
     const manifest = path.join(root, MANIFEST);
     if (!fs.existsSync(manifest)) return 'the samples are not built: run `pnpm --filter @crossbind/app samples` first';
     const built = new Map(JSON.parse(fs.readFileSync(manifest, 'utf8')).samples.map((sample) => [sample.id, sample]));
     const stale = SAMPLE_LIST.filter(({ id }) => built.get(id)?.sources !== sampleSourceHash(id)
         || !['sample.js', 'sample.wasm', 'imports.json'].every((name) => fs.existsSync(path.join(root, id, name))));
-    if (stale.length) return `the samples ${stale.map(({ id }) => id).join(', ')} changed since they were built: run \`pnpm --filter @crossbind/app samples\` again`;
+    if (stale.length) return `the samples ${stale.map(({ id }) => id).join(', ')} changed since they were built: ${AGAIN}`;
+    const unlisted = SAMPLE_LIST.filter(({ id }) => {
+        const file = path.join(root, id, LICENSES);
+        return !fs.existsSync(file) || built.get(id)?.licenses !== hashOf(file);
+    });
+    if (unlisted.length) return `the licenses of the samples ${unlisted.map(({ id }) => id).join(', ')} are missing or older than the samples: ${AGAIN}`;
     return null;
+}
+
+// A row of `crossbind licenses` as crossbind/licenses gives the page its entries (crossbind's pageLicenses.js).
+const entryOf = (row) => ({
+    name: row.name, version: row.nativeVersion ?? row.version ?? null, license: row.license ?? null, source: row.sourceUrl ?? null, text: row.licenseText ?? null,
+});
+
+// What the samples' modules carry, as entries of the page's list.
+export const sampleLicenses = (root = SAMPLES_ROOT) => SAMPLE_LIST
+    .flatMap(({ id }) => JSON.parse(fs.readFileSync(path.join(root, id, LICENSES), 'utf8')).map(entryOf));
+
+// The page's list with the samples' entries, each component once for each version, by name.
+export function withSampleLicenses(listed, samples) {
+    const seen = new Set();
+    return [...listed, ...samples]
+        .filter(({ name, version }) => !seen.has(`${name}@${version}`) && seen.add(`${name}@${version}`))
+        .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
