@@ -360,6 +360,7 @@ function checks() {
         check(reset?.discarded === true, `${where}'s Discard does not remove the edit`);
     }
     const inset = one('INSET');
+    console.log(`APP E2E INSET on ${leg}: ${JSON.stringify(inset)}`);
     check(inset && inset.scrolled > 0 && inset.viewTop >= inset.inset - 0.5, `what the page scrolls shows under the status bar: ${JSON.stringify(inset)}`);
 
     const line = one('FRAME')?.lines.find((each) => each.text.startsWith('PROBE '));
