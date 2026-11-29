@@ -276,6 +276,7 @@ async function checkReset(where) {
 }
 
 // Nothing the page scrolls shows under a phone's status bar: the scroller begins below the top inset, its list scrolled.
+// Measured once the page has been up a while: WKWebView gives a page its insets after its first moments, 0 before.
 async function checkInset() {
     await learnList();
     const view = area();
@@ -355,13 +356,13 @@ async function flow() {
     });
     if (!stored.restarting) {
         checkTheme();
-        await checkInset();
         const longest = await runAll();
         await measureR6(longest);
         await checkPlayground();
         await checkReset('learn');
         await checkReset('playground');
         say('REQUESTS', { count: performance.getEntriesByType('resource').length, off: offTheApp() });
+        await checkInset();
         await beforeRestart('1.1 A function');
         return;
     }
