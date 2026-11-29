@@ -143,6 +143,35 @@ setInterval(() => {}, 1000);
         fs.mkdirSync(vite, { recursive: true });
         fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', bin: { vite: 'vite.js' } }));
         fs.writeFileSync(path.join(vite, 'vite.js'), VITE);
+        // crossbind app runs Vite for a project with a Vite config.
+        fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
+    });
+
+    test('names the integrations that run a tool when the project has the config of none', () => {
+        fs.rmSync(upath.join(dir, 'vite.config.mjs'));
+
+        const { status, stdout, stderr } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux');
+
+        expect(status).toBe(1);
+        expect(stderr).toContain("crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (vite) finds its tool in");
+        expect(stdout).not.toContain('"args"');
+    });
+
+    test('previews on no tool whose integration takes no preview', () => {
+        fs.rmSync(upath.join(dir, 'vite.config.mjs'));
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default {
+    target: { runtimeEnv: 'app' },
+    extensions: [{
+        name: 'alpha', contract: 5, root: import.meta.dirname,
+        integration: { calls: ['apply'], claims: () => false, plugin: () => ({}), tool: { owns: () => true, command: () => ({ script: 'alpha.js', args: [] }) } },
+    }],
+};
+`);
+
+        const { status, stderr } = crossbindWith(UNSET, 'app', 'preview');
+
+        expect(status).toBe(1);
+        expect(stderr).toContain("crossbind: crossbind app preview serves the page on the dev server of a tool whose integration takes a preview, and alpha's does not.");
     });
 
     test("runs the project's Vite for the platform named, with Vite's own options, and ends as it does", () => {
@@ -329,6 +358,7 @@ describe('crossbind app upload', () => {
     }],
 };
 `);
+        fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
     };
 
     test("gives a store's options on the command line to its publisher, with the platform -p names", () => {

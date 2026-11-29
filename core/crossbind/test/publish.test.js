@@ -40,7 +40,7 @@ const extension = (name, publisher) => checkedExtension({ name, publisher: { upl
 const names = (publishers) => publishers.map(({ name }) => name);
 
 describe('the store crossbind app upload sends an app to', () => {
-    test('is the one the command names first, before its options and the options Vite takes', () => {
+    test('is the one the command names first, before its options and the options the tool takes', () => {
         expect(storeOf(['google-play', '--track', 'beta', '--mode', 'staging'], undefined, undefined)).toEqual({ store: 'google-play', rest: ['--track', 'beta', '--mode', 'staging'] });
         expect(storeOf(['winget'], undefined, undefined)).toEqual({ store: 'winget', rest: [] });
     });
@@ -68,7 +68,7 @@ describe('the store crossbind app upload sends an app to', () => {
         expect(storeOf([], 'macos', undefined, [store]).store).toBeNull();
     });
 
-    test('is named before the options, as one named after them would go on to Vite', () => {
+    test('is named before the options, as one named after them would go on to the tool', () => {
         const publishers = builtInPublishers();
         expect(() => storeOf(['--track', 'beta', 'google-play'], 'android', undefined, publishers))
             .toThrow('crossbind: crossbind app upload takes the store first, before the options: crossbind app upload google-play --track beta.');
@@ -162,10 +162,10 @@ describe('the options of an upload', () => {
     const plain = extension('plain-store', { platform: 'linux' });
     const publishers = [tracked, reviewed, drafted, plain];
 
-    test("are its publishers' own, as values or flags, with their defaults, and the rest goes on to Vite", () => {
+    test("are its publishers' own, as values or flags, with their defaults, and the rest goes on to the tool", () => {
         expect(publishOptions([tracked], ['--track', 'beta', '--mode', 'staging', '--rollout=10'], publishers)).toEqual({
             options: { 'demo-store': { track: 'beta', draft: false, rollout: '10' } },
-            viteArgs: ['--mode', 'staging'],
+            toolArgs: ['--mode', 'staging'],
         });
         expect(publishOptions([tracked], ['--draft'], publishers).options['demo-store']).toEqual({ track: 'internal', draft: true, rollout: null });
     });
@@ -207,7 +207,7 @@ describe('the options of an upload', () => {
 
 describe('an upload', () => {
     const run = {};
-    const runVite = async (args, env) => {
+    const runBuild = async (args, env) => {
         run.builds.push({ args, env });
         return run.exitCode;
     };
@@ -263,26 +263,34 @@ describe('an upload', () => {
     test('goes to each store app.stores names, in its order, those of them that take the platform -p names, or the one named', async () => {
         state.config.extensions = [store('demo'), store('fruit', { publisher: { platform: 'ios' } })];
         state.config.app = { stores: ['fruit', 'demo'] };
-        await uploadStores([], { runVite });
+        await uploadStores([], { runBuild });
         expect(run.uploads.map(({ name }) => name)).toEqual(['fruit', 'demo']);
         run.uploads.length = 0;
-        await uploadStores([], { platform: 'android', runVite });
+        await uploadStores([], { platform: 'android', runBuild });
         expect(run.uploads.map(({ name }) => name)).toEqual(['demo']);
         run.uploads.length = 0;
-        await uploadStores(['fruit'], { runVite });
+        await uploadStores(['fruit'], { runBuild });
         expect(run.uploads.map(({ name }) => name)).toEqual(['fruit']);
+    });
+
+    test("refuses a publisher's option of a name the build of the project's tool takes, before any build", async () => {
+        state.config.extensions = [store('demo'), after('mirror', 'demo')];
+        await expect(publish(['mirror'], { runBuild, toolName: 'vite', toolOptions: ['channel', 'mode'] })).rejects.toThrow(
+            "crossbind: demo takes --channel, an option of vite's build too, which the upload runs with the options no publisher takes: demo names it otherwise.",
+        );
+        expect(run.builds).toEqual([]);
     });
 
     test('names every piece its publishers lack at once, before any build', async () => {
         state.config.extensions = [store('demo', { missing: ['no key'] }), after('mirror', 'demo', { missing: ['no account'] })];
-        await expect(publish(['mirror'], { runVite })).rejects.toThrow('no key\nno account');
+        await expect(publish(['mirror'], { runBuild })).rejects.toThrow('no key\nno account');
         expect(run.builds).toEqual([]);
     });
 
     test("builds the platform with the first publisher's number and environment, and hands the output to each upload in turn", async () => {
         terminal.isThere = true;
         state.config.extensions = [store('demo'), after('mirror', 'demo')];
-        await publish(['mirror', '--channel', 'stable', '--mode', 'staging'], { envPlatform: 'ios', runVite });
+        await publish(['mirror', '--channel', 'stable', '--mode', 'staging'], { envPlatform: 'ios', runBuild });
         expect(run.apis.map(({
             name, platform, isGuided, options,
         }) => ({
@@ -291,7 +299,7 @@ describe('an upload', () => {
             name: 'demo', platform: 'android', isGuided: true, options: { channel: 'stable' },
         }]);
         expect(run.builds).toHaveLength(1);
-        expect(run.builds[0].args).toEqual(['build', '--mode', 'staging']);
+        expect(run.builds[0].args).toEqual(['--mode', 'staging']);
         expect(run.builds[0].env).toMatchObject({ DEMO_KEY: 'k', CROSSBIND_APP_PLATFORM: 'android', CROSSBIND_APP_BUILD_NUMBER: '42' });
         expect(run.builds[0].env.CROSSBIND_CONFIG_CHANGES).toBeUndefined();
         expect(run.uploads).toEqual([
@@ -307,7 +315,7 @@ describe('an upload', () => {
 
     test("builds with the environment the first publisher's buildEnv gives, as any step may, once it resolves", async () => {
         state.config.extensions = [store('demo', { publisher: { buildEnv: async () => ({ DEMO_KEY: 'resolved', DEMO_GONE: undefined }) } })];
-        await publish(['demo'], { runVite });
+        await publish(['demo'], { runBuild });
         expect(run.builds[0].env).toMatchObject({ DEMO_KEY: 'resolved' });
         expect(run.builds[0].env).toHaveProperty('DEMO_GONE', undefined);
     });
@@ -315,7 +323,7 @@ describe('an upload', () => {
     test("builds with the first publisher's changes to the config, which this run reads too", async () => {
         const changes = { app: { updater: null, name: 'Demo for the store' } };
         state.config.extensions = [store('demo', { publisher: { build: (api) => (api.name === 'demo' ? changes : null) } })];
-        await publish(['demo'], { runVite });
+        await publish(['demo'], { runBuild });
         expect(reloads).toEqual([changes]);
         expect(state.config.changed).toEqual(changes);
         expect(JSON.parse(run.builds[0].env.CROSSBIND_CONFIG_CHANGES)).toEqual(changes);
@@ -323,41 +331,41 @@ describe('an upload', () => {
 
     test('refuses changes to the config that are no object of JSON values', async () => {
         state.config.extensions = [store('demo', { publisher: { build: () => ({ app: { updater: () => {} } }) } })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow("crossbind: demo's build gives no changes to crossbind.config.js, which are an object of JSON values merged into its export, where null removes a key.");
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow("crossbind: demo's build gives no changes to crossbind.config.js, which are an object of JSON values merged into its export, where null removes a key.");
         state.config.extensions = [store('demo', { publisher: { build: () => ['app'] } })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow("demo's build gives no changes");
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow("demo's build gives no changes");
         expect(run.builds).toEqual([]);
     });
 
     test('builds again as long as the first upload asks for it, and refuses another build to a publisher after it', async () => {
         state.config.extensions = [store('demo', { uploads: 3 })];
-        await publish(['demo'], { runVite });
+        await publish(['demo'], { runBuild });
         expect(run.builds).toHaveLength(3);
         expect(run.uploads).toHaveLength(3);
         expect(outputs.cleared).toBe(3);
 
         run.uploads = [];
         state.config.extensions = [store('demo'), after('mirror', 'demo', { isRebuildAsked: true })];
-        await expect(publish(['mirror'], { runVite })).rejects.toThrow('crossbind: mirror asks for another build, which demo, whose build it publishes from, alone can ask for.');
+        await expect(publish(['mirror'], { runBuild })).rejects.toThrow('crossbind: mirror asks for another build, which demo, whose build it publishes from, alone can ask for.');
     });
 
     test('stops once the first upload has asked for as many builds as an upload makes', async () => {
         state.config.extensions = [store('demo', { uploads: 10 })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow('crossbind: demo asks for another build after 4, as many as an upload makes.');
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow('crossbind: demo asks for another build after 4, as many as an upload makes.');
         expect(run.builds).toHaveLength(4);
     });
 
     test("names the publisher and the step a failure comes from, where its message is not crossbind's own", async () => {
         state.config.extensions = [store('demo', { publisher: { check: () => { throw new TypeError("Cannot read properties of undefined (reading 'token')"); } } })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow("crossbind: demo's check failed: Cannot read properties of undefined (reading 'token')");
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow("crossbind: demo's check failed: Cannot read properties of undefined (reading 'token')");
         state.config.extensions = [store('demo', { publisher: { upload: async () => { throw new Error('crossbind: Demo Store took no upload.'); } } })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow(/^crossbind: Demo Store took no upload\.$/);
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow(/^crossbind: Demo Store took no upload\.$/);
     });
 
     test('refuses a build number no store takes before the build, naming the publisher that gave it', async () => {
         for (const number of [0, 1.5, '42', 2100000001]) {
             state.config.extensions = [store('demo', { publisher: { buildNumber: () => number } })];
-            await expect(publish(['demo'], { runVite })).rejects.toThrow(`crossbind: demo's buildNumber gives ${JSON.stringify(number)}, which is no build number`);
+            await expect(publish(['demo'], { runBuild })).rejects.toThrow(`crossbind: demo's buildNumber gives ${JSON.stringify(number)}, which is no build number`);
         }
         expect(run.builds).toEqual([]);
     });
@@ -365,7 +373,7 @@ describe('an upload', () => {
     test('takes a build number from 1 to 2100000000, as both stores do', async () => {
         for (const number of [1, 2100000000]) {
             state.config.extensions = [store('demo', { publisher: { buildNumber: () => number } })];
-            await publish(['demo'], { runVite });
+            await publish(['demo'], { runBuild });
             expect(run.builds.at(-1).env).toMatchObject({ CROSSBIND_APP_BUILD_NUMBER: String(number) });
         }
     });
@@ -373,7 +381,7 @@ describe('an upload', () => {
     test('uploads nothing when the build fails, naming the store', async () => {
         run.exitCode = 2;
         state.config.extensions = [store('demo')];
-        await expect(publish(['demo'], { runVite })).rejects.toMatchObject({
+        await expect(publish(['demo'], { runBuild })).rejects.toMatchObject({
             message: 'crossbind: the build ended with exit code 2, so nothing went to Demo Store.', exitCode: 2,
         });
         expect(run.uploads).toEqual([]);
@@ -397,7 +405,7 @@ describe('an upload', () => {
             },
         })];
         await publish(['demo'], {
-            runVite: async (args, env) => {
+            runBuild: async (args, env) => {
                 events.push(`build ${env.CROSSBIND_APP_PLATFORM} ${env.CROSSBIND_CONFIG_CHANGES ?? null} ${env.CROSSBIND_APP_BUILD_NUMBER}`);
                 return 0;
             },
@@ -419,7 +427,7 @@ describe('an upload', () => {
 
     test('sends the platform -p names alone', async () => {
         state.config.extensions = [store('demo', { publisher: { platform: ['ios', 'macos'] } })];
-        await publish(['demo'], { platform: 'macos', runVite });
+        await publish(['demo'], { platform: 'macos', runBuild });
         expect(run.builds.map(({ env }) => env.CROSSBIND_APP_PLATFORM)).toEqual(['macos']);
         expect(console.log).not.toHaveBeenCalled();
     });
@@ -431,21 +439,21 @@ describe('an upload', () => {
                 check: async (api) => (api.platform === 'macos' ? { missing: ['no category'] } : { session: { token: 'demo' } }),
             },
         })];
-        await expect(publish(['demo'], { runVite })).rejects.toThrow(/^no category$/);
+        await expect(publish(['demo'], { runBuild })).rejects.toThrow(/^no category$/);
         expect(run.builds).toEqual([]);
     });
 
     test('says what went to the store before a platform failed, and how to publish the rest', async () => {
         state.config.extensions = [store('demo', { publisher: { platform: ['ios', 'macos'] } })];
-        const failing = (platform, exitCode) => async (args, env) => (env.CROSSBIND_APP_PLATFORM === platform ? exitCode : runVite(args, env));
-        await expect(publish(['demo'], { runVite: failing('macos', 2) })).rejects.toMatchObject({
+        const failing = (platform, exitCode) => async (args, env) => (env.CROSSBIND_APP_PLATFORM === platform ? exitCode : runBuild(args, env));
+        await expect(publish(['demo'], { runBuild: failing('macos', 2) })).rejects.toMatchObject({
             message: 'crossbind: the build ended with exit code 2, so nothing went to Demo Store.\ncrossbind: ios went to Demo Store before macos stopped; publish macos alone, with -p macos.',
             exitCode: 2,
         });
         expect(run.uploads.map(({ output }) => output.project)).toEqual(['/demo/dist/demo-ios']);
 
         Object.assign(run, { builds: [], uploads: [] });
-        await expect(publish(['demo'], { runVite: failing('ios', 3) })).rejects.toThrow(/^crossbind: the build ended with exit code 3, so nothing went to Demo Store\.$/);
+        await expect(publish(['demo'], { runBuild: failing('ios', 3) })).rejects.toThrow(/^crossbind: the build ended with exit code 3, so nothing went to Demo Store\.$/);
         expect(run.builds).toEqual([]);
         expect(run.uploads).toEqual([]);
     });

@@ -1753,6 +1753,13 @@ An integration gives one of two pairs:
 
 A use no integration says yes to stops the tool, naming the project's integrations.
 
+An integration may also give `tool`, what `crossbind app` runs: `owns({ project })`, whether the project has the tool,
+as its config file shows; `command(action, args, { project })`, `{ script, args }`, the script crossbind runs with Node
+for `dev` or `build`, with the arguments the command line gave; `options`, the names of the options the tool's build
+takes, which no store's publisher may take, as an upload hands the build the options no publisher takes; and
+`previews`, whether `crossbind app preview` runs on the tool's dev server. `crossbind app` runs the tool of the one
+integration whose `owns` says yes, and stops naming the integrations where none or two do. Vite's integration has one.
+
 ### What the api gives
 
 An integration's code imports nothing of crossbind's: `plugin` and `wrap` get an api. A tool loads its config before

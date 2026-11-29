@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { Option } from 'commander';
 
 import state from './state/index.js';
@@ -25,6 +23,7 @@ import storeGuide from './actions/storeGuide.js';
 import appPreview from './actions/appPreview.js';
 import appKeys from './actions/appKeys.js';
 import { iosDeviceOption } from './actions/iosDevice.js';
+import { appTool, runTool } from './actions/appTool.js';
 import addExtension from './actions/addExtension.js';
 import addExtensionCommands from './actions/extensionCommands.js';
 import buildExternal from './actions/buildExternal.js';
@@ -115,59 +114,9 @@ function declaredSbomPath(projectDir) {
     }
 }
 
-// An app's page is the project's Vite build, which crossbind() in its Vite config makes into the app of the platform named.
+// An app's page is the build of the project's tool, which crossbind() in the tool's config makes into the app of the
+// platform named; the tool's integration says how crossbind runs it (actions/appTool.js).
 const APP_PLATFORMS = ['android', 'ios', 'linux', 'macos', 'windows'];
-
-// Vite's CLI beside the entry of the package vite resolves to, where Vite keeps it and vite-plus-core too, whose vp runs
-// it from there. An entry outside the package is another one's, which a lookup past it found.
-function viteCliBesideEntry(require, packageDir) {
-    try {
-        const entry = require.resolve('vite');
-        const cli = path.join(path.dirname(entry), 'cli.js');
-        return entry.startsWith(`${packageDir}${path.sep}`) && fs.existsSync(cli) ? cli : null;
-    } catch {
-        return null;
-    }
-}
-
-function projectViteManifest() {
-    const require = createRequire(`${state.config.paths.project}/package.json`);
-    let manifestPath;
-    try {
-        manifestPath = require.resolve('vite/package.json');
-    } catch {
-        throw new Error("crossbind: crossbind app builds the app's page with the project's Vite, which the project does not have. Add vite to it, with crossbind() among its config's plugins, as the desktop-app template has them.");
-    }
-    return { require, manifestPath, ...JSON.parse(fs.readFileSync(manifestPath, 'utf8')) };
-}
-
-function projectVite() {
-    // A workspace can map vite to a package of Vite's API alone, as vite-plus maps it to vite-plus-core.
-    const {
-        require, manifestPath, name, version, bin,
-    } = projectViteManifest();
-    if (bin?.vite) return path.join(path.dirname(manifestPath), bin.vite);
-    const cli = viteCliBesideEntry(require, path.dirname(manifestPath));
-    if (!cli) {
-        throw new Error(`crossbind: crossbind app runs the project's Vite, and its vite resolves to ${name} ${version}, which has neither a vite command nor Vite's cli.js beside its entry. Have vite resolve to Vite itself for the project, with an override where its workspace maps vite to another package.`);
-    }
-    return cli;
-}
-
-// The project's Vite, as `crossbind app dev`, `build` and `publish` run it, and its exit code once it ends. A signal sent
-// to crossbind alone reaches Vite too, which ends through its exit hooks; Ctrl-C reaches both. Once Vite has ended,
-// signals stop crossbind again, as at the questions an upload asks after its build.
-function runVite(args, env) {
-    const vite = spawn(process.execPath, [projectVite(), ...args], { stdio: 'inherit', cwd: state.config.paths.project, env });
-    const forwards = ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) => [signal, () => vite.kill(signal)]);
-    forwards.forEach(([signal, forward]) => process.prependListener(signal, forward));
-    return new Promise((resolve) => {
-        vite.on('exit', (code, signal) => {
-            forwards.forEach(([name, forward]) => process.off(name, forward));
-            resolve(code ?? 128 + os.constants.signals[signal]);
-        });
-    });
-}
 
 const assertAppCommand = () => assertAppProject(state.config, 'crossbind app builds an app');
 
@@ -182,7 +131,7 @@ const commandApp = program.command('app').description('build the project as an a
         appCommand.option('--device [name]', 'open an iOS app on a connected iPhone or iPad, the one named or else the only one, rather than in the Simulator');
     }
     appCommand
-        // Vite's own options, as --port or --mode, go on to Vite.
+        // The tool's own options, as --port or --mode, go on to the tool.
         .allowUnknownOption()
         .allowExcessArguments()
         .action(async ({ platform, device }, command) => {
@@ -192,7 +141,7 @@ const commandApp = program.command('app').description('build the project as an a
             const { env: signing } = isAndroidBuild ? await releaseSigningEnv() : { env: {} };
             const onDevice = device === undefined ? {} : { CROSSBIND_APP_DEVICE: iosDeviceOption(device, platform ?? process.env.CROSSBIND_APP_PLATFORM) };
             const env = { ...process.env, ...signing, CROSSBIND_APP_BUILD: '1', ...(platform ? { CROSSBIND_APP_PLATFORM: platform } : {}), ...onDevice };
-            process.exit(await runVite([...(name === 'build' ? ['build'] : []), ...command.args], env));
+            process.exit(await runTool(appTool(), name, command.args, env));
         });
 });
 
@@ -203,16 +152,19 @@ commandApp.command('preview', { hidden: true })
     .option('--port <port>', 'the port the dev server holds (default: the first free one from 5173)')
     .option('--cloud', "upload the project's web build to crossbind cloud as a snapshot, which the crossbind app on your account's devices opens from anywhere, and end")
     .option('--remove', "with --cloud: remove the project's snapshot from crossbind cloud, which the crossbind app on your account's devices then lists no more")
-    // Vite's own options, as --mode, go on to Vite.
+    // The tool's own options, as --mode, go on to the tool.
     .allowUnknownOption()
     .allowExcessArguments()
     .action(async ({
         host, port, cloud, remove,
     }, command) => {
         assertAppCommand();
-        const { name: viteName, version: viteVersion } = projectViteManifest();
+        const owner = appTool();
+        if (!owner.integration.tool.previews) {
+            throw new Error(`crossbind: crossbind app preview serves the page on the dev server of a tool whose integration takes a preview, and ${owner.name}'s does not.`);
+        }
         process.exit(await appPreview({
-            host, port, asSnapshot: Boolean(cloud), isRemoval: Boolean(remove), args: command.args, viteName, viteVersion, runVite,
+            host, port, asSnapshot: Boolean(cloud), isRemoval: Boolean(remove), args: command.args, runTool: (action, args, env) => runTool(owner, action, args, env),
         }));
     });
 
@@ -238,12 +190,19 @@ commandApp.command('upload')
     .description("build the app and upload it to a store's testers, as its publisher does, one of crossbind's own or of an extension's; without a store, to each one app.stores names")
     .addOption(new Option('-p, --platform <platform>', "the app's platform: without a store, the one that goes first for it (default: CROSSBIND_APP_PLATFORM, else for a store of desktop apps this machine's, else every one the store takes, as app-store's ios and macos)").choices(APP_PLATFORMS))
     .addHelpText('after', () => publishHelp(publishersOf(state.config?.extensions ?? [])))
-    // The store's own options, and Vite's, as --mode, which go on to Vite.
+    // The store's own options, and the tool's, as --mode, which go on to the tool.
     .allowUnknownOption()
     .allowExcessArguments()
     .action(async ({ platform }, command) => {
         assertAppCommand();
-        await uploadStores(command.args, { platform, envPlatform: process.env.CROSSBIND_APP_PLATFORM, runVite });
+        const owner = appTool();
+        await uploadStores(command.args, {
+            platform,
+            envPlatform: process.env.CROSSBIND_APP_PLATFORM,
+            runBuild: (args, env) => runTool(owner, 'build', args, env),
+            toolName: owner.name,
+            toolOptions: owner.integration.tool.options,
+        });
     });
 
 commandApp.command('release')
@@ -528,7 +487,7 @@ async function createNativeCommands(targetParams) {
     }
 }
 
-// An app built without a bundler has no page; the Vite plugin puts one in.
+// An app built without a bundler has no page; the integration of the tool that builds one puts it in.
 async function createApps(targetParams) {
     const targets = getBuildTargets(targetParams).filter((target) => target.runtimeEnv === 'app');
     if (targets.length === 0) {

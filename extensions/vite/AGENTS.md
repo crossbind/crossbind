@@ -4,7 +4,8 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` with `calls: ['apply']`, which claims Vite's `apply(config, env)` by `env.command`.
+- `crossbind.extension.js` — the descriptor: contract 5, an `integration` with `calls: ['apply']`, which claims Vite's `apply(config, env)` by `env.command`, and `tool`, what `crossbind app` runs.
+- `src/tool.js` — that tool: `owns` a project with a `vite.config.*`, `command` runs `vite` or `vite build` (the `vite` command of the package `vite` resolves to, else, as for vite-plus-core, Vite's `cli.js` beside its entry), `options` the names `vite build` takes, which no publisher may take, and `previews: true`.
 - `src/plugin.js` — one plugin object, as `crossbind()` hands one. Its `config` hook awaits `api.ready()`, then picks the parts: Rollup's and the app's dev session (`appDevPart`) in an app build, else a preview's (`previewPart`) where there is one, Rollup's and the web's (`webPart`). Each hook runs every part's in turn or takes the first answer; a preview's `resolveId`, `load` and `configureServer` take `order: 'pre'`, which a getter on the hook object gives once the parts are known.
 
 That's it. The package is intentionally thin; logic that's bundler-agnostic lives in `@crossbind/extension-rollup` and crossbind's integration api.

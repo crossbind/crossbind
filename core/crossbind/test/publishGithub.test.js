@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const state = { config: {}, targets: [] };
@@ -45,10 +46,10 @@ const LATEST = 'https://github.com/demo/app/releases/latest/download/demo-{platf
 let base;
 let printed;
 let warned;
-// Vite builds the desktop app as the plugin does: each arch's app, what installs it and, with a key, its update beside it.
+// The tool builds the desktop app as the plugin does: each arch's app, what installs it and, with a key, its update beside it.
 const vite = {};
 const UPDATE_PLATFORMS = { macos: 'darwin', linux: 'linux', windows: 'win32' };
-async function runVite(args, env) {
+async function runBuild(args, env) {
     Object.assign(vite, { env, runs: vite.runs + 1 });
     const dist = path.join(base, 'dist');
     const platform = env.CROSSBIND_APP_PLATFORM;
@@ -143,7 +144,7 @@ describe('publishing a desktop app to a GitHub release', () => {
     test("puts a macOS app's disk image under its platform and arch, its update and manifest, into a new draft the release puts out", async () => {
         withUpdater();
 
-        await publish(['github'], { platform: 'macos', runVite });
+        await publish(['github'], { platform: 'macos', runBuild });
 
         expect(vite.env.CROSSBIND_APP_PLATFORM).toBe('macos');
         expect(vite.env.GITHUB_TOKEN).toBeUndefined();
@@ -167,7 +168,7 @@ describe('publishing a desktop app to a GitHub release', () => {
             return { name, files: [path.join(dist, file)] };
         });
 
-        await publish(['github'], { platform: 'macos', runVite });
+        await publish(['github'], { platform: 'macos', runBuild });
 
         expect(github.uploads.map(({ name }) => name))
             .toEqual(['demo-darwin-arm64.dmg', 'demo-darwin-arm64.pkg', 'demo-darwin-arm64.app.tar.gz', 'demo-darwin-arm64-notes.txt']);
@@ -181,7 +182,9 @@ describe('publishing a desktop app to a GitHub release', () => {
             return [{ name: 'zip', files: [path.join(dist, 'demo.app.zip')] }];
         };
 
-        await expect(publish(['github'], { platform: 'macos', runVite })).rejects.toThrow(`crossbind: ${path.join(dist, 'demo.app.zip')} and ${path.join(dist, 'demo-darwin-arm64.app.zip')} would both be demo-darwin-arm64.app.zip, of which a GitHub release holds one, so nothing went to GitHub Releases.`);
+        // The publisher names each file as node:path resolves it, with Windows' backslashes there.
+        const thrown = await publish(['github'], { platform: 'macos', runBuild }).catch((error) => error);
+        expect(upath.toUnix(thrown.message)).toContain(`crossbind: ${upath.join(dist, 'demo.app.zip')} and ${upath.join(dist, 'demo-darwin-arm64.app.zip')} would both be demo-darwin-arm64.app.zip, of which a GitHub release holds one, so nothing went to GitHub Releases.`);
         expect(github.uploads).toEqual([]);
     });
 
@@ -194,13 +197,14 @@ describe('publishing a desktop app to a GitHub release', () => {
             return [{ name: 'other-deb', files: [other] }];
         };
 
-        await expect(publish(['github'], { platform: 'linux', runVite })).rejects.toThrow(`crossbind: ${path.join(dist, 'demo-linux-x64.deb')} and ${path.join(dist, 'other', 'demo-linux-x64.deb')} would both be demo-linux-x64.deb, of which a GitHub release holds one, so nothing went to GitHub Releases.`);
+        const thrown = await publish(['github'], { platform: 'linux', runBuild }).catch((error) => error);
+        expect(upath.toUnix(thrown.message)).toContain(`crossbind: ${upath.join(dist, 'demo-linux-x64.deb')} and ${upath.join(dist, 'other', 'demo-linux-x64.deb')} would both be demo-linux-x64.deb, of which a GitHub release holds one, so nothing went to GitHub Releases.`);
         expect([github.made, github.uploads]).toEqual([[], []]);
     });
 
     test("takes the draft another upload made during the build, and each arch's files go up", async () => {
         github.releases = [null, { id: 3, draft: true, assets: [], html_url: page('untagged-3') }];
-        await publish(['github'], { platform: 'linux', runVite });
+        await publish(['github'], { platform: 'linux', runBuild });
         expect(github.made).toEqual([]);
         expect(github.uploads).toEqual([
             { release: 3, file: 'demo-linux-x64.deb', name: 'demo-linux-x64.deb' },
@@ -213,7 +217,7 @@ describe('publishing a desktop app to a GitHub release', () => {
     test("puts a Windows app's setup up once, as what installs it and as its update, into the version's draft", async () => {
         withUpdater();
         github.releases = [{ id: 4, draft: true, assets: [], html_url: page('untagged-4') }];
-        await publish(['github'], { platform: 'windows', runVite });
+        await publish(['github'], { platform: 'windows', runBuild });
         expect(github.uploads.map(({ name }) => name)).toEqual(['demo-win32-x64-setup.exe', 'demo-win32-x64.update.json', 'demo-win32-arm64-setup.exe', 'demo-win32-arm64.update.json']);
         expect(github.published).toEqual([]);
         expect(printed.join('\n')).toContain("crossbind: publishing the windows app of 1.2.3 to demo/app's draft release v1.2.3");
@@ -223,24 +227,24 @@ describe('publishing a desktop app to a GitHub release', () => {
         const out = { id: 4, draft: false, assets: [], html_url: page('tag/v1.2.3') };
         const message = "crossbind: demo/app's release v1.2.3 is out already, and an upload changes nothing public: raise the version in package.json for the next release.";
         github.releases = [out];
-        await expect(publish(['github'], { platform: 'linux', runVite })).rejects.toThrow(message);
+        await expect(publish(['github'], { platform: 'linux', runBuild })).rejects.toThrow(message);
         expect(vite.runs).toBe(0);
         github.releases = [null, out];
-        await expect(publish(['github'], { platform: 'linux', runVite })).rejects.toThrow(message);
+        await expect(publish(['github'], { platform: 'linux', runBuild })).rejects.toThrow(message);
         expect(github.uploads).toEqual([]);
     });
 
     test("tags a new release at the workflow's commit where it is the repository's alone, and a prerelease of a prerelease's version", async () => {
         vi.stubEnv('GITHUB_REPOSITORY', 'demo/source');
         state.config.package.version = '1.2.3+build-5';
-        await publish(['github'], { platform: 'linux', runVite });
+        await publish(['github'], { platform: 'linux', runBuild });
         expect(github.made).toEqual([{ tag: 'v1.2.3+build-5', commit: null, isPrerelease: false }]);
         expect(printed.join('\n')).toContain('crossbind: demo/app gets the tag v1.2.3+build-5 where it has none at its default branch, as it has no commit of this build\'s.');
 
         github.made = [];
         vi.stubEnv('GITHUB_REPOSITORY', 'demo/app');
         state.config.package.version = '1.2.3-beta.1';
-        await publish(['github'], { platform: 'linux', runVite });
+        await publish(['github'], { platform: 'linux', runBuild });
         expect(github.made).toEqual([{ tag: 'v1.2.3-beta.1', commit: 'abc123', isPrerelease: true }]);
     });
 
@@ -248,7 +252,7 @@ describe('publishing a desktop app to a GitHub release', () => {
         state.config.app.updater = { url: LATEST, publicKey: keys.publicKey };
         github.repository = null;
         github.token = null;
-        const failure = await publish(['github'], { platform: 'macos', runVite }).catch((error) => error);
+        const failure = await publish(['github'], { platform: 'macos', runBuild }).catch((error) => error);
         expect(failure.message.split('\n').map((line) => line.slice(0, 50))).toEqual([
             'crossbind: GitHub Releases takes the app to a repo',
             'crossbind: GitHub takes a release from a token wit',
@@ -260,25 +264,25 @@ describe('publishing a desktop app to a GitHub release', () => {
     test('stops where the build made no installer, or no update app.updater takes', async () => {
         withUpdater();
         vite.lacksInstaller = true;
-        await expect(publish(['github'], { platform: 'macos', runVite })).rejects
+        await expect(publish(['github'], { platform: 'macos', runBuild })).rejects
             .toThrow(`crossbind: the build made no installer of ${path.join(base, 'dist', 'demo.app')}, so nothing went to GitHub Releases.`);
         fs.rmSync(path.join(base, 'dist'), { recursive: true });
         Object.assign(vite, { lacksInstaller: false, lacksUpdate: true });
-        await expect(publish(['github'], { platform: 'macos', runVite })).rejects
+        await expect(publish(['github'], { platform: 'macos', runBuild })).rejects
             .toThrow(`crossbind: the build made no update of ${path.join(base, 'dist', 'demo.app')}, which app.updater takes, so nothing went to GitHub Releases.`);
         expect(github.uploads).toEqual([]);
     });
 
     test('warns where an app would not update from the release: an updater elsewhere, a prerelease, or a private repository', async () => {
         withUpdater('https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json');
-        await publish(['github'], { platform: 'linux', runVite });
+        await publish(['github'], { platform: 'linux', runBuild });
         expect(warned).toEqual([`crossbind: app.updater.url is https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json, not ${LATEST}, so the app does not update from the newest of demo/app's releases.`]);
 
         warned = [];
         withUpdater(LATEST.replace('demo/app', 'Demo/App'));
         state.config.package.version = '1.2.3-beta.1';
         github.isPrivate = true;
-        await publish(['github'], { platform: 'linux', runVite });
+        await publish(['github'], { platform: 'linux', runBuild });
         expect(warned).toEqual([
             'crossbind: 1.2.3-beta.1 is a prerelease, which GitHub never makes the latest release, so no app updates to it.',
             "crossbind: demo/app is private, whose releases GitHub gives no app without a token, so none updates from them.",

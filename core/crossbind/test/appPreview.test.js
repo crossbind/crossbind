@@ -36,6 +36,7 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 function projectWith(config, viteVersion = '8.3.8') {
     fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/core-app-host': '*' } }));
     fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), config);
+    fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
     const vite = upath.join(dir, 'node_modules', 'vite');
     fs.mkdirSync(upath.join(vite, 'bin'), { recursive: true });
     fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: viteVersion, bin: { vite: 'bin/vite.js' } }));

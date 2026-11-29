@@ -105,11 +105,13 @@ export default defineConfig({ plugins: [crossbind()] });
   builds nothing and exits with 1 at a problem. `--send` sends each store's page alone, its listing, screenshots and
   settings, with no build, and `-p` the page of one platform (see [What each store takes](#what-each-store-takes)).
 
-`crossbind app` runs the project's Vite with `CROSSBIND_APP_PLATFORM` set to the platform `-p` names, `macos`, `linux`,
-`windows`, `ios` or `android`; without `-p` it keeps the variable the environment sets, and without that builds this
-machine's desktop app. `--device` sets `CROSSBIND_APP_DEVICE` to the device it names, or to the UDID of the only one
-connected. `vite` and `vite build` take the variables as well, and Vite's own options, such as `--port` or `--mode`,
-pass through `crossbind app` to Vite. It runs the `vite` command of the package `vite` resolves to, or, where that
+`crossbind app` runs the project's tool, which the tool's integration finds by its config file (see
+[Integrations](./extensions.md#integrations)): Vite's, for a project with a `vite.config.js`, runs `vite` and
+`vite build`. It sets `CROSSBIND_APP_PLATFORM` to the platform `-p` names, `macos`, `linux`, `windows`, `ios` or
+`android`; without `-p` it keeps the variable the environment sets, and without that builds this machine's desktop app.
+`--device` sets `CROSSBIND_APP_DEVICE` to the device it names, or to the UDID of the only one connected. `vite` and
+`vite build` take the variables as well, and the tool's own options, as Vite's `--port` or `--mode`, pass through
+`crossbind app` to it. Vite's integration runs the `vite` command of the package `vite` resolves to, or, where that
 package has none, as `@voidzero-dev/vite-plus-core` that vite-plus maps `vite` to, Vite's `cli.js` beside the package's
 entry. A macOS or iOS build fetches Hermes once; Linux, Windows and Android
 apps build in crossbind's linux, windows and android-app images, which carry what they compile and link against (see

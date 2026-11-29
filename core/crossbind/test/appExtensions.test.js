@@ -724,10 +724,32 @@ describe("an extension's integration", () => {
         expect(Object.keys(checked({ claims: () => true, plugin: () => ({}) }))).toEqual(['calls', 'claims', 'plugin']);
         expect(checked({ claims: () => true, plugin: () => ({}) }).calls).toEqual([]);
         const wrapper = { tag: 'metro', wraps: (config) => 'transformer' in config, wrap() { return this.tag; } };
-        expect(() => checked(wrapper)).toThrow(`crossbind: ${where} takes calls, claims, plugin, wraps, wrap; tag is none of them.`);
+        expect(() => checked(wrapper)).toThrow(`crossbind: ${where} takes calls, claims, plugin, wraps, wrap, tool; tag is none of them.`);
         const { tag, ...wrapping } = wrapper;
         expect(Object.keys(checked(wrapping))).toEqual(['wraps', 'wrap']);
         expect(checked({ wraps: () => true, wrap() { return this; } }).wrap()).toHaveProperty('wraps');
+    });
+
+    test('gives the tool crossbind app runs: whether a project has it, its command, the options its build takes and whether it previews', () => {
+        const tool = { owns: ({ project }) => project === '/p', command: (action, args) => ({ script: 'tool.js', args: [action, ...args] }), options: ['mode', 'outDir'], previews: true };
+        const taken = checked({ claims: () => true, plugin: () => ({}), tool }).tool;
+        expect(taken.owns({ project: '/p' })).toBe(true);
+        expect(taken.command('build', ['--x'])).toEqual({ script: 'tool.js', args: ['build', '--x'] });
+        expect(taken).toMatchObject({ options: ['mode', 'outDir'], previews: true });
+        expect(checked({ wraps: () => true, wrap: () => ({}), tool: { owns: () => false, command: () => ({}) } }).tool).toMatchObject({ options: [], previews: false });
+    });
+
+    test("stops on a tool that is no object, lacks owns or command, or names its build's options otherwise", () => {
+        const plugin = { claims: () => true, plugin: () => ({}) };
+        const step = () => {};
+        expect(() => checked({ ...plugin, tool: 'vite' })).toThrow(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step } })).toThrow(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);
+        expect(() => checked({ ...plugin, tool: { owns: 'vite.config.js', command: step } })).toThrow(`crossbind: ${where}'s tool's owns is no function.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, options: ['out-dir'] } })).toThrow(
+            `crossbind: ${where}'s tool.options is no list of the names of the options its build takes, as JavaScript writes them, as ['mode', 'outDir'].`,
+        );
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, previews: 'yes' } })).toThrow(`crossbind: ${where}'s tool.previews is no boolean.`);
     });
 
     test('stops on a mix of the two pairs, half of one, or a step that is no function', () => {
@@ -816,12 +838,8 @@ describe("an extension's publisher", () => {
         expect(() => checked({ platform: 'ios', options: { platform: { help: 'p' } } })).toThrow('crossbind: extensions[0].publisher.options names platform, which is no option of its own: one of letters and digits, starting with a lowercase letter, but platform, help and version.');
         expect(() => checked({ platform: 'ios', options: { version: { help: 'v', value: '<version>' } } })).toThrow('names version, which is no option of its own');
         expect(() => checked({ platform: 'ios', options: { 'release-notes': { help: 'n' } } })).toThrow('names release-notes, which is no option of its own');
-        expect(() => checked({ platform: 'ios', options: { mode: { help: 'm', value: '<mode>' } } })).toThrow(
-            "crossbind: extensions[0].publisher.options names mode, which is an option of the Vite build the upload runs, the command line's --mode: name it otherwise.",
-        );
-        expect(() => checked({ platform: 'ios', options: { logLevel: { help: 'l', value: '<level>' } } })).toThrow("the command line's --log-level: name it otherwise.");
-        // The dev server's alone, which no upload runs.
-        expect(checked({ platform: 'ios', options: { open: { help: 'o' }, port: { help: 'p', value: '<port>' } } }).options).toMatchObject({ open: { help: 'o' }, port: { help: 'p' } });
+        // The options of the build an upload runs are its tool's, which the upload checks: see publish.test.js.
+        expect(checked({ platform: 'ios', options: { mode: { help: 'm', value: '<mode>' }, open: { help: 'o' } } }).options).toMatchObject({ mode: { help: 'm' }, open: { help: 'o' } });
         expect(() => checked({ platform: 'ios', options: { track: 'beta' } })).toThrow('crossbind: extensions[0].publisher.options.track is no option, which is { help } for a flag and { help, value } for one that takes a value.');
         expect(() => checked({ platform: 'ios', options: { track: { help: 't', type: 'string' } } })).toThrow('crossbind: extensions[0].publisher.options.track takes help, value, default; type is none of them.');
         expect(() => checked({ platform: 'ios', options: { draft: { help: 'd', default: 'yes' } } })).toThrow('crossbind: extensions[0].publisher.options.draft.default is no value of an option that takes one');
