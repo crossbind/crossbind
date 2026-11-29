@@ -2,8 +2,9 @@
 // origin is served for the clearing alone, nothing of the project's passed to a source, and its own page, the
 // extension's text, removes the origin's storage, then tells its end with the token the extension loaded it with; the
 // extension then removes its own, the origin's answers, its note and its snapshots' versions, and ends the origin, its
-// window showing the app's page again. On Windows, where a project's service worker may answer before the extension's
-// handler, the web view's own removal does it first. And what Settings' "Projects' data" calls.
+// window showing the app's page again. On Windows the web view's own removal does it first, which closes what holds a
+// database of the origin open, and removes a service worker that a profile kept from before a preview refused one. And
+// what Settings' "Projects' data" calls.
 #include "preview.h"
 
 #include <algorithm>
