@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
-import appSourceFiles, { appSourceImports, isAppSource } from '../src/utils/appSources.js';
+import appSourceFiles, { appSourceDirs, appSourceImports, isAppSource } from '../src/utils/appSources.js';
 
 const project = path.join(path.sep, 'work', 'app');
 
@@ -154,5 +154,20 @@ describe('isAppSource', () => {
         '../other/main.js',
     ])('leaves out %s', (file) => {
         expect(isAppSource(project, path.join(project, file))).toBe(false);
+    });
+});
+
+describe('appSourceDirs', () => {
+    test("names the project's own folders, not what it installs, its hidden folders or what builds write there", () => {
+        const work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-app-source-dirs-')));
+        try {
+            ['src/native', 'app', 'node_modules/pkg', '.crossbind/build', '.git', 'dist', 'build', 'ios', 'android', 'Pods', 'target']
+                .forEach((dir) => fs.mkdirSync(upath.join(work, dir), { recursive: true }));
+            fs.writeFileSync(upath.join(work, 'index.html'), '');
+
+            const dirs = appSourceDirs(work).map((dir) => upath.toUnix(dir)).sort();
+
+            expect(dirs).toEqual([upath.join(work, 'app'), upath.join(work, 'src')]);
+        } finally { fs.rmSync(work, { recursive: true, force: true }); }
     });
 });

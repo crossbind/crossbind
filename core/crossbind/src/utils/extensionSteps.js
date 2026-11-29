@@ -156,11 +156,13 @@ export function checkedPackageSource(packageSource, where, name) {
 const INTEGRATION_KEYS = ['calls', 'claims', 'plugin', 'wraps', 'wrap', 'tool'];
 const INTEGRATION_STEPS = ['claims', 'plugin', 'wraps', 'wrap'];
 const INTEGRATION_PAIRS = [['claims', 'plugin'], ['wraps', 'wrap']];
-const TOOL_KEYS = ['owns', 'command', 'options', 'previews'];
+const TOOL_KEYS = ['owns', 'command', 'options', 'previews', 'devArgs'];
 const TOOL_STEPS = ['owns', 'command'];
 
 // The tool crossbind app runs: owns says whether a project has it, command what runs it for dev or build, options the
-// names of those its build takes, which no publisher's may take, and previews whether crossbind app preview runs on it.
+// names of those its build takes, which no publisher's may take, previews whether crossbind app preview runs on it, and
+// devArgs, of a tool whose dev server leaves the app to crossbind, the arguments that put the server on the port and
+// host crossbind picks.
 function checkedTool(tool, where) {
     if (!isObject(tool)) throw new Error(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
     const unknown = Object.keys(tool).find((key) => !TOOL_KEYS.includes(key));
@@ -173,8 +175,12 @@ function checkedTool(tool, where) {
         throw new Error(`crossbind: ${where}'s tool.options is no list of the names of the options its build takes, as JavaScript writes them, as ['mode', 'outDir'].`);
     }
     if (tool.previews !== undefined && typeof tool.previews !== 'boolean') throw new Error(`crossbind: ${where}'s tool.previews is no boolean.`);
+    assertSteps(`${where}'s tool`, tool, ['devArgs']);
     return {
-        ...Object.fromEntries(TOOL_STEPS.map((step) => [step, tool[step].bind(tool)])), options: [...options], previews: tool.previews === true,
+        ...Object.fromEntries(TOOL_STEPS.map((step) => [step, tool[step].bind(tool)])),
+        options: [...options],
+        previews: tool.previews === true,
+        ...(tool.devArgs ? { devArgs: tool.devArgs.bind(tool) } : {}),
     };
 }
 

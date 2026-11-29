@@ -1,0 +1,80 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import upath from 'upath';
+import { beforeEach, describe, expect, test } from 'vitest';
+import rsbuild from '../../../extensions/rsbuild/crossbind.extension.js';
+import webpack from '../../../extensions/webpack/crossbind.extension.js';
+
+const rsbuildTool = rsbuild().integration.tool;
+const webpackTool = webpack().integration.tool;
+
+let project;
+beforeEach(() => {
+    project = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'app-tools-')));
+});
+
+// The context crossbind's runner hands a tool, with the packages the project has, by name, and their commands' scripts.
+const contextOf = (packages = {}) => ({
+    project,
+    binOf: (name, command) => packages[name]?.[command] ?? null,
+});
+
+describe("Rsbuild's tool", () => {
+    test('is the tool of a project with an Rsbuild config', () => {
+        expect(rsbuildTool.owns(contextOf())).toBe(false);
+        fs.writeFileSync(upath.join(project, 'rsbuild.config.ts'), '');
+
+        expect(rsbuildTool.owns(contextOf())).toBe(true);
+    });
+
+    test("runs rsbuild dev and rsbuild build, with the command line's options, and the dev server on crossbind's port alone", () => {
+        const context = contextOf({ '@rsbuild/core': { rsbuild: '/rsbuild.js' } });
+
+        expect(rsbuildTool.command('dev', ['--mode', 'x'], context)).toEqual({ script: '/rsbuild.js', args: ['dev', '--mode', 'x'] });
+        expect(rsbuildTool.command('build', [], context)).toEqual({ script: '/rsbuild.js', args: ['build'] });
+        expect(rsbuildTool.devArgs({ port: 5174 })).toEqual(['--port', '5174', '--strict-port']);
+        expect(rsbuildTool.devArgs({ port: 5174, host: '192.168.1.5' })).toEqual(['--port', '5174', '--strict-port', '--host', '192.168.1.5']);
+    });
+
+    test('names the package a project without Rsbuild lacks', () => {
+        expect(() => rsbuildTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Rsbuild, which the project does not have: add @rsbuild/core to it.");
+    });
+});
+
+describe("webpack's and Rspack's tool", () => {
+    const packages = { '@rspack/cli': { rspack: '/rspack.js' }, 'webpack-cli': { 'webpack-cli': '/webpack-cli.js' } };
+
+    test('is the tool of a project with an Rspack or a webpack config', () => {
+        expect(webpackTool.owns(contextOf())).toBe(false);
+        fs.writeFileSync(upath.join(project, 'webpack.config.js'), '');
+
+        expect(webpackTool.owns(contextOf())).toBe(true);
+    });
+
+    test("runs Rspack's CLI for an Rspack config: serve in development and build, the dev server on crossbind's port", () => {
+        fs.writeFileSync(upath.join(project, 'rspack.config.mjs'), '');
+        const context = contextOf(packages);
+
+        expect(webpackTool.command('dev', ['--port', '5174'], context)).toEqual({ script: '/rspack.js', args: ['serve', '--mode', 'development', '--port', '5174'] });
+        expect(webpackTool.command('build', [], context)).toEqual({ script: '/rspack.js', args: ['build'] });
+        expect(webpackTool.devArgs({ port: 5174, host: '::' })).toEqual(['--port', '5174', '--host', '::']);
+    });
+
+    test("runs webpack's CLI for a webpack config, whose serve would build for production where the config names no mode", () => {
+        fs.writeFileSync(upath.join(project, 'webpack.config.mjs'), '');
+
+        expect(webpackTool.command('dev', [], contextOf(packages))).toEqual({ script: '/webpack-cli.js', args: ['serve', '--mode', 'development'] });
+        // The command line's own mode comes later, which the CLI takes.
+        expect(webpackTool.command('dev', ['--mode', 'production'], contextOf(packages)).args).toEqual(['serve', '--mode', 'development', '--mode', 'production']);
+        expect(webpackTool.command('build', ['--mode', 'production'], contextOf(packages))).toEqual({ script: '/webpack-cli.js', args: ['build', '--mode', 'production'] });
+    });
+
+    test('names the CLI a project lacks, with the dev server crossbind app dev needs', () => {
+        fs.writeFileSync(upath.join(project, 'rspack.config.js'), '');
+        expect(() => webpackTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Rspack with @rspack/cli, which the project does not have: add it, with @rspack/dev-server for crossbind app dev.");
+
+        fs.rmSync(upath.join(project, 'rspack.config.js'));
+        fs.writeFileSync(upath.join(project, 'webpack.config.js'), '');
+        expect(() => webpackTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's webpack with webpack-cli, which the project does not have: add it, with webpack-dev-server for crossbind app dev.");
+    });
+});

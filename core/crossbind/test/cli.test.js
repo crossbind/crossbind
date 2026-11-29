@@ -153,7 +153,7 @@ setInterval(() => {}, 1000);
         const { status, stdout, stderr } = crossbindWith(UNSET, 'app', 'build', '-p', 'linux');
 
         expect(status).toBe(1);
-        expect(stderr).toContain("crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (vite) finds its tool in");
+        expect(stderr).toContain("crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (rsbuild, vite and webpack) finds its tool in");
         expect(stdout).not.toContain('"args"');
     });
 

@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "afb05ea5e47095b69e2ff37bc35b1bbb16369bfb92a2c7700c0540f6787c3cde"
+      "sha256": "c1c7a0c18f11b634c5d6522c7f2fab2cdc28ea26c63b5e4d6ad5c15259ab40b0"
     },
     {
       "source": "docs/api/build-state.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "9f4256a801b4989a915379924d33e39f3a0f29136da2001efe22b31f8f4c9ed7"
+      "sha256": "c7b2246e965a8e34ac6d39cfca1c9eaa22b00a8c0511a471925f631e0d7c6e72"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -129,7 +129,7 @@
     {
       "source": "docs/playbooks/integration/desktop-app.md",
       "output": "integration/desktop-app.md",
-      "sha256": "2202488b1296a6f49b8ef6d362e7e1141d03248f75fc720c662a5ec12d3c5fd8"
+      "sha256": "7b7f9bbb2f68bb5bef8b6f58aeed5bc6584d538ff87c1dbe6eb5186fd6f22b46"
     },
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",

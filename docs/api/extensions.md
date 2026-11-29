@@ -1752,11 +1752,18 @@ An integration gives one of two pairs:
 A use no integration says yes to stops the tool, naming the project's integrations.
 
 An integration may also give `tool`, what `crossbind app` runs: `owns({ project })`, whether the project has the tool,
-as its config file shows; `command(action, args, { project })`, `{ script, args }`, the script crossbind runs with Node
-for `dev` or `build`, with the arguments the command line gave; `options`, the names of the options the tool's build
-takes, which no store's publisher may take, as an upload hands the build the options no publisher takes; and
-`previews`, whether `crossbind app preview` runs on the tool's dev server. `crossbind app` runs the tool of the one
-integration whose `owns` says yes, and stops naming the integrations where none or two do. Vite's integration has one.
+as its config file shows; `command(action, args, { project, binOf })`, `{ script, args }`, the script crossbind runs
+with Node for `dev` or `build`, with the arguments the command line gave, where `binOf(package, command)` is the script
+of a package's command as the project resolves the package, or null; `options`, the names of the options the tool's
+build takes, which no store's publisher may take, as an upload hands the build the options no publisher takes;
+`previews`, whether `crossbind app preview` runs on the tool's dev server; and `devArgs({ port, host })`, for a dev
+server that leaves the app to crossbind, the arguments that put it on the port crossbind picks, and on the address an
+iPhone or iPad reaches it at, where `host` is given. With `devArgs` crossbind holds the app's session in its own
+process: it opens the app once the server listens, at the server's root, and opens it anew as the native code or the
+page's sources change; the app's end ends the server, and the server's the app. Without it the tool's dev server opens
+the app itself, through `app.dev(tool)`. `crossbind app` runs the tool of the one integration whose `owns` says yes,
+and stops naming the integrations where none or two do. Vite's integration has one, which opens the app itself, and
+Rsbuild's and webpack's have one each, with `devArgs`.
 
 ### What the api gives
 

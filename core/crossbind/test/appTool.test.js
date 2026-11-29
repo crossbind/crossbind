@@ -1,11 +1,14 @@
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import upath from 'upath';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const holder = { integrations: [] };
+const holder = { integrations: [], session: null };
+const appState = { config: { paths: { project: '/project', native: [] } } };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
-vi.mock('../src/state/index.js', () => ({ default: { config: { paths: { project: '/project' } } } }));
+vi.mock('../src/state/index.js', () => ({ default: appState }));
+vi.mock('../src/integration/api.js', () => ({ default: () => ({ app: { dev: (tool) => holder.session(tool) } }) }));
 
 const { appTool, runTool } = await import('../src/actions/appTool.js');
 
@@ -20,10 +23,21 @@ const madeUp = (name) => ({
     },
 });
 
+const madeDir = (prefix) => upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), prefix)));
+const APP_KEYS = ['CROSSBIND_APP_BUILD', 'CROSSBIND_APP_PLATFORM', 'CROSSBIND_APP_DEVICE'];
+const appEnvBefore = Object.fromEntries(APP_KEYS.map((key) => [key, process.env[key]]));
+
 let project;
 beforeEach(() => {
-    project = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'app-tool-')));
+    project = madeDir('app-tool-');
     holder.integrations = [madeUp('alpha'), madeUp('beta'), { name: 'gamma', integration: {} }];
+    appState.config.paths.native = [];
+});
+afterEach(() => {
+    Object.entries(appEnvBefore).forEach(([key, value]) => {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+    });
 });
 
 describe("the tool that builds an app's page", () => {
@@ -33,7 +47,7 @@ describe("the tool that builds an app's page", () => {
         const owner = appTool(project);
 
         expect(owner.name).toBe('beta');
-        expect(owner.context).toEqual({ project });
+        expect(owner.context.project).toBe(project);
         expect(owner.integration.tool.command('build', ['--mode', 'x'], owner.context)).toEqual({ script: 'beta.js', args: ['build', '--mode', 'x'] });
     });
 
@@ -41,6 +55,20 @@ describe("the tool that builds an app's page", () => {
         expect(() => appTool(project)).toThrow(
             `crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (alpha and beta) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, or list the extension for that tool in crossbind.config.js.`,
         );
+    });
+
+    test("finds a package's command as the project resolves the package, for the tool's command to run", () => {
+        const pkg = upath.join(project, 'node_modules', 'made-up-tool');
+        fs.mkdirSync(upath.join(pkg, 'bin'), { recursive: true });
+        fs.writeFileSync(upath.join(pkg, 'package.json'), JSON.stringify({ name: 'made-up-tool', bin: { 'made-up': './bin/cli.js' } }));
+        fs.writeFileSync(upath.join(pkg, 'bin', 'cli.js'), '');
+        fs.writeFileSync(upath.join(project, 'beta.config.js'), '');
+
+        const { context } = appTool(project);
+
+        expect(fs.realpathSync(context.binOf('made-up-tool', 'made-up'))).toBe(fs.realpathSync(upath.join(pkg, 'bin', 'cli.js')));
+        expect(context.binOf('made-up-tool', 'other')).toBeNull();
+        expect(context.binOf('missing-tool', 'missing')).toBeNull();
     });
 
     test('names both tools a project has', () => {
@@ -64,5 +92,130 @@ describe('a run of the tool', () => {
         const ran = JSON.parse(fs.readFileSync(out, 'utf8'));
         expect(ran).toMatchObject({ args: ['build', '--mode', 'staging'], mark: 'given' });
         expect(upath.normalize(fs.realpathSync(ran.cwd))).toBe(upath.normalize(fs.realpathSync(project)));
+    });
+});
+
+// A port the system has free now, for a made-up dev server to listen on.
+const freePort = () => new Promise((resolve) => {
+    const server = net.createServer().listen(0, 'localhost', () => {
+        const { port } = server.address();
+        server.close(() => resolve(port));
+    });
+});
+
+const accepts = (port) => new Promise((resolve) => {
+    const socket = net.connect({ port, host: 'localhost' });
+    socket.once('connect', () => {
+        socket.destroy();
+        resolve(true);
+    });
+    socket.once('error', () => resolve(false));
+});
+
+// A made-up tool whose dev server leaves the app to crossbind: it records its arguments, listens on the port they give,
+// and with `exit` ends by itself. Its script lies outside the project, which the session watches.
+function servingTool({ exit = null } = {}) {
+    const dir = madeDir('app-tool-server-');
+    const script = upath.join(dir, 'server.js');
+    const out = upath.join(dir, 'args.json');
+    fs.writeFileSync(script, [
+        'const args = process.argv.slice(2);',
+        `require('node:fs').writeFileSync(${JSON.stringify(out)}, JSON.stringify(args));`,
+        "const hostAt = args.lastIndexOf('--host');",
+        "require('node:net').createServer((socket) => socket.end()).listen(Number(args[args.lastIndexOf('--port') + 1]), hostAt === -1 ? 'localhost' : args[hostAt + 1]);",
+        exit ? `setTimeout(() => process.exit(${exit.code}), ${exit.afterMs});` : '',
+    ].join('\n'));
+    const tool = {
+        command: (action, args) => ({ script, args: [action, ...args] }),
+        devArgs: ({ port, host }) => ['--port', String(port), ...(host ? ['--host', host] : [])],
+    };
+    return { owner: { integration: { tool }, context: { project } }, args: () => JSON.parse(fs.readFileSync(out, 'utf8')) };
+}
+
+// A stand-in for the app's session, which records what crossbind asks of it; `opened` and `changed` act as the app would,
+// and `host` is where an iPhone or iPad would reach the dev server.
+function standInSession(calls, { opened = () => {}, changed = () => {}, host } = {}) {
+    return (tool) => ({
+        host(requested) {
+            calls.push(['host', requested]);
+            return host;
+        },
+        begin: () => calls.push(['begin', process.env.CROSSBIND_APP_PLATFORM]),
+        async open(where) {
+            calls.push(['open', where]);
+            opened(tool);
+            return true;
+        },
+        async changed(file) {
+            calls.push(['changed', file]);
+            changed(tool, file);
+            return null;
+        },
+        async stop() {
+            calls.push(['stop']);
+        },
+    });
+}
+
+describe("a dev run of a tool whose dev server leaves the app to crossbind's own session", () => {
+    test("starts the server on the port asked for, opens the app once it listens, and ends the server as the app ends", async () => {
+        const port = await freePort();
+        const server = servingTool();
+        const calls = [];
+        holder.session = standInSession(calls, { opened: (tool) => setTimeout(() => tool.end(0), 100) });
+
+        const code = await runTool(server.owner, 'dev', ['--port', String(port), '--mode', 'development'], { ...process.env, CROSSBIND_APP_PLATFORM: 'macos' });
+
+        expect(code).toBe(0);
+        expect(server.args()).toEqual(['dev', '--port', String(port), '--port', String(port), '--mode', 'development']);
+        expect(calls.filter(([name]) => name !== 'changed')).toEqual([['host', undefined], ['begin', 'macos'], ['open', { port, base: '/' }]]);
+        expect(await accepts(port)).toBe(false);
+    });
+
+    test('puts the server on the address the session names for an iPhone or iPad, and asks there whether it listens', async () => {
+        const port = await freePort();
+        const server = servingTool();
+        const calls = [];
+        holder.session = standInSession(calls, { host: '127.0.0.1', opened: (tool) => setTimeout(() => tool.end(0), 100) });
+
+        const code = await runTool(server.owner, 'dev', ['--port', String(port), '--host', '127.0.0.1'], process.env);
+
+        expect(code).toBe(0);
+        expect(server.args()).toEqual(['dev', '--port', String(port), '--host', '127.0.0.1', '--port', String(port), '--host', '127.0.0.1']);
+        expect(calls).toContainEqual(['host', '127.0.0.1']);
+        expect(calls).toContainEqual(['open', { port, base: '/' }]);
+    });
+
+    test("ends the app as the server ends by itself, and gives the server's exit code", async () => {
+        const port = await freePort();
+        const server = servingTool({ exit: { code: 4, afterMs: 500 } });
+        const calls = [];
+        holder.session = standInSession(calls);
+
+        const code = await runTool(server.owner, 'dev', ['--port', String(port)], process.env);
+
+        expect(code).toBe(4);
+        expect(calls.at(-1)).toEqual(['stop']);
+    });
+
+    test("hands the session an edit of the native code once the app is open", async () => {
+        const port = await freePort();
+        const native = upath.join(project, 'src', 'native');
+        fs.mkdirSync(native, { recursive: true });
+        appState.config.paths.native = [native];
+        const edited = upath.join(native, 'sample.cpp');
+        const server = servingTool();
+        const calls = [];
+        holder.session = standInSession(calls, {
+            opened: () => setTimeout(() => fs.writeFileSync(edited, 'int sample();'), 200),
+            changed: (tool, file) => {
+                if (file === edited) tool.end(0);
+            },
+        });
+
+        const code = await runTool(server.owner, 'dev', ['--port', String(port)], process.env);
+
+        expect(code).toBe(0);
+        expect(calls).toContainEqual(['changed', edited]);
     });
 });
