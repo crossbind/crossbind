@@ -199,13 +199,15 @@ export async function checkClearing(run) {
     await closePreview();
     await openSession(snapshot.session, snapshot.origin);
     report.filled = await step('project', { do: 'fill', mark: 'cleared' });
-    // A preview registers no service worker: each platform refuses the project's in its own words, and its source is
-    // asked nothing; the worker's file is the project's all the same, to a page that asks for it as a fetch or a script.
+    // A preview registers no service worker, classic or a module: each platform refuses the project's in its own words,
+    // and its source is asked nothing; the worker's file is the project's all the same, to a page that asks for it as a
+    // fetch or a script.
     const workerFetches = () => cloud.calls.filter((call) => call.host === 'snapshots' && call.call === `GET /${snapshot.session.id}/e2e-worker.js`).length;
     const fetchesBefore = workerFetches();
     report.worker = await step('project', { do: 'worker' });
-    expect(WORKER_REFUSALS[platform].test(report.worker) && workerFetches() === fetchesBefore,
-        `the project's service worker on ${platform} answered ${report.worker}, its source asked for it ${workerFetches() - fetchesBefore} times`);
+    report.moduleWorker = await step('project', { do: 'worker', type: 'module' });
+    expect([report.worker, report.moduleWorker].every((answered) => WORKER_REFUSALS[platform].test(answered)) && workerFetches() === fetchesBefore,
+        `the project's service workers on ${platform}, classic and a module, answered ${JSON.stringify([report.worker, report.moduleWorker])}, its source asked for the script ${workerFetches() - fetchesBefore} times`);
     const workerFile = await step('project', { do: 'fetched', path: '/e2e-worker.js' });
     const workerScript = await step('project', { do: 'script', path: '/e2e-worker.js' });
     expect(workerFile.status === 200 && workerFile.text === CLEARING_FILES['e2e-worker.js'] && workerScript === 'loaded',
