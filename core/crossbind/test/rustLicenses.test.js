@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
@@ -213,6 +214,35 @@ describe('rustNotice', () => {
         expect(notice.version).toBe('1.99.1');
         expect(notice.licenseText.match(/^=== .+ ===$/gm)).toEqual([
             '=== COPYRIGHT-library.html ===', '=== licenses/Apache-2.0.txt ===', '=== licenses/MIT.txt ===', '=== licenses/Unicode-3.0.txt ===',
+        ]);
+    });
+
+    test("keeps the toolchain's own notice as text: every license it names and every crate it tells of, with no markup", () => {
+        const dir = upath.join(work, 'rust');
+        fs.mkdirSync(upath.join(dir, 'licenses'), { recursive: true });
+        // An excerpt of Rust 1.99.1's share/doc/rust/COPYRIGHT-library.html: its in-tree files and its first crate.
+        fs.copyFileSync(upath.join(upath.dirname(fileURLToPath(import.meta.url)), 'rustCopyrightLibrary.html'), upath.join(dir, 'COPYRIGHT-library.html'));
+        ['Apache-2.0', 'BSD-2-Clause', 'MIT', 'Unicode-3.0', 'GPL-3.0-or-later'].forEach((id) => fs.writeFileSync(upath.join(dir, 'licenses', `${id}.txt`), `${id} text`));
+
+        const { licenseText } = rustNotice(dir);
+        const [notice] = licenseText.split('\n\n=== licenses/');
+
+        [
+            'Copyright notices for The Rust Standard Library',
+            'License: Apache-2.0 OR MIT',
+            'License: Unicode-3.0',
+            'License: BSD-2-Clause AND (Apache-2.0 OR MIT)',
+            '📦 aho-corasick-1.1.4',
+            'License: Unlicense OR MIT',
+            'Authors: Andrew Gallant <jamslam@gmail.com>',
+            'documentation files (the "Software"), to deal',
+            'This is free and unencumbered software released into the public domain.',
+        ].forEach((line) => expect(notice).toContain(line));
+        // Its tags gone and its entities read: an address its text gives between < and > stays.
+        expect(notice).not.toMatch(/<\/?(?:html|head|body|meta|title|h\d|p|b|a|code|div|ul|li|details|summary|pre)\b[^>]*>/i);
+        expect(notice).not.toMatch(/&(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/i);
+        expect(licenseText.match(/^=== .+ ===$/gm)).toEqual([
+            '=== COPYRIGHT-library.html ===', '=== licenses/Apache-2.0.txt ===', '=== licenses/BSD-2-Clause.txt ===', '=== licenses/MIT.txt ===', '=== licenses/Unicode-3.0.txt ===',
         ]);
     });
 
