@@ -34,7 +34,7 @@ async function checkDialog() {
 
 export async function checkPreview(initNative) {
     say('load', {
-        isReload, ticks, greeting, platform: import.meta.env.CROSSBIND_APP_PLATFORM, device: device.platform, origin: location.origin, secure: isSecureContext,
+        isReload, ticks, greeting, platform: process.env.CROSSBIND_APP_PLATFORM, device: device.platform, origin: location.origin, secure: isSecureContext,
     });
     try {
         if (initNative) await initNative();

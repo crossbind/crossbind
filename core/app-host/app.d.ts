@@ -26,7 +26,14 @@ declare module 'crossbind/app' {
     export const app: typeof ownApp & typeof activities & typeof files & typeof links;
 }
 
-// The platform the page is built for, which crossbind's Vite plugin sets, so the build leaves out the others' code.
-interface ImportMetaEnv {
-    readonly CROSSBIND_APP_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
+// The platform the page is built for, which the integration of the tool that builds it sets, so the build leaves out
+// the others' code. Each declaration is as @types/node's, which it merges with where the page has them.
+declare namespace NodeJS {
+    interface ProcessEnv {
+        readonly CROSSBIND_APP_PLATFORM?: 'macos' | 'windows' | 'linux' | 'ios' | 'android';
+    }
+    interface Process {
+        env: ProcessEnv;
+    }
 }
+declare var process: NodeJS.Process;
