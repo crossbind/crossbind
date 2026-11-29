@@ -20,10 +20,11 @@ crossbind licenses --platform linux -e node --package
                                    # the project's code and the data it ships
 crossbind licenses --platform wasm --notices --sbom
                                    # a wasm module's notices, with the same relinking steps
-# --platform additionally rows up vendored copies (GDAL's own libpng and giflib) and the
+# --platform additionally rows up vendored copies (GDAL's own libpng and giflib), the
 # statically linked toolchain runtime (Emscripten and LLVM's libc++ for wasm, with crossbind's
 # runtime its glue bundles, wasi-libc for wasi, libc++ and mingw-w64 for Linux and Windows
-# addons). Without it, --notices and --sbom
+# addons) and the build's Rust: each crate it links and Rust's standard library (rust.md,
+# "Licenses"). Without it, --notices and --sbom
 # warn when a library vendors copies. The relinking steps link the tag of licenses.sourceTag
 # (crossbind-config.md), {name}@{version} unless the project sets another.
 ```
