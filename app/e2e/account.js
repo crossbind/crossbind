@@ -43,6 +43,13 @@ async function shot(name) {
 }
 
 const rows = () => [...area().querySelectorAll('.rows > button.row')];
+const tabs = () => document.querySelector('nav.areas');
+// A touch as its user's on Android, on a control found by its words: brought into view first, as its user scrolls to
+// it, as a touch lands where the control shows.
+async function touch(name, within = area()) {
+    (await control('button', name, within)).scrollIntoView({ block: 'center' });
+    return toRun('touch', { words: name });
+}
 const nameOfRow = (row) => row.querySelector('.main')?.firstChild?.textContent ?? '';
 const listed = () => rows().map((row) => ({ name: nameOfRow(row), sub: textIn(row, '.sub') }));
 const rowOf = (name) => waitFor(() => rows().find((row) => nameOfRow(row) === name), SHEET_MS, `the row of ${name}`);
@@ -459,7 +466,7 @@ async function sheetInHiddenArea() {
     const openInHidden = await waitFor(() => !document.querySelector('main.view[hidden] dialog[open]'), PRESS_MS, 'the sheet closed')
         .then(() => 0, () => document.querySelectorAll('main.view[hidden] dialog[open]').length);
     const { isAndroid } = await toRun('sessions');
-    if (isAndroid) await toRun('touch', { words: 'Settings' }).catch(() => null);
+    if (isAndroid) await touch('Settings', tabs()).catch(() => null);
     else await go('Settings');
     const took = await waitFor(() => area()?.getAttribute('aria-label') === 'Settings', PRESS_MS, 'Settings after a press').then(() => true, () => false);
     // A run that found a sheet left open goes on as its Cancel would.
@@ -519,12 +526,12 @@ async function back({ leave }) {
     // Each opens by a touch, as its user's: an entry the page adds with no activation of its user's is one Android's
     // Back skips.
     await go('Settings');
-    await toRun('touch', { words: 'Licenses' });
+    await touch('Licenses');
     await control('button', '‹ Settings');
     await toRun('back');
     const page = Boolean(await waitFor(() => find('button', 'Licenses', area()), SHEET_MS, 'Settings after Back on Licenses'));
     await go('Projects');
-    await toRun('touch', { words: SIGN_IN });
+    await touch(SIGN_IN);
     await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
     await toRun('back');
     const closed = Boolean(await waitFor(() => !sheet(SIGN_IN), SHEET_MS, 'the sign-in closed by Back'));
