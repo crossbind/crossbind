@@ -52,11 +52,14 @@ export function cargoBuildInvocation({
     // rustc links the std that was compiled with the same features. Without one - no pinned
     // artifact, or a host on a different rustc - mt still rebuilds std the nightly way.
     const buildStd = isMt && !sysroot;
+    // JSON messages on stdout name each unit and where it went, which tells what the target links (rustLicenses.js);
+    // cargo still renders the compiler's diagnostics on stderr.
     const args = [
         ...(buildStd ? ['+nightly'] : []),
         'build', '--release', '--target', triple,
         ...(buildStd ? ['-Zbuild-std=std,panic_abort'] : []),
         '--target-dir', targetDir, '--manifest-path', manifestPath,
+        '--message-format=json-render-diagnostics',
     ];
     // Flags travel as data, not as an environment patch: cargo ignores RUSTFLAGS outright when
     // CARGO_ENCODED_RUSTFLAGS is set, so inheriting the caller's environment here used to let a

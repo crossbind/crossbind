@@ -52,7 +52,7 @@ import { cargoHome } from './utils/runCargo.js';
 import { containerRootOf, sourceRoot } from './utils/runPackageSource.js';
 import { importSchemesOf, sourceNamesOf } from './utils/packageSources.js';
 import { cleanDepsCache } from './utils/dependencyRebuild.js';
-import collectLicenseRows, { missingNotices, vendoringLibraries } from './actions/licenses.js';
+import collectLicenseRows, { missingNotices, missingTexts, vendoringLibraries } from './actions/licenses.js';
 import { formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
 import findFiles from './utils/findFiles.js';
@@ -335,7 +335,10 @@ program.command('licenses')
                 .map((row) => ({ row, result: validateSpdx(row.license) }))
                 .filter(({ result }) => !result.isValid);
             invalid.forEach(({ row, result }) => console.error(`x ${row.name} (${row.npmName}): ${result.error}`));
-            const unnoticed = missingNotices(rows, { platform: options.platform, runtimeEnv: options.runtimeEnv });
+            const unnoticed = [
+                ...missingNotices(rows, { platform: options.platform, runtimeEnv: options.runtimeEnv }),
+                ...missingTexts(rows),
+            ];
             unnoticed.forEach((problem) => console.error(problem));
             if (invalid.length > 0 || unnoticed.length > 0) process.exit(1);
             console.log('✓ all license fields are valid SPDX');

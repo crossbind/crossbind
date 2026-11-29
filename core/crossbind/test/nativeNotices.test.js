@@ -72,4 +72,11 @@ describe("a native build's toolchain notices", () => {
 
         expect(run).not.toHaveBeenCalled();
     });
+
+    test.each(['win32', 'linux', 'linuxmusl', 'android'])("copy, from the %s image, the notice of Rust's standard library and its version", (platform) => {
+        const script = scriptFor({ platform, arch: 'x64' });
+
+        expect(script).toContain(`if [ -f /opt/licenses/rust/COPYRIGHT-library.html ]; then mkdir -p toolchain-licenses/${platform}/rust && cp /opt/licenses/rust/COPYRIGHT-library.html toolchain-licenses/${platform}/rust/ && cp -r /opt/licenses/rust/licenses toolchain-licenses/${platform}/rust/; fi`);
+        expect(script).toContain(`rustc --version > toolchain-licenses/${platform}/rust/rustc-version.txt`);
+    });
 });

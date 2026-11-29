@@ -5,7 +5,8 @@ import logger from '../utils/logger.js';
 import { cargoTripleFor } from '../utils/cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from '../utils/rustMt.js';
 import generateRustBridge from '../utils/rustBridgeGen.js';
-import runCargo from '../utils/runCargo.js';
+import runCargo, { recordRustBuild } from '../utils/runCargo.js';
+import { RUST_LICENSES } from '../utils/rustLicenses.js';
 import { sysrootFor } from '../utils/rustSysroot.js';
 
 // buildType 'cargo': build a Rust staticlib on the host for the target's triple and stage it
@@ -54,7 +55,7 @@ export default function buildCargo(target, libdir) {
         sysroot,
     });
     const build = runCargo(args, {
-        rustflags, panic, allowUnstable, target,
+        rustflags, panic, allowUnstable, target, messages: true,
     });
     if (build.status !== 0) {
         const how = sysroot ? ' (prebuilt sysroot)' : ` (is the target installed? rustup target add ${triple})`;
@@ -69,6 +70,10 @@ export default function buildCargo(target, libdir) {
     }
     fs.mkdirSync(`${libdir}/lib`, { recursive: true });
     fs.copyFileSync(built, `${libdir}/lib/lib${libName}.a`);
+    // Beside the prebuilt, which a package publishes and a consumer's licenses read.
+    recordRustBuild(target, {
+        messages: build.stdout, targetDir, triple, file: `${libdir}/${RUST_LICENSES}`, toolchain: args.filter((arg) => arg.startsWith('+')),
+    });
 
     fs.mkdirSync(`${libdir}/include`, { recursive: true });
     (exp.headers ?? []).forEach((header) => {

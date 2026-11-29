@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { validateSpdx } from '../src/utils/licenseReport.js';
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { default: collectLicenseRows, missingNotices } = await import('../src/actions/licenses.js');
+const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
 
@@ -729,5 +729,114 @@ describe('missingNotices', () => {
     // A library's list names the runtime a binary of it links; that binary's own list carries the notices.
     test('asks nothing of a list that is no binary', () => {
         expect(missingNotices(rows, { platform: 'win32', runtimeEnv: null })).toEqual([]);
+    });
+});
+
+describe('collectLicenseRows for a build with Rust', () => {
+    const CRATES_IO = 'registry+https://github.com/rust-lang/crates.io-index';
+    let work;
+
+    beforeEach(() => {
+        work = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-rust-rows-')));
+        state.config = { allDependencies: [], paths: { build: upath.join(work, 'build'), cache: upath.join(work, 'cache') } };
+        state.targets = [];
+    });
+
+    afterEach(() => {
+        fs.rmSync(work, { recursive: true, force: true });
+    });
+
+    // An archive a Rust build made, with the record of what it links that its build wrote beside it, unless it is none.
+    const archive = (dir, file, crates) => {
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(upath.join(dir, file), 'archive');
+        if (crates) fs.writeFileSync(upath.join(dir, 'rust-licenses.json'), JSON.stringify({ crates }));
+    };
+    const appArchive = (crates, triple = 'wasm32-unknown-emscripten') => archive(
+        upath.join(work, 'cache', 'rust-bridges', '_app_super', 'target', triple, 'release'),
+        'libcrossbind_app_super.a',
+        crates,
+    );
+    const rustNoticeOf = (platform) => {
+        const dir = upath.join(work, 'build', 'toolchain-licenses', platform, 'rust');
+        fs.mkdirSync(upath.join(dir, 'licenses'), { recursive: true });
+        fs.writeFileSync(upath.join(dir, 'COPYRIGHT-library.html'), '<p>License: Apache-2.0 OR MIT</p>');
+        fs.writeFileSync(upath.join(dir, 'licenses', 'MIT.txt'), 'MIT License');
+        fs.writeFileSync(upath.join(dir, 'rustc-version.txt'), 'rustc 1.99.1 (58cf8f9c3 2026-10-13)\n');
+    };
+    const SEMVER = {
+        name: 'semver', version: '1.0.28', source: CRATES_IO, license: 'MIT OR Apache-2.0', licenseText: '=== LICENSE-MIT ===\n\nPermission',
+    };
+
+    test("lists each crate a wasm module's Rust links and Rust's own library, with the texts the build kept", async () => {
+        appArchive([SEMVER]);
+        rustNoticeOf('wasm');
+
+        const rows = await collectLicenseRows('wasm');
+
+        expect(rows.map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes', 'rust-std', 'semver']);
+        expect(rows.find((row) => row.name === 'semver')).toMatchObject({
+            nativeVersion: '1.0.28',
+            license: 'MIT OR Apache-2.0',
+            sourceUrl: 'https://crates.io/crates/semver/1.0.28',
+            purl: 'pkg:cargo/semver@1.0.28',
+            licenseText: SEMVER.licenseText,
+        });
+        expect(rows.find((row) => row.name === 'rust-std')).toMatchObject({
+            nativeVersion: '1.99.1',
+            license: 'Apache-2.0 OR MIT',
+            licenseText: expect.stringContaining('=== COPYRIGHT-library.html ==='),
+        });
+        rows.forEach((row) => expect(validateSpdx(row.license).isValid).toBe(true));
+        expect(missingTexts(rows)).toEqual([]);
+    });
+
+    test("lists the crates a Rust package's prebuilt links for a native platform, each once, beside the app's own", async () => {
+        const conformance = upath.join(work, 'conformance-rust');
+        state.config.allDependencies = [{ general: { name: 'confrust' }, export: { type: 'cargo' }, paths: { project: conformance, output: upath.join(conformance, 'dist') } }];
+        archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
+        fs.writeFileSync(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'rust-licenses.json'), JSON.stringify({
+            crates: [SEMVER, { ...SEMVER, name: 'memchr', version: '2.7.6', license: 'Unlicense OR MIT' }],
+        }));
+        appArchive([SEMVER], 'aarch64-apple-darwin');
+        rustNoticeOf('darwin');
+
+        const rows = await collectLicenseRows('darwin');
+
+        expect(rows.map((row) => row.name)).toEqual(['memchr', 'rust-std', 'semver']);
+    });
+
+    test('lists no Rust for a build with none', async () => {
+        rustNoticeOf('wasm');
+
+        expect((await collectLicenseRows('wasm')).map((row) => row.name)).toEqual(['crossbind', 'emscripten', 'llvm-runtimes']);
+    });
+
+    test('stops at Rust built before its build recorded what it links, instead of leaving its crates out', async () => {
+        appArchive(null);
+
+        await expect(collectLicenseRows('wasm')).rejects.toThrow(/the Rust of this project's build \(.+\) was built before crossbind recorded the crates it links; build it again for wasm/);
+    });
+
+    test('names the Rust package whose prebuilt was built before its build recorded what it links', async () => {
+        const conformance = upath.join(work, 'conformance-rust');
+        state.config.allDependencies = [{
+            general: { name: 'confrust' }, package: { name: '@crossbind/conformance-rust' }, export: { type: 'cargo' }, paths: { project: conformance, output: upath.join(conformance, 'dist') },
+        }];
+        archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
+
+        await expect(collectLicenseRows('darwin')).rejects.toThrow(/the Rust of @crossbind\/conformance-rust \(.+darwin-arm64-mt-release\) was built before/);
+    });
+
+    test("fails a check on a crate whose source holds no license text, and on Rust's own library with no notice", async () => {
+        appArchive([{ ...SEMVER, licenseText: null }]);
+
+        const rows = await collectLicenseRows('wasm');
+
+        expect(rows.find((row) => row.name === 'semver').licenseNotes).toContain('its source holds no license text');
+        expect(missingTexts(rows)).toEqual([
+            'x rust-std: no notice of Rust\'s standard library was copied beside the build; a build whose cargo runs, or which links in a toolchain image, copies its toolchain\'s',
+            'x semver 1.0.28: its source, as cargo fetched it, holds no license text',
+        ]);
     });
 });

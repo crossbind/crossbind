@@ -168,7 +168,8 @@ describe('buildAppRustCrates', () => {
         fs.writeFileSync(path.join(work, 'crossbind.cargo.lock'), PINNED_LOCK);
         const { buildAppRustCrates, spawnSync } = await importFresh();
         let seen;
-        spawnSync.mockImplementation(() => {
+        spawnSync.mockImplementation((command) => {
+            if (command !== 'cargo') return { status: 0 };
             seen = fs.readFileSync(path.join(cacheDir, 'rust-bridges/_app_super/Cargo.lock'), 'utf8');
             fakeCargoOutput();
             return { status: 0 };

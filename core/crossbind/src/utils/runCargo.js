@@ -11,6 +11,7 @@ import { DOCKER_RUN_SECURITY_ARGS } from './dockerSecurity.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 import assertExecContainer from './execContainer.js';
 import { remoteExecParams, baseMount } from './remoteRunner.js';
+import { copyHostRustNotice, linkedCrates, writeRustLicenses } from './rustLicenses.js';
 import { runnerFor } from './selectRunner.js';
 
 // Every cargo invocation crossbind makes goes through here.
@@ -177,7 +178,32 @@ function createHint(name, base, home, image) {
     ].join('\n');
 }
 
-export default function runCargo(args, { cwd, rustflags = [], panic, capture = false, maxBuffer, allowUnstable = false, target } = {}) {
+// A build's JSON messages (`messages`) are one line for each unit cargo compiled or found fresh.
+const MESSAGES_MAX_BUFFER = 256 * 1024 * 1024;
+
+// rustc as a LOCAL cargo run finds it: the toolchain rustup picks from the same neutral folder and environment.
+export function rustcOnHost(args) {
+    const workdir = neutralCwd();
+    fs.mkdirSync(workdir, { recursive: true });
+    return spawnSync('rustc', args, { cwd: workdir, env: allowedEnv(), encoding: 'utf8' });
+}
+
+// What a cargo build linked, recorded in `file` beside the archive it made, and, where cargo ran on this machine, the
+// notice of the Rust it linked; a toolchain image's link copies its own (rustNoticeScript). `toolchain` is the
+// `+<toolchain>` the build named, if any.
+export function recordRustBuild(target, {
+    messages, targetDir, triple, file, toolchain = [],
+}) {
+    writeRustLicenses(file, linkedCrates(messages ?? '', { targetDir, triple, toHost: toHostPath }));
+    if (cargoRunner(target) !== 'LOCAL') return;
+    copyHostRustNotice(state.config?.paths?.build, target.platform, (args) => rustcOnHost([...toolchain, ...args]));
+}
+
+// `capture` takes all cargo says; `messages` takes its stdout alone, which a build's --message-format=json fills, and
+// leaves its progress and diagnostics on the terminal.
+export default function runCargo(args, {
+    cwd, rustflags = [], panic, capture = false, messages = false, maxBuffer, allowUnstable = false, target,
+} = {}) {
     const home = cargoHome();
     const workdir = cwd ?? neutralCwd();
     fs.mkdirSync(home, { recursive: true });
@@ -186,8 +212,11 @@ export default function runCargo(args, { cwd, rustflags = [], panic, capture = f
     assertCleanConfigChain(home, workdir);
 
     const runner = cargoRunner(target);
-    const stdio = capture ? ['ignore', 'pipe', 'pipe'] : 'inherit';
-    const options = { stdio, ...(capture ? { encoding: 'utf8' } : {}), ...(maxBuffer ? { maxBuffer } : {}) };
+    let stdio = 'inherit';
+    if (capture) stdio = ['ignore', 'pipe', 'pipe'];
+    else if (messages) stdio = ['ignore', 'pipe', 'inherit'];
+    const buffer = maxBuffer ?? (messages ? MESSAGES_MAX_BUFFER : undefined);
+    const options = { stdio, ...(capture || messages ? { encoding: 'utf8' } : {}), ...(buffer ? { maxBuffer: buffer } : {}) };
 
     if (runner === 'LOCAL') {
         return spawnSync('cargo', args, {
