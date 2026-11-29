@@ -10,6 +10,8 @@ import {
 } from '../../app-preview/src/project-steps.js';
 
 const DIALOG = "crossbind e2e: the app's own dialog, after a preview";
+// How long a page waits to see whether a move of its history took it.
+const STAYED_MS = 2000;
 // The first page of a served origin, the one URL a step sends the page to.
 const SERVED = /^(crossbind:\/\/[0-9a-f]{32}\/|http:\/\/[0-9a-f]{32}\.localhost\/)$/;
 
@@ -114,6 +116,8 @@ const STEPS = {
     fillScreen: () => invoke('e2e-hooks.fillScreen'),
     served: ({ origin }) => invoke('e2e-hooks.served', { name: origin }),
     close: () => preview.close(),
+    // How many entries the page's history holds, back and forward.
+    history: async () => ({ length: history.length }),
     // A request of an origin, as a page of the app's could make one: its status, or why it failed.
     fetched: ({ url }) => fetch(url, { cache: 'no-store' }).then((answer) => `${answer.status}`, (error) => `${error.name}`),
 };
@@ -142,6 +146,14 @@ async function run() {
             const asked = await outcome(preview.clearData(step.project));
             if (asked.error === undefined) return;
             await ask('/report', { event: 'clearData', error: asked.error });
+            continue;
+        }
+        // The page's own history.back(), as a context menu's Back or Alt+Left goes back, once reported: a page that stays,
+        // as one with no history behind it, takes the run's steps again once a move would have taken it.
+        if (step.do === 'back') {
+            await ask('/report', { id: step.id, value: 'going' });
+            history.back();
+            await new Promise((resolve) => { setTimeout(resolve, STAYED_MS); });
             continue;
         }
         if (step.do === 'go' || step.do === 'closeWindow') {
