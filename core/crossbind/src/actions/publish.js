@@ -33,7 +33,7 @@ export const publishersOf = (extensions) => withListed(builtInPublishers(), exte
 
 // The store the command names first, before the options, else the last publisher that says it is the one of the platform
 // -p, or CROSSBIND_APP_PLATFORM, names, and the arguments after it. A store named after the options, of those crossbind
-// knows, is refused, as Vite would take it.
+// knows, is refused, as the project's tool would take it.
 export function storeOf(args, platform, envPlatform, publishers = []) {
     const [first, ...rest] = args;
     const named = first !== undefined && !first.startsWith('-') ? first : null;
@@ -83,8 +83,19 @@ export function publishPlatforms(chain, platform, envPlatform, host = process.pl
     throw new Error(`crossbind: ${takes}: name one with -p.`);
 }
 
-// The options of each publisher of an upload, as the command line gives them, and the arguments Vite takes. An option
-// that another publisher takes is refused, naming whose it is; any other goes on to Vite.
+// A publisher's option of a name the build of the project's tool takes is refused: the command line's option could go to
+// only one of the two.
+function assertOwnOptions(chain, toolName, toolOptions) {
+    for (const { name, publisher } of chain) {
+        const taken = Object.keys(publisher.options).find((option) => toolOptions.includes(option));
+        if (taken) {
+            throw new Error(`crossbind: ${name} takes --${kebab(taken)}, an option of ${possessive(toolName)} build too, which the upload runs with the options no publisher takes: ${name} names it otherwise.`);
+        }
+    }
+}
+
+// The options of each publisher of an upload, as the command line gives them, and the arguments the project's tool
+// takes. An option that another publisher takes is refused, naming whose it is; any other goes on to the tool.
 export function publishOptions(chain, args, publishers) {
     const kinds = new Map();
     chain.forEach(({ name, publisher }) => Object.entries(publisher.options).forEach(([option, { value }]) => {
@@ -96,7 +107,7 @@ export function publishOptions(chain, args, publishers) {
     }));
     const given = new Map(chain.map(({ name }) => [name, new Map()]));
     const foreign = new Map();
-    const viteArgs = [];
+    const toolArgs = [];
     for (let index = 0; index < args.length; index += 1) {
         const match = /^--([a-z][a-z0-9-]*)(?:=(.*))?$/s.exec(args[index]);
         const option = match && camel(match[1]);
@@ -104,7 +115,7 @@ export function publishOptions(chain, args, publishers) {
         if (owners.length === 0) {
             const other = match && publishers.find(({ publisher }) => Object.hasOwn(publisher.options, option));
             if (other) foreign.set(other.name, [...(foreign.get(other.name) ?? []), `--${match[1]}`]);
-            else viteArgs.push(args[index]);
+            else toolArgs.push(args[index]);
             continue;
         }
         const { value: placeholder } = owners.at(-1).publisher.options[option];
@@ -126,7 +137,7 @@ export function publishOptions(chain, args, publishers) {
     }
     const options = Object.fromEntries(chain.map(({ name, publisher }) => [name, Object.fromEntries(Object.entries(publisher.options)
         .map(([option, { value, default: fallback }]) => [option, given.get(name).get(option) ?? (value === null ? false : fallback)]))]));
-    return { options, viteArgs };
+    return { options, toolArgs };
 }
 
 // The platforms a store goes first for, as its help line ends.
@@ -208,12 +219,12 @@ async function checkPlatform(chain, target, { options, isGuided }) {
 // each upload in turn, building again as long as the first upload asks for it.
 async function buildAndUpload(chain, {
     target, run, apis, changes, sessions,
-}, { viteArgs, runVite }) {
+}, { toolArgs, runBuild }) {
     const [first] = chain;
     for (let builds = 1; ; builds += 1) {
         clearAppOutputs();
         const buildEnv = await step(first, 'buildEnv', apis[0], sessions[0]);
-        const exitCode = await runVite(['build', ...viteArgs], {
+        const exitCode = await runBuild(toolArgs, {
             ...process.env,
             ...(changes ? { [CONFIG_CHANGES]: JSON.stringify(changes) } : {}),
             ...buildEnv,
@@ -245,7 +256,9 @@ function afterSent(error, sent, rest, store) {
 // crossbind then builds each platform's app once, with the first publisher's changes to the config, build number and
 // environment, and hands its output to each one's upload in turn. The first may ask for another build, as an iOS app's
 // does once its user has given Apple's reasons for an API it calls.
-export default async function publish(args, { platform, envPlatform, runVite }) {
+export default async function publish(args, {
+    platform, envPlatform, runBuild, toolName, toolOptions = [],
+}) {
     const publishers = publishersOf(state.config.extensions);
     const { store, rest } = storeOf(args, platform, envPlatform, publishers);
     const chain = publishChain(publishers, store);
@@ -253,7 +266,8 @@ export default async function publish(args, { platform, envPlatform, runVite }) 
     chain.filter((extension) => own.includes(extension.name) && state.config.extensions.includes(extension))
         .forEach(({ name, root }) => console.log(`crossbind: the extension ${name} of ${root} replaces crossbind's own publisher of its name.`));
     const targets = publishPlatforms(chain, platform, envPlatform);
-    const { options, viteArgs } = publishOptions(chain, rest, publishers);
+    assertOwnOptions(chain, toolName, toolOptions);
+    const { options, toolArgs } = publishOptions(chain, rest, publishers);
     const isGuided = hasTerminal();
     if (targets.length > 1) console.log(`crossbind: publishing the app for ${listed(targets, 'then')}; -p publishes one alone.`);
     const checks = [];
@@ -267,7 +281,7 @@ export default async function publish(args, { platform, envPlatform, runVite }) 
     for (const [index, check] of checks.entries()) {
         try {
             if (checks.length > 1) state.config = await loadConfig(undefined, undefined, { changes: check.changes, isFresh: true });
-            await buildAndUpload(chain, check, { viteArgs, runVite });
+            await buildAndUpload(chain, check, { toolArgs, runBuild });
         } catch (error) {
             if (index === 0) throw error;
             throw afterSent(error, targets.slice(0, index), targets.slice(index), storeName(chain[0]));

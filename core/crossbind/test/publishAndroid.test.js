@@ -68,9 +68,9 @@ const { default: release } = await import('../src/actions/release.js');
 
 let base;
 let printed;
-// Vite builds the app as the plugin does: its Gradle project, the bundle beside it, and where it went.
+// The tool builds the app as the plugin does: its Gradle project, the bundle beside it, and where it went.
 const vite = {};
-async function runVite(args, env) {
+async function runBuild(args, env) {
     Object.assign(vite, { args, env, runs: vite.runs + 1 });
     if (vite.exitCode) return vite.exitCode;
     const project = path.join(base, 'dist', 'demo-android');
@@ -84,7 +84,7 @@ async function runVite(args, env) {
     return 0;
 }
 // `crossbind app upload google-play` with these options.
-const publishAndroid = (args) => publish(['google-play', ...args], { runVite });
+const publishAndroid = (args) => publish(['google-play', ...args], { runBuild });
 const KEY = { CROSSBIND_ANDROID_KEYSTORE: '/keys/upload.p12', CROSSBIND_ANDROID_KEY_ALIAS: 'upload', CROSSBIND_ANDROID_KEYSTORE_PASSWORD: 'kept' };
 
 beforeEach(() => {
@@ -116,7 +116,7 @@ describe('publishing an Android app', () => {
     test('builds the next versionCode Play takes, signed, and uploads its bundle to the track', async () => {
         await publishAndroid(['--track', 'internal', '--mode', 'production']);
 
-        expect(vite.args).toEqual(['build', '--mode', 'production']);
+        expect(vite.args).toEqual(['--mode', 'production']);
         expect(vite.env).toMatchObject({ ...KEY, CROSSBIND_APP_PLATFORM: 'android', CROSSBIND_APP_BUILD_NUMBER: '1002006' });
         expect(play.uploads).toEqual([{
             appId: 'dev.example.demo',

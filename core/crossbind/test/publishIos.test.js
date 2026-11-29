@@ -76,16 +76,16 @@ const TEAM = { id: 'ABCDE12345', name: 'Ada Ltd' };
 let base;
 let printed;
 let warned;
-// Vite builds the app as the plugin does: its Xcode project, and where it went.
+// The tool builds the app as the plugin does: its Xcode project, and where it went.
 const vite = {};
-async function runVite(args, env) {
+async function runBuild(args, env) {
     Object.assign(vite, { args, env, runs: vite.runs + 1 });
     if (vite.exitCode) return vite.exitCode;
     fs.mkdirSync(state.config.paths.build, { recursive: true });
     fs.writeFileSync(path.join(state.config.paths.build, 'app-outputs.json'), JSON.stringify({ ios: { project: path.join(base, 'dist', 'demo-ios') } }));
     return 0;
 }
-const publish = () => runPublish(['app-store', '--mode', 'production'], { platform: 'ios', runVite });
+const publish = () => runPublish(['app-store', '--mode', 'production'], { platform: 'ios', runBuild });
 const xcodebuildFailure = (message, { isMendable = true, page = null } = {}) => Object.assign(new Error(message), { isMendable, page });
 
 beforeEach(() => {
@@ -124,7 +124,7 @@ describe('publishing an iOS app', () => {
     test("builds the app, archives it, adds Hermes' dSYM and uploads it with Xcode's account, which numbers the build", async () => {
         await publish();
 
-        expect(vite.args).toEqual(['build', '--mode', 'production']);
+        expect(vite.args).toEqual(['--mode', 'production']);
         expect(vite.env.CROSSBIND_APP_PLATFORM).toBe('ios');
         const facts = { id: 'dev.example.demo', team: TEAM.id };
         expect(store.archives).toEqual([{ project: path.join(base, 'dist', 'demo-ios'), facts }]);

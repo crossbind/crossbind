@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import state from '../state/index.js';
@@ -56,6 +57,18 @@ function webTargets() {
     const [release] = getFilteredBuildTargets(params, { buildType: 'release' });
     const [debug] = getFilteredBuildTargets(params, { buildType: 'debug' });
     return { params, release, debug: debug ?? release };
+}
+
+// The package the project's vite resolves to, which a preview, on Vite's dev server alone for now, checks and prints.
+function projectVite() {
+    let manifest;
+    try {
+        manifest = createRequire(`${state.config.paths.project}/package.json`).resolve('vite/package.json');
+    } catch {
+        throw new Error("crossbind: crossbind app preview runs the project's Vite, which the project does not have: add vite to it.");
+    }
+    const { name, version } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    return { name, version };
 }
 
 // Vite 8.1 brought server.ws, 8.0 the console's forwarding, which a preview's page and terminal take.
@@ -127,11 +140,11 @@ function printPreview({
 // --cloud: the project's web build in preview mode, which takes no key, uploaded as a snapshot that the crossbind app on
 // the account's devices lists and opens from anywhere; it prints the same QR code, and ends.
 async function uploadedPreview({
-    url, account, args, viteVersion, runVite,
+    url, account, args, viteVersion, runTool,
 }) {
     const { name } = state.config.general;
     const outDir = `${state.config.paths.build}/snapshot`;
-    const built = await runVite(['build', '--outDir', outDir, '--emptyOutDir', ...args], { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify({ build: true }) });
+    const built = await runTool('build', ['--outDir', outDir, '--emptyOutDir', ...args], { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify({ build: true }) });
     if (built !== 0) return built;
     const { id, version, expiresOn } = await uploadSnapshot({
         url, token: account.token, project: { id: projectIdOf(name, state.config.paths.project), name }, protocol: PREVIEW_PROTOCOL, dir: outDir,
@@ -164,12 +177,13 @@ async function removedPreview() {
 // --cloud (`asSnapshot`), its web build uploaded as a snapshot instead, or with --remove too (`isRemoval`), the
 // snapshot removed.
 export default async function appPreview({
-    host, port, asSnapshot, isRemoval, args, viteName, viteVersion, runVite,
+    host, port, asSnapshot, isRemoval, args, runTool,
 }) {
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
     if (isRemoval) return removedPreview();
     // The web build's native code compiles without CROSSBIND_APP here, and its dev server is no app's.
     for (const variable of APP_BUILD_ENV) delete process.env[variable];
+    const { name: viteName, version: viteVersion } = projectVite();
     const vite = viteProblem(viteName, viteVersion);
     if (vite) throw new Error(vite);
     await projectPageApi();
@@ -182,7 +196,7 @@ export default async function appPreview({
     const account = await previewAccount({ url: cloud });
     if (asSnapshot) {
         return uploadedPreview({
-            url: cloud, account, args, viteVersion, runVite,
+            url: cloud, account, args, viteVersion, runTool,
         });
     }
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
@@ -226,7 +240,7 @@ export default async function appPreview({
     const onInterrupt = process.listeners('SIGINT');
     onInterrupt.forEach((listener) => process.off('SIGINT', listener));
     try {
-        return await runVite(args, { ...process.env, CROSSBIND_APP_PREVIEW: preview });
+        return await runTool('dev', args, { ...process.env, CROSSBIND_APP_PREVIEW: preview });
     } finally {
         onInterrupt.forEach((listener) => process.on('SIGINT', listener));
         await listed.stop();

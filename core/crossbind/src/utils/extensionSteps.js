@@ -40,13 +40,9 @@ const PUBLISHER_KEYS = ['platform', 'isDefault', 'store', 'options', 'after', 'c
 const PUBLISHER_STEPS = ['build', 'check', 'buildNumber', 'buildEnv', 'upload', 'release', 'send', 'state', 'guide'];
 // The steps of a publisher that builds, which one after another publisher leaves to that one.
 const BUILD_STEPS = ['build', 'buildNumber', 'buildEnv'];
-// The options `crossbind app upload` has of its own, with crossbind's, and those `vite build` takes, which the command
-// line hands Vite: no publisher's takes the name of one.
+// The options `crossbind app upload` has of its own, with crossbind's: no publisher's takes the name of one, nor that of
+// one the build of the project's tool takes, which the upload checks.
 const COMMAND_OPTIONS = ['platform', 'help', 'version'];
-const VITE_OPTIONS = [
-    'app', 'assetsDir', 'assetsInlineLimit', 'base', 'clearScreen', 'config', 'configLoader', 'debug', 'emptyOutDir', 'filter',
-    'logLevel', 'manifest', 'minify', 'mode', 'outDir', 'profile', 'sourcemap', 'ssr', 'ssrManifest', 'target', 'watch',
-];
 // An option's name, as JavaScript writes it, whose --kebab-case the command line takes.
 const OPTION_NAME = /^[a-z][a-zA-Z0-9]*$/;
 const OPTION_KEYS = ['help', 'value', 'default'];
@@ -65,14 +61,6 @@ function checkedOption(where, name, option) {
         throw new Error(`crossbind: ${at}.default is no value of an option that takes one: a string, beside its value.`);
     }
     return { help: option.help, value: option.value ?? null, default: option.default ?? null };
-}
-
-// A publisher's option, which takes no name of an option of the Vite build its publish runs.
-function checkedPublishOption(where, name, option) {
-    if (VITE_OPTIONS.includes(name)) {
-        throw new Error(`crossbind: ${where}.options names ${name}, which is an option of the Vite build the upload runs, the command line's --${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: name it otherwise.`);
-    }
-    return checkedOption(where, name, option);
 }
 
 // A publisher as crossbind runs it: the platforms it takes apps of, those of them an upload that names no store goes to it
@@ -101,7 +89,7 @@ export function checkedPublisher(publisher, where) {
         platforms,
         ...(isDefault.length > 0 ? { isDefault } : {}),
         store: publisher.store ?? null,
-        options: Object.fromEntries(Object.entries(options).map(([name, option]) => [name, checkedPublishOption(where, name, option)])),
+        options: Object.fromEntries(Object.entries(options).map(([name, option]) => [name, checkedOption(where, name, option)])),
         after: publisher.after ?? null,
         ...(publisher.canStage ? { canStage: true } : {}),
         ...Object.fromEntries(steps),
@@ -165,9 +153,30 @@ export function checkedPackageSource(packageSource, where, name) {
 // An integration teaches crossbind() one tool: claims and plugin for a tool with a plugin list, with calls naming the
 // methods such a tool calls first, or wraps and wrap for a tool whose config crossbind() wraps. Its steps keep the
 // object as their this.
-const INTEGRATION_KEYS = ['calls', 'claims', 'plugin', 'wraps', 'wrap'];
+const INTEGRATION_KEYS = ['calls', 'claims', 'plugin', 'wraps', 'wrap', 'tool'];
 const INTEGRATION_STEPS = ['claims', 'plugin', 'wraps', 'wrap'];
 const INTEGRATION_PAIRS = [['claims', 'plugin'], ['wraps', 'wrap']];
+const TOOL_KEYS = ['owns', 'command', 'options', 'previews'];
+const TOOL_STEPS = ['owns', 'command'];
+
+// The tool crossbind app runs: owns says whether a project has it, command what runs it for dev or build, options the
+// names of those its build takes, which no publisher's may take, and previews whether crossbind app preview runs on it.
+function checkedTool(tool, where) {
+    if (!isObject(tool)) throw new Error(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
+    const unknown = Object.keys(tool).find((key) => !TOOL_KEYS.includes(key));
+    if (unknown) throw new Error(`crossbind: ${where}'s tool takes ${TOOL_KEYS.join(', ')}; ${unknown} is none of them.`);
+    if (!tool.command) throw new Error(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);
+    if (!tool.owns) throw new Error(`crossbind: ${where}'s tool gives no owns, which says whether a project has the tool.`);
+    assertSteps(`${where}'s tool`, tool, TOOL_STEPS);
+    const options = tool.options ?? [];
+    if (!Array.isArray(options) || !options.every((name) => typeof name === 'string' && OPTION_NAME.test(name))) {
+        throw new Error(`crossbind: ${where}'s tool.options is no list of the names of the options its build takes, as JavaScript writes them, as ['mode', 'outDir'].`);
+    }
+    if (tool.previews !== undefined && typeof tool.previews !== 'boolean') throw new Error(`crossbind: ${where}'s tool.previews is no boolean.`);
+    return {
+        ...Object.fromEntries(TOOL_STEPS.map((step) => [step, tool[step].bind(tool)])), options: [...options], previews: tool.previews === true,
+    };
+}
 
 export function checkedIntegration(integration, where) {
     if (!isObject(integration)) throw new Error(`crossbind: ${where} is no object, as { claims, plugin } or { wraps, wrap } is.`);
@@ -179,7 +188,10 @@ export function checkedIntegration(integration, where) {
     if (!pair) {
         throw new Error(`crossbind: ${where} gives ${given.join(' and ') || 'none of its steps'}: it gives claims and plugin, for a tool with a plugin list, or wraps and wrap, for a tool whose config crossbind() wraps.`);
     }
-    const steps = Object.fromEntries(pair.map((step) => [step, integration[step].bind(integration)]));
+    const steps = {
+        ...Object.fromEntries(pair.map((step) => [step, integration[step].bind(integration)])),
+        ...(integration.tool === undefined ? {} : { tool: checkedTool(integration.tool, where) }),
+    };
     if (pair[0] === 'wraps') {
         if (integration.calls !== undefined) throw new Error(`crossbind: ${where} gives calls, the methods a tool with a plugin list calls first, beside wraps.`);
         return steps;
