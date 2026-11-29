@@ -11,7 +11,8 @@ import config from '../crossbind.config.js';
 import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
-import { LINK_SCHEME, standIn } from './stand-in.mjs';
+import { LINK_SCHEME } from './links.mjs';
+import { standIn } from './stand-in.mjs';
 import {
     CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID,
 } from './test-build.mjs';

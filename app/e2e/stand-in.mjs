@@ -7,6 +7,7 @@ import { defaultRouteAddress } from 'crossbind/src/utils/previewAddress.js';
 import {
     ACCOUNTS, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
+import { linkOf as linkFor } from './links.mjs';
 import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
 
 // The run's side of the account, Projects and Settings (e2e/account.js is the page's): crossbind cloud stood in for on
@@ -23,9 +24,6 @@ const LOAD_MS = 180000;
 const POLL_MS = 200;
 const SETTLE_MS = 1000;
 const LISTED = /Projects lists it in the crossbind app on every device signed in as made-up-e2e/;
-export const LINK_SCHEME = 'dev.crossbind.app';
-const SCHEME = `${LINK_SCHEME}://open?s=`;
-const SITE = 'https://crossbind.dev/open/?s=';
 const REMAINING = 18;
 const EDIT = "// an edit of the run's";
 const BUILD_LOG = "native/native.cpp:4:31: error: expected ';' after return statement\n    return \"Hi, \" + name + \"!\"\n                              ^\n1 error generated.";
@@ -221,10 +219,7 @@ export async function standIn({ config, app, routes: own = {} }) {
         before?.();
     }
 
-    const linkOf = (session) => {
-        const id = { unlisted: newId(), none: 'no-session' }[session] ?? session;
-        return app.isAndroid ? `${SITE}${id}` : `${SCHEME}${id}`;
-    };
+    const linkOf = (session) => linkFor(session, { isAndroid: app.isAndroid, newId });
     // What the flow armed for a page that goes: once the page came, the run hands a link, raises or removes a snapshot,
     // or presses Close preview in the preview's own menu.
     function arm({ session, then }) {
