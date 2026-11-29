@@ -99,8 +99,10 @@ const sizeOf = (file) => (lstatSync(file).isDirectory() ? filesIn(file) : [file]
 function filesOf(app) {
     if (lstatSync(app).isDirectory()) return filesIn(app).map((file) => relative(app, file));
     if (app.endsWith('.deb')) return execFileSync('dpkg-deb', ['-c', app], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n');
-    // An APK and an MSIX are zip files, which bsdtar lists on macOS and Windows.
-    return execFileSync('tar', ['-tf', app], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/);
+    // An APK and an MSIX are zip files: unzip lists one, and on Windows its own tar, which is bsdtar (the Android leg runs
+    // on Linux, whose tar reads no zip).
+    const [lister, ...listed] = process.platform === 'win32' ? ['tar', '-tf'] : ['unzip', '-Z1'];
+    return execFileSync(lister, [...listed, app], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/);
 }
 
 function finish(problems) {
@@ -414,8 +416,12 @@ function checks() {
     const app = shippedApp();
     if (app && existsSync(app)) {
         console.log(`APP E2E SIZE on ${leg}: ${basename(app)} ${(sizeOf(app) / MB).toFixed(1)} MB`);
-        const kept = filesOf(app).filter((file) => SAMPLE_LICENSES.test(file.replaceAll('\\', '/')));
-        check(kept.length === 0, `the app carries ${kept.length} of the samples' own licenses beside the list they went into: ${kept.slice(0, 3).join(', ')}`);
+        try {
+            const kept = filesOf(app).filter((file) => SAMPLE_LICENSES.test(file.replaceAll('\\', '/')));
+            check(kept.length === 0, `the app carries ${kept.length} of the samples' own licenses beside the list they went into: ${kept.slice(0, 3).join(', ')}`);
+        } catch (error) {
+            check(false, `what ${app} holds could not be listed: ${error.message.split('\n')[0]}`);
+        }
     } else {
         check(false, `the app this leg ships is not at ${app}`);
     }
