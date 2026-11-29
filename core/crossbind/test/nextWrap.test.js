@@ -227,13 +227,22 @@ describe('crossbind(nextConfig)', () => {
         expect(order).toEqual([]);
     });
 
-    test('in a web build of a page an app shares, takes crossbind/app from the app host, and leaves the platform and the output to Next', async () => {
+    test('in a web build of a page an app shares, takes crossbind/app from the app host, defines the platform as none, and leaves the output to Next', async () => {
         const { api } = fakeApi({ pageApi: upath.join(project, 'host.js') });
+
+        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(BUILD, {});
+
+        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./host.js');
+        // Next writes undefined as undefined, which leaves the apps' code out of the bundle, Turbopack's and webpack's.
+        expect(config.compiler.define).toStrictEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': undefined });
+        expect(config.output).toBeUndefined();
+    });
+
+    test('defines nothing in a web build of a project without the app host', async () => {
+        const { api } = fakeApi();
 
         const config = await wrap(api, {})(BUILD, {});
 
-        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./host.js');
         expect(config.compiler.define).toBeUndefined();
-        expect(config.output).toBeUndefined();
     });
 });

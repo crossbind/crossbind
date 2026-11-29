@@ -106,8 +106,10 @@ export default function wrap(api, config) {
         const fileOf = (request) => (request === 'crossbind/app' ? pageApi : named(request));
         const aliases = [...aliasesOf(api, named), ...(pageApi ? [['crossbind/app', pageApi]] : [])];
         const { turbopack = {}, compiler = {} } = userConfig;
-        // Next writes a define's value as JSON.
-        const define = app ? { ...compiler.define, [PLATFORM]: app.platform } : compiler.define;
+        // An app's page reads the platform it is built for, and a page an app shares with its web build that it is built
+        // for none, which leaves the code of the others out of the build. Next writes a define's value as JSON, and
+        // undefined as undefined, under Turbopack and webpack alike.
+        const define = app || pageApi ? { ...compiler.define, [PLATFORM]: app ? app.platform : undefined } : compiler.define;
 
         return {
             ...userConfig,
