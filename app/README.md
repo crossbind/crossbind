@@ -18,13 +18,14 @@ network. Its look follows the system's light or dark appearance, by the variable
 ## Build
 
 ```bash
-pnpm --filter @crossbind/app samples   # the samples' WebAssembly, in Docker's pinned web image, into public/samples
+pnpm --filter @crossbind/app samples   # the samples' WebAssembly and what each carries, in Docker's pinned web image, into public/samples
 pnpm --filter @crossbind/app build     # CROSSBIND_APP_PLATFORM=ios, android, windows or linux for another platform
 pnpm --filter @crossbind/app test      # the page's own parts and the config
 ```
 
 The samples are built as the site's demo build builds them (`scripts/site/build-example-demos.mjs`), generated and not
-committed; a build stops when they are missing or older than their sources. The app's config asks crossbind cloud's
+committed, each with the licenses of what its module carries (`crossbind licenses --platform wasm`), which Settings'
+Licenses lists with the page's and the host's; a build stops when they are missing or older than their sources. The app's config asks crossbind cloud's
 production service and names none on this machine.
 
 ## The app's own run

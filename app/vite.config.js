@@ -4,17 +4,25 @@ import preact from '@preact/preset-vite';
 import crossbind from 'crossbind';
 import { defineConfig } from 'vite';
 import { sandboxPage } from '../tooling/learn/vite.js';
-import { samplesProblem } from './scripts/samples.mjs';
+import { sampleLicenses, samplesProblem, withSampleLicenses } from './scripts/samples.mjs';
 
 const versionOf = (file) => JSON.parse(readFileSync(file, 'utf8')).version;
+// What crossbind/licenses reads beside the page.
+const LICENSE_LIST = 'crossbind-licenses.json';
 
-// The samples the page runs must be in it, built from their sources as they are now (scripts/samples.mjs).
+// The samples the page runs must be in it, built from their sources as they are now (scripts/samples.mjs), and Settings'
+// Licenses lists what their modules carry with the page's and the host's, which crossbind's plugin writes before this.
 function samples() {
     return {
         name: 'crossbind-app-samples',
         configResolved() {
             const problem = samplesProblem();
             if (problem) throw new Error(`crossbind app: ${problem}`);
+        },
+        generateBundle(options, bundle) {
+            const list = bundle[LICENSE_LIST];
+            if (!list) throw new Error(`crossbind app: the build wrote no ${LICENSE_LIST}, which the samples' licenses join`);
+            list.source = JSON.stringify(withSampleLicenses(JSON.parse(Buffer.from(list.source).toString('utf8')), sampleLicenses()));
         },
     };
 }
