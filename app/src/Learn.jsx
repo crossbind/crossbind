@@ -7,12 +7,15 @@ import { setFile } from '@crossbind/learn/src/project.js';
 import { SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
+import { useLayer } from './layers.js';
 import {
-    COMPILE_OFF, NO_COMPILE, TOKENS, appPrebuilt, sectionsOf, stepsOf,
+    COMPILE_OFF, TOKENS, appPrebuilt, sectionsOf, stepsOf,
 } from './parts.js';
+import { compilingOf } from './projects.js';
 
 // Learn: the tutorial's steps by part, and a step with its lesson, its files, Run and the output, which runs the step's
-// prebuilt module. Edits are kept per step on the device, as the site keeps them, until Reset.
+// prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the
+// device, as the site keeps them, until Reset.
 
 const DRAFT_KEY = 'crossbind.app.learn';
 const STEPS = stepsOf(__CROSSBIND_VERSION__);
@@ -53,13 +56,13 @@ function Lesson({ step }) {
 }
 
 function Step({
-    id, drafts, isWide, onEdit, onReset, onOpen, onBack,
+    id, drafts, isWide, account, compile, left, onSignIn, onEdit, onReset, onOpen, onBack,
 }) {
     const sample = findSample(id);
     const index = STEPS.findIndex((step) => step.sample === id);
     const step = STEPS[index];
     const next = STEPS[index + 1];
-    const runner = useRunner({ compile: NO_COMPILE, canCompile: false, prebuilt: appPrebuilt });
+    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt });
     useEffect(() => () => runner.stop(), []);
     const crumb = (
         <div class="crumb">
@@ -74,6 +77,9 @@ function Step({
             runner={runner}
             offWords={COMPILE_OFF.learn}
             grow={isWide}
+            account={account}
+            left={left}
+            onSignIn={onSignIn}
             onEdit={(file, value) => onEdit(sample, file, value)}
             onReset={() => onReset(sample)}
         />
@@ -88,8 +94,11 @@ function Step({
     return <>{crumb}<Lesson step={step} />{bench}{onward}</>;
 }
 
-export default function Learn() {
+export default function Learn({
+    isShown, account, compile, left, onSignIn,
+}) {
     const [open, setOpen] = useState(null);
+    useLayer(isShown && open !== null, () => setOpen(null));
     const [drafts, setDrafts] = useState(() => readDrafts(DRAFT_KEY, SAMPLES).drafts);
     const isWide = useWide();
     const root = useRef(null);
@@ -110,7 +119,20 @@ export default function Learn() {
     if (open) {
         return (
             <div ref={root} class="learn">
-                <Step key={open} id={open} drafts={drafts} isWide={isWide} onEdit={edit} onReset={reset} onOpen={setOpen} onBack={() => setOpen(null)} />
+                <Step
+                    key={open}
+                    id={open}
+                    drafts={drafts}
+                    isWide={isWide}
+                    account={account}
+                    compile={compile}
+                    left={left}
+                    onSignIn={onSignIn}
+                    onEdit={edit}
+                    onReset={reset}
+                    onOpen={setOpen}
+                    onBack={() => setOpen(null)}
+                />
             </div>
         );
     }

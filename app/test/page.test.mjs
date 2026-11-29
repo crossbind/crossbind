@@ -9,8 +9,8 @@ import {
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCES = readdirSync(new URL('../src/', import.meta.url)).map((name) => ({ name, text: read(`../src/${name}`) }));
 
-test('the page has Learn first, then the Playground and Settings', () => {
-    assert.deepEqual(AREAS, ['Learn', 'Playground', 'Settings']);
+test('the page has Learn first, then the Playground, Projects and Settings', () => {
+    assert.deepEqual(AREAS, ['Learn', 'Playground', 'Projects', 'Settings']);
 });
 
 test("every sample's prebuilt module comes from the app's own files, and nothing else does", () => {
@@ -68,10 +68,23 @@ test("the theme is the system's, as [data-theme], and follows it", () => {
     assert.equal(root.dataset.theme, 'light');
 });
 
+// Of its history the page makes entries that hold nothing, goes back over its own, and hears Back's popstate without
+// reading its state; of its address it reads nothing, and sends itself to one alone, the preview preview.open answered.
+const OWN_HISTORY = /history\.pushState\(null, ''\)|history\.back\(\)|addEventListener\('popstate', \(\) =>/g;
+const OPEN_ONLY = { 'Projects.jsx': /location\.assign\(url\);/ };
 test('the page takes nothing from its own address and never sets its window full screen', () => {
     for (const { name, text } of SOURCES) {
-        assert.doesNotMatch(text, /\blocation\b|document\.URL|URLSearchParams|\bhistory\./, `${name} reads the page's address`);
+        const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+        const rest = code.replace(OWN_HISTORY, '').replace(OPEN_ONLY[name] ?? /^$/, '');
+        assert.doesNotMatch(rest, /(?<!['"])\blocation\b(?!['"])|document\.URL|URLSearchParams|\bhistory\.|popstate|\.state\b/, `${name} reads the page's address`);
         assert.doesNotMatch(text, /requestFullscreen|fullScreen|windows\.set/, `${name} asks for full screen`);
+    }
+    assert.equal(SOURCES.filter(({ text }) => /location\.assign\(/.test(text)).length, 1, 'the page sends itself to more than the preview');
+});
+
+test('nothing on the page writes markup from a value: what the list, the cloud and the extension give is text', () => {
+    for (const { name, text } of SOURCES) {
+        assert.doesNotMatch(text, /innerHTML|outerHTML|dangerouslySetInnerHTML|insertAdjacentHTML|document\.write|createContextualFragment/, `${name} writes markup`);
     }
 });
 
