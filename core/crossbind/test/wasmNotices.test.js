@@ -52,4 +52,23 @@ describe("a wasm build's toolchain notices", () => {
         copyWasmNotices(target);
         expect(run).toHaveBeenCalledTimes(2);
     });
+
+    test("carry the notice of Rust's standard library, which a module with Rust links", () => {
+        copyWasmNotices(target);
+
+        const [, [, script]] = run.mock.calls[0];
+        expect(script).toContain('cp /opt/licenses/rust/COPYRIGHT-library.html toolchain-licenses/wasm/rust/');
+        expect(script).toContain('rustc --version > toolchain-licenses/wasm/rust/rustc-version.txt');
+    });
+
+    test("are copied again for a build whose notices were copied before Rust's were", () => {
+        fs.mkdirSync(upath.join(build, 'toolchain-licenses', 'wasm'), { recursive: true });
+        fs.writeFileSync(upath.join(build, 'toolchain-licenses', 'wasm', 'image.txt'), image.ref);
+
+        expect(hasWasmNotices()).toBe(false);
+        copyWasmNotices(target);
+
+        expect(run).toHaveBeenCalledTimes(1);
+        expect(hasWasmNotices()).toBe(true);
+    });
 });

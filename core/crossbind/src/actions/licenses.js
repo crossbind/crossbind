@@ -21,6 +21,10 @@ import { extensionPackage, extensionPart } from '../utils/appExtensions.js';
 import { declaredSources, declarationOf, dependenciesOf } from '../utils/packageSources.js';
 import { shippedBundledLicense } from '../utils/bundledLicenses.js';
 import toolchainNoticesDir, { MINGW_NOTICE, NATIVE_NOTICES, WASM_NOTICES } from '../utils/toolchainNotices.js';
+import { appRustReleaseDirs } from '../utils/appRustCrates.js';
+import { cargoTripleFor } from '../utils/cargoTarget.js';
+import { RUST_LICENSES, RUST_NOTICES, rustNotice } from '../utils/rustLicenses.js';
+import { TARGETS, targetPathOf } from '../utils/targets.js';
 
 const LEGACY_LICENSE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'COPYING'];
 const WASI_LIBC_LICENSE = 'Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT';
@@ -643,6 +647,88 @@ export async function vendoringLibraries() {
     return names;
 }
 
+const CRATES_IO = /^(registry\+https:\/\/github\.com\/rust-lang\/crates\.io-index|sparse\+https:\/\/index\.crates\.io\/?)$/;
+const RUST_STD_LICENSE = 'Apache-2.0 OR MIT';
+
+const crateRow = (crate) => ({
+    name: crate.name,
+    npmName: null,
+    version: null,
+    nativeVersion: crate.version,
+    license: crate.license,
+    licenseDeclared: crate.license,
+    licenseSelected: null,
+    licenseNotes: `a crate the module links, as cargo fetched it${crate.licenseText ? '' : '; its source holds no license text'}`,
+    sha256: null,
+    sourceUrl: CRATES_IO.test(crate.source)
+        ? `https://crates.io/crates/${crate.name}/${crate.version}`
+        : crate.source.replace(/^[a-z]+\+/, '').replace(/[?#].*$/, ''),
+    licenseText: crate.licenseText,
+    isCopyleft: isCopyleft(crate.license),
+    isRust: true,
+    isCrate: true,
+    purl: `pkg:cargo/${crate.name}@${crate.version}`,
+});
+
+// Rust's standard library, which a module with Rust links, with the crates it carries: the notice its toolchain keeps
+// names each with its license.
+const rustStdRow = ({ version, licenseText }) => ({
+    ...RUNTIME_ROW,
+    name: 'rust-std',
+    npmName: null,
+    version: null,
+    nativeVersion: version,
+    license: RUST_STD_LICENSE,
+    licenseDeclared: RUST_STD_LICENSE,
+    sourceUrl: 'https://github.com/rust-lang/rust',
+    licenseNotes: "Rust's standard library, statically linked into the module, with the crates it carries, each named with its license in its toolchain's COPYRIGHT-library.html",
+    licenseText,
+    isRust: true,
+});
+
+// The archives Rust made for a platform, each with what builds it: the app's own Rust, and each Rust package's prebuilt,
+// which a package publishes with the record its build wrote beside it of the crates it links.
+function rustArchivesOf(platform) {
+    const targets = TARGETS.filter((target) => target.platform === platform && cargoTripleFor(target));
+    const cache = state.config.paths?.cache;
+    const packages = [state.config, ...state.config.allDependencies]
+        .filter((node) => node?.export?.type === 'cargo' && node.paths?.output)
+        .flatMap((node) => [...new Set(targets.map(targetPathOf))]
+            .map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, builder: node.package?.name ?? node.general?.name })))
+        .filter(({ dir }) => fs.existsSync(`${dir}/lib`));
+    const app = cache ? appRustReleaseDirs(cache, targets).map((dir) => ({ dir, builder: "this project's build" })) : [];
+    return [...app, ...packages];
+}
+
+// What the Rust of a platform's build links, as each archive's build recorded it where its cargo ran: each crate once,
+// and Rust's own library. An archive built before such a record was written stops the list instead of leaving its
+// crates out of it, naming what builds it again.
+function rustRows(platform) {
+    const archives = rustArchivesOf(platform);
+    if (archives.length === 0) return [];
+    const unrecorded = archives.filter(({ dir }) => !fs.existsSync(`${dir}/${RUST_LICENSES}`));
+    if (unrecorded.length > 0) {
+        const named = unrecorded.map(({ dir, builder }) => `${builder} (${dir})`).join(', ');
+        throw new Error(`crossbind: the Rust of ${named} was built before crossbind recorded the crates it links; build it again for ${platform} to list them and Rust's own library.`);
+    }
+    const crates = new Map();
+    archives.forEach(({ dir }) => JSON.parse(fs.readFileSync(`${dir}/${RUST_LICENSES}`, 'utf8')).crates
+        .forEach((crate) => crates.set(`${crate.name}@${crate.version}`, crate)));
+    const build = state.config.paths?.build;
+    const notice = rustNotice(build ? path.join(build, toolchainNoticesDir(platform), RUST_NOTICES.dir) : null);
+    return [...[...crates.values()].map(crateRow), rustStdRow(notice)];
+}
+
+// The Rust a list carries with no text of its license, which `--check` fails on as on a package's own: a crate whose
+// source holds none, or Rust's own library where the build copied no notice of it from its toolchain.
+export function missingTexts(rows) {
+    return rows
+        .filter((row) => row.isRust && !row.licenseText)
+        .map((row) => (row.isCrate
+            ? `x ${row.name} ${row.nativeVersion}: its source, as cargo fetched it, holds no license text`
+            : `x ${row.name}: no notice of Rust's standard library was copied beside the build; a build whose cargo runs, or which links in a toolchain image, copies its toolchain's`));
+}
+
 // platform (optional, e.g. 'wasi') additionally includes what that platform's
 // artifact statically links beyond the package graph: recipe-declared vendored
 // copies and the toolchain runtime, and for wasm crossbind's runtime, which the
@@ -679,6 +765,7 @@ export default async function collectLicenseRows(platform = null, { runtimeEnv =
             rows.push(...await bundledRowsOf(node, platform, familyProjects, row.sourceUrl));
         }
     }
+    if (platform) rows.push(...rustRows(platform));
     if (platform === 'wasi') rows.push(...wasiToolchainRows(target));
     if (platform === 'wasm') rows.push(...wasmToolchainRows(), crossbindRow("crossbind's JavaScript runtime, which the module's glue bundles"));
     if (['linux', 'linuxmusl', 'win32'].includes(platform)) rows.push(...addonToolchainRows(platform));

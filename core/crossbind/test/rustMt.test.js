@@ -62,7 +62,7 @@ describe('rustMt', () => {
             target: ST, triple: TRIPLE, targetDir: '/x/target', manifestPath: '/x/Cargo.toml',
         });
         expect(isMt).toBe(false);
-        expect(args).toEqual(['build', '--release', '--target', TRIPLE, '--target-dir', '/x/target', '--manifest-path', '/x/Cargo.toml']);
+        expect(args).toEqual(['build', '--release', '--target', TRIPLE, '--target-dir', '/x/target', '--manifest-path', '/x/Cargo.toml', '--message-format=json-render-diagnostics']);
         expect(rustflags).toEqual([]);
     });
 

@@ -2,6 +2,7 @@ import run from './run.js';
 import toolchainNoticesDir, { NATIVE_NOTICES } from '../utils/toolchainNotices.js';
 import { linuxTriple } from '../utils/linuxToolchain.js';
 import { ANDROID_NDK } from '../utils/androidToolchain.js';
+import { rustNoticeScript } from '../utils/rustLicenses.js';
 
 const MINGW_NOTICES = '/opt/licenses/llvm-mingw';
 const MINGW_CLANG = '/opt/llvm-mingw/bin/clang';
@@ -43,11 +44,12 @@ SCRIPTS.linuxmusl = (dir, target) => {
     ];
 };
 
-// Copies them beside the build after a link in the target's image, where crossbind licenses reads them. A host
-// toolchain keeps none of these files, and its build goes on without them.
+// Copies them beside the build after a link in the target's image, where crossbind licenses reads them, with the notice
+// of Rust's standard library, which a binary with Rust links. A host toolchain keeps none of the others, and its build
+// goes on without them; a host build's cargo copies Rust's (recordRustBuild).
 export default function copyNativeNotices(target) {
     const script = SCRIPTS[target.platform];
     if (!script) return;
     const dir = toolchainNoticesDir(target.platform);
-    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, target)].join('; ')], null, target);
+    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, target), ...rustNoticeScript(dir)].join('; ')], null, target);
 }

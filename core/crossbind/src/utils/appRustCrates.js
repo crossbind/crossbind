@@ -4,12 +4,20 @@ import state from '../state/index.js';
 import { followCargoLock, recordCargoLock } from './cargoLock.js';
 import { cargoTripleFor } from './cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from './rustMt.js';
-import runCargo from './runCargo.js';
+import runCargo, { recordRustBuild } from './runCargo.js';
+import { RUST_LICENSES } from './rustLicenses.js';
 import { sysrootFor } from './rustSysroot.js';
 import { keepSymbolName, relPath } from './rustBridgeGen.js';
 import writeIfChanged from './writeIfChanged.js';
 
 const SUPER = '_app_super';
+
+// Where the app's Rust archive for each of `targets` sits once built, beside the record of what it links.
+export function appRustReleaseDirs(cacheDir, targets) {
+    const superDir = `${cacheDir}/rust-bridges/${SUPER}`;
+    return [...new Set(targets.map((target) => `${cargoTargetDirFor(superDir, target)}/${cargoTripleFor(target)}/release`))]
+        .filter((dir) => fs.existsSync(`${dir}/libcrossbind_app_super.a`));
+}
 
 // App-local Rust surfaces (imported .rs files) live as rlib bridge crates under
 // <project>/.crossbind/rust-bridges/ (written by the bundler transformer on import). They are
@@ -116,7 +124,7 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
     });
     followCargoLock(state.config.paths.project, superDir);
     const build = runCargo(args, {
-        rustflags, panic, allowUnstable, target,
+        rustflags, panic, allowUnstable, target, messages: true,
     });
     if (build.status !== 0) {
         throw new Error(`crossbind: cargo build failed for the app rust super-crate (${triple}${isMt && !sysroot ? ', mt/build-std' : ''}${sysroot ? `, ${isMt ? 'mt' : 'st'} sysroot` : ''})`);
@@ -124,5 +132,8 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
     const libFile = `${targetDir}/${triple}/release/libcrossbind_app_super.a`;
     if (!fs.existsSync(libFile)) throw new Error(`crossbind: expected cargo output ${libFile} not found`);
     recordCargoLock(state.config.paths.project, superDir);
+    recordRustBuild(target, {
+        messages: build.stdout, targetDir, triple, file: `${path.dirname(libFile)}/${RUST_LICENSES}`, toolchain: args.filter((arg) => arg.startsWith('+')),
+    });
     return [libFile];
 }
