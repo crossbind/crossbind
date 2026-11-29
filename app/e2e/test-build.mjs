@@ -7,4 +7,9 @@ export const TEST_ID = 'dev.crossbind.app.e2e';
 export const RUN_PORT = 27852;
 export const CLOUD_PORT = 27853;
 export const SNAPSHOTS_PORT = 27854;
+// The run's own listener for the ways off the device a frame's code tries (e2e/ways.mjs): HTTP by path, and the ports a
+// peer connection's STUN (UDP) and TURN (TCP) servers and a preconnect take, the frame's apart from the page's own.
+export const WAYS = Object.freeze({
+    http: 27855, stun: 27856, stunPage: 27857, turn: 27856, turnPage: 27857, preconnect: 27858, preconnectPage: 27859,
+});
 export const TEST_CLOUD = Object.freeze({ cloud: `http://127.0.0.1:${CLOUD_PORT}`, snapshots: `http://127.0.0.1:${SNAPSHOTS_PORT}` });

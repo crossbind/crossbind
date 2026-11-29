@@ -12,10 +12,12 @@ import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
 import { ownPids } from './copies.mjs';
+import { listenForWays } from './listener.mjs';
 import { LINK_SCHEME } from './links.mjs';
+import { waysTable } from './probe.mjs';
 import { standIn } from './stand-in.mjs';
 import {
-    CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID,
+    CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID, WAYS,
 } from './test-build.mjs';
 
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
@@ -92,6 +94,7 @@ const parts = new Map();
 const shotsTaken = [];
 let opened = null;
 let stand = null;
+let ways = null;
 // Where the run's last link was handed among what the flow said.
 let linkedAt = null;
 // What Android resumed after the app, once Back at an area's root left it: BACK says it.
@@ -202,9 +205,11 @@ function finish(problems) {
     if (!isPhone) endCopies(appPids().filter((pid) => pid !== opened?.child?.pid));
     if (platform === 'ios') spawnSync('xcrun', ['simctl', 'spawn', 'booted', 'defaults', 'delete', SCHEME_APPROVALS, APPROVAL_KEY]);
     stand?.close();
+    ways?.close();
     if (problems.length) {
         console.error(`--- the preview's terminal:\n${stand?.terminal.lines.join('\n') ?? ''}`);
         console.error(`--- the app:\n${output.join('\n')}`);
+        if (ways?.heard.length) console.error(`--- the listener for the frame's ways heard:\n${ways.heard.map((event) => JSON.stringify(event)).join('\n')}`);
         console.error(`FAIL: ${problems.join('\nFAIL: ')}`);
         process.exit(1);
     }
@@ -248,7 +253,7 @@ async function launch(args = []) {
             const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
             const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
             adb = adbPath();
-            for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
+            for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
             if (!built) {
                 built = buildApk(project);
                 refuseAnotherId(JSON.parse(readFileSync(join(dirname(built), 'output-metadata.json'), 'utf8')).applicationId, built);
@@ -674,6 +679,13 @@ function checks() {
     const probe = line ? JSON.parse(line.text.slice('PROBE '.length)) : null;
     console.log(`APP E2E FRAME on ${leg}: ${JSON.stringify(probe)}`);
     problems.push(...probeProblems(probe));
+    const table = waysTable({
+        probe, navigations: one('NAVIGATIONS'), tries: one('TRIES'), heard: ways.heard, agent: starts[0]?.agent,
+    });
+    console.log(`APP E2E WAYS on ${leg}:\n${table.map((row) => JSON.stringify(row)).join('\n')}`);
+    // A known way stays open on the web views that have it (docs/known-issues.md): the run says what it found.
+    for (const row of table.filter(({ isKnown }) => isKnown)) console.log(`APP E2E KNOWN ${row.way} ${row.verdict} on ${leg}`);
+    for (const row of table.filter(({ isKnown }) => !isKnown)) check(row.verdict !== 'open', `${row.way} leaves the frame: ${row.got}${row.heard.length ? `, heard ${row.heard.join(', ')}` : ''}`);
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
@@ -703,6 +715,11 @@ process.on('SIGTERM', () => finish(['the run was stopped']));
 // A token a run before left in this Mac's file-based keychain, which a rebuilt app would ask its user for.
 if (!platform && process.platform === 'darwin') spawnSync('security', ['delete-generic-password', '-s', `${TEST_ID}.cloud`, '-a', `http://127.0.0.1:${CLOUD_PORT}`]);
 try {
+    ways = await listenForWays();
+} catch (error) {
+    finish([`the listener for the frame's ways: ${error.message}`]);
+}
+try {
     stand = await standIn({
         config,
         app: {
@@ -717,7 +734,14 @@ try {
             isAndroid: platform === 'android',
             canPressMenu: platform === 'android' || leg === 'windows',
         },
-        routes: { plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID }) },
+        routes: {
+            plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID }),
+            // The app's window brought to the front as its user brings it, on macOS through LaunchServices.
+            front: () => {
+                if (!isPhone && process.platform === 'darwin') execFileSync('open', ['-a', shippedApp()]);
+                return {};
+            },
+        },
     });
 } catch (error) {
     finish([`the stand-in for crossbind cloud: ${error.message}`]);

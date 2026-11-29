@@ -3,12 +3,13 @@
 // page shows, and says what it found on the console, which the app's output carries to the run, each line
 // `APP E2E <what> <json>`. What the run's stand-in for crossbind cloud answers next it asks of the run itself, on the
 // device's loopback. It calls nothing past the page.
-import { RUN_PORT } from './test-build.mjs';
+import { RUN_PORT, WAYS } from './test-build.mjs';
 
 export const POLL_MS = 50;
 export const CONTROL_MS = 10000;
 export const RUN_MS = 60000;
 const RUN = `http://127.0.0.1:${RUN_PORT}`;
+const LISTENER = `http://127.0.0.1:${WAYS.http}`;
 // Android's log cuts a line past about 4 KB, so a longer report goes as parts the run joins.
 const PART = 1500;
 let reports = 0;
@@ -33,9 +34,9 @@ export async function toRun(what, options = {}) {
 }
 
 // The resources the page asked for that are not the app's own: none, as the page runs from the app's files alone and
-// the extension makes every call to the cloud. The flow's own asks of the run are its, not the page's.
+// the extension makes every call to the cloud. The flow's own asks of the run and of its listener are its, not the page's.
 export const offTheApp = () => performance.getEntriesByType('resource').map((entry) => entry.name)
-    .filter((url) => !url.startsWith('blob:') && !url.startsWith('data:') && !url.startsWith(`${RUN}/`) && new URL(url).origin !== location.origin);
+    .filter((url) => !url.startsWith('blob:') && !url.startsWith('data:') && !url.startsWith(`${RUN}/`) && !url.startsWith(`${LISTENER}/`) && new URL(url).origin !== location.origin);
 
 export const sleep = (ms) => new Promise((done) => {
     setTimeout(done, ms);
