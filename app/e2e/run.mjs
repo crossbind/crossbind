@@ -244,8 +244,13 @@ function screenshot(name) {
     if (existsSync(file)) shotsTaken.push(name);
 }
 
+// A runner has no camera or microphone, and Chromium looks for a device before it reads the frame's origin and policy:
+// WebView2 gets fake ones, so that the frame's request meets its refusal. The fake devices alone, never the switch that
+// would answer a question for the user.
+const FAKE_DEVICES = process.platform === 'win32' ? { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--use-fake-device-for-media-stream' } : {};
+
 async function launch(args = []) {
-    const env = { CROSSBIND_APP_CONSOLE: '1' };
+    const env = { CROSSBIND_APP_CONSOLE: '1', ...(isPhone ? {} : FAKE_DEVICES) };
     if (isPhone) {
         const project = `${ROOT}/dist/${NAME}-${platform}`;
         if (!existsSync(project)) finish([`${project} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
