@@ -295,7 +295,8 @@ function probeProblems(probe) {
         return at >= 0;
     };
     for (const [request, url] of Object.entries(PROBE_REQUESTS)) check(take((uri) => uri === url), `the frame's ${request} was not blocked before it was sent: ${results[request]}, blocked ${JSON.stringify(blocked)}`);
-    check(take((uri) => uri.endsWith('/index.html')), `the frame's request of the app's own page was not blocked: ${results.fetchApp}, blocked ${JSON.stringify(blocked)}`);
+    // WebView2 names a blocked URL of a scheme of the app's own by that scheme alone.
+    check(take((uri) => uri.endsWith('/index.html') || uri === 'crossbind'), `the frame's request of the app's own page was not blocked: ${results.fetchApp}, blocked ${JSON.stringify(blocked)}`);
     return problems;
 }
 
