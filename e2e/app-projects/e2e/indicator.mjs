@@ -614,14 +614,9 @@ export async function checkIndicator(run) {
             expect(appPages.length === 1 && after.at(-1)?.role === 'app' && await served(marked.origin) === false,
                 `Back twice at the first entry left ${JSON.stringify({ pages: after.map((note) => note.role), appPages: appPages.length })}`);
             out.backTwice = 'one end, one event, the app\'s page';
-            // On the app's own page Back is the host's, as before: the WebView goes back in its history, and no preview
-            // comes back.
-            const moved = endpoint.waitForNote((note) => note.event === 'page', SHOWN_MS, "a page after Back on the app's own page");
-            await indicators.back('app');
-            await moved;
-            await sleep(SETTLED_MS);
-            expect(isDown(await indicators.read('app')), "Back on the app's own page brought a preview back");
-            out.back = 'within, then closed at the first entry; the app\'s page as before';
+            // Back on the app's own page after the end leaves the app, which e2e/back.mjs checks after each way an end
+            // comes.
+            out.back = 'within, then closed at the first entry';
         } else {
             await ended('Close preview after the paint', () => indicators.press('project', 'Close preview'));
         }
