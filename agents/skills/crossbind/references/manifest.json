@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "c1c7a0c18f11b634c5d6522c7f2fab2cdc28ea26c63b5e4d6ad5c15259ab40b0"
+      "sha256": "6e9b30868a6a976e022b570ef45fb0f5799d488f526fc3e9175481abd615fb32"
     },
     {
       "source": "docs/api/build-state.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "c7b2246e965a8e34ac6d39cfca1c9eaa22b00a8c0511a471925f631e0d7c6e72"
+      "sha256": "ac4499b98dd8682fbbf153de3f5c114c3c3de9931a3d096f68a7af466df06216"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -129,7 +129,7 @@
     {
       "source": "docs/playbooks/integration/desktop-app.md",
       "output": "integration/desktop-app.md",
-      "sha256": "7b7f9bbb2f68bb5bef8b6f58aeed5bc6584d538ff87c1dbe6eb5186fd6f22b46"
+      "sha256": "3b04f9b05f79afdf03d1028d47fe6e5e79b49159ee107c2cb33dd0ba0cd2cf24"
     },
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",
@@ -139,7 +139,7 @@
     {
       "source": "docs/playbooks/integration/nextjs.md",
       "output": "integration/nextjs.md",
-      "sha256": "e251db77c5faadfd4753f18d7bf36421e400605712b2856c65ad9dda2882ad45"
+      "sha256": "dae99b067d0bb12b47a6ed8216fa87a42e36b38e7f914e118b1bed0b2967cbb8"
     },
     {
       "source": "docs/playbooks/integration/nodejs.md",

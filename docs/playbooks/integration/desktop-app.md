@@ -8,19 +8,21 @@ now.
 
 ## Steps
 
-1. The page is built with Vite, Rsbuild, Rspack or webpack. Install the host next to crossbind and the tool:
+1. The page is built with Vite, Rsbuild, Rspack, webpack or Next. Install the host next to crossbind and the tool:
 
    ```bash
    pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite
    ```
 
    With Rsbuild, `@rsbuild/core` takes the place of `vite`; with Rspack, `@rspack/cli`, `@rspack/core` and
-   `@rspack/dev-server`; with webpack, `webpack`, `webpack-cli` and `webpack-dev-server`.
+   `@rspack/dev-server`; with webpack, `webpack`, `webpack-cli` and `webpack-dev-server`; with Next, `next`, `react` and
+   `react-dom`.
 2. Leave `target.runtimeEnv` out of `crossbind.config.js`: `crossbind app dev` and `crossbind app build` then make the
    app, and the tool's own commands, as `vite` and `vite build`, the website, from the same page.
    `target: { runtimeEnv: 'app' }` makes a project an app alone.
 3. Add `crossbind()` to the plugins of the tool's config, `vite.config.js`, `rsbuild.config.js`, `rspack.config.js` or
-   `webpack.config.js`, if it is not there yet.
+   `webpack.config.js`, if it is not there yet; Next's takes the config in it, `export default crossbind(nextConfig)`
+   in `next.config.js`. A Next app's page is its static export, which `crossbind app build` makes.
 4. Write the page as for a worker-backed web build: `await initNative()`, then await every call. A function passed to
    the module runs in the page later, without an answer for native code. What the app's host does, the file and
    message dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the
@@ -82,8 +84,9 @@ now.
   no website: leave it out to keep both.
 - The app loads another origin only when `app.navigation.load` lists it; other links the user follows open in the
   default browser, and any other navigation is refused. Embed no third-party page in an iframe.
-- A site rendered on a server, as Next.js's server components and routes, or one whose source you do not have, cannot
-  be the app's page: the app carries its page and runs no server. For native code, make the page a client-rendered
+- A site rendered on a server at each request, as Next.js's dynamic pages and routes, or one whose source you do not
+  have, cannot be the app's page: the app carries its page and runs no server. A Next site is the app's page as
+  `next build` exports it. For native code, make the page a client-rendered
   page that takes its data from an API. To show a deployed site as it is, list its origin in
   `app.navigation.load` (`app: { navigation: { load: ['https://example.com'] } }`) and open it from the app's own page
   with `location.href`: it loads in the app but reaches none of its functions, dialogs or devices, and a store may turn

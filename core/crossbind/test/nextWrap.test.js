@@ -27,7 +27,7 @@ class NormalModuleReplacementPlugin {
 const webpackContext = { webpack: { NormalModuleReplacementPlugin } };
 let project;
 
-function fakeApi({ runtime = 'st' } = {}) {
+function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
     const release = target('release', runtime);
     const debug = target('debug', runtime);
     const files = {
@@ -50,6 +50,8 @@ function fakeApi({ runtime = 'st' } = {}) {
             return files[request] ?? null;
         },
         isolationHeaders: ISOLATION,
+        app,
+        pageApi: () => pageApi,
         link: vi.fn(async () => {}),
         writeOutputs: vi.fn(),
         serve: vi.fn(() => (req, res, next) => (req.url === '/crossbind.js' ? res.end('glue') : next())),
@@ -167,5 +169,71 @@ describe('crossbind(nextConfig)', () => {
         expect(glue.source).toBe('/_crossbind/:file');
         expect(await (await fetch(glue.destination.replace(':file', 'crossbind.js'))).text()).toBe('glue');
         expect((await fetch(glue.destination.replace(':file', 'other.js'))).status).toBe(404);
+    });
+
+    // The app of a run crossbind app makes, as the api gives it: its platform, and its steps recorded in turn.
+    const appOf = (platform, order) => ({
+        platform,
+        check: vi.fn(async () => { order.push('check'); }),
+        build: vi.fn(async () => { order.push('build'); }),
+    });
+
+    test("in an app build, exports the page, defines the app's platform, takes crossbind/app from the app host, checks the app before the dependencies compile and builds its host after", async () => {
+        const order = [];
+        const pageApi = upath.join(project, 'node_modules', '@crossbind', 'core-app-host', 'js', 'page-api.js');
+        const { api, release } = fakeApi({ runtime: 'mt', app: appOf('ios', order), pageApi });
+        api.prepare.mockImplementation(async () => { order.push('prepare'); });
+
+        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(BUILD, {});
+
+        expect(config.output).toBe('export');
+        expect(config.compiler.define).toEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': 'ios' });
+        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./node_modules/@crossbind/core-app-host/js/page-api.js');
+        const [replacement] = config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).plugins;
+        const request = { request: 'crossbind/app' };
+        replacement.replace(request);
+        expect(request.request).toBe(pageApi);
+        // The app's page is the app host's to serve, with no isolation headers of Next's, which an export would drop.
+        expect(config.headers).toBeUndefined();
+        expect(order).toEqual(['check', 'prepare']);
+
+        const distDir = upath.join(project, '.next');
+        await config.compiler.runAfterProductionCompile({ projectDir: project, distDir });
+        expect(order).toEqual(['check', 'prepare', 'build']);
+        expect(api.link).not.toHaveBeenCalled();
+        expect(api.writeOutputs.mock.calls[0][0]).toBe(release);
+        expect(upath.normalize(api.writeOutputs.mock.calls[0][1])).toBe(upath.join(distDir, 'static', 'crossbind'));
+    });
+
+    test('stops an app build whose config sets another output, or a distDir, which would move the export crossbind takes the page from', async () => {
+        const { api } = fakeApi({ app: appOf('macos', []) });
+
+        await expect(wrap(api, { output: 'standalone' })(BUILD, {})).rejects.toThrow("crossbind: an app's page is Next's static export, and the Next config sets output to \"standalone\": leave output out, or set it to 'export'.");
+        await expect(wrap(api, { distDir: 'build' })(BUILD, {})).rejects.toThrow("crossbind: crossbind app takes the app's page from out/, where next build exports it, and the Next config's distDir \"build\" moves the export there: leave distDir out for the app's build.");
+        expect((await wrap(api, { output: 'export', distDir: '.next' })(BUILD, {})).output).toBe('export');
+    });
+
+    test("under next dev in an app's session, serves the app's glue as the session builds it, unlinked, and leaves the export and the app to the build", async () => {
+        const order = [];
+        const { api, debug } = fakeApi({ runtime: 'mt', app: appOf('macos', order), pageApi: upath.join(project, 'host.js') });
+
+        const config = await wrap(api, { output: 'standalone', distDir: 'dev-build' })(DEV, {});
+
+        expect(api.serve).toHaveBeenCalledWith(debug, { link: null, isolate: true });
+        // Next warns that an export takes no rewrites, which the dev glue's is.
+        expect(config.output).toBe('standalone');
+        expect(config.compiler.define).toEqual({ 'process.env.CROSSBIND_APP_PLATFORM': 'macos' });
+        expect(config.headers).toBeUndefined();
+        expect(order).toEqual([]);
+    });
+
+    test('in a web build of a page an app shares, takes crossbind/app from the app host, and leaves the platform and the output to Next', async () => {
+        const { api } = fakeApi({ pageApi: upath.join(project, 'host.js') });
+
+        const config = await wrap(api, {})(BUILD, {});
+
+        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./host.js');
+        expect(config.compiler.define).toBeUndefined();
+        expect(config.output).toBeUndefined();
     });
 });

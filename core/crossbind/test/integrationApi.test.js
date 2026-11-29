@@ -394,6 +394,14 @@ describe("an app's build", () => {
         expect(emptyAppOutDir).toHaveBeenCalledWith(dist);
     });
 
+    test("puts the apps in a folder of their own where the tool empties the page's at every build", async () => {
+        holder.isApp = true;
+        holder.app = apps;
+        await integrationApi().app.publish('/project/out', { apps: '/project/dist' });
+        expect(publishApp).toHaveBeenCalledWith(apps[1], { to: '/project/dist/app-arm64', page: '/project/out' });
+        expect(shipApp).toHaveBeenCalledWith(apps[1], '/project/dist/app-arm64');
+    });
+
     test('a mobile app publishes its one project', async () => {
         holder.isApp = true;
         holder.app = ['arm64', 'x64'].map((arch) => ({

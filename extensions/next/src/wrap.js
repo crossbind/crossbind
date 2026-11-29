@@ -9,6 +9,7 @@ const DEV_SERVER = 'phase-development-server';
 const GLUE_DIR = ['static', 'crossbind'];
 // Where `next dev` asks for them, which a rewrite hands to crossbind's own server.
 const DEV_GLUE = '/_crossbind';
+const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
 const relativeTo = (root, file) => `./${path.relative(root, file).split(path.sep).join('/')}`;
 
@@ -30,15 +31,27 @@ function aliasesOf(api, fileOf) {
     });
 }
 
+// An app's page is Next's static export, which crossbind app takes from out/ once next build has ended: in that mode a
+// distDir of the config's own is the export's destination.
+function assertExportable({ output, distDir }) {
+    if (output !== undefined && output !== 'export') {
+        throw new Error(`crossbind: an app's page is Next's static export, and the Next config sets output to ${JSON.stringify(output)}: leave output out, or set it to 'export'.`);
+    }
+    if (distDir !== undefined && distDir !== '.next') {
+        throw new Error(`crossbind: crossbind app takes the app's page from out/, where next build exports it, and the Next config's distDir ${JSON.stringify(distDir)} moves the export there: leave distDir out for the app's build.`);
+    }
+}
+
 // The isolation headers on every route, which a multithreaded page needs and Next sends in dev and on `next start`.
 const isolation = (api) => ({ source: '/:path*', headers: Object.entries(api.isolationHeaders).map(([key, value]) => ({ key, value })) });
 
 // `next dev` gets the debug glue from crossbind's own server, which links it as the page asks for it, once the page's
 // modules have bound their headers, as Vite's and Metro's dev servers do: a Next config adds no middleware, so a rewrite
 // hands the requests on. Turbopack binds the headers in processes of its own, so the link reads every bridge. A
-// multithreaded page's workers load the glue too, which their isolation needs on its own answer.
+// multithreaded page's workers load the glue too, which their isolation needs on its own answer. An app's glue is its
+// host's, which the app's session builds, so nothing links it here.
 async function serveDevGlue(api) {
-    const serve = api.serve(api.targets.debug, { link: { prepare: true, allBridges: true }, isolate: true });
+    const serve = api.serve(api.targets.debug, { link: api.app ? null : { prepare: true, allBridges: true }, isolate: true });
     const server = http.createServer((req, res) => serve(req, res, () => {
         res.statusCode = 404;
         res.end();
@@ -62,15 +75,25 @@ function withDevGlue(rewrites, origin) {
 // The config crossbind(config) gives Next, which calls it with the phase: crossbind's loader on native files under
 // Turbopack and webpack alike, the release glue linked after `next build` compiles, and under `next dev` the debug glue
 // served as the page asks. A dependency's header is in its release build, which a debug link reads too, so the imports
-// resolve and the headers bind for the release target in either phase, as in crossbind's webpack plugin.
+// resolve and the headers bind for the release target in either phase, as in crossbind's webpack plugin. A page's
+// crossbind/app is the app host's. An app's page reads the platform it is built for; its build is the static export,
+// whose app's host builds after the compile, in place of the link, and which checks the app first, whose names, signing
+// keys and installers stop the build there if they cannot be, before the dependencies compile. `next dev` keeps the
+// config's output, as an export takes no rewrites, which the dev glue's is.
 export default function wrap(api, config) {
     return async (phase, context) => {
         const userConfig = (typeof config === 'function' ? await config(phase, context) : config) ?? {};
         await api.ready();
         const { project } = api.dirs;
         const { release } = api.targets;
-        await api.prepare(release);
+        const { app } = api;
         const isDev = phase === DEV_SERVER;
+        const isAppBuild = Boolean(app) && !isDev;
+        if (isAppBuild) {
+            assertExportable(userConfig);
+            await app.check();
+        }
+        await api.prepare(release);
         const basePath = (userConfig.basePath ?? '').replace(/\/$/, '');
         const assetPrefix = (userConfig.assetPrefix || basePath).replace(/\/$/, '');
         const devGlue = isDev ? await serveDevGlue(api) : null;
@@ -78,12 +101,17 @@ export default function wrap(api, config) {
         const loader = { loader: LOADER, options: { workerModule: api.workerModule, base } };
         const { header, module } = api.ext;
         const extensions = [...header, ...module, 'rs'];
-        const fileOf = namedFiles(api, release);
-        const aliases = aliasesOf(api, fileOf);
+        const pageApi = api.pageApi();
+        const named = namedFiles(api, release);
+        const fileOf = (request) => (request === 'crossbind/app' ? pageApi : named(request));
+        const aliases = [...aliasesOf(api, named), ...(pageApi ? [['crossbind/app', pageApi]] : [])];
         const { turbopack = {}, compiler = {} } = userConfig;
+        // Next writes a define's value as JSON.
+        const define = app ? { ...compiler.define, [PLATFORM]: app.platform } : compiler.define;
 
         return {
             ...userConfig,
+            ...(isAppBuild ? { output: 'export' } : {}),
             turbopack: {
                 ...turbopack,
                 rules: { ...Object.fromEntries(extensions.map((ext) => [`*.${ext}`, { loaders: [loader], as: '*.js' }])), ...turbopack.rules },
@@ -102,13 +130,15 @@ export default function wrap(api, config) {
                 return configured;
             },
             ...(isDev ? { rewrites: async () => withDevGlue(await userConfig.rewrites?.(), devGlue) } : {}),
-            ...(release.runtime === 'mt' ? { headers: async () => [...((await userConfig.headers?.()) ?? []), isolation(api)] } : {}),
+            ...(release.runtime === 'mt' && !app ? { headers: async () => [...((await userConfig.headers?.()) ?? []), isolation(api)] } : {}),
             compiler: {
                 ...compiler,
+                ...(define ? { define } : {}),
                 async runAfterProductionCompile(metadata) {
                     await compiler.runAfterProductionCompile?.(metadata);
                     // Turbopack's loaders bound the headers in their workers, so the link reads every bridge.
-                    await api.link(release, { prepare: true, allBridges: true });
+                    if (app) await app.build();
+                    else await api.link(release, { prepare: true, allBridges: true });
                     api.writeOutputs(release, path.join(metadata.distDir, ...GLUE_DIR));
                 },
             },

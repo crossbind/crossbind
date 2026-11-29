@@ -4,11 +4,20 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const holder = { integrations: [], session: null };
+const holder = { integrations: [], session: null, published: [] };
 const appState = { config: { paths: { project: '/project', native: [] } } };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
 vi.mock('../src/state/index.js', () => ({ default: appState }));
-vi.mock('../src/integration/api.js', () => ({ default: () => ({ app: { dev: (tool) => holder.session(tool) } }) }));
+vi.mock('../src/integration/api.js', () => ({
+    default: () => ({
+        app: {
+            dev: (tool) => holder.session(tool),
+            publish: async (...args) => {
+                holder.published.push([...args, process.env.CROSSBIND_APP_PLATFORM]);
+            },
+        },
+    }),
+}));
 
 const { appTool, runTool } = await import('../src/actions/appTool.js');
 
@@ -32,6 +41,7 @@ beforeEach(() => {
     project = madeDir('app-tool-');
     holder.integrations = [madeUp('alpha'), madeUp('beta'), { name: 'gamma', integration: {} }];
     appState.config.paths.native = [];
+    holder.published = [];
 });
 afterEach(() => {
     Object.entries(appEnvBefore).forEach(([key, value]) => {
@@ -80,6 +90,28 @@ describe("the tool that builds an app's page", () => {
 });
 
 describe('a run of the tool', () => {
+    // A made-up tool that writes its page after its own hooks have run, into out/, and ends with `code`.
+    const exportingTool = (code) => {
+        const script = upath.join(project, 'export.js');
+        fs.writeFileSync(script, "require('node:fs').mkdirSync('out', { recursive: true });\nprocess.exit(Number(process.argv[2]));\n");
+        const tool = { command: () => ({ script, args: [String(code)] }), page: () => ({ dir: 'out', apps: 'dist' }) };
+        return { integration: { tool }, context: { project } };
+    };
+
+    test("puts the page a tool writes after its own hooks into the apps once its build has ended, the apps in their own folder", async () => {
+        const code = await runTool(exportingTool(0), 'build', [], { ...process.env, CROSSBIND_APP_PLATFORM: 'ios' });
+
+        expect(code).toBe(0);
+        expect(holder.published).toEqual([[upath.join(project, 'out'), { apps: upath.join(project, 'dist') }, 'ios']]);
+    });
+
+    test('puts no page into the apps when the build failed', async () => {
+        const code = await runTool(exportingTool(2), 'build', [], process.env);
+
+        expect(code).toBe(2);
+        expect(holder.published).toEqual([]);
+    });
+
     test('runs its command for the action in the project, with the environment given, and gives its exit code', async () => {
         const out = upath.join(project, 'ran.json');
         const script = upath.join(project, 'tool.js');

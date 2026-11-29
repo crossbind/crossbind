@@ -242,7 +242,7 @@ jobs:
               run: pnpm --filter=@crossbind/e2e-app-page-requests run build
             - name: Build an app with none of crossbind's own extensions
               run: pnpm --filter=@crossbind/e2e-app-bare run build
-            - name: Build apps whose page Rsbuild, Rspack and webpack build, and run each built and on its dev server
+            - name: Build apps whose page Rsbuild, Rspack, webpack and Next build, and run each built and on its dev server
               run: pnpm --filter=@crossbind/e2e-app-tools run e2e
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
             - name: Stop the compiler cache

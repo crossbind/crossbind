@@ -65,6 +65,14 @@ function startTool({ integration, context }, action, args, env) {
     return { child, exited };
 }
 
+// The app's platform and device as the command line set them for the tool, which the app's session and a publish in
+// this process read from its environment, as the tool reads them from its own.
+function takeAppEnv(env) {
+    Object.entries(env).filter(([key]) => key.startsWith('CROSSBIND_APP_')).forEach(([key, value]) => {
+        process.env[key] = value;
+    });
+}
+
 // An option of the tool's on the command line, `--port 3000` or `--port=3000`: its value, true where it stands bare.
 function optionOf(args, name) {
     const flag = `--${name}`;
@@ -124,12 +132,9 @@ function watchEdits(project, changed, report) {
 // The app's session in crossbind's own process, for a tool whose dev server leaves the app to crossbind, as its
 // integration's devArgs says: crossbind picks the port, starts the dev server there, opens the app once it listens, builds
 // the app and opens it anew as the native code or the page's sources change, ends the tool as the app ends and the app
-// as the tool does, and gives the exit code. The session reads the app's platform and device from this process's
-// environment, as the tool reads them from its own. The page opens at the server's root.
+// as the tool does, and gives the exit code. The page opens at the server's root.
 async function runDevSession(owner, args, env) {
-    Object.entries(env).filter(([key]) => key.startsWith('CROSSBIND_APP_')).forEach(([key, value]) => {
-        process.env[key] = value;
-    });
+    takeAppEnv(env);
     let tool = null;
     let isEnding = false;
     let stopWatching = () => {};
@@ -176,9 +181,24 @@ async function runDevSession(owner, args, env) {
     return finished;
 }
 
+// A build of a tool that writes the page after its own hooks have run, as Next's static export: the page goes into the
+// apps once the build has ended well.
+async function runBuild(owner, args, env) {
+    const code = await startTool(owner, 'build', args, env).exited;
+    if (code !== 0) return code;
+    const { dir, apps } = owner.integration.tool.page(owner.context);
+    const { project } = owner.context;
+    takeAppEnv(env);
+    await integrationApi().app.publish(upath.resolve(project, dir), { apps: upath.resolve(project, apps) });
+    return 0;
+}
+
 // The tool's run for an action, dev or build, and its exit code once it ends: a dev run of a tool whose dev server leaves
-// the app to crossbind holds the app's session too.
+// the app to crossbind holds the app's session too, and a build of a tool that writes the page after its own hooks puts
+// the page into the apps.
 export function runTool(owner, action, args, env) {
-    if (action === 'dev' && owner.integration.tool.devArgs) return runDevSession(owner, args, env);
+    const { tool } = owner.integration;
+    if (action === 'dev' && tool.devArgs) return runDevSession(owner, args, env);
+    if (action === 'build' && tool.page) return runBuild(owner, args, env);
     return startTool(owner, action, args, env).exited;
 }
