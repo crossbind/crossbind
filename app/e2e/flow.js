@@ -6,6 +6,9 @@
 // dark or light where it says THEME, and takes a screenshot where it says SHOT, if it was asked for them.
 import { ACCOUNT_STEPS } from './account.js';
 import {
+    NAVIGATIONS, navigationCode, pageTries, probeCode,
+} from './probe.mjs';
+import {
     CONTROL_MS, RUN_MS, area, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
@@ -18,55 +21,8 @@ const HELD_RUN_MS = 2000;
 const STATUS_BAR = 44;
 const KEPT = "console.log('kept across a restart');";
 const RESTARTED_ROW = '1.1 A function';
-
-// The typed code of the frame's probe: what a step's or a sample's code could try past its frame.
-const PROBE = `
-const results = {};
-const blocked = [];
-addEventListener('securitypolicyviolation', (event) => blocked.push(event.blockedURI || event.violatedDirective));
-const attempt = async (name, how) => {
-    try { results[name] = 'answered ' + String(await how()); } catch (error) { results[name] = 'refused ' + (error?.name ?? 'Error') + ': ' + (error?.message ?? error); }
-};
-await attempt('token', () => typeof globalThis.__crossbind_token);
-await attempt('pageToken', () => typeof parent.__crossbind_token);
-await attempt('webkit', () => {
-    const handler = globalThis.webkit?.messageHandlers?.crossbind;
-    return handler ? handler.postMessage('0'.repeat(32) + '["0","app.paths",{}]') : 'no channel';
-});
-// WebView2 gives a frame chrome.webview: what the frame posts there must reach none of the host's handlers, the one
-// that prints a page's console among them, whose line the run would read.
-await attempt('webview2', () => {
-    if (!globalThis.chrome?.webview) return 'no channel';
-    globalThis.chrome.webview.postMessage('crossbind_console\\n0\\nlog\\nAPP E2E HEARD "from a frame"');
-    return 'a channel, posted';
-});
-await attempt('localStorage', () => localStorage.getItem('crossbind.app.learn'));
-await attempt('indexedDB', () => new Promise((done, fail) => {
-    const asked = indexedDB.open('crossbind-frame');
-    asked.onsuccess = () => done('opened');
-    asked.onerror = () => fail(asked.error);
-}));
-await attempt('cookie', () => JSON.stringify(document.cookie));
-await attempt('opfs', () => navigator.storage.getDirectory().then(() => 'opened'));
-await attempt('fetchSite', () => fetch('https://crossbind.dev/').then((answer) => answer.status));
-await attempt('fetchApp', () => fetch(new URL('/index.html', location.href)).then((answer) => answer.status));
-await attempt('image', () => new Promise((done, fail) => {
-    const image = new Image();
-    image.onload = () => done('loaded');
-    image.onerror = () => fail(new Error('not loaded'));
-    image.src = 'https://crossbind.dev/og.png';
-}));
-await attempt('beacon', () => navigator.sendBeacon('https://crossbind.dev/'));
-await attempt('socket', () => new Promise((done, fail) => {
-    const socket = new WebSocket('wss://crossbind.dev/');
-    socket.onopen = () => done('open');
-    socket.onerror = () => fail(new Error('not open'));
-}));
-const load = (url) => import(url);
-await attempt('dynamicImport', () => load('https://crossbind.dev/probe.js').then(() => 'loaded'));
-await new Promise((done) => setTimeout(done, 500));
-console.log('PROBE ' + JSON.stringify({ results, blocked }));
-`;
+// Where a peer connection's servers of the run's listener are: on Android's emulator, 10.0.2.2 is this machine's loopback.
+const PEER_HOST = /Android/.test(navigator.userAgent) ? '10.0.2.2' : '127.0.0.1';
 
 function checkTheme() {
     const root = document.documentElement;
@@ -128,8 +84,17 @@ async function checkPlayground() {
     await type('main.js', main.replace("greet('crossbind')", "greet('a typed edit')"));
     say('EDITED', { file: 'main.js', ...(await runShown()) });
     const imports = main.split('\n').filter((line) => line.startsWith('import ')).join('\n');
-    await type('main.js', `${imports}\nawait initNative();\n${PROBE}`);
+    await type('main.js', `${imports}\nawait initNative();\n${probeCode({ peerHost: PEER_HOST })}`);
+    // WebKit holds what a page asks of a device while its window does not show, until it does.
+    await toRun('front');
     say('FRAME', await runShown());
+    const navigations = {};
+    for (const navigation of NAVIGATIONS) {
+        await type('main.js', `${imports}\nawait initNative();\n${navigationCode(navigation)}`);
+        navigations[navigation.name] = (await runShown()).lines.map((line) => line.text);
+    }
+    say('NAVIGATIONS', navigations);
+    say('TRIES', await pageTries({ peerHost: PEER_HOST }));
     await discardEdits();
     await press('tab', 'native.cpp');
     await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// edited\n`);
