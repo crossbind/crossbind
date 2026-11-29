@@ -476,7 +476,8 @@ jobs:
                   api-level: 36
                   target: default
                   arch: x86_64
-                  emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+                  # An emulated back camera, so that the frame's request meets its refusal and not the want of a device.
+                  emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
                   disable-animations: true
                   script: node app/e2e/run.mjs --shots app/shots
             - name: Keep the screenshots of its screens
