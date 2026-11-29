@@ -1,0 +1,140 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
+import { DEVICE_PART, DEVICE_STEPS, namesOf } from '../src/device.js';
+import { appPrebuilt } from '../src/parts.js';
+import {
+    MOST_CALLS, RELAYED, askedWords, deniedWords, madeOptions, relayRun,
+} from '../src/relay.js';
+
+test("the relay passes on these functions and nothing else of the app's", () => {
+    assert.deepEqual(Object.keys(RELAYED).sort(), ['clipboard.writeText', 'dialog.message']);
+});
+
+test("Learn's own part follows the tutorial's, each step naming functions the relay passes on, its files the app's own", () => {
+    assert.ok(DEVICE_STEPS.length > 0);
+    for (const step of DEVICE_STEPS) {
+        assert.equal(step.part, DEVICE_PART);
+        assert.ok(step.names.length > 0 && step.names.every((name) => Object.hasOwn(RELAYED, name)), `${step.sample}: ${step.names}`);
+        assert.ok(!SAMPLE_LIST.some(({ id }) => id === step.sample), `${step.sample} is a sample of the site's too`);
+        assert.deepEqual(appPrebuilt(step.sample), { script: `/samples/${step.sample}/sample.js`, wasm: `/samples/${step.sample}/sample.wasm`, imports: `/samples/${step.sample}/imports.json` });
+        for (const file of ['main.js', 'native/native.h', 'native/native.cpp']) assert.ok(existsSync(new URL(`../../tooling/learn/src/device/${step.sample}/${file}`, import.meta.url)), `${step.sample}/${file}`);
+    }
+    assert.deepEqual(namesOf('function'), []);
+});
+
+test("a step's question and its refusal say what it would do", () => {
+    assert.equal(askedWords('dialog.message'), 'This step asks to show a dialog.');
+    assert.equal(askedWords('clipboard.writeText'), 'This step asks to write to the clipboard.');
+    assert.equal(deniedWords('dialog.message'), 'This step was not allowed to show a dialog.');
+    assert.equal(deniedWords('clipboard.writeText'), 'This step was not allowed to write to the clipboard.');
+});
+
+test('the page makes what it passes on from the fields it knows, each checked, and never passes the frame\'s object', () => {
+    const given = { message: 'hello' };
+    const { made } = madeOptions('dialog.message', given);
+    assert.deepEqual(made, { message: 'hello' });
+    assert.notEqual(made, given);
+    assert.deepEqual(madeOptions('dialog.message', { message: 'x'.repeat(500) }).made, { message: 'x'.repeat(500) });
+    assert.equal(madeOptions('dialog.message', { message: 'x'.repeat(501) }).refused, 'dialog.message takes a message of 500 characters at most.');
+    assert.equal(madeOptions('dialog.message', { message: 'hi', title: 'Hi' }).refused, 'dialog.message takes no title.');
+    assert.equal(madeOptions('dialog.message', { message: 'hi', buttons: ['OK'] }).refused, 'dialog.message takes no buttons.');
+    assert.equal(madeOptions('dialog.message', {}).refused, 'dialog.message takes its message as a string.');
+    assert.equal(madeOptions('dialog.message', { message: 7 }).refused, 'dialog.message takes its message as a string.');
+    assert.equal(madeOptions('clipboard.writeText', { text: 'y'.repeat(10001) }).refused, 'clipboard.writeText takes a text of 10,000 characters at most.');
+    assert.deepEqual(madeOptions('clipboard.writeText', { text: 'y'.repeat(10000) }).made, { text: 'y'.repeat(10000) });
+    assert.equal(madeOptions('clipboard.writeText').refused, 'clipboard.writeText takes its text as a string.');
+});
+
+// A relay of one run whose questions the test answers: each question asked is noted, and answered by `answers`.
+function runOf(names, answers = {}) {
+    const asked = [];
+    const performed = [];
+    const waiting = [];
+    const run = relayRun({
+        names,
+        ask: (name) => new Promise((resolve) => {
+            asked.push(name);
+            if (name in answers) resolve(answers[name]);
+            else waiting.push({ name, resolve });
+        }),
+        perform: async (name, made) => {
+            performed.push([name, made]);
+        },
+    });
+    return {
+        run, asked, performed, waiting,
+    };
+}
+
+test("a name off the step's list is refused in words, with no question and no call", async () => {
+    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': true });
+    await assert.rejects(run.call('clipboard.readText', {}), { message: 'This step does not call clipboard.readText.' });
+    await assert.rejects(run.call('learn.camera'), { message: 'This step does not call learn.camera.' });
+    await assert.rejects(run.call('toString'), { message: 'This step does not call toString.' });
+    assert.deepEqual([asked, performed], [[], []]);
+});
+
+test('its user is asked once a run and a name, and the call gets what the page made, nothing of the system\'s', async () => {
+    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': true });
+    assert.equal(await run.call('dialog.message', { message: 'one' }), undefined);
+    await run.call('dialog.message', { message: 'two' });
+    assert.deepEqual(asked, ['dialog.message']);
+    assert.deepEqual(performed, [['dialog.message', { message: 'one' }], ['dialog.message', { message: 'two' }]]);
+});
+
+test("Don't Allow refuses that call and each later one of that name in the run, with no question again", async () => {
+    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': false });
+    await assert.rejects(run.call('dialog.message', { message: 'a' }), { message: 'This step was not allowed to show a dialog.' });
+    await assert.rejects(run.call('dialog.message', { message: 'b' }), { message: 'This step was not allowed to show a dialog.' });
+    assert.deepEqual([asked, performed], [['dialog.message'], []]);
+    const next = runOf(['dialog.message'], { 'dialog.message': true });
+    await next.run.call('dialog.message', { message: 'c' });
+    assert.deepEqual(next.asked, ['dialog.message'], 'the next run asks again');
+});
+
+test('a run calls a name three times at most: a fourth is refused in words, neither asked nor called', async () => {
+    const { run, asked, performed } = runOf(['clipboard.writeText'], { 'clipboard.writeText': true });
+    for (let call = 0; call < MOST_CALLS; call += 1) await run.call('clipboard.writeText', { text: `${call}` });
+    await assert.rejects(run.call('clipboard.writeText', { text: 'four' }), { message: 'This step has called clipboard.writeText 3 times.' });
+    assert.equal(asked.length, 1);
+    assert.equal(performed.length, MOST_CALLS);
+});
+
+test('a call that names a field the page does not take is refused in words, neither asked nor called', async () => {
+    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': true });
+    await assert.rejects(run.call('dialog.message', { message: 'hi', kind: 'error' }), { message: 'dialog.message takes no kind.' });
+    await assert.rejects(run.call('dialog.message', { message: 'z'.repeat(501) }), { message: 'dialog.message takes a message of 500 characters at most.' });
+    assert.deepEqual([asked, performed], [[], []]);
+});
+
+test('one question at a time: a call of a second name waits for the first answer, and a call of the same name shares it', async () => {
+    const { run, asked, waiting } = runOf(['dialog.message', 'clipboard.writeText']);
+    const first = run.call('dialog.message', { message: 'a' });
+    const second = run.call('clipboard.writeText', { text: 'b' });
+    const again = run.call('dialog.message', { message: 'c' });
+    await new Promise((done) => { setTimeout(done, 10); });
+    assert.deepEqual(asked, ['dialog.message'], 'the second question came while the first was up');
+    waiting.shift().resolve(true);
+    await first;
+    await again;
+    await new Promise((done) => { setTimeout(done, 10); });
+    assert.deepEqual(asked, ['dialog.message', 'clipboard.writeText']);
+    waiting.shift().resolve(false);
+    await assert.rejects(second, { message: 'This step was not allowed to write to the clipboard.' });
+});
+
+test('once its run ends nothing is asked or called, a question up then answered or not', async () => {
+    const { run, asked, performed, waiting } = runOf(['dialog.message', 'clipboard.writeText']);
+    const up = run.call('dialog.message', { message: 'a' });
+    const behind = run.call('clipboard.writeText', { text: 'b' });
+    await new Promise((done) => { setTimeout(done, 10); });
+    run.end();
+    waiting.shift().resolve(true);
+    await assert.rejects(up);
+    await assert.rejects(behind);
+    await assert.rejects(run.call('dialog.message', { message: 'late' }));
+    assert.deepEqual(asked, ['dialog.message']);
+    assert.deepEqual(performed, []);
+});

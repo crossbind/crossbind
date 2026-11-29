@@ -239,10 +239,11 @@ function filesUnder(dir, prefix = '') {
         );
 }
 
-// A sample as the playground holds it: main.js, its native files and the ids of its packages.
-export function sampleProject(sample) {
-    const own = Object.fromEntries(filesUnder(path.join(SAMPLES_ROOT, sample)));
-    const { packages } = SAMPLE_LIST.find(({ id }) => id === sample);
+// A sample as the playground holds it: main.js, its native files and the ids of its packages. `dir` holds the files of
+// one that is not the playground's own, of no package.
+export function sampleProject(sample, dir = path.join(SAMPLES_ROOT, sample)) {
+    const own = Object.fromEntries(filesUnder(dir));
+    const packages = SAMPLE_LIST.find(({ id }) => id === sample)?.packages ?? [];
     const binds = packages.length > 0 || Object.keys(own).some((name) => name.startsWith('native/'));
     const native = binds ? {} : Object.fromEntries(filesUnder(path.join(COMPILER_TEMPLATE, 'src', 'native'), 'native/'));
     return { files: { ...own, ...native }, packages: [...packages] };
@@ -252,8 +253,8 @@ const TEMPLATE_LOCKS = ['conan.lock', 'crossbind.cargo.lock'].map((name) => path
 
 // Recorded with the build and compared before a deploy, so a sample never ships a module older than what goes into
 // it: its files, its packages as the catalog pins them, the config the compiler writes and the template's locks.
-export function sampleSourceHash(sample) {
-    const { files, packages } = sampleProject(sample);
+export function sampleSourceHash(sample, dir) {
+    const { files, packages } = sampleProject(sample, dir);
     const ids = [...packages].sort();
     const hash = crypto.createHash('sha256');
     Object.keys(files)
@@ -333,8 +334,8 @@ export function removeDroppedDemos(root = DEMOS_ROOT) {
 
 // The sample in the compiler's template as a compile writes it (tooling/cloud/compiler/compile.js), with crossbind and
 // the packages in node_modules: inside the project, which is all a build's container sees.
-function writeSampleProject(sample, project, { cli, modules }) {
-    const { files, packages } = sampleProject(sample);
+function writeSampleProject(sample, project, { cli, modules }, dir) {
+    const { files, packages } = sampleProject(sample, dir);
     copyDir(COMPILER_TEMPLATE, project);
     fs.cpSync(modules, path.join(project, 'node_modules'), { recursive: true, verbatimSymlinks: true });
     fs.cpSync(cli, path.join(project, 'node_modules', 'crossbind'), { recursive: true, verbatimSymlinks: true });
@@ -580,21 +581,22 @@ async function writeSampleLicenses(project, file) {
 
 // The playground's samples alone, each one's module as the demo build makes it, for the crossbind app (app/), which
 // carries them in `root`/<sample>/ beside samples.json: the sources each was built from, its bytes and its licenses'
-// hash. The licenses of what each carries go to `licensesRoot`/<sample>.json, which the app's build reads.
-export async function buildSampleModules(root, licensesRoot) {
+// hash. The licenses of what each carries go to `licensesRoot`/<sample>.json, which the app's build reads. `others`
+// are the app's own, { id, dir }, built beside them.
+export async function buildSampleModules(root, licensesRoot, others = []) {
     const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-samples-'));
     const modules = sampleModules(workspace);
     fs.rmSync(root, { recursive: true, force: true });
     fs.rmSync(licensesRoot, { recursive: true, force: true });
     const samples = [];
-    for (const { id } of SAMPLE_LIST) {
+    for (const { id, dir } of [...SAMPLE_LIST, ...others]) {
         log(`sample-${id}: building a playground sample with this repository's crossbind`);
         const project = path.join(workspace, id);
         const dist = path.join(root, id);
-        writeSampleProject(id, project, modules);
+        writeSampleProject(id, project, modules, dir);
         const bytes = await buildSampleModule(project, dist);
         const licenses = await writeSampleLicenses(project, path.join(licensesRoot, `${id}.json`));
-        samples.push({ id, sources: sampleSourceHash(id), bytes, licenses });
+        samples.push({ id, sources: sampleSourceHash(id, dir), bytes, licenses });
     }
     fs.writeFileSync(path.join(root, 'samples.json'), `${JSON.stringify({ samples }, null, 2)}\n`);
     fs.rmSync(workspace, { recursive: true, force: true });

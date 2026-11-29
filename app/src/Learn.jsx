@@ -1,24 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
+import { dialog, events } from 'crossbind/app';
+import { writeText } from '@crossbind/extension-clipboard';
 import {
     editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '@crossbind/learn/src/drafts.js';
 import { inline } from '@crossbind/learn/src/inline.jsx';
 import { setFile } from '@crossbind/learn/src/project.js';
-import { SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
+import { SAMPLES } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
+import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { useLayer } from './layers.js';
 import {
     COMPILE_OFF, TOKENS, appPrebuilt, sectionsOf, stepsOf,
 } from './parts.js';
 import { compilingOf } from './projects.js';
+import { askedWords, relayRun } from './relay.js';
 
-// Learn: the tutorial's steps by part, and a step with its lesson, its files, Run and the output, which runs the step's
-// prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the
-// device, as the site keeps them, until Reset.
+// Learn: the tutorial's steps by part, then the app's own that use the device, and a step with its lesson, its files,
+// Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account
+// signed in. Edits are kept per step on the device, as the site keeps them, until Reset. A device step's run relays
+// what its code asks of the page, its user answering the step's question first; the run ends as the step is left,
+// Learn hides or the app goes to the background, and its question with it.
 
 const DRAFT_KEY = 'crossbind.app.learn';
-const STEPS = stepsOf(__CROSSBIND_VERSION__);
+// The device steps' files lie beside the tutorial's samples, outside the app's folder, whose own native code the app's
+// build would take every main.js under it to import.
+const DEVICE_FILES = import.meta.glob('../../tooling/learn/src/device/*/**/*', { query: '?raw', import: 'default', eager: true });
+const deviceFilesOf = (sample) => Object.fromEntries(Object.entries(DEVICE_FILES)
+    .filter(([file]) => file.startsWith(`../../tooling/learn/src/device/${sample}/`))
+    .map(([file, text]) => [file.slice(`../../tooling/learn/src/device/${sample}/`.length), text]));
+const LEARN_SAMPLES = [...SAMPLES, ...DEVICE_STEPS.map(({ sample, title }) => ({ id: sample, title, project: { files: deviceFilesOf(sample), packages: [] } }))];
+const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
+const STEPS = [...stepsOf(__CROSSBIND_VERSION__), ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
+
+// What a device step's run gets of the page, in its own role: a dialog that its call answers once it closed, and the
+// clipboard written; nothing of what the system gave.
+async function perform(name, made) {
+    if (name === 'dialog.message') await dialog.message({ message: made.message });
+    else if (name === 'clipboard.writeText') await writeText(made.text);
+    else throw new Error(`This step does not call ${name}.`);
+}
 const SECTIONS = sectionsOf(STEPS);
 const NUMBERS = new Map(SECTIONS.flatMap((section) => section.pages.map((page) => [page.path, page.number])));
 const CODE_STYLE = { fontSize: '0.88em', padding: '1px 4px' };
@@ -55,15 +77,65 @@ function Lesson({ step }) {
     );
 }
 
+// A device step's relay, made anew for each run, and its question: up with its words until a button answers it, or
+// until the run ends, which answers it as Don't Allow and takes it down.
+function useRelay(id) {
+    const [question, setQuestion] = useState(null);
+    const asking = useRef(null);
+    const answer = (isAllowed) => {
+        const resolve = asking.current;
+        asking.current = null;
+        setQuestion(null);
+        resolve?.(isAllowed);
+    };
+    const relay = () => {
+        const run = relayRun({
+            names: namesOf(id),
+            ask: (name) => new Promise((resolve) => {
+                asking.current = resolve;
+                setQuestion(askedWords(name));
+            }),
+            perform,
+        });
+        return {
+            call: run.call,
+            end() {
+                run.end();
+                answer(false);
+            },
+        };
+    };
+    return { question, answer, relay };
+}
+
 function Step({
-    id, drafts, isWide, account, compile, left, onSignIn, onEdit, onReset, onOpen, onBack,
+    id, isShown, drafts, isWide, account, compile, left, onSignIn, onEdit, onReset, onOpen, onBack,
 }) {
-    const sample = findSample(id);
+    const sample = sampleOf(id);
     const index = STEPS.findIndex((step) => step.sample === id);
     const step = STEPS[index];
     const next = STEPS[index + 1];
-    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt });
+    const isDevice = isDeviceStep(id);
+    const { question, answer, relay } = useRelay(id);
+    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt, relay: isDevice ? relay : undefined });
     useEffect(() => () => runner.stop(), []);
+    useEffect(() => {
+        if (isDevice && !isShown) runner.stop();
+    }, [isShown]);
+    // A device step's run ends as the app goes to the background, which the host tells as `inactive` before a phone
+    // holds the page, and as the page stops showing.
+    useEffect(() => {
+        if (!isDevice) return undefined;
+        const hidden = () => {
+            if (document.hidden) runner.stop();
+        };
+        document.addEventListener('visibilitychange', hidden);
+        const stopHearing = events.on('inactive', () => runner.stop());
+        return () => {
+            document.removeEventListener('visibilitychange', hidden);
+            stopHearing();
+        };
+    }, []);
     const crumb = (
         <div class="crumb">
             <button type="button" onClick={onBack}>‹ Learn</button>
@@ -79,6 +151,8 @@ function Step({
             grow={isWide}
             account={account}
             left={left}
+            question={question}
+            onAnswer={answer}
             onSignIn={onSignIn}
             onEdit={(file, value) => onEdit(sample, file, value)}
             onReset={() => onReset(sample)}
@@ -99,7 +173,7 @@ export default function Learn({
 }) {
     const [open, setOpen] = useState(null);
     useLayer(isShown && open !== null, () => setOpen(null));
-    const [drafts, setDrafts] = useState(() => readDrafts(DRAFT_KEY, SAMPLES).drafts);
+    const [drafts, setDrafts] = useState(() => readDrafts(DRAFT_KEY, LEARN_SAMPLES).drafts);
     const isWide = useWide();
     const root = useRef(null);
     useEffect(() => {
@@ -109,11 +183,11 @@ export default function Learn({
     const edit = (sample, file, value) => {
         const change = (project) => setFile(project, file, value);
         setDrafts((current) => editDraft(current, sample, change));
-        updateDrafts(DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: editDraft(store.drafts, sample, change) }));
+        updateDrafts(DRAFT_KEY, LEARN_SAMPLES, (store) => ({ ...store, drafts: editDraft(store.drafts, sample, change) }));
     };
     const reset = (sample) => {
         setDrafts((current) => without(current, sample.id));
-        updateDrafts(DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: without(store.drafts, sample.id) }));
+        updateDrafts(DRAFT_KEY, LEARN_SAMPLES, (store) => ({ ...store, drafts: without(store.drafts, sample.id) }));
     };
 
     if (open) {
@@ -122,6 +196,7 @@ export default function Learn({
                 <Step
                     key={open}
                     id={open}
+                    isShown={isShown}
                     drafts={drafts}
                     isWide={isWide}
                     account={account}

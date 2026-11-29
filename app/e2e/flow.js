@@ -5,11 +5,13 @@
 // step it is at, and goes on from there. The run restarts the app where the flow says RESTART, turns a phone's system
 // dark or light where it says THEME, and takes a screenshot where it says SHOT, if it was asked for them.
 import { ACCOUNT_STEPS } from './account.js';
+import { DEVICE_PART } from '../src/device.js';
+import { DEVICE_FLOW, deviceShots } from './device.js';
 import {
     NAVIGATIONS, navigationCode, pageTries, probeCode,
 } from './probe.mjs';
 import {
-    CONTROL_MS, RUN_MS, area, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
+    CONTROL_MS, RUN_MS, STATUS_BAR, area, control, discardEdits, find, go, learnList, nameOf, offTheApp, openStep, pick, press, runShown, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const KEY = 'crossbind.app.e2e';
@@ -18,7 +20,6 @@ const SHOT_MS = 1500;
 const SETTLE_MS = 500;
 // How long an edit holds a run, to be seen while it goes.
 const HELD_RUN_MS = 2000;
-const STATUS_BAR = 44;
 const KEPT = "console.log('kept across a restart');";
 const RESTARTED_ROW = '1.1 A function';
 // Where a peer connection's servers of the run's listener are: on Android's emulator, 10.0.2.2 is this machine's loopback.
@@ -46,7 +47,8 @@ async function runAll() {
     }));
     say('LEARN', parts);
     let longest = { row: null, lines: -1 };
-    for (const row of parts.flatMap((part) => part.rows)) {
+    // The device part's steps ask before they run, which e2e/device.js answers.
+    for (const row of parts.filter(({ part }) => part !== DEVICE_PART).flatMap((part) => part.rows)) {
         await openStep(row);
         await discardEdits();
         const run = await runShown();
@@ -292,7 +294,7 @@ async function shots(theme, isPhone) {
     await discardEdits();
     await go('Settings');
     await shot('settings');
-    await go('Learn');
+    await deviceShots(shot, isPhone);
 }
 
 // Learn and the Playground as the page first starts, signed out.
@@ -344,6 +346,7 @@ async function signedOutFirst() {
 
 const STEPS = Object.freeze([
     ['learnAndPlayground', learnAndPlayground],
+    ...DEVICE_FLOW,
     ...ACCOUNT_STEPS,
     ['restart', beforeRestart],
     ['restarted', restarted],

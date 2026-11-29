@@ -1,6 +1,7 @@
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
+import { DEVICE_STEPS } from './device.js';
 
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
 // carries, the colours @crossbind/learn's editor and console take, and what About says. Plain data, so Node tests it.
@@ -28,8 +29,8 @@ export function stepsOf(crossbindVersion) {
 
 export const sectionsOf = (steps) => tutorialSections(steps);
 
-// Where a sample's module built ahead of time lies among the app's own files (scripts/samples.mjs).
-const CARRIED = new Set(SAMPLE_LIST.map(({ id }) => id));
+// Where a sample's or a device step's module built ahead of time lies among the app's own files (scripts/samples.mjs).
+const CARRIED = new Set([...SAMPLE_LIST.map(({ id }) => id), ...DEVICE_STEPS.map(({ sample }) => sample)]);
 export const appPrebuilt = (id) => (CARRIED.has(id)
     ? { script: `/samples/${id}/sample.js`, wasm: `/samples/${id}/sample.wasm`, imports: `/samples/${id}/imports.json` }
     : null);

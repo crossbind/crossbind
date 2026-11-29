@@ -19,9 +19,10 @@ const textOf = (project, name) => (name === CONFIG ? configSource([...project.pa
 // compiles stands under the tools from the first answer on. Signed out, Run is off and says why under it, with Sign in.
 // A build that failed shows its log alone. Reset shows once a file is edited, and asks in its own row before it discards
 // the edits; while a run or a compile goes, neither Reset, its question nor Packages is offered, and Stop stands in a
-// run's Run. `grow` fills the bench's container, else the editor is as tall as the open file.
+// run's Run. A device step's `question` takes the tools' row while it is up, with Don't Allow and Allow, which
+// `onAnswer` hears. `grow` fills the bench's container, else the editor is as tall as the open file.
 export default function Bench({
-    sample, project, runner, offWords, grow = false, account, left, onSignIn, onPackages, onEdit, onReset,
+    sample, project, runner, offWords, grow = false, account, left, question = null, onAnswer, onSignIn, onPackages, onEdit, onReset,
 }) {
     const files = filesOf(project);
     const [open, setOpen] = useState(MAIN);
@@ -71,7 +72,13 @@ export default function Bench({
                 />
             </div>
             <div class="tools">
-                {isAsking && isEdited && isIdle ? (
+                {question ? (
+                    <>
+                        <span class="ask">{question}</span>
+                        <button type="button" class="quiet" onClick={() => onAnswer(false)}>Don’t Allow</button>
+                        <button type="button" class="quiet allow" onClick={() => onAnswer(true)}>Allow</button>
+                    </>
+                ) : isAsking && isEdited && isIdle ? (
                     <>
                         <span class="ask">Discard your changes?</span>
                         <button type="button" class="quiet" onClick={() => setAsking(false)}>Keep</button>
