@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MAX_PACKAGES } from '../../tooling/cloud/compiler/validate.js';
+import {
+    FULL_WORDS, checkingWords, cloudHostOf, compilingOf, leftWords, openLines, projectsState, rowLine,
+} from '../src/projects.js';
+
+const ACCOUNT = { id: '1099511627777', name: 'made-up-dev' };
+const DEV = {
+    id: 'AAAAAAAAAAAAAAAAAAAAAA', source: 'dev', project: { name: 'made-up-app' }, on: '192.168.1.6:5173',
+};
+const SNAPSHOT = {
+    id: 'BBBBBBBBBBBBBBBBBBBBBB', source: 'snapshot', project: { name: 'other-app' }, version: 4, opened: 3,
+};
+
+test("Projects' state comes from the account the page knows and the list the extension read", () => {
+    assert.equal(projectsState({ account: undefined, listed: null }), 'unknown');
+    assert.equal(projectsState({ account: null, listed: { sessions: [DEV], failure: null } }), 'out');
+    assert.equal(projectsState({ account: ACCOUNT, listed: null }), 'reading');
+    assert.equal(projectsState({ account: ACCOUNT, listed: { sessions: [], failure: null } }), 'empty');
+    assert.equal(projectsState({ account: ACCOUNT, listed: { sessions: [DEV, SNAPSHOT], failure: null } }), 'list');
+    assert.equal(projectsState({ account: ACCOUNT, listed: { sessions: [], failure: "Projects needs the network to read your account's list." } }), 'failed');
+});
+
+test("a row's line is a dev server's address, or a snapshot's version and the one this device opened before it", () => {
+    assert.deepEqual(rowLine(DEV), { where: '192.168.1.6:5173', changed: null });
+    assert.deepEqual(rowLine(SNAPSHOT), { where: 'snapshot v4', changed: 'changed since v3' });
+    assert.deepEqual(rowLine({ ...SNAPSHOT, opened: 4 }), { where: 'snapshot v4', changed: null });
+    assert.deepEqual(rowLine({ ...SNAPSHOT, opened: null }), { where: 'snapshot v4', changed: null });
+    assert.equal(checkingWords(DEV), 'Checking 192.168.1.6:5173…');
+    assert.equal(checkingWords(SNAPSHOT), 'Checking…');
+});
+
+test("the Open sheet's lines are what the check answered, and nothing else", () => {
+    const checked = {
+        session: DEV.id, source: 'dev', project: { name: 'made-up-app' }, account: { name: 'made-up-dev' }, on: '192.168.1.6:5173',
+    };
+    assert.deepEqual(openLines(checked), { title: 'Open made-up-app?', runsAs: 'made-up-dev', from: { on: '192.168.1.6:5173' } });
+    const snapshot = {
+        session: SNAPSHOT.id, source: 'snapshot', project: { name: 'other-app' }, account: { name: 'made-up-dev' }, version: 4, opened: 3,
+    };
+    assert.deepEqual(openLines(snapshot), { title: 'Open other-app?', runsAs: 'made-up-dev', from: { snapshot: 4, since: 3 } });
+    assert.deepEqual(openLines({ ...snapshot, opened: null }).from, { snapshot: 4, since: null });
+});
+
+test("a bench compiles with the account signed in, through the extension's compile, and not at all signed out", () => {
+    const compile = () => Promise.resolve({ status: 200 });
+    assert.deepEqual(compilingOf(ACCOUNT, compile), { canCompile: true, compile });
+    assert.deepEqual(compilingOf(null, compile), { canCompile: false, compile: null });
+    assert.deepEqual(compilingOf(undefined, compile), { canCompile: false, compile: null });
+});
+
+test("what is left of the day's compiles, as the cloud counts it, and the packages' limit, as the compiler takes it", () => {
+    assert.equal(leftWords(18), '18 compiles left today');
+    assert.equal(leftWords(1), '1 compile left today');
+    assert.equal(leftWords(0), '0 compiles left today');
+    assert.equal(FULL_WORDS, `A project uses ${MAX_PACKAGES} packages at most.`);
+});
+
+test("Settings names the cloud a build asks where it is not production's", () => {
+    assert.equal(cloudHostOf('https://api.crossbind.dev'), null);
+    assert.equal(cloudHostOf('https://api-staging.crossbind.dev'), 'api-staging.crossbind.dev');
+    assert.equal(cloudHostOf('http://127.0.0.1:27853'), '127.0.0.1:27853');
+    assert.equal(cloudHostOf(null), null);
+});

@@ -1,0 +1,221 @@
+import { useEffect, useRef, useState } from 'react';
+import { events } from 'crossbind/app';
+import { preview } from '@crossbind/extension-preview';
+import Sheet from './Sheet.jsx';
+import {
+    checkingWords, openLines, projectsState, rowLine,
+} from './projects.js';
+
+// The Open sheet's From line, a dev server's address on this network or a snapshot's version.
+function From({ from }) {
+    if (from.on) return <dd><span class="mono">{from.on}</span>, this network</dd>;
+    return (
+        <dd>
+            snapshot <span class="mono">{`v${from.snapshot}`}</span>
+            {from.since !== null && <>, changed since <span class="mono">{`v${from.since}`}</span></>}
+        </dd>
+    );
+}
+
+// One sheet from the tap to the open: the check, with why it waits where a phone has yet to let the app on the local
+// network; then the Open sheet, its lines from what the check answered alone, and for a snapshot its removal, asked in
+// the sheet; or the words of a check, an open or a removal refused, with OK. Its Cancel ends a check under way.
+function Opening({
+    opening, onCancel, onOpen, onAskRemove, onKeep, onRemove,
+}) {
+    const { stage, session } = opening;
+    const name = session.project?.name;
+    if (stage === 'failed') {
+        return (
+            <>
+                {name && <h2>{name}</h2>}
+                <p class="say">{opening.words}</p>
+                <div class="actions"><button type="button" class="btn go" onClick={onCancel}>OK</button></div>
+            </>
+        );
+    }
+    if (stage === 'checking') {
+        return (
+            <>
+                {name && <h2>{name}</h2>}
+                <p class="say">{session.source ? checkingWords(session) : 'Checking…'}</p>
+                {opening.waiting && <p class="say dim">{opening.waiting}</p>}
+                <div class="actions"><button type="button" class="btn" onClick={onCancel}>Cancel</button></div>
+            </>
+        );
+    }
+    const lines = openLines(opening.checked);
+    return (
+        <>
+            <h2>{lines.title}</h2>
+            <dl class="kv">
+                <dt>Runs as</dt>
+                <dd class="mono">{lines.runsAs}</dd>
+                <dt>From</dt>
+                <From from={lines.from} />
+            </dl>
+            {stage === 'removing' ? (
+                <div class="confirm">
+                    <span class="ask">{`Remove ${opening.checked.project.name}’s snapshot from crossbind cloud?`}</span>
+                    <button type="button" class="quiet" onClick={onKeep}>Keep</button>
+                    <button type="button" class="quiet danger" onClick={onRemove}>Remove</button>
+                </div>
+            ) : (
+                <>
+                    {opening.checked.source === 'snapshot' && <button type="button" class="textact" onClick={onAskRemove}>Remove snapshot…</button>}
+                    <div class="actions">
+                        <button type="button" class="btn" onClick={onCancel}>Cancel</button>
+                        <button type="button" class="btn go" onClick={onOpen}>Open</button>
+                    </div>
+                </>
+            )}
+        </>
+    );
+}
+
+// Projects: the previews of the account signed in, newest first, read as Projects comes to show, as the app comes back
+// to the front with it showing, after a sign-in, after a preview ended or a snapshot was removed, and at Refresh, never
+// on a timer. A tap opens its sheet; one at a time. A note above the list says what ended or could not open, until the
+// list is read again. What the list gives is written as text.
+export default function Projects({
+    isShown, account, note, linked, onSignIn, onSignedOut, onLinkTaken,
+}) {
+    const [listed, setListed] = useState(null);
+    const [noteShown, setNoteShown] = useState(null);
+    const [opening, setOpening] = useState(null);
+    const reads = useRef(0);
+    const checking = useRef(null);
+    const shown = useRef({ isShown, account });
+    shown.current = { isShown, account };
+
+    // The list read, the last asked standing; it answers the sessions read, or none.
+    async function read({ keepsNote = false } = {}) {
+        if (!keepsNote) setNoteShown(null);
+        reads.current += 1;
+        const asked = reads.current;
+        try {
+            const answer = await preview.sessions();
+            if (asked !== reads.current) return null;
+            if (!answer.account) {
+                onSignedOut();
+                return null;
+            }
+            setListed({ sessions: answer.sessions, failure: null });
+            return answer.sessions;
+        } catch (error) {
+            if (asked === reads.current) setListed({ sessions: [], failure: error.message });
+            return null;
+        }
+    }
+
+    const letGo = () => {
+        checking.current?.abort();
+        checking.current = null;
+    };
+    const close = () => {
+        letGo();
+        setOpening(null);
+    };
+    function check(session) {
+        letGo();
+        const signal = new AbortController();
+        checking.current = signal;
+        const isMine = () => checking.current === signal;
+        setOpening({ stage: 'checking', session, waiting: null });
+        preview.check(session.id, {
+            signal: signal.signal,
+            onMessage: ({ waiting }) => isMine() && setOpening((now) => ({ ...now, waiting })),
+        }).then((checked) => {
+            if (isMine()) setOpening({ stage: 'open', session, checked });
+        }, (error) => {
+            if (isMine()) setOpening({ stage: 'failed', session, words: error.message });
+        });
+    }
+    // The page that opened the preview goes to its origin at once: the one address the page sends itself to.
+    async function open() {
+        const { session } = opening;
+        try {
+            const { url } = await preview.open(session.id);
+            location.assign(url);
+        } catch (error) {
+            setOpening({ stage: 'failed', session, words: error.message });
+        }
+    }
+    async function remove() {
+        const { session } = opening;
+        try {
+            await preview.removeSnapshot(session.id);
+            setOpening(null);
+            read();
+        } catch (error) {
+            setOpening({ stage: 'failed', session, words: error.message });
+        }
+    }
+
+    useEffect(() => {
+        if (isShown && account) read({ keepsNote: true });
+        if (!account) setListed(null);
+    }, [isShown, account]);
+    useEffect(() => events.on('active', () => {
+        if (shown.current.isShown && shown.current.account) read();
+    }), []);
+    useEffect(() => {
+        if (note) setNoteShown(note.words);
+    }, [note]);
+    // A link's session opens once the account is known, from the list read again, a later link in place of one waiting
+    // or being checked.
+    useEffect(() => {
+        if (!linked || !account) return;
+        read({ keepsNote: true }).then((sessions) => {
+            onLinkTaken(linked);
+            check(sessions?.find((session) => session.id === linked.session) ?? { id: linked.session });
+        });
+    }, [linked, account]);
+
+    const state = projectsState({ account, listed });
+    return (
+        <div class="page">
+            <div class="head">
+                <h1>Projects</h1>
+                {account && <span class="side">{account.name}</span>}
+            </div>
+            {noteShown && <p class="note">{noteShown}</p>}
+            {state === 'out' && (
+                <>
+                    <p class="hint">Sign in to open your projects on this device.</p>
+                    <button type="button" class="wide" onClick={onSignIn}>Sign in</button>
+                </>
+            )}
+            {state === 'empty' && <p class="hint">No preview is running. Run <code>crossbind app preview</code> in your project.</p>}
+            {state === 'failed' && <p class="hint">{listed.failure}</p>}
+            {state === 'list' && (
+                <div class="rows">
+                    {listed.sessions.map((session) => {
+                        const { where, changed } = rowLine(session);
+                        return (
+                            <button key={session.id} type="button" class="row" onClick={() => !checking.current && check(session)}>
+                                <span class="main">
+                                    {session.project.name}
+                                    <span class="sub">{where}{changed && <> · <em>{changed}</em></>}</span>
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+            {['empty', 'failed', 'list'].includes(state) && <button type="button" class="textlink" onClick={() => read()}>Refresh</button>}
+            <Sheet isOpen={opening !== null} label="Open a preview" onCancel={close}>
+                {opening && (
+                    <Opening
+                        opening={opening}
+                        onCancel={close}
+                        onOpen={open}
+                        onAskRemove={() => setOpening((now) => ({ ...now, stage: 'removing' }))}
+                        onKeep={() => setOpening((now) => ({ ...now, stage: 'open' }))}
+                        onRemove={remove}
+                    />
+                )}
+            </Sheet>
+        </div>
+    );
+}

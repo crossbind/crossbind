@@ -2,18 +2,26 @@ import { useEffect, useState } from 'react';
 import {
     PLAYGROUND_DRAFT_KEY, editDraft, projectOf, readDrafts, updateDrafts, without,
 } from '@crossbind/learn/src/drafts.js';
-import { setFile } from '@crossbind/learn/src/project.js';
+import { addPackage, removePackage, setFile } from '@crossbind/learn/src/project.js';
 import { DEFAULT_SAMPLE, SAMPLES, findSample } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
-import { COMPILE_OFF, NO_COMPILE, appPrebuilt } from './parts.js';
+import { useLayer } from './layers.js';
+import Packages from './Packages.jsx';
+import { COMPILE_OFF, appPrebuilt } from './parts.js';
+import { compilingOf } from './projects.js';
 
-// The Playground: every sample, its files in the editor's tabs, Run and the output. An unedited sample, or one whose
-// main.js alone changed below its imports, runs its prebuilt module; edits are kept per sample on the device.
-export default function Playground() {
+// The Playground: every sample, its files in the editor's tabs, Run and the output, and the packages a project takes.
+// An unedited sample, or one whose main.js alone changed below its imports, runs its prebuilt module; any other compiles
+// with the account signed in. Edits are kept per sample on the device.
+export default function Playground({
+    isShown, account, compile, left, onSignIn,
+}) {
     const [stored, setStored] = useState(() => readDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES));
+    const [isPicking, setPicking] = useState(false);
+    useLayer(isShown && isPicking, () => setPicking(false));
     const sample = findSample(stored.sample) ?? DEFAULT_SAMPLE;
-    const runner = useRunner({ compile: NO_COMPILE, canCompile: false, prebuilt: appPrebuilt });
+    const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt });
     useEffect(() => runner.clear(), [sample.id]);
 
     const keep = (change) => {
@@ -24,9 +32,21 @@ export default function Playground() {
         runner.stop();
         keep((store) => ({ ...store, sample: id }));
     };
-    const edit = (file, value) => keep((store) => ({ ...store, drafts: editDraft(store.drafts, sample, (project) => setFile(project, file, value)) }));
+    const change = (made) => keep((store) => ({ ...store, drafts: editDraft(store.drafts, sample, made) }));
+    const edit = (file, value) => change((project) => setFile(project, file, value));
     const reset = () => keep((store) => ({ ...store, drafts: without(store.drafts, sample.id) }));
+    const project = projectOf(sample, stored.drafts[sample.id]);
 
+    if (isPicking) {
+        return (
+            <Packages
+                project={project}
+                onAdd={(id) => change((made) => addPackage(made, id))}
+                onRemove={(id) => change((made) => removePackage(made, id))}
+                onBack={() => setPicking(false)}
+            />
+        );
+    }
     return (
         <div class="pg">
             <div class="head">
@@ -41,10 +61,14 @@ export default function Playground() {
             <Bench
                 key={sample.id}
                 sample={sample}
-                project={projectOf(sample, stored.drafts[sample.id])}
+                project={project}
                 runner={runner}
                 offWords={COMPILE_OFF.playground}
                 grow
+                account={account}
+                left={left}
+                onSignIn={onSignIn}
+                onPackages={() => setPicking(true)}
                 onEdit={edit}
                 onReset={reset}
             />

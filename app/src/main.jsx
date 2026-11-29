@@ -1,29 +1,117 @@
+import '/crossbind.js';
 import { render } from 'preact';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { events } from 'crossbind/app';
+import { preview } from '@crossbind/extension-preview';
 import Learn from './Learn.jsx';
 import Playground from './Playground.jsx';
+import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
+import SignIn from './SignIn.jsx';
 import { AREAS, followTheme } from './parts.js';
 import './styles.css';
 
-// The app's own page: its areas as tabs under a phone's screen and a sidebar on a desktop, Learn first. Each area
-// keeps its state while another shows. The page reads nothing of its own address.
-const VIEWS = Object.freeze({ Learn, Playground, Settings });
-
+// The app's own page: its areas as tabs under a phone's screen and a sidebar on a desktop, Learn first. Each area keeps
+// its state while another shows. The page knows one account, as the extension gives it as the page starts, which a
+// sign-in, a sign-out, the deletion, a list read signed out and a compile the cloud answered signed out change. A link
+// reaches it through the extension alone: the page reads nothing of its own address.
 function App() {
     const [area, setArea] = useState(AREAS[0]);
+    const [state, setState] = useState(null);
+    const [said, setSaid] = useState(null);
+    const [note, setNote] = useState(null);
+    const [linked, setLinked] = useState(null);
+    const [cleared, setCleared] = useState([]);
+    const [left, setLeft] = useState(null);
+    const [signIn, setSignIn] = useState(0);
+
+    // What the extension held for the page: a link, which opens its session, or says why it opens none; a preview that
+    // ended, Projects' with its words where it has them; and a clearing that ended, Settings' with what stays.
+    const heard = {
+        link: (link) => {
+            setArea('Projects');
+            if (link.session) setLinked({ session: link.session });
+            else setNote({ words: link.message });
+        },
+        ended: (ended) => {
+            setArea('Projects');
+            setNote(ended.message ? { words: ended.message } : null);
+        },
+        cleared: (result) => {
+            setArea('Settings');
+            setCleared((now) => [...now, result]);
+        },
+    };
+    // Listening first, then asking for what was held, which misses none.
+    useEffect(() => {
+        let stops = [];
+        (async () => {
+            await globalThis.Crossbind.initNative();
+            stops = [events.on('preview.link', heard.link), events.on('preview.ended', heard.ended), events.on('preview.cleared', heard.cleared)];
+            const [account, links, ended, clearedHeld] = await Promise.all([preview.account(), preview.links(), preview.ended(), preview.cleared()]);
+            setState(account);
+            links.forEach(heard.link);
+            ended.forEach(heard.ended);
+            clearedHeld.forEach(heard.cleared);
+        })().catch((error) => {
+            setSaid(error.message);
+            setState({ account: null, cloud: null, keyring: true });
+        });
+        return () => stops.forEach((stop) => stop());
+    }, []);
+
+    const signedIn = ({ account, keyring }) => {
+        setSaid(null);
+        setState((now) => ({ ...now, account, keyring }));
+    };
+    const signedOut = (words = null) => {
+        setSaid(words);
+        setState((now) => ({ ...now, account: null }));
+    };
+    // A compile with the account's token, which the extension makes: what is left of the day from its answer, and the
+    // device signed out where the cloud answered so.
+    const compile = async (request) => {
+        try {
+            const answer = await preview.compile(request);
+            if (typeof answer.remaining === 'number') setLeft(answer.remaining);
+            return answer;
+        } catch (error) {
+            const now = await preview.account().catch(() => null);
+            if (now && !now.account) signedOut();
+            throw error;
+        }
+    };
+    const account = state?.account;
+    const startSignIn = () => setSignIn((count) => count + 1);
+    const benches = {
+        account, compile, left, onSignIn: startSignIn,
+    };
+    const views = {
+        Learn: <Learn {...benches} isShown={area === 'Learn'} />,
+        Playground: <Playground {...benches} isShown={area === 'Playground'} />,
+        Projects: (
+            <Projects
+                isShown={area === 'Projects'}
+                account={state ? account : undefined}
+                note={note}
+                linked={linked}
+                onSignIn={startSignIn}
+                onSignedOut={signedOut}
+                onLinkTaken={(taken) => setLinked((now) => (now === taken ? null : now))}
+            />
+        ),
+        Settings: <Settings isShown={area === 'Settings'} state={state} said={said} cleared={cleared} onSignIn={startSignIn} onSignedOut={signedOut} />,
+    };
     return (
         <>
-            {AREAS.map((name) => {
-                const View = VIEWS[name];
-                return <main key={name} class="view" aria-label={name} hidden={name !== area}><View /></main>;
-            })}
+            {AREAS.map((name) => <main key={name} class="view" aria-label={name} hidden={name !== area}>{views[name]}</main>)}
             <nav class="areas" aria-label="Areas">
                 <div class="brand">crossbind</div>
                 {AREAS.map((name) => (
                     <button key={name} type="button" aria-current={name === area ? 'page' : undefined} onClick={() => setArea(name)}>{name}</button>
                 ))}
             </nav>
+            <SignIn attempt={signIn} onSignedIn={signedIn} />
         </>
     );
 }

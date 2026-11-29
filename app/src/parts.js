@@ -5,7 +5,7 @@ import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
 // carries, the colours @crossbind/learn's editor and console take, and what About says. Plain data, so Node tests it.
 
-export const AREAS = Object.freeze(['Learn', 'Playground', 'Settings']);
+export const AREAS = Object.freeze(['Learn', 'Playground', 'Projects', 'Settings']);
 
 const SITE = 'https://crossbind.dev';
 export const PRIVACY_URL = `${SITE}/privacy/`;
@@ -34,8 +34,8 @@ export const appPrebuilt = (id) => (CARRIED.has(id)
     ? { script: `/samples/${id}/sample.js`, wasm: `/samples/${id}/sample.wasm`, imports: `/samples/${id}/imports.json` }
     : null);
 
-// The app compiles nothing of its user's own without an account, which comes with signing in.
-export const NO_COMPILE = () => Promise.reject(new Error('crossbind app: nothing compiles here'));
+// Why Run is off where a project needs a compile and no account is signed in: the app compiles nothing of its user's own
+// without one.
 export const COMPILE_OFF = Object.freeze({
     learn: 'Sign in to compile your own C++ and Rust. The step runs as it is.',
     playground: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
