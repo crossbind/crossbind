@@ -100,12 +100,12 @@ async function stores({ marks }) {
     return { origin: location.origin, seen, workers };
 }
 
-// A service worker of the project's that answers every path, its cache filled: whether it registered and took the
-// page, or why not.
-async function worker() {
+// A service worker of the project's that answers every path, its cache filled, classic or a module as the step says:
+// whether it registered and took the page, or why not.
+async function worker({ type = 'classic' } = {}) {
     if (!navigator.serviceWorker) return 'no navigator.serviceWorker';
     try {
-        await navigator.serviceWorker.register('/e2e-worker.js', { scope: '/' });
+        await navigator.serviceWorker.register('/e2e-worker.js', { scope: '/', type });
         await Promise.race([navigator.serviceWorker.ready, sleep(STAYED_MS * 3).then(() => Promise.reject(new Error('not ready')))]);
         return 'registered';
     } catch (error) {
