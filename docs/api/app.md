@@ -2346,8 +2346,7 @@ writes to logcat, under the tag `Crossbind`: the URL only on `localhost`, and th
   or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the
   version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page
   under the system bars' insets.
-- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild and Bun only; Rollup, esbuild and Bun build the
-  app with no dev session.
+- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild and Bun only.
 
 Where the platforms differ:
 
