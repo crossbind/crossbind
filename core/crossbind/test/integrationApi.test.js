@@ -67,7 +67,7 @@ const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
 const { default: getCrossbindScript, getRustJsScript } = await import('../src/integration/getCrossbindScript.js');
 const { checkInstaller, shipApp } = await import('../src/actions/appInstaller.js');
-const { buildProjectApp, publishApp } = await import('../src/actions/buildApp.js');
+const { buildProjectApp, emptyAppOutDir, publishApp } = await import('../src/actions/buildApp.js');
 const { guardServer, previewSocketGate } = await import('../src/utils/previewSession.js');
 
 const web = (buildType) => ({
@@ -380,6 +380,18 @@ describe("an app's build", () => {
         expect(publishApp).toHaveBeenCalledWith(apps[1], { to: '/dist/app-arm64', page: '/dist' });
         expect(shipApp.mock.invocationCallOrder[0]).toBeGreaterThan(publishApp.mock.invocationCallOrder[1]);
         expect(app.platform).toBe('macos');
+    });
+
+    test("takes a folder plain Rollup gives as written, from the tool's working directory, where codesign does not run", async () => {
+        holder.isApp = true;
+        holder.app = apps;
+        const { app } = integrationApi();
+        const dist = upath.resolve('dist');
+        await app.publish('dist');
+        app.emptyOutDir('dist');
+        expect(publishApp).toHaveBeenCalledWith(apps[1], { to: `${dist}/app-arm64`, page: dist });
+        expect(shipApp).toHaveBeenCalledWith(apps[1], `${dist}/app-arm64`);
+        expect(emptyAppOutDir).toHaveBeenCalledWith(dist);
     });
 
     test('a mobile app publishes its one project', async () => {

@@ -115,14 +115,16 @@ export default function integrationApi() {
         },
         // The page, once written, goes into the app beside it: one project of every SDK or ABI for iOS and Android, one
         // app per arch for a desktop, which then ships with what installs it. The installers write beside the apps, so
-        // they run once every app has its page, which would take their files in.
+        // they run once every app has its page, which would take their files in. A folder given as written, as plain
+        // Rollup gives it, is the tool's working directory's: codesign and the images' steps run in other directories.
         async publish(dir) {
+            const out = upath.resolve(dir);
             const { release, all } = pageTargets();
             const apps = ['ios', 'android'].includes(release.platform) ? [release] : all;
-            const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${dir}/${appOutputName(target)}`, page: dir }) }));
+            const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${out}/${appOutputName(target)}`, page: out }) }));
             for (const { target, to } of published) await shipApp(target, to);
         },
-        emptyOutDir: (dir) => emptyAppOutDir(dir),
+        emptyOutDir: (dir) => emptyAppOutDir(upath.resolve(dir)),
         dev: (tool) => appDevSession(tool, kindOf),
     });
 

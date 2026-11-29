@@ -1765,8 +1765,9 @@ imports to make an api of its own, as its default export does, which Metro's tra
   in for the other where `crossbind.config.js` leaves one out, and a project with neither stops here. `web` is the web
   build's, or null, and `nativeTarget(platform)` that of `ios` or `android`.
 - `app`: in an app build, `platform`, `targets`, `check()`, `build()`, `publish(dir)`, `emptyOutDir(dir)` and
-  `dev(tool)`, the session that opens the app and opens it again after a native change; else null. `preview`: in a
-  preview `crossbind app preview` runs, what its dev server takes; else null.
+  `dev(tool)`, the session that opens the app and opens it again after a native change; else null. A relative `dir` is
+  the tool's working directory's. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
+  null.
 - `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
   folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
 - `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `resolve(source, target)`: the file an import of a
