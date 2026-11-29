@@ -3,6 +3,70 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.84
+
+crossbind app builds apps from Rsbuild, Rspack, webpack, Next.js, Rollup, esbuild and Bun; Rust moves into tool images of its own, and the toolchain images are 1.0.25; crossbind licenses lists a build's Rust.
+
+### Highlights
+
+- `crossbind app` builds an app whose page any tool of `crossbind()` builds, not Vite's alone, and runs the tool the
+  project's config file shows: `rsbuild build`, `rspack build` or `webpack build`, `next build`, or `rollup -c`. An
+  esbuild or Bun script, which no config file shows, runs as `crossbind.config.js` names it, as
+  `app: { build: ['node', 'build.mjs'] }`. An app from Next.js is its static export, and its apps go in `dist/`.
+- `crossbind app dev` opens the app with each of them. For Rsbuild, Rspack, webpack and Next.js, crossbind starts the
+  tool's dev server, opens the app once it listens, and opens it anew as the native code or the page's sources change.
+  Rollup and an `app.build` command have no dev server, so crossbind serves the page itself and rebuilds it as you edit:
+  Rollup through its own watch, the command by running it again.
+- Rust leaves the platform images for tool images of its own, and the toolchain images are 1.0.25. Each Rust step in a
+  container mounts Rust's tool image for its platform, read-only, with its bin first on the `PATH`. Rust builds make the
+  same archives as on 1.0.24. `CROSSBIND_TOOL_RUST_WEB`, `_ANDROID`, `_LINUX` and `_WINDOWS` name a local image to try
+  as the tool.
+- A runner holds the tool images its builds pin, and `--without rust` on `runner start` and `runner init` leaves Rust's
+  out; `/v1/health` lists them as `tools`. Fly and Cloudflare copy them into the runner's image. Cloud Run and Azure
+  build a runner with tools from a `Dockerfile`, with Cloud Build or a registry of your own that `az acr build` fills,
+  and `runner init` asks at a terminal whether the tools go in.
+- `crossbind licenses --platform` lists a build's Rust: each crate the module links for its target, with its version,
+  the license its manifest declares and the texts of its own license files, and `rust-std`, Rust's standard library,
+  with its toolchain's notice. The rows, `--notices`, `--sbom`, `--check` and the page's `crossbind/licenses` have them
+  alike.
+- An integration extension can give `tool`, what `crossbind app` runs for its tool: `owns`, `command`, `options`,
+  `previews`, `devArgs`, `page` and `watch`. See "Integrations" in `docs/api/extensions.md`. The extension contract
+  stays 6.
+
+### Breaking changes
+
+- An app's page reads its platform from `process.env.CROSSBIND_APP_PLATFORM`, which every tool's integration defines,
+  in place of `import.meta.env.CROSSBIND_APP_PLATFORM`, which Vite alone defined. It is undefined in a web build, so the
+  build leaves out the apps' code.
+- A Rust build in a container takes Docker Engine 28 or later, which mounts the tool image, and stops on an older one,
+  saying to update it.
+
+### Migration notes
+
+- In the page, replace `import.meta.env.CROSSBIND_APP_PLATFORM` with `process.env.CROSSBIND_APP_PLATFORM`.
+- For Rust builds in Docker, update Docker to Engine 28 or later: `docker version` shows the Server's.
+- Start or deploy each runner again with this crossbind, which gives it the 1.0.25 image and Rust's tool images. An
+  older runner refuses this crossbind's steps with `toolchain mismatch`.
+- `crossbind licenses --platform` stops at Rust built before this release and says what to do: build the project's own
+  Rust again, and take a release of each Rust package it installed that this crossbind or a later one built.
+
+### Fixes
+
+- On a Mac, a Bun build binds its headers. It stopped at the first one with "Memory64 is not enabled", for the web and
+  for an app alike.
+- On Android, Back on an app's page leaves the app once an origin an extension served has ended. Before, it went back
+  to that origin's entry, which loaded the app's page anew.
+
+### Known limitations
+
+- An app's page from Next.js is its static export: it cannot have what `next build` cannot export, as a page rendered at
+  each request, and `crossbind app build` stops where the Next config sets another `output` or a `distDir`.
+- In `crossbind app dev`, Rollup's watch takes its options from its config alone: crossbind stops at an option of
+  Rollup's on the command line, or at a config whose outputs go to more than one folder. An `app.build` command runs
+  anew, the whole script, at each edit.
+- A Cloud Run runner with tools gives Cloud Build a role that takes a few minutes to reach it: a deploy before then
+  fails on `storage.objects.get` and goes through when run again.
+
 ## 2.0.0-beta.83
 
 One crossbind() for every tool, now with Rsbuild, esbuild, Bun and Next.js; an app's own WASI command goes to npm; the toolchain images are 1.0.24.
