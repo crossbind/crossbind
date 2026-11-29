@@ -101,6 +101,9 @@ and `next start` send them. A static export (`output: 'export'`) has no server: 
 The Next integration builds the browser's wasm. A route handler or server component that needs C++ on the server uses a
 Node build instead: see `docs/playbooks/integration/nodejs.md`.
 
+`crossbind app build` makes a desktop or mobile app of the site's static export, its C++ running natively in the app:
+see `docs/playbooks/integration/desktop-app.md`.
+
 ## Reference
 
 - Extension: `extensions/next/` (its README and AGENTS.md).

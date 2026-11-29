@@ -9,17 +9,22 @@
   config while Next's CLI runs (`NEXT_RUNTIME` is set before Next loads its config), and whose `wrap` is `src/wrap.js`.
 - `src/wrap.js` — returns the config Next calls with its phase (`config(phase, { defaultConfig })`, awaited).
 - `src/loader.cjs` — the loader for headers and `.rs` files under both bundlers.
+- `src/tool.js` — what `crossbind app` runs for a project with a `next.config.*`: `next dev`, on the port of crossbind's
+  own app session (`devArgs`: `--port`, `--hostname` for an iPhone or iPad), and `next build`, whose export crossbind
+  puts into the apps once it has ended (`page`: `{ dir: 'out', apps: 'dist' }`), as every `next build` empties `out/`.
 
 ## What the wrapped config adds
 
 | Where | What it does |
 |-------|--------------|
 | `turbopack.rules` | `*.h`, `*.i`, `*.rs` (and the config's own extensions) through the loader, `as: '*.js'` |
-| `turbopack.resolveAlias` | Each `cargo:` import, dependency header and Rust package the app's sources name, to its file, relative to the project |
-| `webpack(config, context)` | The same loader in `module.rules`, and a `NormalModuleReplacementPlugin` that replaces named imports as they come |
-| `rewrites` (dev only) | `/_crossbind/:file` to crossbind's own server, which links and serves the debug glue as the page asks |
-| `headers` (mt only) | COOP/COEP on every route |
-| `compiler.runAfterProductionCompile` | The release link (`allBridges`), and the glue into `<distDir>/static/crossbind/` |
+| `turbopack.resolveAlias` | Each `cargo:` import, dependency header and Rust package the app's sources name, to its file, relative to the project, and `crossbind/app` to the app host's page api (`api.pageApi()`) |
+| `webpack(config, context)` | The same loader in `module.rules`, and a `NormalModuleReplacementPlugin` that replaces named imports, `crossbind/app` among them, as they come |
+| `rewrites` (dev only) | `/_crossbind/:file` to crossbind's own server, which links and serves the debug glue as the page asks; an app's glue it serves unlinked, as the app's session builds the host |
+| `headers` (mt only) | COOP/COEP on every route, but in an app's run, whose page the app host serves |
+| `output` (app build) | `'export'`; another `output`, or a `distDir` of the config's own, which would move the export, stops the build naming the fix |
+| `compiler.define` (app) | `process.env.CROSSBIND_APP_PLATFORM`, the app's platform, which Next writes as JSON |
+| `compiler.runAfterProductionCompile` | The release link (`allBridges`), and the glue into `<distDir>/static/crossbind/`; in an app build `app.build()` in place of the link, after `app.check()` ran before the dependencies compiled |
 
 ## Why it is shaped so
 
@@ -41,4 +46,5 @@
 pnpm --filter crossbind test
 pnpm --filter @crossbind/e2e-web-next run build && pnpm --filter @crossbind/e2e-web-next run e2e:prod
 pnpm --filter @crossbind/e2e-web-next run e2e:dev
+node e2e/app-tools/run.mjs next   # macOS: crossbind app build and crossbind app dev
 ```

@@ -2,9 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { beforeEach, describe, expect, test } from 'vitest';
+import next from '../../../extensions/next/crossbind.extension.js';
 import rsbuild from '../../../extensions/rsbuild/crossbind.extension.js';
 import webpack from '../../../extensions/webpack/crossbind.extension.js';
 
+const nextTool = next().integration.tool;
 const rsbuildTool = rsbuild().integration.tool;
 const webpackTool = webpack().integration.tool;
 
@@ -76,5 +78,29 @@ describe("webpack's and Rspack's tool", () => {
         fs.rmSync(upath.join(project, 'rspack.config.js'));
         fs.writeFileSync(upath.join(project, 'webpack.config.js'), '');
         expect(() => webpackTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's webpack with webpack-cli, which the project does not have: add it, with webpack-dev-server for crossbind app dev.");
+    });
+});
+
+describe("Next's tool", () => {
+    const context = () => contextOf({ next: { next: '/next.js' } });
+
+    test('is the tool of a project with a Next config', () => {
+        expect(nextTool.owns(contextOf())).toBe(false);
+        fs.writeFileSync(upath.join(project, 'next.config.mjs'), '');
+
+        expect(nextTool.owns(contextOf())).toBe(true);
+    });
+
+    test("runs next dev and next build, the dev server on crossbind's port, and says where the page and the apps go", () => {
+        expect(nextTool.command('dev', ['--turbopack'], context())).toEqual({ script: '/next.js', args: ['dev', '--turbopack'] });
+        expect(nextTool.command('build', [], context())).toEqual({ script: '/next.js', args: ['build'] });
+        expect(nextTool.devArgs({ port: 5174 })).toEqual(['--port', '5174']);
+        expect(nextTool.devArgs({ port: 5174, host: '192.168.1.5' })).toEqual(['--port', '5174', '--hostname', '192.168.1.5']);
+        // Every next build empties out/, which the apps of other platforms would be in.
+        expect(nextTool.page(context())).toEqual({ dir: 'out', apps: 'dist' });
+    });
+
+    test('names the package a project without Next lacks', () => {
+        expect(() => nextTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Next.js, which the project does not have: add next to it.");
     });
 });

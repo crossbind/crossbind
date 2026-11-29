@@ -1,22 +1,23 @@
-// crossbind app build and crossbind app dev of a macOS app whose page Rsbuild, Rspack or webpack builds, one tool after
-// another. The built app tells its sum and platform and quits, and its page holds no other platform's code. On the dev
-// server the app tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the
-// tool's dev server and crossbind. Usage: node run.mjs [rsbuild] [rspack] [webpack], every tool without one.
+// crossbind app build and crossbind app dev of a macOS app whose page Rsbuild, Rspack, webpack or Next builds, one tool
+// after another. The built app tells its sum and platform and quits, and its page holds no other platform's code. On the
+// dev server the app tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the
+// tool's dev server and crossbind. Usage: node run.mjs [rsbuild] [rspack] [webpack] [next], every tool without one.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 
-// Whether the tool empties its output folder for a build, which crossbind does in Rsbuild's place, keeping the apps of
-// the other platforms; Rspack and webpack empty nothing there.
-const EMPTIES = { rsbuild: true, rspack: false, webpack: false };
+// Whether the tool empties the folder of the apps for a build, which crossbind does in Rsbuild's place, keeping the apps
+// of the other platforms; Rspack and webpack empty nothing there, and Next's apps are in dist/, beside the export in out/
+// which every next build empties.
+const EMPTIES = { rsbuild: true, rspack: false, webpack: false, next: false };
 const TOOLS = Object.keys(EMPTIES);
 const BUILD_TIMEOUT_MS = 600000;
 const APP_TIMEOUT_MS = 60000;
 const DEV_TIMEOUT_MS = 600000;
 const CROSSBIND = path.join(import.meta.dirname, 'node_modules', '.bin', 'crossbind');
-// The page's console reaches a built app's output with CROSSBIND_APP_CONSOLE alone.
-const ENV = { ...process.env, CROSSBIND_APP_CONSOLE: '1' };
+// The page's console reaches a built app's output with CROSSBIND_APP_CONSOLE alone. Next asks for no telemetry.
+const ENV = { ...process.env, CROSSBIND_APP_CONSOLE: '1', NEXT_TELEMETRY_DISABLED: '1' };
 
 const assert = (isTrue, message) => {
     if (!isTrue) throw new Error(message);

@@ -117,14 +117,16 @@ export default function integrationApi() {
         async build() {
             for (const target of pageTargets().all) await buildProjectApp(target);
         },
-        // The page, once written, goes into the app beside it: one project of every SDK or ABI for iOS and Android, one
-        // app per arch for a desktop, which then ships with what installs it. The installers write beside the apps, so
-        // they run once every app has its page, which would take their files in.
-        async publish(dir) {
-            const out = fromTool(dir);
+        // The page, once written, goes into the app beside it, or in `apps` where the tool empties the page's folder at
+        // every build: one project of every SDK or ABI for iOS and Android, one app per arch for a desktop, which then
+        // ships with what installs it. The installers write beside the apps, so they run once every app has its page,
+        // which would take their files in.
+        async publish(dir, { apps: appsDir = dir } = {}) {
+            const page = fromTool(dir);
+            const out = fromTool(appsDir);
             const { release, all } = pageTargets();
             const apps = ['ios', 'android'].includes(release.platform) ? [release] : all;
-            const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${out}/${appOutputName(target)}`, page: out }) }));
+            const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${out}/${appOutputName(target)}`, page }) }));
             for (const { target, to } of published) await shipApp(target, to);
         },
         emptyOutDir: (dir) => emptyAppOutDir(fromTool(dir)),

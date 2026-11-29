@@ -741,13 +741,18 @@ describe("an extension's integration", () => {
         // A tool whose dev server crossbind's own session opens the app on gives the arguments that put it on the port.
         const served = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, devArgs: ({ port }) => ['--port', String(port)] } }).tool;
         expect(served.devArgs({ port: 5173 })).toEqual(['--port', '5173']);
+        expect(taken.page).toBeUndefined();
+        // A tool that writes the page after its own hooks have run says where it is, and where the apps go.
+        const exported = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, page: () => ({ dir: 'out', apps: 'dist' }) } }).tool;
+        expect(exported.page({ project: '/p' })).toEqual({ dir: 'out', apps: 'dist' });
     });
 
     test("stops on a tool that is no object, lacks owns or command, or names its build's options otherwise", () => {
         const plugin = { claims: () => true, plugin: () => ({}) };
         const step = () => {};
         expect(() => checked({ ...plugin, tool: 'vite' })).toThrow(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
-        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews, devArgs; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, port: 1 } })).toThrow(`crossbind: ${where}'s tool takes owns, command, options, previews, devArgs, page; port is none of them.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, page: 'out' } })).toThrow(`crossbind: ${where}'s tool's page is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step, command: step, devArgs: ['--port'] } })).toThrow(`crossbind: ${where}'s tool's devArgs is no function.`);
         expect(() => checked({ ...plugin, tool: { owns: step } })).toThrow(`crossbind: ${where}'s tool gives no command, which crossbind app runs the tool with.`);
         expect(() => checked({ ...plugin, tool: { owns: 'vite.config.js', command: step } })).toThrow(`crossbind: ${where}'s tool's owns is no function.`);

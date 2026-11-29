@@ -1763,9 +1763,12 @@ server that leaves the app to crossbind, the arguments that put it on the port c
 iPhone or iPad reaches it at, where `host` is given. With `devArgs` crossbind holds the app's session in its own
 process: it opens the app once the server listens, at the server's root, and opens it anew as the native code or the
 page's sources change; the app's end ends the server, and the server's the app. Without it the tool's dev server opens
-the app itself, through `app.dev(tool)`. `crossbind app` runs the tool of the one integration whose `owns` says yes,
-and stops naming the integrations where none or two do. Vite's integration has one, which opens the app itself, and
-Rsbuild's and webpack's have one each, with `devArgs`.
+the app itself, through `app.dev(tool)`. And `page({ project })`, for a tool that writes the page after its own hooks
+have run, gives `{ dir, apps }`: the page's folder once the tool's build has ended, and the folder the apps go to, as
+Next's export in `out/`, which every `next build` empties; crossbind then puts the page into the apps. `crossbind app`
+runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do.
+Vite's integration has one, which opens the app itself, and Rsbuild's, webpack's and Next's have one each, with
+`devArgs`, Next's with `page` as well.
 
 ### What the api gives
 
@@ -1778,9 +1781,9 @@ imports to make an api of its own, as its default export does, which Metro's tra
 - `targets`: `{ release, debug }`, the page's build: a browser's wasm, or in an app build the app's host. Each stands
   in for the other where `crossbind.config.js` leaves one out, and a project with neither stops here. `web` is the web
   build's, or null, and `nativeTarget(platform)` that of `ios` or `android`.
-- `app`: in an app build, `platform`, `targets`, `check()`, `build()`, `publish(dir)`, `emptyOutDir(dir)` and
-  `dev(tool)`, the session that opens the app and opens it again after a native change; else null. A relative `dir` is
-  the tool's working directory's. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
+- `app`: in an app build, `platform`, `targets`, `check()`, `build()`, `publish(dir, { apps })`, `emptyOutDir(dir)`
+  and `dev(tool)`, the session that opens the app and opens it again after a native change; else null. `publish` puts
+  the apps beside the page, or in `apps` where it is given. A relative `dir` is the tool's working directory's. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
   null.
 - `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
   folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
