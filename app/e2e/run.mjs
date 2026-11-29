@@ -22,13 +22,19 @@ const SETTLE_MS = 1000;
 const CLOSE_MS = 20000;
 const DELAYS_MS = [0, 500, 1000, 2000, 4000];
 const TRIALS = 2;
-// How long a start after a restart stays before the measure ends it, so that what it changed stays.
+// How long a start that read the note stays before the measure ends it, as the run restarts the app, so that the note's
+// removal stays and the next start comes anew.
 const SETTLE_WRITE_MS = 5000;
 const USER_ENDS = new Set(['windows', 'ios', 'android']);
-// How long the run waits before it kills a desktop app it cannot let its user close, measured by --persistence: the
-// shortest wait from which every end kept the restart's note, doubled. macOS 27's WebKit lost it at 0 and 500 ms, and
-// kept it from 1000 ms on.
-const WRITE_MS = Object.freeze({ macos: 2000, linux: 2000 });
+// How the run restarts the app, from what --persistence measured (README, "What an app's last moments keep"): as its
+// user ends it where that kept the restart's note, else a kill after twice the shortest wait from which every kill kept it.
+const RESTARTS = Object.freeze({
+    macos: { how: 'kill', waitMs: 2000 },
+    linux: { how: 'kill', waitMs: 0 },
+    windows: { how: 'user', waitMs: 0 },
+    ios: { how: 'user', waitMs: 0 },
+    android: { how: 'kill', waitMs: 2000 },
+});
 const MAX_SHARE = 0.8;
 const SHOTS = 12;
 const ROOT = resolve(import.meta.dirname, '..');
@@ -156,8 +162,8 @@ const sleep = (ms) => new Promise((done) => {
 
 // The app ended `kill`, at once: a desktop app's process, the Simulator's terminate, Android's force-stop; or `user`,
 // as its user ends it where a run can: a Windows app's windows asked to close, an iOS app sent to the background by
-// another's launch and then ended, as a swipe ends it, and an Android app left by Home and then ended. macOS and Linux
-// give a run no such way without the system's permission, and their run kills the app.
+// another's launch and then ended, as a swipe ends it, and an Android app left by Home and then ended. On macOS and
+// Linux the run only kills the app.
 async function endApp(how) {
     const { child, onExit } = opened;
     child.off('exit', onExit);
@@ -175,37 +181,34 @@ async function endApp(how) {
     if (!isPhone) await ended;
 }
 
-// The restart its user makes where a run can; elsewhere an end at once, after the time the web view takes to write
-// what the page stored, measured by --persistence (README, "What an app's last moments keep").
 async function relaunch() {
-    if (USER_ENDS.has(leg)) {
-        await endApp('user');
-    } else {
-        await sleep(WRITE_MS[leg]);
-        await endApp('kill');
-    }
+    const { how, waitMs } = RESTARTS[leg];
+    await sleep(waitMs);
+    await endApp(how);
     await launch();
 }
 
 // --persistence: the flow's restart note, which it writes after an edit as its user's last moment would, and the app
 // ended as the plan has it, so many ms after the run heard the note: the start that follows says whether it reached
-// the disk. A start after the restart is ended a moment later, its own start's note kept, and the next comes anew.
+// the disk.
 const plan = [
     ...DELAYS_MS.flatMap((delay) => Array.from({ length: TRIALS }, () => ({ how: 'kill', delay }))),
     ...(USER_ENDS.has(leg) ? Array.from({ length: TRIALS }, () => ({ how: 'user', delay: 0 })) : []),
 ];
 const measured = [];
 let pending = null;
-function report() {
+async function settle() {
+    await sleep(SETTLE_WRITE_MS);
+    await endApp(RESTARTS[leg].how);
+}
+async function report() {
+    await settle();
     const keys = [...new Set(measured.map(({ how, delay }) => `${how} ${delay}`))];
     const rows = keys.map((key) => {
         const of = measured.filter(({ how, delay }) => `${how} ${delay}` === key);
         return `${key} ms: kept ${of.filter(({ isKept }) => isKept).length} of ${of.length}`;
     });
     console.log(`APP E2E PERSISTENCE on ${leg}:\n${rows.join('\n')}`);
-    isFinished = true;
-    opened?.child?.off('exit', opened.onExit);
-    opened?.close?.();
     process.exit(0);
 }
 async function measure(what, value) {
@@ -221,11 +224,13 @@ async function measure(what, value) {
         measured.push({ ...pending, isKept: value.restarted });
         console.log(`APP E2E PERSISTENCE on ${leg}: ${pending.how} ${pending.delay} ms ${value.restarted ? 'kept' : 'lost'}`);
         pending = null;
-        if (!plan.length) report();
+        if (!plan.length) {
+            await report();
+            return;
+        }
     }
     if (value.restarted) {
-        await sleep(SETTLE_WRITE_MS);
-        await endApp('kill');
+        await settle();
         await launch();
     }
 }
