@@ -2,7 +2,7 @@
     "name": "@crossbind/e2e-app-tools",
     "version": "0.0.0",
     "private": true,
-    "description": "crossbind - apps whose page Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun builds: crossbind app build and crossbind app dev of each on macOS, on the tool's dev server or crossbind's own.",
+    "description": "crossbind - apps whose page Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun builds: crossbind app build and crossbind app dev of each on macOS, on the tool's dev server or crossbind's own, and with -p crossbind's own in the iOS Simulator or on an Android device.",
     "license": "MIT",
     "type": "module",
     "scripts": {
