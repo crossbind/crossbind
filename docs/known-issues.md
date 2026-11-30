@@ -95,8 +95,8 @@ The host's own `page-files` closes the picker it shows, on macOS and Android, as
 pickers that WebKitGTK on Linux and WebView2 on Windows show themselves.
 
 - Seen: 2026-11-26
-- Check: the iOS job of the last conformance run on main prints the picker left up after a preview's end:
-  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-ios") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN picker-after-end "stays"'`
+- Check: the app-bare-ios job of the last conformance run on main prints the picker left up after a preview's end:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-bare-ios") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN picker-after-end "stays"'`
   prints a line.
 - Remove when the host shows an iOS app's file input itself, through the `runOpenPanelWithParameters` of
   `WKUIDelegate` that iOS 18.4 and later offer, and closes it as its page goes, or WebKit closes its own as the page
