@@ -3,7 +3,7 @@
 // ends and the clearings the extension holds for it as they come. A step that opens a preview or goes to a page goes once
 // reported, and one that clears a project's data is reported as it is asked; the page loads again as the preview ends.
 import '/crossbind.js';
-import { events, invoke } from 'crossbind/app';
+import { back, events, invoke } from 'crossbind/app';
 import { preview } from '@crossbind/extension-preview';
 import {
     clickFileInput, exitFullScreen, fileInput, fullScreen, shownDialog, storage,
@@ -75,6 +75,43 @@ async function dialog() {
     return { first, then: await shown };
 }
 
+// The page's takers of Android's Back by the number take() gave each, which a page loaded anew counts from 1 again: each
+// Back a taker hears is noted at the run's endpoint as it comes.
+const takers = new Map();
+
+async function take() {
+    const id = takers.size + 1;
+    const taker = { heard: 0 };
+    takers.set(id, taker);
+    taker.release = await back.take(() => {
+        taker.heard += 1;
+        ask('/report', { event: 'back', taker: id, heard: taker.heard });
+    });
+    return { id, release: typeof taker.release };
+}
+
+// What letting go of a taker returns, twice, as its function may be called again.
+async function letGo({ id }) {
+    const { release } = takers.get(id);
+    return [release(), release()].map((returned) => typeof returned);
+}
+
+// Takes, each let go as soon as it resolved, at a script's pace: a Back any of them hears is noted as the many's.
+async function takeMany({ count }) {
+    for (let at = 0; at < count; at += 1) (await back.take(() => ask('/report', { event: 'back', taker: 'many' })))();
+    return count;
+}
+
+// An entry of the page's history, pushed at the next click on the page, which the run's tap gives as its user's: one a
+// page pushes with no activation of its user's is one Android's Back skips.
+async function armPush() {
+    document.addEventListener('click', () => {
+        history.pushState(null, '', '#pushed');
+        ask('/report', { event: 'pushed', length: history.length });
+    }, { once: true });
+    return 'armed';
+}
+
 const STEPS = {
     account: () => preview.account(),
     signIn,
@@ -116,8 +153,13 @@ const STEPS = {
     fillScreen: () => invoke('e2e-hooks.fillScreen'),
     served: ({ origin }) => invoke('e2e-hooks.served', { name: origin }),
     close: () => preview.close(),
-    // How many entries the page's history holds, back and forward.
-    history: async () => ({ length: history.length }),
+    take,
+    letGo,
+    takeMany,
+    takeOdd: () => back.take(42),
+    armPush,
+    // How many entries the page's history holds, back and forward, and the entry it shows.
+    history: async () => ({ length: history.length, hash: location.hash }),
     // A request of an origin, as a page of the app's could make one: its status, or why it failed.
     fetched: ({ url }) => fetch(url, { cache: 'no-store' }).then((answer) => `${answer.status}`, (error) => `${error.name}`),
 };
@@ -127,6 +169,7 @@ async function run() {
     events.on('preview.link', (link) => ask('/report', { event: 'link', link }));
     events.on('preview.ended', (ended) => ask('/report', { event: 'ended', ended }));
     events.on('preview.cleared', (cleared) => ask('/report', { event: 'cleared', cleared }));
+    addEventListener('popstate', () => ask('/report', { event: 'popstate', length: history.length, hash: location.hash }));
     await ask('/report', {
         loaded: location.origin, links: await preview.links(), ended: await preview.ended(), cleared: await preview.cleared(),
     });
@@ -155,6 +198,12 @@ async function run() {
             history.back();
             await new Promise((resolve) => { setTimeout(resolve, STAYED_MS); });
             continue;
+        }
+        // The page loaded anew by its own reload, once reported.
+        if (step.do === 'reload') {
+            await ask('/report', { id: step.id, value: 'reloading' });
+            location.reload();
+            return;
         }
         if (step.do === 'go' || step.do === 'closeWindow') {
             await ask('/report', { id: step.id, value: 'going' });

@@ -308,6 +308,8 @@ export async function runSteps(invoke, api) {
         heard: (step) => heard(step, api, invoke),
         picked: (step) => picked(step, invoke),
         throughModule: (step) => throughModule(step, api),
+        // Android's Back taken through the page's crossbind/app, as the app's own page takes it.
+        takeBack: async () => typeof (await api.back.take(() => {})),
         storage,
         fill,
         stores,

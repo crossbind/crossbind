@@ -14,6 +14,7 @@ import {
     ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
 } from './cloud.mjs';
 import { checkBack } from './back.mjs';
+import { checkTaken } from './taken.mjs';
 import { checkClearing, checkDeletedAccount } from './clearing.mjs';
 import { checkConsents } from './consents.mjs';
 import { checkIndicator } from './indicator.mjs';
@@ -1184,6 +1185,17 @@ async function flow() {
         appPid: () => opened.child.pid,
         appTitle: config.app.name,
     });
+    // Android's Back taken by the app's own page with back.take; elsewhere what it gives with no Back to take.
+    const taken = await checkTaken({
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        closePreview,
+        relaunch,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+    });
 
     // 7: the snapshot, at the project's one origin.
     const snapshotSheet = await openSession(snapshot, devOrigin);
@@ -1215,7 +1227,7 @@ async function flow() {
     });
     const secrets = checkSecrets();
     console.log(`PROJECTS CHECKS ${JSON.stringify({
-        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, ranges, other, dependency, deletedAccount, secrets,
+        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, taken, ranges, other, dependency, deletedAccount, secrets,
     })}`);
     console.log(`TIMING a JavaScript edit to the page: ${first.js} ms`);
     console.log(`ok: ${devicePlatform} projects of e2e/app-projects`);
