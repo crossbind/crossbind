@@ -53,6 +53,7 @@ export const EXTENSION_GROUPS = [
             row('shell', 'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash'),
             row('clipboard', "The system clipboard's text, read and written whenever the system lets an app", { isAdded: true }),
             row('power', 'Tells a desktop page when the system sleeps and wakes'),
+            row('back', "Android's Back, which a page takes while it shows what Back closes"),
         ],
     },
     {

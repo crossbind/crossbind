@@ -140,7 +140,8 @@ snapshot, version <n>", which does nothing; Permissions; Clear this project's da
   `preview.ended` with no words.
 - Back on Android is the WebView's own `goBack()` within the project's own history, as a built app's Back is: it skips
   each entry a page made without its user's activation, as far as an older page of the project's, or the app's page,
-  which ends the preview. No page holds it. At the project's first entry it closes the preview as Close preview does.
+  which ends the preview. No page holds it: a project's `back.take()` is refused, as every page's but the app's own.
+  At the project's first entry it closes the preview as Close preview does.
   Once the preview ended, Back is the host's again.
 - The app's own page that comes to show in the preview's window, by the page going back past its first entry or any
   other way, ends the preview.

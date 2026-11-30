@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import * as pageApi from '../../app-host/js/app.js';
 import * as coreApi from '../src/app/index.js';
 import { ownPackages } from '../src/utils/appExtensions.js';
@@ -26,7 +26,7 @@ describe("crossbind/app as an app's page imports it", () => {
 
     test("holds crossbind/app/core's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
-            ...new Set([...Object.keys(coreApi), 'dialog', 'menu', 'notification', 'shell', 'tray', 'updater']),
+            ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray', 'updater']),
         ].sort());
         expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit', 'setUserActivity']);
     });
@@ -58,6 +58,70 @@ describe('a function of an extension an app does not have', () => {
         globalThis.Crossbind = { app: async () => { throw new Error('crossbind: the download failed'); } };
         await expect(pageApi.updater.install()).rejects.toThrow(/^crossbind: the download failed$/);
         delete globalThis.Crossbind;
+    });
+});
+
+describe("back.take, Android's Back for the page", () => {
+    // The platform the host tells the page, and a host that keeps each call it is asked, which it never answers, as the
+    // back extension's Java answers none.
+    const standIn = (platform) => {
+        const asked = [];
+        globalThis.__crossbind_device = { platform };
+        globalThis.Crossbind = { app: (name, options, { onMessage, signal }) => { asked.push({ name, onMessage, signal }); return new Promise(() => {}); }, takesMessages: true };
+        return asked;
+    };
+    afterEach(() => {
+        delete globalThis.__crossbind_device;
+        delete globalThis.Crossbind;
+    });
+
+    test('takes nothing on a platform with no Back: it resolves, its function returns, and the host is asked nothing', async () => {
+        for (const platform of ['macos', 'ios', 'linux', 'windows']) {
+            const asked = standIn(platform);
+            const heard = [];
+            const taking = pageApi.back.take(() => heard.push('back'));
+            expect(asked).toEqual([]);
+            const release = await taking;
+            expect(release()).toBeUndefined();
+            expect(release()).toBeUndefined();
+            expect([asked, heard]).toEqual([[], []]);
+        }
+    });
+
+    test('on Android resolves once the host has taken Back, calls the listener at each Back with nothing, and lets go by its signal', async () => {
+        const asked = standIn('android');
+        const heard = [];
+        let isTaken = false;
+        const taking = pageApi.back.take((...args) => heard.push(args)).then((release) => {
+            isTaken = true;
+            return release;
+        });
+        const [{ name, onMessage, signal }] = asked;
+        expect(name).toBe('back.take');
+        await new Promise((done) => { setTimeout(done, 10); });
+        expect(isTaken).toBe(false);
+        onMessage('taken');
+        const release = await taking;
+        onMessage('back');
+        onMessage('back');
+        expect(heard).toEqual([[], []]);
+        expect(signal.aborted).toBe(false);
+        expect(release()).toBeUndefined();
+        expect(signal.aborted).toBe(true);
+        expect(release()).toBeUndefined();
+    });
+
+    test('refuses a listener that is no function before the host hears of the call', async () => {
+        const asked = standIn('android');
+        await expect(pageApi.back.take({})).rejects.toThrow(new TypeError('crossbind: back.take takes a function to call at each Back.'));
+        expect(asked).toEqual([]);
+    });
+
+    test("rejects with the host's refusal, as a page of another role hears it", async () => {
+        globalThis.__crossbind_device = { platform: 'android' };
+        const refusal = 'crossbind: a page of the role project does not reach back.take, which pages of the role app call';
+        globalThis.Crossbind = { app: async () => { throw new Error(refusal); }, takesMessages: true };
+        await expect(pageApi.back.take(() => {})).rejects.toThrow(refusal);
     });
 });
 

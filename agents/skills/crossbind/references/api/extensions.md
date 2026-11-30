@@ -17,7 +17,7 @@ commands of `crossbind app` ([Commands](#commands)). Two kinds of extension belo
 gives any project the packages of another package manager ([Package sources](#package-sources)), and an integration,
 which teaches `crossbind()` a tool, as a bundler ([Integrations](#integrations)).
 
-crossbind's own are packages of the same kind, in its repository's `extensions/`: the host's, `activities`, `dialog`,
+crossbind's own are packages of the same kind, in its repository's `extensions/`: the host's, `activities`, `back`, `dialog`,
 `files`, `instance`, `links`, `menu`, `page-dialogs`, `page-feel`, `page-files`, `page-downloads`, `page-drops`,
 `page-location`, `page-navigation`, `page-permissions`, `power`, `shell`, `shortcuts` and `updater`; the stores, `google-play`, `app-store`,
 `microsoft-store` and `github`; and the installers, `dmg`, `deb`, `tar-gz`, `nsis`, `zip` and `msix`. An app has them without installing or listing
@@ -62,7 +62,7 @@ keys and Android manifests, as it writes each platform's project (see [crossbind
 ## Versions
 
 An extension names the versions of the contract it is written for: `contract: 1`, or a list, as `[1, 2]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `6`
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `7`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
@@ -86,6 +86,9 @@ did, and one that gives an `integration` names 5.
 Version 6 added a file input's `onCancel()`, in the C++ and in Android's Java, and the means to finish the activity
 that Android's `startForResult()` started, which it now gives, and changed nothing else: a caller that takes nothing
 from `startForResult()` is as before.
+
+Version 7 added the role `back`, which the host's new extension `back` holds, and changed nothing else: an extension
+written for 1 to 6 builds as it did.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -1220,6 +1223,10 @@ An extension named as one of the host's own takes its place with the roles it he
 crossbind may add one of a name an app has already. One named as a role that another of the host's holds, as `tray`, stops
 the build.
 
+- `back`: `back.take` with none, on Android alone, for pages of the role `app`: the call stays open while the page
+  holds Back, sends the page `'taken'` once its callback on the activity's `OnBackInvokedDispatcher` holds Back, over
+  the host's own and under an overlay's, and `'back'` at each Back it takes, and lets go of Back as the call is
+  cancelled, as the page lets go of it or goes.
 - `dialog`: `dialog.open`, `dialog.save` and `dialog.message`, with the page's options; `dialog.message` for pages of
   the role `project` as well, as [Origins](#origins) tells.
 - `shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with

@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "b962dbb6b112b374f5923ff27b0c4f923aad4034844f5ec6d9ca59bfbad436c6"
+      "sha256": "75e8bd12e222bc11505274340263982acc64bdb794625ef9c3f4727074f53730"
     },
     {
       "source": "docs/api/build-state.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "181902fb27ab7000f731cd73acb60be3b4c24765cecfbe2d9f31d01b086b7090"
+      "sha256": "e8ae09d6f53dd65ffc27a2827561eb3d56d45ec67b875acb817c7f488651e771"
     },
     {
       "source": "docs/api/filesystem.md",
