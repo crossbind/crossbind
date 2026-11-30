@@ -1,19 +1,22 @@
-// crossbind app dev of a tool with no dev server of its own, where crossbind serves the page itself, on macOS: each edit
-// below waits for what the app prints next, from a mark of the output before the edit. The page prints a line at each
-// load, with its loads in the window, which a reload counts on and an app opened anew starts again, and the process of
-// its host; and a tick as the app's native calls go on.
+// crossbind app dev of a tool with no dev server of its own, where crossbind serves the page itself, on macOS, the iOS
+// Simulator or an Android device: each edit below waits for what the app prints next, from a mark of the output before
+// the edit. The page prints a line at each load, with its loads in the window, which a reload counts on and an app opened
+// anew starts again, and the process of its host; and a tick as the app's native calls go on.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import {
     CROSSBIND, DEV_TIMEOUT_MS, ENV, accepts, assert, started, timedOut, wait,
 } from './helpers.mjs';
 
-const STEP_TIMEOUT_MS = 180000;
-const HOLD_TIMEOUT_MS = 60000;
+// How long a step and a build's way to its hold may take; Android's are longer, as Android builds its host and packages
+// the app in the android-app image, which a Mac runs emulated.
+const TIMEOUTS_MS = { step: 180000, hold: 60000 };
+const ANDROID_TIMEOUTS_MS = { step: 600000, hold: 300000 };
 // How long a page that should not reload is watched.
 const QUIET_MS = 3000;
 const POLL_MS = 100;
+// The exit code of a session that Ctrl-C ended: 128 and SIGINT's number.
+const INTERRUPTED = 130;
 
 const fieldsOf = (line) => Object.fromEntries([...line.matchAll(/(\w+)=(\S+)/g)].map(([, key, value]) => [key, value]));
 
@@ -25,7 +28,9 @@ async function until(isMet, ms, what) {
     }
 }
 
-export default async function checkServed(tool, { project, isCopyingStyle }) {
+export default async function checkServed(tool, { project, isCopyingStyle, platform = 'macos' }) {
+    const isDesktop = platform === 'macos';
+    const timeouts = platform === 'android' ? ANDROID_TIMEOUTS_MS : TIMEOUTS_MS;
     const fileOf = (relative) => path.join(project, relative);
     const sources = ['src/main.js', 'src/text.js', 'src/native/sample.h', 'src/native/sample.cpp', 'src/style.css'].filter((relative) => fs.existsSync(fileOf(relative)));
     const originals = new Map(sources.map((relative) => [relative, fs.readFileSync(fileOf(relative), 'utf8')]));
@@ -35,11 +40,13 @@ export default async function checkServed(tool, { project, isCopyingStyle }) {
         assert(text.includes(from), `${relative} holds no ${from}`);
         write(relative, text.replace(from, to));
     };
-    const hold = path.join(os.tmpdir(), `app-tools-hold-${tool}-${process.pid}`);
-    const pageHold = path.join(os.tmpdir(), `app-tools-page-hold-${tool}-${process.pid}`);
-    const dev = started(CROSSBIND, ['app', 'dev', '-p', 'macos'], { cwd: project, env: { ...ENV, APP_TOOLS_HOLD: hold, APP_TOOLS_PAGE_HOLD: pageHold }, detached: true });
+    // The holds lie in the project, hidden, as the session leaves its hidden files out, where Android's build in the image
+    // sees them too, at its own path.
+    const hold = path.join(project, `.app-tools-hold-${process.pid}`);
+    const pageHold = path.join(project, `.app-tools-page-hold-${process.pid}`);
+    const dev = started(CROSSBIND, ['app', 'dev', '-p', platform], { cwd: project, env: { ...ENV, APP_TOOLS_HOLD: hold, APP_TOOLS_PAGE_HOLD: pageHold }, detached: true });
     const loadsFrom = (from) => dev.lines(new RegExp(`^APP_TOOLS ${tool} sum=`), from).map(fieldsOf);
-    const nextLoad = async (pattern, from) => fieldsOf(await dev.line(new RegExp(`APP_TOOLS ${tool} sum=${pattern}[^\\n]*`), STEP_TIMEOUT_MS, from));
+    const nextLoad = async (pattern, from) => fieldsOf(await dev.line(new RegExp(`APP_TOOLS ${tool} sum=${pattern}[^\\n]*`), timeouts.step, from));
     try {
         const first = fieldsOf(await dev.line(new RegExp(`APP_TOOLS ${tool} sum=5 [^\\n]*`), DEV_TIMEOUT_MS));
         assert(first.loads === '1' && first.text === 'first', `the first page printed ${JSON.stringify(first)}`);
@@ -60,10 +67,10 @@ export default async function checkServed(tool, { project, isCopyingStyle }) {
         edit('src/native/sample.h', '    static int pid();', '    static int pid();\n    static int twice(int a);');
         edit('src/native/sample.cpp', 'int Sample::pid()', 'int Sample::twice(int a) { return a * 2; }\n\nint Sample::pid()');
         edit('src/main.js', "const extra = '';", 'const extra = ` twice=${await Sample.twice(21)}`;');
-        await until(() => fs.existsSync(`${hold}.waiting`), HOLD_TIMEOUT_MS, "the host's build waited at its hold");
+        await until(() => fs.existsSync(`${hold}.waiting`), timeouts.hold, "the host's build waited at its hold");
         const heldFrom = dev.mark();
-        await until(() => dev.lines(new RegExp(`^APP_TOOLS_TICK ${tool} pid=${first.pid} loads=2 add=2`), heldFrom).length >= 2, HOLD_TIMEOUT_MS, 'the old window ticked twice while its host was held');
-        const runtime = await timedOut(fetch(`http://localhost:${port}/crossbind.js?held=${Date.now()}`), HOLD_TIMEOUT_MS, 'the runtime, asked for while the host was held,');
+        await until(() => dev.lines(new RegExp(`^APP_TOOLS_TICK ${tool} pid=${first.pid} loads=2 add=2`), heldFrom).length >= 2, timeouts.hold, 'the old window ticked twice while its host was held');
+        const runtime = await timedOut(fetch(`http://localhost:${port}/crossbind.js?held=${Date.now()}`), timeouts.hold, 'the runtime, asked for while the host was held,');
         assert(runtime.ok, `the server answered ${runtime.status} while the host was held`);
         assert(loadsFrom(from).length === 0, 'the page loaded while its host was held');
         fs.rmSync(hold);
@@ -96,12 +103,12 @@ export default async function checkServed(tool, { project, isCopyingStyle }) {
         fs.writeFileSync(hold, '');
         from = dev.mark();
         edit('src/native/sample.cpp', 'return a + b + 2;', 'return a + b + 3;');
-        await until(() => fs.existsSync(`${hold}.waiting`), HOLD_TIMEOUT_MS, "the host's build of the C++ edit waited at its hold");
+        await until(() => fs.existsSync(`${hold}.waiting`), timeouts.hold, "the host's build of the C++ edit waited at its hold");
         fs.writeFileSync(pageHold, '');
         write('src/text.js', "export const TEXT = 'third';\n");
         await wait(QUIET_MS);
         fs.rmSync(hold);
-        await until(() => fs.existsSync(`${pageHold}.waiting`), HOLD_TIMEOUT_MS, "the text's page build waited at its hold");
+        await until(() => fs.existsSync(`${pageHold}.waiting`), timeouts.hold, "the text's page build waited at its hold");
         await wait(QUIET_MS);
         fs.rmSync(pageHold);
         const last = await nextLoad('8 [^\\n]*text=third ', from);
@@ -119,10 +126,12 @@ export default async function checkServed(tool, { project, isCopyingStyle }) {
             assert(loadsFrom(from).length === 1, `the copy into the page's own folder set off ${loadsFrom(from).length - 1} builds more`);
         }
 
-        // The page's text says to quit: the app quits, which ends crossbind.
-        write('src/text.js', "export const TEXT = 'quit';\n");
-        const code = await timedOut(dev.exited, STEP_TIMEOUT_MS, 'crossbind app dev, once the app quit,');
-        assert(code === 0, `crossbind app dev ended with ${code}`);
+        // On the desktop the page's text says to quit: the app quits, which ends crossbind. An app on a phone quits not
+        // itself, and the session ends as its developer ends it, with Ctrl-C.
+        if (isDesktop) write('src/text.js', "export const TEXT = 'quit';\n");
+        else dev.child.kill('SIGINT');
+        const code = await timedOut(dev.exited, timeouts.step, 'crossbind app dev, once it ended,');
+        assert(code === (isDesktop ? 0 : INTERRUPTED), `crossbind app dev ended with ${code}`);
         assert(!(await accepts(Number(port))), `the dev server still listens on port ${port}`);
         // The session builds the debug host alone: no build signs an app or builds for release.
         assert(!/is signed ad hoc|-mt-release\//.test(dev.output()), 'a build made an app during development');

@@ -2,7 +2,9 @@
 // app tells its sum and platform and quits, and its page holds no other platform's code. On the tool's dev server the app
 // tells them too, opens anew with the sum an edit of its native code makes and quits, which ends the tool's dev server
 // and crossbind; for a tool with no dev server of its own crossbind serves the page itself, which served.mjs checks edit
-// by edit. Usage: node run.mjs [tool ...], every tool without one.
+// by edit. With -p ios or -p android, the session crossbind serves is checked so in the iOS Simulator, which crossbind
+// boots, or on the Android device attached, which ANDROID_SERIAL names among several; there is no build to run there.
+// Usage: node run.mjs [-p ios|android] [tool ...], every tool, or every tool crossbind serves, without one.
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -24,6 +26,8 @@ const TOOL_RUNS = {
     bun: { empties: false, isServed: true },
 };
 const TOOLS = Object.keys(TOOL_RUNS);
+const SERVED = TOOLS.filter((tool) => TOOL_RUNS[tool].isServed);
+const PLATFORMS = ['macos', 'ios', 'android'];
 async function checkBuild(tool) {
     const project = path.join(import.meta.dirname, tool);
     const name = `crossbind-e2e-app-${tool}`;
@@ -52,8 +56,8 @@ async function checkBuild(tool) {
     return [told];
 }
 
-async function checkDev(tool) {
-    if (TOOL_RUNS[tool].isServed) return checkServed(tool, { project: path.join(import.meta.dirname, tool), isCopyingStyle: tool === 'esbuild' });
+async function checkDev(tool, platform) {
+    if (TOOL_RUNS[tool].isServed) return checkServed(tool, { project: path.join(import.meta.dirname, tool), isCopyingStyle: tool === 'esbuild', platform });
     const project = path.join(import.meta.dirname, tool);
     const source = path.join(project, 'src', 'native', 'sample.cpp');
     const original = fs.readFileSync(source, 'utf8');
@@ -82,23 +86,34 @@ async function checkDev(tool) {
     }
 }
 
-const asked = process.argv.slice(2);
-const tools = asked.length > 0 ? asked : TOOLS;
-const unknown = tools.find((tool) => !TOOLS.includes(tool));
-if (unknown) {
-    console.error(`run.mjs runs ${TOOLS.join(', ')}, and not ${unknown}.`);
+const args = process.argv.slice(2);
+const platformAt = args.indexOf('-p');
+const platform = platformAt === -1 ? 'macos' : args[platformAt + 1];
+const asked = platformAt === -1 ? args : args.filter((_, at) => at !== platformAt && at !== platformAt + 1);
+if (!PLATFORMS.includes(platform)) {
+    console.error(`run.mjs runs on ${PLATFORMS.join(', ')}, and not ${platform ?? 'a platform -p leaves unnamed'}.`);
     process.exit(2);
 }
+const isDesktop = platform === 'macos';
+const runs = isDesktop ? TOOLS : SERVED;
+const tools = asked.length > 0 ? asked : runs;
+const unknown = tools.find((tool) => !runs.includes(tool));
+if (unknown) {
+    console.error(`run.mjs runs ${runs.join(', ')} on ${platform}, and not ${unknown}.`);
+    process.exit(2);
+}
+const steps = isDesktop ? [['build', checkBuild], ['dev', checkDev]] : [['dev', checkDev]];
+const where = isDesktop ? '' : ` on ${platform}`;
 const failures = [];
 for (const tool of tools) {
-    for (const [step, check] of [['build', checkBuild], ['dev', checkDev]]) {
+    for (const [step, check] of steps) {
         const startedAt = Date.now();
         try {
-            const told = await check(tool);
-            console.log(`\napp-tools: ${tool} ${step} passed in ${((Date.now() - startedAt) / 1000).toFixed(1)} s: ${told.join(' | ')}\n`);
+            const told = await check(tool, platform);
+            console.log(`\napp-tools: ${tool} ${step}${where} passed in ${((Date.now() - startedAt) / 1000).toFixed(1)} s: ${told.join(' | ')}\n`);
         } catch (error) {
-            failures.push(`${tool} ${step}: ${error.message}`);
-            console.log(`\napp-tools: ${tool} ${step} FAILED: ${error.message}\n`);
+            failures.push(`${tool} ${step}${where}: ${error.message}`);
+            console.log(`\napp-tools: ${tool} ${step}${where} FAILED: ${error.message}\n`);
         }
     }
 }
