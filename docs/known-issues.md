@@ -103,6 +103,27 @@ pickers that WebKitGTK on Linux and WebView2 on Windows show themselves.
   goes, and the line says `"closed"`; then make `checkPickers()` in `e2e/app-projects/e2e/pickers.mjs` expect it closed
   on iOS as on macOS.
 
+## The crossbind app's page swallows Back on Android after its layers open and close at a run's pace
+
+The app's page makes a history entry for each layer over an area's root (a page under the area, a sheet) and steps back
+itself as a layer closes itself, counting those steps back so that their popstates close nothing (`app/src/layers.js`).
+On Android's WebView a step back the page takes sometimes fires no popstate in the app's own run, where Learn's steps
+open and close about ten times a second: measured on the API 35 emulator with WebView 124 on 30 Nov 2026, at the fourth
+and the seventh step of two runs. The count then stays above zero, and each later Back closes nothing until it is spent:
+after Learn and the Playground it stood at 3 with no layer up. The same history calls alone, through the WebView's
+DevTools, lost none in more than 900 tries, with and without the run's sandboxed frame and 0 to 100 ms apart, so the
+cause is not found. A user rarely opens and closes layers that fast. The app's run starts the page anew before
+Android's Back check: a build with Projects by its cold-start link, one without Projects by a start of its own.
+
+- Seen: 2026-11-30
+- Check: on the emulator, with the test build without Projects
+  (`CROSSBIND_APP_PLATFORM=android CROSSBIND_APP_E2E=1 CROSSBIND_APP_PROJECTS=off pnpm --filter @crossbind/app build`),
+  `CROSSBIND_APP_PLATFORM=android CROSSBIND_APP_E2E=1 CROSSBIND_APP_PROJECTS=off node app/e2e/run.mjs --back-as-is`
+  fails with `Settings after Back on Licenses did not come in 30 s`.
+- Remove when the page's layers no longer count on each popstate arriving, as by the history's place or a Back the
+  host hands the page, and that run passes; then drop `freshBeforeBack` in `app/e2e/account.js` and the run's
+  `--back-as-is`.
+
 ## Typed code reaches the network by a peer connection and a preconnect
 
 The frame in which Learn and the Playground run typed code, on the site and in the crossbind app (`@crossbind/learn`'s

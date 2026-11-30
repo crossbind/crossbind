@@ -33,7 +33,8 @@ import {
 // (projects-switch.mjs), and tells the flow so: a build of the other kind fails it. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
 // package installed, and `--shots <folder>` keeps a screenshot of each screen the flow shows, on macOS, in the
 // Simulator and on the emulator. `--persistence` measures instead how long after the page stores something an end of
-// the app at once still loses it, and whether an end as its user makes one keeps it.
+// the app at once still loses it, and whether an end as its user makes one keeps it. `--back-as-is` keeps Android's
+// page as it is for Back's check of a build without Projects, which docs/known-issues.md's entry of its layers runs.
 
 const RUN_MS = 1500000;
 const MEASURE_MS = 5400000;
@@ -93,6 +94,7 @@ const args = process.argv.slice(2);
 const isInstalled = args.includes('--installed');
 const isMsix = args.includes('--msix');
 const isMeasuring = args.includes('--persistence');
+const isBackAsIs = args.includes('--back-as-is');
 const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
 // crossbind's own helpers read the app's config from the folder they run in.
@@ -849,6 +851,13 @@ try {
             clipboard: () => clipboardAnswer(clipboardText()),
             dialog: dialogOf,
             awayAndBack,
+            // The app started anew before Android's Back check (e2e/account.js), its page ended as the restart ends it.
+            fresh: async () => {
+                if (isBackAsIs) return { restarted: false };
+                await endAppKept();
+                await launch();
+                return { restarted: true };
+            },
         },
     });
 } catch (error) {
