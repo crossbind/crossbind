@@ -12,9 +12,37 @@ function configIn(env) {
     const script = `import config from './crossbind.config.js';
 const preview = config.extensions.find((extension) => extension.name === 'preview');
 console.log(JSON.stringify({ app: config.app, cloud: preview.fromApp({ app: { version: '1.0.0' } }) }));`;
-    const { CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, ...inherited } = process.env;
-    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: APP, env: { ...inherited, ...env }, encoding: 'utf8' }));
+    const {
+        CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
+    } = process.env;
+    return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], {
+        cwd: APP, env: { ...inherited, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    }));
 }
+
+test('CROSSBIND_APP_PROJECTS unset or empty is a build with Projects, off one without, and any other value stops the config naming off', () => {
+    assert.equal(configIn({}).cloud.projects, undefined);
+    assert.equal(configIn({ CROSSBIND_APP_PROJECTS: '' }).cloud.projects, undefined);
+    assert.equal(configIn({ CROSSBIND_APP_PROJECTS: 'off' }).cloud.projects, false);
+    for (const value of ['OFF', '0', 'false', 'on', ' off']) {
+        assert.throws(() => configIn({ CROSSBIND_APP_PROJECTS: value }), (error) => error.stderr.includes(`CROSSBIND_APP_PROJECTS is off for a build without Projects, or unset for one with them, not ${JSON.stringify(value)}.`), value);
+    }
+});
+
+test("a store's build and a test build, each with Projects and without: the cloud and the id as they are, and the devices listed with Projects alone", () => {
+    for (const [env, cloud, id] of [[{}, PRODUCTION, 'dev.crossbind.app'], [{ CROSSBIND_APP_E2E: '1' }, { api: TEST_CLOUD.cloud, snapshots: TEST_CLOUD.snapshots }, TEST_ID]]) {
+        const withProjects = configIn(env);
+        const withoutProjects = configIn({ ...env, CROSSBIND_APP_PROJECTS: 'off' });
+        assert.deepEqual(withProjects.cloud, { ...cloud, version: '1.0.0' }, JSON.stringify(env));
+        assert.deepEqual(withoutProjects.cloud, { ...cloud, version: '1.0.0', projects: false }, JSON.stringify(env));
+        assert.equal(withProjects.app.id, id);
+        assert.equal(withoutProjects.app.id, id);
+        assert.deepEqual(Object.keys(withProjects.app.permissions), ['camera', 'microphone', 'location']);
+        assert.equal(Object.hasOwn(withoutProjects.app, 'permissions'), false, JSON.stringify(env));
+        const rest = Object.fromEntries(Object.entries(withProjects.app).filter(([key]) => key !== 'permissions'));
+        assert.deepEqual(withoutProjects.app, rest, JSON.stringify(env));
+    }
+});
 
 test("a build asks crossbind cloud's production service, and the run's test build alone the run's stand-in on this machine", () => {
     for (const env of [{}, { CROSSBIND_APP_E2E: '0' }, { CROSSBIND_APP_PLATFORM: 'ios' }, { CROSSBIND_APP_PLATFORM: 'android' }]) {

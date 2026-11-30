@@ -64,6 +64,32 @@ which the page does not carry), which the app's build lists in Settings' License
 stops when they are missing or older than their sources. The app's config asks crossbind cloud's
 production service and names none on this machine.
 
+### Without Projects
+
+`CROSSBIND_APP_PROJECTS=off` makes a build without Projects for any platform, as
+`CROSSBIND_APP_PROJECTS=off pnpm --filter @crossbind/app build`: the same version of the app with Learn, the Playground
+and Settings. Unset or empty is a build with Projects, and any other value stops the build. `projects-switch.mjs` alone
+reads it, for the config, the page's build and the app's run.
+
+Such a build has three areas, Learn first, from its first paint, and Settings neither lists the projects opened on the
+device nor names a preview protocol. The account, its sign-in, its deletion and the compiles are as in a build with
+Projects; the page hears of no link, preview or clearing and calls none of Projects' functions. Its config passes
+`projects: false` to the preview extension, which then registers the account's functions alone and holds none of the
+host's roles, so the host's own `page-permissions` and `page-drops` answer the app's page, and lists no device in
+`app.permissions`. So the app declares no URL scheme and no site's link; on macOS and iOS no local network text, no App
+Transport Security exception and no usage text of the camera, the microphone or the location, nor on macOS their
+entitlements; and on Android no plain http beyond the host's own loopback. Projects' code stays in it, unregistered,
+undeclared and unshown.
+
+```bash
+pnpm --filter @crossbind/app declared dist/crossbind.app   # what a built Apple app declares of that list; non-zero where it declares any
+```
+
+`declared` takes a built `.app` of macOS or of iOS, the Simulator's or one an `.xcarchive` holds
+(`Products/Applications/crossbind.app`), and reads its Info.plist and its entitlements, a Simulator build's from its
+executable, where Xcode keeps them. It installs and opens nothing, and its answer is whether the app is one without Projects, whatever it was
+built as.
+
 ## The app's own run
 
 ```bash

@@ -11,7 +11,8 @@ import {
 // Settings: the account, signed in or not, with its sign-out and its deletion; the data of the projects opened on this
 // device, each kind its user answered with Revoke beside an Allow, and Clear data…; and what the app is, the crossbind it
 // was built with and the preview protocol it takes, for a support question, its open-source licenses and the privacy
-// page, which opens outside as a link its user clicks. Settings gives no Allow: the preview's own menu does.
+// page, which opens outside as a link its user clicks. Settings gives no Allow: the preview's own menu does. A build
+// without Projects reads no project's data and names no protocol.
 
 const KINDS = Object.freeze([['camera', 'Camera'], ['microphone', 'Microphone'], ['location', 'Location']]);
 const DELETE = 'delete';
@@ -152,7 +153,7 @@ export default function Settings({
 
     const readProjects = () => preview.projects().then(({ projects: noted }) => setProjects(noted), () => setProjects([]));
     useEffect(() => {
-        if (isShown && state) readProjects();
+        if (isShown && state && __APP_PROJECTS__) readProjects();
     }, [isShown, state]);
     useEffect(() => {
         setWords(Object.fromEntries(cleared.filter((result) => result.message).map((result) => [result.id, result.message])));
@@ -217,7 +218,7 @@ export default function Settings({
                 <div class="about">
                     {`crossbind ${__APP_VERSION__}`}
                     <p class="line">{ABOUT}</p>
-                    <div class="sub">{`Built with crossbind ${__CROSSBIND_VERSION__}`}<br />{protocolLine(PROTOCOLS)}</div>
+                    <div class="sub">{`Built with crossbind ${__CROSSBIND_VERSION__}`}{__APP_PROJECTS__ && <><br />{protocolLine(PROTOCOLS)}</>}</div>
                 </div>
                 <button type="button" class="row" onClick={() => setListing(true)}><span class="main">Licenses</span></button>
                 <a class="row" href={PRIVACY_URL} target="_blank" rel="noreferrer"><span class="main">Privacy</span></a>

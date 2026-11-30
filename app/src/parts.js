@@ -6,7 +6,9 @@ import { DEVICE_STEPS } from './device.js';
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
 // carries, the colours @crossbind/learn's editor and console take, and what About says. Plain data, so Node tests it.
 
-export const AREAS = Object.freeze(['Learn', 'Playground', 'Projects', 'Settings']);
+// A build without Projects has the three others, from its first paint.
+const AREAS = Object.freeze(['Learn', 'Playground', 'Projects', 'Settings']);
+export const areasOf = (hasProjects) => (hasProjects ? AREAS : AREAS.filter((name) => name !== 'Projects'));
 
 const SITE = 'https://crossbind.dev';
 export const PRIVACY_URL = `${SITE}/privacy/`;

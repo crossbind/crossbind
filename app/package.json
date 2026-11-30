@@ -12,7 +12,8 @@
         "dev": "crossbind app dev",
         "build": "crossbind app build",
         "test": "node --test test/*.test.mjs",
-        "e2e": "node e2e/run.mjs"
+        "e2e": "node e2e/run.mjs",
+        "declared": "node scripts/declared.mjs"
     },
     "dependencies": {
         "@crossbind/learn": "workspace:^",
