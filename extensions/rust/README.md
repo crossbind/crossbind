@@ -1,6 +1,6 @@
 # @crossbind/extension-rust
 
-Rust as crossbind binds and builds it: `.rs` files and `cargo:` imports, the crates of `packages.cargo`, and cargo packages.
+Rust, as crossbind binds it: `.rs` files, `cargo:` imports, `packages.cargo` and cargo packages.
 
 crossbind has it as a dependency: there is nothing to install or list.
 
