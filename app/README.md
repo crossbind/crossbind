@@ -114,12 +114,15 @@ device of the app's, the run giving WebView2 fake devices and the emulator a cam
 before it reads the frame's origin, and each way off the device a frame's code may try, against a listener of the run's
 own on the loopback: an open one fails the run but the two known ones, which it prints); the output's box at most 80% of
 the viewport's height with a step's longest output, the areas in view; no request off the
-app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it.
+app; an edit kept across the app's restart, and Reset; the theme as the system's, and on a phone as the system turns it;
+on Android, right after them, Back on a step a script opened, and at Learn's root the entries the history holds and how
+many Backs leave the app, which the run prints.
 With the account (`e2e/account.js`): the sign-in, a wrong number, Cancel, one started over another; Projects
 signed out, empty, listed, unread, read by no timer in a quiet minute; the sessions that stop, each with its words; links
 signed out, with the app open and at a cold start; the dev session's and a snapshot's Open sheets, a snapshot changed
 since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;
-each answer of a compile; Packages; Android's Back. Learn's device steps (`e2e/device.js`): each step's question with
+each answer of a compile; Packages; Android's Back on a page and on a sheet over a step, each opened by a script, and
+with Projects on the cold link's Open sheet. Learn's device steps (`e2e/device.js`): each step's question with
 its two answers alone in its row, Don’t Allow refusing a second call with no question, Allow writing the clipboard, read
 by the run past the page where it can (macOS and Windows; not the iOS Simulator, whose pasteboard its automatic sync
 with the Mac's changes under the run) and told to the flow as one of the run's own texts or a digest
@@ -145,9 +148,7 @@ from Settings, and in Projects' place a step of its own: the three areas; Settin
 Project data and no preview protocol; a deletion the cloud answers signed out, and one asked signed out, in their own
 words; and each of Projects' functions, called as the app's own page, refused as one the app does not have. No
 `crossbind app preview` runs, and the run prints each check of the full run that a step of Projects feeds as not run.
-On Android its Back check begins from a page started anew, as a build with Projects begins it after its cold-start
-link (`docs/known-issues.md`; `--back-as-is` keeps the page as it is). So a build with Projects run as one without
-fails, as one without run as one with does. On macOS and in the Simulator
+A build with Projects run as one without fails, as one without run as one with does. On macOS and in the Simulator
 the run first reads what the app declares (`scripts/declared.mjs`) and holds it to its build: none of that list
 without Projects, and with them each as the config and the extension give it. CI's iOS leg runs both builds at each
 run, and a dispatch of the workflow with `without_projects` runs every leg without Projects.

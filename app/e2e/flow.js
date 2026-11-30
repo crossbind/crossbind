@@ -314,6 +314,22 @@ async function learnAndPlayground() {
     await checkLicenses();
 }
 
+// Android's Back right after Learn and the Playground, with no start of the app between: a step's page that a script's
+// click opened closes, the app in front. At Learn's root, the entries the Playground's typed code left in the history by
+// navigating its frames, and the Backs that leave the app, which the run presses and counts, then starts the app again.
+// Elsewhere no Back is a run's to press.
+async function learnBack({ leave }) {
+    const { isAndroid } = await toRun('sessions');
+    if (!isAndroid) return undefined;
+    await openStep(RESTARTED_ROW);
+    const { inFront } = await toRun('back');
+    const closed = Boolean(await waitFor(() => !find('button', '‹ Learn', area()) && find('button', RESTARTED_ROW, area()), CONTROL_MS, "Learn's list after Back on a step"));
+    say('LEARNBACK', { closed, inFront, entries: history.length });
+    const left = leave();
+    await toRun('backsToLeave');
+    return left;
+}
+
 // After the restart: the edit kept, the system's theme followed, and each screen shot in both themes.
 async function restarted() {
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
@@ -347,6 +363,7 @@ async function signedOutFirst() {
 
 const stepsOf = (projects) => Object.freeze([
     ['learnAndPlayground', learnAndPlayground],
+    ['learnBack', learnBack],
     ...DEVICE_FLOW,
     ...accountSteps(projects),
     ['restart', beforeRestart],

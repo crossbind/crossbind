@@ -8,7 +8,7 @@ import { events } from 'crossbind/app';
 import { invoke } from 'crossbind/app/core';
 import { PROJECTS_FUNCTIONS } from './functions.js';
 import {
-    area, control, discardEdits, find, go, nameOf, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
+    area, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const NUMBER = 47;
@@ -24,6 +24,8 @@ const LET_GO_MS = 3000;
 const OPEN = 'Open a preview';
 const SIGN_IN = 'Sign in';
 const DELETE = 'Delete account';
+// A step of Learn's whose C++ an edit keeps from running, which offers Sign in signed out.
+const STEP = '1.1 A function';
 
 const textIn = (node, selector) => node?.querySelector(selector)?.textContent ?? null;
 const textsIn = (node, selector) => [...(node?.querySelectorAll(selector) ?? [])].map((each) => each.textContent);
@@ -548,24 +550,34 @@ async function account({ projects: hasProjects }) {
     });
 }
 
-// Back on Android: a page under an area and a sheet each close, and at an area's root the app leaves; the run starts it
-// again. Elsewhere no Back is a run's to press.
-async function back({ leave, projects: hasProjects }) {
+// Back on Android: a page under an area closes; a sheet over a page under an area closes, then that page; each opened
+// by a script's click, with no touch of its user's, and the app stays in front. At an area's root the app leaves, and
+// the run starts it again. Elsewhere no Back is a run's to press.
+async function back({ leave }) {
     const { isAndroid } = await toRun('sessions');
     if (!isAndroid) return undefined;
-    // Each opens by a touch, as its user's: an entry the page adds with no activation of its user's is one Android's
-    // Back skips.
     await go('Settings');
-    await touch('Licenses');
+    await press('button', 'Licenses');
     await control('button', '‹ Settings');
-    await toRun('back');
+    const backs = [await toRun('back')];
     const page = Boolean(await waitFor(() => find('button', 'Licenses', area()), SHEET_MS, 'Settings after Back on Licenses'));
-    await go(hasProjects ? 'Projects' : 'Settings');
-    await touch(SIGN_IN);
+    // The sign-in's sheet over a step, from its bench, signed out, with its C++ edited.
+    await openStep(STEP);
+    await press('tab', 'native.cpp');
+    await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// edited\n`);
+    await press('button', SIGN_IN, area().querySelector('.bench .why'));
     await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
-    await toRun('back');
+    backs.push(await toRun('back'));
     const closed = Boolean(await waitFor(() => !sheet(SIGN_IN), SHEET_MS, 'the sign-in closed by Back'));
-    say('BACK', { page, sheet: closed });
+    const under = Boolean(find('button', '‹ Learn', area()));
+    backs.push(await toRun('back'));
+    const step = Boolean(await waitFor(() => !find('button', '‹ Learn', area()) && find('button', STEP, area()), SHEET_MS, "Learn's list after Back on the step"));
+    await openStep(STEP);
+    await discardEdits();
+    await press('button', '‹ Learn');
+    say('BACK', {
+        page, sheet: closed, under, step, inFront: backs.every(({ inFront }) => inFront),
+    });
     const left = leave();
     await toRun('back', { leaves: true });
     return left;
@@ -587,8 +599,15 @@ async function afterColdLink() {
     const shown = await up(OPEN);
     await linesUp(shown, "the cold link's Open sheet");
     say('COLDLINK', openLines(shown));
-    await press('button', 'Cancel', shown);
-    await down(OPEN);
+    // It opened with no touch of its user's: on Android Back closes it, the app in front.
+    const { isAndroid } = await toRun('sessions');
+    if (!isAndroid) {
+        await press('button', 'Cancel', shown);
+        await down(OPEN);
+        return;
+    }
+    const { inFront } = await toRun('back');
+    say('COLDBACK', { closed: Boolean(await down(OPEN)), inFront });
 }
 
 // A link that opens no preview, handed as the app comes back to the front with it, on a phone, which hands the link
@@ -638,17 +657,6 @@ async function withoutProjects() {
     });
 }
 
-// Android's Back check begins from a page started anew, as Projects' cold-start link begins it in a build with them: the
-// page's history layers part from the WebView's after layers open and close at a run's pace (docs/known-issues.md),
-// which a start anew clears. The run's --back-as-is keeps the page as it is, as that entry's check does.
-async function freshBeforeBack({ leave }) {
-    const { isAndroid } = await toRun('sessions');
-    if (!isAndroid) return undefined;
-    const left = leave();
-    const { restarted } = await toRun('fresh');
-    return restarted ? left : undefined;
-}
-
 // The steps in their order; a step that leaves the page is the last of its load. A build without Projects runs the
 // account's, their parts that are not Projects', and its own step in Projects' place.
 export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
@@ -680,6 +688,5 @@ export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['compiling', compiling],
     ['packages', packages],
     ['account', account],
-    ['freshBeforeBack', freshBeforeBack],
     ['back', back],
 ]);

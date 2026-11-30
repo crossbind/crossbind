@@ -33,8 +33,7 @@ import {
 // (projects-switch.mjs), and tells the flow so: a build of the other kind fails it. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
 // package installed, and `--shots <folder>` keeps a screenshot of each screen the flow shows, on macOS, in the
 // Simulator and on the emulator. `--persistence` measures instead how long after the page stores something an end of
-// the app at once still loses it, and whether an end as its user makes one keeps it. `--back-as-is` keeps Android's
-// page as it is for Back's check of a build without Projects, which docs/known-issues.md's entry of its layers runs.
+// the app at once still loses it, and whether an end as its user makes one keeps it.
 
 const RUN_MS = 1500000;
 const MEASURE_MS = 5400000;
@@ -84,6 +83,10 @@ const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zl
 const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
 // How long the app stays in the background before its user brings it back.
 const AWAY_MS = 2000;
+// How long a Back that leaves the app takes to put another app in front, and how many Backs the run presses at Learn's
+// root at most.
+const LEAVE_MS = 15000;
+const MAX_BACKS = 10;
 // The one activity of an Android app's host, as crossbind starts it.
 const ANDROID_ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 const ROOT = resolve(import.meta.dirname, '..');
@@ -94,7 +97,6 @@ const args = process.argv.slice(2);
 const isInstalled = args.includes('--installed');
 const isMsix = args.includes('--msix');
 const isMeasuring = args.includes('--persistence');
-const isBackAsIs = args.includes('--back-as-is');
 const shotsDir = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
 const leg = platform ?? { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.platform];
 // crossbind's own helpers read the app's config from the folder they run in.
@@ -113,6 +115,8 @@ let ways = null;
 let linkedAt = null;
 // What Android resumed after the app, once Back at an area's root left it: BACK says it.
 let leftAfterBack = null;
+// How many Backs at Learn's root left the app right after Learn and the Playground, and what resumed: LEARNBACK says it.
+let learnBackLeft = null;
 let built = null;
 let device = null;
 let adb = null;
@@ -505,22 +509,43 @@ async function linePrinted(from, pattern, what) {
         await sleep(POLL_MS);
     }
 }
-// Back on Android, as its user presses it; one that leaves the app leaves it to the launcher, and the run starts it again.
+// The app Android resumes now, by its package.
+const resumedApp = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1] ?? null;
+// The app resumed in the test build's place within ms, or null: a moment with no activity resumed, between the app's and
+// the next, is no leave.
+async function leftWithin(ms) {
+    for (const until = Date.now() + ms; Date.now() < until; await sleep(POLL_MS)) {
+        const left = resumedApp();
+        if (left !== null && left !== TEST_ID) return left;
+    }
+    return null;
+}
+// Back on Android, as its user presses it, and whether the app stayed in front; one that leaves the app leaves it to the
+// launcher, and the run starts it again.
 async function pressBack(isLeaving) {
     execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_BACK']);
-    if (!isLeaving) return { left: false };
-    const resumed = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' }))?.[1] ?? null;
-    // A moment with no activity resumed, between the app's and the next, is no leave: the run waits for the next.
-    let left = resumed();
-    for (let tries = 0; left === null || left === TEST_ID; tries += 1) {
-        if (tries > 50) throw new Error(`Back on the app's page at an area's root did not leave the app: ${left ?? 'no activity'} is resumed`);
-        await sleep(300);
-        left = resumed();
-    }
+    if (!isLeaving) return { inFront: (await leftWithin(SETTLE_MS)) === null };
+    const left = await leftWithin(LEAVE_MS);
+    if (!left) throw new Error(`Back on the app's page at an area's root did not leave the app: ${resumedApp() ?? 'no activity'} is resumed`);
     leftAfterBack = left;
     await endAppKept();
     await launch();
     return { left };
+}
+// Back at Learn's root right after Learn and the Playground, pressed again as its user would until the app leaves: how
+// many Backs it took and what resumed; then the app started again.
+async function backsToLeave() {
+    for (let presses = 1; presses <= MAX_BACKS; presses += 1) {
+        execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_BACK']);
+        const left = await leftWithin(LEAVE_MS);
+        if (left) {
+            learnBackLeft = { presses, left };
+            await endAppKept();
+            await launch();
+            return learnBackLeft;
+        }
+    }
+    throw new Error(`${MAX_BACKS} Backs at Learn's root did not leave the app`);
 }
 // Close preview, in the preview's own menu: on Android its pill and the menu's item, by uiautomator and a tap; on Windows
 // the item of the window's system menu, by the command its click sends.
@@ -782,6 +807,15 @@ function checks() {
 
     for (const requests of all('REQUESTS')) check(requests.off.length === 0, `the page asked off the app for ${requests.off.join(', ')}`);
 
+    // Back right after Learn and the Playground: a step's page a script opened closes, the app in front; at Learn's root,
+    // the entries the history holds and the Backs that left the app, measured.
+    if (platform === 'android') {
+        const learnBack = one('LEARNBACK');
+        check(learnBack?.closed === true && learnBack.inFront === true && learnBackLeft !== null,
+            `Back on a step of Learn's right after Learn and the Playground left ${JSON.stringify({ ...learnBack, left: learnBackLeft })}`);
+        console.log(`APP E2E BACKS on ${leg}: ${learnBack?.entries} entries in the history at Learn's root; the app left at Back ${learnBackLeft?.presses}, to ${learnBackLeft?.left}`);
+    }
+
     const account = accountProblems({
         one: (what) => (what === 'BACK' && one('BACK') ? { ...one('BACK'), left: leftAfterBack } : one(what)),
         terminal: stand.terminal,
@@ -851,13 +885,7 @@ try {
             clipboard: () => clipboardAnswer(clipboardText()),
             dialog: dialogOf,
             awayAndBack,
-            // The app started anew before Android's Back check (e2e/account.js), its page ended as the restart ends it.
-            fresh: async () => {
-                if (isBackAsIs) return { restarted: false };
-                await endAppKept();
-                await launch();
-                return { restarted: true };
-            },
+            backsToLeave,
         },
     });
 } catch (error) {
