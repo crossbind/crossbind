@@ -34,7 +34,9 @@ function apiOf({ platform = null, pageApi = '/host/page-api.js' } = {}) {
     const api = {
         ready: async () => api,
         targets: { release: { buildType: 'release' }, debug: { buildType: 'debug' } },
-        rustPackages: () => [],
+        packageEntries: () => [],
+        languages: () => [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
+        languageOf: (file) => (file.endsWith('.rs') ? 'rust' : null),
         pageApi: () => pageApi,
         app: platform && { platform, check: record('check'), build: record('build'), publish: record('publish') },
         prepare: record('prepare'),

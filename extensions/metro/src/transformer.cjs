@@ -14,7 +14,7 @@ function workerOf() {
     return worker;
 }
 
-const NATIVE_KINDS = ['header', 'module', 'rust'];
+const NATIVE_KINDS = ['header', 'module'];
 const isReactNative = (platform) => platform === 'ios' || platform === 'android';
 
 async function transform({ src, filename, ...rest }) {
@@ -22,7 +22,7 @@ async function transform({ src, filename, ...rest }) {
     const api = await workerOf().api;
     const { platform } = rest.options;
     const file = path.resolve(rest.options.projectRoot ?? '', filename);
-    if (NATIVE_KINDS.includes(api.kindOf(filename))) {
+    if (NATIVE_KINDS.includes(api.kindOf(filename)) || api.languageOf(filename)) {
         const target = isReactNative(platform) ? api.nativeTarget(platform) : api.targets.release;
         // Expo serves a web app under experiments.baseUrl, and the boot code asks for its wasm there. Only a dev server
         // keeps a header's module while the app's imports change: Xcode and Gradle bundle a release from a cleared cache.

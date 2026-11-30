@@ -27,7 +27,7 @@ import {
 import {
     NO_WEB_TARGET, appTargets, nativeTarget, webTargets,
 } from './pageTargets.js';
-import { languageOfFile, languageOfPackage } from '../utils/languages.js';
+import { languageOfFile, languageOfPackage, languages } from '../utils/languages.js';
 
 function kindOf(file) {
     const language = languageOfFile(file);
@@ -53,9 +53,9 @@ function filesUnder(dir) {
 // run in other directories. One it gives absolute stays as it is: on Windows, resolving /dist would put a drive in it.
 const fromTool = (dir) => (upath.isAbsolute(dir) ? dir : upath.resolve(dir));
 
-// A language's package ships no JS entry, so a tool that resolves a bare import as Node does finds its entry instead,
-// as a Rust package's crate root.
-function rustPackages() {
+// A language's package ships no JS entry, so a tool that resolves a bare import as Node does finds the entry its language
+// gives instead.
+function packageEntries() {
     return (state.config.allDependencies ?? [])
         .filter((dep) => languageOfPackage(dep) && dep.package?.name)
         .map((dep) => ({ name: dep.package.name, entry: upath.toUnix(languageOfPackage(dep).entry(dep)) }))
@@ -180,6 +180,10 @@ export default function integrationApi() {
             return preview;
         },
         kindOf,
+        // The languages crossbind binds beside C and C++, each by its name, the endings of its files and the schemes of its
+        // imports, and the language a file is, or null: a tool names none of them.
+        languages: () => languages().map(({ name, files, schemes }) => ({ name, files: [...files], schemes: [...schemes] })),
+        languageOf: (file) => languageOfFile(file)?.name ?? null,
         // crossbind/app: the app host's page api.
         pageApi: () => (isApp ? resolveAppPageApi() : findAppPageApi()),
         // A dependency's file for an import: a package's header, a cargo: crate, a Conan package's header.
@@ -210,7 +214,9 @@ export default function integrationApi() {
         appImports: () => appSourceImports(state.config.paths.project),
         nativeDirs: () => [...state.config.paths.native],
         nativeFiles: () => state.config.paths.native.filter((dir) => fs.existsSync(dir)).flatMap(filesUnder),
-        rustPackages,
+        packageEntries,
+        // packageEntries' name in contract 5.
+        rustPackages: packageEntries,
         changed: (file) => devChange(file, { kindOf, bridges, ...pageTargets() }),
         // A page that reads its licenses with crossbind/licenses finds them beside it.
         licenses: (bundle, { root }) => pageLicensesAsset(bundle, { root, platform: pageTargets().release.platform, runtimeEnv: isApp ? 'app' : null }),

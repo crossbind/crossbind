@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "9db27ac91df05e44312ef9a4d97ec19aa7b027e4cd38a4e13c53605e2badcd3c"
+      "sha256": "181902fb27ab7000f731cd73acb60be3b4c24765cecfbe2d9f31d01b086b7090"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -94,7 +94,7 @@
     {
       "source": "docs/api/rust.md",
       "output": "api/rust.md",
-      "sha256": "f45bcb70befec979f4f367744d21cb28b80b073572b36690c2257099cd482eef"
+      "sha256": "7e6e3d25eda2287afda64c8f914a00d4ddf0370655497d01ce1be88ebd0fa9f7"
     },
     {
       "source": "docs/api/swig-escape.md",

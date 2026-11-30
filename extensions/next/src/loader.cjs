@@ -14,7 +14,7 @@ module.exports = async function crossbindLoader() {
     const module = crossbind.transform(this.resourcePath, crossbind.targets.release, { base, atBase: true });
     // The names the app imports decide what a header binds, so a dev server loads it again after any source edit, and a
     // native source's edit changes the module the glue links.
-    if (crossbind.kindOf(this.resourcePath) !== 'rust') crossbind.appSources().forEach((file) => this.addDependency(file));
+    if (!crossbind.languageOf(this.resourcePath)) crossbind.appSources().forEach((file) => this.addDependency(file));
     crossbind.nativeFiles().forEach((file) => this.addDependency(file));
     return module;
 };

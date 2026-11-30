@@ -11,14 +11,8 @@
 
 ## Requirement
 
-The Rust layer is a dev dependency of the app:
-
-```bash
-pnpm add -D @crossbind/core-embind-rust@beta
-```
-
-crossbind brings it for Vite, Rollup and webpack, and `@crossbind/extension-react-native` for React
-Native. Builds in the toolchain images need no Rust on your machine: each Rust step mounts Rust's
+crossbind brings the Rust layer, `@crossbind/core-embind-rust`, through its own extension
+`@crossbind/extension-rust`: an app adds nothing. Builds in the toolchain images need no Rust on your machine: each Rust step mounts Rust's
 tool image for its platform beside the image, read-only, which takes Docker Engine 28 or later
 (`docker version` shows the Server's). iOS and macOS builds, and every build under `RUNNER=LOCAL`,
 use your own (`cargo` and the platform targets). An unchanged crate does not rebuild.

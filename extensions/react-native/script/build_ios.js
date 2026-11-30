@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import {
     state, createLib, getParentPath, buildDependencies,
     createXCFramework, getAllBridges, getTargetParams, getFilteredBuildTargets,
-    buildAppRustCrates,
+    languageArchives,
 } from './crossbind.js';
 import RNEmbind from '@crossbind/core-embind-jsi/crossbind.config.mjs';
 import RNCrossbindPluginReactNative from '../crossbind.config.mjs';
@@ -99,15 +99,15 @@ if (isIosLibsFresh(...cacheKeyArgs)) {
     createLib(buildTargetIPhoneOS, 'Full', { ...options, force: true });
     createLib(buildTargetIPhoneSimulator, 'Full', { ...options, force: true });
 
-    // App-local Rust surfaces (imported .rs files): cargo-build their synthesized crates and
-    // merge the staticlibs into react-native-crossbind.a - that archive is already force_loaded by
-    // the podspec, so the crates' init-array registrations survive the app link.
+    // The app's own code in a language crossbind binds, as an imported .rs file: its archives, merged into
+    // react-native-crossbind.a - that archive is already force_loaded by the podspec, so their init-array registrations
+    // survive the app link.
     for (const target of [buildTargetIPhoneOS, buildTargetIPhoneSimulator]) {
-        const rustLibs = buildAppRustCrates(target, state.config.paths.cache, state.config.packages.cargo);
-        if (rustLibs.length === 0) continue;
+        const archives = languageArchives(target, state.config);
+        if (archives.length === 0) continue;
         const libFile = `${state.config.paths.build}/Full-${buildType}/prebuilt/${target.path}/lib/libreact-native-crossbind.a`;
         const merged = `${libFile}.merged`;
-        const libtool = spawnSync('libtool', ['-static', '-o', merged, libFile, ...rustLibs], { stdio: 'inherit' });
+        const libtool = spawnSync('libtool', ['-static', '-o', merged, libFile, ...archives], { stdio: 'inherit' });
         if (libtool.status !== 0) throw new Error(`crossbind: libtool merge failed for ${libFile}`);
         fs.renameSync(merged, libFile);
     }

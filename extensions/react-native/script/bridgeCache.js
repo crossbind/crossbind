@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-    state, findFiles, computeInputStamp, collectRustSources,
+    state, findFiles, computeInputStamp, languageInputs,
 } from './crossbind.js';
 
 const SOURCE_EXTS = ['js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs'];
@@ -20,11 +20,11 @@ function computeStampHash(platform) {
         if (!roots.some((r) => root === r || root.startsWith(`${r}/`))) roots.push(root);
     }
     const exts = [...new Set([...SOURCE_EXTS, ...state.config.ext.header, ...state.config.ext.module])];
-    // An imported .rs file's surface is read on import, so a Rust edit regenerates its bridge too.
+    // A language's file's surface is read on import, so an edit to one regenerates its bridge too.
     const extraFiles = [
         `${state.config.paths.cli}/../package.json`,
         fileURLToPath(new URL('../package.json', import.meta.url)),
-        ...collectRustSources(roots),
+        ...languageInputs({ roots }),
     ];
     return computeInputStamp(roots, exts, extraFiles, `platform:${platform}`);
 }

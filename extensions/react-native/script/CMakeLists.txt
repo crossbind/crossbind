@@ -83,10 +83,10 @@ if(ANDROID)
         ReactAndroid::reactnative
         fbjni::fbjni)
 
-    # App-local Rust staticlibs (build_android.js): whole-archive so their init-array
+    # The app's own code in a language crossbind binds (build_android.js): whole-archive so its init-array
     # registration constructors survive dead-strip (nothing references them by symbol).
-    if(DEFINED CROSSBIND_RUST_APP_LIBS AND NOT "${CROSSBIND_RUST_APP_LIBS}" STREQUAL "")
-        string(REPLACE ";" "," CROSSBIND_RUST_APP_LIBS_COMMA "${CROSSBIND_RUST_APP_LIBS}")
-        target_link_libraries("${PROJECT_NAME}" "$<LINK_LIBRARY:WHOLE_ARCHIVE,${CROSSBIND_RUST_APP_LIBS_COMMA}>")
+    if(DEFINED CROSSBIND_LANGUAGE_LIBS AND NOT "${CROSSBIND_LANGUAGE_LIBS}" STREQUAL "")
+        string(REPLACE ";" "," CROSSBIND_LANGUAGE_LIBS_COMMA "${CROSSBIND_LANGUAGE_LIBS}")
+        target_link_libraries("${PROJECT_NAME}" "$<LINK_LIBRARY:WHOLE_ARCHIVE,${CROSSBIND_LANGUAGE_LIBS_COMMA}>")
     endif()
 endif()

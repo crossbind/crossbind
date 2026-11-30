@@ -2,8 +2,8 @@ import path from 'node:path';
 
 const NAME = 'crossbind';
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
-// What the plugin turns into a module.
-const LOADED = ['header', 'module', 'rust'];
+// What the plugin turns into a module, beside a language's files.
+const LOADED = ['header', 'module'];
 
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const endingIn = (extensions) => `\\.(${extensions.map(escaped).join('|')})$`;
@@ -20,11 +20,14 @@ export default function esbuildPlugin(api) {
             // Where the page loads the glue from: the URL the build's outputs are served at.
             const base = options.publicPath ? options.publicPath.replace(/\/?$/, '/') : '/';
             const outdir = options.outdir ?? (options.outfile ? path.dirname(options.outfile) : null);
-            const rustEntries = new Map(api.rustPackages().map(({ name, entry }) => [name, entry]));
+            const entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
             const { header, module } = api.ext;
-            // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file, as a `cargo:` import
-            // names a crate; a Rust package ships no JS entry, so its name becomes its crate root.
-            const named = new RegExp(['^cargo:', endingIn(header), ...[...rustEntries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
+            const languages = api.languages();
+            // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file, as an import of a
+            // language's scheme names its store's package; a language's package ships no JS entry, so its name becomes the
+            // entry its language gives.
+            const schemes = languages.flatMap((language) => language.schemes).map((scheme) => `^${escaped(scheme)}:`);
+            const named = new RegExp([...schemes, endingIn(header), ...[...entries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
             const { app } = api;
             const pageApi = api.pageApi();
             // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
@@ -48,17 +51,17 @@ export default function esbuildPlugin(api) {
 
             build.onStart(() => api.prepare(release));
             build.onResolve({ filter: named }, ({ path: request }) => {
-                const file = rustEntries.get(request) ?? api.resolve(request, release);
+                const file = entries.get(request) ?? api.resolve(request, release);
                 return file ? { path: file } : undefined;
             });
-            build.onLoad({ filter: new RegExp(endingIn([...header, ...module, 'rs'])) }, ({ path: file }) => {
-                const kind = api.kindOf(file);
-                if (!LOADED.includes(kind)) return undefined;
+            build.onLoad({ filter: new RegExp(endingIn([...header, ...module, ...languages.flatMap((language) => language.files)])) }, ({ path: file }) => {
+                const language = api.languageOf(file);
+                if (!language && !LOADED.includes(api.kindOf(file))) return undefined;
                 const contents = api.transform(file, release, { base });
                 if (contents === null) return undefined;
                 // The names the app imports decide what a header binds, so watch mode loads it again after any source
                 // edit, and a native source's edit relinks the wasm.
-                const watchFiles = [...(kind === 'rust' ? [] : api.appSources()), ...api.nativeFiles()];
+                const watchFiles = [...(language ? [] : api.appSources()), ...api.nativeFiles()];
                 return { contents, loader: 'js', resolveDir: path.dirname(file), watchFiles };
             });
             build.onEnd(async (result) => {

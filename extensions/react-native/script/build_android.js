@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import {
-    state, getCmakeParameters, getParentPath, getAllBridges, buildAppRustCrates,
+    state, getCmakeParameters, getParentPath, getAllBridges, languageArchives,
 } from './crossbind.js';
 import RNEmbind from '@crossbind/core-embind-jsi/crossbind.config.mjs';
 import RNCrossbindPluginReactNative from '../crossbind.config.mjs';
@@ -45,10 +45,10 @@ const options = {
 };
 const params = getCmakeParameters(buildTarget, options);
 
-// App-local Rust surfaces (imported .rs files): cargo-build their synthesized crates for this
-// ABI and hand the staticlibs to CMake, which links them whole-archive (init-array survival).
-const rustLibs = buildAppRustCrates(buildTarget, state.config.paths.cache, state.config.packages.cargo);
-if (rustLibs.length > 0) params.push(`-DCROSSBIND_RUST_APP_LIBS=${rustLibs.join(';')}`);
+// The app's own code in a language crossbind binds, as an imported .rs file: its archives for this ABI, which CMake
+// links whole-archive (init-array survival).
+const archives = languageArchives(buildTarget, state.config);
+if (archives.length > 0) params.push(`-DCROSSBIND_LANGUAGE_LIBS=${archives.join(';')}`);
 
 // Written to a file (one parameter per line), not stdout: crossbind logging shares
 // stdout, so CMake parsing the process output would break on any log line.

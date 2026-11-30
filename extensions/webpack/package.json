@@ -17,9 +17,6 @@
     "crossbind": {
         "extension": "./crossbind.extension.js"
     },
-    "dependencies": {
-        "@crossbind/core-embind-rust": "workspace:^"
-    },
     "peerDependencies": {
         "webpack": ">=5.0.0"
     },

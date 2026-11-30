@@ -94,7 +94,7 @@ export default async function wrap(api, config) {
         resolver: {
             ...config.resolver,
             extraNodeModules: appNodeModules,
-            sourceExts: [...config.resolver.sourceExts, ...api.ext.header, ...api.ext.module, 'rs'],
+            sourceExts: [...config.resolver.sourceExts, ...api.ext.header, ...api.ext.module, ...api.languages().flatMap((language) => language.files)],
             resolveRequest: (context, moduleName, platform) => {
                 const target = platform === 'web' ? api.web?.release : api.nativeTarget(platform);
                 const dependFilePath = target && api.resolve(moduleName, target);

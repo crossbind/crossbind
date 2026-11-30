@@ -6,6 +6,7 @@ import { cargoTripleFor, rustStdLibsFor } from './cargoTarget.js';
 import { getEmbindRsFingerprint, isEmbindRsFingerprintStale, writeEmbindRsFingerprint } from './embindRsFingerprint.js';
 import resolveEmbindRustRoot from './resolveEmbindRust.js';
 import { RUST_NOTICES, rustNoticeScript } from './rustLicenses.js';
+import { collectRustBridgeFiles, collectRustSources } from './rustSources.js';
 import { CONTAINER_CARGO_HOME, cargoHome } from './runCargo.js';
 import { prepareRustSysroot } from './rustSysroot.js';
 import { rustBuildTool } from './rustTool.js';
@@ -92,6 +93,12 @@ export default Object.freeze({
     linkMode,
     keepSymbol,
     link,
+    // What a build outside crossbind's own steps stamps of Rust: the .rs files under roots, embind-rs's own where the
+    // runtime counts, and the bridges and crates crossbind generated in the cache.
+    inputs: ({ roots = [], cache = null, runtime = false } = {}) => [
+        ...collectRustSources([...roots, ...(runtime ? [`${resolveEmbindRustRoot()}/crate`] : [])]),
+        ...(cache ? collectRustBridgeFiles(cache) : []),
+    ],
     licenses,
     missingTexts,
     // The notice of Rust's standard library, copied beside a build from the tool image where its cargo ran.

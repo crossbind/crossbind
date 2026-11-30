@@ -17,9 +17,6 @@
     "crossbind": {
         "extension": "./crossbind.extension.js"
     },
-    "dependencies": {
-        "@crossbind/core-embind-rust": "workspace:^"
-    },
     "peerDependencies": {
         "rolldown": ">=1.0.0",
         "rollup": ">=2.0.0"
