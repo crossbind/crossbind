@@ -14,3 +14,9 @@ export function clipboardAnswer(text) {
     if (RUN_TEXTS.includes(text)) return { own: text };
     return { digest: createHmac('sha256', KEY).update(text).digest('hex').slice(0, DIGEST_LENGTH) };
 }
+
+// Whether a leg's run reads the system's clipboard past the page: where it has a way to that tells the app's write
+// alone, macOS's pbpaste and Windows PowerShell's. A Linux job has no tool of its own that reads X's clipboard,
+// Android's shell reads no app's, and the iOS Simulator's pasteboard is the Mac's as well: its automatic sync with the
+// Mac's brings the Mac's text in at moments of its own, so that a read there can tell it where the app wrote its own.
+export const readsClipboard = (platform, host) => platform !== 'ios' && platform !== 'android' && host !== 'linux';

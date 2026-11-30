@@ -12,7 +12,7 @@ import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
-import { clipboardAnswer } from './clipboard.mjs';
+import { clipboardAnswer, readsClipboard } from './clipboard.mjs';
 import { deviceProblems } from './device-checks.mjs';
 import { ownPids } from './copies.mjs';
 import { listenForWays } from './listener.mjs';
@@ -391,14 +391,10 @@ async function handLink(url) {
         }
     }
 }
-// The app sent to the background as its user sends it: Home on Android, another app opened on iOS.
-// The system's clipboard as the run reads it, past the page, where this leg has a way to: macOS's pbpaste, the
-// Simulator's own, Windows PowerShell's. A Linux job has no tool of its own that reads X's clipboard, and Android's shell
-// reads no app's.
-const canReadClipboard = platform === 'ios' || (!isPhone && process.platform !== 'linux');
+// The system's clipboard as the run reads it past the page, on the legs readsClipboard() names (e2e/clipboard.mjs).
+const canReadClipboard = readsClipboard(platform, process.platform);
 function clipboardText() {
     if (!canReadClipboard) return null;
-    if (platform === 'ios') return execFileSync('xcrun', ['simctl', 'pbpaste', device], { encoding: 'utf8' });
     if (process.platform === 'darwin') return execFileSync('pbpaste', { encoding: 'utf8' });
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toLowerCase() !== 'psmodulepath'));
     const read = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw'], { encoding: 'utf8', env });
@@ -426,6 +422,7 @@ async function awayAndBack() {
     if (platform === 'android') execFileSync(adb, ['shell', 'monkey', '-p', TEST_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
     return {};
 }
+// The app sent to the background as its user sends it: Home on Android, another app opened on iOS.
 async function sendAway() {
     if (platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
     if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, 'com.apple.Preferences']);
