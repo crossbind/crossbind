@@ -78,10 +78,11 @@ function Lesson({ step }) {
 }
 
 // A device step's relay, made anew for each run, and its question: up with its words until a button answers it, or
-// until the run ends, which answers it as Don't Allow and takes it down.
+// until the run ends, which answers it as Don't Allow and takes it down; `endsOnInactive()` is the latest run's.
 function useRelay(id) {
     const [question, setQuestion] = useState(null);
     const asking = useRef(null);
+    const latest = useRef(null);
     const answer = (isAllowed) => {
         const resolve = asking.current;
         asking.current = null;
@@ -97,6 +98,7 @@ function useRelay(id) {
             }),
             perform,
         });
+        latest.current = run;
         return {
             call: run.call,
             end() {
@@ -105,7 +107,10 @@ function useRelay(id) {
             },
         };
     };
-    return { question, answer, relay };
+    const endsOnInactive = () => latest.current?.endsOnInactive() ?? true;
+    return {
+        question, answer, relay, endsOnInactive,
+    };
 }
 
 function Step({
@@ -116,21 +121,25 @@ function Step({
     const step = STEPS[index];
     const next = STEPS[index + 1];
     const isDevice = isDeviceStep(id);
-    const { question, answer, relay } = useRelay(id);
+    const {
+        question, answer, relay, endsOnInactive,
+    } = useRelay(id);
     const runner = useRunner({ ...compilingOf(account, compile), prebuilt: appPrebuilt, relay: isDevice ? relay : undefined });
     useEffect(() => () => runner.stop(), []);
     useEffect(() => {
         if (isDevice && !isShown) runner.stop();
     }, [isShown]);
     // A device step's run ends as the app goes to the background, which the host tells as `inactive` before a phone
-    // holds the page, and as the page stops showing.
+    // holds the page, but while the run's own dialog is up (relay.js), and as the page stops showing.
     useEffect(() => {
         if (!isDevice) return undefined;
         const hidden = () => {
             if (document.hidden) runner.stop();
         };
         document.addEventListener('visibilitychange', hidden);
-        const stopHearing = events.on('inactive', () => runner.stop());
+        const stopHearing = events.on('inactive', () => {
+            if (endsOnInactive()) runner.stop();
+        });
         return () => {
             document.removeEventListener('visibilitychange', hidden);
             stopHearing();

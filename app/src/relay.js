@@ -33,12 +33,15 @@ export function madeOptions(name, options = {}) {
 // One run's relay: its user's answers, held for that run alone and kept nowhere, and its calls counted by name.
 // `ask(name)` puts the question up and resolves to its answer; `perform(name, made)` calls the function. One question
 // at a time: a call of another name waits for the one up, and a call of a name asked already shares its answer. Once
-// the run has ended nothing is asked or called.
+// the run has ended nothing is asked or called. While its own dialog is up, from its call until it closed, the app's
+// going inactive does not end the run (`endsOnInactive()`): a Linux desktop's host tells the app inactive as the dialog
+// takes the focus from the app's window.
 export function relayRun({ names, ask, perform }) {
     const answers = new Map();
     const counts = new Map();
     let questions = Promise.resolve();
     let isEnded = false;
+    let dialogsUp = 0;
     const answerOf = (name) => {
         if (!answers.has(name)) {
             const answer = questions.then(() => (isEnded ? false : ask(name)));
@@ -57,10 +60,17 @@ export function relayRun({ names, ask, perform }) {
         if (refused) throw new Error(refused);
         if (!(await answerOf(name))) throw new Error(deniedWords(name));
         if (isEnded) throw new Error(ENDED);
-        return perform(name, made);
+        if (name !== 'dialog.message') return perform(name, made);
+        dialogsUp += 1;
+        try {
+            return await perform(name, made);
+        } finally {
+            dialogsUp -= 1;
+        }
     }
     return {
         call,
+        endsOnInactive: () => dialogsUp === 0,
         end() {
             isEnded = true;
         },
