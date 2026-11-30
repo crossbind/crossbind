@@ -1,12 +1,19 @@
 import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
 import preview from '@crossbind/extension-preview/crossbind.extension.js';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
+import { HAS_PROJECTS } from './projects-switch.mjs';
 
 // The crossbind app: Learn and the Playground, which run the samples it carries, and the previews of the account it
 // signs in to, against crossbind cloud's production service. It carries the clipboard for the projects it opens and
 // lists the devices they are asked for, with the texts the system shows before the app asks again for each project.
+// A build without Projects (projects-switch.mjs) has the account and its compiles alone, and lists no device.
 // A test build, for the app's own run, is an app of its own with the run's stand-in for the cloud (e2e/test-build.mjs).
 const isTestBuild = process.env.CROSSBIND_APP_E2E === '1';
+const PERMISSIONS = {
+    camera: 'A project you open in crossbind may use the camera. crossbind asks you again for each project.',
+    microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
+    location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
+};
 
 export default {
     general: {
@@ -22,17 +29,13 @@ export default {
         icon: 'icon.png',
         // The page's own background in each theme, behind a phone's system bars and on its launch screen.
         window: { width: 1100, height: 760, backgroundColor: { light: '#ffffff', dark: '#22262e' } },
-        permissions: {
-            camera: 'A project you open in crossbind may use the camera. crossbind asks you again for each project.',
-            microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
-            location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
-        },
+        ...(HAS_PROJECTS ? { permissions: PERMISSIONS } : {}),
         macos: { sandbox: true },
         // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
         installers: ['deb', 'tar-gz', 'msix'],
         without: ['updater', 'activities', 'shortcuts'],
     },
-    extensions: [preview(isTestBuild ? TEST_CLOUD : undefined), clipboard()],
+    extensions: [preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }), clipboard()],
     paths: {
         config: import.meta.url,
         base: '..',

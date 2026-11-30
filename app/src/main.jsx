@@ -8,8 +8,10 @@ import Playground from './Playground.jsx';
 import Projects from './Projects.jsx';
 import Settings from './Settings.jsx';
 import SignIn from './SignIn.jsx';
-import { AREAS, followTheme } from './parts.js';
+import { areasOf, followTheme } from './parts.js';
 import './styles.css';
+
+const AREAS = areasOf(__APP_PROJECTS__);
 
 // The app's own page: its areas as tabs under a phone's screen and a sidebar on a desktop, Learn first. Each area keeps
 // its state while another shows. The page knows one account, as the extension gives it as the page starts, which a
@@ -26,7 +28,8 @@ function App() {
     const [signIn, setSignIn] = useState(0);
 
     // What the extension held for the page: a link, which opens its session, or says why it opens none; a preview that
-    // ended, Projects' with its words where it has them; and a clearing that ended, Settings' with what stays.
+    // ended, Projects' with its words where it has them; and a clearing that ended, Settings' with what stays. A build
+    // without Projects hears and asks for none of them.
     const heard = {
         link: (link) => {
             setArea('Projects');
@@ -47,6 +50,10 @@ function App() {
         let stops = [];
         (async () => {
             await globalThis.Crossbind.initNative();
+            if (!__APP_PROJECTS__) {
+                setState(await preview.account());
+                return;
+            }
             stops = [events.on('preview.link', heard.link), events.on('preview.ended', heard.ended), events.on('preview.cleared', heard.cleared)];
             const [account, links, ended, clearedHeld] = await Promise.all([preview.account(), preview.links(), preview.ended(), preview.cleared()]);
             setState(account);

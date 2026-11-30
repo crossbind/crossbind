@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import {
-    ABOUT, AREAS, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, stepsOf,
+    ABOUT, COMPILE_OFF, CONFIG, PROTOCOLS, appPrebuilt, areasOf, createCommandOf, filesOf, followTheme, protocolLine, sectionsOf, stepsOf,
 } from '../src/parts.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCES = readdirSync(new URL('../src/', import.meta.url)).map((name) => ({ name, text: read(`../src/${name}`) }));
 
-test('the page has Learn first, then the Playground, Projects and Settings', () => {
-    assert.deepEqual(AREAS, ['Learn', 'Playground', 'Projects', 'Settings']);
+test('the page has Learn first, then the Playground, Projects and Settings, and a build without Projects the three others', () => {
+    assert.deepEqual(areasOf(true), ['Learn', 'Playground', 'Projects', 'Settings']);
+    assert.deepEqual(areasOf(false), ['Learn', 'Playground', 'Settings']);
 });
 
 test("every sample's prebuilt module comes from the app's own files, and nothing else does", () => {
