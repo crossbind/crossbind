@@ -113,7 +113,8 @@ package installed, `--msix` the Windows app its MSIX package installed, and `--s
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
 `--persistence` measures instead what the next section holds.
 
-`e2e/device-check.md` is what only a real phone shows.
+`e2e/device-check.md` is what only a real phone shows, and `e2e/linux-desktop-check.md` what only a Linux desktop with a
+window manager shows of Learn's dialog step.
 
 ## What an app's last moments keep
 
