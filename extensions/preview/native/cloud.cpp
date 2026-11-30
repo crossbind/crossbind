@@ -27,6 +27,7 @@ const std::string DENIED = "The sign-in was denied on the page.";
 const std::string EXPIRED = "The code ran out after 10 minutes. Start again.";
 const std::string NO_LIST = "Projects needs the network to read your account's list.";
 const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
+const std::string SIGN_IN_TO_DELETE = "Sign in again to delete your account.";
 
 std::string unreachableCloud(const std::string &failure) { return "crossbind cannot reach crossbind cloud: " + failure; }
 
@@ -243,10 +244,13 @@ void signOut(Call call) {
     });
 }
 
+// The words of a deletion asked signed out, or answered so: an app without Projects names none of them.
+std::string signedOutDeletion() { return config().hasProjects ? signedOutWords() : SIGN_IN_TO_DELETE; }
+
 void deleteAccount(Call call) {
     withAccount([call](std::optional<Account> account, std::string token) {
         if (!account) {
-            call.reject(signedOutWords());
+            call.reject(signedOutDeletion());
             return;
         }
         askCloud("DELETE", "/v1/account", token, "", [call, id = account->id, name = account->name](Failure failure, int status, Value answer) {
@@ -255,7 +259,7 @@ void deleteAccount(Call call) {
                 return;
             }
             if (status == 401) {
-                forgetSignIn([call] { call.reject(signedOutWords()); });
+                forgetSignIn([call] { call.reject(signedOutDeletion()); });
                 return;
             }
             if (status != 204) {
@@ -449,9 +453,9 @@ void addCloudFunctions(crossbind::Registry &registry) {
     registry.function("preview.openSignInPage", openPage);
     registry.function("preview.signOut", signOut);
     registry.function("preview.deleteAccount", deleteAccount);
-    registry.function("preview.sessions", sessions);
+    if (config().hasProjects) registry.function("preview.sessions", sessions);
     registry.function("preview.compile", compile);
-    registry.function("preview.removeSnapshot", removeSnapshot);
+    if (config().hasProjects) registry.function("preview.removeSnapshot", removeSnapshot);
 }
 
 }  // namespace preview

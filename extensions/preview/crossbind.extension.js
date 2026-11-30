@@ -23,26 +23,31 @@ function cloudOf(cloud, snapshots) {
 // store, the account's list, the opener and the proxy of a session's origin, with links of the app's own scheme and,
 // on a phone, of crossbind.dev/open; and what a page asks to use and the files dropped on it, by the page's role, in
 // place of the host's page-permissions and page-drops, a project's camera, microphone and location at the app's own
-// question.
-export default function preview({ cloud = 'production', snapshots } = {}) {
+// question. With projects: false, an app without Projects: the device sign-in, the token and the compiles alone, with
+// no role of the host's, no scheme or link, no local network and no plain http.
+export default function preview({ cloud = 'production', snapshots, projects = true } = {}) {
     const asked = cloudOf(cloud, snapshots);
+    if (typeof projects !== 'boolean') {
+        throw new Error(`crossbind: preview's projects is true for an app with Projects, as when it is left out, or false for one without them, not ${JSON.stringify(projects)}.`);
+    }
     const apple = {
         sources: ['native/apple.mm'],
         frameworks: ['Security', 'AuthenticationServices'],
-        plist: {
-            NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
-            NSLocalNetworkUsageDescription: 'crossbind connects to crossbind app preview on your computer to open your project.',
-        },
+        ...(projects ? {
+            plist: {
+                NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
+                NSLocalNetworkUsageDescription: 'crossbind connects to crossbind app preview on your computer to open your project.',
+            },
+        } : {}),
     };
     return {
         name: 'preview',
         contract: 4,
         root: import.meta.dirname,
-        replaces: ['page-permissions', 'page-drops'],
-        fromApp: (api) => ({ ...asked, version: api.app.version }),
+        ...(projects ? { replaces: ['page-permissions', 'page-drops'] } : {}),
+        fromApp: (api) => ({ ...asked, version: api.app.version, ...(projects ? {} : { projects }) }),
         app: {
-            urlSchemes: ['dev.crossbind.app'],
-            links: ['crossbind.dev/open'],
+            ...(projects ? { urlSchemes: ['dev.crossbind.app'], links: ['crossbind.dev/open'] } : {}),
             sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
             macos: apple,
             ios: apple,
@@ -53,7 +58,7 @@ export default function preview({ cloud = 'production', snapshots } = {}) {
                 java: 'native/android',
                 class: 'dev.crossbind.extension.preview.PreviewExtension',
                 // A dev server on the network is plain http.
-                cleartext: true,
+                ...(projects ? { cleartext: true } : {}),
             },
         },
     };
