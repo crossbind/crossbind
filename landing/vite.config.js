@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
-import { vitePrerenderPlugin } from 'vite-prerender-plugin';
+import { prerenderPages } from '../scripts/site/prerender-pages.mjs';
 import { sandboxPage } from '../tooling/learn/vite.js';
 // Both of these read the generated release snapshot (landing/generated/release-snapshot.js), which
 // `pnpm run resolve:release` writes before dev and build. A missing-module error here means that
@@ -15,6 +16,10 @@ import { markdownPages, renderLlmsFull, renderLlmsIndex } from './src/llms/index
 import { RELEASE } from './src/release.js';
 import { SITE_ROUTES } from './src/site-pages.js';
 
+const SERVER_DIR = resolve(import.meta.dirname, 'node_modules/.prerender');
+// Vite runs a plugin's closeBundle after each environment's build; the site's files are written once, after the browser's.
+const onClient = (environment) => environment.name === 'client';
+
 // The sitemap is derived from the same route list the prerenderer walks, so a new guide page
 // cannot be prerendered and left out of it. Replaces the hand-written public/sitemap.xml; no
 // lastmod, because a hand-maintained date goes stale without anyone noticing.
@@ -22,6 +27,7 @@ function sitemap() {
     return {
         name: 'sitemap',
         apply: 'build',
+        applyToEnvironment: onClient,
         closeBundle() {
             const urls = ['/', ...SITE_ROUTES].map((path) => `${SITE}${path}`);
             const xml = [
@@ -42,6 +48,7 @@ function releaseSnapshot() {
     return {
         name: 'release-snapshot',
         apply: 'build',
+        applyToEnvironment: onClient,
         closeBundle() {
             const {
                 source,
@@ -87,6 +94,7 @@ function llmsFiles() {
     return {
         name: 'llms-files',
         apply: 'build',
+        applyToEnvironment: onClient,
         closeBundle() {
             const dist = resolve(import.meta.dirname, 'dist');
             for (const { path, markdown } of markdownPages()) {
@@ -103,10 +111,10 @@ function llmsFiles() {
 // Preact via preset-vite: this page has three onClick handlers, so React's runtime was most
 // of the bundle. Source keeps importing from 'react'; the preset aliases it to preact/compat.
 //
-// The prerender plugin bakes the rendered markup into index.html at build time, so clients that
-// do not run JS - AI crawlers among them - get the whole page instead of an empty root element.
-// It also walks the links returned by prerender(), which is how each /guide/ route gets its own
-// static HTML file.
+// The build bakes each page's rendered markup into its own index.html, so clients that do not run
+// JS - AI crawlers among them - get the whole page instead of an empty root element. The pages
+// render from a server build of src/main.jsx, which, unlike the browser bundle, carries none of
+// Vite's preload helpers and placeholders that a renderer would have to stub.
 //
 // A snapshot left behind by an earlier run, or resolved for another channel, must not build or
 // serve: the resolver hands a token to the vite process it spawns, so only `pnpm run build`/`dev`
@@ -129,6 +137,15 @@ function demoDirectories() {
     };
 }
 
+async function prerenderSite(builder) {
+    await builder.build(builder.environments.client);
+    const { output } = await builder.build(builder.environments.ssr);
+    const entry = output.find((chunk) => chunk.type === 'chunk' && chunk.isEntry);
+    const { prerender } = await import(pathToFileURL(resolve(SERVER_DIR, entry.fileName)).href);
+    await prerenderPages({ outDir: resolve(import.meta.dirname, 'dist'), routes: SITE_ROUTES, prerender });
+    builder.config.logger.info(`Prerendered ${SITE_ROUTES.length + 1} pages.`);
+}
+
 export default defineConfig(({ isPreview }) => {
     if (!isPreview) {
         assertSnapshotMatchesConfig(RELEASE, {
@@ -138,9 +155,14 @@ export default defineConfig(({ isPreview }) => {
         });
     }
     return {
-        plugins: [preact(), vitePrerenderPlugin({ renderTarget: '#root' }), sitemap(), releaseSnapshot(), llmsFiles(), demoDirectories(), sandboxPage()],
+        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), demoDirectories(), sandboxPage()],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },
         build: { outDir: 'dist' },
+        environments: {
+            // Bundled whole, so React's names and Preact resolve in the server build as in the browser's.
+            ssr: { resolve: { noExternal: true }, build: { outDir: SERVER_DIR, copyPublicDir: false, rolldownOptions: { input: 'src/main.jsx' } } },
+        },
+        builder: { buildApp: prerenderSite },
     };
 });

@@ -5,7 +5,7 @@ import { StrictMode } from 'react';
 import './fonts.css';
 import App from './App.jsx';
 import { BRAND, SITE, SITE_DESCRIPTION, SITE_TITLE } from './data.js';
-import { findSitePage, SITE_ROUTES } from './site-pages.js';
+import { findSitePage } from './site-pages.js';
 import './styles.css';
 
 const tree = (url) => (
@@ -57,8 +57,6 @@ export async function prerender(data) {
 
     return {
         html: renderToString(tree(url)),
-        // Queues every page of the site for prerendering; already-rendered routes are skipped.
-        links: new Set(SITE_ROUTES),
         head: headFor(findSitePage(url)),
     };
 }
