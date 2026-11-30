@@ -110,7 +110,8 @@ export default defineConfig({ plugins: [crossbind()] });
 `vite build`; Rsbuild's, for an `rsbuild.config.js`, `rsbuild dev` and `rsbuild build`; webpack's, for an
 `rspack.config.js`, `rspack serve` and `rspack build` of `@rspack/cli`, and for a `webpack.config.js` `webpack serve` and
 `webpack build` of `webpack-cli`; Next's, for a `next.config.js`, `next dev` and `next build`; Rollup's, for a
-`rollup.config.js`, `rollup -c`. A tool that no integration finds by a config file, as an esbuild or Bun script, runs as
+`rolldown.config.js`, `rolldown -c`, and for a `rollup.config.js` `rollup -c`. A tool that no integration finds by a
+config file, as an esbuild or Bun script, runs as
 `crossbind.config.js`'s `app.build` names it, a program and its arguments, as `app: { build: ['node', 'build.mjs'] }`
 or `['bun', 'build.bun.mjs']` does, with the command line's other options after them; `app.build` comes before any
 tool's config. It sets
@@ -130,16 +131,17 @@ line's `--mode` names another mode, on the port `--port` names, or the first fre
 server listens, at its root, and opens it anew as the native code or the page's sources change. Closing the app ends
 the dev server, and ending the dev server closes the app.
 
-Rollup and the command of `app.build` have no dev server, so crossbind serves the page itself, on the same port, and
-rebuilds it as you edit: Rollup through its own watch, of the files its config and plugins know, and `app.build`'s
-command by running it anew, the whole script, at each edit of the project's own folders but the page's, or of the
-native code. The build runs with `CROSSBIND_APP_DEV=1`, in which `crossbind()` builds the page alone and crossbind the
-debug host. A page whose host must change waits for it while the app goes on working, and then the app opens anew with
-both; any other page reloads in the same window. A page or a host that fails to build leaves the app as it is, and the
-next edit builds again. A script that writes into the project's own folders, but for the page's folder, sets itself
-off again, which crossbind notes. Rollup's watch takes its options from its config alone, and crossbind serves the page
-of one folder: `crossbind app dev` stops at an option of Rollup's on the command line, or at a config whose outputs go
-to more than one folder.
+Rollup, Rolldown and the command of `app.build` have no dev server, so crossbind serves the page itself, on the same
+port, and rebuilds it as you edit: Rollup and Rolldown through their own watch, of the files the config and its plugins
+know, and `app.build`'s command by running it anew, the whole script, at each edit of the project's own folders but the
+page's, or of the native code. The build runs with `CROSSBIND_APP_DEV=1`, in which `crossbind()` builds the page alone
+and crossbind the debug host. A page whose host must change waits for it while the app goes on working, and then the
+app opens anew with both; any other page reloads in the same window. A page or a host that fails to build leaves the
+app as it is, and the next edit builds again. A script that writes into the project's own folders, but for the page's
+folder, sets itself off again, which crossbind notes. The watch of Rollup or Rolldown takes its options from the config
+alone, which may export them, a list of them or a function that gives either, and crossbind serves the page of one
+folder: `crossbind app dev` stops at an option of the tool's on the command line, or at a config whose outputs go to
+more than one folder.
 
 An app's page from Next is its static export: `crossbind app build` sets `output: 'export'`, and stops where the Next
 config sets another `output`, or a `distDir`, which would move the export. `next build` exports the page into `out/`
@@ -150,10 +152,11 @@ cannot have.
 A build keeps in the tool's output folder, as `dist/`, what builds for the app's other platforms wrote there, so
 `crossbind app build`, `-p linux`, `-p windows`, `-p ios` and `-p android` leave their apps and what installs them side
 by side. It empties the rest, as Vite and Rsbuild would, and writes its own platform's anew; webpack, Rspack, Rollup,
-esbuild and Bun empty nothing there, as for any build, and neither does Next, whose apps are in `dist/` beside the
-export. With
+Rolldown, esbuild and Bun empty nothing there, as for any build, and neither does Next, whose apps are in `dist/` beside
+the export. With
 `build.emptyOutDir` in the project's Vite config, or Vite's `--emptyOutDir`, with `output.cleanDistPath` in Rsbuild's,
-or with `output.clean` in webpack's or Rspack's, the tool empties the folder as it does for any build.
+with `output.clean` in webpack's or Rspack's, or with `output.cleanDir` in Rolldown's, the tool empties the folder as it
+does for any build.
 
 ## The same page on the web
 
@@ -2346,7 +2349,7 @@ writes to logcat, under the tag `Crossbind`: the URL only on `localhost`, and th
   or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the
   version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page
   under the system bars' insets.
-- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, esbuild and Bun only.
+- Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild and Bun only.
 
 Where the platforms differ:
 

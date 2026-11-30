@@ -1773,9 +1773,9 @@ the page, before its next round.
 crossbind serves the page itself then, in `crossbind app dev`. `crossbind app`
 runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do.
 Vite's integration has one, which opens the app itself, and Rsbuild's, webpack's and Next's have one each, with
-`devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's own. A tool that no integration finds
-by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it, and anew at each
-edit in `crossbind app dev` (see [`app.md`](./app.md)).
+`devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's or Rolldown's own. A tool that no
+integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it,
+and anew at each edit in `crossbind app dev` (see [`app.md`](./app.md)).
 
 ### What the api gives
 

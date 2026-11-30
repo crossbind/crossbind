@@ -62,6 +62,14 @@ test('detects Rsbuild before Rspack, and esbuild and Bun after Vite, each with i
     }
 });
 
+test("detects Rolldown, whose playbook is Rollup's", (t) => {
+    const root = fixture({ pkg: { devDependencies: { rolldown: '^1.3.4' } }, files: { 'rolldown.config.mjs': 'export default {}\n' } });
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    const result = inspectProject(root);
+    assert.deepEqual([result.framework, result.confidence, result.recommendedReference], ['rolldown', 'high', 'integration/rollup.md']);
+});
+
 test('detects Expo before React Native CLI', (t) => {
     const root = fixture({
         pkg: { dependencies: { expo: '^55', 'react-native': '^0.84' } },

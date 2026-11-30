@@ -22,6 +22,7 @@ const TOOL_RUNS = {
     webpack: { empties: false },
     next: { empties: false },
     rollup: { empties: false, isServed: true },
+    rolldown: { empties: false, isServed: true },
     esbuild: { empties: false, isServed: true, out: 'www' },
     bun: { empties: false, isServed: true },
 };

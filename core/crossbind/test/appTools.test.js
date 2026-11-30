@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -147,5 +147,118 @@ describe("Rollup's tool", () => {
     test('names the build for a dev run, as Rollup has no dev server, and the package a project without Rollup lacks', () => {
         expect(() => rollupTool.command('dev', [], contextOf({ rollup: { rollup: '/rollup.js' } }))).toThrow('crossbind: Rollup has no dev server to open the app on: build the app with crossbind app build.');
         expect(() => rollupTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Rollup, which the project does not have: add rollup to it.");
+    });
+});
+
+describe("Rolldown's tool, which Rollup's extension runs too", () => {
+    // The project's Rolldown, which a project in the temporary folder finds where the workspace has it.
+    const NODE_PATH = upath.dirname(upath.dirname(createRequire(import.meta.url).resolve('rolldown/package.json')));
+    const configWith = (source) => fs.writeFileSync(upath.join(project, 'rolldown.config.mjs'), source);
+    const watchArgs = () => {
+        const { script, args } = rollupTool.watch(contextOf());
+        return [script, ...args];
+    };
+    const watchRun = () => spawnSync(process.execPath, watchArgs(), { cwd: project, encoding: 'utf8', env: { ...process.env, NODE_PATH } });
+
+    // The watch's first round, as crossbind's session holds it over IPC: the messages up to the round's end, which the
+    // session answers once it has kept the page, then the session's end, and the watch's exit code.
+    async function firstRound() {
+        const child = spawn(process.execPath, watchArgs(), { cwd: project, stdio: ['ignore', 'ignore', 'pipe', 'ipc'], env: { ...process.env, NODE_PATH } });
+        let stderr = '';
+        child.stderr.on('data', (chunk) => {
+            stderr += chunk;
+        });
+        const exited = new Promise((resolve) => {
+            child.once('exit', resolve);
+        });
+        const messages = [];
+        await new Promise((resolve) => {
+            child.on('message', (message) => {
+                messages.push(message);
+                if (message.type === 'round') resolve();
+            });
+            exited.then(resolve);
+        });
+        const isBuilt = fs.existsSync(upath.join(project, 'www', 'main.js'));
+        if (child.connected) {
+            child.send({ type: 'kept' });
+            child.disconnect();
+        }
+        return { messages, isBuilt, stderr, code: await exited };
+    }
+
+    test('is the tool of a project with a Rolldown config, which it runs before a Rollup config beside it', () => {
+        expect(rollupTool.owns(contextOf())).toBe(false);
+        fs.writeFileSync(upath.join(project, 'rolldown.config.ts'), '');
+
+        expect(rollupTool.owns(contextOf())).toBe(true);
+        fs.writeFileSync(upath.join(project, 'rollup.config.mjs'), '');
+        expect(rollupTool.command('build', [], contextOf({ rollup: { rollup: '/rollup.js' }, rolldown: { rolldown: '/rolldown.js' } })).script).toBe('/rolldown.js');
+    });
+
+    test("runs rolldown -c for a build, with the command line's options, which an upload hands on as Rolldown's too", () => {
+        configWith('');
+
+        expect(rollupTool.command('build', ['--minify'], contextOf({ rolldown: { rolldown: '/rolldown.js' } }))).toEqual({ script: '/rolldown.js', args: ['-c', '--minify'] });
+        expect(rollupTool.options).toEqual(expect.arrayContaining(['configLoader', 'minify', 'platform', 'environment', 'strictDeprecations']));
+    });
+
+    test('watches through Rolldown\'s own watch, of the config rolldown -c takes of those the project has', () => {
+        configWith('');
+        fs.writeFileSync(upath.join(project, 'rolldown.config.js'), '');
+
+        const [script, ...args] = watchArgs();
+
+        expect(upath.basename(script)).toBe('watch.js');
+        expect(args.map((arg) => upath.normalize(arg))).toEqual([upath.join(project, 'rolldown.config.js')]);
+    });
+
+    test("stops where the outputs go to more than one folder, of a config's function, its list and an output it leaves to dist", () => {
+        configWith("export default async () => [{ input: 'a.js', output: [{ dir: 'www' }, { file: 'lib/b.js' }] }, { input: 'c.js' }];\n");
+
+        const run = watchRun();
+
+        expect(run.status).toBe(1);
+        expect(run.stderr).toContain("crossbind: crossbind app dev serves the page of one folder, and rolldown.config.mjs's outputs go to ");
+        expect(run.stderr).toMatch(/www, .*lib, .*dist: give the app's page a config of its own\./);
+    });
+
+    test('stops at a config that exports no options', () => {
+        configWith('export default undefined;\n');
+
+        const run = watchRun();
+
+        expect(run.status).toBe(1);
+        expect(run.stderr).toContain('crossbind: rolldown.config.mjs exports no options for Rolldown: an object of them, a list of such, or a function that gives either.');
+    });
+
+    test("builds the page in rounds of Rolldown's own watch, each held until the session keeps the page, of a config's async function", async () => {
+        configWith("export default async () => ({ input: 'main.js', output: { dir: 'www' } });\n");
+        fs.writeFileSync(upath.join(project, 'main.js'), "export const page = 'page';\n");
+
+        const { messages, isBuilt, code } = await firstRound();
+
+        expect(messages).toEqual([{ type: 'start' }, { type: 'round', ok: true }]);
+        expect(isBuilt).toBe(true);
+        expect(code).toBe(0);
+    }, 30000);
+
+    test('tells of a round whose build failed, and watches on', async () => {
+        configWith("export default { input: 'main.js', output: { dir: 'www' } };\n");
+        fs.writeFileSync(upath.join(project, 'main.js'), 'export const = ;\n');
+
+        const { messages, isBuilt, stderr, code } = await firstRound();
+
+        expect(messages).toEqual([{ type: 'start' }, { type: 'round', ok: false }]);
+        expect(isBuilt).toBe(false);
+        expect(stderr).toContain('main.js');
+        expect(code).toBe(0);
+    }, 30000);
+
+    test('names the build for a dev run, as Rolldown has no dev server, and the package a project without Rolldown lacks', () => {
+        configWith('');
+
+        expect(() => rollupTool.command('dev', [], contextOf({ rolldown: { rolldown: '/rolldown.js' } }))).toThrow('crossbind: Rolldown has no dev server to open the app on: build the app with crossbind app build.');
+        expect(() => rollupTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's Rolldown, which the project does not have: add rolldown to it.");
     });
 });

@@ -2,7 +2,7 @@ import rollupPlugin from './src/plugin.js';
 import rollupTool from './src/tool.js';
 
 // crossbind() in Rollup's plugin list, and Rolldown's: each reads a plugin's options hook before any other. crossbind app
-// runs Rollup for a project with a Rollup config.
+// runs Rolldown for a project with a Rolldown config, and Rollup for one with a Rollup config.
 export default function rollup() {
     return {
         name: 'rollup',

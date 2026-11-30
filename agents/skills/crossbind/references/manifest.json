@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "3edd4c320fe2712e008463f79e07eae8b3893b21c995f55bd813c823b114da3f"
+      "sha256": "b962dbb6b112b374f5923ff27b0c4f923aad4034844f5ec6d9ca59bfbad436c6"
     },
     {
       "source": "docs/api/build-state.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "e418474280ab38428352b01b788cee8f6e34d36521855c73be67dcfa8a65094a"
+      "sha256": "9db27ac91df05e44312ef9a4d97ec19aa7b027e4cd38a4e13c53605e2badcd3c"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -129,7 +129,7 @@
     {
       "source": "docs/playbooks/integration/desktop-app.md",
       "output": "integration/desktop-app.md",
-      "sha256": "0f41ad618867d9c9aaaa3451f3b546e0b923326930c16c4d055985252de314b3"
+      "sha256": "6f1d09f17cf6491677dedac6a7dc4f334367d66b45577e2ea16704daf7b751a9"
     },
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",
@@ -159,7 +159,7 @@
     {
       "source": "docs/playbooks/integration/rollup.md",
       "output": "integration/rollup.md",
-      "sha256": "f285202ddd03485620300f7e8a072392f691a6f0f76fd977bdf629e6bef92acd"
+      "sha256": "9028609edf722bad7642a43e320eeb957c476afdcb4a787c52973862e233b22f"
     },
     {
       "source": "docs/playbooks/integration/rsbuild.md",
