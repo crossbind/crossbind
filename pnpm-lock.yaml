@@ -117,6 +117,9 @@ importers:
       '@crossbind/extension-app-store':
         specifier: workspace:^
         version: link:../../extensions/app-store
+      '@crossbind/extension-back':
+        specifier: workspace:^
+        version: link:../../extensions/back
       '@crossbind/extension-deb':
         specifier: workspace:^
         version: link:../../extensions/deb
@@ -1902,6 +1905,12 @@ importers:
       '@crossbind/core-store-kit':
         specifier: workspace:^
         version: link:../../core/store-kit
+
+  extensions/back:
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   extensions/clipboard:
     devDependencies:

@@ -19,6 +19,7 @@
         "@crossbind/core-embind-jsi": "workspace:^",
         "@crossbind/extension-activities": "workspace:^",
         "@crossbind/extension-app-store": "workspace:^",
+        "@crossbind/extension-back": "workspace:^",
         "@crossbind/extension-deb": "workspace:^",
         "@crossbind/extension-dialog": "workspace:^",
         "@crossbind/extension-dmg": "workspace:^",

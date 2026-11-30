@@ -12,6 +12,7 @@ declare module 'crossbind/app' {
     import type {} from '@crossbind/extension-shortcuts/page';
 
     export * from 'crossbind/app/core';
+    export * from '@crossbind/extension-back/page';
     export * from '@crossbind/extension-dialog/page';
     export * from '@crossbind/extension-menu/page';
     export * from '@crossbind/extension-shell/page';
