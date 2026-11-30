@@ -42,8 +42,23 @@ Each step says what it must show; a step that shows otherwise is written down wi
 5. Settings: the account with Sign out; Delete account… asks to type delete before its button turns on. Project data
    lists the project opened in 2; once the project asked for the camera and its user allowed it, Camera reads Allowed
    with Revoke. Clear data… asks before it clears.
-6. On Android, Back closes a sheet or a page under an area; at an area's root, and on the app's page after a preview
-   ended, it leaves the app.
+## Android's Back
+
+Each step twice: by the gesture, a swipe in from the screen's side, and by the button, with the system's three-button
+navigation turned on in its settings.
+
+1. Open a step of Learn: Back closes it, Learn's list shows, and the app stays in front.
+2. Signed out, in 1.1 A function, change a line of `native.cpp` and press Sign in under Run: Back closes the sign-in's
+   sheet and leaves the step; the next Back closes the step. Reset and Discard.
+3. Press Sign in, enter the code on crossbind.dev's device page, and tap the field the app asks for the number in, so
+   that the keyboard comes up: the first Back takes the keyboard down and leaves the sheet up; the next closes the sheet.
+4. At an area's root with nothing on top, Back leaves the app with the system's own animation of leaving: by the
+   gesture, the app shrinks toward the home screen as the finger moves, and comes back if the finger goes back before
+   it lets go.
+5. On the app's page after a preview ended, Back leaves the app.
+6. In the Playground, add `location.assign('/');` at the end of `main.js` and press Run, then Reset and Discard. At
+   Learn's root, write down how many Backs leave the app: the emulator's run left at the first, with the page's history
+   holding the entries of its frame's navigations, which no touch of its user's made.
 
 ## Learn's steps that use the device
 

@@ -126,8 +126,11 @@ export function accountProblems({
     ofProjects('a link handed to the app in the background', () => check(!isPhone || (away?.reads >= 1 && away.area === 'Projects' && away.note === NO_PREVIEW), `a link of no session handed to the app in the background showed ${shown(away)}`));
 
     const back = one('BACK');
-    check(!isAndroid || (back?.page && back.sheet && typeof back.left === 'string' && back.left !== TEST_ID), `Back on Android left ${shown(back)}`);
+    check(!isAndroid || (back?.page && back.sheet && back.under && back.step && back.inFront && typeof back.left === 'string' && back.left !== TEST_ID),
+        `Back on Android left ${shown(back)}`);
     ofProjects('a link at a cold start', () => check(one('COLDLINK')?.title === `Open ${DEV}?`, `a link at a cold start opened ${shown(one('COLDLINK'))}`));
+    const coldBack = one('COLDBACK');
+    ofProjects("Back on the cold link's Open sheet", () => check(!isAndroid || (coldBack?.closed && coldBack.inFront), `Back on the cold link's Open sheet left ${shown(coldBack)}`));
 
     // The sweep of the app's own functions by a project's page, in the app's own build.
     let sweep = null;
