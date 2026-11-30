@@ -31,7 +31,8 @@ async function runPressed() {
     (await control('button', 'Run', bench())).click();
     await waitFor(() => frames.length > before, RUN_MS, 'the run');
 }
-const clipboard = async () => (await toRun('clipboard')).text ?? null;
+// The system's clipboard as the run tells of it: which of its own texts it holds, else a digest (e2e/clipboard.mjs).
+const clipboard = () => toRun('clipboard');
 
 // The step's main.js, its imports kept so that its prebuilt module serves it, with `code` after them.
 async function typed(code) {

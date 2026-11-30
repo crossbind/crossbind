@@ -12,6 +12,7 @@ import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems } from './account-checks.mjs';
+import { clipboardAnswer } from './clipboard.mjs';
 import { deviceProblems } from './device-checks.mjs';
 import { ownPids } from './copies.mjs';
 import { listenForWays } from './listener.mjs';
@@ -789,7 +790,7 @@ try {
                 if (!isPhone && process.platform === 'darwin') execFileSync('open', ['-a', shippedApp()]);
                 return {};
             },
-            clipboard: () => ({ text: clipboardText() }),
+            clipboard: () => clipboardAnswer(clipboardText()),
             dialog: dialogOf,
             awayAndBack,
         },

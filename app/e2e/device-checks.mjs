@@ -1,12 +1,13 @@
 import { askedWords, deniedWords } from '../src/relay.js';
+import { WRITTEN } from './clipboard.mjs';
 
 // What the flow's part of Learn's device steps reported (e2e/device.js), each held to its rule: the question in the
 // tools' row with its two answers alone, each refusal in the relay's own words, nothing called after Don't Allow, after a
 // refusal or after a run's end, a dropped message asking nothing, and the clock stopped while a question is up.
-// `canReadClipboard` and `canPressDialog` say what this leg's run reads and presses past the page.
+// `canReadClipboard` and `canPressDialog` say what this leg's run reads and presses past the page; the clipboard is told
+// as which of the run's own texts it holds, else a digest (e2e/clipboard.mjs).
 
 const ANSWERS = ['Don’t Allow', 'Allow'];
-const WRITTEN = 'steps-that-use-the-device';
 const shown = (value) => JSON.stringify(value);
 const errorOf = (words) => `Error: ${words}`;
 
@@ -17,7 +18,7 @@ export function deviceProblems({
     const check = (isHeld, problem) => {
         if (!isHeld) problems.push(problem);
     };
-    const clipboardKept = (clipboard) => !canReadClipboard || (clipboard?.before === clipboard?.after);
+    const clipboardKept = (clipboard) => !canReadClipboard || shown(clipboard?.before) === shown(clipboard?.after);
 
     const denied = one('DENIED');
     for (const [step, name] of [['dialog', 'dialog.message'], ['clipboard', 'clipboard.writeText']]) {
@@ -32,7 +33,7 @@ export function deviceProblems({
 
     const allowed = one('ALLOWED');
     check(allowed?.written.lines.includes(`On the clipboard: ${WRITTEN}`), `the clipboard's Allow printed ${shown(allowed?.written.lines)}`);
-    if (canReadClipboard) check(allowed?.written.clipboard === WRITTEN, `the clipboard holds ${shown(allowed?.written.clipboard)} after its Allow`);
+    if (canReadClipboard) check(allowed?.written.clipboard?.own === WRITTEN, `the clipboard holds ${shown(allowed?.written.clipboard)} after its Allow`);
     const dialog = allowed?.shown;
     if (canPressDialog) {
         check(dialog?.dialog?.texts?.some((text) => /^Good (morning|afternoon|evening), crossbind!$/.test(text)), `the dialog's Allow showed ${shown(dialog?.dialog)}`);
@@ -50,7 +51,7 @@ export function deviceProblems({
     const fourth = refused?.fourth;
     check(fourth?.questions === 1 && fourth.lines.filter((line) => line === 'called clipboard.writeText').length === 3
         && fourth.lines.includes('refused: This step has called clipboard.writeText 3 times.'), `a fourth call read ${shown(fourth)}`);
-    if (canReadClipboard) check(fourth?.clipboard === 'three', `the fourth call's run left the clipboard ${shown(fourth?.clipboard)}`);
+    if (canReadClipboard) check(fourth?.clipboard?.own === 'three', `the fourth call's run left the clipboard ${shown(fourth?.clipboard)}`);
 
     const dropped = one('DROPPED');
     check(dropped?.wasAsked === false && dropped.otherPosted === true && dropped.lines.includes('waited') && clipboardKept(dropped.clipboard), `a message the relay drops asked or wrote: ${shown(dropped)}`);
