@@ -112,7 +112,7 @@ crossbind app build -p android`,
         },
         {
             type: 'p',
-            text: "The project needs Vite, with `crossbind()` in its plugins. `-p` is `macos`, `linux`, `windows`, `ios` or `android`; without it, crossbind takes `CROSSBIND_APP_PLATFORM`, else this machine's desktop platform. Vite's own options, such as `--port` or `--mode`, pass through to Vite.",
+            text: "`app` runs the project's tool, with `crossbind()` in its config: Vite, Rsbuild, Rspack, webpack, Next.js or Rollup, or the command `app.build` names in `crossbind.config.js`, as an esbuild or Bun script. `-p` is `macos`, `linux`, `windows`, `ios` or `android`; without it, crossbind takes `CROSSBIND_APP_PLATFORM`, else this machine's desktop platform. The tool's own options, such as `--port` or `--mode`, pass through to it.",
         },
         {
             type: 'p',

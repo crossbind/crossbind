@@ -30,12 +30,12 @@ export default {
     slug: 'apps',
     title: 'Apps',
     description: 'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.',
-    lede: 'crossbind builds a Vite page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app\'s own process, with no Node.js and no browser engine of its own.',
+    lede: 'crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app\'s own process, with no Node.js and no browser engine of its own.',
     blocks: [
         { type: 'h2', id: 'setup', text: 'Setup' },
         { type: 'p', text: 'Start from the template:' },
         { type: 'code', file: 'shell', code: `${CREATE_COMMAND} my-app Desktop App` },
-        { type: 'p', text: 'Or, in an existing Vite project, install the app host and set the runtime environment to `app`:' },
+        { type: 'p', text: 'Or, in an existing project, install the app host and set the runtime environment to `app`:' },
         {
             type: 'code',
             file: 'shell',
@@ -52,7 +52,7 @@ export default {
         },
         {
             type: 'p',
-            text: '`vite.config.js` has [`crossbind()`](/guide/bundler-plugins/#vite) in its plugins, as for the browser. C++ goes in `src/native`, and the page imports its headers as a web page does:',
+            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export) or Rollup. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
         },
         {
             type: 'code',
@@ -73,7 +73,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
             items: [
                 {
                     name: '`crossbind app dev`',
-                    text: "Opens this machine's app on Vite's dev server. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
+                    text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
                 },
                 { name: '`crossbind app build`', text: 'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.' },
                 { name: '`crossbind app build -p linux`', text: 'The Linux app for x64 and arm64, from a Mac too.' },
@@ -95,7 +95,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
 
         {
             type: 'p',
-            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and `vite build` the web page. `import.meta.env.CROSSBIND_APP_PLATFORM` tells them apart; it is undefined on the web.',
+            text: 'One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool\'s own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps\' code.',
         },
 
         { type: 'h2', id: 'functions', text: 'What the app does for the page' },
