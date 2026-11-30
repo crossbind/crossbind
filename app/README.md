@@ -46,9 +46,9 @@ that asks it. A link reaches the page through the extension alone: it shows Proj
 waits for a sign-in where the app is signed out. A preview that ended shows Projects, with its words where it has
 them; a clearing that ended shows Settings.
 
-The page makes an entry of its own history for each page under an area and each sheet, which holds nothing, so that
-Android's Back closes what is on top; at an area's root Back leaves the app. A sheet that opens with no touch behind it,
-as a link's at a cold start, makes an entry Android's Back skips: there Back leaves the app with the sheet up.
+Each page under an area and each sheet takes Android's Back while it shows, with `back.take()` of `crossbind/app`, and
+lets go as it closes, so that Back closes what is on top, however it opened; at an area's root Back leaves the app. The
+page makes no entry of its own history.
 
 ## Build
 
