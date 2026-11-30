@@ -69,16 +69,15 @@ test("the theme is the system's, as [data-theme], and follows it", () => {
     assert.equal(root.dataset.theme, 'light');
 });
 
-// Of its history the page makes entries that hold nothing, goes back over its own, and hears Back's popstate without
-// reading its state; of its address it reads nothing, and sends itself to one alone, the preview preview.open answered.
-const OWN_HISTORY = /history\.pushState\(null, ''\)|history\.back\(\)|addEventListener\('popstate', \(\) =>/g;
+// Of its history the page makes nothing and hears nothing, as its layers take Back with back.take; of its address it
+// reads nothing, and sends itself to one alone, the preview preview.open answered.
 const OPEN_ONLY = { 'Projects.jsx': /location\.assign\(url\);/ };
-test('the page takes nothing from its own address and never sets its window full screen', () => {
+test('the page keeps no history of its own, takes nothing from its own address and never sets its window full screen', () => {
     for (const { name, text } of SOURCES) {
+        assert.doesNotMatch(text, /\bhistory\.|popstate/, `${name} keeps a history of its own`);
         const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-        const own = code.replace(OWN_HISTORY, '');
-        const rest = OPEN_ONLY[name] ? own.replace(OPEN_ONLY[name], '') : own;
-        assert.doesNotMatch(rest, /(?<!['"])\blocation\b(?!['"])|document\.URL|URLSearchParams|\bhistory\.|popstate|\.state\b/, `${name} reads the page's address`);
+        const rest = OPEN_ONLY[name] ? code.replace(OPEN_ONLY[name], '') : code;
+        assert.doesNotMatch(rest, /(?<!['"])\blocation\b(?!['"])|document\.URL|URLSearchParams|\.state\b/, `${name} reads the page's address`);
         assert.doesNotMatch(text, /requestFullscreen|fullScreen|windows\.set/, `${name} asks for full screen`);
     }
     assert.equal(SOURCES.filter(({ text }) => /location\.assign\(/.test(text)).length, 1, 'the page sends itself to more than the preview');
