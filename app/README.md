@@ -29,7 +29,9 @@ message of 500 characters at most, a text of 10,000), and passes nothing of the 
 call in a run it asks in the tools' row, "This step asks to show a dialog." with Don’t Allow and Allow, one question at
 a time; the answer holds for that name until the run ends and is kept nowhere, so the next Run asks again. A run calls a
 name three times at most, and its 20 s stop while a call waits. A run that ends, as its step is left, Learn hides, the
-app stops being the active one or its page stops showing, takes its question with it, and nothing is called after. The
+app stops being the active one or its page stops showing, takes its question with it, and nothing is called after.
+While its own dialog is up, from its call until it closed, the app's going inactive does not end it: a Linux desktop's
+host tells the app inactive as the dialog takes the focus from the app's window. The
 page calls the function in its own role and answers that frame alone: a dialog's call once it closed, with nothing of
 what the system gave. The steps' files lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this
 folder, whose every `main.js` the app's build would read as the app's own native imports.

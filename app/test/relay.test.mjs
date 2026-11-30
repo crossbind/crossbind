@@ -138,3 +138,53 @@ test('once its run ends nothing is asked or called, a question up then answered 
     assert.deepEqual(asked, ['dialog.message']);
     assert.deepEqual(performed, []);
 });
+
+// A run whose functions wait until the test settles them: each call's `done` or `fail`, in the order called.
+function waitingRun(names, ask = async () => true) {
+    const calls = [];
+    const run = relayRun({
+        names,
+        ask,
+        perform: (name) => new Promise((done, fail) => {
+            calls.push({ name, done, fail });
+        }),
+    });
+    return { run, calls };
+}
+const settled = () => new Promise((done) => { setTimeout(done, 10); });
+
+test("while its own dialog is up, from its call until it closed, the app's going inactive does not end the run", async () => {
+    const { run, calls } = waitingRun(['dialog.message']);
+    assert.equal(run.endsOnInactive(), true);
+    const shown = run.call('dialog.message', { message: 'a' });
+    await settled();
+    assert.deepEqual(calls.map(({ name }) => name), ['dialog.message']);
+    assert.equal(run.endsOnInactive(), false, 'the dialog up did not hold the run');
+    calls.shift().done();
+    await shown;
+    assert.equal(run.endsOnInactive(), true, 'the dialog closed still held the run');
+});
+
+test("a question up, a clipboard's call waiting, a dialog that failed: none holds the run as the app goes inactive", async () => {
+    const asking = [];
+    const { run: asked } = waitingRun(['dialog.message'], () => new Promise((resolve) => { asking.push(resolve); }));
+    const up = asked.call('dialog.message', { message: 'a' });
+    await settled();
+    assert.equal(asking.length, 1);
+    assert.equal(asked.endsOnInactive(), true, 'a question up held the run');
+    asked.end();
+    asking.shift()(true);
+    await assert.rejects(up);
+
+    const { run, calls } = waitingRun(['dialog.message', 'clipboard.writeText']);
+    const writing = run.call('clipboard.writeText', { text: 'b' });
+    await settled();
+    assert.equal(run.endsOnInactive(), true, "a clipboard's call waiting held the run");
+    calls.shift().done();
+    await writing;
+    const failing = run.call('dialog.message', { message: 'c' });
+    await settled();
+    calls.shift().fail(new Error('the system showed no dialog'));
+    await assert.rejects(failing, { message: 'the system showed no dialog' });
+    assert.equal(run.endsOnInactive(), true, 'a dialog that failed still held the run');
+});
