@@ -95,8 +95,9 @@ signed out, with the app open and at a cold start; the dev session's and a snaps
 since it was opened and one gone as it showed; Settings' sign-out, the deletion and the projects' data, Clear data…;
 each answer of a compile; Packages; Android's Back. Learn's device steps (`e2e/device.js`): each step's question with
 its two answers alone in its row, Don’t Allow refusing a second call with no question, Allow writing the clipboard, read
-by the run past the page where it can (macOS, the iOS Simulator, Windows) and told to the flow as one of the run's own
-texts or a digest (`e2e/clipboard.mjs`), and showing the dialog, which the run reads
+by the run past the page where it can (macOS and Windows; not the iOS Simulator, whose pasteboard its automatic sync
+with the Mac's changes under the run) and told to the flow as one of the run's own texts or a digest
+(`e2e/clipboard.mjs`), and showing the dialog, which the run reads
 and presses where it can (Windows, Android); each refusal in the relay's words; the messages it drops; a run ended with
 its question up each way; a question left up past the run's 20 s; and no `learn` in a tutorial step's run or the
 Playground's. The run stands in for crossbind cloud with the projects fixture's
