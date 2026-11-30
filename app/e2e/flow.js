@@ -3,8 +3,9 @@
 // controls, found by their role and their words, and reads what the page shows (e2e/page.js). It calls nothing past
 // the page. The page loads anew as a preview opens and ends, a clearing runs and the app restarts: the flow keeps the
 // step it is at, and goes on from there. The run restarts the app where the flow says RESTART, turns a phone's system
-// dark or light where it says THEME, and takes a screenshot where it says SHOT, if it was asked for them.
-import { ACCOUNT_STEPS } from './account.js';
+// dark or light where it says THEME, and takes a screenshot where it says SHOT, if it was asked for them. Which build
+// the app is, with Projects or without, the run says, never the page.
+import { accountSteps } from './account.js';
 import { DEVICE_PART } from '../src/device.js';
 import { DEVICE_FLOW, deviceShots } from './device.js';
 import {
@@ -344,10 +345,10 @@ async function signedOutFirst() {
     await go('Learn');
 }
 
-const STEPS = Object.freeze([
+const stepsOf = (projects) => Object.freeze([
     ['learnAndPlayground', learnAndPlayground],
     ...DEVICE_FLOW,
-    ...ACCOUNT_STEPS,
+    ...accountSteps(projects),
     ['restart', beforeRestart],
     ['restarted', restarted],
 ]);
@@ -358,11 +359,12 @@ const STEPS = Object.freeze([
 async function flow() {
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
     await waitFor(() => find('button', 'Learn', document.querySelector('nav.areas')), CONTROL_MS, "the page's areas");
-    const { only, run: runId } = await toRun('plan');
+    const { only, run: runId, projects } = await toRun('plan');
     const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     const at = kept.run === runId ? kept.at : 0;
     const keep = (step) => localStorage.setItem(KEY, JSON.stringify({ run: runId, at: step }));
-    const steps = only ? STEPS.filter(([name]) => name === only || name === 'restarted') : STEPS;
+    const all = stepsOf(projects);
+    const steps = only ? all.filter(([name]) => name === only || name === 'restarted') : all;
     say('START', {
         at, step: steps[at]?.[0] ?? null, phone: isPhone, origin: location.origin, viewport: { width: innerWidth, height: innerHeight }, agent: navigator.userAgent,
     });
@@ -380,6 +382,7 @@ async function flow() {
                 keep(step + 1);
                 return new Promise(() => {});
             },
+            projects,
         });
         // No sheet stays open in an area that does not show: a modal one there leaves the page taking no press.
         const hidden = document.querySelectorAll('main.view[hidden] dialog[open]').length;

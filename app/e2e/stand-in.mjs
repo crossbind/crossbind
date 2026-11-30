@@ -145,28 +145,36 @@ function moduleOf() {
     };
 }
 
-// `app`: what the run does to the app as its user or its system would: handLink(url), coldLink(url), back(isLeaving),
-// pressClose(), touch(words) on Android, away() on a phone, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
-export async function standIn({ config, app, routes: own = {} }) {
-    const address = await defaultRouteAddress();
-    if (!address) throw new Error('this machine has no address on a network, at which a device reaches a dev server');
-    const cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
-    const sources = [];
-    const terminal = lineStream();
-    const names = functionNames(config);
-
-    // crossbind app preview of e2e/app-preview, the dev session the app opens, its page told the names to sweep.
+// crossbind app preview of e2e/app-preview, the dev session the app opens, its page told the names to sweep.
+function previewOf(cloud, names, isPhone, terminal) {
     const cli = join(dirname(createRequire(join(FIXTURE, 'package.json')).resolve('crossbind/package.json')), 'src', 'cli.js');
     const { FORCE_COLOR, ...env } = process.env;
-    const swept = JSON.stringify({ sweep: names, text: app.isPhone ? CLIPBOARD_TEXT : null });
+    const swept = JSON.stringify({ sweep: names, text: isPhone ? CLIPBOARD_TEXT : null });
     const preview = spawn(process.execPath, [cli, 'app', 'preview'], {
         cwd: FIXTURE, env: { ...env, ...cloud.env, NO_COLOR: '1', CROSSBIND_E2E_APP_RUN: swept },
     });
     preview.stdout.on('data', terminal.take);
     preview.stderr.on('data', terminal.take);
-    await terminal.waitFor(LISTED, START_MS, "crossbind app preview's session on the account's list");
+    return preview;
+}
+
+// `app`: what the run does to the app as its user or its system would: handLink(url), coldLink(url), back(isLeaving),
+// pressClose(), touch(words) on Android, away() on a phone, fail(problem), and isPhone, isAndroid and canPressMenu. `routes`: the run's own answers to the flow.
+// A build without Projects opens no session: the account's sessions are the cloud's, which its deletion takes, and no
+// crossbind app preview runs.
+export async function standIn({
+    config, app, routes: own = {}, hasProjects,
+}) {
+    const address = await defaultRouteAddress();
+    if (!address) throw new Error('this machine has no address on a network, at which a device reaches a dev server');
+    const cloud = await standInCloud({ apiPort: CLOUD_PORT, snapshotsPort: SNAPSHOTS_PORT });
+    const sources = [];
+    const terminal = lineStream();
+    const names = hasProjects ? functionNames(config) : [];
+    const preview = hasProjects ? previewOf(cloud, names, app.isPhone, terminal) : null;
+    if (preview) await terminal.waitFor(LISTED, START_MS, "crossbind app preview's session on the account's list");
     const dev = [...cloud.sessions.values()].find((session) => session.source === 'dev' && session.project.name === 'crossbind-e2e-app-preview');
-    if (!dev) throw new Error('crossbind app preview listed no session of crossbind-e2e-app-preview');
+    if (preview && !dev) throw new Error('crossbind app preview listed no session of crossbind-e2e-app-preview');
 
     // A session of the account's list whose source, of the run's own, answers the check as `answer` gives it.
     async function listed(name, answer, files = {}, fields = {}) {
@@ -253,7 +261,7 @@ export async function standIn({ config, app, routes: own = {} }) {
     const routes = {
         ...own,
         sessions: () => ({
-            dev: { id: dev.id, name: dev.project.name, on: dev.addresses[0] },
+            ...(dev ? { dev: { id: dev.id, name: dev.project.name, on: dev.addresses[0] } } : {}),
             snapshot: { id: snapshot.id, name: snapshot.project.name },
             plain: { id: plain.session.id, name: plain.session.project.name },
             failing: Object.fromEntries(Object.entries(failing).map(([key, { session }]) => [key, session.project.name])),
@@ -284,7 +292,7 @@ export async function standIn({ config, app, routes: own = {} }) {
         // again where a renewal came after the deletion; every other session of the account is gone.
         accountGone: () => {
             const deletion = cloud.calls.findLast((each) => each.host === 'api' && each.call === 'DELETE /v1/account');
-            const isRenewed = Boolean(deletion) && cloud.calls.some((each) => each.host === 'api' && each.at > deletion.at && each.call === `PUT /v1/sessions/${dev.id}`);
+            const isRenewed = Boolean(deletion && dev) && cloud.calls.some((each) => each.host === 'api' && each.at > deletion.at && each.call === `PUT /v1/sessions/${dev.id}`);
             const left = [...cloud.sessions.values()].filter((session) => session.account.id === ACCOUNTS.main.id && !(isRenewed && session.id === dev.id));
             return { sessions: left.length, deleted: callsOf('DELETE /v1/account'), renewed: isRenewed };
         },
@@ -313,7 +321,7 @@ export async function standIn({ config, app, routes: own = {} }) {
         names,
         secrets: () => cloud.secrets(),
         close() {
-            endTree(preview);
+            if (preview) endTree(preview);
             endpoint.close();
             cloud.close();
             sources.forEach((source) => source.close());

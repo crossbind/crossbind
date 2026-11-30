@@ -2,8 +2,11 @@
 // step presses the page's own controls by their role and their words and reads what the page shows; what the run's
 // stand-in for crossbind cloud answers next, a link the system hands, or a press of the preview's own menu, it asks of
 // the run. A step whose page goes, as a preview opens or a clearing begins, ends there: `leave()` keeps that the flow
-// goes on from the next step as the page loads anew.
+// goes on from the next step as the page loads anew. In a build without Projects, as the run says it has, a step runs
+// what of it is not Projects'.
 import { events } from 'crossbind/app';
+import { invoke } from 'crossbind/app/core';
+import { PROJECTS_FUNCTIONS } from './functions.js';
 import {
     area, control, discardEdits, find, go, nameOf, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
@@ -29,14 +32,15 @@ const down = (label) => waitFor(() => !sheet(label), SHEET_MS, `the sheet "${lab
 const showing = (name) => waitFor(() => area()?.getAttribute('aria-label') === name, SHEET_MS, `${name} showing`);
 const linesUp = (shown, what) => waitFor(() => shown.querySelector('dl.kv'), SHEET_MS, what);
 
-// A screen beside the drawing: in the theme shown, then in the other, which the page's own variables key.
-async function shot(name) {
+// A screen beside the drawing, of the pull request that drew it: in the theme shown, then in the other, which the
+// page's own variables key.
+async function shot(name, part = '6b') {
     const root = document.documentElement;
     const theme = root.dataset.theme;
     for (const each of [theme, theme === 'dark' ? 'light' : 'dark']) {
         root.dataset.theme = each;
         await sleep(500);
-        say('SHOT', `6b-${name}-${each}`);
+        say('SHOT', `${part}-${name}-${each}`);
         await sleep(1500);
     }
     root.dataset.theme = theme;
@@ -101,12 +105,15 @@ async function editedBench() {
     };
 }
 
-async function signedOut() {
-    await go('Projects');
-    const projects = area();
-    await control('button', SIGN_IN, projects);
-    const shownProjects = { hint: textIn(projects, '.hint'), signIn: Boolean(find('button', SIGN_IN, projects)), side: textIn(projects, '.head .side') };
-    await shot('projects-out');
+async function signedOut({ projects: hasProjects }) {
+    let shownProjects = null;
+    if (hasProjects) {
+        await go('Projects');
+        const projects = area();
+        await control('button', SIGN_IN, projects);
+        shownProjects = { hint: textIn(projects, '.hint'), signIn: Boolean(find('button', SIGN_IN, projects)), side: textIn(projects, '.head .side') };
+        await shot('projects-out');
+    }
     await go('Settings');
     const settings = area();
     await control('button', SIGN_IN, settings);
@@ -118,8 +125,9 @@ async function signedOut() {
     say('SIGNEDOUT', { projects: shownProjects, settings: shownSettings, bench });
 }
 
-async function signIns() {
-    await go('Projects');
+// A sign-in from Projects, or from Settings in a build without Projects.
+async function signIns({ projects: hasProjects }) {
+    await go(hasProjects ? 'Projects' : 'Settings');
     // A wrong number: its words, and the page signed out.
     await toRun('approve', { account: 'empty', match: NUMBER });
     await press('button', SIGN_IN);
@@ -144,7 +152,11 @@ async function signIns() {
     await sleep(LET_GO_MS);
     const pollsAfter = (await toRun('calls', { call: 'POST /v1/device/token' })).count;
     await sleep(LET_GO_MS);
-    const cancelled = { polls: pollsAfter - polls, later: (await toRun('calls', { call: 'POST /v1/device/token' })).count - pollsAfter, hint: textIn(area(), '.hint') };
+    const cancelled = {
+        polls: pollsAfter - polls,
+        later: (await toRun('calls', { call: 'POST /v1/device/token' })).count - pollsAfter,
+        ...(hasProjects ? { hint: textIn(area(), '.hint') } : { row: textIn(area(), '.rows .row .main') }),
+    };
     // A sign-in started over another before its code came: one sheet, and nothing of the first's end.
     const button = await control('button', SIGN_IN);
     button.click();
@@ -158,12 +170,15 @@ async function signIns() {
     await down(SIGN_IN);
     // The empty account: the page's own words for an empty list, the account's name at the head's side and in Settings.
     const emptyCode = await signIn('empty');
-    await showing('Projects');
-    await waitFor(() => textIn(area(), '.hint'), SHEET_MS, 'the empty list');
-    const empty = {
-        code: emptyCode, hint: textIn(area(), '.hint'), side: textIn(area(), '.head .side'), refresh: Boolean(find('button', 'Refresh')),
-    };
-    await shot('projects-empty');
+    let empty = { code: emptyCode };
+    if (hasProjects) {
+        await showing('Projects');
+        await waitFor(() => textIn(area(), '.hint'), SHEET_MS, 'the empty list');
+        empty = {
+            ...empty, hint: textIn(area(), '.hint'), side: textIn(area(), '.head .side'), refresh: Boolean(find('button', 'Refresh')),
+        };
+        await shot('projects-empty');
+    }
     await go('Settings');
     empty.settings = await waitFor(() => area().querySelector('.rows .row .main.name')?.firstChild?.textContent, SHEET_MS, "Settings' account");
     await press('button', 'Sign out');
@@ -273,7 +288,7 @@ async function failures() {
 }
 
 // A compile with the account signed in, as its user meets each of its answers.
-async function compiling() {
+async function compiling({ projects: hasProjects }) {
     const compiled = {};
     await toRun('compiles', { as: 'module', isHeld: true });
     await editedBench();
@@ -311,7 +326,7 @@ async function compiling() {
     await waitFor(() => find('button', SIGN_IN, playground), SHEET_MS, 'Sign in under Run');
     compiled.signedOut = { notice: textIn(playground, '.out .warn'), why: playground.querySelector('.why')?.firstChild?.textContent, runOff: find('button', 'Run', playground)?.disabled };
     await discardEdits();
-    await go('Projects');
+    await go(hasProjects ? 'Projects' : 'Settings');
     await signIn('main');
     say('COMPILED', compiled);
 }
@@ -488,7 +503,7 @@ async function sheetInHiddenArea() {
     return { openInHidden, took };
 }
 
-async function account() {
+async function account({ projects: hasProjects }) {
     await go('Settings');
     await toRun('unreachable', { call: 'DELETE /v1/token' });
     await press('button', 'Sign out');
@@ -496,10 +511,11 @@ async function account() {
     await control('button', SIGN_IN);
     const unrevoked = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the sign-out's words");
     await toRun('unreachable', { call: 'DELETE /v1/token', isUnreachable: false });
-    await go('Projects');
+    if (hasProjects) await go('Projects');
     await signIn('main');
     await go('Settings');
-    const hidden = await sheetInHiddenArea();
+    // A link hides Settings: Projects' alone.
+    const hidden = hasProjects ? await sheetInHiddenArea() : null;
     await press('button', 'Delete account…');
     const shown = await up(DELETE);
     const words = { title: textIn(shown, 'h2'), says: textsIn(shown, '.say') };
@@ -524,8 +540,9 @@ async function account() {
     await control('button', SIGN_IN);
     const deleted = await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the deletion's answer");
     await shot('settings-deleted');
-    const blocks = [...area().querySelectorAll('section.row.block')].map((each) => ({ name: each.getAttribute('aria-label'), side: textIn(each, '.title .of') }));
-    await shot('settings-accounts');
+    // The projects this device opened, of the account deleted: Projects' alone.
+    const blocks = hasProjects ? [...area().querySelectorAll('section.row.block')].map((each) => ({ name: each.getAttribute('aria-label'), side: textIn(each, '.title .of') })) : null;
+    if (hasProjects) await shot('settings-accounts');
     say('ACCOUNT', {
         unrevoked, hidden, words, offShort, onTyped, refused, stays, deleted, blocks, gone: await toRun('accountGone'),
     });
@@ -533,7 +550,7 @@ async function account() {
 
 // Back on Android: a page under an area and a sheet each close, and at an area's root the app leaves; the run starts it
 // again. Elsewhere no Back is a run's to press.
-async function back({ leave }) {
+async function back({ leave, projects: hasProjects }) {
     const { isAndroid } = await toRun('sessions');
     if (!isAndroid) return undefined;
     // Each opens by a touch, as its user's: an entry the page adds with no activation of its user's is one Android's
@@ -543,7 +560,7 @@ async function back({ leave }) {
     await control('button', '‹ Settings');
     await toRun('back');
     const page = Boolean(await waitFor(() => find('button', 'Licenses', area()), SHEET_MS, 'Settings after Back on Licenses'));
-    await go('Projects');
+    await go(hasProjects ? 'Projects' : 'Settings');
     await touch(SIGN_IN);
     await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
     await toRun('back');
@@ -590,8 +607,40 @@ async function linkWhileAway() {
     say('AWAYLINK', { reads, area: area()?.getAttribute('aria-label'), note: textIn(area(), '.note') });
 }
 
-// The steps in their order; a step that leaves the page is the last of its load.
-export const ACCOUNT_STEPS = Object.freeze([
+// A build without Projects, in their place: its areas; Settings signed out and signed in, with no Project data and no
+// preview protocol; a deletion the cloud answers signed out, and one asked signed out, in their own words; and each of
+// Projects' functions, called as the app's own page, refused as one the app does not have. It ends signed in, as the
+// steps after it begin.
+async function withoutProjects() {
+    const areas = [...tabs().querySelectorAll('button')].map(nameOf);
+    const settingsShown = () => ({ labels: textsIn(area(), '.label'), about: area().querySelector('.about .sub')?.innerText ?? null });
+    await go('Settings');
+    await control('button', SIGN_IN);
+    const signedOutShown = settingsShown();
+    await signIn('main');
+    await control('button', 'Sign out');
+    const signedInShown = settingsShown();
+    await shot('settings-in', '6d');
+    await toRun('revoke');
+    await press('button', 'Delete account…');
+    const shown = await up(DELETE);
+    await type('Type delete to confirm', 'delete', shown);
+    await press('button', DELETE, shown);
+    await down(DELETE);
+    await control('button', SIGN_IN);
+    const deletion = { answered: await waitFor(() => textIn(area(), '.note.line'), SHEET_MS, "the deletion's words") };
+    deletion.signedOut = await invoke('preview.deleteAccount').then(() => 'answered', (error) => error.message);
+    const refused = {};
+    for (const name of PROJECTS_FUNCTIONS) refused[name] = await invoke(name).then(() => 'answered', (error) => error.message);
+    await signIn('main');
+    say('WITHOUT', {
+        areas, signedOut: signedOutShown, signedIn: signedInShown, deletion, refused,
+    });
+}
+
+// The steps in their order; a step that leaves the page is the last of its load. A build without Projects runs the
+// account's, their parts that are not Projects', and its own step in Projects' place.
+export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['signedOut', signedOut],
     ['signIns', signIns],
     ['linkSignedOut', linkSignedOut],
@@ -611,6 +660,14 @@ export const ACCOUNT_STEPS = Object.freeze([
     ['cleared', cleared],
     ['coldLink', coldLink],
     ['afterColdLink', afterColdLink],
+    ['account', account],
+    ['back', back],
+] : [
+    ['signedOut', signedOut],
+    ['signIns', signIns],
+    ['withoutProjects', withoutProjects],
+    ['compiling', compiling],
+    ['packages', packages],
     ['account', account],
     ['back', back],
 ]);

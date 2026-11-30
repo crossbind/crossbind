@@ -139,6 +139,17 @@ package installed, `--msix` the Windows app its MSIX package installed, and `--s
 on macOS, in the Simulator and on the emulator. CI runs it on six platforms (`.github/workflows/test-crossbind-app.yml`).
 `--persistence` measures instead what the next section holds.
 
+With `CROSSBIND_APP_PROJECTS=off` the run takes the test build to be one without Projects and tells the flow so, never
+asking the page. The flow runs each step that is not Projects', of one that is in part the other part, its sign-ins
+from Settings, and in Projects' place a step of its own: the three areas; Settings signed out and signed in, with no
+Project data and no preview protocol; a deletion the cloud answers signed out, and one asked signed out, in their own
+words; and each of Projects' functions, called as the app's own page, refused as one the app does not have. No
+`crossbind app preview` runs, and the run prints each check of the full run that a step of Projects feeds as not run.
+So a build with Projects run as one without fails, as one without run as one with does. On macOS and in the Simulator
+the run first reads what the app declares (`scripts/declared.mjs`) and holds it to its build: none of that list
+without Projects, and with them each as the config and the extension give it. CI's iOS leg runs both builds at each
+run, and a dispatch of the workflow with `without_projects` runs every leg without Projects.
+
 `e2e/device-check.md` is what only a real phone shows, and `e2e/linux-desktop-check.md` what only a Linux desktop with a
 window manager shows of Learn's dialog step.
 
