@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseSurface, emitDts } from '../src/utils/rustBridgeGen.js';
+import { parseSurface, emitDts } from '../../../extensions/rust/src/rustBridgeGen.js';
 
 const SOURCE = `
 pub struct Counter {

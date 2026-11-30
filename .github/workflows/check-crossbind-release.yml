@@ -26,7 +26,7 @@ on:
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/utils/androidToolchain.js
             - core/crossbind/src/utils/pullDockerImage.js
-            - core/crossbind/src/utils/rustSysrootPin.js
+            - extensions/rust/src/rustSysrootPin.js
             - tooling/docker/*.Dockerfile
             - tooling/docker/*.sh
             - tooling/docker/VERSION
@@ -56,7 +56,7 @@ on:
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/utils/androidToolchain.js
             - core/crossbind/src/utils/pullDockerImage.js
-            - core/crossbind/src/utils/rustSysrootPin.js
+            - extensions/rust/src/rustSysrootPin.js
             - tooling/docker/*.Dockerfile
             - tooling/docker/*.sh
             - tooling/docker/VERSION

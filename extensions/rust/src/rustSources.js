@@ -1,4 +1,4 @@
-import services from '../languages/rust/services.js';
+import services from './services.js';
 
 // A cargo target dir holds build-script output, which changes on every build.
 const skippedDirs = () => [...services().EXCLUDED_DIRS, 'target'];

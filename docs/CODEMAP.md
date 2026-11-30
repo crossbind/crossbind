@@ -132,7 +132,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `crossbind/app`: as a page imports it, `core/app-host/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `core/app-host/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
 | WASI command and HTTP component link (single .wasm) | `src/actions/buildWasiCommand.js` |
-| Rust crate build (`export.type: 'cargo'`) | `src/actions/buildCargo.js` |
+| Rust crate build (`export.type: 'cargo'`) | `extensions/rust/src/buildCargo.js` |
 | Install and attach the packages of package sources, as `packages.conan`, when a build starts | `src/actions/preparePackageSources.js` |
 | -bin tool derivations (commands, multicall, provenance, license) | `src/actions/buildBinTools.js` |
 | License/SBOM row collection (`crossbind licenses`) | `src/actions/licenses.js` |
@@ -141,7 +141,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | CMake parameter generation | `src/actions/getCmakeParameters.js` |
 | Docker / Xcode shell-out | `src/actions/run.js` |
 | `crossbind runner` start/delete and the deploy folders `runner init` writes (Fly, Cloudflare) | `src/actions/runnerCommands.js` |
-| Tool images a build pins beside the platform images (Rust's): their pins, their mounts and the list a runner holds | `src/utils/toolImages.js`, `src/utils/buildTools.js`, `src/utils/rustTool.js` |
+| Tool images a build pins beside the platform images (Rust's): their pins, their mounts and the list a runner holds | `src/utils/toolImages.js`, `src/utils/buildTools.js`, `extensions/rust/src/rustTool.js` |
 | `crossbind login`, `logout`, `usage`; the cloud address and the sign-in kept in `~/.crossbind/credentials.json`, which `RUNNER=REMOTE` builds on when the machine names no runner address | `src/actions/cloudCommands.js`, `src/utils/cloudAccount.js` |
 | Remote runner server (`/v1` protocol), its blob store and the file sync it shares with the client | `src/runner/{server,blobs,files}.js` |
 | Bridge file generation (SWIG) | `src/actions/createInterface.js` |
@@ -225,10 +225,10 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | K4 provenance block derivation | `src/utils/provenance.js` |
 | Family manifest resolution (license/provenance identity) | `src/utils/familyManifest.js` |
 | NOTICE/SBOM formatting + derived license expression | `src/utils/licenseReport.js` |
-| crossbind target → cargo triple | `src/utils/cargoTarget.js` |
-| Rust bridge generation (crate surface parsing, dts) | `src/utils/rustBridgeGen.js` |
-| `cargo:` specifiers, import markers, app-source scan for module imports | `src/utils/cargoImport.js` |
-| `crossbind.cargo.lock`: the app's crate versions, followed before cargo resolves and recorded after a build | `src/utils/cargoLock.js` |
+| crossbind target → cargo triple | `extensions/rust/src/cargoTarget.js` |
+| Rust bridge generation (crate surface parsing, dts) | `extensions/rust/src/rustBridgeGen.js` |
+| `cargo:` specifiers, import markers, app-source scan for module imports | `extensions/rust/src/cargoImport.js` |
+| `crossbind.cargo.lock`: the app's crate versions, followed before cargo resolves and recorded after a build | `extensions/rust/src/cargoLock.js` |
 | Flags every wasm archive shares (exceptions, SIMD, threads, memory64) | `src/utils/archiveFlags.js` |
 | The android image's NDK and the API level every Android archive is built against | `src/utils/androidToolchain.js` |
 | The Xcode and the deployment target every iOS archive is built with | `src/utils/iosToolchain.js` |
@@ -243,11 +243,12 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | What a source reports → checked, staged prebuilt packages and manifest | `src/utils/packageSourceStage.js` |
 | Every run of a source's tool (allowlisted env, a work directory per run, store and docker mounts) | `src/utils/runPackageSource.js` |
 | Conan as a package source: `packages.conan`, the host and build profiles, `conan install`, its graph and `conan.lock` | `extensions/conan/` |
+| Languages beside C and C++: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; Rust's in `extensions/rust/` |
 | `RUNNER=DOCKER_EXEC` container mount check (cargo and conan) | `src/utils/execContainer.js` |
 | Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/utils/selectRunner.js` |
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |
 | One remote step's client process (upload, streamed exec, write-back) | `src/utils/remoteClient.js` |
-| @crossbind/core-embind-rust resolution (consumer-declared) | `src/utils/resolveEmbindRust.js` |
+| @crossbind/core-embind-rust resolution (consumer-declared) | `extensions/rust/src/resolveEmbindRust.js` |
 | @crossbind/core-embind-napi resolution (consumer-declared) | `src/utils/resolveEmbindNapi.js` |
 | @crossbind/core-app-host resolution (consumer-declared) | `src/utils/resolveAppHost.js` |
 | Hermes for apps: React Native's pinned release for macOS and iOS in `~/.crossbind/cache/hermes`, and the pins of the Android and source releases the android-app and linux images carry | `src/utils/hermes.js` |

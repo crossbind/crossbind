@@ -1,5 +1,5 @@
 import languageApi from '../src/utils/languageApi.js';
-import rust from '../src/languages/rust/marks.js';
+import rust from '../../../extensions/rust/src/marks.js';
 
 // Rust's code takes crossbind's services as a project's state loads; a test that loads none connects them, with the
 // config it builds with.

@@ -30,7 +30,7 @@ const TAG = (process.argv.includes('--tag') ? process.argv[process.argv.indexOf(
 const LOCAL_SUFFIX = ARCH === 'amd64' ? '-amd64' : '';
 const REF = PUBLISHED ? `ghcr.io/crossbind/web:${TAG}` : `crossbind/web:dev${LOCAL_SUFFIX}`;
 const TOOL = PUBLISHED ? `ghcr.io/crossbind/rust-web:${TAG}` : `crossbind/rust-web:dev${LOCAL_SUFFIX}`;
-// Where a build mounts Rust's tool image (core/crossbind/src/utils/rustTool.js).
+// Where a build mounts Rust's tool image (extensions/rust/src/rustTool.js).
 const RUST_TOOL = '/opt/crossbind/tools/rust/rust';
 const HOST_UID = '1000:1000';
 

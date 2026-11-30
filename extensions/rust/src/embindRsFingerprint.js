@@ -1,11 +1,8 @@
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 import { collectRustSources } from './rustSources.js';
 import resolveEmbindRustRoot from './resolveEmbindRust.js';
-
-const { toolchains } = createRequire(import.meta.url)('../assets/toolchain-digests.json');
 
 // Every cargo staticlib bundles the embind-rs it was built from. An archive from another one links stale glue, and next
 // to an archive built after it every embind_rs symbol is defined twice, so a prebuilt records the one it came from.
@@ -18,7 +15,7 @@ export function getEmbindRsFingerprint(target) {
     const crate = `${resolveEmbindRustRoot()}/crate`;
     const files = [...collectRustSources([crate]), `${crate}/Cargo.toml`];
     const embindRs = services().getContentHash(files.map((file) => `${path.relative(crate, file)}:${services().getFileHash(file)}`).sort().join('\n'));
-    return !target || services().HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : services().getContentHash(`${embindRs}\nrustc ${toolchains.rust}`);
+    return !target || services().HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : services().getContentHash(`${embindRs}\nrustc ${services().toolchainDigests.toolchains.rust}`);
 }
 
 export function isEmbindRsFingerprintStale(prebuiltDir, fingerprint) {

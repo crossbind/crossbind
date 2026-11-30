@@ -11,7 +11,7 @@ const holder = { config: { paths: { base: '/repo' }, system: {} } };
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
 
 const pin = { current: null };
-vi.mock('../src/utils/rustSysrootPin.js', () => ({ get default() { return pin.current; } }));
+vi.mock('../../../extensions/rust/src/rustSysrootPin.js', () => ({ get default() { return pin.current; } }));
 
 const ensure = vi.fn();
 vi.mock('../src/utils/ociArtifact.js', () => ({ default: (...a) => ensure(...a) }));
@@ -32,7 +32,7 @@ async function importFresh() {
     vi.resetModules();
     const { default: state } = await import('../src/state/index.js');
     (await import('./connectRust.js')).default(() => state.config);
-    return import('../src/utils/rustSysroot.js');
+    return import('../../../extensions/rust/src/rustSysroot.js');
 }
 
 beforeEach(() => {

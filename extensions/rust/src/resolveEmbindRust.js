@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 
 // The Rust producer crate + adapters ship in @crossbind/core-embind-rust (same direction rule as
 // core-embind-jsi: the consumer declares it, the engine only resolves it).

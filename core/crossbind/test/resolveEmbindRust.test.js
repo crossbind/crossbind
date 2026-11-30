@@ -8,7 +8,7 @@ import path from 'node:path';
 const load = async () => {
     vi.resetModules();
     (await import('./connectRust.js')).default();
-    return import('../src/utils/resolveEmbindRust.js');
+    return import('../../../extensions/rust/src/resolveEmbindRust.js');
 };
 
 afterEach(() => {

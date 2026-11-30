@@ -30,7 +30,7 @@ async function importFresh() {
     (await import('./connectRust.js')).default(() => state.config);
     const { spawnSync } = await import('node:child_process');
     spawnSync.mockClear();
-    const { default: buildCargo } = await import('../src/actions/buildCargo.js');
+    const { default: buildCargo } = await import('../../../extensions/rust/src/buildCargo.js');
     return { buildCargo, spawnSync };
 }
 

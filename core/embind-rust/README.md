@@ -179,7 +179,7 @@ construct support plus the runtime's embind transfer handlers proxy instances ac
 boundary, so the usage is simply `const c = await new RustyCounter(10); await c.increment(5);`
 - every binding returns a Promise in worker mode, exactly like C++ classes.
 
-Generation rules (`crossbind/src/utils/rustBridgeGen.js`, run by `buildCargo` before cargo):
+Generation rules (`@crossbind/extension-rust`'s `src/rustBridgeGen.js`, run by `buildCargo` before cargo):
 
 | you write | you get |
 |---|---|

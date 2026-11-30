@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
     parseCargoImport, cargoMarkerName, parseCargoMarkerName, findCargoModuleImports,
-} from '../src/utils/cargoImport.js';
+} from '../../../extensions/rust/src/cargoImport.js';
 
 const h = vi.hoisted(() => ({ config: null }));
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return h.config; } } }));

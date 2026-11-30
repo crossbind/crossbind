@@ -8,13 +8,17 @@ import { createCrossbind, projectIntegrations } from '../src/integration/crossbi
 
 vi.mock('../src/integration/api.js', () => ({ default: () => Object.freeze({ targets: { release: 'wasm32' } }) }));
 // crossbind's own: two integrations, and a package source, which is none.
-vi.mock('../src/utils/crossbindExtensions.js', () => ({
-    crossbindExtensions: () => [
-        { name: 'conan', packageSource: {} },
-        { name: 'metro', integration: { wraps: () => false, wrap: () => ({}) } },
-        { name: 'vite', integration: { calls: ['apply'], claims: () => false, plugin: () => ({}) } },
-    ],
-}));
+vi.mock('../src/utils/crossbindExtensions.js', async () => {
+    const { default: rust } = await import('../../../extensions/rust/src/language.js');
+    return {
+        languagesOfCrossbind: () => [rust],
+        crossbindExtensions: () => [
+            { name: 'conan', packageSource: {} },
+            { name: 'metro', integration: { wraps: () => false, wrap: () => ({}) } },
+            { name: 'vite', integration: { calls: ['apply'], claims: () => false, plugin: () => ({}) } },
+        ],
+    };
+});
 
 const SRC = upath.join(import.meta.dirname, '..', 'src');
 

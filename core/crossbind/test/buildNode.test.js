@@ -22,8 +22,8 @@ vi.mock('../src/utils/resolveEmbindNapi.js', () => ({
     default: () => '/napi',
     resolveEmbindJsiRoot: () => '/jsi',
 }));
-vi.mock('../src/utils/resolveEmbindRust.js', () => ({ default: () => '/embind-rust' }));
-vi.mock('../src/utils/appRustCrates.js', () => ({ default: appRustCrates }));
+vi.mock('../../../extensions/rust/src/resolveEmbindRust.js', () => ({ default: () => '/embind-rust' }));
+vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: appRustCrates }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));

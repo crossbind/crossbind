@@ -457,14 +457,18 @@ export const ownPackages = (appHostRoot) => Object.keys(JSON.parse(fs.readFileSy
 
 // One of those packages, as its crossbind.extension.js gives it, named as its package. `fix` is what brings it in step
 // with crossbind.
+// An extension package's descriptor as it gives it, unchecked.
+export function loadedExtension(load, name, fix) {
+    try {
+        return load(`${name}/crossbind.extension.js`).default();
+    } catch (error) {
+        throw new Error(`crossbind: cannot read ${name}'s crossbind.extension.js: ${error.message}: install the project's packages, or ${fix}.`, { cause: error });
+    }
+}
+
 export function broughtExtension(load, name, fix) {
     const where = `${name}'s crossbind.extension.js`;
-    let extension;
-    try {
-        extension = load(`${name}/crossbind.extension.js`).default();
-    } catch (error) {
-        throw new Error(`crossbind: cannot read ${where}: ${error.message}: install the project's packages, or ${fix}.`, { cause: error });
-    }
+    const extension = loadedExtension(load, name, fix);
     checkedContract(extension ?? {}, where, fix);
     const checked = checkedExtension(extension, extension?.root, where);
     const expected = OWN_PACKAGE.exec(name)[1];

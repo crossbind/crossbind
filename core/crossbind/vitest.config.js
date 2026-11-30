@@ -19,6 +19,7 @@ export default defineConfig({
     },
     test: {
         include: ['test/**/*.test.js'],
+        setupFiles: ['test/languages.setup.js'],
         environment: 'node',
         // A developer's own runner settings must not decide where the tested steps run, and neither must their
         // crossbind login: no one signs in to a cloud at this address.

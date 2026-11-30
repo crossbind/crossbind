@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { cargoTripleFor, rustStdLibsFor } from '../src/utils/cargoTarget.js';
+import { cargoTripleFor, rustStdLibsFor } from '../../../extensions/rust/src/cargoTarget.js';
 
 describe('cargoTripleFor', () => {
     test('maps wasm to the emscripten triple', () => {

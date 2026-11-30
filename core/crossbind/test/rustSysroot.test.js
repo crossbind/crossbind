@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
-import ensureRustSysroot, { assertManifest, sysrootPath } from '../src/utils/rustSysroot.js';
+import ensureRustSysroot, { assertManifest, sysrootPath } from '../../../extensions/rust/src/rustSysroot.js';
 import connectRust from './connectRust.js';
 
 connectRust();

@@ -14,7 +14,7 @@ flowchart TD
     BuildWasm["actions/buildWasm.js<br/>(emcc link → .wasm + .js)"]
     BuildWasi["actions/buildWasiCommand.js<br/>(wasi-sdk link → single .wasm component)"]
     BuildNode["actions/buildNode.js<br/>(Node-API link → .node addon + .native.cjs loader)"]
-    BuildCargo["actions/buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
+    BuildCargo["extension-rust: buildCargo.js<br/>(cargo build → staged .a, export.type 'cargo')"]
     BuildApp["actions/buildApp.js<br/>(app host link → .app, runtimeEnv 'app')"]
     BuildJs["actions/buildJs.js<br/>(rollup, runtime adapter selection)"]
     Run["actions/run.js<br/>(Docker or host shell-out per target)"]

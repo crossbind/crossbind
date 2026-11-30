@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 
 const PREFIX = 'cargo:';
 const RUST_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
