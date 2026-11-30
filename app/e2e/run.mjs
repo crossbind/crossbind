@@ -83,6 +83,8 @@ const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zl
 const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
 // How long the app stays in the background before its user brings it back.
 const AWAY_MS = 2000;
+// The one activity of an Android app's host, as crossbind starts it.
+const ANDROID_ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 const ROOT = resolve(import.meta.dirname, '..');
 const NAME = config.general.name;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
@@ -451,14 +453,24 @@ async function dialogOf({ read, press: button }) {
     if (button) await dialogs.press(null, button);
     return { canPress: true };
 }
-// A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon.
+// A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon,
+// which brings back the task it started. The run starts an Android app's task by crossbind's intent, which names the
+// activity alone, and brings it back by the same: the icon's would start a second activity in that task where the
+// app's launch mode is standard, as an app's without Projects is, a page of its own loading beside the first.
 async function awayAndBack() {
     await sendAway();
     await sleep(AWAY_MS);
     if (platform === 'ios') execFileSync('xcrun', ['simctl', 'launch', device, TEST_ID]);
-    if (platform === 'android') execFileSync(adb, ['shell', 'monkey', '-p', TEST_ID, '-c', 'android.intent.category.LAUNCHER', '1']);
+    if (platform === 'android') {
+        execFileSync(adb, ['shell', 'am', 'start', '-W', '-n', `${TEST_ID}/${ANDROID_ACTIVITY}`]);
+        const count = activitiesOf();
+        if (count !== 1) throw new Error(`the app came back with ${count} activities in its task, each with a page of its own that runs the flow`);
+    }
     return {};
 }
+// The activities of the test build's in its task on Android.
+const activitiesOf = () => execFileSync(adb, ['shell', 'dumpsys', 'activity', 'activities'], { encoding: 'utf8' })
+    .match(new RegExp(`Hist +#\\d+: ActivityRecord\\{\\S+ \\S+ ${TEST_ID.replaceAll('.', '\\.')}/`, 'g'))?.length ?? 0;
 // The app sent to the background as its user sends it: Home on Android, another app opened on iOS.
 async function sendAway() {
     if (platform === 'android') execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
