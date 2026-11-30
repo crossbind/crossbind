@@ -9,6 +9,9 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import ensureRustSysroot, { assertManifest, sysrootPath } from '../src/utils/rustSysroot.js';
+import connectRust from './connectRust.js';
+
+connectRust();
 
 // A host build links against whatever this returns, and it comes off the network, so these tests
 // drive the real flow against a real (tiny) registry: the token challenge, the index, the platform

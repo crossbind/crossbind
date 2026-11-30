@@ -4,6 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { validateSpdx } from '../src/utils/licenseReport.js';
+import connectRust from './connectRust.js';
+
+connectRust(() => state.config);
 
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));

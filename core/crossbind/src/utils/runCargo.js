@@ -2,21 +2,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import state from '../state/index.js';
-import cacheDir from './cacheDir.js';
-import getOsUserAndGroupId from './getOsUserAndGroupId.js';
-import replaceBasePathForDockerUtil, { DOCKER_BASE } from './replaceBasePathForDocker.js';
-import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from './pullDockerImage.js';
-import { DOCKER_RUN_SECURITY_ARGS } from './dockerSecurity.js';
-import { HOST_BUILT_PLATFORMS } from './targets.js';
-import assertExecContainer from './execContainer.js';
-import { remoteExecParams, baseMount } from './remoteRunner.js';
+import services from '../languages/rust/services.js';
 import { copyHostRustNotice, copyToolRustNotice, linkedCrates, writeRustLicenses } from './rustLicenses.js';
-import {
-    RUST_TOOL_BIN, RUST_TOOL_ROOT, rustTool, rustToolImage, rustToolNotices, rustToolRunArgs,
-} from './rustTool.js';
-import { toolRef } from './toolImages.js';
-import { runnerFor } from './selectRunner.js';
+import { rustBuildTool, rustTool, rustToolNotices } from './rustTool.js';
 
 // Every cargo invocation crossbind makes goes through here.
 //
@@ -95,7 +83,7 @@ function crateFolders(args) {
 // also the directory bind-mounted into the container, which is why it must not sit inside a
 // project - `pnpm run clear` would otherwise throw away every downloaded crate.
 export function cargoHome() {
-    return cacheDir('cargo');
+    return services().cacheDir('cargo');
 }
 
 // The inverse of the two bind mounts. cargo reports paths as the container sees them, and the
@@ -103,10 +91,7 @@ export function cargoHome() {
 // generation reads crate sources straight off the host: without this it looks for a path that
 // exists only inside the container, finds no source, and silently emits a bridge binding nothing.
 export function toHostPath(containerPath) {
-    const base = state.config?.paths?.base;
-    const mounts = [[CONTAINER_CARGO_HOME, cargoHome()], ...(base ? [[DOCKER_BASE, base]] : [])];
-    const hit = mounts.find(([from]) => containerPath === from || containerPath.startsWith(`${from}/`));
-    return hit ? path.join(hit[1], containerPath.slice(hit[0].length)) : containerPath;
+    return services().hostPathOf(containerPath, [{ host: cargoHome(), container: CONTAINER_CARGO_HOME }]);
 }
 
 // Outside the project and outside $HOME, so the upward walk never reaches ~/.cargo or a config
@@ -139,10 +124,7 @@ export function assertCleanConfigChain(home, cwd) {
 
 // Apple targets link with Xcode, which is in no image, so their Rust stays on the host - as does
 // every build under RUNNER=LOCAL.
-export function cargoRunner(target) {
-    const { runner } = runnerFor(imageRoleFor(target), state.config?.system);
-    return HOST_BUILT_PLATFORMS.includes(target?.platform) ? 'LOCAL' : runner;
-}
+export const cargoRunner = (target) => services().runnerOf(target);
 
 function allowedEnv() {
     const env = {};
@@ -166,27 +148,6 @@ function cargoEnv({ home, rustflags, panic, allowUnstable }) {
     return env;
 }
 
-// docker exec attaches to a container the user created; crossbind never creates one, and until
-// now nothing checked what it carries. A container missing the cargo mount is the worst case: cargo
-// keeps its registry inside the container, so bridge generation reads a crate source from a host
-// path that was never written and emits a bridge that binds nothing - silently. Fail first, and say
-// exactly how to fix it, because the container name and mounts are otherwise undocumented.
-function createHint(name, base, home, image, toolArgs = []) {
-    return [
-        'Create it with:',
-        `  docker run -d --name ${name} \\`,
-        `    ${DOCKER_RUN_SECURITY_ARGS.join(' ')} \\`,
-        `    -v ${base}:${DOCKER_BASE} \\`,
-        `    -v ${home}:${CONTAINER_CARGO_HOME} \\`,
-        ...(toolArgs.length ? [`    ${toolArgs.join(' ')} \\`] : []),
-        `    ${image} sleep infinity`,
-    ].join('\n');
-}
-
-// The image a target's cargo runs in. Google ships the linux NDK host tools for x86_64 only.
-const platformOf = (target) => (target?.platform === 'android' ? 'linux/amd64' : undefined);
-const imageOf = (target) => getDockerImage(imageRoleFor(target), platformOf(target));
-
 // A build's JSON messages (`messages`) are one line for each unit cargo compiled or found fresh.
 const MESSAGES_MAX_BUFFER = 256 * 1024 * 1024;
 
@@ -205,12 +166,12 @@ export function recordRustBuild(target, {
 }) {
     writeRustLicenses(file, linkedCrates(messages ?? '', { targetDir, triple, toHost: toHostPath }));
     const runner = cargoRunner(target);
-    const build = state.config?.paths?.build;
+    const build = services().config?.paths?.build;
     if (runner === 'LOCAL') copyHostRustNotice(build, target.platform, (args) => rustcOnHost([...toolchain, ...args]));
     // A remote runner's link copies the notice of the tool it has (rustNoticeScript); this machine keeps the one its
     // containers' cargo ran with.
-    else if (runner !== 'REMOTE' && rustTool(imageRoleFor(target))) {
-        copyToolRustNotice(build, target.platform, rustToolNotices(imageRoleFor(target), imageOf(target)));
+    else if (runner !== 'REMOTE' && rustTool(services().imageRoleFor(target))) {
+        copyToolRustNotice(build, target.platform, rustToolNotices(services().imageRoleFor(target), services().imageOf(target)));
     }
 }
 
@@ -226,87 +187,26 @@ export default function runCargo(args, {
     // Checked on the host in both modes: the container sees the same directory through the mount.
     assertCleanConfigChain(home, workdir);
 
-    const runner = cargoRunner(target);
     let stdio = 'inherit';
     if (capture) stdio = ['ignore', 'pipe', 'pipe'];
     else if (messages) stdio = ['ignore', 'pipe', 'inherit'];
     const buffer = maxBuffer ?? (messages ? MESSAGES_MAX_BUFFER : undefined);
     const options = { stdio, ...(capture || messages ? { encoding: 'utf8' } : {}), ...(buffer ? { maxBuffer: buffer } : {}) };
 
-    if (runner === 'LOCAL') {
-        return spawnSync('cargo', args, {
-            cwd: workdir,
-            env: { ...allowedEnv(), ...cargoEnv({ home, rustflags, panic, allowUnstable }) },
-            ...options,
-        });
-    }
-
-    const { base } = state.config.paths;
-    const role = imageRoleFor(target);
-    const platform = platformOf(target);
-    const tool = rustTool(role);
-
-    // Only what cargo needs travels in: the image, or the rust tool beside it, carries PATH and the
-    // toolchain, and the host's PATH would be meaningless there.
-    const env = cargoEnv({
-        home: CONTAINER_CARGO_HOME,
-        rustflags,
-        panic,
-        allowUnstable,
+    return services().runTool(target, {
+        argv: ['cargo', ...args],
+        // Only what cargo needs travels in: the image, or the rust tool beside it, carries PATH and the
+        // toolchain, and the host's PATH would be meaningless there.
+        env: cargoEnv({
+            home: CONTAINER_CARGO_HOME, rustflags, panic, allowUnstable,
+        }),
+        local: { cwd: workdir, env: { ...allowedEnv(), ...cargoEnv({ home, rustflags, panic, allowUnstable }) } },
+        cwd: CONTAINER_CWD,
+        // A DOCKER_EXEC container without this mount keeps cargo's registry inside it, so bridge generation would read
+        // crate sources from a host path never written and bind nothing, silently: runTool stops on a missing mount.
+        mounts: [{ host: home, container: CONTAINER_CARGO_HOME, outputs: REMOTE_CARGO_HOME_OUTPUTS }],
+        outputs: () => crateFolders(args),
+        tools: (role) => [rustBuildTool(role)].filter(Boolean),
+        spawn: options,
     });
-    if (runner === 'REMOTE') {
-        return spawnSync(...remoteExecParams({
-            remote: runnerFor(role, state.config.system).remote,
-            role,
-            image: getDockerImage(role, platform),
-            mounts: [
-                baseMount(state.config, { extraOutputs: crateFolders(args) }),
-                { host: home, container: CONTAINER_CARGO_HOME, inputRoots: [], outputRoots: REMOTE_CARGO_HOME_OUTPUTS },
-            ],
-            cwd: CONTAINER_CWD,
-            argv: ['cargo', ...replaceBasePathForDockerUtil(args, base)],
-            env,
-            ...(tool ? { tools: { rust: toolRef(tool) } } : {}),
-        }, options));
-    }
-
-    const envArgs = Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
-
-    let runnerArgs;
-    if (runner === 'DOCKER_EXEC') {
-        const name = getDockerContainerName(base, role);
-        const image = getDockerImage(role, platform);
-        if (tool) pullDockerImage(role, platform);
-        const toolMount = tool ? [[RUST_TOOL_ROOT, rustToolImage(role, image)]] : [];
-        assertExecContainer({
-            name,
-            mounts: [[DOCKER_BASE, base], [CONTAINER_CARGO_HOME, home], ...toolMount],
-            ...(tool ? { pathHas: RUST_TOOL_BIN } : {}),
-            workdir: CONTAINER_CWD,
-            hint: createHint(name, base, home, image, tool ? rustToolRunArgs(role, image) : []),
-            mountNote: `It was made before crossbind mounted this folder there: remove it with \`docker rm -f ${name}\` and create it again.`,
-        });
-        runnerArgs = ['exec', ...envArgs, '--user', getOsUserAndGroupId(), '--workdir', CONTAINER_CWD, name];
-    } else {
-        pullDockerImage(role, platform);
-        runnerArgs = [
-            'run',
-            '--rm',
-            ...(platform ? ['--platform', platform] : []),
-            ...DOCKER_RUN_SECURITY_ARGS,
-            '-v',
-            `${base}:${DOCKER_BASE}`,
-            '-v',
-            `${home}:${CONTAINER_CARGO_HOME}`,
-            ...envArgs,
-            ...(tool ? rustToolRunArgs(role, getDockerImage(role, platform)) : []),
-            '--user',
-            getOsUserAndGroupId(),
-            '--workdir',
-            CONTAINER_CWD,
-            getDockerImage(role, platform),
-        ];
-    }
-
-    return spawnSync('docker', [...runnerArgs, 'cargo', ...replaceBasePathForDockerUtil(args, base)], options);
 }

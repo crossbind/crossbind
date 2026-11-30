@@ -2,10 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { appRustReleaseDirs } from '../../utils/appRustCrates.js';
 import { cargoTripleFor } from '../../utils/cargoTarget.js';
-import { isCopyleft } from '../../utils/licenseReport.js';
+import services from './services.js';
 import { RUST_LICENSES, RUST_NOTICES, rustNotice } from '../../utils/rustLicenses.js';
-import { TARGETS, targetPathOf } from '../../utils/targets.js';
-import toolchainNoticesDir from '../../utils/toolchainNotices.js';
 
 // The rows crossbind licenses lists of a build's Rust, in the shape of the core's rows: each crate a module links, and
 // Rust's standard library. The core gives what its rows share (runtimeRow) and the crossbind release that reads them.
@@ -45,7 +43,7 @@ const crateRow = (crate) => ({
     sha256: null,
     sourceUrl: crateSourceUrl(crate),
     licenseText: crate.licenseText,
-    isCopyleft: isCopyleft(crate.license),
+    isCopyleft: services().isCopyleft(crate.license),
     isRust: true,
     isCrate: true,
     purl: `pkg:cargo/${crate.name}@${crate.version}`,
@@ -70,11 +68,11 @@ const rustStdRow = ({ version, licenseText }, runtimeRow) => ({
 // The archives Rust made for a platform, each with the node that builds it: the app's own Rust (none), and each Rust
 // package's prebuilt, which a package publishes with the record its build wrote beside it of the crates it links.
 function rustArchivesOf(platform, config) {
-    const targets = TARGETS.filter((target) => target.platform === platform && cargoTripleFor(target));
+    const targets = services().TARGETS.filter((target) => target.platform === platform && cargoTripleFor(target));
     const cache = config.paths?.cache;
     const packages = [config, ...config.allDependencies]
         .filter((node) => node?.export?.type === 'cargo' && node.paths?.output)
-        .flatMap((node) => [...new Set(targets.map(targetPathOf))].map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, node })))
+        .flatMap((node) => [...new Set(targets.map(services().targetPathOf))].map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, node })))
         .filter(({ dir }) => fs.existsSync(`${dir}/lib`));
     const app = cache ? appRustReleaseDirs(cache, targets).map((dir) => ({ dir, node: null })) : [];
     return [...app, ...packages];
@@ -108,7 +106,7 @@ export function licenses(platform, { config, runtimeRow, crossbindVersion }) {
     archives.forEach(({ dir }) => JSON.parse(fs.readFileSync(`${dir}/${RUST_LICENSES}`, 'utf8')).crates
         .forEach((crate) => crates.set(`${crate.name}@${crate.version}`, crate)));
     const build = config.paths?.build;
-    const notice = rustNotice(build ? path.join(build, toolchainNoticesDir(platform), RUST_NOTICES.dir) : null);
+    const notice = rustNotice(build ? path.join(build, services().toolchainNoticesDir(platform), RUST_NOTICES.dir) : null);
     return [...[...crates.values()].map(crateRow), rustStdRow(notice, runtimeRow)];
 }
 

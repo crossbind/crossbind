@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { followCargoLock } from './cargoLock.js';
 import resolveEmbindRustRoot, { embindRustVersion } from './resolveEmbindRust.js';
 import runCargo, { toHostPath } from './runCargo.js';
-import writeIfChanged from './writeIfChanged.js';
+import services from '../languages/rust/services.js';
 import { cargoMarkerName, parseCargoMarkerName } from './cargoImport.js';
 
 // Generates the embind bridge for a cargo package as a COMPANION CRATE, the Rust analog of the
@@ -198,7 +198,7 @@ export default function generateRustBridge({ crateDir, vectors = [], dtsFile = n
     // consumer pins this keep symbol (-u/--undefined); codegen-units=1 puts it in the same object
     // as the init-array constructor, so pulling it pulls the registrations - and only them.
     if (keepName) bridge += keepSymbol(keepName);
-    if (dtsFile) writeIfChanged(dtsFile, emitDts(model, vectors, dtsMode));
+    if (dtsFile) services().writeIfChanged(dtsFile, emitDts(model, vectors, dtsMode));
 
     const bridgeDir = `${crateDir}/.crossbind/bridge-crate`;
     const embindRsDir = resolveEmbindRsDir();
@@ -230,8 +230,8 @@ export default function generateRustBridge({ crateDir, vectors = [], dtsFile = n
         '',
     ].join('\n');
 
-    writeIfChanged(`${bridgeDir}/Cargo.toml`, manifest);
-    writeIfChanged(`${bridgeDir}/src/lib.rs`, bridge);
+    services().writeIfChanged(`${bridgeDir}/Cargo.toml`, manifest);
+    services().writeIfChanged(`${bridgeDir}/src/lib.rs`, bridge);
     return { bridgeDir, crateName: `${userCrate}_crossbind_bridge` };
 }
 
@@ -285,13 +285,13 @@ export function createRustBridgeCrate({ rsFile, cacheDir, projectPath, vectors =
         '',
     ].join('\n');
 
-    writeIfChanged(`${dir}/Cargo.toml`, manifest);
-    writeIfChanged(`${dir}/src/lib.rs`, bridge + keepSymbol(`${stem}_crossbind_app`));
+    services().writeIfChanged(`${dir}/Cargo.toml`, manifest);
+    services().writeIfChanged(`${dir}/src/lib.rs`, bridge + keepSymbol(`${stem}_crossbind_app`));
     // Relative `./x.rs` imports are typed by path resolution (ambient declarations only work
     // for non-relative names like `cargo:x`), so the declaration mirrors the project-relative
     // path under the language-neutral <cache>/types/ overlay (same home as .h declarations);
     // @crossbind/typescript-config wires the rootDirs and keeps user folders free of generated files.
-    writeIfChanged(`${cacheDir}/types/${path.relative(projectPath, rsFile)}.d.ts`, emitDts(model, vectors, dtsMode));
+    services().writeIfChanged(`${cacheDir}/types/${path.relative(projectPath, rsFile)}.d.ts`, emitDts(model, vectors, dtsMode));
     return { bridgeDir: dir, crateName: `${stem}_crossbind_app`, model };
 }
 
@@ -342,9 +342,9 @@ export function createCrateImportBridge({
         '[workspace]',
         '',
     ].join('\n');
-    writeIfChanged(`${dir}/Cargo.toml`, manifestWith([]));
+    services().writeIfChanged(`${dir}/Cargo.toml`, manifestWith([]));
     // cargo metadata needs a resolvable lib target before the real bridge exists.
-    if (!fs.existsSync(`${dir}/src/lib.rs`)) writeIfChanged(`${dir}/src/lib.rs`, '// crossbind placeholder\n');
+    if (!fs.existsSync(`${dir}/src/lib.rs`)) services().writeIfChanged(`${dir}/src/lib.rs`, '// crossbind placeholder\n');
 
     const { srcDir, features } = crateSource({
         dir, depLine, crateName, importName, projectDir,
@@ -374,8 +374,8 @@ export function createCrateImportBridge({
     const shared = mergeCrateImports(crateIdent, crateName, imports, log);
 
     const jsonDeps = ['serde', 'serde_json'].filter((dep) => dep !== crateName).map((dep) => `${dep} = "1"`);
-    writeIfChanged(`${dir}/Cargo.toml`, manifestWith(shared.model.usesJson ? jsonDeps : []));
-    writeIfChanged(`${dir}/src/lib.rs`, emitBridge(shared.model, {
+    services().writeIfChanged(`${dir}/Cargo.toml`, manifestWith(shared.model.usesJson ? jsonDeps : []));
+    services().writeIfChanged(`${dir}/src/lib.rs`, emitBridge(shared.model, {
         userCrate: crateIdent, vectors: [], log, rustPaths: shared.rustPaths, wireNames: shared.wireNames,
     }) + keepSymbol(`${stem}_crossbind_app`));
     for (const { modulePath: importPath } of imports) {
@@ -525,7 +525,7 @@ function writeImportDts({ cacheDir, crateName, modulePath, shared, dtsMode }) {
     const imports = [...borrowed].map(([from, types]) => (
         `import type { ${types.join(', ')} } from 'cargo:${[crateName, ...(from ? from.split('::') : [])].join('/')}';`));
     const text = [...imports, body].join('\n').split('\n').map((l) => (l ? `    ${l}` : l)).join('\n');
-    writeIfChanged(`${cacheDir}/rust-crates/types/${cargoMarkerName({ crateName, modulePath })}.d.ts`,
+    services().writeIfChanged(`${cacheDir}/rust-crates/types/${cargoMarkerName({ crateName, modulePath })}.d.ts`,
         `declare module 'cargo:${[crateName, ...modulePath].join('/')}' {\n${text}\n}\n`);
 }
 

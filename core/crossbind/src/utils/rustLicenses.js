@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RUST_TOOL_NOTICES, RUST_TOOL_ROOT } from './rustTool.js';
-import toolchainNoticesDir from './toolchainNotices.js';
+import services from '../languages/rust/services.js';
 
 // What a Rust build links, known where its cargo ran and recorded beside the archive it made, for crossbind licenses,
 // which runs no cargo and fetches nothing: each crate cargo compiled for the target, with the license its manifest
@@ -186,7 +186,7 @@ export function rustNoticeScript(dir) {
 // Rust's notice beside the build, from `from`, a share/doc/rust; `versionOf` tells the rustc that keeps it, or null.
 function copyRustNotice(build, platform, from, versionOf) {
     if (!build || !from || !fs.existsSync(path.join(from, RUST_NOTICES.notice))) return;
-    const to = path.join(build, toolchainNoticesDir(platform), RUST_NOTICES.dir);
+    const to = path.join(build, services().toolchainNoticesDir(platform), RUST_NOTICES.dir);
     fs.mkdirSync(to, { recursive: true });
     fs.copyFileSync(path.join(from, RUST_NOTICES.notice), path.join(to, RUST_NOTICES.notice));
     fs.cpSync(path.join(from, RUST_NOTICES.licenses), path.join(to, RUST_NOTICES.licenses), { recursive: true });

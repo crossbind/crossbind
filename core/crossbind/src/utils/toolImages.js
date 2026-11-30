@@ -10,7 +10,6 @@ import { pullImage } from './pullDockerImage.js';
 // its digest, as it pulls the platform images, and keeps it once, however many containers mount it.
 
 const table = createRequire(import.meta.url)('../assets/toolchain-digests.json');
-export const TOOLS_ROOT = '/opt/crossbind/tools';
 // The Engine that added `--mount type=image`.
 const MIN_ENGINE = 28;
 

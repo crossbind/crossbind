@@ -7,7 +7,7 @@ import path from 'node:path';
 // (with one, require.resolve answers first and the fallback never runs).
 const load = async () => {
     vi.resetModules();
-    vi.doMock('../src/state/index.js', () => ({ default: { config: {} } }));
+    (await import('./connectRust.js')).default();
     return import('../src/utils/resolveEmbindRust.js');
 };
 

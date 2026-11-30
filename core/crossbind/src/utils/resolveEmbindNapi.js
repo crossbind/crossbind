@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import state from '../state/index.js';
 import createCompanionResolver from './resolveCompanionPackage.js';
 
 const PKG = '@crossbind/core-embind-napi';
 
 const resolveEmbindNapiRoot = createCompanionResolver({
+    project: () => state.config?.paths?.project,
     pkg: PKG,
     siblingDir: 'embind-napi',
     siblingMarker: 'cpp/src/node_api_module.cpp',

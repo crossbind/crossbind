@@ -4,6 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import upath from 'upath';
+import connectRust from './connectRust.js';
+
+connectRust();
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 vi.mock('../src/utils/pullDockerImage.js', async (importOriginal) => ({ ...(await importOriginal()), default: vi.fn() }));

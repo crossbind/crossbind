@@ -7,6 +7,9 @@ import path from 'node:path';
 import generateRustBridge, {
     createRustBridgeCrate, readCrateName, parseSurface, parseCrateSurface,
 } from '../src/utils/rustBridgeGen.js';
+import connectRust from './connectRust.js';
+
+connectRust();
 
 // One crate covering the documented v1 surface: enum, value object, class (ctor, factory,
 // methods, Display, Result/Option returns, &str/&String/&Class params, i64) and a free fn.

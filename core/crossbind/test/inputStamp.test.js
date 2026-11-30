@@ -5,6 +5,9 @@ import path from 'node:path';
 import upath from 'upath';
 import { collectInputFiles, computeInputStamp } from '../src/utils/inputStamp.js';
 import { collectRustBridgeFiles, collectRustSources } from '../src/utils/rustSources.js';
+import connectRust from './connectRust.js';
+
+connectRust();
 
 describe('inputStamp', () => {
     let root;

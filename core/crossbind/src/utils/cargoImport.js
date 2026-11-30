@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import appSourceFiles from './appSources.js';
+import services from '../languages/rust/services.js';
 
 const PREFIX = 'cargo:';
 const RUST_IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -40,5 +40,5 @@ export function findCargoModuleImports(text) {
 }
 
 export function findCargoModuleImportsIn(projectDir) {
-    return appSourceFiles(projectDir).flatMap((file) => findCargoModuleImports(fs.readFileSync(file, 'utf8')));
+    return services().appSourceFiles(projectDir).flatMap((file) => findCargoModuleImports(fs.readFileSync(file, 'utf8')));
 }
