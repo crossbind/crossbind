@@ -145,7 +145,9 @@ from Settings, and in Projects' place a step of its own: the three areas; Settin
 Project data and no preview protocol; a deletion the cloud answers signed out, and one asked signed out, in their own
 words; and each of Projects' functions, called as the app's own page, refused as one the app does not have. No
 `crossbind app preview` runs, and the run prints each check of the full run that a step of Projects feeds as not run.
-So a build with Projects run as one without fails, as one without run as one with does. On macOS and in the Simulator
+On Android its Back check begins from a page started anew, as a build with Projects begins it after its cold-start
+link (`docs/known-issues.md`; `--back-as-is` keeps the page as it is). So a build with Projects run as one without
+fails, as one without run as one with does. On macOS and in the Simulator
 the run first reads what the app declares (`scripts/declared.mjs`) and holds it to its build: none of that list
 without Projects, and with them each as the config and the extension give it. CI's iOS leg runs both builds at each
 run, and a dispatch of the workflow with `without_projects` runs every leg without Projects.

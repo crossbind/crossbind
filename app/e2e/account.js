@@ -638,6 +638,17 @@ async function withoutProjects() {
     });
 }
 
+// Android's Back check begins from a page started anew, as Projects' cold-start link begins it in a build with them: the
+// page's history layers part from the WebView's after layers open and close at a run's pace (docs/known-issues.md),
+// which a start anew clears. The run's --back-as-is keeps the page as it is, as that entry's check does.
+async function freshBeforeBack({ leave }) {
+    const { isAndroid } = await toRun('sessions');
+    if (!isAndroid) return undefined;
+    const left = leave();
+    const { restarted } = await toRun('fresh');
+    return restarted ? left : undefined;
+}
+
 // The steps in their order; a step that leaves the page is the last of its load. A build without Projects runs the
 // account's, their parts that are not Projects', and its own step in Projects' place.
 export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
@@ -669,5 +680,6 @@ export const accountSteps = (hasProjects) => Object.freeze(hasProjects ? [
     ['compiling', compiling],
     ['packages', packages],
     ['account', account],
+    ['freshBeforeBack', freshBeforeBack],
     ['back', back],
 ]);
