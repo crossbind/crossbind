@@ -1,19 +1,21 @@
 import path from 'node:path';
 import { findCargoModuleImportsIn, writeCargoMarker } from '../../utils/cargoImport.js';
-import { declarationOf, dependenciesOf } from '../../utils/packageSourceImport.js';
+import { connect } from './services.js';
+
+const DECLARATION = 'packages.cargo';
 
 // The crates a project declares under packages.cargo, beside the sources' packages.
-export const cratesOf = (config) => dependenciesOf(config, 'cargo');
+export const cratesOf = (config) => config.packages?.cargo ?? {};
 
 // cargo's crates, each as Cargo.toml takes it: a version, or the table that would follow `<crate> =`. Text, where a
 // source's package may be an object: a number would lose a trailing zero, 0.10 becoming 0.1.
 function checkedCrates(crates = {}) {
     if (crates === null || typeof crates !== 'object' || Array.isArray(crates)) {
-        throw new Error(`crossbind: ${declarationOf('cargo')} must be an object of crates, such as { uuid: '1' }.`);
+        throw new Error(`crossbind: ${DECLARATION} must be an object of crates, such as { uuid: '1' }.`);
     }
     const [crate] = Object.entries(crates).find(([, spec]) => typeof spec !== 'string') ?? [];
     if (crate !== undefined) {
-        throw new Error(`crossbind: ${declarationOf('cargo')}.${crate} must be text as Cargo.toml takes it: a version such as '1', or a table such as '{ version = "1", features = ["v4"] }'.`);
+        throw new Error(`crossbind: ${DECLARATION}.${crate} must be text as Cargo.toml takes it: a version such as '1', or a table such as '{ version = "1", features = ["v4"] }'.`);
     }
     return { ...crates };
 }
@@ -41,6 +43,8 @@ export default Object.freeze({
     packages: 'cargo',
     check: checkedCrates,
     scan,
+    // crossbind's services, which Rust's code takes as a project's state loads.
+    connect,
     // A cargo target folder stays on a remote runner, and only the static libraries crossbind links come back from it.
     serverOnly: Object.freeze({ names: Object.freeze(['target', 'target-mt']), marker: 'Cargo.toml', keep: Object.freeze(['*/release/*.a']) }),
     // A Rust package ships no JS entry: its bare import is its crate's root source.

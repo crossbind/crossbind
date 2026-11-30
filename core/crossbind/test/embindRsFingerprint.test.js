@@ -2,6 +2,9 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import connectRust from './connectRust.js';
+
+connectRust();
 
 const root = { dir: null };
 vi.mock('../src/utils/resolveEmbindRust.js', () => ({ default: () => root.dir }));

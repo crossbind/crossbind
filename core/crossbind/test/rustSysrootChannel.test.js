@@ -30,6 +30,8 @@ const IOS = { platform: 'ios', arch: 'iphoneos', runtime: 'st' };
 
 async function importFresh() {
     vi.resetModules();
+    const { default: state } = await import('../src/state/index.js');
+    (await import('./connectRust.js')).default(() => state.config);
     return import('../src/utils/rustSysroot.js');
 }
 

@@ -1,9 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import cacheDir from './cacheDir.js';
-import withDirLock from './dirLock.js';
-import fetchOciLayer from './ociArtifact.js';
+import services from '../languages/rust/services.js';
 import { cargoRunner } from './runCargo.js';
 import { hasContainerSysroot, isMtWasm } from './rustMt.js';
 import PIN from './rustSysrootPin.js';
@@ -19,7 +17,7 @@ import PIN from './rustSysrootPin.js';
 const SCHEMA = 1;
 
 export function sysrootRoot() {
-    return cacheDir('rust-sysroot');
+    return services().cacheDir('rust-sysroot');
 }
 
 // The rlibs carry the producing compiler's metadata hash: a sysroot is only consumable by the
@@ -108,7 +106,7 @@ export default async function ensureRustSysroot({
     }
 
     fs.mkdirSync(root, { recursive: true });
-    return withDirLock(`${dest}.lock`, async () => {
+    return services().withDirLock(`${dest}.lock`, async () => {
         // Another build may have finished it while this one waited for the lock.
         if (fs.existsSync(path.join(dest, 'manifest.json'))) {
             check(readManifest(dest));
@@ -117,7 +115,7 @@ export default async function ensureRustSysroot({
         const work = fs.mkdtempSync(path.join(root, '.staging-'));
         try {
             const archive = path.join(work, 'layer.tar.gz');
-            await fetchOciLayer({ image, index, arch, dest: archive });
+            await services().fetchOciLayer({ image, index, arch, dest: archive });
             const extracted = path.join(work, 'extract');
             extractTo(archive, extracted);
             const tree = findSysrootTree(extracted);

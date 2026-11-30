@@ -36,6 +36,7 @@ afterEach(() => {
 
 async function bridgeFor(modulePath, { onCargo = () => {} } = {}) {
     vi.resetModules();
+    (await import('./connectRust.js')).default();
     const { default: runCargo } = await import('../src/utils/runCargo.js');
     runCargo.mockImplementation((args) => {
         onCargo(args);

@@ -26,6 +26,7 @@ async function importFresh() {
     const { spawnSync } = await import('node:child_process');
     const { default: state } = await import('../src/state/index.js');
     state.config.paths.project = work;
+    (await import('./connectRust.js')).default(() => state.config);
     const { default: buildAppRustCrates } = await import('../src/utils/appRustCrates.js');
     return { buildAppRustCrates, spawnSync };
 }

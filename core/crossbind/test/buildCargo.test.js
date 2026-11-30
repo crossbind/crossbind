@@ -26,6 +26,8 @@ let libdir;
 
 async function importFresh() {
     vi.resetModules();
+    const { default: state } = await import('../src/state/index.js');
+    (await import('./connectRust.js')).default(() => state.config);
     const { spawnSync } = await import('node:child_process');
     spawnSync.mockClear();
     const { default: buildCargo } = await import('../src/actions/buildCargo.js');

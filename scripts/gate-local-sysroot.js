@@ -25,6 +25,10 @@ const { assertManifest, hostRustc, sysrootPath } = await import(src('rustSysroot
 const ensureRustSysroot = (await import(src('rustSysroot.js'))).default;
 const PIN = (await import(src('rustSysrootPin.js'))).default;
 const { cargoBuildInvocation } = await import(src('rustMt.js'));
+// Rust's code takes crossbind's services, which a project's state connects; this gate loads none.
+const { default: languageApi } = await import(src('languageApi.js'));
+const { default: rust } = await import(pathToFileURL(path.join(ROOT, 'core/crossbind/src/languages/rust/marks.js')).href);
+rust.connect(languageApi({ config: () => ({}) }));
 
 const arg = (flag) => { const i = process.argv.indexOf(flag); return i !== -1 ? process.argv[i + 1] : null; };
 // The publish workflow gates the image it has just pushed, before anyone pins it: the only moment

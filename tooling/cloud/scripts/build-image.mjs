@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getDockerImage } from '../../../core/crossbind/src/utils/pullDockerImage.js';
+import languageApi from '../../../core/crossbind/src/utils/languageApi.js';
+import rust from '../../../core/crossbind/src/languages/rust/marks.js';
 import { rustTool } from '../../../core/crossbind/src/utils/rustTool.js';
 import { toolRef } from '../../../core/crossbind/src/utils/toolImages.js';
 import { RUNNER_IMAGES } from '../worker/runner-api.js';
@@ -30,6 +32,9 @@ const argValue = (name, fallback) => {
 };
 const platform = process.argv.includes('--amd64') ? 'linux/amd64' : undefined;
 const tag = argValue('--tag', DEFAULT_TAG);
+// Rust's tool pins come through crossbind's services, which a project's state connects; this script loads none.
+rust.connect(languageApi({ config: () => ({}) }));
+
 const baseImage = getDockerImage('web', platform);
 
 const filesBelow = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })

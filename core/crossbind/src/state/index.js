@@ -5,6 +5,7 @@ import {
     TARGETS, targetPathOf, nodeAddonNamesOf, nativeCommandNamesOf, wasiNamesOf, appNamesOf,
 } from '../utils/targets.js';
 import { languages } from '../utils/languages.js';
+import languageApi from '../utils/languageApi.js';
 import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
 import loadConfig, { assertBinarySelection } from './loadConfig.js';
 import { configChangesOf } from '../utils/configChanges.js';
@@ -22,6 +23,10 @@ const state = {
         bridges: {},
     },
 };
+
+// Each language's code takes crossbind's services, the project's config as it stands among them.
+const languageServices = languageApi({ config: () => state.config });
+languages().forEach((language) => language.connect(languageServices));
 
 await initProcessState();
 

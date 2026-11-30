@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { getContentHash, getFileHash } from './hash.js';
+import services from '../languages/rust/services.js';
 import { collectRustSources } from './rustSources.js';
 import resolveEmbindRustRoot from './resolveEmbindRust.js';
-import { HOST_BUILT_PLATFORMS } from './targets.js';
 
 const { toolchains } = createRequire(import.meta.url)('../assets/toolchain-digests.json');
 
@@ -18,8 +17,8 @@ export const EMBIND_RS_FINGERPRINT_FILE = 'crossbind-embind-rs.fingerprint';
 export function getEmbindRsFingerprint(target) {
     const crate = `${resolveEmbindRustRoot()}/crate`;
     const files = [...collectRustSources([crate]), `${crate}/Cargo.toml`];
-    const embindRs = getContentHash(files.map((file) => `${path.relative(crate, file)}:${getFileHash(file)}`).sort().join('\n'));
-    return !target || HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : getContentHash(`${embindRs}\nrustc ${toolchains.rust}`);
+    const embindRs = services().getContentHash(files.map((file) => `${path.relative(crate, file)}:${services().getFileHash(file)}`).sort().join('\n'));
+    return !target || services().HOST_BUILT_PLATFORMS.includes(target.platform) ? embindRs : services().getContentHash(`${embindRs}\nrustc ${toolchains.rust}`);
 }
 
 export function isEmbindRsFingerprintStale(prebuiltDir, fingerprint) {

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import state from '../state/index.js';
+import services from '../languages/rust/services.js';
 import { followCargoLock, recordCargoLock } from './cargoLock.js';
 import { cargoTripleFor } from './cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from './rustMt.js';
@@ -8,7 +8,6 @@ import runCargo, { recordRustBuild } from './runCargo.js';
 import { RUST_LICENSES } from './rustLicenses.js';
 import { sysrootFor } from './rustSysroot.js';
 import { keepSymbolName, relPath } from './rustBridgeGen.js';
-import writeIfChanged from './writeIfChanged.js';
 
 const SUPER = '_app_super';
 
@@ -108,8 +107,8 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
         '}',
         '',
     ].join('\n');
-    writeIfChanged(`${superDir}/Cargo.toml`, manifest);
-    writeIfChanged(`${superDir}/src/lib.rs`, lib);
+    services().writeIfChanged(`${superDir}/Cargo.toml`, manifest);
+    services().writeIfChanged(`${superDir}/src/lib.rs`, lib);
 
     const triple = cargoTripleFor(target);
     if (!triple) throw new Error(`crossbind: app rust crates do not support platform '${target.platform}/${target.arch}'.`);
@@ -122,7 +121,7 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
         manifestPath: `${superDir}/Cargo.toml`,
         sysroot,
     });
-    followCargoLock(state.config.paths.project, superDir);
+    followCargoLock(services().config.paths.project, superDir);
     const build = runCargo(args, {
         rustflags, panic, allowUnstable, target, messages: true,
     });
@@ -131,7 +130,7 @@ export default function buildAppRustCrates(target, cacheDir, cargoDependencies =
     }
     const libFile = `${targetDir}/${triple}/release/libcrossbind_app_super.a`;
     if (!fs.existsSync(libFile)) throw new Error(`crossbind: expected cargo output ${libFile} not found`);
-    recordCargoLock(state.config.paths.project, superDir);
+    recordCargoLock(services().config.paths.project, superDir);
     recordRustBuild(target, {
         messages: build.stdout, targetDir, triple, file: `${path.dirname(libFile)}/${RUST_LICENSES}`, toolchain: args.filter((arg) => arg.startsWith('+')),
     });

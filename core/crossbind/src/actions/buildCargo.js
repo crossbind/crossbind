@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import state from '../state/index.js';
-import logger from '../utils/logger.js';
+import services from '../languages/rust/services.js';
 import { cargoTripleFor } from '../utils/cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from '../utils/rustMt.js';
 import generateRustBridge from '../utils/rustBridgeGen.js';
@@ -17,7 +16,7 @@ export default function buildCargo(target, libdir) {
     if (!triple) {
         throw new Error(`crossbind: buildType 'cargo' does not support platform '${target.platform}/${target.arch}'.`);
     }
-    const { paths, export: exp, general } = state.config;
+    const { paths, export: exp, general } = services().config;
     const crateDir = path.resolve(paths.project, exp.crate ?? 'crate');
     const libName = exp.libName?.[0] ?? general.name;
 
@@ -40,9 +39,9 @@ export default function buildCargo(target, libdir) {
             crateDir,
             vectors: exp.bindings?.vectors ?? [],
             dtsFile: `${paths.project}/dist/js/index.d.ts`,
-            dtsMode: state.config.dts,
+            dtsMode: services().config.dts,
             keepName: libName,
-            log: (m) => logger.info(m),
+            log: (m) => services().logger.info(m),
         }).bridgeDir;
 
     const t0 = performance.now();
@@ -81,7 +80,7 @@ export default function buildCargo(target, libdir) {
     });
 
     const ms = Math.round(performance.now() - t0);
-    logger.doneStep(target, 'Source', `cargo ${ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`}, ${triple}${isMt && !sysroot ? '/build-std' : ''}${sysroot ? `/${isMt ? 'mt' : 'st'}-sysroot` : ''}`);
+    services().logger.doneStep(target, 'Source', `cargo ${ms < 1000 ? `${ms}ms` : `${(ms / 1000).toFixed(1)}s`}, ${triple}${isMt && !sysroot ? '/build-std' : ''}${sysroot ? `/${isMt ? 'mt' : 'st'}-sysroot` : ''}`);
     return true;
 }
 

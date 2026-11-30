@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import state from '../state/index.js';
 
 // crossbind's own folder, whose own extensions may declare a companion as well.
 const CORE_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -11,9 +10,10 @@ const CORE_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 // consumer declares one - directly, or transitively through a platform package or one of
 // crossbind's own extensions - and the engine only resolves it. pnpm keeps transitive deps
 // unhoisted, so resolution may need to hop through the declaring package, found from the project
-// or from crossbind itself; inside this monorepo the package sits next to the engine under core/.
+// or from crossbind itself; inside this monorepo the package sits next to the engine under core/. `project` gives the
+// project's folder as it stands.
 export default function createCompanionResolver({
-    pkg, anchors = [], siblingDir, siblingMarker, missingMessage,
+    pkg, anchors = [], siblingDir, siblingMarker, missingMessage, project,
 }) {
     let cached = null;
 
@@ -29,9 +29,9 @@ export default function createCompanionResolver({
     return function resolveCompanionRoot() {
         if (cached) return cached;
 
-        const project = state.config?.paths?.project;
-        let root = project ? resolveFrom(project) : null;
-        for (const base of [project, CORE_ROOT].filter(Boolean)) {
+        const projectDir = project();
+        let root = projectDir ? resolveFrom(projectDir) : null;
+        for (const base of [projectDir, CORE_ROOT].filter(Boolean)) {
             for (const anchor of anchors) {
                 if (root) break;
                 try {
