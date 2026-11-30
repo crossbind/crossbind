@@ -22,8 +22,9 @@ using Digest = std::function<void(Failure failure, std::string digest)>;
 constexpr int LEAST_PROTOCOL = 1;
 constexpr int MOST_PROTOCOL = 1;
 
-// The cloud the build names, its snapshot host, the app's version, the service its token is kept under, and the
-// platform and its version as the device sign-in names them, as "ios" and "27.1".
+// The cloud the build names, its snapshot host, the app's version, the service its token is kept under, the
+// platform and its version as the device sign-in names them, as "ios" and "27.1", and whether the app has Projects,
+// as its build compiled it in.
 struct Config {
     std::string api;
     std::string snapshots;
@@ -31,6 +32,7 @@ struct Config {
     std::string service;
     std::string platform;
     std::string system;
+    bool hasProjects = true;
 };
 const Config &config();
 

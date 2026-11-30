@@ -21,6 +21,14 @@ export default {
 snapshot host. A test names a cloud on its machine's loopback and its snapshot host, as
 `preview({ cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' })`. Neither a link nor a page changes it.
 
+`preview({ projects: false })` makes an app without Projects: the extension registers the account's functions alone,
+`account`, `signIn`, `signInNumber`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the
+others, below, which the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and
+`page-drops` answer the app's page, hooks nothing of a page, a window or a link, and declares no URL scheme, no site's
+link, no local network or App Transport Security key on macOS and iOS, and no plain http on Android. `projects` is
+`true` where it is left out, and anything but a boolean stops the build. Its native code reads it once, as the build
+compiled it in.
+
 The app's own page calls it; a page of a project reaches none of its functions:
 
 ```js

@@ -333,11 +333,14 @@ Failure writeDataFile(const std::string &name, const std::string &text) {
 void crossbind_extension_preview(crossbind::Registry &registry) {
     const crossbind::Value options = registry.options();
     preview::cloud = {preview::textOf(options["api"]), preview::textOf(options["snapshots"]), preview::textOf(options["version"]),
-        crossbind::appId() + ".cloud", preview::platformName(), preview::systemVersion()};
+        crossbind::appId() + ".cloud", preview::platformName(), preview::systemVersion(), options["projects"].asBool(true)};
     if (preview::cloud.api.empty() || preview::cloud.snapshots.empty()) throw std::runtime_error("crossbind: preview's options name no cloud: its fromApp gives them.");
     preview::events = registry.events();
     registry.function("preview.account", preview::accountFunction);
     preview::addCloudFunctions(registry);
+    // An app without Projects has the account and its compiles alone: none of Projects' functions, no page's request,
+    // no hook of the indicator and no link, as it holds no role of the host's and declares no scheme or link.
+    if (!preview::config().hasProjects) return;
     preview::addOpenerFunctions(registry);
     preview::addPageRequests(registry);
     preview::addIndicatorHooks(registry);
