@@ -3,16 +3,18 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCKER_BASE } from './replaceBasePathForDocker.js';
 import { remoteVariables } from './selectRunner.js';
+import { languages } from './languages.js';
 
 const CLIENT = fileURLToPath(new URL('./remoteClient.js', import.meta.url));
 
 // Only native inputs travel to the runner; the application's JavaScript and credential files stay on the
-// machine. A cargo target folder stays on the runner, and only the static libraries crossbind links come back from it.
+// machine. A language's build folder, as cargo's target folder, stays on the runner, and only the static libraries
+// crossbind links come back from it: the runner takes one such rule.
 export const REMOTE_EXCLUDE_RULES = Object.freeze({
     dirs: Object.freeze(['node_modules', '.git']),
     files: Object.freeze(['.env', '.env.*', '.npmrc', '.yarnrc', '.yarnrc.yml', '.netrc']),
     extensions: Object.freeze(['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.jsx', '.tsx']),
-    serverOnly: Object.freeze({ names: Object.freeze(['target', 'target-mt']), marker: 'Cargo.toml', keep: Object.freeze(['*/release/*.a']) }),
+    serverOnly: languages().map(({ serverOnly }) => serverOnly).find(Boolean),
 });
 
 const TOKEN_VARIABLE = 'CROSSBIND_TOKEN';

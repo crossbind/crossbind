@@ -8,7 +8,7 @@ import getEnv from './getEnv.js';
 import buildJs from './buildJs.js';
 import copyWasmNotices, { hasWasmNotices } from './wasmNotices.js';
 import state from '../state/index.js';
-import resolveEmbindRustRoot from '../utils/resolveEmbindRust.js';
+import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
@@ -114,41 +114,31 @@ function pointPthreadSpawn(target) {
 export default async function buildWasm(target, options = {}) {
     const isProd = target.buildType === 'release';
 
-    // Cargo packages only stage their staticlib; the consuming app links and bundles it.
-    if (state.config.export.type === 'cargo') {
-        logger.info(`[${target.path}] wasm+js skipped (cargo package - staticlib only)`);
+    const staticlibSkip = packageStepSkip(state.config, target, 'wasm+js');
+    if (staticlibSkip) {
+        logger.info(staticlibSkip);
         return false;
     }
 
     const {
-        libs, appRustLibs, wholeArchiveAll, wholeArchiveNames, rustKeepFlags, hasRust,
+        libs, wholeArchiveAll, wholeArchiveNames, keepFlags, languageLink,
     } = getLinkInputs(target, {
         // wasm-ld's -u does NOT pull archive members (it just leaves an import);
         // --export forces the symbol to resolve, dragging the registration object in.
-        keepFlag: (name) => `-Wl,--export=crossbind_keep_${name}`,
+        keepFlag: (symbol) => `-Wl,--export=${symbol}`,
     });
-    // The whole-archived app super-staticlib and a lazily-pulled package bridge object each
-    // carry rustc's allocator/panic shims (codegen-units=1 places them in the same object as
-    // the pulled registrations). They are bit-identical toolchain synthetics; Mach-O dedups
-    // them as weak defs, wasm-ld sees strong duplicates - allow them for this combination only.
-    if (appRustLibs.length > 0 && rustKeepFlags.length > 0) {
-        rustKeepFlags.push('-Wl,--allow-multiple-definition');
-    }
     const linkLibs = buildLinkLibArgs(libs, { wholeArchiveAll, wholeArchiveNames });
 
-    // Any Rust archive in the link needs the web adapter TU: it provides the flat
-    // crossbind_embind_* C-ABI (typeid getters + passthroughs to emscripten's embind).
-    // The adapter ships in @crossbind/core-embind-rust (declared by the consumer, resolved here).
-    const rustSources = hasRust ? [`${resolveEmbindRustRoot()}/adapters/web.cpp`] : [];
+    // A language in the link brings its adapter TU, as Rust's web.cpp gives the flat crossbind_embind_* C ABI.
+    const languageSources = languageLink.sources('wasm');
 
     const binary = getData('binary', target);
-    const emccFlags = [...(binary?.emccFlags || []), ...rustKeepFlags];
-    // Rust code expects a native-sized stack (rustc's own wasm targets reserve 1 MiB) where
-    // emscripten reserves 64 KiB, and a wasm stack has no guard page: an overflow overwrites static
-    // data without a trap. A size set in the config stays; a debug build also checks for overflow.
-    if (hasRust) {
+    const emccFlags = [...(binary?.emccFlags || []), ...keepFlags, ...languageLink.wasmFlags];
+    // The stack a language's code expects (rust/index.js's link): a wasm stack has no guard page, so an overflow
+    // overwrites static data without a trap. A size set in the config stays; a debug build also checks for overflow.
+    if (languageLink.stack) {
         const set = emccFlags.join(' ');
-        if (!/-s\s*(?:STACK_SIZE|TOTAL_STACK)=/.test(set)) emccFlags.push('-sSTACK_SIZE=1MB');
+        if (!/-s\s*(?:STACK_SIZE|TOTAL_STACK)=/.test(set)) emccFlags.push(`-sSTACK_SIZE=${languageLink.stack}`);
         if (!isProd && !/-s\s*STACK_OVERFLOW_CHECK=/.test(set)) emccFlags.push('-sSTACK_OVERFLOW_CHECK=1');
     }
 
@@ -211,7 +201,7 @@ export default async function buildWasm(target, options = {}) {
         // The JS the link step writes carries the env.
         env: getEnv(target),
         runtime: getFilesFingerprint(runtimeAssets),
-        rustSources: getFilesFingerprint(rustSources),
+        languageSources: getFilesFingerprint(languageSources),
     }));
     const linkChanged = !fs.existsSync(linkFingerprintFile)
         || fs.readFileSync(linkFingerprintFile, { encoding: 'utf8' }) !== linkFingerprint;
@@ -237,7 +227,7 @@ export default async function buildWasm(target, options = {}) {
             // '-lwebsocket.js', '-sPROXY_POSIX_SOCKETS', '-sWEBSOCKET_DEBUG=1', '-sJSPI', '-g', '-sWASMFS',
             '-s', 'FORCE_FILESYSTEM=1',
             '-sEXPORT_NAME=Module2', // '-pthread', '-sPTHREAD_POOL_SIZE=5',
-            ...linkLibs, ...rustSources, `${state.config.paths.cli}/assets/cpp-runtime/browser.cpp`,
+            ...linkLibs, ...languageSources, `${state.config.paths.cli}/assets/cpp-runtime/browser.cpp`,
             '-s', 'WASM=1', '-s', 'MODULARIZE=1', '-s', 'DYNAMIC_EXECUTION=0',
             '-s', 'RESERVED_FUNCTION_POINTERS=200', // '-s', 'FORCE_FILESYSTEM=1',
             '-s', 'ALLOW_MEMORY_GROWTH=1',
@@ -292,9 +282,9 @@ export default async function buildWasm(target, options = {}) {
             ...(isProd ? ['-O3'] : []),
             ...emccFlags,
             '-sEXPORT_NAME=Module2',
-            // rustSources carries the embind-rust adapter TU (emval/json/tid hooks); without
+            // languageSources carries a language's adapter TU (Rust's emval/json/tid hooks); without
             // it any linked Rust package archive fails with undefined crossbind_* symbols.
-            ...linkLibs, ...rustSources,
+            ...linkLibs, ...languageSources,
             '-s', 'WASM=1', '-s', 'MODULARIZE=1', '-s', 'DYNAMIC_EXECUTION=0',
             '-s', 'RESERVED_FUNCTION_POINTERS=200',
             '-s', 'ALLOW_MEMORY_GROWTH=1',
@@ -332,7 +322,7 @@ export default async function buildWasm(target, options = {}) {
             ...emccFlags,
             // '-s', 'FETCH', '-sJSPI', '-pthread', '-sPTHREAD_POOL_SIZE=5',
             '-s', 'FORCE_FILESYSTEM=1',
-            ...linkLibs, ...rustSources, `${state.config.paths.cli}/assets/cpp-runtime/node.cpp`,
+            ...linkLibs, ...languageSources, `${state.config.paths.cli}/assets/cpp-runtime/node.cpp`,
             // node.cpp answers fsync and fdatasync for host files.
             '-Wl,--wrap=__wasi_fd_sync', '-Wl,--wrap=__syscall_fdatasync',
             '-s', 'WASM=1', '-s', 'MODULARIZE=1', '-s', 'DYNAMIC_EXECUTION=0',

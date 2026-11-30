@@ -6,8 +6,8 @@ import { parseCppSurface, emitCppDts } from '../utils/cppDts.js';
 import { headerAliases } from '../utils/boundHeaders.js';
 import { runtimeEntryModule, uniqueBindings } from '../utils/runtimeEntries.js';
 
-function namesOf({ file, bridge, names: rustNames }) {
-    if (rustNames) return rustNames;
+function namesOf({ file, bridge, names: languageNames }) {
+    if (languageNames) return languageNames;
     const names = loadJson(`${bridge}.exports.json`);
     if (!names) throw new Error(`crossbind: ${file} left no export list beside its bridge (${bridge}.exports.json).`);
     return [...names, ...headerAliases(fs.readFileSync(file, 'utf8'), names)];

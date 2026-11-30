@@ -1,8 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import state from '../state/index.js';
-import { parseCargoImport, writeCargoMarker } from '../utils/cargoImport.js';
-import { cratesOf, sourceOfImport, resolveSourceHeader } from '../utils/packageSourceImport.js';
+import { languageOfPackage, languageOfScheme } from '../utils/languages.js';
+import { roleOf } from '../utils/languageRoles.js';
+import { sourceOfImport, resolveSourceHeader } from '../utils/packageSourceImport.js';
 import refreshPackageSources from '../state/refreshPackageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
 
@@ -80,18 +80,14 @@ function getFolderCandidates(pkg, alias) {
 }
 
 export default function getDependFilePath(source, target) {
-    // `cargo:<crate>[/<module>...]` imports (the node:/npm: convention for a non-npm store)
-    // resolve to a generated marker .rs; the transformer turns it into the crate-import bridge
-    // (no surface file, no package). The scheme is unambiguous, so npm names never collide and
-    // an undeclared crate is a hard, actionable error instead of a silent npm fallthrough.
-    if (source.startsWith('cargo:')) {
-        const cargoImport = parseCargoImport(source);
-        if (!Object.hasOwn(cratesOf(state.config), cargoImport.crateName)) {
-            throw new Error(`crossbind: '${source}' is not declared - add '${cargoImport.crateName}' to packages.cargo in crossbind.config.`);
-        }
-        const marker = writeCargoMarker(state.config.paths.cache, cargoImport);
-        existsCache.set(marker, true);
-        return marker;
+    // A language's scheme, as cargo:<crate>[/<module>...] (the node:/npm: convention for a non-npm store), resolves to
+    // what the language makes of it, a file the transformer turns into the JS proxy module, and never falls through to
+    // npm.
+    const language = languageOfScheme(source);
+    if (language) {
+        const file = roleOf(language).resolve(source, { config: state.config });
+        existsCache.set(file, true);
+        return file;
     }
 
     // `<source>:<package>/<header>`, as conan:zlib/zlib.h, names a header of a declared package of a package
@@ -109,11 +105,11 @@ export default function getDependFilePath(source, target) {
     const tried = [];
 
     for (const { pkg, alias, relativePath } of matches) {
-        // A cargo package's bare import resolves to its crate root source; the bundler
-        // transformer then turns that .rs into the generated JS proxy module (Rust's .h analog).
-        if (pkg.export?.type === 'cargo' && relativePath === '') {
-            const libRs = path.resolve(pkg.paths.project, pkg.export.crate ?? 'crate', 'src/lib.rs');
-            if (existsCached(libRs)) return libRs;
+        // A language's package's bare import resolves to its entry, as a Rust crate's root source; the bundler
+        // transformer then turns it into the generated JS proxy module, a header's analog.
+        if (languageOfPackage(pkg) && relativePath === '') {
+            const entry = languageOfPackage(pkg).entry(pkg);
+            if (existsCached(entry)) return entry;
         }
         const prebuiltRoot = `${pkg.paths.output}/prebuilt/${target.path}`;
         // Skip packages that don't produce artifacts for this target — multiple

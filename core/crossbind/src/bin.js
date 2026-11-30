@@ -45,12 +45,13 @@ import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbi
 import logger from './utils/logger.js';
 import pullDockerImage, { getDockerImage, getDockerContainerName } from './utils/pullDockerImage.js';
 import { buildTools } from './utils/buildTools.js';
+import { languages } from './utils/languages.js';
+import { roleOf } from './utils/languageRoles.js';
 import { toolsRunArgs } from './utils/toolImages.js';
 import {
     RUNNER_PLATFORMS, RUNNER_ROLES, assertRunnerInit, chooseRunnerTools, connectCommands, deleteRunner, deploySteps, initRunner, newRunnerToken,
     runnerHostPort, startRunner, toolsNote,
 } from './actions/runnerCommands.js';
-import { cargoHome } from './utils/runCargo.js';
 import { containerRootOf, sourceRoot } from './utils/runPackageSource.js';
 import { importSchemesOf, sourceNamesOf } from './utils/packageSources.js';
 import { cleanDepsCache } from './utils/dependencyRebuild.js';
@@ -359,8 +360,9 @@ imageArgument(commandDocker.command('create').description('create docker contain
         // Google ships the linux NDK for x86_64 only, so an android or android-app container is always amd64.
         const platform = ['android', 'android-app'].includes(image) ? 'linux/amd64' : undefined;
         const sources = sourceNamesOf(state.config);
+        const languageMounts = languages().flatMap((language) => roleOf(language).containerMounts());
         // Docker on Linux makes a missing mount source owned by root, which the user's builds cannot write.
-        [cargoHome(), ...sources.map((name) => sourceRoot(name))].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+        [...languageMounts.map(({ source }) => source), ...sources.map((name) => sourceRoot(name))].forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
         // The tools the project's builds need, as Rust's for a project with Rust: a step in a container made without one
         // stops, naming how to make it again.
         const tools = buildTools(image).filter((tool) => tool.isNeededBy(state.config));
@@ -370,9 +372,9 @@ imageArgument(commandDocker.command('create').description('create docker contain
             ...(platform ? ['--platform', platform] : []),
             '--name', dockerContainerName(image),
             '-v', `${state.config.paths.base}:/tmp/crossbind/live`,
-            // Cargo's registry cache, shared with host builds and with every other project, and each package
-            // source's store and work directories, which every other container build of it uses.
-            '-v', `${cargoHome()}:/var/cache/crossbind/cargo`,
+            // A language's caches, as cargo's registry cache, shared with host builds and with every other project,
+            // and each package source's store and work directories, which every other container build of it uses.
+            ...languageMounts.flatMap(({ source, target }) => ['-v', `${source}:${target}`]),
             ...sources.flatMap((name) => ['-v', `${sourceRoot(name)}:${containerRootOf(name)}`]),
             ...toolsRunArgs(tools, getDockerImage(image, platform)),
             getDockerImage(image, platform),

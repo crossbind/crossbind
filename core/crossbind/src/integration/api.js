@@ -19,7 +19,7 @@ import {
 import { PREVIEW_MODULE_ID, previewModuleSource } from '../utils/previewModule.js';
 import appDevSession from './appDevSession.js';
 import bindHeaderImports from './bindHeaderImports.js';
-import getCrossbindScript, { getRustJsScript } from './getCrossbindScript.js';
+import getCrossbindScript, { getLanguageScript } from './getCrossbindScript.js';
 import getDependFilePath from './getDependFilePath.js';
 import {
     ISOLATION_HEADERS, createLinker, devChange, outputsOf, serveOutputs, writeOutputs,
@@ -27,9 +27,11 @@ import {
 import {
     NO_WEB_TARGET, appTargets, nativeTarget, webTargets,
 } from './pageTargets.js';
+import { languageOfFile, languageOfPackage } from '../utils/languages.js';
 
 function kindOf(file) {
-    if (file.endsWith('.rs')) return 'rust';
+    const language = languageOfFile(file);
+    if (language) return language.name;
     const { header, module, source } = state.config.ext;
     const has = (extensions) => extensions.some((extension) => file.endsWith(`.${extension}`));
     if (has(header)) return 'header';
@@ -51,11 +53,12 @@ function filesUnder(dir) {
 // run in other directories. One it gives absolute stays as it is: on Windows, resolving /dist would put a drive in it.
 const fromTool = (dir) => (upath.isAbsolute(dir) ? dir : upath.resolve(dir));
 
-// A Rust package ships no JS entry, so a tool that resolves a bare import as Node does finds its crate root instead.
+// A language's package ships no JS entry, so a tool that resolves a bare import as Node does finds its entry instead,
+// as a Rust package's crate root.
 function rustPackages() {
     return (state.config.allDependencies ?? [])
-        .filter((dep) => dep.export?.type === 'cargo' && dep.package?.name)
-        .map((dep) => ({ name: dep.package.name, entry: upath.resolve(dep.paths.project, dep.export.crate ?? 'crate', 'src/lib.rs') }))
+        .filter((dep) => languageOfPackage(dep) && dep.package?.name)
+        .map((dep) => ({ name: dep.package.name, entry: upath.toUnix(languageOfPackage(dep).entry(dep)) }))
         .filter(({ entry }) => fs.existsSync(entry));
 }
 
@@ -186,10 +189,10 @@ export default function integrationApi() {
         prepare,
         // `atBase`: the integration serves the glue at `base` itself, which a bundler's public path then does not replace.
         transform(file, target, { base = '/', liveExports = false, atBase = false } = {}) {
+            // A language's file needs no bridge file: its native bridge is its package's, or the app's own, which its
+            // surface writes, and this emits only the JS proxy module.
+            if (languageOfFile(file)) return getLanguageScript(target, file, { base, atBase });
             const kind = kindOf(file);
-            // A Rust surface needs no bridge file: its native bridge is the package's generated companion crate, or the
-            // app's own, and this emits only the JS proxy module.
-            if (kind === 'rust') return getRustJsScript(target, file, { base, atBase });
             if (kind !== 'header' && kind !== 'module') return null;
             const bridge = createBridgeFile(file, target);
             bridges.add(bridge);

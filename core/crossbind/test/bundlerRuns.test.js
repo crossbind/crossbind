@@ -31,7 +31,7 @@ vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
 vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../src/actions/isSourceNewer.js', () => ({ default: () => false }));
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: async () => null }));
-vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => HEADER_MODULE, getRustJsScript: vi.fn() }));
+vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => HEADER_MODULE, getLanguageScript: vi.fn() }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: () => undefined }));
 
 const { default: crossbind } = await import('../src/index.js');

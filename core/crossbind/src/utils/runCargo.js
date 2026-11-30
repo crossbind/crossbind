@@ -67,7 +67,7 @@ const CONFIG_NAMES = ['config.toml', 'config'];
 
 // Where the image puts CARGO_HOME (base.Dockerfile), and a directory outside any project so
 // cargo's upward config search finds nothing.
-const CONTAINER_CARGO_HOME = '/var/cache/crossbind/cargo';
+export const CONTAINER_CARGO_HOME = '/var/cache/crossbind/cargo';
 const CONTAINER_CWD = '/tmp/crossbind-cargo';
 // What the host reads out of the registry a remote runner keeps: crate sources, for bridge generation, one
 // folder per crate version or git revision.

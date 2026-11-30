@@ -25,6 +25,7 @@ import { unpackPackages } from './linuxPackages.js';
 import { APPLE_SIGNING, appleSigning, notarizeApp } from './appleSigning.js';
 import { WINDOWS_SIGNING, signWindows, windowsSigning } from './windowsSigning.js';
 import state from '../state/index.js';
+import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import findFiles from '../utils/findFiles.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
@@ -539,8 +540,9 @@ export default async function buildApp(target, { bridges = [], force = false } =
         logger.info(`[${target.path}] app skipped (macOS and iOS apps build on a macOS host)`);
         return false;
     }
-    if (state.config.export.type === 'cargo') {
-        logger.info(`[${target.path}] app skipped (cargo package - staticlib only)`);
+    const staticlibSkip = packageStepSkip(state.config, target, 'app');
+    if (staticlibSkip) {
+        logger.info(staticlibSkip);
         return false;
     }
     // A desktop host's title and window, a Windows one's version, the app's icon and its extensions with their options, as

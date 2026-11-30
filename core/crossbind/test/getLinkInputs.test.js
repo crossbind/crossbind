@@ -59,8 +59,8 @@ describe('getLinkInputs', () => {
         ]);
         expect(inputs.wholeArchiveAll).toBe(false);
         expect([...inputs.wholeArchiveNames]).toEqual([]);
-        expect(inputs.rustKeepFlags).toEqual([]);
-        expect(inputs.hasRust).toBe(false);
+        expect(inputs.keepFlags).toEqual([]);
+        expect(inputs.languageLink.isPresent).toBe(false);
     });
 
     // No crate there reads as "none declared", and every crate bridge of the cache is pruned before the link.
@@ -115,9 +115,9 @@ describe('getLinkInputs', () => {
 
         const inputs = getLinkInputs(target, { keepFlag });
 
-        expect(inputs.rustKeepFlags).toEqual(['KEEP:generated']);
+        expect(inputs.keepFlags).toEqual(['KEEP:crossbind_keep_generated']);
         expect([...inputs.wholeArchiveNames]).toEqual(['manual']);
-        expect(inputs.hasRust).toBe(true);
+        expect(inputs.languageLink.isPresent).toBe(true);
     });
 
     test('loads the app super-crate whole, ahead of the project archive', () => {
@@ -126,9 +126,9 @@ describe('getLinkInputs', () => {
         const inputs = getLinkInputs(target, { keepFlag });
 
         expect(inputs.libs[1]).toBe(`${work}/cache/libcrossbind_app_super.a`);
-        expect(inputs.appRustLibs).toEqual([`${work}/cache/libcrossbind_app_super.a`]);
+        expect(inputs.languageLink.archives).toEqual([`${work}/cache/libcrossbind_app_super.a`]);
         expect([...inputs.wholeArchiveNames]).toEqual(['crossbind_app_super']);
-        expect(inputs.hasRust).toBe(true);
+        expect(inputs.languageLink.isPresent).toBe(true);
     });
 
     test('pins the app super-crate by symbol on Windows, where lld cannot load it whole', () => {
@@ -136,8 +136,8 @@ describe('getLinkInputs', () => {
 
         const inputs = getLinkInputs({ ...target, platform: 'win32', path: 'win32-x64-mt-release' }, { keepFlag });
 
-        expect(inputs.rustKeepFlags).toEqual(['KEEP:crossbind_app_super']);
+        expect(inputs.keepFlags).toEqual(['KEEP:crossbind_keep_crossbind_app_super']);
         expect([...inputs.wholeArchiveNames]).toEqual([]);
-        expect(inputs.hasRust).toBe(true);
+        expect(inputs.languageLink.isPresent).toBe(true);
     });
 });

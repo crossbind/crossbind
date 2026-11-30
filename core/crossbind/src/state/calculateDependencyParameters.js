@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import logger from '../utils/logger.js';
+import { languageOfPackage } from '../utils/languages.js';
 
 export default function calculateDependencyParameters(config) {
     const sourceFilter = (d) => d === config || d.export.type === 'source';
@@ -25,9 +26,9 @@ export default function calculateDependencyParameters(config) {
         });
     });
 
-    // Cargo packages expose the same generated dist/prebuilt CMakeLists as cmake packages, so
+    // A language's packages expose the same generated dist/prebuilt CMakeLists as cmake packages, so
     // they join the cmake depends graph (this is how their .a reaches the android link).
-    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || d.export.type === 'cargo') && d.paths.cmake !== config.paths.cliCMakeListsTxt;
+    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || languageOfPackage(d)) && d.paths.cmake !== config.paths.cliCMakeListsTxt;
     let cmakeDepends = [];
     setPath(cmakeDepends, config, 'this', cmakeFilter);
     cmakeDepends = [...new Set(cmakeDepends)];
@@ -38,12 +39,12 @@ export default function calculateDependencyParameters(config) {
 
     // A dependency that resolves to no prebuilt for this target drops out of the link list.
     // For platform-split packages (a port's -android / -ios sibling) that is normal - only one
-    // of them serves any given build. A cargo package has no such split: one package carries
+    // of them serves any given build. A language's package has no such split: one package carries
     // every target, so a missing one means its artifacts were never built, and linking without
     // it produces a binary that builds clean and dies at init.
     const assertDependsBuilt = (target, variants) => {
         cmakeDepends.filter((d) => !d.functions.isEnabled(target, variants)).forEach((d) => {
-            if (d.export.type === 'cargo') {
+            if (languageOfPackage(d)) {
                 throw new Error(`crossbind: dependency "${d.general.name}" has no prebuilt for ${target.path} `
                     + `(looked in ${d.paths.cmakeDir}). Build it for this target before building the app.`);
             }
