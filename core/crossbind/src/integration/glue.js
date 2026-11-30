@@ -10,7 +10,8 @@ import isSourceNewer from '../actions/isSourceNewer.js';
 import { isAppSource } from '../utils/appSources.js';
 import withDirLock from '../utils/dirLock.js';
 import { getFileHash } from '../utils/hash.js';
-import { getRustJsScript } from './getCrossbindScript.js';
+import { languageOfFile } from '../utils/languages.js';
+import { getLanguageScript } from './getCrossbindScript.js';
 import { ISOLATION_HEADERS } from './isolationHeaders.js';
 
 export { ISOLATION_HEADERS };
@@ -137,10 +138,10 @@ export async function devChange(file, { kindOf, bridges, release, debug }) {
         createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
     } else if (kind === 'source') {
         createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
-    } else if (kind === 'rust') {
-        // The surface is parsed again so the bridge crate and .d.ts follow a changed API; cargo sees the edit itself, and
-        // buildWasm rebuilds the app's super-crate before it links.
-        getRustJsScript(debug, file);
+    } else if (languageOfFile(file)) {
+        // The surface is read again so the bridge and .d.ts follow a changed API; the language's build sees the edit
+        // itself before buildWasm links.
+        getLanguageScript(debug, file);
     } else {
         const headers = isAppSource(project, file) ? rebindHeaders(bridges, release) : null;
         return headers ? { headers } : null;

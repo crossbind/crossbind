@@ -4,7 +4,8 @@ import state from '../state/index.js';
 import createBridgeFile from './createInterface.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
-import { getRustSymbols } from '../integration/getCrossbindScript.js';
+import { getLanguageNames } from '../integration/getCrossbindScript.js';
+import { languageOfFile } from '../utils/languages.js';
 import { findNativeImportsIn, nativeSpecifierTest, schemeTest } from '../utils/nativeImports.js';
 import { importSchemesOf } from '../utils/packageSources.js';
 
@@ -63,11 +64,11 @@ export function findAppNativeImports(targets) {
     return imports;
 }
 
-// The imported files no bridge of the build covers yet, bound the way a bundler plugin binds what it transforms. A Rust
-// import has no bridge file: its crate links through buildAppRustCrates or its package, so it brings its names.
+// The imported files no bridge of the build covers yet, bound the way a bundler plugin binds what it transforms. A
+// language's import has no bridge file: its build links it, so it brings its names.
 export function createImportedBridges(bound, imports) {
     const boundFiles = new Set(bound.map(({ file }) => realPath(file)));
-    return [...imports.values()].filter(({ file }) => !boundFiles.has(file)).map(({ file, target }) => (file.endsWith('.rs')
-        ? { file, names: getRustSymbols(file) }
+    return [...imports.values()].filter(({ file }) => !boundFiles.has(file)).map(({ file, target }) => (languageOfFile(file)
+        ? { file, names: getLanguageNames(file) }
         : { file, bridge: createBridgeFile(file, target) }));
 }

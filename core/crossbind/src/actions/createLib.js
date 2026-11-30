@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import replace from 'replace';
 import getData from './getData.js';
 import run from './run.js';
-import buildCargo from './buildCargo.js';
-import { cargoTripleFor } from '../utils/cargoTarget.js';
 import getCmakeParameters from './getCmakeParameters.js';
 import state from '../state/index.js';
+import { languageOfPackage } from '../utils/languages.js';
+import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
 import { WASI_EMULATION_LIBS, WASI_LINK_LIBS, wasiCFlags, wasiCxxFlags } from '../utils/wasiToolchain.js';
 import { stageWasiHttpInclude, wasiHttpHeader } from '../utils/wasiHttp.js';
@@ -80,19 +80,21 @@ export default function createLib(target, fileType, options = {}) {
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
 
-    // Rust packages build with cargo on the host and stage the .a like any other prebuilt; the
-    // normal prebuilt-link machinery then links it for every platform (no SWIG bridge for Rust).
-    // Runs BEFORE the existence cache below: cargo is the incremental cache, and an existence
-    // skip would keep serving a stale staged .a after crate source edits.
-    if (state.config.export?.type === 'cargo') {
-        // Platforms with no cargo triple (wasi, ...) are skipped, so a plain `crossbind build`
+    // A language's package builds with the language's own build and stages its archive like any other prebuilt; the
+    // normal prebuilt-link machinery then links it for every platform (no SWIG bridge). Runs BEFORE the existence
+    // cache below: the language's build is the incremental cache, and an existence skip would keep serving a stale
+    // archive after source edits.
+    const language = languageOfPackage(state.config);
+    if (language) {
+        // A platform the language does not build, as a Rust package's wasi, is skipped, so a plain `crossbind build`
         // still completes every other platform instead of dying on the first unsupported one.
-        if (!cargoTripleFor(target)) {
-            logger.info(`[${target.path}] cargo package skipped (no cargo triple for this platform)`);
+        const skip = roleOf(language).packageSkip(target);
+        if (skip) {
+            logger.info(`[${target.path}] ${skip}`);
             return false;
         }
         logger.startStep(target, fileType);
-        const changed = buildCargo(target, libdir);
+        const changed = roleOf(language).buildPackage(target, libdir);
         if (fingerprint !== null) fs.writeFileSync(fingerprintFile, fingerprint);
         fs.writeFileSync(flagsFingerprintFile, flagsFingerprint);
         return changed;

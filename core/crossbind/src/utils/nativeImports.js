@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import appSourceFiles from './appSources.js';
+import { languageFileEndings } from './languages.js';
 
 // Static imports and re-exports, side-effect imports, and import() or require() of a literal. A specifier
 // built at run time is not found.
@@ -9,7 +10,7 @@ export function findImportSpecifiers(text) {
     return [...new Set([...text.matchAll(IMPORT_SPECIFIER)].map((match) => match[2]))];
 }
 
-export const nativeExtensions = ({ header, module }) => [...header, ...module, 'rs'];
+export const nativeExtensions = ({ header, module }) => [...header, ...module, ...languageFileEndings()];
 
 // Whether a specifier opens with one of the schemes an import names a store by, as cargo: and conan: are.
 export const schemeTest = (schemes) => {

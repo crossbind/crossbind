@@ -13,13 +13,12 @@ import getEnv from './getEnv.js';
 import resetCMakeCacheForSource from '../utils/resetCMakeCacheForSource.js';
 import { suppressNodeBuiltinWarnings } from './buildJs.js';
 import state from '../state/index.js';
+import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from '../utils/resolveEmbindNapi.js';
 import scopedEmbind from '../utils/scopedEmbind.js';
-import resolveEmbindRustRoot from '../utils/resolveEmbindRust.js';
-import { rustStdLibsFor } from '../utils/cargoTarget.js';
 import copyNativeNotices from './nativeNotices.js';
 
 const cpuCount = Math.max(1, os.cpus().length - 1);
@@ -48,24 +47,26 @@ function readFiles(dir, folder = '') {
 export function linkInputs(target, { bridge } = {}) {
     const isMachO = ['darwin', 'ios'].includes(target.platform);
     const {
-        libs, appRustLibs, wholeArchiveAll, wholeArchiveNames, rustKeepFlags, hasRust,
+        libs, wholeArchiveAll, wholeArchiveNames, keepFlags, languageLink,
     } = getLinkInputs(target, {
         // The linker loads the archive member that defines a -u symbol; Mach-O prefixes C names with _.
-        keepFlag: (name) => `-Wl,-u,${isMachO ? '_' : ''}crossbind_keep_${name}`,
+        keepFlag: (symbol) => `-Wl,-u,${isMachO ? '_' : ''}${symbol}`,
         bridge,
     });
-    // The app's Rust goes first: what a package's kept member needs from std and rustc's allocator shims is then
-    // already the app's, and the package's own copies stay in its archive instead of defining them twice.
-    const ordered = [...appRustLibs, ...libs.filter((lib) => !appRustLibs.includes(lib))];
+    // The app's own code of a language goes first: what a package's kept member needs from the language's runtime, as
+    // Rust's std and rustc's allocator shims, is then already the app's, and the package's own copies stay in its
+    // archive instead of defining them twice.
+    const { archives } = languageLink;
+    const ordered = [...archives, ...libs.filter((lib) => !archives.includes(lib))];
     const linkArgs = [
         ...buildLinkLibArgs(ordered, { wholeArchiveAll, wholeArchiveNames, forceLoad: isMachO }),
-        ...rustKeepFlags,
+        ...keepFlags,
         // The system libraries the archives need, declared by the packages that bring them in.
         ...(getData('binary', target)?.addonFlags ?? []),
-        ...(hasRust ? rustStdLibsFor(target) : []),
+        ...languageLink.systemLibs,
     ];
-    // The addon runs embind-jsi, so Rust packages bind through the adapter React Native links.
-    const extraSources = hasRust ? [`${resolveEmbindRustRoot()}/adapters/jsi.cpp`] : [];
+    // The addon runs embind-jsi, so a language's packages bind through the adapter React Native links.
+    const extraSources = languageLink.sources('native');
     return { libs, linkArgs, extraSources };
 }
 
@@ -138,8 +139,9 @@ export default async function buildNode(target, options = {}) {
         logger.info(`[${target.path}] addon skipped (macOS addons build on a macOS host)`);
         return false;
     }
-    if (state.config.export.type === 'cargo') {
-        logger.info(`[${target.path}] addon skipped (cargo package - staticlib only)`);
+    const staticlibSkip = packageStepSkip(state.config, target, 'addon');
+    if (staticlibSkip) {
+        logger.info(staticlibSkip);
         return false;
     }
 

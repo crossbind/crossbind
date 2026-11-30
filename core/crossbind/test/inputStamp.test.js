@@ -3,9 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import {
-    collectInputFiles, collectRustBridgeFiles, collectRustSources, computeInputStamp,
-} from '../src/utils/inputStamp.js';
+import { collectInputFiles, computeInputStamp } from '../src/utils/inputStamp.js';
+import { collectRustBridgeFiles, collectRustSources } from '../src/utils/rustSources.js';
 
 describe('inputStamp', () => {
     let root;

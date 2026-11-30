@@ -1,3 +1,5 @@
+import { languageSchemes } from './languages.js';
+
 // What a publisher, an installer, a package source and a command of an extension's give, as crossbind takes them.
 
 // A name prefixes the extension's functions and names its C++ entry, crossbind_extension_<name>.
@@ -116,14 +118,15 @@ export function checkedInstaller(installer, where) {
 const PACKAGE_SOURCE_STEPS = ['check', 'inputs', 'install'];
 const PACKAGE_SOURCE_KEYS = ['storeUnits', ...PACKAGE_SOURCE_STEPS];
 // A package source's name starts its imports, its key in crossbind.config.js and its folders beside crossbind's own:
-// one word, and none that means something there already: an import scheme of a bundler or a runtime, a folder of
-// crossbind's, or a device's name, which Windows gives no folder.
+// one word, and none that means something there already: a language's import scheme, an import scheme of a bundler or
+// a runtime, a folder of crossbind's, or a device's name, which Windows gives no folder.
 const SOURCE_NAME = /^[a-z][a-z0-9]*$/;
 const KEPT_SOURCE_NAMES = [
-    'cargo', 'node', 'file', 'data', 'http', 'https', 'npm', 'virtual', 'blob', 'bun', 'deno', 'jsr', 'cloudflare', 'workerd',
+    'node', 'file', 'data', 'http', 'https', 'npm', 'virtual', 'blob', 'bun', 'deno', 'jsr', 'cloudflare', 'workerd',
     'all', 'android', 'build', 'cache', 'config', 'deps', 'hermes', 'keys', 'secrets', 'sysroots', 'types',
     'con', 'prn', 'aux', 'nul',
 ];
+const keptSourceNames = () => [...languageSchemes(), ...KEPT_SOURCE_NAMES];
 const STORE_SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/;
 // Folders of a source's store that never change once written, as p/*/p names one in each folder of p.
 const isStoreUnit = (unit) => typeof unit === 'string'
@@ -136,8 +139,8 @@ export function checkedPackageSource(packageSource, where, name) {
     if (!isObject(packageSource)) throw new Error(`crossbind: ${where} is no object.`);
     const unknown = Object.keys(packageSource).find((key) => !PACKAGE_SOURCE_KEYS.includes(key));
     if (unknown) throw new Error(`crossbind: ${where} takes ${PACKAGE_SOURCE_KEYS.join(', ')}; ${unknown} is none of them.`);
-    if (!SOURCE_NAME.test(name) || KEPT_SOURCE_NAMES.includes(name)) {
-        throw new Error(`crossbind: ${where} makes ${name} the name of a package source, which starts its imports, as ${name}:<package>/<header>: one word of lowercase letters and digits, and none of ${KEPT_SOURCE_NAMES.join(', ')}.`);
+    if (!SOURCE_NAME.test(name) || keptSourceNames().includes(name)) {
+        throw new Error(`crossbind: ${where} makes ${name} the name of a package source, which starts its imports, as ${name}:<package>/<header>: one word of lowercase letters and digits, and none of ${keptSourceNames().join(', ')}.`);
     }
     const storeUnits = packageSource.storeUnits ?? [];
     if (!Array.isArray(storeUnits) || !storeUnits.every(isStoreUnit)) {

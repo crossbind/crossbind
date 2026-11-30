@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { getContentHash, getFileHash } from './hash.js';
-import { collectRustSources } from './inputStamp.js';
+import { collectRustSources } from './rustSources.js';
 import resolveEmbindRustRoot from './resolveEmbindRust.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 

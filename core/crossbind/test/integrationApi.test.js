@@ -41,7 +41,7 @@ vi.mock('../src/actions/getAllBridges.js', () => ({ default: vi.fn(() => ['on-di
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: vi.fn(async () => ({ fileName: 'licenses.json', source: '[]' })) }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({
     default: vi.fn((target, bridge) => `module of ${bridge}`),
-    getRustJsScript: vi.fn((target, file) => `rust module of ${file}`),
+    getLanguageScript: vi.fn((target, file) => `rust module of ${file}`),
 }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn((source) => (source === 'dep/x.h' ? '/deps/x.h' : undefined)) }));
 vi.mock('../src/integration/bindHeaderImports.js', () => ({ default: vi.fn(() => []) }));
@@ -65,7 +65,7 @@ const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js');
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
-const { default: getCrossbindScript, getRustJsScript } = await import('../src/integration/getCrossbindScript.js');
+const { default: getCrossbindScript, getLanguageScript } = await import('../src/integration/getCrossbindScript.js');
 const { checkInstaller, shipApp } = await import('../src/actions/appInstaller.js');
 const { buildProjectApp, emptyAppOutDir, publishApp } = await import('../src/actions/buildApp.js');
 const { guardServer, previewSocketGate } = await import('../src/utils/previewSession.js');
@@ -166,7 +166,7 @@ describe('what a native import becomes', () => {
     test('a Rust surface needs no bridge, and other files are none of crossbind', () => {
         const api = integrationApi();
         expect(api.transform('/project/src/lib.rs', release, { base: '/app/', atBase: true })).toBe('rust module of /project/src/lib.rs');
-        expect(getRustJsScript).toHaveBeenCalledWith(release, '/project/src/lib.rs', { base: '/app/', atBase: true });
+        expect(getLanguageScript).toHaveBeenCalledWith(release, '/project/src/lib.rs', { base: '/app/', atBase: true });
         expect(createBridgeFile).not.toHaveBeenCalled();
         expect(api.transform('/project/src/main.js', release)).toBeNull();
     });
@@ -334,7 +334,7 @@ describe("a dev server's answer to an edit", () => {
         expect(await api.changed(`${work}/src/native.cpp`)).toEqual({});
         expect(createLib).toHaveBeenCalledWith(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
         expect(await api.changed(`${work}/src/lib.rs`)).toEqual({});
-        expect(getRustJsScript).toHaveBeenCalledWith(debug, `${work}/src/lib.rs`);
+        expect(getLanguageScript).toHaveBeenCalledWith(debug, `${work}/src/lib.rs`);
     });
 
     test('an app source binds the headers it imports again, naming them when a bridge changed', async () => {

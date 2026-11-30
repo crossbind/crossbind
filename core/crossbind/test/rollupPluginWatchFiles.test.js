@@ -18,7 +18,7 @@ vi.mock('../src/utils/resolveAppHost.js', () => ({ findAppPageApi: () => pageApi
 vi.mock('../src/utils/appSources.js', () => ({ default: () => ['/project/src/main.js'], isAppSource: () => false }));
 vi.mock('../src/actions/target.js', () => ({ getTargetParams: () => ({}), getFilteredBuildTargets: () => [{ buildType: 'release' }] }));
 vi.mock('../src/actions/createInterface.js', () => ({ default: () => '/project/.crossbind/build/bridge/native.i.cpp' }));
-vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => 'export {};', getRustJsScript: vi.fn() }));
+vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: () => 'export {};', getLanguageScript: vi.fn() }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn() }));
 
 const { default: rollupPlugin } = await import('../../../extensions/rollup/src/plugin.js');

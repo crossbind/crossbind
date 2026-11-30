@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cratesOf } from './packageSourceImport.js';
+import { cratesOf } from '../languages/rust/marks.js';
 import {
     TOOLS_ROOT, copyToolFolder, toolImage, toolPin, toolsRunArgs,
 } from './toolImages.js';

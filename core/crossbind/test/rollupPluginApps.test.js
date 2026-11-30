@@ -46,7 +46,7 @@ vi.mock('../src/actions/buildDependencies.js', () => ({
     },
 }));
 vi.mock('../src/actions/createInterface.js', () => ({ default: vi.fn() }));
-vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: vi.fn(), getRustJsScript: vi.fn() }));
+vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: vi.fn(), getLanguageScript: vi.fn() }));
 
 const { default: rollupPlugin } = await import('../../../extensions/rollup/src/plugin.js');
 const { default: apiHandle } = await import('../src/integration/apiHandle.js');

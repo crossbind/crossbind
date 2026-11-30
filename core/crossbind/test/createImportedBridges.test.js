@@ -3,16 +3,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 
-const { state, createBridgeFile, getRustSymbols, getDependFilePath } = vi.hoisted(() => ({
+const { state, createBridgeFile, getLanguageNames, getDependFilePath } = vi.hoisted(() => ({
     state: { config: {} },
     createBridgeFile: vi.fn(),
-    getRustSymbols: vi.fn(),
+    getLanguageNames: vi.fn(),
     getDependFilePath: vi.fn(),
 }));
 
 vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/actions/createInterface.js', () => ({ default: createBridgeFile }));
-vi.mock('../src/integration/getCrossbindScript.js', () => ({ getRustSymbols }));
+vi.mock('../src/integration/getCrossbindScript.js', () => ({ getLanguageNames }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: getDependFilePath }));
 
 const { findAppNativeImports, createImportedBridges, bindsAppImports } = await import('../src/actions/createImportedBridges.js');
@@ -37,7 +37,7 @@ beforeEach(() => {
     work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-imported-'))));
     state.config = { paths: { project: work }, ext: { header: ['h'], module: ['i'] } };
     createBridgeFile.mockReset().mockImplementation((file) => `${file}.i.cpp`);
-    getRustSymbols.mockReset().mockReturnValue(['Counter']);
+    getLanguageNames.mockReset().mockReturnValue(['Counter']);
     getDependFilePath.mockReset().mockImplementation(undeclared);
 });
 

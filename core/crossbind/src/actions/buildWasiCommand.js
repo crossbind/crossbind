@@ -3,6 +3,7 @@ import run from './run.js';
 import getDependLibs from './getDependLibs.js';
 import getData from './getData.js';
 import state from '../state/index.js';
+import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
@@ -17,8 +18,9 @@ export default async function buildWasiCommand(target, options = {}) {
     const isHttp = target.runtimeEnv === 'http';
     const step = isHttp ? 'wasi http' : 'wasi command';
 
-    if (state.config.export?.type === 'cargo') {
-        logger.info(`[${target.path}] ${step} skipped (cargo packages have no cargo wasi triple)`);
+    const staticlibSkip = packageStepSkip(state.config, target, step);
+    if (staticlibSkip) {
+        logger.info(staticlibSkip);
         return false;
     }
 

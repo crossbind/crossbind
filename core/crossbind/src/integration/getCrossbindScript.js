@@ -1,11 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import getEnv from '../actions/getEnv.js';
 import loadJson from '../utils/loadJson.js';
 import state from '../state/index.js';
-import { parseSurface, createRustBridgeCrate, createCrateImportBridge } from '../utils/rustBridgeGen.js';
-import { parseCargoMarkerName } from '../utils/cargoImport.js';
-import { cratesOf } from '../utils/packageSourceImport.js';
+import { languageOfFile } from '../utils/languages.js';
+import { roleOf } from '../utils/languageRoles.js';
 import { UNBOUND_MESSAGE } from '../assets/js-runtime/adapters/unboundMessage.js';
 
 // `base` is where the bundler serves the app from, as Vite's `base` names it; webpack's public path wins at run time,
@@ -44,69 +41,16 @@ function liveExportsScript() {
     `;
 }
 
-// The Rust analog of a .h import: parse the crate surface and emit the same proxy module
-// (per-symbol lets assigned inside this module's initNative). Vectors come from the owning
-// cargo package's config; classes/enums come from the parsed source.
-export function getRustJsScript(target, rsFile, { base = '/', atBase = false } = {}) {
-    return buildScript(target, getRustSymbols(rsFile), base, atBase);
+// The names a language's file exports, from its surface, which also writes the bridge its build links, as
+// createBridgeFile writes a header's.
+export function getLanguageNames(file) {
+    return roleOf(languageOfFile(file)).surface(file, { config: state.config });
 }
 
-// The names a Rust import exports. An app-local file or a cargo: crate gets its bridge crate here, the way a header
-// gets its bridge from createBridgeFile.
-export function getRustSymbols(rsFile) {
-    // Compare real paths: dependency paths go through node_modules symlinks (pnpm workspaces)
-    // while bundlers hand the transformer the resolved real file.
-    const realCrateDir = (d) => {
-        try { return fs.realpathSync(path.resolve(d.paths.project, d.export.crate ?? 'crate')); } catch (e) { return null; }
-    };
-    const rsReal = fs.realpathSync(rsFile);
-
-    // Marker under <cache>/rust-crates/: a direct crate import - the model comes from the
-    // upstream crate's own source, and the bridge is synthesized against the cargo dependency.
-    const { crateName, modulePath } = parseCargoMarkerName(path.basename(rsReal, '.rs'));
-    const cargoDeps = cratesOf(state.config);
-    if (Object.hasOwn(cargoDeps, crateName)
-        && path.dirname(rsReal) === fs.realpathSync(path.join(state.config.paths.cache, 'rust-crates'))) {
-        const { exports } = createCrateImportBridge({
-            crateName,
-            modulePath,
-            spec: cargoDeps[crateName],
-            cacheDir: state.config.paths.cache,
-            projectDir: state.config.paths.project,
-            dtsMode: state.config.dts,
-            log: () => {},
-        });
-        // A crate registers its public names under per-crate names (two crates may export the
-        // same name), so the proxy exports the clean name and reads the registered one off the module.
-        return exports;
-    }
-
-    const pkg = state.config.allDependencies.find((d) => d.export?.type === 'cargo'
-        && realCrateDir(d) && rsReal.startsWith(`${realCrateDir(d)}${path.sep}`));
-    const model = parseSurface(fs.readFileSync(rsFile, 'utf8'), () => {});
-    const vectors = pkg ? (pkg.export?.bindings?.vectors ?? []) : (state.config.export?.bindings?.vectors ?? []);
-    if (!pkg) {
-        // App-local .rs: synthesize its bridge crate on import (the C++ createBridgeFile analog);
-        // the native builds pick every crate under .crossbind/rust-bridges up and link it.
-        createRustBridgeCrate({
-            rsFile: rsReal,
-            cacheDir: state.config.paths.cache,
-            projectPath: state.config.paths.project,
-            dtsMode: state.config.dts,
-            vectors,
-            cargoDependencies: cratesOf(state.config),
-            log: () => {},
-        });
-    }
-    return [
-        ...model.classes.map((c) => c.name),
-        ...(model.streams ?? []).map((s) => s.name),
-        ...model.enums.map((e) => e.name),
-        ...(model.freeFns ?? []).map((f) => f.jsName),
-        // `pub const`/`pub static` register as module constants, so the proxy exports them too.
-        ...(model.consts ?? []).map((c) => c.name),
-        ...vectors.map((v) => v.name),
-    ];
+// A language's file as a header's import: the same proxy module, with per-symbol lets assigned inside this module's
+// initNative, over the names its surface gives.
+export function getLanguageScript(target, file, { base = '/', atBase = false } = {}) {
+    return buildScript(target, getLanguageNames(file), base, atBase);
 }
 
 function buildScript(target, symbols, base, atBase = false) {

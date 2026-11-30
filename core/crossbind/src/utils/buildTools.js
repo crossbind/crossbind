@@ -1,9 +1,10 @@
-import { rustBuildTool } from './rustTool.js';
+import { languages } from './languages.js';
+import { roleOf } from './languageRoles.js';
 import { toolRef } from './toolImages.js';
 
 // The tool images the builds of a platform image's `role` pin: each with its name, which `--without` takes, its pin,
-// where it goes, the bins it puts first on the PATH and whether a project needs it. Rust's alone so far.
-export const buildTools = (role) => [rustBuildTool(role)].filter(Boolean);
+// where it goes, the bins it puts first on the PATH and whether a project needs it: each language's, as Rust's.
+export const buildTools = (role) => languages().map((language) => roleOf(language).tool(role)).filter(Boolean);
 
 // What a runner of `role` holds: every tool its builds pin, but the ones `without` names.
 export function runnerTools(role, without = []) {

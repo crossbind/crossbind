@@ -4,10 +4,11 @@ import { isNativeSourceNewerThan } from './isSourceNewer.js';
 import createXCFramework from './createXCFramework.js';
 import { getBuildTargets, getFilteredTargetSpec } from './target.js';
 import state from '../state/index.js';
+import { languageOfPackage } from '../utils/languages.js';
+import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
 import findFiles from '../utils/findFiles.js';
 import { getSourceFingerprint, isSourceFingerprintStale, staleTargetDirectories, writeSourceFingerprint } from '../utils/sourceFingerprint.js';
-import { getEmbindRsFingerprint, writeEmbindRsFingerprint } from '../utils/embindRsFingerprint.js';
 import relocatePrebuilt from '../utils/relocatePrebuilt.js';
 import replaceBasePathForDocker, { DOCKER_BASE } from '../utils/replaceBasePathForDocker.js';
 import { writeNativeSourceStamp } from '../utils/nativeSourceStamp.js';
@@ -21,14 +22,14 @@ export default function buildLib(targetParams, options = {}) {
     }
 
     targets.forEach((target) => {
-        // Cargo re-enters the build unconditionally: cargo is the incremental cache, and the
+        // A language's package re-enters the build unconditionally: its build is the incremental cache, and the
         // existence-only skip below would keep serving a stale staged staticlib after source edits.
-        const isCargo = state.config.export?.type === 'cargo';
+        const language = languageOfPackage(state.config);
         const libdir = `${state.config.paths.output}/prebuilt/${target.path}`;
         const sourceFingerprint = getSourceFingerprint(state.config, target);
         const sourceChanged = isSourceFingerprintStale(libdir, sourceFingerprint);
         const nativeChanged = isNativeSourceNewerThan(`${libdir}/lib`);
-        if (isCargo || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)) {
+        if (language || sourceChanged || nativeChanged || !fs.existsSync(`${libdir}/lib`)) {
             if (sourceChanged) {
                 for (const stale of staleTargetDirectories({
                     buildPath: state.config.paths.build,
@@ -54,7 +55,7 @@ export default function buildLib(targetParams, options = {}) {
                 fs.copyFileSync(modulePath, `${state.config.paths.output}/prebuilt/${target.path}/swig/${fileName}`);
             });
             writeSourceFingerprint(libdir, sourceFingerprint);
-            if (isCargo) writeEmbindRsFingerprint(libdir, getEmbindRsFingerprint(target));
+            if (language) roleOf(language).stampPrebuilt(libdir, target);
             isChanged = true;
         } else {
             logger.cachedStep(target, 'lib');
@@ -86,19 +87,16 @@ export default function buildLib(targetParams, options = {}) {
             xcFrameworks.push(...state.config.export.libName.map((l) => `${l}.xcframework`));
             if (!xcFrameworks.some(f => !fs.existsSync(`${state.config.paths.project}/${f}`))) {
                 xcFrameworks.push(...state.config.dependencies.map((d) => d.export.libName.map((l) => `${l}.xcframework`)).flat());
-                // Cargo producers register through an init-array constructor that nothing references,
-                // so the linker would dead-strip it. Generated bridges pin their keep symbol with -u
-                // (NEVER force_load: every Rust staticlib bundles libstd, and fully loading two of
-                // them duplicates thousands of std symbols); manual-bindings crates have no keep
-                // symbol and fall back to force_load - safe only while they are the single loaded
-                // Rust archive in the app.
+                // A language's package links as its role says (rust/index.js's linkMode): by a keep symbol the
+                // linker must not dead-strip, or, where it has none, whole.
                 let ldFlags = '';
-                if (state.config.export?.type === 'cargo') {
-                    const crateLibRs = `${state.config.paths.project}/${state.config.export.crate ?? 'crate'}/src/lib.rs`.replace('/./', '/');
-                    const isManual = fs.existsSync(crateLibRs) && fs.readFileSync(crateLibRs, 'utf8').includes('bindings!');
-                    const flags = state.config.export.libName.map((l) => (isManual
+                const packageLanguage = languageOfPackage(state.config);
+                if (packageLanguage) {
+                    const role = roleOf(packageLanguage);
+                    const isWhole = role.linkMode(state.config) === 'force';
+                    const flags = state.config.export.libName.map((l) => (isWhole
                         ? `-force_load $(PODS_XCFRAMEWORKS_BUILD_DIR)/${state.config.general.name}/lib${l}.a`
-                        : `-Wl,-u,_crossbind_keep_${l}`)).join(' ');
+                        : `-Wl,-u,_${role.keepSymbol(l)}`)).join(' ');
                     ldFlags = `, 'OTHER_LDFLAGS' => '${flags}'`;
                 }
                 const distPodSpecContent = fs.readFileSync(`${state.config.paths.cli}/assets/packaging/crossbind-port.podspec`, { encoding: 'utf8', flag: 'r' })
@@ -127,10 +125,9 @@ export default function buildLib(targetParams, options = {}) {
             .replace('___PROJECT_HOST___', hostTargets.join(';'))
             .replace('___PROJECT_LIBS___', state.config.export.libName.join(';'))
             .replace('___PROJECT_WHOLE_ARCHIVE___', (() => {
-                if (state.config.export?.type !== 'cargo') return '';
-                const crateLibRs = `${state.config.paths.project}/${state.config.export.crate ?? 'crate'}/src/lib.rs`.replace('/./', '/');
-                const isManual = fs.existsSync(crateLibRs) && fs.readFileSync(crateLibRs, 'utf8').includes('bindings!');
-                return isManual ? 'FORCE' : 'KEEP';
+                const packageLanguage = languageOfPackage(state.config);
+                if (!packageLanguage) return '';
+                return roleOf(packageLanguage).linkMode(state.config) === 'force' ? 'FORCE' : 'KEEP';
             })());
         fs.writeFileSync(`${state.config.paths.output}/prebuilt/CMakeLists.txt`, distCmakeContent);
     }

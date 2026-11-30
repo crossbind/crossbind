@@ -6,6 +6,7 @@ import getLinkInputs from './getLinkInputs.js';
 import getData from './getData.js';
 import copyNativeNotices from './nativeNotices.js';
 import state from '../state/index.js';
+import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
@@ -44,8 +45,9 @@ export default async function buildNativeCommand(target, options = {}) {
         logger.info(`[${target.path}] native command skipped (macOS executables link on a macOS host)`);
         return false;
     }
-    if (state.config.export.type === 'cargo') {
-        logger.info(`[${target.path}] native command skipped (cargo package - staticlib only)`);
+    const staticlibSkip = packageStepSkip(state.config, target, 'native command');
+    if (staticlibSkip) {
+        logger.info(staticlibSkip);
         return false;
     }
 

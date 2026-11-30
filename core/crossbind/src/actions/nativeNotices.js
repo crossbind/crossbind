@@ -2,7 +2,8 @@ import run from './run.js';
 import toolchainNoticesDir, { NATIVE_NOTICES } from '../utils/toolchainNotices.js';
 import { linuxTriple } from '../utils/linuxToolchain.js';
 import { ANDROID_NDK } from '../utils/androidToolchain.js';
-import { rustNoticeScript } from '../utils/rustLicenses.js';
+import { languages } from '../utils/languages.js';
+import { roleOf } from '../utils/languageRoles.js';
 
 const MINGW_NOTICES = '/opt/licenses/llvm-mingw';
 const MINGW_CLANG = '/opt/llvm-mingw/bin/clang';
@@ -51,5 +52,5 @@ export default function copyNativeNotices(target) {
     const script = SCRIPTS[target.platform];
     if (!script) return;
     const dir = toolchainNoticesDir(target.platform);
-    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, target), ...rustNoticeScript(dir)].join('; ')], null, target);
+    run('sh', ['-c', [`mkdir -p ${dir}`, ...script(dir, target), ...languages().flatMap((language) => roleOf(language).notices.script(dir))].join('; ')], null, target);
 }
