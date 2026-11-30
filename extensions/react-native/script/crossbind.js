@@ -12,5 +12,4 @@ export { default as buildDependencies, getDependenciesStamp } from 'crossbind/sr
 export { default as preparePackageSources } from 'crossbind/src/actions/preparePackageSources.js';
 export { default as findFiles } from 'crossbind/src/utils/findFiles.js';
 export { computeInputStamp } from 'crossbind/src/utils/inputStamp.js';
-export { collectRustBridgeFiles, collectRustSources } from '@crossbind/extension-rust/src/rustSources.js';
-export { default as buildAppRustCrates } from '@crossbind/extension-rust/src/appRustCrates.js';
+export { languageArchives, languageInputs } from 'crossbind/src/utils/languageInputs.js';

@@ -71,7 +71,7 @@ export default function rollupPlugin(api) {
             // The names the app imports decide what a header binds, so watch mode transforms it again after any source edit.
             // Vite's dev server rebinds them itself: there, Vite would take the sources for imports of the header and, the
             // page importing the header, update nothing after an edit to the page.
-            if (!isServe && api.kindOf(path) !== 'rust') api.appSources().forEach((file) => this.addWatchFile(file));
+            if (!isServe && !api.languageOf(path)) api.appSources().forEach((file) => this.addWatchFile(file));
             return module;
         },
         async buildStart() {

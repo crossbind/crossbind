@@ -1922,10 +1922,6 @@ importers:
   extensions/dmg: {}
 
   extensions/esbuild:
-    dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -1979,9 +1975,6 @@ importers:
 
   extensions/next:
     dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
       next:
         specifier: '>=16.0.0'
         version: 16.4.6(@babel/core@8.0.6)(@playwright/test@1.65.1)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2035,9 +2028,6 @@ importers:
       '@crossbind/core-embind-rust':
         specifier: workspace:^
         version: link:../../core/embind-rust
-      '@crossbind/extension-rust':
-        specifier: workspace:^
-        version: link:../rust
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -2055,9 +2045,6 @@ importers:
 
   extensions/rollup:
     dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
       rolldown:
         specifier: '>=1.0.0'
         version: 1.3.4
@@ -2067,9 +2054,6 @@ importers:
 
   extensions/rsbuild:
     dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
       '@crossbind/extension-webpack':
         specifier: workspace:^
         version: link:../webpack
@@ -2078,7 +2062,11 @@ importers:
         specifier: ^2.3.4
         version: 2.3.5
 
-  extensions/rust: {}
+  extensions/rust:
+    dependencies:
+      '@crossbind/core-embind-rust':
+        specifier: workspace:^
+        version: link:../../core/embind-rust
 
   extensions/shell:
     devDependencies:
@@ -2102,9 +2090,6 @@ importers:
 
   extensions/vite:
     dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
       '@crossbind/extension-rollup':
         specifier: workspace:^
         version: link:../rollup
@@ -2113,10 +2098,6 @@ importers:
         version: 8.3.8(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   extensions/webpack:
-    dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
     devDependencies:
       webpack:
         specifier: ^5.109.2

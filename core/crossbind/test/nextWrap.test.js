@@ -41,7 +41,9 @@ function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
         prepare: vi.fn(async () => {}),
         workerModule: 'file:///crossbind/src/integration/api.js',
         ext: { header: ['h'], module: ['i'], source: ['cpp'] },
-        rustPackages: () => [{ name: 'rusty', entry: upath.join(project, 'rusty', 'src', 'lib.rs') }],
+        packageEntries: () => [{ name: 'rusty', entry: upath.join(project, 'rusty', 'src', 'lib.rs') }],
+        languages: () => [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
+        languageOf: (file) => (file.endsWith('.rs') ? 'rust' : null),
         appImports: () => appSourceImports(project),
         kindOf: (file) => (file.endsWith('.h') ? 'header' : null),
         // As crossbind answers a `cargo:` import of a crate crossbind.config.js does not declare.

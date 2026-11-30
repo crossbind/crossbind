@@ -13,12 +13,13 @@ const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
 const relativeTo = (root, file) => `./${path.relative(root, file).split(path.sep).join('/')}`;
 
-// The file of an import crossbind resolves that names no file a bundler finds, or null: a dependency's header, a `cargo:`
-// crate, a Rust package, which ships no JS entry.
+// The file of an import crossbind resolves that names no file a bundler finds, or null: a dependency's header, an import
+// of a language's scheme, a language's package, which ships no JS entry.
 function namedFiles(api, target) {
-    const rustEntries = new Map(api.rustPackages().map(({ name, entry }) => [name, entry]));
-    return (request) => rustEntries.get(request)
-        ?? (request.startsWith('cargo:') || api.kindOf(request) === 'header' ? api.resolve(request, target) : null);
+    const entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
+    const schemes = api.languages().flatMap((language) => language.schemes);
+    return (request) => entries.get(request)
+        ?? (schemes.some((scheme) => request.startsWith(`${scheme}:`)) || api.kindOf(request) === 'header' ? api.resolve(request, target) : null);
 }
 
 // Turbopack has no resolver crossbind can hook, so each such import the app's sources make becomes an alias as Next
@@ -100,7 +101,7 @@ export default function wrap(api, config) {
         const base = isDev ? `${basePath}${DEV_GLUE}/` : `${assetPrefix}/_next/static/crossbind/`;
         const loader = { loader: LOADER, options: { workerModule: api.workerModule, base } };
         const { header, module } = api.ext;
-        const extensions = [...header, ...module, 'rs'];
+        const extensions = [...header, ...module, ...api.languages().flatMap((language) => language.files)];
         const pageApi = api.pageApi();
         const named = namedFiles(api, release);
         const fileOf = (request) => (request === 'crossbind/app' ? pageApi : named(request));
@@ -123,8 +124,8 @@ export default function wrap(api, config) {
             webpack(webpackConfig, webpackContext) {
                 const configured = userConfig.webpack ? userConfig.webpack(webpackConfig, webpackContext) : webpackConfig;
                 configured.module.rules.push({ test: new RegExp(`\\.(${extensions.join('|')})$`), use: [loader] });
-                // webpack reads `cargo:` and `conan:` as URL schemes before any alias, so a named import is replaced
-                // before it resolves, as crossbind's webpack plugin does.
+                // webpack reads an import scheme, a language's or a package source's, as a URL scheme before any alias,
+                // so a named import is replaced before it resolves, as crossbind's webpack plugin does.
                 configured.plugins.push(new webpackContext.webpack.NormalModuleReplacementPlugin(/./, (resource) => {
                     const file = fileOf(resource.request);
                     if (file) resource.request = file;

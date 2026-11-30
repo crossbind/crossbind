@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const NAME = 'crossbind';
 const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
 // What the loader turns into a module.
-const LOADED = ['header', 'rust'];
+const LOADED = ['header'];
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
 // webpack-dev-server 6 is a plugin that webpack-cli 7 makes from the config's devServer before any plugin runs, and it
@@ -42,14 +42,16 @@ export default function webpackPlugin(api) {
         name: NAME,
         apply(compiler) {
             let targets = null;
-            let rustEntries = new Map();
+            let entries = new Map();
+            let schemes = [];
             let pageApi = null;
             const ready = async () => {
                 if (targets) return;
                 await api.ready();
                 // The web build, which a project without one stops at here.
                 targets = api.targets;
-                rustEntries = new Map(api.rustPackages().map(({ name, entry }) => [name, entry]));
+                entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
+                schemes = api.languages().flatMap((language) => language.schemes);
                 pageApi = api.pageApi();
                 // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
                 // built for none, which leaves the code of the others out of the build. The first run defines it, before
@@ -59,12 +61,12 @@ export default function webpackPlugin(api) {
             };
             const targetFor = (mode) => (mode === 'development' ? targets.debug : targets.release);
 
-            compiler.options.module.rules.push({ test: (file) => Boolean(targets) && LOADED.includes(api.kindOf(file)), loader: LOADER, options: { api } });
+            compiler.options.module.rules.push({ test: (file) => Boolean(targets) && (LOADED.includes(api.kindOf(file)) || Boolean(api.languageOf(file))), loader: LOADER, options: { api } });
             // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file: it lives in the
-            // package's prebuilt include directory for the target. `cargo:` imports use the node:/npm: convention for a
-            // non-npm store, which webpack's resolver has no scheme for, so they become the generated marker .rs. A Rust
-            // package ships no JS entry, so its name becomes its crate root. The loader makes each a module. A page's
-            // crossbind/app is the app host's.
+            // package's prebuilt include directory for the target. An import of a language's scheme uses the node:/npm:
+            // convention for a non-npm store, which webpack's resolver has no scheme for, so it becomes the file its
+            // language generates. A language's package ships no JS entry, so its name becomes the entry its language
+            // gives. The loader makes each a module. A page's crossbind/app is the app host's.
             new compiler.webpack.NormalModuleReplacementPlugin(/./, (resource) => {
                 if (!targets) return;
                 const { request } = resource;
@@ -72,7 +74,7 @@ export default function webpackPlugin(api) {
                     if (pageApi) resource.request = pageApi;
                     return;
                 }
-                const file = request.startsWith('cargo:') || api.kindOf(request) === 'header' ? api.resolve(request, targets.release) : rustEntries.get(request);
+                const file = schemes.some((scheme) => request.startsWith(`${scheme}:`)) || api.kindOf(request) === 'header' ? api.resolve(request, targets.release) : entries.get(request);
                 if (file) resource.request = file;
             }).apply(compiler);
 

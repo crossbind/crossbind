@@ -1795,7 +1795,9 @@ imports to make an api of its own, as its default export does, which Metro's tra
   null.
 - `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
   folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
-- `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `resolve(source, target)`: the file an import of a
+- `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `languages()`: the languages crossbind binds beside C
+  and C++, each `{ name, files, schemes }`, as `{ name: 'rust', files: ['rs'], schemes: ['cargo'] }`, and
+  `languageOf(file)` the name of the one a file is, or null. `resolve(source, target)`: the file an import of a
   dependency's header, a `cargo:` crate or a package source's header names, or null. `pageApi()`: the file
   `crossbind/app` is.
 - `prepare(target)`: builds the dependencies, before any transform. `transform(file, target, { base, liveExports,
@@ -1806,8 +1808,9 @@ imports to make an api of its own, as its default export does, which Metro's tra
 - `link(target, { prepare, allBridges })`: links the glue, one link at a time per target, the tool's processes taking
   turns. `outputs(target)`: its files, each `{ name, path, type, optional }`. `writeOutputs(target, dir)` copies them,
   and `serve(target, { link, isolate })` is a `(req, res, next)` middleware that serves them under any base.
-- `appSources()`, `nativeDirs()`, `nativeFiles()`, `rustPackages()`: what a watcher watches, and the Rust packages a
-  resolver maps to their crate roots. `appImports()`: what those sources import, each once, past comments and imports
+- `appSources()`, `nativeDirs()`, `nativeFiles()`, `packageEntries()`: what a watcher watches, and the packages of a
+  language a resolver maps to their entries, as a Rust package to its crate root; `rustPackages()` is its name in
+  contract 5. `appImports()`: what those sources import, each once, past comments and imports
   of types alone, for a tool with no resolver to hook, which names each import ahead, as Next's Turbopack does.
   `changed(file)`: what a change means, null when nothing of crossbind's, else the headers to bind again.
   `licenses(bundle, { root })`: the asset of the page's licenses, or null.

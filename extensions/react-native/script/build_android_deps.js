@@ -1,10 +1,8 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { createRequire } from 'node:module';
 import NDK_VERSION from '../ndk.cjs';
 import {
     state, buildDependencies, getDependenciesStamp, getTargetParams,
-    computeInputStamp, collectRustSources, collectRustBridgeFiles,
+    computeInputStamp, languageInputs,
 } from './crossbind.js';
 
 const buildType = (process.argv[2] || 'Release').toLowerCase();
@@ -32,23 +30,18 @@ await buildDependencies({
     }, true),
 });
 
-// App-local Rust surfaces feed the configure-time super-staticlib (build_android.js), so their
-// membership AND content must bust the configure too: a NEW bare-crate import used to link a
-// super without its bridge until a manual .cxx wipe, and a body edit to an app-local .rs changes
-// only the source its bridge includes. embind-rs is the cargo-side runtime dep.
-function appRustStamp() {
-    const embindRsCrate = path.join(path.dirname(fs.realpathSync(
-        createRequire(import.meta.url).resolve('@crossbind/core-embind-rust/package.json'),
-    )), 'crate');
-    return computeInputStamp([], [], [
-        ...collectRustSources([state.config.paths.project, ...state.config.paths.native, embindRsCrate]),
-        ...collectRustBridgeFiles(state.config.paths.cache),
-    ], 'app-rust');
+// The app's own code in a language crossbind binds feeds the archives the configure links (build_android.js), so its
+// files AND their content must bust the configure too: a NEW import of a package used to link an archive without its
+// bridge until a manual .cxx wipe, and a body edit changes only the source its bridge includes. Its runtime counts too.
+function appLanguageStamp() {
+    return computeInputStamp([], [], languageInputs({
+        roots: [state.config.paths.project, ...state.config.paths.native], cache: state.config.paths.cache, runtime: true,
+    }), 'app-languages');
 }
 
 // CMakeLists registers this file as CMAKE_CONFIGURE_DEPENDS: when the consumed
 // rebuilt-dependency set changes, ninja re-runs the CMake configure on its own.
-const stamp = `${getDependenciesStamp()}:${appRustStamp()}`;
+const stamp = `${getDependenciesStamp()}:${appLanguageStamp()}`;
 const stampFile = `${state.config.paths.cache}/deps-stamp`;
 fs.mkdirSync(state.config.paths.cache, { recursive: true });
 // Only on change: a fresh mtime would make ninja re-run the configure every build.

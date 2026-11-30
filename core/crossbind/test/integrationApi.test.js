@@ -154,6 +154,13 @@ describe('what a native import becomes', () => {
             .toEqual(['header', 'header', 'module', 'source', 'rust', null, null]);
     });
 
+    test("names the languages it binds and the one a file is, so a tool names none, and keeps contract 5's rustPackages", () => {
+        const { languages, languageOf, packageEntries, rustPackages } = integrationApi();
+        expect(languages()).toEqual([{ name: 'rust', files: ['rs'], schemes: ['cargo'] }]);
+        expect(['e.rs', 'a.h', 'f.js'].map(languageOf)).toEqual(['rust', null, null]);
+        expect(rustPackages).toBe(packageEntries);
+    });
+
     test('a header binds for the target and becomes its module, its bridge kept for the link', async () => {
         const api = integrationApi();
         expect(api.transform('/project/src/native.h', release, { base: '/app/', liveExports: true })).toBe('module of /project/src/native.h.bridge');
