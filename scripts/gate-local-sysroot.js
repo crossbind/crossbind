@@ -21,13 +21,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => pathToFileURL(path.join(ROOT, 'core/crossbind/src/utils', f)).href;
-const { assertManifest, hostRustc, sysrootPath } = await import(src('rustSysroot.js'));
-const ensureRustSysroot = (await import(src('rustSysroot.js'))).default;
-const PIN = (await import(src('rustSysrootPin.js'))).default;
-const { cargoBuildInvocation } = await import(src('rustMt.js'));
+const rustSrc = (f) => pathToFileURL(path.join(ROOT, 'extensions/rust/src', f)).href;
+const { assertManifest, hostRustc, sysrootPath } = await import(rustSrc('rustSysroot.js'));
+const ensureRustSysroot = (await import(rustSrc('rustSysroot.js'))).default;
+const PIN = (await import(rustSrc('rustSysrootPin.js'))).default;
+const { cargoBuildInvocation } = await import(rustSrc('rustMt.js'));
 // Rust's code takes crossbind's services, which a project's state connects; this gate loads none.
 const { default: languageApi } = await import(src('languageApi.js'));
-const { default: rust } = await import(pathToFileURL(path.join(ROOT, 'core/crossbind/src/languages/rust/marks.js')).href);
+const { default: rust } = await import(rustSrc('marks.js'));
 rust.connect(languageApi({ config: () => ({}) }));
 
 const arg = (flag) => { const i = process.argv.indexOf(flag); return i !== -1 ? process.argv[i + 1] : null; };

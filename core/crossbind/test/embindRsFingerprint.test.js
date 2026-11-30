@@ -7,9 +7,9 @@ import connectRust from './connectRust.js';
 connectRust();
 
 const root = { dir: null };
-vi.mock('../src/utils/resolveEmbindRust.js', () => ({ default: () => root.dir }));
+vi.mock('../../../extensions/rust/src/resolveEmbindRust.js', () => ({ default: () => root.dir }));
 
-const { getEmbindRsFingerprint, isEmbindRsFingerprintStale, writeEmbindRsFingerprint } = await import('../src/utils/embindRsFingerprint.js');
+const { getEmbindRsFingerprint, isEmbindRsFingerprintStale, writeEmbindRsFingerprint } = await import('../../../extensions/rust/src/embindRsFingerprint.js');
 
 let work;
 

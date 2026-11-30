@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RUST_TOOL_NOTICES, RUST_TOOL_ROOT } from './rustTool.js';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 
 // What a Rust build links, known where its cargo ran and recorded beside the archive it made, for crossbind licenses,
 // which runs no cargo and fetches nothing: each crate cargo compiled for the target, with the license its manifest

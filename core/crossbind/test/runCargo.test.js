@@ -35,7 +35,7 @@ async function importFresh() {
     // The mock instance outlives resetModules, so calls[0] would otherwise be an earlier test's.
     spawnSync.mockClear();
     spawnSync.mockReturnValue({ status: 0, stdout: '' });
-    const mod = await import('../src/utils/runCargo.js');
+    const mod = await import('../../../extensions/rust/src/runCargo.js');
     return { mod, spawnSync };
 }
 

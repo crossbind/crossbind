@@ -10,7 +10,7 @@ const { run, state, getData, getCmakeParameters, resolveAppHostRoot } = vi.hoist
 }));
 
 vi.mock('../src/actions/run.js', () => ({ default: run }));
-vi.mock('../src/actions/buildCargo.js', () => ({ default: vi.fn() }));
+vi.mock('../../../extensions/rust/src/buildCargo.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/getCmakeParameters.js', () => ({ default: getCmakeParameters }));
 vi.mock('../src/actions/getData.js', () => ({ default: getData }));
 vi.mock('../src/utils/logger.js', () => ({
@@ -20,7 +20,7 @@ vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/utils/resolveAppHost.js', () => ({ default: resolveAppHostRoot }));
 
 const { default: createLib } = await import('../src/actions/createLib.js');
-const { default: buildCargo } = await import('../src/actions/buildCargo.js');
+const { default: buildCargo } = await import('../../../extensions/rust/src/buildCargo.js');
 
 const target = {
     platform: 'wasm', arch: 'wasm32', runtime: 'st', buildType: 'release', path: 'wasm-wasm32-st-release',

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 // cargo metadata is what locates the crate source; the answer is faked so the test needs no network.
-vi.mock('../src/utils/runCargo.js', () => ({ default: vi.fn(), toHostPath: (p) => p }));
+vi.mock('../../../extensions/rust/src/runCargo.js', () => ({ default: vi.fn(), toHostPath: (p) => p }));
 
 let work;
 let crateDir;
@@ -37,7 +37,7 @@ afterEach(() => {
 async function bridgeFor(modulePath, { onCargo = () => {} } = {}) {
     vi.resetModules();
     (await import('./connectRust.js')).default();
-    const { default: runCargo } = await import('../src/utils/runCargo.js');
+    const { default: runCargo } = await import('../../../extensions/rust/src/runCargo.js');
     runCargo.mockImplementation((args) => {
         onCargo(args);
         return {
@@ -48,7 +48,7 @@ async function bridgeFor(modulePath, { onCargo = () => {} } = {}) {
             }),
         };
     });
-    const { createCrateImportBridge } = await import('../src/utils/rustBridgeGen.js');
+    const { createCrateImportBridge } = await import('../../../extensions/rust/src/rustBridgeGen.js');
     return createCrateImportBridge({
         crateName: 'fixture', modulePath, spec: '0.1', cacheDir, projectDir: path.dirname(cacheDir), log: () => {},
     });

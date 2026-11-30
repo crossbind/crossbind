@@ -54,7 +54,7 @@ const PUBLISHED = process.argv.includes('--published');
 const VERSION = fs.readFileSync(new URL('../tooling/docker/VERSION', import.meta.url), 'utf8').trim();
 const refFor = (name, local) => (PUBLISHED ? `ghcr.io/crossbind/${name}:${VERSION}` : local);
 
-// Where a build mounts Rust's tool image (core/crossbind/src/utils/rustTool.js).
+// Where a build mounts Rust's tool image (extensions/rust/src/rustTool.js).
 const RUST_TOOL = '/opt/crossbind/tools/rust/rust';
 
 const IMAGES = [

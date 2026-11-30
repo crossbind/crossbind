@@ -1,0 +1,27 @@
+{
+    "name": "@crossbind/extension-rust",
+    "version": "2.0.0-beta.84",
+    "description": "crossbind extension: Rust as crossbind binds and builds it: .rs files and cargo: imports, the crates of packages.cargo, and cargo packages.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/rust#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        "./crossbind.extension.js": "./crossbind.extension.js",
+        "./src/*": "./src/*"
+    },
+    "files": [
+        "crossbind.extension.js",
+        "src"
+    ],
+    "crossbind": {
+        "extension": "./crossbind.extension.js"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "language",
+        "rust",
+        "cargo"
+    ]
+}

@@ -13,7 +13,7 @@ const TRIPLE = 'wasm32-unknown-emscripten';
 async function importFresh() {
     vi.resetModules();
     const { spawnSync } = await import('node:child_process');
-    const mod = await import('../src/utils/rustMt.js');
+    const mod = await import('../../../extensions/rust/src/rustMt.js');
     return { ...mod, spawnSync };
 }
 

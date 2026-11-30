@@ -1,8 +1,8 @@
-import rust from '../languages/rust/marks.js';
+import { languagesOfCrossbind } from './crossbindExtensions.js';
 
-// The languages crossbind binds beside C and C++, by what marks a file, an import, a package and a key of packages as
-// theirs. Light, as modules that read imports load it: their steps are utils/languageRoles.js's.
-export const languages = () => [rust];
+// The languages crossbind binds beside C and C++: those its own extensions give, by what marks a file, an import, a
+// package and a key of packages as theirs. A language's code reaches no state, so modules that read imports load it.
+export const languages = languagesOfCrossbind;
 
 const hasEnding = (file, endings) => endings.some((ending) => file.endsWith(`.${ending}`));
 

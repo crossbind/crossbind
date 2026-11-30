@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { findCargoModuleImportsIn, writeCargoMarker } from '../../utils/cargoImport.js';
+import { findCargoModuleImportsIn, writeCargoMarker } from './cargoImport.js';
 import { connect } from './services.js';
 
 const DECLARATION = 'packages.cargo';

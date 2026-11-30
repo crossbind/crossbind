@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 
 // The versions of every crate the app's Rust links, next to crossbind.config.js and committed like conan.lock, since
 // the manifests cargo resolves are generated under the cache. Not Cargo.lock: a package whose crate sits at the

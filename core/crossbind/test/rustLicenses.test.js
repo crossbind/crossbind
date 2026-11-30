@@ -5,7 +5,7 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
     crateLicense, linkedCrates, noticeText, packageOfId, rustNotice,
-} from '../src/utils/rustLicenses.js';
+} from '../../../extensions/rust/src/rustLicenses.js';
 
 const CRATES_IO = 'registry+https://github.com/rust-lang/crates.io-index';
 const TRIPLE = 'wasm32-unknown-emscripten';

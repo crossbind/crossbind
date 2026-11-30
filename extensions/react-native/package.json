@@ -27,7 +27,8 @@
         "@crossbind/core-embind-jsi": "workspace:^",
         "@babel/runtime": "^7.29.7",
         "upath": "^3.0.8",
-        "@crossbind/core-embind-rust": "workspace:^"
+        "@crossbind/core-embind-rust": "workspace:^",
+        "@crossbind/extension-rust": "workspace:^"
     },
     "keywords": [
         "crossbind-extension",

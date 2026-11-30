@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const { state, appRustLibs } = vi.hoisted(() => ({ state: { config: {} }, appRustLibs: { current: [], asked: [] } }));
 
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => ['/deps/libz.a'] }));
-vi.mock('../src/utils/appRustCrates.js', () => ({
+vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({
     default: (...asked) => {
         appRustLibs.asked.push(asked);
         return appRustLibs.current;

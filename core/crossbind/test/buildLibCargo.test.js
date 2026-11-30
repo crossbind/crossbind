@@ -11,7 +11,7 @@ vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
 vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET], getFilteredTargetSpec: () => [] }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
-vi.mock('../src/utils/embindRsFingerprint.js', async (importOriginal) => ({
+vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOriginal) => ({
     ...(await importOriginal()),
     getEmbindRsFingerprint: () => 'current',
 }));

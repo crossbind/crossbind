@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import logger from './logger.js';
 import writeIfChanged from './writeIfChanged.js';
 import findFiles from './findFiles.js';
@@ -16,6 +17,8 @@ import {
 } from './toolImages.js';
 import { imageRoleFor } from './pullDockerImage.js';
 import runTool, { hostPathOf, imageOf, runnerOf } from './runTool.js';
+
+const toolchainDigests = createRequire(import.meta.url)('../assets/toolchain-digests.json');
 
 // What a language's code gets of crossbind: the project's config as it stands, and crossbind's services, named as the
 // core names them. It names no language; each language's role takes it when a project's state loads (state/index.js).
@@ -40,6 +43,7 @@ export default function languageApi({ config }) {
         isCopyleft,
         toolchainNoticesDir,
         createCompanionResolver: (options) => createCompanionResolver({ ...options, project: () => config()?.paths?.project }),
+        toolchainDigests,
         copyToolFolder,
         toolImage,
         toolPin,

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
@@ -52,6 +52,12 @@ describe("crossbind's own extensions", () => {
         expect(missing).toEqual([]);
     });
 
+    // The tests ask Rust's copy they import (languages.setup.js); crossbind itself reads its own extensions with require.
+    test('give the languages crossbind binds, as crossbind reads them: Rust\'s', async () => {
+        const { languagesOfCrossbind } = await vi.importActual('../src/utils/crossbindExtensions.js');
+        expect(languagesOfCrossbind().map(({ name, files, schemes }) => ({ name, files, schemes }))).toEqual([{ name: 'rust', files: ['rs'], schemes: ['cargo'] }]);
+    });
+
     test('carry the npm keyword crossbind-extension, as every extension does, those the host brings as well', () => {
         const folders = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(isExtension);
         const without = folders.filter((name) => !JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'extensions', name, 'package.json'), 'utf8')).keywords?.includes('crossbind-extension'));
@@ -63,10 +69,11 @@ describe("crossbind's own extensions", () => {
         expect([...own, ...ofTheCore].toSorted()).toEqual(folders.toSorted());
     });
 
+    // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
     test.each([...own, ...ofTheCore])("%s imports nothing of crossbind's but in its page.js, as an extension's package does not: what it uses comes through the api", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
-            .matchAll(/^\s*(?:import|export)\b[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
+            .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]
             .map((match) => match[1] ?? match[2])
             .filter((specifier) => !specifier.startsWith('node:') && specifier !== SHARED && !isSibling(specifier) && !(path.basename(file) === 'page.js' && specifier === PAGE_API)
                 && !(specifier.startsWith('.') && path.resolve(path.dirname(file), specifier).startsWith(`${dir}${path.sep}`)))

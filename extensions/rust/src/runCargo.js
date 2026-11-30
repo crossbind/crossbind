@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 import { copyHostRustNotice, copyToolRustNotice, linkedCrates, writeRustLicenses } from './rustLicenses.js';
 import { rustBuildTool, rustTool, rustToolNotices } from './rustTool.js';
 

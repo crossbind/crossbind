@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cratesOf } from '../languages/rust/marks.js';
-import services from '../languages/rust/services.js';
+import { cratesOf } from './marks.js';
+import services from './services.js';
 
 // Rust's toolchain as a tool image for each platform image (tooling/docker/rust.Dockerfile): rustc and cargo with that
 // platform's std, the web one with the wasm sysroots, all over one toolchain layer, which Docker downloads and keeps

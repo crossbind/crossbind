@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { appRustReleaseDirs } from '../../utils/appRustCrates.js';
-import { cargoTripleFor } from '../../utils/cargoTarget.js';
+import { appRustReleaseDirs } from './appRustCrates.js';
+import { cargoTripleFor } from './cargoTarget.js';
 import services from './services.js';
-import { RUST_LICENSES, RUST_NOTICES, rustNotice } from '../../utils/rustLicenses.js';
+import { RUST_LICENSES, RUST_NOTICES, rustNotice } from './rustLicenses.js';
 
 // The rows crossbind licenses lists of a build's Rust, in the shape of the core's rows: each crate a module links, and
 // Rust's standard library. The core gives what its rows share (runtimeRow) and the crossbind release that reads them.

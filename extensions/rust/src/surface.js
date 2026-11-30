@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseSurface, createRustBridgeCrate, createCrateImportBridge } from '../../utils/rustBridgeGen.js';
-import { parseCargoMarkerName } from '../../utils/cargoImport.js';
+import { parseSurface, createRustBridgeCrate, createCrateImportBridge } from './rustBridgeGen.js';
+import { parseCargoMarkerName } from './cargoImport.js';
 import { cratesOf } from './marks.js';
 
 // The names a Rust import exports. An app-local file or a cargo: crate gets its bridge crate here, the way a header

@@ -51,6 +51,7 @@
         "@crossbind/extension-next": "workspace:*",
         "@crossbind/extension-rollup": "workspace:*",
         "@crossbind/extension-rsbuild": "workspace:*",
+        "@crossbind/extension-rust": "workspace:*",
         "@crossbind/extension-vite": "workspace:*",
         "@crossbind/extension-webpack": "workspace:*",
         "@rollup/plugin-commonjs": "^29.0.3",

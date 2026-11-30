@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
-import { cargoTripleFor } from '../utils/cargoTarget.js';
-import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from '../utils/rustMt.js';
-import generateRustBridge from '../utils/rustBridgeGen.js';
-import runCargo, { recordRustBuild } from '../utils/runCargo.js';
-import { RUST_LICENSES } from '../utils/rustLicenses.js';
-import { sysrootFor } from '../utils/rustSysroot.js';
+import services from './services.js';
+import { cargoTripleFor } from './cargoTarget.js';
+import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from './rustMt.js';
+import generateRustBridge from './rustBridgeGen.js';
+import runCargo, { recordRustBuild } from './runCargo.js';
+import { RUST_LICENSES } from './rustLicenses.js';
+import { sysrootFor } from './rustSysroot.js';
 
 // buildType 'cargo': build a Rust staticlib on the host for the target's triple and stage it
 // like any other prebuilt (lib/lib<name>.a + include/*), so the normal prebuilt-link machinery

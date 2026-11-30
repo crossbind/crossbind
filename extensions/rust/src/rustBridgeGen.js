@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { followCargoLock } from './cargoLock.js';
 import resolveEmbindRustRoot, { embindRustVersion } from './resolveEmbindRust.js';
 import runCargo, { toHostPath } from './runCargo.js';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 import { cargoMarkerName, parseCargoMarkerName } from './cargoImport.js';
 
 // Generates the embind bridge for a cargo package as a COMPANION CRATE, the Rust analog of the
@@ -2219,17 +2218,4 @@ export function emitDts(model, vectors, mode = 'sync') {
     out.push('export declare function initNative(config?: Record<string, unknown>): Promise<unknown>;');
     out.push('');
     return out.join('\n');
-}
-
-// CLI: run inside a cargo package dir (reads its crossbind.config.mjs for crate path + vectors).
-const isCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isCli) {
-    const config = (await import(pathToFileURL(`${process.cwd()}/crossbind.config.mjs`).href)).default;
-    const crateDir = path.resolve(process.cwd(), config.export?.crate ?? 'crate');
-    const { bridgeDir } = generateRustBridge({
-        crateDir,
-        vectors: config.export?.bindings?.vectors ?? [],
-        dtsFile: `${process.cwd()}/dist/js/index.d.ts`,
-    });
-    console.log(bridgeDir);
 }

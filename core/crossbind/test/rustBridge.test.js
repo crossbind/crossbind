@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import generateRustBridge, {
     createRustBridgeCrate, readCrateName, parseSurface, parseCrateSurface,
-} from '../src/utils/rustBridgeGen.js';
+} from '../../../extensions/rust/src/rustBridgeGen.js';
 import connectRust from './connectRust.js';
 
 connectRust();

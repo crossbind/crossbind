@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import services from '../languages/rust/services.js';
+import services from './services.js';
 import { followCargoLock, recordCargoLock } from './cargoLock.js';
 import { cargoTripleFor } from './cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from './rustMt.js';

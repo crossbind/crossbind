@@ -12,7 +12,7 @@ const { run, state, getData } = vi.hoisted(() => ({
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 vi.mock('../src/actions/getDependLibs.js', () => ({ default: () => ['/deps/libz.a'] }));
 vi.mock('../src/actions/getData.js', () => ({ default: getData }));
-vi.mock('../src/utils/appRustCrates.js', () => ({ default: () => [] }));
+vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: () => [] }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
