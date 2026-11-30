@@ -65,7 +65,7 @@ test("a row's summary is its package's description, which npm shows", () => {
 
 test("every row's package has the keyword of its group, by which npm finds those of one kind", () => {
     const keywords = {
-        publishing: 'publishing', installers: 'installer', system: 'system', launches: 'launch', 'page-behavior': 'page', 'package-sources': 'package-source', integrations: 'integration',
+        publishing: 'publishing', installers: 'installer', system: 'system', launches: 'launch', 'page-behavior': 'page', 'package-sources': 'package-source', languages: 'language', integrations: 'integration',
     };
     for (const group of EXTENSION_GROUPS) {
         for (const { id } of group.items) assert.ok(manifestOf(id).keywords.includes(keywords[group.id]), `${id} has no keyword ${keywords[group.id]}`);

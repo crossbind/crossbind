@@ -86,6 +86,12 @@ export const EXTENSION_GROUPS = [
         label: 'Package sources',
         items: [row('conan', 'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into')],
     },
+    // No app's either: crossbind binds the languages its own extensions give.
+    {
+        id: 'languages',
+        label: 'Languages',
+        items: [row('rust', 'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages')],
+    },
     // crossbind() in each tool: crossbind brings those of the bundlers and Metro, and a React Native app adds its own.
     {
         id: 'integrations',
