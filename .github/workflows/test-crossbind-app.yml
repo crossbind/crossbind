@@ -1,6 +1,11 @@
 name: test crossbind app
 on:
     workflow_dispatch:
+        inputs:
+            without_projects:
+                description: Every leg builds and runs the app without Projects
+                type: boolean
+                default: false
     push:
         branches:
             - main
@@ -45,7 +50,10 @@ concurrency:
     cancel-in-progress: true
 # Each job builds the crossbind app for its platform as its run's test build, whose page runs app/e2e/flow.js, and runs
 # app/e2e/run.mjs there. The samples' WebAssembly is built once, on Linux, as CI's macOS runners build nothing for the
-# web, and each platform's build takes it.
+# web, and each platform's build takes it. The app is built with Projects, and without them on every leg where a
+# dispatch asks; the iOS leg builds and runs it without them as well at each run.
+env:
+    CROSSBIND_APP_PROJECTS: ${{ inputs.without_projects && 'off' || '' }}
 jobs:
     tested:
         uses: ./.github/workflows/tested-tree.yml
@@ -238,6 +246,16 @@ jobs:
               run: pnpm --filter=@crossbind/app run build
             - name: Run its page's flow in the Simulator
               run: node app/e2e/run.mjs --shots app/shots
+            - name: Build the app without Projects as its run's test build
+              if: ${{ !inputs.without_projects }}
+              env:
+                  CROSSBIND_APP_PROJECTS: 'off'
+              run: pnpm --filter=@crossbind/app run build
+            - name: Run its page's flow in the Simulator, without Projects
+              if: ${{ !inputs.without_projects }}
+              env:
+                  CROSSBIND_APP_PROJECTS: 'off'
+              run: node app/e2e/run.mjs --shots app/shots/without-projects
             - name: Keep the screenshots of its screens
               if: ${{ always() }}
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

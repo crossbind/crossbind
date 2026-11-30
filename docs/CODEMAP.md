@@ -370,7 +370,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 | `dependency-update-candidate.yml` | Per-candidate Linux/macOS validation and short-lived GitHub App draft-PR creation |
 | `validate-dependency-pr.yml` | Re-run native-family and toolchain gates on bot and human dependency PR heads |
 | `scan-toolchain-images.yml` | Daily immutable GHCR digest vulnerability scan plus idempotent security issue lifecycle |
-| `test-crossbind-app.yml` | The crossbind app (`app/`): its page's tests and its samples' WebAssembly on Linux, then a test build on macOS, the iOS Simulator, the Android emulator, Linux (its `.deb`) and Windows x64 and arm64 (its MSIX), each running `app/e2e/run.mjs` |
+| `test-crossbind-app.yml` | The crossbind app (`app/`): its page's tests and its samples' WebAssembly on Linux, then a test build on macOS, the iOS Simulator, the Android emulator, Linux (its `.deb`) and Windows x64 and arm64 (its MSIX), each running `app/e2e/run.mjs`; the iOS leg runs a build without Projects as well, and a dispatch with `without_projects` runs every leg without them |
 
 ## Common recipes
 

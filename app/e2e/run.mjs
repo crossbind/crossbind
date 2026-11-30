@@ -6,12 +6,15 @@ import {
 import {
     basename, dirname, join, relative, resolve,
 } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
+import { HAS_PROJECTS } from '../projects-switch.mjs';
+import { declaredOf } from '../scripts/declared.mjs';
 import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
-import { accountProblems } from './account-checks.mjs';
+import { accountProblems, withoutProblems } from './account-checks.mjs';
 import { clipboardAnswer, readsClipboard } from './clipboard.mjs';
 import { deviceProblems } from './device-checks.mjs';
 import { ownPids } from './copies.mjs';
@@ -26,7 +29,8 @@ import {
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
 // the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
 // flow says in the app's output, restarts the app, turns a phone's system dark and light, and then holds every rule
-// the flow reports on. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
+// the flow reports on. It takes the build to be one without Projects as CROSSBIND_APP_PROJECTS says
+// (projects-switch.mjs), and tells the flow so: a build of the other kind fails it. `--installed` opens a Linux app its Debian package installed, `--msix` a Windows app its MSIX
 // package installed, and `--shots <folder>` keeps a screenshot of each screen the flow shows, on macOS, in the
 // Simulator and on the emulator. `--persistence` measures instead how long after the page stores something an end of
 // the app at once still loses it, and whether an end as its user makes one keeps it.
@@ -74,8 +78,9 @@ const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
-// 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js).
-const SHOTS = 24 + 26 * 2;
+// 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js); without
+// Projects, the fourteen of 6b's that are not Projects' and 6d's Settings signed in.
+const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
 // How long the app stays in the background before its user brings it back.
 const AWAY_MS = 2000;
 const ROOT = resolve(import.meta.dirname, '..');
@@ -218,7 +223,7 @@ function finish(problems) {
         console.error(`FAIL: ${problems.join('\nFAIL: ')}`);
         process.exit(1);
     }
-    console.log(`APP E2E PASS on ${leg}: ${said.filter(({ what }) => what === 'RAN').length} runs, every check held`);
+    console.log(`APP E2E PASS on ${leg}${HAS_PROJECTS ? '' : ' without Projects'}: ${said.filter(({ what }) => what === 'RAN').length} runs, every check held`);
     process.exit(0);
 }
 
@@ -276,6 +281,7 @@ async function launch(args = []) {
             if (!built) {
                 built = buildForSimulator(project);
                 refuseAnotherId(bundleIdOf(built), built);
+                holdDeclared(built);
                 spawnSync('xcrun', ['simctl', 'uninstall', 'booted', TEST_ID]);
                 const others = otherOwnersOf(LINK_SCHEME);
                 if (others.length) finish([`this Simulator has other apps of the scheme ${LINK_SCHEME}, to which iOS may hand the run's links: ${others.join(', ')}; uninstall them (xcrun simctl uninstall booted <id>) first`]);
@@ -293,6 +299,7 @@ async function launch(args = []) {
         // An MSIX package's alias is a reparse point that only Windows' process creation follows.
         if (!isMsix && !existsSync(executable)) finish([`${executable} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         refuseAnotherId(desktopIdOf(executable), shippedApp());
+        if (leg === 'macos' && !opened) holdDeclared(shippedApp());
         const child = spawn(executable, args, { env: { ...process.env, ...env } });
         opened = {
             child, close: () => endTree(child), executable, place: placeOf(executable),
@@ -330,6 +337,36 @@ function refuseAnotherId(id, app) {
     if (id !== TEST_ID) finish([`${app} is ${id ?? 'of no id the run reads'}, not the run's own ${TEST_ID}: build it with CROSSBIND_APP_E2E=1`]);
 }
 const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }).trim();
+
+// What the Apple app the run first opens declares of what a build without Projects leaves out (scripts/declared.mjs),
+// held to its build: none without Projects; with them, each as the config and the extension give it, which shows that
+// the reading reads.
+function declaredWithProjects() {
+    const own = config.extensions.find(({ name }) => name === 'preview').app;
+    const { camera, microphone, location } = config.app.permissions;
+    return {
+        CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: own.urlSchemes }],
+        ...own[leg].plist,
+        NSCameraUsageDescription: camera,
+        NSMicrophoneUsageDescription: microphone,
+        NSLocationWhenInUseUsageDescription: location,
+        ...(leg === 'macos' ? {
+            NSLocationUsageDescription: location,
+            'com.apple.security.device.camera': true,
+            'com.apple.security.device.audio-input': true,
+            'com.apple.security.device.microphone': true,
+            'com.apple.security.personal-information.location': true,
+        } : { 'com.apple.developer.associated-domains': own.links.map((link) => `applinks:${link.split('/')[0]}`) }),
+    };
+}
+function holdDeclared(app) {
+    const declared = declaredOf(app);
+    console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}`);
+    const expected = HAS_PROJECTS ? declaredWithProjects() : {};
+    if (!isDeepStrictEqual(declared, expected)) {
+        finish([`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`]);
+    }
+}
 // A desktop build's id: its bundle's on macOS, its package's identity for an MSIX, else the one its executable carries.
 function desktopIdOf(executable) {
     if (process.platform === 'darwin') return bundleIdOf(`${ROOT}/dist/${NAME}.app/Contents`);
@@ -733,10 +770,19 @@ function checks() {
 
     const account = accountProblems({
         one: (what) => (what === 'BACK' && one('BACK') ? { ...one('BACK'), left: leftAfterBack } : one(what)),
-        terminal: stand.terminal, names: stand.names, secrets: stand.secrets, output: output.join('\n'), isPhone, isAndroid: platform === 'android', canPressMenu: platform === 'android' || leg === 'windows',
+        terminal: stand.terminal,
+        names: stand.names,
+        secrets: stand.secrets,
+        output: output.join('\n'),
+        isPhone,
+        isAndroid: platform === 'android',
+        canPressMenu: platform === 'android' || leg === 'windows',
+        hasProjects: HAS_PROJECTS,
     });
-    console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
+    if (account.sweep) console.log(`APP E2E SWEEP on ${leg}: ${stand.names.length} names, ${account.sweep.refused} refused, ${account.sweep.open} reached, ${account.sweep.absent.length} absent`);
+    if (!HAS_PROJECTS) console.log(`APP E2E NOT RUN without Projects on ${leg}: ${account.notRun.join('; ')}`);
     problems.push(...account.problems);
+    if (!HAS_PROJECTS) problems.push(...withoutProblems(one('WITHOUT')));
     console.log(`APP E2E DEVICE on ${leg}: the clipboard ${canReadClipboard ? 'read' : 'not read'} past the page, the dialog ${canPressDialog ? 'pressed' : 'not pressed'}`);
     problems.push(...deviceProblems({
         one, isPhone, canReadClipboard, canPressDialog,
@@ -780,8 +826,9 @@ try {
             isAndroid: platform === 'android',
             canPressMenu: platform === 'android' || leg === 'windows',
         },
+        hasProjects: HAS_PROJECTS,
         routes: {
-            plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID }),
+            plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID, projects: HAS_PROJECTS }),
             // The app's window brought to the front as its user brings it, on macOS through LaunchServices.
             front: () => {
                 if (!isPhone && process.platform === 'darwin') execFileSync('open', ['-a', shippedApp()]);
