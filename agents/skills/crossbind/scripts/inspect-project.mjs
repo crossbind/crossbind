@@ -71,6 +71,12 @@ const FRAMEWORK_RULES = [
         files: ['rollup.config.js', 'rollup.config.mjs', 'rollup.config.cjs', 'rollup.config.ts'],
         targets: ['browser'],
     },
+    {
+        framework: 'rolldown',
+        dependencies: ['rolldown'],
+        files: ['rolldown.config.js', 'rolldown.config.mjs', 'rolldown.config.cjs', 'rolldown.config.ts', 'rolldown.config.mts', 'rolldown.config.cts'],
+        targets: ['browser'],
+    },
     // esbuild has no config file of its own: its build is a script.
     {
         framework: 'esbuild',
@@ -99,6 +105,7 @@ const REFERENCE_BY_FRAMEWORK = {
     webpack: 'integration/webpack-rspack.md',
     vite: 'integration/vite.md',
     rollup: 'integration/rollup.md',
+    rolldown: 'integration/rollup.md',
     esbuild: 'integration/esbuild-bun.md',
     bun: 'integration/esbuild-bun.md',
     nodejs: 'integration/nodejs.md',

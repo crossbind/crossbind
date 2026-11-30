@@ -7,7 +7,7 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import upath from 'upath';
 
-// crossbind() on Rollup, webpack, esbuild and Rsbuild, which each pick crossbind's own integration for, on the integration
+// crossbind() on Rollup, Rolldown, webpack, esbuild and Rsbuild, which each pick crossbind's own integration for, on the integration
 // api with the builds under it stood in for: a page that imports a header bundles the header's module, and the glue lands
 // beside the page. A header the plugin left alone would stop any of them, which cannot parse C.
 const holder = { config: {} };
@@ -79,6 +79,19 @@ describe('crossbind() on the tools it speaks to', () => {
         const [[header, target]] = createBridgeFile.mock.calls;
         expect(upath.normalize(header)).toBe(`${work}/src/native.h`);
         expect(target).toMatchObject({ buildType: 'release' });
+        expect(buildWasm).toHaveBeenCalledTimes(1);
+    });
+
+    test("plain Rolldown bundles the header's module and emits the glue beside the page", async () => {
+        const { rolldown } = await import('rolldown');
+        const bundle = await rolldown({ input: `${work}/src/main.js`, plugins: [crossbind()] });
+        await bundle.write({ dir: `${work}/dist`, format: 'es' });
+        await bundle.close();
+
+        expect(read('dist/main.js')).toContain('one from the header');
+        expect(read('dist/crossbind.js')).toBe('glue release');
+        expect(read('dist/crossbind.wasm')).toBe('wasm release');
+        expect(upath.normalize(createBridgeFile.mock.calls[0][0])).toBe(`${work}/src/native.h`);
         expect(buildWasm).toHaveBeenCalledTimes(1);
     });
 

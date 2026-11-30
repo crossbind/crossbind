@@ -1,8 +1,8 @@
 <!-- GENERATED from docs/playbooks/integration/rollup.md by scripts/build-agent-skill.mjs. Do not edit. -->
 
-# Integration — Rollup (standalone)
+# Integration — Rollup or Rolldown (standalone)
 
-> Persona 2 sub-playbook. The user's project uses Rollup directly (not via Vite). Detection: `rollup` in deps, `rollup.config.{js,mjs,ts}` at root, no `vite`/`webpack`/`@rspack/*`.
+> Persona 2 sub-playbook. The user's project uses Rollup or Rolldown directly (not via Vite). Detection: `rollup` or `rolldown` in deps, `rollup.config.{js,mjs,ts}` or `rolldown.config.{js,mjs,ts}` at root, no `vite`/`webpack`/`@rspack/*`.
 
 > **Most users want the Vite playbook**, not this one. Vite runs Rollup's plugin hooks, and crossbind's Vite plugin runs its Rollup one inside. Use this playbook only when the project authors a JS library/CLI directly with Rollup (not building an app).
 
@@ -25,7 +25,7 @@ Add `crossbind()` to a Rollup config so:
 | File | Role |
 |------|------|
 | `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
-| `rollup.config.{js,mjs,ts}` | Add `crossbind()` to `plugins` |
+| `rollup.config.{js,mjs,ts}` or `rolldown.config.{js,mjs,ts}` | Add `crossbind()` to `plugins` |
 | `crossbind.config.js` *(new at root)* | Project-level crossbind config |
 | `src/native/` *(only if user wraps own C++)* | `.h` + `.cpp` source |
 
@@ -41,6 +41,9 @@ pnpm rollup -c
 # Watch
 pnpm rollup -c -w
 ```
+
+Rolldown takes the same `crossbind()`, in `rolldown.config.js`, with `pnpm rolldown -c` and `pnpm rolldown -c -w`. It
+resolves packages itself, so it needs no node-resolve plugin.
 
 ## Reference config
 
@@ -71,11 +74,12 @@ Standalone Rollup doesn't have a dev server. If the user needs hot reload, they 
 
 ## As an app's page
 
-`crossbind app build` runs `rollup -c` and makes a desktop or mobile app of the page (see
-`docs/playbooks/integration/desktop-app.md`); `crossbind app dev` serves the page itself, which Rollup's own watch
-rebuilds, and opens the app on it. The watch takes its options from `rollup.config.js` alone, whose outputs must go to
-one folder, the page's.
-Plain Rollup has no define, so the plugin writes the app's platform where the page reads
+`crossbind app build` runs `rollup -c`, or `rolldown -c` for a project with a `rolldown.config.js`, and makes a desktop
+or mobile app of the page (see `docs/playbooks/integration/desktop-app.md`); `crossbind app dev` serves the page itself,
+which the tool's own watch rebuilds, and opens the app on it. The watch takes its options from the config alone, as
+`rollup -c` or `rolldown -c` loads it, a Rolldown config's function too, and its outputs must go to one folder, the
+page's.
+Under plain Rollup or Rolldown the plugin writes the app's platform where the page reads
 `process.env.CROSSBIND_APP_PLATFORM`, and `undefined` in the web build of a page an app shares.
 
 ## Multithread → COOP/COEP
@@ -102,4 +106,4 @@ If the user picks `runtime: 'mt'` in `crossbind.config.js`, the resulting librar
 
 - Plugin source: `extensions/rollup/src/plugin.js`, which `crossbind()` stands for once Rollup reads its `options` hook
 - Run inside: `extensions/vite/src/plugin.js`
-- No standalone Rollup example exists in this repo; `core/crossbind/test/bundlerRuns.test.js` runs plain Rollup through `crossbind()`, and the Vite examples and fixtures run the plugin inside Vite's.
+- No standalone Rollup example exists in this repo; `core/crossbind/test/bundlerRuns.test.js` runs plain Rollup and Rolldown through `crossbind()`, `e2e/app-tools/rollup` and `e2e/app-tools/rolldown` build apps with each, and the Vite examples and fixtures run the plugin inside Vite's.

@@ -8,8 +8,8 @@ now.
 
 ## Steps
 
-1. The page is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, esbuild or Bun. Install the host next to
-   crossbind and the tool:
+1. The page is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, Rolldown, esbuild or Bun. Install the host
+   next to crossbind and the tool:
 
    ```bash
    pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite
@@ -17,16 +17,17 @@ now.
 
    With Rsbuild, `@rsbuild/core` takes the place of `vite`; with Rspack, `@rspack/cli`, `@rspack/core` and
    `@rspack/dev-server`; with webpack, `webpack`, `webpack-cli` and `webpack-dev-server`; with Next, `next`, `react` and
-   `react-dom`; with Rollup, `rollup`; with esbuild, `esbuild`. Bun is a program of its own.
+   `react-dom`; with Rollup, `rollup`; with Rolldown, `rolldown`; with esbuild, `esbuild`. Bun is a program of its own.
 2. Leave `target.runtimeEnv` out of `crossbind.config.js`: `crossbind app dev` and `crossbind app build` then make the
    app, and the tool's own commands, as `vite` and `vite build`, the website, from the same page.
    `target: { runtimeEnv: 'app' }` makes a project an app alone.
-3. Add `crossbind()` to the plugins of the tool's config, `vite.config.js`, `rsbuild.config.js`, `rspack.config.js` or
-   `webpack.config.js`, if it is not there yet; Next's takes the config in it, `export default crossbind(nextConfig)`
+3. Add `crossbind()` to the plugins of the tool's config, `vite.config.js`, `rsbuild.config.js`, `rspack.config.js`,
+   `webpack.config.js`, `rollup.config.js` or `rolldown.config.js`, if it is not there yet; Next's takes the config in
+   it, `export default crossbind(nextConfig)`
    in `next.config.js`. A Next app's page is its static export, which `crossbind app build` makes. With esbuild or
    Bun, `crossbind()` goes into the plugins of the script that builds the page, and `crossbind.config.js` names that
-   script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. With Rollup, esbuild and Bun,
-   `crossbind app dev` serves the page itself.
+   script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. With Rollup, Rolldown, esbuild and
+   Bun, `crossbind app dev` serves the page itself.
 4. Write the page as for a worker-backed web build: `await initNative()`, then await every call. A function passed to
    the module runs in the page later, without an answer for native code. What the app's host does, the file and
    message dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the

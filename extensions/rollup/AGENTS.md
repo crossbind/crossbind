@@ -5,8 +5,11 @@
 ## What lives here
 
 - `crossbind.extension.js` — the descriptor: contract 5, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
-- `src/tool.js` — what `crossbind app` runs for a project with a `rollup.config.*`: `rollup -c`; a dev run stops, as
-  Rollup has no dev server.
+- `src/tool.js` — what `crossbind app` runs: `rolldown -c` for a project with a `rolldown.config.*`, else `rollup -c`
+  for one with a `rollup.config.*`; neither has a dev server, so `crossbind app dev` runs the watch below.
+- `src/watch.js` — the watch `crossbind app dev` runs with an IPC channel: the tool's own watch of the project's config,
+  loaded as `rollup -c` or `rolldown -c` loads it, a Rolldown config's function too; it tells each round's start and end,
+  and waits for `kept` before the next.
 - `src/plugin.js` — `rollupPlugin(api)`. `api` is the one `crossbind()` hands the integration (`core/crossbind/src/integration/apiHandle.js`); each hook that needs crossbind's state awaits `api.ready()` first. The Vite plugin runs it with its own api, so both keep one bridge set per project.
 
 ## Hooks the plugin implements
@@ -15,7 +18,7 @@
 |-------------|--------------|
 | `resolveId('crossbind')` | Mark the crossbind loader as `external: true` so consumers fetch it at runtime, not bundle it |
 | `transform(code, '.h')` | `api.transform`: SWIG bridge generation; the JS module for the header |
-| `transform(code)`, plain Rollup | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, or `undefined` in the web build of a project with the app host, as plain Rollup has no define; under Vite, which calls `configResolved`, Vite's define does it |
+| `transform(code)`, plain Rollup or Rolldown | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, or `undefined` in the web build of a project with the app host, as neither defines it; under Vite, which calls `configResolved`, Vite's define does it |
 | `buildStart` | `api.prepare` builds the dependencies, then `addWatchFile` for every file under `api.nativeFiles()` (the existing entries of `paths.native`). Watch mode sees `.cpp`/`.h` edits |
 | `generateBundle` | `api.link` (`createLib` + `buildWasm`, forced when `isSourceNewer(...)`); emit `api.outputs` (`crossbind.js`, `crossbind.wasm`, `crossbind.data.txt`) as bundle assets, and `crossbind-licenses.json` (`api.licenses`) when the page imports `crossbind/licenses` |
 
@@ -40,7 +43,7 @@ In app mode (`isAppBuild()`: a run of `crossbind app`, or `target.runtimeEnv: 'a
 Touching this plugin propagates to:
 
 - `extensions/vite` (runs it) — all affected Vite examples and E2E fixtures must keep working.
-- Anyone using rollup standalone (rare).
+- Anyone using Rollup or Rolldown standalone (rare), and `crossbind app` on either.
 
 Strict gate:
 
@@ -55,10 +58,18 @@ pnpm --filter=@crossbind/example-web-vue-vite run build
 pnpm --filter=@crossbind/e2e-web-vite-multithread run build
 ```
 
+The tool and its watch:
+
+```bash
+pnpm --filter crossbind exec vitest run test/appTools.test.js test/bundlerRuns.test.js
+node e2e/app-tools/run.mjs rollup rolldown   # macOS: crossbind app build and crossbind app dev
+```
+
 ## Reference
 
 - Outer Vite plugin: `extensions/vite/`
-- Plain Rollup run through `crossbind()`: `core/crossbind/test/bundlerRuns.test.js`
+- Plain Rollup and Rolldown run through `crossbind()`: `core/crossbind/test/bundlerRuns.test.js`
+- The tool and its watch, with real Rolldown: `core/crossbind/test/appTools.test.js`
 - Standalone integration recipe: `docs/playbooks/integration/rollup.md`
 - Vite integration recipe: `docs/playbooks/integration/vite.md`
 - Force-rebuild trigger: `core/crossbind/src/actions/isSourceNewer.js`

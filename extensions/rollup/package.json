@@ -21,9 +21,13 @@
         "@crossbind/core-embind-rust": "workspace:^"
     },
     "peerDependencies": {
+        "rolldown": ">=1.0.0",
         "rollup": ">=2.0.0"
     },
     "peerDependenciesMeta": {
+        "rolldown": {
+            "optional": true
+        },
         "rollup": {
             "optional": true
         }
