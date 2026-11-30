@@ -11,5 +11,6 @@ export { getTargetParams, getFilteredBuildTargets } from 'crossbind/src/actions/
 export { default as buildDependencies, getDependenciesStamp } from 'crossbind/src/actions/buildDependencies.js';
 export { default as preparePackageSources } from 'crossbind/src/actions/preparePackageSources.js';
 export { default as findFiles } from 'crossbind/src/utils/findFiles.js';
-export { collectRustBridgeFiles, collectRustSources, computeInputStamp } from 'crossbind/src/utils/inputStamp.js';
+export { computeInputStamp } from 'crossbind/src/utils/inputStamp.js';
+export { collectRustBridgeFiles, collectRustSources } from 'crossbind/src/utils/rustSources.js';
 export { default as buildAppRustCrates } from 'crossbind/src/utils/appRustCrates.js';
