@@ -139,6 +139,8 @@ describe('run: CROSSBIND_SCCACHE', () => {
 
         expect(env.CMAKE_C_COMPILER_LAUNCHER).toBe(path.join(bin, 'sccache'));
         expect(env.CMAKE_CXX_COMPILER_LAUNCHER).toBe(path.join(bin, 'sccache'));
+        expect(env.CMAKE_OBJC_COMPILER_LAUNCHER).toBe(env.CMAKE_C_COMPILER_LAUNCHER);
+        expect(env.CMAKE_OBJCXX_COMPILER_LAUNCHER).toBe(env.CMAKE_C_COMPILER_LAUNCHER);
         expect(env.SCCACHE_BUCKET).toBe('bucket');
         expect(env.AWS_SECRET_ACCESS_KEY).toBe('secret-value');
         expect(env.SCCACHE_C_CUSTOM_CACHE_BUSTER).toBe('darwin-arm64');

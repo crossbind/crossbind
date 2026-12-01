@@ -26,10 +26,10 @@ export const EXEC_MAX_BUFFER = 512 * 1024 * 1024;
 // Containers share the memory of Docker's VM, and one compile at full -j can take most of a desktop VM
 // (GDAL's bindings peak at 7.5 of 7.7 GiB), so the exclusive steps of parallel builds take turns.
 const DOCKER_COMPILE_LOCK = path.join(os.homedir(), '.crossbind', 'docker-compile.lock');
-// With CROSSBIND_SCCACHE set, C and C++ compiles go through sccache, which its SCCACHE_* variables configure, by CMake's
-// launchers. A wasm build compiles without it: sccache 0.19 recognizes neither em++ nor emscripten's clang, which has
-// no default target, and cannot cache the -Xclang flags emcc passes that clang.
-const SCCACHE_LAUNCHERS = ['CMAKE_C_COMPILER_LAUNCHER', 'CMAKE_CXX_COMPILER_LAUNCHER'];
+// With CROSSBIND_SCCACHE set, C, C++, Objective-C and Objective-C++ compiles go through sccache, which its SCCACHE_*
+// variables configure, by CMake's launchers. A wasm build compiles without it: sccache 0.19 recognizes neither em++
+// nor emscripten's clang, which has no default target, and cannot cache the -Xclang flags emcc passes that clang.
+const SCCACHE_LAUNCHERS = ['CMAKE_C_COMPILER_LAUNCHER', 'CMAKE_CXX_COMPILER_LAUNCHER', 'CMAKE_OBJC_COMPILER_LAUNCHER', 'CMAKE_OBJCXX_COMPILER_LAUNCHER'];
 // sccache's key leaves out the target llvm-mingw's compilers take from their own names, so an x64 and an arm64 compile of
 // one source would share it; the buster, which sccache hashes into every key, names the target.
 const SCCACHE_BUSTER = 'SCCACHE_C_CUSTOM_CACHE_BUSTER';
