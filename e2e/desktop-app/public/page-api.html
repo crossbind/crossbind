@@ -10,8 +10,8 @@
 // crossbind/app from /__crossbind/app.js, which the host answers from the app's own files, and tells the app's page what
 // it got. An app's function is refused naming the page's role, also once globalThis.Crossbind is what a web build's
 // crossbind.js makes it; dialog.message, which the role project reaches, shows the system's dialog, which waits for its
-// user until the probe closes it, and which goes as its call is cancelled, also with another dialog of its window. At
-// its end the page leaves a message dialog up, and its own alert() over it.
+// user until the probe closes it, and which goes as its call is cancelled, also with another dialog of its window; one
+// asked as it goes waits for it. At its end the page leaves a message dialog up, and its own alert() over it.
 (async () => {
     const QUIET_MS = 3000;
     const ANSWER_MS = 10000;
@@ -26,6 +26,13 @@
     const OTHER = 'crossbind e2e: another dialog of the window';
     const BEHIND = "crossbind e2e: a project's dialog asked behind another";
     const UNDER = "crossbind e2e: a project's dialog under another";
+    // whileOneGoes()'s message dialogs: the one cancelled and those asked as it goes; and how long one asked then is
+    // read as waiting.
+    const GOING = "crossbind e2e: a project's dialog that goes";
+    const NEXT = "crossbind e2e: a project's dialog asked as one goes";
+    const WAITING = "crossbind e2e: a project's dialog cancelled as it waits";
+    const SECOND = 'crossbind e2e: a second message dialog';
+    const WAITS_MS = 100;
     const name = location.hostname.split('.')[0];
     const failure = (error) => `${error?.name ?? 'Error'}: ${error?.message ?? error}`;
     const answered = (promise) => promise.then((value) => `answered ${JSON.stringify(value)}`, failure);
@@ -72,6 +79,51 @@
         another.otherAfter = await isShown(OTHER);
         return another;
     }
+    // A message dialog cancelled once the main thread has begun to show it, which on iOS is within its presentation,
+    // whose end its close waits for: the page hears AbortError at once, and nothing when it has gone. One asked
+    // meanwhile waits for it, then shows; another asked with that one is refused, and one cancelled as it waits never
+    // shows.
+    async function cancelledAsShown() {
+        const controller = new AbortController();
+        const answer = answered(api.invoke('dialog.message', { message: GOING }, { signal: controller.signal }));
+        await within(answered(api.invoke('probe.onMainThread')), QUIET_MS);
+        controller.abort();
+        return answer;
+    }
+    async function whileOneGoes() {
+        const going = {};
+        let first = await cancelledAsShown();
+        const next = answered(api.dialog.message({ message: NEXT }));
+        going.next = await within(next, QUIET_MS, 'shown');
+        going.nextShown = await isShown(NEXT);
+        going.nextAnswer = await within(next, ANSWER_MS, 'no answer');
+        going.first = await within(first, ANSWER_MS, 'no answer');
+        await sleep(QUIET_MS);
+        going.firstLater = await isShown(GOING);
+        // Windows' task dialog holds the queue through which the page hears its answers, so the second's is read once
+        // the first has closed.
+        first = await cancelledAsShown();
+        const waits = answered(api.dialog.message({ message: NEXT }));
+        const second = answered(api.dialog.message({ message: SECOND }));
+        going.waits = await within(waits, QUIET_MS, 'shown');
+        going.waitsShown = await isShown(NEXT);
+        await within(waits, ANSWER_MS, 'no answer');
+        going.second = await within(second, ANSWER_MS, 'shown');
+        if (going.second === 'shown') await isShown(SECOND);
+        first = await cancelledAsShown();
+        const waiting = new AbortController();
+        const waitingAnswer = answered(api.invoke('dialog.message', { message: WAITING }, { signal: waiting.signal }));
+        going.waiting = await within(waitingAnswer, WAITS_MS, 'waiting');
+        waiting.abort();
+        going.waitingAnswer = await within(waitingAnswer, ANSWER_MS, 'no answer');
+        const after = answered(api.dialog.message({ message: NEXT }));
+        going.after = await within(after, QUIET_MS, 'shown');
+        going.afterShown = await isShown(NEXT);
+        await within(after, ANSWER_MS, 'no answer');
+        await sleep(QUIET_MS);
+        going.waitingLater = await isShown(WAITING);
+        return going;
+    }
     const got = { names: Object.keys(api).sort() };
     try {
         got.role = await api.invoke('probe.role');
@@ -94,6 +146,7 @@
             got.dialogClosed = await within(shown, ANSWER_MS, 'no answer once closed');
         }
         if (['macos', 'ios'].includes(api.device.platform)) got.another = await withAnother();
+        got.going = await whileOneGoes();
     } catch (error) {
         got.failure = failure(error);
     }
