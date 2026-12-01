@@ -9,7 +9,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebView;
@@ -27,9 +29,10 @@ import java.util.ArrayDeque;
 import java.util.Map;
 
 // What shows that a preview is one on Android: a pill above the WebView, inside the system bars, which opens the
-// preview's menu; and Back, which within the project's own history goes back and at its first entry closes the
-// preview. What its user asks for, Reload, Close preview or the clearing its question's Clear asks for, answers the
-// native code's call it holds; Permissions changes the answers Consents keeps. On the UI thread.
+// preview's menu; and Back, which takes the keyboard down while it shows, once until its user touches the page, else
+// goes back within the project's own history and at its first entry closes the preview. What its user asks for, Reload,
+// Close preview or the clearing its question's Clear asks for, answers the native code's call it holds; Permissions
+// changes the answers Consents keeps. On the UI thread.
 final class Indicator {
     private static final int PILL_DP = 28;
     private static final int MARK_DP = 16;
@@ -44,6 +47,11 @@ final class Indicator {
     // Whether the WebView shows the clearing's page, which Back leaves to it.
     private boolean isClearing;
     private OnBackInvokedCallback back;
+    // Whether the last Back took the keyboard down and no touch of its user's ended on the page since: the next Back is
+    // then the preview's own, so that a page that brings its keyboard back holds no Back by it.
+    private boolean isKeyboardTaken;
+    // The page's WebView, whose touches the preview hears while it shows.
+    private WebView touched;
     private Activity shownOn;
     private String project = "";
     private String line = "";
@@ -80,6 +88,9 @@ final class Indicator {
         permissions = null;
         if (back != null && shownOn != null) shownOn.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
         back = null;
+        if (touched != null) touched.setOnTouchListener(null);
+        touched = null;
+        isKeyboardTaken = false;
         if (pill != null && pill.getParent() instanceof ViewGroup parent) parent.removeView(pill);
         pill = null;
         shownOn = null;
@@ -155,8 +166,18 @@ final class Indicator {
         activity.addContentView(pill, place);
         pill.requestApplyInsets();
         shownOn = activity;
-        back = () -> goBack(host);
+        Window window = activity.getWindow();
+        back = () -> goBack(host, window);
         activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, back);
+        // A touch counts where it ends on the page: one the system cancels, as the Back gesture's at the screen's edge, is
+        // none. The page keeps every touch.
+        touched = host.webView();
+        if (touched != null) {
+            touched.setOnTouchListener((view, event) -> {
+                if (event.getActionMasked() == MotionEvent.ACTION_UP) isKeyboardTaken = false;
+                return false;
+            });
+        }
     }
 
     // The project's name over its line, which does nothing, then Reload, Permissions…, Clear this project's data… and
@@ -241,9 +262,17 @@ final class Indicator {
     // The WebView's own goBack(), as a built app's Back is, where the history entry before this one is the project's: it
     // skips each entry a page made without its user's activation, as far as an older page of the project's or the app's,
     // whose page ends the preview, and no page holds it. Else the preview closes; and while the clearing's page shows,
-    // nothing.
-    private void goBack(ExtensionHost host) {
+    // nothing. While the keyboard shows in the window, Back takes it down and does nothing else, unless the Back before
+    // it did and no touch ended on the page since.
+    private void goBack(ExtensionHost host, Window window) {
         if (isClearing) return;
+        WindowInsets insets = window.getDecorView().getRootWindowInsets();
+        if (!isKeyboardTaken && insets != null && insets.isVisible(WindowInsets.Type.ime())) {
+            window.getInsetsController().hide(WindowInsets.Type.ime());
+            isKeyboardTaken = true;
+            return;
+        }
+        isKeyboardTaken = false;
         WebView view = host.webView();
         WebBackForwardList history = view == null ? null : view.copyBackForwardList();
         int current = history == null ? -1 : history.getCurrentIndex();
