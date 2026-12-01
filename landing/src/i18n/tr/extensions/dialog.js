@@ -8,8 +8,8 @@ export default {
     'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
         '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     Use: 'Kullanım',
-    "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run.":
-        '`dialog.open` ve `dialog.save` kullanıcının seçtiğiyle, kullanıcı iptal ederse `null` ile çözümlenir; `dialog.message` ise tıklanan düğmenin indeksiyle. Bir diyalogla seçilen dosyaya, sayfanın `shell` fonksiyonları bu çalışma süresince ulaşabilir.',
+    "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
+        '`dialog.open` ve `dialog.save` kullanıcının seçtiğiyle, kullanıcı iptal ederse `null` ile çözümlenir; `dialog.message` ise tıklanan düğmenin indeksiyle. Bir diyalogla seçilen dosyaya, sayfanın `shell` fonksiyonları bu çalışma süresince ulaşabilir. Bir seferde tek bir diyalog gösterilir ve o gösterilirken istenen bir başkası reddedilir; ama çağrısı iptal edilmiş bir mesaj diyaloğu daha kapanırken istenen diyalog onu bekler, sonra gösterilir.',
     Platforms: 'Platformlar',
     '`dialog.open` and `dialog.message` on macOS, Linux, Windows, iOS and Android; `dialog.save` on macOS, Linux and Windows.':
         "`dialog.open` ve `dialog.message` macOS, Linux, Windows, iOS ve Android'de; `dialog.save` macOS, Linux ve Windows'ta.",

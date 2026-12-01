@@ -14,7 +14,9 @@ const button = await dialog.message({ message: 'Saved.', buttons: ['OK', 'Show']
 ```
 
 `dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the
-index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run.
+index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One
+dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled
+is still closing waits for it, then shows.
 
 ## Platforms
 

@@ -702,7 +702,8 @@ ended, on Windows as it ends, where an app `app.singleInstance` keeps to one ins
 it has. A Linux app opens with the command that started it. A development session refuses it, as its dev server opened
 the app. A filter's extensions go with or without their dot, `"*"` for any
 file, paths are absolute, and an option the page misspells fails before the host sees it. The dialogs are modal: to the
-app on macOS, to its window elsewhere; one shows at a time, and another rejects while it does.
+app on macOS, to its window elsewhere; one shows at a time, and another rejects while it does, but one asked while a
+message dialog whose call was cancelled is still closing waits for it, then shows.
 
 A message dialog shows `message`, `detail` in smaller text under it, and one to three `buttons`, or OK without them,
 and answers the index of the button its user clicks:
