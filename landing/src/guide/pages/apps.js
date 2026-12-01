@@ -53,7 +53,7 @@ export default {
         },
         {
             type: 'p',
-            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export) or Rollup. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
+            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
         },
         {
             type: 'code',
@@ -74,7 +74,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
             items: [
                 {
                     name: '`crossbind app dev`',
-                    text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
+                    text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
                 },
                 { name: '`crossbind app build`', text: 'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.' },
                 { name: '`crossbind app build -p linux`', text: 'The Linux app for x64 and arm64, from a Mac too.' },
