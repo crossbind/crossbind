@@ -241,11 +241,22 @@ void onceUp(UIAlertController *menu, int tries, void (^then)(bool isUp)) {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, UP_POLL_MS * static_cast<int64_t>(NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{ onceUp(menu, tries - 1, then); });
 }
 
+// then once no menu of the pill's window is coming up, going away or waited for by another press, or once the tries ran
+// out: what a press in turn waits for where a press at once is refused.
+void onceMenuStill(int tries, void (^then)(void)) {
+    UIWindow *window = pillWindow();
+    UIAlertController *menu = window ? menuOf(topOf(window)) : nil;
+    const bool isMoving = menu && (menu.isBeingPresented || menu.isBeingDismissed || [waitedFor containsObject:menu]);
+    if (!isMoving || tries <= 0) return then();
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, UP_POLL_MS * static_cast<int64_t>(NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{ onceMenuStill(tries - 1, then); });
+}
+
 }  // namespace
 
 void pressIndicator(Call call) {
     const std::string item = call.options()["item"].asString();
     const double ms = call.options()["ms"].asNumber(0);
+    const bool isInTurn = call.options()["inTurn"].asBool(false);
     auto press = [item](std::function<void(std::optional<std::string>)> done) {
         if (UITableViewController *permissions = permissionsUp()) return done(pressInPermissions(permissions, item));
         UIWindow *window = pillWindow();
@@ -291,11 +302,13 @@ void pressIndicator(Call call) {
         });
         return;
     }
-    crossbind::onMainThread([call, press] {
-        press([call](std::optional<std::string> failure) {
+    crossbind::onMainThread([call, press, isInTurn] {
+        const auto answer = [call](std::optional<std::string> failure) {
             if (failure) call.reject(*failure);
             else call.resolve();
-        });
+        };
+        if (!isInTurn) return press(answer);
+        onceMenuStill(UP_TRIES, ^{ press(answer); });
     });
 }
 

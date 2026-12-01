@@ -378,11 +378,12 @@ export async function runSteps(invoke, api) {
             await ask('/report', { id: step.id, value: 'stopped' });
             return;
         }
-        // Several presses of the preview's menu armed natively at once, and a session opened by the app's own code after
-        // them, as the presses may end the page before a step could arm the next; the hook reports the step first.
+        // Several presses of the preview's menu armed natively at once, or in turn, and a session opened by the app's own
+        // code after them, as the presses may end the page before a step could arm the next; the hook reports the step
+        // first.
         if (step.do === 'presses') {
             await invoke('e2e-hooks.presses', {
-                id: step.id, presses: step.presses, open: step.open ?? null, openMs: step.openMs ?? 0,
+                id: step.id, presses: step.presses, inTurn: step.inTurn ?? false, open: step.open ?? null, openMs: step.openMs ?? 0,
             });
             return;
         }
@@ -411,7 +412,7 @@ export async function runSteps(invoke, api) {
         // dialog's answer noted once it comes.
         if (step.do === 'held') {
             await invoke('e2e-hooks.presses', {
-                id: step.id, presses: step.presses, open: null, openMs: 0,
+                id: step.id, presses: step.presses, inTurn: step.inTurn ?? false, open: null, openMs: 0,
             });
             // A page that stays once its dialog is answered, as no press reloads or ends it, takes the run's steps again.
             const answered = async (body) => {
