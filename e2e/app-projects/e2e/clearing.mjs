@@ -318,16 +318,18 @@ export async function checkClearing(run) {
         await closePreview();
     }
 
-    // iOS: Clear's question is the pill's window's, above the page's own alert.
+    // iOS: Clear's question is the pill's window's, above the page's own alert, noted once both are up whole, in turn
+    // before Cancel and the alert's OK.
     if (platform === 'ios') {
         await openSession(snapshot.session, snapshot.origin);
         const noted = endpoint.waitForNote((note) => note.event === 'later' && note.tag === 'clear-over-alert', LOAD_MS, "the note of Clear's question over the alert");
-        await step('project', { do: 'noteLater', ms: 2500, tag: 'clear-over-alert' });
         await step('project', {
             do: 'held',
             dialog: 'alert',
             text: "crossbind e2e: a project's own dialog, up under Clear's question",
-            presses: [{ item: CLEAR, ms: 1000 }, { button: 'Cancel', words: questionOf(SNAPSHOT), ms: 3500 }, { button: 'OK', words: SNAPSHOT, ms: 4500 }],
+            inTurn: true,
+            presses: [{ item: CLEAR, ms: 1000 }, { note: 'clear-over-alert', alerts: [questionOf(SNAPSHOT), SNAPSHOT] }, { button: 'Cancel', words: questionOf(SNAPSHOT) },
+                { button: 'OK', words: SNAPSHOT }],
             resume: true,
         });
         const { alerts } = await noted;
