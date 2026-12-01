@@ -121,6 +121,8 @@ void openTwo(Call call) {
 
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 void handLinkAsIos(crossbind::Call call);
+// The indicator and the app's alerts noted once the alerts and the Permissions a step's press in turn names are up.
+void noteWhenUp(const std::string &endpoint, crossbind::Call call);
 #endif
 #if defined(__APPLE__) || (defined(__linux__) && !defined(__ANDROID__))
 // The question up now, as its user reads it, and a press of its button: the platform's file.
@@ -173,16 +175,17 @@ void noteIndicator(std::function<void(crossbind::Value indicator)> noted) {
 // The page's role at the run's endpoint: a desktop's second window's as app2 and project2.
 std::string roleAt(const crossbind::Page &page) { return page.role() + (page.windowId() >= 2 ? std::to_string(page.windowId()) : ""); }
 
-// The hook a step's press goes to: a control of Permissions held past the preview's end, a question's button, or an item
-// of the preview's menu.
+// The hook a step's press goes to: a note of what the app shows, a control of Permissions held past the preview's end, a
+// question's button, or an item of the preview's menu.
 const char *pressingOf(const Value &press) {
+    if (!press["note"].isNull()) return "e2e-hooks.note";
     if (!press["afterEnd"].isNull()) return "e2e-hooks.pressAfterEnd";
     return press["item"].isNull() ? "e2e-hooks.press" : "e2e-hooks.pressIndicator";
 }
 
 // A step's presses in turn, on a thread of their own: each once the one before it is done and its ms passed, asked with
-// no ms and as one in turn, so that it answers once it pressed, the platform's press waiting for what it presses to be
-// up. The first one refused is noted at the endpoint with its words, and ends the turn.
+// no ms and as one in turn, so that it answers once it pressed or took its note, the platform's press waiting for what it
+// presses to be up. The first one refused is noted at the endpoint with its words, and ends the turn.
 void pressInTurn(Value presses, std::string endpoint) {
     std::thread([presses = std::move(presses), endpoint = std::move(endpoint)] {
         const auto armed = std::chrono::steady_clock::now();
@@ -194,7 +197,7 @@ void pressInTurn(Value presses, std::string endpoint) {
             }
             const Answer answer = invoked(pressingOf(press), Value(std::move(now))).get();
             if (!answer.failure) continue;
-            const Value what = press["item"].isNull() ? press["button"] : press["item"];
+            const Value what = !press["item"].isNull() ? press["item"] : !press["button"].isNull() ? press["button"] : press["note"];
             const std::string noted = Value(Value::Object{{"event", "press"}, {"item", what}, {"failure", *answer.failure}}).json();
             crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noted, [](std::optional<std::string>, crossbind::FetchResponse) {});
             return;
@@ -358,6 +361,7 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
     });
 #if defined(__APPLE__) && TARGET_OS_IPHONE
     registry.function("e2e-hooks.handLink", handLinkAsIos);
+    registry.function("e2e-hooks.note", PAGES, [endpoint](Call call) { noteWhenUp(endpoint, call); });
 #endif
 #if !defined(__ANDROID__)
     // What a page of the origin given asks to use, asked of page-permissions as an extension asks it, where a web view

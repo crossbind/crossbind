@@ -349,6 +349,43 @@ void gesture(Call call) {
     });
 }
 
+namespace {
+
+// The indicator and each alert the app's windows show now, as a note of this tag.
+Value noteOf(const std::string &tag) {
+    Value::Array alerts;
+    for (UIWindow *window : {pillWindow(), (__bridge UIWindow *)crossbind::appWindow()}) {
+        for (UIViewController *shown = window.rootViewController.presentedViewController; shown; shown = shown.presentedViewController) {
+            if (![shown isKindOfClass:UIAlertController.class]) continue;
+            alerts.emplace_back(Value::Object{{"window", window == pillWindow() ? "pill" : "app"}, {"title", textOf(((UIAlertController *)shown).title)}});
+        }
+    }
+    return Value::Object{{"event", "later"}, {"tag", tag}, {"indicator", indicatorState()}, {"alerts", alerts}};
+}
+
+// Whether the app's windows show an alert of each of these titles, which the pill's menu, a sheet, is not, and
+// Permissions where asked, with nothing they show coming up or going away.
+bool isUpWhole(std::vector<std::string> titles, bool isPermissions) {
+    for (UIWindow *window : {pillWindow(), (__bridge UIWindow *)crossbind::appWindow()}) {
+        for (UIViewController *shown = window.rootViewController.presentedViewController; shown; shown = shown.presentedViewController) {
+            if (shown.isBeingPresented || shown.isBeingDismissed) return false;
+            UIAlertController *alert = [shown isKindOfClass:UIAlertController.class] ? (UIAlertController *)shown : nil;
+            if (alert.preferredStyle == UIAlertControllerStyleAlert) std::erase(titles, textOf(alert.title));
+        }
+    }
+    return titles.empty() && (!isPermissions || permissionsUp() != nil);
+}
+
+// then once isUpWhole holds, or once the tries ran out, as a press waits for its menu.
+void onceUpWhole(std::vector<std::string> titles, bool isPermissions, int tries, void (^then)(void)) {
+    if (tries <= 0 || isUpWhole(titles, isPermissions)) return then();
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, UP_POLL_MS * static_cast<int64_t>(NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        onceUpWhole(titles, isPermissions, tries - 1, then);
+    });
+}
+
+}  // namespace
+
 // The indicator and what the app shows over the page noted at the run's endpoint once ms passed, as when the page's own
 // dialog will hold the page; a file input of the page clicked as its user's click, the picker it brings up read, and
 // closed as its user's Cancel closes it.
@@ -357,15 +394,27 @@ void noteLater(const std::string &endpoint, Call call) {
     const std::string tag = call.options()["tag"].asString();
     call.resolve();
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(ms * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
-        Value::Array alerts;
-        for (UIWindow *window : {pillWindow(), (__bridge UIWindow *)crossbind::appWindow()}) {
-            for (UIViewController *shown = window.rootViewController.presentedViewController; shown; shown = shown.presentedViewController) {
-                if (![shown isKindOfClass:UIAlertController.class]) continue;
-                alerts.emplace_back(Value::Object{{"window", window == pillWindow() ? "pill" : "app"}, {"title", textOf(((UIAlertController *)shown).title)}});
-            }
-        }
-        const Value noted = Value::Object{{"event", "later"}, {"tag", tag}, {"indicator", indicatorState()}, {"alerts", alerts}};
-        crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noted.json(), [](std::optional<std::string>, crossbind::FetchResponse) {});
+        crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noteOf(tag).json(), [](std::optional<std::string>, crossbind::FetchResponse) {});
+    });
+}
+
+// The same note, as a step's press in turn takes it: once the alerts of the titles given and, where asked, Permissions are
+// up whole, five seconds at most, and answered once the endpoint has it.
+void noteWhenUp(const std::string &endpoint, Call call) {
+    const std::string tag = call.options()["note"].asString();
+    std::vector<std::string> titles;
+    if (!call.options()["alerts"].isNull()) {
+        for (const Value &title : call.options()["alerts"].asArray()) titles.push_back(title.asString());
+    }
+    const bool isPermissions = call.options()["permissions"].asBool(false);
+    crossbind::onMainThread([endpoint, call, tag, titles, isPermissions] {
+        onceUpWhole(titles, isPermissions, UP_TRIES, ^{
+            crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noteOf(tag).json(),
+                [call](std::optional<std::string> failure, crossbind::FetchResponse) {
+                    if (failure) call.reject(*failure);
+                    else call.resolve();
+                });
+        });
     });
 }
 
