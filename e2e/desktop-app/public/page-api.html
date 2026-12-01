@@ -81,10 +81,16 @@
         const shown = answered(api.dialog.message({ message: MESSAGE }));
         got.dialog = await within(shown, QUIET_MS, 'shown');
         if (got.dialog === 'shown') {
-            got.mainThread = await within(answered(api.invoke('probe.onMainThread')), QUIET_MS, 'held');
+            // The main thread's answer against the probe's close of the dialog, which the main thread runs after it: one
+            // that comes only once the dialog was closed was held by it, however long the thread took.
+            let isClosed = false;
+            const onMain = answered(api.invoke('probe.onMainThread')).then((answer) => (isClosed ? 'held' : answer));
+            await within(onMain, QUIET_MS);
             // On Android a close sent for another call's message dialog leaves this one up.
             if (api.device.platform === 'android') got.closedAnother = await answered(api.invoke('probe.closeAnotherMessage'));
             got.closed = await api.invoke('probe.closeDialog', { message: MESSAGE }).catch(failure);
+            isClosed = true;
+            got.mainThread = await within(onMain, ANSWER_MS, 'held');
             got.dialogClosed = await within(shown, ANSWER_MS, 'no answer once closed');
         }
         if (['macos', 'ios'].includes(api.device.platform)) got.another = await withAnother();
