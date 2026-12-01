@@ -104,15 +104,17 @@ export async function checkKeyboard(run) {
         expect(shown(out.backInEntry.heard) === '["popstate"]' && out.backInEntry.pill, `the next Back over the project's entry ${by} gave ${shown(out.backInEntry)}, not a step back in it`);
         out.entryEnded = await ends(`the Back after the project's entry ${by}`, how);
 
-        // A page that brings its keyboard back with no touch of its user's: the first Back takes it down, and the next,
-        // with no touch between, is the preview's own, which ends it, whether the keyboard came back or not.
+        // A page that brings its keyboard back with no touch of its user's, once its own viewport shows it up: the first
+        // Back takes it down and the page brings it back; the next, with no touch between, is the preview's own, which
+        // ends it.
         for (const way of AGAIN) {
             await opened(`e2e keyboard brought back by ${way} ${by}`);
             await touches.typing('project');
-            await step('project', { do: 'keepKeyboard', way });
+            const kept = await step('project', { do: 'keepKeyboard', way });
             await step('project', { do: 'stop' });
             const first = await keyboardBack('project', `over a page that brings its keyboard back by ${way} ${by}`, how, true);
-            out[way] = { first, ended: await ends(`the second of two Backs ${by} with no touch between, over a page that brings its keyboard back by ${way}`, how, true) };
+            expect(first.keyboardUp, `the page that brings its keyboard back by ${way} did not have it up again after the first Back ${by}: ${shown(first)}`);
+            out[way] = { kept, first, ended: await ends(`the second of two Backs ${by} with no touch between, over a page that brings its keyboard back by ${way}`, how, true) };
         }
 
         // Once a touch ended on the page, Back takes the keyboard down again: Back, a tap on the project's field, which

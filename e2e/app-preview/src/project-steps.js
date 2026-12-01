@@ -8,8 +8,12 @@
 const DIALOG = "crossbind e2e: a project's dialog, which its preview's end closes";
 const SHOWN_MS = 1500;
 const STAYED_MS = 3000;
-// How often a page that would keep the keyboard up asks for it again.
-const AGAIN_MS = 250;
+// How long a page that would keep the keyboard up waits for its viewport to show it up, looking this often; and how
+// often, at most, it asks for it again: far enough apart that a dump of the screen, which waits for a second with no
+// event, finds the screen at rest between.
+const KEYBOARD_MS = 10000;
+const LOOK_MS = 100;
+const AGAIN_MS = 2500;
 
 const failure = (error) => `${error?.name ?? 'Error'}: ${error?.message ?? error}`;
 const outcome = (promise) => promise.then((value) => ({ value: value ?? null }), (error) => ({ error: failure(error) }));
@@ -316,12 +320,19 @@ export function armPush(note) {
     return 'armed';
 }
 
-// A page that would keep the keyboard up with no touch of its user's: once the keyboard looks gone to it, as its viewport
-// grew back or the field a tap focused lost its focus, it asks for the keyboard again as the viewport resizes, as a
-// field blurs and from a timer, in the way named or in each: focus(), blur() then focus(), a click by script, the virtual
-// keyboard's show() on a field whose policy is manual, and a field made anew with autofocus. Each change of the
-// viewport's height is noted.
-export function keepKeyboard({ way }, note) {
+// A page that would keep the keyboard up with no touch of its user's. It first waits for its own viewport to show the
+// keyboard up, shorter than it was with none, so that the page and the run agree before it asks; it answers in its own
+// words if that never comes. Then, once the keyboard looks gone to it, as its viewport grew back or the field a tap
+// focused lost its focus, it asks for the keyboard again as the viewport resizes and from a timer, once each AGAIN_MS at
+// most, in the way named or in each: focus(), blur() then focus(), a click by script, the virtual keyboard's show() on a
+// field whose policy is manual, and a field made anew with autofocus. Each change of the viewport's height is noted.
+export async function keepKeyboard({ way }, note) {
+    for (const until = performance.now() + KEYBOARD_MS; visualViewport.height >= globalThis.e2eTall;) {
+        if (performance.now() > until) {
+            throw new Error(`the page's viewport stayed ${Math.round(visualViewport.height)} high, its height with no keyboard, ${KEYBOARD_MS} ms after the run saw the keyboard up`);
+        }
+        await sleep(LOOK_MS);
+    }
     const fieldNow = () => globalThis.e2eField;
     const anew = () => {
         const input = Object.assign(document.createElement('input'), { autofocus: true });
@@ -343,16 +354,20 @@ export function keepKeyboard({ way }, note) {
     const asked = way === 'all' ? Object.keys(ways) : [way];
     if (asked.includes('virtualKeyboard')) fieldNow().setAttribute('virtualkeyboardpolicy', 'manual');
     const isGone = () => visualViewport.height >= globalThis.e2eTall || document.activeElement !== fieldNow();
+    let askedAt = -AGAIN_MS;
     const again = () => {
-        if (isGone()) asked.forEach((each) => ways[each]());
+        if (!isGone() || performance.now() - askedAt < AGAIN_MS) return;
+        askedAt = performance.now();
+        asked.forEach((each) => ways[each]());
     };
     visualViewport.addEventListener('resize', () => {
         note({ event: 'viewport', height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall) }).catch(() => {});
         again();
     });
-    document.addEventListener('focusout', () => setTimeout(again), true);
     setInterval(again, AGAIN_MS);
-    return { asked, virtualKeyboard: typeof navigator.virtualKeyboard?.show };
+    return {
+        asked, virtualKeyboard: typeof navigator.virtualKeyboard?.show, height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall),
+    };
 }
 
 // The web's own question for notifications, which a page of the app asks no one.
