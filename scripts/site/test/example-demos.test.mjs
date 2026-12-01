@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import {
     assertDemosMatchSnapshot,
     DEMOS,
     demoFingerprint,
     mismatchReport,
+    PLAYGROUND_RUNNER,
     RECORD_NAME,
     REPOSITORY_ROOT,
     patchBundles,
@@ -107,6 +109,17 @@ test('a playground sample whose project changed after its build is refused by na
         demos: manifest.demos.map((demo) => (demo.id === 'sample-numbers' ? { ...demo, sources: 'an older build' } : demo)),
     };
     assert.throws(() => assertDemosMatchSnapshot(changed, snapshot), /samples changed after their modules were built: sample-numbers;/);
+});
+
+// A sample's page imports the playground's runner from beside it (landing/demos/sample), so what is copied there has to
+// hold every module the runner imports: a missing one is a 404 that fails the sample's demo.
+test("the playground's runner beside a sample's page imports nothing it was not given", async (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sample-runner-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    for (const file of PLAYGROUND_RUNNER) fs.copyFileSync(file, path.join(dir, path.basename(file)));
+
+    const { runInSandbox } = await import(pathToFileURL(path.join(dir, 'sandbox.js')).href);
+    assert.equal(typeof runInSandbox, 'function');
 });
 
 test('every playground sample is prebuilt, and nothing else is', () => {

@@ -220,8 +220,10 @@ const SAMPLES_ROOT = path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src', 'samp
 // crates. A sample with no native file and no package runs the template's C++, as tooling/learn/src/samples.js does.
 const COMPILER_TEMPLATE = path.join(REPOSITORY_ROOT, 'tooling', 'cloud', 'compiler', 'template');
 const SAMPLE_PAGE = path.join(REPOSITORY_ROOT, 'landing', 'demos', 'sample', 'index.html');
-// The playground's own runner, beside each sample's page, so the page runs the sample as the playground does.
-const PLAYGROUND_RUNNER = ['sandbox.js', 'modules.js'].map((name) => path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src', name));
+// The playground's own runner, beside each sample's page, so the page runs the sample as the playground does: its
+// sandbox.js and every module that imports.
+const RUNNER_FILES = ['sandbox.js', 'modules.js', 'text.js'].map((name) => `tooling/learn/src/${name}`);
+export const PLAYGROUND_RUNNER = RUNNER_FILES.map((file) => path.join(REPOSITORY_ROOT, file));
 // The page the runner frames, which the site serves at SANDBOX_URL.
 const SANDBOX_PAGE = path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src', 'sandbox.html');
 
@@ -280,8 +282,7 @@ const SAMPLE_INPUTS = [
     'tooling/cloud/compiler',
     'tooling/cloud/scripts/node-modules.mjs',
     'landing/demos/sample',
-    'tooling/learn/src/sandbox.js',
-    'tooling/learn/src/modules.js',
+    ...RUNNER_FILES,
     'tooling/learn/src/project.js',
     'package.json',
     'pnpm-workspace.yaml',
