@@ -80,7 +80,7 @@ export default {
         'Gerekirse C++ ve Rust ekleyin. Uzantılarla üçüncü taraf araçları bağlayın ve uygulama mağazalarına gönderin.',
     'Package manager': 'Paket yöneticisi',
     Files: 'Dosyalar',
-    'Try in Playground': "Playground'da deneyin",
+    'Try in Playground': 'Deneme alanında çalıştırın',
     Try: 'Deneyin',
     'Get started': 'Başlayın',
     'Free and open source under the MIT license.': 'MIT lisansıyla ücretsiz ve açık kaynak.',
@@ -141,7 +141,7 @@ export default {
     'SQLite {version} · {count} rows in {ms} ms': 'SQLite {version} · {count} satır, {ms} ms',
     'Running…': 'Çalışıyor…',
     Run: 'Çalıştır',
-    'Try in Playground →': "Playground'da deneyin →",
+    'Try in Playground →': 'Deneme alanında çalıştırın →',
     'SQL to run against the library catalog': 'Kütüphane kataloğunda çalıştırılacak SQL',
 
     // Prebuilt libraries
@@ -159,13 +159,13 @@ export default {
     // The playground and the tutorial: the run controls and the console (src/playground/parts.jsx and @crossbind/learn's
     // tooling/learn/src)
     'Loading the prebuilt module…': 'Hazır modül yükleniyor…',
-    'Compiling on the playground server…': 'Playground sunucusunda derleniyor…',
+    'Compiling on the playground server…': 'Deneme alanı sunucusunda derleniyor…',
     'Running in your browser…': 'Tarayıcınızda çalışıyor…',
     'Runs without a compile until the C++, Rust, packages or imports change.':
         'C++, Rust, paketler ya da içe aktarmalar değişene kadar derlemeden çalışır.',
     'Connecting…': 'Bağlanıyor…',
     '{remaining} of {limit} compiles left today': 'Bugün kalan derleme: {remaining}/{limit}',
-    'Sign in on the playground': "Playground'da oturum aç",
+    'Sign in on the playground': 'Deneme alanında oturum aç',
     'Sign in': 'Oturum aç',
     'Signed in as {name}': '{name} olarak oturum açıldı',
     'Sign out': 'Oturumu kapat',
@@ -181,8 +181,8 @@ export default {
     'Ran in {seconds} s · {how}': 'Süre {seconds} s · {how}',
     'Press Run, or Ctrl+Enter, to run main.js.':
         "main.js dosyasını çalıştırmak için Çalıştır'a ya da Ctrl+Enter'a basın.",
-    'The playground is paused for now.': 'Playground şimdilik duraklatıldı.',
-    'The playground service has not answered yet.': 'Playground hizmeti henüz yanıt vermedi.',
+    'The playground is paused for now.': 'Deneme alanı şimdilik duraklatıldı.',
+    'The playground service has not answered yet.': 'Deneme alanı hizmeti henüz yanıt vermedi.',
     'This project needs a compile.': 'Bu projenin derlenmesi gerekiyor.',
     'Reset your changes to run it without one.': 'Derlemeden çalıştırmak için değişikliklerinizi sıfırlayın.',
     'The build failed; its log is in the console.': 'Derleme başarısız oldu; günlüğü konsolda.',
@@ -190,10 +190,10 @@ export default {
     'The compile ran out of memory.': 'Derlemenin belleği yetmedi.',
     'The build printed too much or left no module.': 'Derleme çok fazla çıktı üretti ya da modül bırakmadı.',
     'The build failed.': 'Derleme başarısız oldu.',
-    'The playground answered {status}.': 'Playground {status} koduyla yanıt verdi.',
-    'The playground service cannot be reached right now.': 'Playground hizmetine şu anda ulaşılamıyor.',
+    'The playground answered {status}.': 'Deneme alanı {status} koduyla yanıt verdi.',
+    'The playground service cannot be reached right now.': 'Deneme alanı hizmetine şu anda ulaşılamıyor.',
     'The prebuilt sample did not load ({status}).': 'Hazır örnek yüklenemedi ({status}).',
-    'Playground sandbox': "Playground sandbox'ı",
+    'Playground sandbox': "Deneme alanı sandbox'ı",
     'Stopped after {seconds} s.': '{seconds} s sonra durduruldu.',
     'The module came with an import list this page cannot read.':
         'Modül, bu sayfanın okuyamadığı bir içe aktarma listesiyle geldi.',
@@ -251,10 +251,10 @@ export default {
     // The tutorial's page (src/tutorial/)
     'Discard your changes to this step?': 'Bu adımdaki değişiklikleriniz silinsin mi?',
     'Replace your changes to this sample in the playground?':
-        "Playground'da bu örnekte yaptığınız değişiklikler bunlarla değiştirilsin mi?",
+        'Deneme alanında bu örnekte yaptığınız değişiklikler bunlarla değiştirilsin mi?',
     'Tutorial contents': 'Öğretici içeriği',
     'Tutorial · {section} {step} of {steps}': 'Öğretici · {section} {step}/{steps}',
-    'Open in playground': "Playground'da aç",
+    'Open in playground': 'Deneme alanında aç',
     Open: 'Aç',
     'Tutorial steps': 'Öğretici adımları',
 

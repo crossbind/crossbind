@@ -10,7 +10,7 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
 - Code is never translated, its comments and strings included. Commands, file names, package names, API names and
   config keys stay as they are, and so does the hero's terminal.
 - A suffix on a name or an English term takes an apostrophe and follows how the word is said: crossbind'ı, SQLite'ı,
-  Playground'da, header'lar.
+  worker'da, header'lar.
 - A placeholder never takes a suffix, as its word changes: word the sentence so the value stands alone
   ("{count} hazır kütüphane", never "{name}'in").
 - A sentence with release data in it (a version, a count, the npm tag, a row only a published package brings) is a
@@ -24,7 +24,8 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
 - Privacy, Terms and License are translated for information: each says "Bu çeviri bilgi içindir; bağlayıcı olan
   İngilizce metindir." (DocumentPage, from the page's `bindingInEnglish`), and its dates and periods are translated as
-  written. The MIT License has no official Turkish translation; its copyright line stays as written (`verbatim`).
+  written. The MIT License has no official Turkish translation; its copyright line keeps the notice and the names as
+  written and says the rest as the footer does: Copyright (c) 2026 Buğra Sarı ve crossbind'a katkıda bulunanlar.
 
 ## Terms
 
@@ -144,7 +145,7 @@ the term, never in a heading, a table cell or the page's description.
 | page thread | sayfa iş parçacığı |
 | parse, parser | ayrıştırmak, ayrıştırıcı |
 | plain Rust | sade Rust |
-| Playground | Playground as the page's name; playground in a sentence, as the English writes it |
+| playground | deneme alanı, the page's name too (Deneme alanı); its address stays /tr/playground/ |
 | playbook (docs/playbooks) | playbook |
 | plugin | eklenti |
 | pointer | işaretçi (pointer); a Git LFS pointer file: Git LFS işaretçisi |

@@ -30,6 +30,6 @@ export default {
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
         '[Runtime API](/guide/runtime-api/), [Yapılandırma](/guide/configuration/) ve [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` ve komut satırı.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
-        '[Playground](/playground/): tüm örnekler, değiştirmeye açık ve daha fazla paketle.',
+        '[Deneme alanı](/playground/): tüm örnekler, değiştirmeye açık ve daha fazla paketle.',
     'Tutorial: {title}': 'Öğretici: {title}',
 };

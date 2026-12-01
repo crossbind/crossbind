@@ -237,6 +237,17 @@ test('no catalog is in the bundle every page loads: each language is imported on
     }
 });
 
+// The navbar's own links are data, as its menus' items are: each label is marked and shown through t(), so it reads in
+// the page's language (a plain label kept "Playground" on every Turkish page).
+test("the navbar's links read in the page's language: each label is marked and shown through t()", () => {
+    const nav = read('../src/components/Nav.jsx');
+    const links = nav.match(/^const LINKS = \[\n([\s\S]*?)^\];/m)[1];
+    const labels = [...links.matchAll(/\blabel: ([^,}]+)/g)].map(([, label]) => label.trim());
+    assert.ok(labels.length > 0, 'Nav.jsx has no LINKS labels');
+    assert.deepEqual(labels.filter((label) => !/^msg\('/.test(label)), []);
+    assert.match(nav, /\{t\(link\.label\)\}/);
+});
+
 // A page renders from its address without the slash (scripts/site/prerender-pages.mjs), and the language menu links
 // it in each language: with the slash every page's address has, so the link opens the page, not a redirect to it.
 test("a page's address in a language ends in the slash every page's address has", () => {
