@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-esbuild",
-    "version": "2.0.0-beta.84",
+    "version": "2.0.0-beta.85",
     "description": "crossbind extension: crossbind() in esbuild's and Bun's plugin lists, for a web build.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/esbuild#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

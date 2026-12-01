@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-back",
-    "version": "2.0.0-beta.84",
+    "version": "2.0.0-beta.85",
     "description": "crossbind app extension: Android's Back, which a page takes while it shows what Back closes.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/back#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
