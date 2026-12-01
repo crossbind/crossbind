@@ -23,6 +23,7 @@ on:
             - e2e/app-projects/e2e/questions.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
+            - .github/actions/boot-simulator/**
             - '!**/*.md'
     pull_request:
         branches:
@@ -41,6 +42,7 @@ on:
             - e2e/app-projects/e2e/questions.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
+            - .github/actions/boot-simulator/**
             - '!**/*.md'
 
 permissions: {}
@@ -190,10 +192,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
             # crossbind opens the app in a Simulator already booted, so it boots while the app builds.
             - name: Boot an iPhone Simulator of the newest iOS
-              run: |
-                  udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains(".SimRuntime.iOS-")) | (.key | split(".SimRuntime.iOS-")[1] | split("-") | map(tonumber)) as $version | .value[] | select(.name | startswith("iPhone")) | {udid, $version}] | sort_by(.version) | last | .udid')
-                  xcrun simctl boot "$udid"
-                  echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+              uses: ./.github/actions/boot-simulator
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js

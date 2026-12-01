@@ -1,0 +1,41 @@
+name: make simulator snapshot
+
+# The iOS jobs boot their Simulator from the device data this keeps (.github/actions/boot-simulator): one snapshot per
+# runner image, of its newest iPhone after a first boot that settled. A day's run finds a new image's device and makes
+# its snapshot; while one is kept, the run ends after the lookup.
+on:
+    schedule:
+        - cron: '47 3 * * *'
+    workflow_dispatch:
+    push:
+        branches:
+            - main
+        paths:
+            - .github/actions/boot-simulator/**
+            - .github/workflows/simulator-snapshot.yml
+    # A pull request that changes how the snapshot is made makes one of its own, which its later runs restore.
+    pull_request:
+        branches:
+            - main
+        paths:
+            - .github/actions/boot-simulator/**
+            - .github/workflows/simulator-snapshot.yml
+
+permissions: {}
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+jobs:
+    snapshot:
+        runs-on: macos-latest
+        timeout-minutes: 30
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  sparse-checkout: .github/actions/boot-simulator
+            - name: Make the Simulator's snapshot
+              uses: ./.github/actions/boot-simulator
+              with:
+                  save: true
