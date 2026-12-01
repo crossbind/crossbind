@@ -111,6 +111,12 @@ describe("an app's dev session", () => {
         expect(opened()).toBe(1);
     });
 
+    test("an edit to a language's file is native code too", async () => {
+        const session = await started();
+        holder.changed = false;
+        expect(await session.changed(`${work}/src/lib.rs`)).toEqual({ reopened: false, native: true });
+    });
+
     test("other files, and what crossbind writes itself, are no edit of the app's", async () => {
         const session = await started();
         expect(await session.changed(`${work}/README.md`)).toBeNull();
