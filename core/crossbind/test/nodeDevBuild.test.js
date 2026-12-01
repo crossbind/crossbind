@@ -62,6 +62,16 @@ describe('nativeInputsFingerprint', () => {
 
         expect(new Set(fingerprints).size).toBe(4);
     });
+
+    test("changes with a language's file among the native sources", () => {
+        const fingerprints = [nativeInputsFingerprint(configOf())];
+        write('src/native/lib.rs', 'pub fn answer() -> i32 { 42 }\n');
+        fingerprints.push(nativeInputsFingerprint(configOf()));
+        write('src/native/lib.rs', 'pub fn answer() -> i32 { 43 }\n');
+        fingerprints.push(nativeInputsFingerprint(configOf()));
+
+        expect(new Set(fingerprints).size).toBe(3);
+    });
 });
 
 describe('devFormatOf', () => {

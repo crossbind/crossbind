@@ -5,6 +5,7 @@ import upath from 'upath';
 import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
 import { findHeaderImportsIn } from './headerImports.js';
+import { languageFileEndings } from './languages.js';
 import { findNativeImportsIn, nativeSpecifierTest } from './nativeImports.js';
 import { importSchemesOf } from './packageSources.js';
 
@@ -61,7 +62,7 @@ export function nativeInputsFingerprint(config) {
     const salt = JSON.stringify({ imports: imports.map((entry) => JSON.stringify(entry)).sort(), names: names.sort() });
     return computeInputStamp(
         [...native, ...header, ...modules],
-        [...config.ext.header, ...config.ext.source, ...config.ext.module, 'rs'],
+        [...config.ext.header, ...config.ext.source, ...config.ext.module, ...languageFileEndings()],
         [...projectFiles, ...importedFiles],
         salt,
     );

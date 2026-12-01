@@ -11,10 +11,11 @@ import openOnIosDevice, {
     buildForIosDevice, connectedIosDevice, iosDevServer, iosDeviceAppEnv,
 } from '../actions/iosDevice.js';
 import { isAppSource } from '../utils/appSources.js';
+import { languageOfFile } from '../utils/languages.js';
 
 // How long the app that runs gets to end before a new host opens.
 const STOP_TIMEOUT_MS = 5000;
-const NATIVE_KINDS = ['header', 'source', 'rust'];
+const NATIVE_KINDS = ['header', 'source'];
 
 // During development an app opens on the dev server. Its host is built for this machine first, an iOS app's for the
 // Simulator or the iPhone or iPad CROSSBIND_APP_DEVICE names, or an Android app's for the attached device, and built and
@@ -168,7 +169,7 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
         async changed(file) {
             const { build: buildDir, cache, project } = state.config.paths;
             if (file.startsWith(buildDir) || file.startsWith(cache)) return null;
-            const native = NATIVE_KINDS.includes(kindOf(file));
+            const native = NATIVE_KINDS.includes(kindOf(file)) || Boolean(languageOfFile(file));
             if (!native && !isAppSource(project, file)) return null;
             try {
                 // An app opened anew loads its page anew.
