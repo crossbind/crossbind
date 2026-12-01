@@ -327,7 +327,7 @@ no cross-registry skew. The engine never depends on this package (same direction
 `core-embind-jsi`): the consumer declares it and the engine only resolves it -
 
 - React Native apps get it transitively via `@crossbind/extension-react-native`;
-- web apps via crossbind's own integrations, `@crossbind/extension-vite`, `-rollup` and `-webpack`;
+- web apps via `@crossbind/extension-rust`, Rust's extension, which `crossbind` itself depends on;
 - standalone cargo packages declare `@crossbind/core-embind-rust` in their devDependencies
   (see `demo/package.json`).
 
