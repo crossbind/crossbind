@@ -2,15 +2,15 @@
 export default {
     Privacy: 'Gizlilik',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
-        "crossbind.dev, playground ve crossbind cloud'un sizinle ilgili neyi, ne kadar süre tuttuğu, bunu nasıl sileceğiniz ve yayınlama için açılan bir Google oturumunun nerede kaldığı.",
+        "crossbind.dev, deneme alanı ve crossbind cloud'un sizinle ilgili neyi, ne kadar süre tuttuğu, bunu nasıl sileceğiniz ve yayınlama için açılan bir Google oturumunun nerede kaldığı.",
     "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your GitHub id and name, or Apple's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No email, no GitHub or Apple token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 21 November 2026.":
-        "crossbind.dev'de analitik yoktur ve izleme çerezi kullanılmaz. Playground ve crossbind cloud yalnızca çalışmak ve kötüye kullanımı durdurmak için gerekeni tutar: oturum açtığınızda GitHub kimliğiniz ve adınız ya da Apple'ın size verdiği kimlik, ne kadar kullandığınız ve anlık görüntü olarak yüklediğiniz bir projenin web derlemesi. E-posta yok, GitHub ya da Apple belirteci yok, ödeme bilgisi yok. Google Play'de yayınlamak için açtığınız Google oturumu kendi makinenizde kalır. Son değişiklik: 21 Kasım 2026.",
+        "crossbind.dev'de analitik yoktur ve izleme çerezi kullanılmaz. Deneme alanı ve crossbind cloud yalnızca çalışmak ve kötüye kullanımı durdurmak için gerekeni tutar: oturum açtığınızda GitHub kimliğiniz ve adınız ya da Apple'ın size verdiği kimlik, ne kadar kullandığınız ve anlık görüntü olarak yüklediğiniz bir projenin web derlemesi. E-posta yok, GitHub ya da Apple belirteci yok, ödeme bilgisi yok. Google Play'de yayınlamak için açtığınız Google oturumu kendi makinenizde kalır. Son değişiklik: 21 Kasım 2026.",
     'This site': 'Bu site',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
-        "Sayfalar, Cloudflare'in sunduğu statik dosyalardır. Tarayıcınız temanızı ve playground ile öğreticideki örneklerde yaptığınız değişiklikleri kendi yerel depolamasında tutar; bunların hiçbiri tarayıcınızdan çıkmaz.",
-    'The playground': 'Playground',
+        "Sayfalar, Cloudflare'in sunduğu statik dosyalardır. Tarayıcınız temanızı ve deneme alanı ile öğreticideki örneklerde yaptığınız değişiklikleri kendi yerel depolamasında tutar; bunların hiçbiri tarayıcınızdan çıkmaz.",
+    'The playground': 'Deneme alanı',
     'An unedited sample runs a module built along with this site and sends nothing. Once its native files, packages or imports change, Run sends the project to the playground compiler: `main.js`, the files under `native/` and the names of its packages. It builds them in a sandbox without network access, reads `main.js` only for its imports, and deletes them afterwards. The result, the module with its build log, is cached under a hash of the project for up to a week, or ten minutes when the build failed, so the same code compiles once.':
-        "Değiştirilmemiş bir örnek, bu siteyle birlikte derlenmiş bir modülü çalıştırır ve hiçbir şey göndermez. Native dosyaları, paketleri ya da içe aktarmaları değiştiğinde Çalıştır, projeyi playground derleyicisine gönderir: `main.js`, `native/` altındaki dosyalar ve paketlerinin adları. Derleyici bunları ağ erişimi olmayan bir sandbox'ta derler, `main.js` dosyasını yalnızca içe aktarmaları için okur ve ardından siler. Sonuç, yani derleme günlüğüyle birlikte modül, projenin bir hash'i altında en fazla bir hafta, derleme başarısız olduysa on dakika önbellekte tutulur; böylece aynı kod bir kez derlenir.",
+        "Değiştirilmemiş bir örnek, bu siteyle birlikte derlenmiş bir modülü çalıştırır ve hiçbir şey göndermez. Native dosyaları, paketleri ya da içe aktarmaları değiştiğinde Çalıştır, projeyi deneme alanı derleyicisine gönderir: `main.js`, `native/` altındaki dosyalar ve paketlerinin adları. Derleyici bunları ağ erişimi olmayan bir sandbox'ta derler, `main.js` dosyasını yalnızca içe aktarmaları için okur ve ardından siler. Sonuç, yani derleme günlüğüyle birlikte modül, projenin bir hash'i altında en fazla bir hafta, derleme başarısız olduysa on dakika önbellekte tutulur; böylece aynı kod bir kez derlenir.",
     'Compiles count per network (your IP address, or the /64 an IPv6 address belongs to) or per account, for the day. Without an account, Cloudflare Turnstile checks your browser before a compile.':
         'Derlemeler gün boyunca ağ başına (IP adresiniz ya da bir IPv6 adresinin ait olduğu /64) veya hesap başına sayılır. Hesap olmadan, Cloudflare Turnstile bir derlemeden önce tarayıcınızı denetler.',
     "Signing in, with GitHub or with Apple, asks for no permission, no name and no email. It records your GitHub id and name, and when GitHub made a GitHub account younger than 30 days, or Apple's id for you, and sets a cookie that keeps you signed in for 30 days or until you sign out.":
@@ -61,7 +61,7 @@ export default {
     'How long it stays': 'Ne kadar süre kalır',
     What: 'Ne',
     Kept: 'Saklama süresi',
-    'Playground sources': 'Playground kaynakları',
+    'Playground sources': 'Deneme alanı kaynakları',
     'Until the compile ends': 'Derleme bitene kadar',
     'Compile results and build logs': 'Derleme sonuçları ve derleme günlükleri',
     'Up to a week, under a hash of the sources': "En fazla bir hafta, kaynakların hash'i altında",

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AGENT_URL, BRAND, PLAYGROUND_URL, REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import DocsMenu from './DocsMenu.jsx';
 import EcosystemMenu from './EcosystemMenu.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
@@ -13,7 +14,7 @@ const ECOSYSTEM_PREFIXES = ['/ports', '/integrations', '/extensions'];
 
 // The links after the Docs and Ecosystem menus, in order. Why has no entry on purpose, it lives in the docs and README.
 const LINKS = [
-    { id: 'playground', label: 'Playground', href: PLAYGROUND_URL, prefix: '/playground' },
+    { id: 'playground', label: msg('Playground'), href: PLAYGROUND_URL, prefix: '/playground' },
 ];
 
 // Agent setup is deliberately not here: it is a site page (/agent/) in the guide sidebar, the hero's
@@ -159,7 +160,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                             aria-current={active ? 'page' : undefined}
                             style={navLinkStyle(tokens, active)}
                         >
-                            {link.label}
+                            {t(link.label)}
                         </a>
                     );
                 })}

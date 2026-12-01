@@ -113,7 +113,7 @@ export default function TurboBar({
             display: 'flex', flexWrap: 'wrap', alignItems: 'center', background: TURBO.gray, color: TURBO.black, fontFamily: mono, fontSize: 13, lineHeight: '22px', padding: '0 4px',
         }}
         >
-            <h1 style={visuallyHidden}>Playground</h1>
+            <h1 style={visuallyHidden}>{t('Playground')}</h1>
             <span aria-hidden="true" className="tap-target" style={{ padding: '0 8px' }}>≡</span>
             <Menu
                 id="turbo-file-menu"

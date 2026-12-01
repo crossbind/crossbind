@@ -57,7 +57,7 @@ export default {
     'the prebuilt dependencies':
         'hazır bağımlılıklar',
     "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this. Rust without a bundler needs `@crossbind/core-embind-rust` in the app's dependencies.":
-        "Ayrıca uygulamanın JavaScript'inin içe aktardıklarını bir `browser` modülünde JavaScript'e açar ve playground gibi içe aktarmalarını kendisi çözümleyen bir sayfa için `browser/imports.json` yazar. Bir paketleyiciyle bunu eklenti yapar. Paketleyicisiz Rust, uygulamanın bağımlılıklarında `@crossbind/core-embind-rust` gerektirir.",
+        "Ayrıca uygulamanın JavaScript'inin içe aktardıklarını bir `browser` modülünde JavaScript'e açar ve deneme alanı gibi içe aktarmalarını kendisi çözümleyen bir sayfa için `browser/imports.json` yazar. Bir paketleyiciyle bunu eklenti yapar. Paketleyicisiz Rust, uygulamanın bağımlılıklarında `@crossbind/core-embind-rust` gerektirir.",
     'a `browser` module binds only the headers in `paths.native`':
         "bir `browser` modülü yalnızca `paths.native` içindeki başlık dosyalarını (header) JavaScript'e açar",
     'A list option takes commas or repeats: `-p darwin,linux` or `-p darwin -p linux`. Not every combination exists: `android`, `ios` and the desktop platforms build `mt` only, `wasi` and `edge` are single-threaded, and `ios` and `darwin` build only on a Mac (elsewhere they are skipped).':
@@ -185,7 +185,7 @@ export default {
     "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
         'Bu makinenin belirtecini unutur ve iptal eder. `--all`, hesapta oturum açmış her makinenin belirteçlerini iptal eder.',
     "This month's cloud build time by image and what is left, and today's playground compiles left.":
-        'Bu ayın imaja göre cloud derleme süresi ve kalanı ile bugünkü kalan playground derlemeleri.',
+        'Bu ayın imaja göre cloud derleme süresi ve kalanı ile bugünkü kalan deneme alanı derlemeleri.',
     'Deletes the account and signs out every machine. Without `--yes` it deletes nothing.':
         'Hesabı siler ve her makinede oturumu kapatır. `--yes` olmadan hiçbir şey silmez.',
     'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':

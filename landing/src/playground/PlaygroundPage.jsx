@@ -216,7 +216,7 @@ export default function PlaygroundPage({ tokens, page }) {
 
     return (
         <main id="content">
-            <section className="playground-app" aria-label="Playground" onKeyDown={onKeyDown} style={{ borderBottom: `1px solid ${tokens.border}` }}>
+            <section className="playground-app" aria-label={t('Playground')} onKeyDown={onKeyDown} style={{ borderBottom: `1px solid ${tokens.border}` }}>
                 {SKIN === 'turbo' ? (
                     <TurboBar
                         tokens={tokens}

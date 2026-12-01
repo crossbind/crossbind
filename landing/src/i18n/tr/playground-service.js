@@ -8,10 +8,10 @@ export default {
     'The compiler is busy; try again in a moment.': 'Derleyici meşgul; birazdan yeniden deneyin.',
     'The compiler failed; try again later.': 'Derleyici başarısız oldu; daha sonra yeniden deneyin.',
     'The playground has run out of compiles for today; it opens again tomorrow.':
-        "Playground'un bugünkü derlemeleri bitti; yarın yeniden açılıyor.",
+        'Deneme alanının bugünkü derlemeleri bitti; yarın yeniden açılıyor.',
     'The playground is paused; the examples on this page still run.':
-        'Playground duraklatıldı; bu sayfadaki örnekler yine de çalışır.',
-    'Compiles are accepted from the playground page only.': 'Derlemeler yalnızca Playground sayfasından kabul edilir.',
+        'Deneme alanı duraklatıldı; bu sayfadaki örnekler yine de çalışır.',
+    'Compiles are accepted from the playground page only.': 'Derlemeler yalnızca deneme alanı sayfasından kabul edilir.',
     'This account was deleted; sign in again to make a new one.':
         'Bu hesap silindi; yeni bir hesap açmak için yeniden oturum açın.',
     'This account or network may not compile here.': 'Bu hesap ya da ağ burada derleme yapamaz.',
@@ -19,7 +19,7 @@ export default {
         'Bu hesabın oturumu her yerde kapatıldı; yeniden oturum açın.',
     'The browser check did not pass; reload the page and try again.':
         'Tarayıcı denetimi geçilemedi; sayfayı yenileyip yeniden deneyin.',
-    'Sign out from the playground page.': 'Oturumu Playground sayfasından kapatın.',
+    'Sign out from the playground page.': 'Oturumu deneme alanı sayfasından kapatın.',
     'crossbind cloud answers over https alone.': 'crossbind cloud yalnızca https üzerinden yanıt verir.',
     'Too many requests from this network; try again in a minute.':
         'Bu ağdan çok fazla istek geldi; bir dakika sonra yeniden deneyin.',
