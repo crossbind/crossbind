@@ -1,9 +1,10 @@
 #pragma once
 
-// The dialogs each platform shows. Each is called on the module's thread, shows its dialog on the main thread, over the
-// window of this id, the calling page's, or the app's oldest for 0, but on macOS, whose panels are the app's, and calls
-// done there: a file dialog with what its user picked, or nothing when they cancelled; a message dialog with the index
-// of the button clicked, or NO_BUTTON when its user closed it without one. A platform that has no such dialog throws.
+// The dialogs each platform shows. Each is called on the module's thread, or where the dialog before it answered for
+// one that waited for it, shows its dialog on the main thread, over the window of this id, the calling page's, or the
+// app's oldest for 0, but on macOS, whose panels are the app's, and calls done there: a file dialog with what its user
+// picked, or nothing when they cancelled; a message dialog with the index of the button clicked, or NO_BUTTON when its
+// user closed it without one. A platform that has no such dialog throws.
 #include "crossbind/extension.h"
 
 #include <functional>
