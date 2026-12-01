@@ -1,9 +1,10 @@
 // Android's Back taken by the app's own page with back.take (@crossbind/extension-back), from a page started anew: each
 // Back reaches the newest taker alone, the app staying in front and the page's history where it is; one let go hears no
 // more, and with none Back is the host's own, back in the page's history and then out of the app. Over an entry the
-// page pushed, which has the host register its own callback anew, the taker still hears Back. A page that goes lets go
-// of what it took, by a reload and as a preview opens, whose project's page is refused in the role's words. Elsewhere
-// back.take resolves with a function that does nothing: the host, which has no back.take there, was asked nothing.
+// page pushed, which has the host register its own callback anew, the taker still hears Back. While the keyboard shows,
+// Back is the keyboard's: it goes, and no taker hears it. A page that goes lets go of what it took, by a reload and as a
+// preview opens, whose project's page is refused in the role's words. Elsewhere back.take resolves with a function that
+// does nothing: the host, which has no back.take there, was asked nothing.
 import { spawnSync } from 'node:child_process';
 
 const TOOL_MS = 30000;
@@ -15,6 +16,7 @@ const LOAD_MS = 180000;
 const POLL_MS = 300;
 const TAP_MS = 3000;
 const TAPS = 5;
+const KEYBOARD_MS = 10000;
 const TAKES = 20;
 const ODD = 'crossbind: back.take takes a function to call at each Back.';
 const REFUSED = 'Error: crossbind: a page of the role project does not reach back.take, which pages of the role app call';
@@ -79,20 +81,35 @@ export async function checkTaken(run) {
         await relaunch();
         return left;
     }
-    // An entry the page pushes at a tap of its user's in the middle of the screen. A tap in the app's first moments after
-    // a start may reach no page, as the WebView takes no input yet, so the tap comes again until the page pushed, which
-    // it does at the first that reaches it alone.
-    async function pushed() {
-        await step('app', { do: 'armPush' });
+    // A tap of its user's in the middle of the screen, and the page's note of what it did. A tap in the app's first
+    // moments after a start may reach no page, as the WebView takes no input yet, so the tap comes again until the page
+    // noted it, which it does at the first that reaches it alone.
+    async function tapped(event, what) {
         const from = endpoint.notes.length;
-        const found = () => endpoint.notes.slice(from).find((note) => note.role === 'app' && note.event === 'pushed');
+        const found = () => endpoint.notes.slice(from).find((note) => note.role === 'app' && note.event === event);
         const [width, height] = /(\d+)x(\d+)/.exec(adbShell('wm', 'size').stdout).slice(1).map(Number);
         for (let taps = 0; !found(); taps += 1) {
-            expect(taps < TAPS, `${TAPS} taps in the middle of the screen pushed no entry of the page's`);
+            expect(taps < TAPS, `${TAPS} taps in the middle of the screen ${what}`);
             adbShell('input', 'tap', String(Math.round(width / 2)), String(Math.round(height / 2)));
             for (const until = Date.now() + TAP_MS; !found() && Date.now() < until;) await sleep(POLL_MS);
         }
-        return found().length;
+        return found();
+    }
+    // An entry the page pushes at a tap.
+    async function pushed() {
+        await step('app', { do: 'armPush' });
+        return (await tapped('pushed', "pushed no entry of the page's")).length;
+    }
+    // Whether the system shows the keyboard, as its input method service tells, or the keyboard's own window.
+    const isKeyboardUp = () => /\b(mInputShown|mWindowVisible)=true\b/.test(adbShell('dumpsys', 'input_method').stdout ?? '');
+    // A field over the page, focused by a tap, and the keyboard up over it.
+    async function typing() {
+        await step('app', { do: 'field' });
+        await tapped('focused', "focused no field of the page's");
+        for (const until = Date.now() + KEYBOARD_MS; !isKeyboardUp();) {
+            expect(Date.now() < until, "the keyboard did not come up over the page's field a tap focused: a device with a hardware keyboard shows it only with show_ime_with_hard_keyboard on");
+            await sleep(POLL_MS);
+        }
     }
 
     // One taker: one Back, one call, the app in front and the history as it was.
@@ -148,6 +165,20 @@ export async function checkTaken(run) {
     report.backInEntry = await oneBack();
     heardAlone(report.backInEntry, ['popstate'], 'the taker let go, over the entry');
     report.leftPushed = await leaves('once the taker let go and the entry was gone back over');
+
+    // Taken, the keyboard up over a field a tap focused: Back is the keyboard's, which goes, no listener hearing it, the
+    // app in front and the history as it was; the next Back is the taker's alone.
+    const typist = await take();
+    await typing();
+    const typed = await history();
+    report.keyboard = { ...(await oneBack()), keyboardUp: isKeyboardUp() };
+    expect(shown(report.keyboard.heard) === '[]' && report.keyboard.inFront && !report.keyboard.keyboardUp, `a taker with the keyboard up: Back gave ${shown(report.keyboard)}, not the keyboard down, no listener called and the app in front`);
+    const kept = await history();
+    expect(shown(kept) === shown(typed), `Back with the keyboard up moved the page's history from ${shown(typed)} to ${shown(kept)}`);
+    report.afterKeyboard = await oneBack();
+    heardAlone(report.afterKeyboard, [typist], 'the taker once the keyboard went');
+    await letGo(typist);
+    report.leftTyping = await leaves('once the taker the keyboard came over let go');
 
     // As a preview opens, the app's page goes and lets go of what it took; the project's page is refused; once the
     // preview ends, Back on the app's page leaves the app.

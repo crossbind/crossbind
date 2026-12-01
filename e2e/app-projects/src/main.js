@@ -112,6 +112,16 @@ async function armPush() {
     return 'armed';
 }
 
+// A field over the whole page, which the run's tap focuses as its user's, so that the keyboard comes up: its focus noted
+// at the run's endpoint as it comes.
+async function field() {
+    const input = document.createElement('input');
+    input.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 24px;';
+    input.addEventListener('focus', () => ask('/report', { event: 'focused' }), { once: true });
+    document.body.append(input);
+    return 'placed';
+}
+
 const STEPS = {
     account: () => preview.account(),
     signIn,
@@ -158,6 +168,7 @@ const STEPS = {
     takeMany,
     takeOdd: () => back.take(42),
     armPush,
+    field,
     // How many entries the page's history holds, back and forward, and the entry it shows.
     history: async () => ({ length: history.length, hash: location.hash }),
     // A request of an origin, as a page of the app's could make one: its status, or why it failed.
