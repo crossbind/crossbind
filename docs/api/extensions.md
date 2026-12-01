@@ -1221,9 +1221,10 @@ An extension named as one of the host's own takes its place with the roles it he
 crossbind may add one of a name an app has already. One named as a role that another of the host's holds, as `tray`, stops
 the build.
 
-- `back`: `back.take` with none, on Android alone, for pages of the role `app`: the call stays open while the page
-  holds Back, sends the page `'taken'` once its callback on the activity's `OnBackInvokedDispatcher` holds Back, over
-  the host's own and under an overlay's, and `'back'` at each Back it takes, and lets go of Back as the call is
+- `back`: `back.take` with none, on Android alone, for pages of the role `app`: the call stays open while the page holds
+  Back, sends the page `'taken'` once its callback on the activity's `OnBackInvokedDispatcher` holds Back, over the
+  host's own and the keyboard's and under an overlay's, and `'back'` at each Back it takes but one while the keyboard
+  shows in the activity's window, which takes the keyboard down and sends nothing; it lets go of Back as the call is
   cancelled, as the page lets go of it or goes.
 - `dialog`: `dialog.open`, `dialog.save` and `dialog.message`, with the page's options; `dialog.message` for pages of
   the role `project` as well, as [Origins](#origins) tells.
