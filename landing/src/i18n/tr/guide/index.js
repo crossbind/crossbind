@@ -33,17 +33,8 @@ import cli from './cli.js';
 import troubleshooting from './troubleshooting.js';
 import migration from './migration.js';
 
-// The guide's sidebar groups. A table of their own: "Get started" names a group here and a button on the home page.
-export const sections = {
-    'Get started': 'Başlarken',
-    'Native code': 'Native kod',
-    Platforms: 'Platformlar',
-    Apps: 'Uygulamalar',
-    Distribute: 'Dağıtım',
-    Runtime: 'Çalışma zamanı',
-    Build: 'Derleme',
-    Reference: 'Başvuru',
-};
+// The guide's sidebar groups, a table of their own.
+export { default as sections } from './sections.js';
 
 // Each guide page in Turkish, by its path; a page is here once all of it is.
 export default {

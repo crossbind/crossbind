@@ -1,0 +1,150 @@
+# Playbook — Add a language to crossbind.dev
+
+> **Site maintainer** — Use this workflow to put crossbind.dev in another language, or to bring a language up to date
+> after the English changed.
+
+## Goal
+
+The site in the language, whole: every page under `/<code>/`, the demo apps' and the playground's words, the share
+image and a translation of every changelog section. A language joins the site only once all of it is translated, and
+the site's tests fail on a string that is missing or older than its English, so a reader never lands on a page that is
+half in the language and a language never falls behind the English.
+
+Turkish (`tr`) is the reference language: a new language mirrors its catalogs, `landing/src/i18n/tr/`, file for file and
+key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and its checks are yours.
+
+## When to use
+
+- A new language: all of the steps below, in one pull request.
+- The English changed (a page, a component's words, a release note): the tests name what each language lacks. Update
+  Turkish first, in the catalog of the page or component that changed, then every other language with `keys` and
+  `write` (step 3), in the same commit as the English.
+
+## 1. Before the first string
+
+- **The code.** Two letters, and a region where the language needs one: `ja`, `zh-CN`, `pt-BR`. It names the folder
+  (`landing/src/i18n/<code>/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
+  playground's sign-in return (`playground-<code>`).
+- **The locale** that writes the language's numbers and dates, `LANGUAGES`' `locale`: `ja-JP`, `zh-CN`, `pt-BR`.
+- **Script.** The site's font, Geist, has Latin and Latin Extended letters alone. A language in another script needs
+  its own font stack in `landing/src/styles.css` (system fonts: a font for Chinese, Japanese or Korean is several
+  megabytes) and the page's `lang` set, which picks the right glyphs where scripts share code points.
+- **Direction.** The site has no right-to-left layout yet. Arabic, Hebrew or Persian first needs `dir="rtl"` on its
+  pages, logical CSS properties in place of left and right, and inline code and filled-in values isolated from the
+  text around them; that is a change of its own, made and reviewed before the translation.
+- **Plurals.** A count's noun takes its form by the language's rule (`isSingular` in `landing/src/i18n/index.js`), from
+  two catalog entries: the English singular and plural. A language with more forms (Arabic, Russian, Polish) first
+  needs catalogs that hold a form for each of its plural categories.
+
+## 2. Start the language and decide its words
+
+```bash
+node scripts/site/i18n.mjs scaffold <code>
+node scripts/site/i18n.mjs status <code>
+```
+
+`scaffold` writes the language's index modules, copies of Turkish's, its `GLOSSARY.md` with every term Turkish decided
+and no answer yet, and `landing/public/<code>/404.html` in English to translate. `status` lists each catalog with the
+strings and words it lacks, the release notes to translate and the wiring still to do.
+
+Fill in `GLOSSARY.md` before translating, and add a term to it before the first page that uses it. Its **Voice** says,
+each with an example:
+
+- how the site addresses the reader, buttons included, and how a control that acts in a tool is labelled;
+- what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
+  product's own labels as the product shows them;
+- which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
+  an established developer documentation glossary in the language where there is one;
+- how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
+  sentence so `{count}` or `{name}` stands alone;
+- numbers, dates and quotation marks the language's way;
+- the headline: worded to take as many lines as the English, its last two words held together with a no-break space
+  where the language puts spaces between words;
+- upper case through the page's language (`toLocaleUpperCase(lang)`);
+- Privacy, Terms and License: translated for information, the English being binding, which the page says.
+
+## 3. Translate the catalogs
+
+For each catalog `status` lists:
+
+```bash
+node scripts/site/i18n.mjs keys <code> guide/quick-start.js > keys.json
+# translations.json: an array in the order of keys.json; null keeps a string as written
+node scripts/site/i18n.mjs write <code> guide/quick-start.js translations.json
+```
+
+`write` refuses a translation that loses a placeholder, an inline code span or a link target, names it and writes
+nothing. It writes a no-break space or another character a reader cannot see as its escape, so the catalog shows it.
+
+- A sentence with release data in it (a version, a count, the npm tag) is a template: translate the template, keep its
+  placeholders, and translate the sentence a stable release shows as well as the beta one.
+- A link keeps its target; its text names the page as the page's translated title does.
+- A line break in a string (`\n`) is one the layout uses, as the hero's headline does: put it where the language's
+  word order breaks the line.
+- A tight spot is written to its space, not word for word: buttons, menu items, the playground's Samples menu (21
+  characters at most, which a test holds).
+
+## 4. Translate the release notes
+
+```bash
+node scripts/site/i18n.mjs notes <code> notes-<code>
+# translate each file in place: the summary line, then the body, block for block
+node scripts/site/i18n.mjs note <code> notes-<code>
+```
+
+A translation keeps its English's blocks: the same headings, as `GLOSSARY.md`'s Release notes table names them, the
+same paragraphs, list items and code blocks, and every inline code span and link target. `note` writes
+`releases/crossbind/<code>/<version>.md` with `translates:`, the hash of the English it translates, so an edit to the
+English later names the translation again. A new release's note is translated into every language in the note's own
+commit (`releasing-crossbind.md`).
+
+## 5. Wire it up
+
+- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`) and in
+  `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
+- `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
+  comes back to it.
+- `landing/public/<code>/404.html`: its title, sentence and link in the language.
+- The share image, once the site is prepared (`pnpm --filter @crossbind/landing dev` or `build`):
+  `node scripts/site/render-share-image.mjs <code>` writes `landing/public/<code>/og.png` and fails when the words do
+  not fit.
+- `landing/test/i18n.test.mjs` holds the Turkish headline, page title, description and share image text to one
+  sentence; give the language the same test, as its own grammar turns a headline into a sentence.
+- `node scripts/site/i18n.mjs status <code>`: every box ticked.
+
+## 6. Check
+
+```bash
+pnpm --filter @crossbind/landing test
+pnpm --filter @crossbind/landing build
+node scripts/site/check-site-links.mjs landing/dist
+```
+
+CI runs the site's tests and build on an offline fixture of an older release, where pages show sentences the live
+release does not; run them there too, then prepare from the live release again:
+
+```bash
+cd landing
+CROSSBIND_SITE_RELEASE_FIXTURE=../scripts/release/test/fixtures/site-release/beta.json \
+    node ../scripts/site/prepare-site.mjs --config ./release.config.js --out-dir ./generated
+pnpm test
+node ../scripts/site/prepare-site.mjs --config ./release.config.js --out-dir ./generated
+```
+
+Then look at the language: serve the build (`pnpm --filter @crossbind/landing preview`) and run
+
+```bash
+node scripts/site/check-overflow.mjs http://localhost:4173 overflow-<code> /<code>/ /<code>/guide/quick-start/ \
+    /<code>/playground/ /<code>/ports/ /<code>/extensions/ /<code>/examples/
+```
+
+which fails where a page scrolls sideways or a text runs out of its box, at eight widths from a phone's to a large
+desktop's, and saves a screenshot of each. Read the home page, the navbar with its menus open, a guide page, the
+playground and a library's page in the screenshots at 320 and 1366 pixels wide, beside the English.
+
+## 7. Ship
+
+- crossbind cloud first: a page in the language sends a sign-in back to `playground-<code>`, which an older cloud
+  does not know, so deploy `tooling/cloud` with the new `PLAYGROUND_LANGUAGES` before the site.
+- One pull request for the language. From then on, a change to the site's English, and every release note, changes
+  every language in the same commit.

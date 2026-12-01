@@ -145,7 +145,9 @@ of the English section, and the body translated block for block, each list item,
 code span and link target kept as the English has them; the words come from
 `landing/src/i18n/<code>/GLOSSARY.md`. The site's test names a translation that is missing or older
 than its English, with the hash to give it, so an edit to a note after its translation shows there
-until the translation follows.
+until the translation follows. For each language, `node scripts/site/i18n.mjs notes <code> <dir>`
+writes the sections to translate, in English, and `node scripts/site/i18n.mjs note <code> <dir>`
+writes their translations back with that hash ([`adding-a-site-language.md`](./adding-a-site-language.md)).
 
 The release commit supplies the remaining canonical identities:
 

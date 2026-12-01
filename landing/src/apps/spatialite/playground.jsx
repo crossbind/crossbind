@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { msg } from '../../i18n/index.js';
+import { isSingular, msg } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { counted, grouped, Meta, Placeholder, Stat } from '../controls.jsx';
 import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
@@ -227,7 +227,7 @@ export function SqlPlayground({ tokens, index, load }) {
                             <Meta tokens={tokens} flush>{t('The result has no geometry to draw.')}</Meta>
                         )}
                         <Stats>
-                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total, lang)} label={done.result.total === 1 ? t('row') : t('rows')} />
+                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total, lang)} label={isSingular(lang, done.result.total) ? t('row') : t('rows')} />
                             <Stat tokens={tokens} size={24} value={grouped(done.drawing?.count ?? 0, lang)} label={t('geometries drawn')} />
                             <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('query in this tab')} />
                         </Stats>

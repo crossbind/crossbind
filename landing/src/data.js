@@ -38,10 +38,13 @@ export const HERO_LEDE = Object.freeze([
     msg('Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.'),
 ]);
 export const SITE_DESCRIPTION = HERO_LEDE.join(' ');
+// The hero's headline, in two lines split at the \n where the language's word order breaks it (Hero.jsx); the share
+// image draws it too (scripts/site/render-share-image.mjs).
+export const HERO_HEADLINE = msg('The app platform\nfor the agent\u00a0era');
 // What og.png shows, for a reader who cannot see it.
 export const OG_IMAGE_ALT = `${BRAND}: the app platform for the agent era`;
 // The share image a language's pages show: og.png at the root, and each other language's own under its path, in its
-// words. The images are drawn outside the build, 1200 by 630 as index.html states.
+// words, drawn by scripts/site/render-share-image.mjs, 1200 by 630 as index.html states.
 export const ogImagePath = (lang) => (lang === DEFAULT_LANGUAGE ? '/og.png' : `/${lang}/og.png`);
 
 // Every reference page lives on this site now; the old Docusaurus site is gone and its URLs are

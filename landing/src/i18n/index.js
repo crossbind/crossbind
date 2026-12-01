@@ -11,6 +11,10 @@ export const DEFAULT_LANGUAGE = 'en';
 // How a language writes numbers and dates: 1,234 in English, 1.234 in Turkish.
 export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).locale;
 
+// Whether a count takes a noun's singular, by the language's own rule: 1 alone in English and Turkish, 0 and 1 in French
+// and Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`.
+export const isSingular = (lang, count) => new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
+
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
 const LOADERS = Object.freeze({ tr: () => import('./tr/index.js') });

@@ -4,6 +4,7 @@ import { primaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { PLAYGROUND_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
+import { isSingular } from '../i18n/index.js';
 import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
 import {
     createStatement, DEFAULT_QUERY, insertStatement, MAIN_AFTER, MAIN_BEFORE, toTable, withoutCommentLines,
@@ -26,7 +27,7 @@ function statusText(state, bytes, t, lang) {
     if (!state.db) return t('The first run downloads {size} of WebAssembly.', { size: `${decimal(bytes / 1024 / 1024, lang, 1)} MB` });
     if (!state.table) return `SQLite ${state.version}`;
     const values = { version: state.version, count: state.table.rows.length, ms: decimal(state.ms, lang, 2) };
-    return values.count === 1 ? t('SQLite {version} · {count} row in {ms} ms', values) : t('SQLite {version} · {count} rows in {ms} ms', values);
+    return isSingular(lang, values.count) ? t('SQLite {version} · {count} row in {ms} ms', values) : t('SQLite {version} · {count} rows in {ms} ms', values);
 }
 
 // A line too long for its window wraps under its own indent plus four, as an editor's soft wrap does, so the code

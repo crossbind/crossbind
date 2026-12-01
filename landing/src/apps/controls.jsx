@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n/context.jsx';
-import { DEFAULT_LANGUAGE, localeOf } from '../i18n/index.js';
+import { DEFAULT_LANGUAGE, isSingular, localeOf } from '../i18n/index.js';
 import { fieldStyle, Label } from './AppCard.jsx';
 
 // The small controls and readouts every library app shares. Nothing here reaches for the DOM
@@ -25,8 +25,8 @@ export const pair = (t, x, y) => t('{x}, {y}', { x, y });
 // Inline code in a translated hint keeps the plain monospace look it had as JSX.
 export const PLAIN_CODE = { background: 'none', border: 'none', borderRadius: 0, padding: 0, fontSize: 'inherit' };
 
-// A count and its noun from one of two templates, "1 file" or "3 files", the count in the language's digits.
-export const counted = (t, lang, count, one, many, values) => t(count === 1 ? one : many, { ...values, count: grouped(count, lang) });
+// A count and its noun from one of two templates, "1 file" or "3 files", by the language's rule, the count in its digits.
+export const counted = (t, lang, count, one, many, values) => t(isSingular(lang, count) ? one : many, { ...values, count: grouped(count, lang) });
 
 // A Blob keeps its own type; bytes and strings are wrapped in one of `type`.
 export function download(data, name, type = 'application/octet-stream') {

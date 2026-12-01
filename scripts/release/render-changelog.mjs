@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -97,6 +98,10 @@ export function splitChangelog(markdown) {
     }
     return sections.map((section) => ({ version: section.version, body: section.lines.join('\n').trim() }));
 }
+
+// A section's English as a short hash, which a translation of it names as `translates`: a section whose English changed
+// since reads as one to translate again (scripts/site/prepare-site.mjs, scripts/site/i18n.mjs).
+export const sectionHash = (body) => crypto.createHash('sha256').update(body).digest('hex').slice(0, 12);
 
 export function assertChangelogCurrent({ file = CHANGELOG_FILE, directory = NOTES_DIRECTORY } = {}) {
     const existing = fs.readFileSync(file, 'utf8');
