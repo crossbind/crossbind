@@ -60,6 +60,15 @@ navigation turned on in its settings.
 6. In the Playground, add `location.assign('/');` at the end of `main.js` and press Run, then Reset and Discard. At
    Learn's root, write down how many Backs leave the app: the emulator's run left at the first, with the page's history
    holding the entries of its frame's navigations, which no touch of its user's made.
+7. Open the preview of a project whose page has a text field, and tap the field so that the keyboard comes up: the
+   first Back takes the keyboard down, and the project's page and the pill stay; the next Back closes the preview, or
+   goes back to the project's page before where it has one. Tap the field between the two, and the second Back takes
+   the keyboard down again.
+8. In the Playground after 6's Run, with its entries behind the page, tap the editor so that the keyboard comes up: the
+   first Back takes the keyboard down and the Playground stays; the next Back does what 6 wrote down.
+9. With TalkBack on, in the preview of a project whose page has two text fields: tap one so that the keyboard comes up,
+   Back, tap the other, Back, and write down what the second Back did. TalkBack's tap may reach the page as no touch,
+   and then the second Back closes the preview where it would have taken the keyboard down.
 
 ## Learn's steps that use the device
 
