@@ -263,8 +263,13 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private Runnable answering;
     private final ArrayDeque<Runnable> waiting = new ArrayDeque<>();
     private Set<String> listed;
-    // Back walks the page's history first, as in a browser; with none left, the system's own back leaves the app.
-    private final OnBackInvokedCallback back = () -> webView.goBack();
+    // Back walks the page's history first, as in a browser; with none left, the system's own back leaves the app. While
+    // the keyboard shows in the window, Back takes it down and does nothing else.
+    private final OnBackInvokedCallback back = () -> {
+        WindowInsets insets = getWindow().getDecorView().getRootWindowInsets();
+        if (insets == null || !insets.isVisible(WindowInsets.Type.ime())) webView.goBack();
+        else getWindow().getInsetsController().hide(WindowInsets.Type.ime());
+    };
     private boolean isBackTaken;
     // A served origin ended: once the app's own page is the one the WebView shows, its history holds that page alone,
     // back and forward, so that Back leaves the app as before, however the origin's page went.
