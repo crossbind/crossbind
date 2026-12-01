@@ -273,15 +273,16 @@ export async function checkPermissions(run) {
         await openSession(permissions.session, permissions.origin);
     }
 
-    // iOS: Permissions is the pill's window's, above the page's own alert.
+    // iOS: Permissions is the pill's window's, above the page's own alert, noted once both are up whole, in turn before
+    // Done and the alert's OK.
     if (platform === 'ios') {
         const noted = endpoint.waitForNote((note) => note.event === 'later' && note.tag === 'permissions-over-alert', LOAD_MS, 'the note of Permissions over the alert');
-        await step('project', { do: 'noteLater', ms: 2500, tag: 'permissions-over-alert' });
         await step('project', {
             do: 'held',
             dialog: 'alert',
             text: DIALOG,
-            presses: [{ item: 'Permissions…', ms: 1000 }, { item: 'Done', ms: 3500 }, { button: 'OK', words: PROJECT, ms: 4500 }],
+            inTurn: true,
+            presses: [{ item: 'Permissions…', ms: 1000 }, { note: 'permissions-over-alert', alerts: [PROJECT], permissions: true }, { item: 'Done' }, { button: 'OK', words: PROJECT }],
             resume: true,
         });
         const { indicator, alerts } = await noted;
