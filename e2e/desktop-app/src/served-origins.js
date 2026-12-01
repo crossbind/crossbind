@@ -627,6 +627,21 @@ function checkAnother(another) {
     }
 }
 
+// Every platform: a message dialog asked as one whose call was cancelled goes waited for it and showed, and that one
+// never showed later; another asked with it was refused; and one cancelled as it waited never showed, nor kept one
+// asked after it from showing.
+function checkGoing(going) {
+    const problems = [
+        (going?.next !== 'shown' || going.nextShown !== true || !/^answered \d+$/.test(going.nextAnswer) || !going.first?.includes('AbortError') || going.firstLater !== false)
+            && 'a message dialog asked as one whose call was cancelled goes did not wait for it and show',
+        (going?.waits !== 'shown' || going.waitsShown !== true || !going.second?.includes('another dialog is open'))
+            && 'of two message dialogs asked as a cancelled one goes, the first did not wait and show, or the second was not refused',
+        (going?.waiting !== 'waiting' || !going.waitingAnswer?.includes('AbortError') || going.after !== 'shown' || going.afterShown !== true || going.waitingLater !== false)
+            && 'a message dialog cancelled as it waited showed, or did not wait, or kept one asked after it from showing',
+    ].filter(Boolean);
+    if (problems.length > 0) throw new Error(`${problems.join('; ')}: ${JSON.stringify(going)}`);
+}
+
 // What public/page-api.html got from PAGE_API, which the host answers, so the origin's handler never got it: the names of
 // the app's own page's crossbind/app; an app's function refused naming the role, also once a web build's crossbind.js
 // took globalThis.Crossbind; and the system's message dialog, which waited for its user until the probe closed it, where
@@ -651,6 +666,7 @@ export async function checkPageApi({ pageApi: got }) {
         throw new Error(`the project's message dialog is titled ${got.closed.title}, not its origin's label ${PROJECT_LABEL}`);
     }
     if (['macos', 'ios'].includes(device.platform)) checkAnother(got.another);
+    checkGoing(got.going);
     const handled = await invoke('probe.handled', { name: PROJECT, path: PAGE_API });
     if (handled !== 0) throw new Error(`the handler of ${PROJECT} got ${PAGE_API} ${handled} times`);
     show('page-api', { ...got, names: got.names.length, handled });
