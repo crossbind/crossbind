@@ -173,6 +173,35 @@ void noteIndicator(std::function<void(crossbind::Value indicator)> noted) {
 // The page's role at the run's endpoint: a desktop's second window's as app2 and project2.
 std::string roleAt(const crossbind::Page &page) { return page.role() + (page.windowId() >= 2 ? std::to_string(page.windowId()) : ""); }
 
+// The hook a step's press goes to: a control of Permissions held past the preview's end, a question's button, or an item
+// of the preview's menu.
+const char *pressingOf(const Value &press) {
+    if (!press["afterEnd"].isNull()) return "e2e-hooks.pressAfterEnd";
+    return press["item"].isNull() ? "e2e-hooks.press" : "e2e-hooks.pressIndicator";
+}
+
+// A step's presses in turn, on a thread of their own: each once the one before it is done and its ms passed, asked with
+// no ms and as one in turn, so that it answers once it pressed, the platform's press waiting for what it presses to be
+// up. The first one refused is noted at the endpoint with its words, and ends the turn.
+void pressInTurn(Value presses, std::string endpoint) {
+    std::thread([presses = std::move(presses), endpoint = std::move(endpoint)] {
+        const auto armed = std::chrono::steady_clock::now();
+        for (const Value &press : presses.asArray()) {
+            std::this_thread::sleep_until(armed + std::chrono::milliseconds(static_cast<long>(press["ms"].asNumber(0))));
+            Value::Object now{{"inTurn", true}};
+            for (const auto &[key, value] : press.asObject()) {
+                if (key != "ms") now.emplace_back(key, value);
+            }
+            const Answer answer = invoked(pressingOf(press), Value(std::move(now))).get();
+            if (!answer.failure) continue;
+            const Value what = press["item"].isNull() ? press["button"] : press["item"];
+            const std::string noted = Value(Value::Object{{"event", "press"}, {"item", what}, {"failure", *answer.failure}}).json();
+            crossbind::fetch("POST", endpoint + "/report?role=app", {{"Content-Type", "application/json"}}, noted, [](std::optional<std::string>, crossbind::FetchResponse) {});
+            return;
+        }
+    }).detach();
+}
+
 }  // namespace
 
 void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
@@ -241,8 +270,9 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
         }).detach();
     });
     // A step's presses, of the preview's menu, of a question's button or a script run as its user's click, and a session
-    // the app's own code opens, each once its ms passed, armed only once the run has the step's report, which the hook
-    // makes for the page: a press that ends the page cannot come before it, however slow the calls.
+    // the app's own code opens, each once its ms passed, or in turn where the step says so, armed only once the run has
+    // the step's report, which the hook makes for the page: a press that ends the page cannot come before it, however slow
+    // the calls.
     registry.function("e2e-hooks.presses", PAGES, [endpoint](Call call) {
         const Value step = call.options();
         const std::string report = Value(Value::Object{{"id", step["id"]}, {"value", "armed"}}).json();
@@ -250,6 +280,11 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
             [call, step, endpoint](std::optional<std::string> failure, crossbind::FetchResponse) {
                 if (failure) {
                     call.reject(*failure);
+                    return;
+                }
+                if (step["inTurn"].asBool(false)) {
+                    pressInTurn(step["presses"], endpoint);
+                    call.resolve();
                     return;
                 }
                 for (const Value &press : step["presses"].asArray()) {
@@ -265,8 +300,7 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
                         }).detach();
                         continue;
                     }
-                    const char *pressing = !press["afterEnd"].isNull() ? "e2e-hooks.pressAfterEnd" : press["item"].isNull() ? "e2e-hooks.press" : "e2e-hooks.pressIndicator";
-                    crossbind::invoke(pressing, press, [](std::optional<std::string>, Value) {});
+                    crossbind::invoke(pressingOf(press), press, [](std::optional<std::string>, Value) {});
                 }
                 if (!step["open"].isNull()) {
                     crossbind::invoke("e2e-hooks.openPreview", Value::Object{{"session", step["open"]}, {"ms", step["openMs"]}}, [](std::optional<std::string>, Value) {});

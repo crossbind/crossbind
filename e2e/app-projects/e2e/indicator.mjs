@@ -175,8 +175,9 @@ export function indicatorsOn({
             }
             return (await byPage(role, { do: 'indicator' })).items;
         },
-        // Several presses at once, armed natively where a page arms them, as the first may end the page; on Android one
-        // after the other, as its user taps them. A session the app's own code opens after them, where given.
+        // Several presses at once, armed natively where a page arms them, as the first may end the page, or in turn where
+        // extra says so, each once the one before it is done; on Android one after the other, as its user taps them. A
+        // session the app's own code opens after them, where given.
         async presses(role, presses, extra = {}) {
             if (platform === 'android') {
                 await byPage(role, extra.open ? { do: 'presses', presses: [], ...extra } : { do: 'stop' });
@@ -184,7 +185,7 @@ export function indicatorsOn({
                 return;
             }
             await byPage(role, { do: 'presses', presses, ...extra });
-            await sleep(Math.max(...presses.map(({ ms }) => ms)));
+            await sleep(Math.max(...presses.map(({ ms }) => ms ?? 0)));
         },
         // Back as its user presses it, as many times at once as given; a page it will move takes no next step first.
         async back(role, times = 1) {
@@ -687,10 +688,10 @@ export async function checkIndicator(run) {
         await sleep(SETTLED_MS);
         expect(readingsOf(snapshot.session) - before === 1 && pagesSince(from).filter((note) => note.role === 'project').length === 1,
             `two Reloads while a reading waited read ${readingsOf(snapshot.session) - before} times and started ${pagesSince(from).length} pages`);
-        // An answer held until Close preview and the second project's open passed changes nothing of the second, though it
-        // brings a higher version.
+        // An answer held until Close preview, pressed once Reload's press is done, and the second project's open passed
+        // changes nothing of the second, though it brings a higher version.
         release = cloud.hold(snapshot.session.id);
-        await ended('Close preview with a reading held', () => indicators.presses('project', [{ item: 'Reload', ms: PRESS_MS }, { item: 'Close preview', ms: PRESS_MS * 4 }]));
+        await ended('Close preview with a reading held', () => indicators.presses('project', [{ item: 'Reload', ms: PRESS_MS }, { item: 'Close preview' }], { inTurn: true }));
         // Another snapshot's Reload while that reading still waits: read and reloaded all the same.
         await openSession(another.session, another.origin);
         reloaded = endpoint.waitForNote((note) => note.role === 'project' && note.loaded, SHOWN_MS, 'another snapshot after its Reload, as a reading of the one before waited');
