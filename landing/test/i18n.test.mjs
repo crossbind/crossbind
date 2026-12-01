@@ -51,9 +51,14 @@ const SERVICE_MESSAGES = [...new Set([
 // the head's strings are built from constants, so they come in by name. A marked string holds whether or not this
 // release shows it: the sentence a stable release says, or a row only a published package brings.
 const MARKED = /\b(?:t|msg|fill)\(\s*(['"])((?:\\.|(?!\1).)*)\1|\btranslate\([^,()]+,\s*(['"])((?:\\.|(?!\3).)*)\3/g;
-const unquote = (body, quote) => JSON.parse(`"${quote === "'" ? body.replace(/\\'/g, "'").replace(/"/g, '\\"') : body}"`);
+// A literal's body as the string it writes, its escapes read as JSON reads them: an escaped single quote is a single
+// quote, and a double quote it holds bare, as a single-quoted literal may, is escaped.
+const unquote = (body) => JSON.parse(`"${body.replace(/\\(.)|"/g, (whole, escaped) => {
+    if (escaped === undefined) return '\\"';
+    return escaped === "'" ? "'" : whole;
+})}"`);
 const marked = new Set([
-    ...[...SOURCES.join('\n').matchAll(MARKED)].map((m) => (m[2] === undefined ? unquote(m[4], m[3]) : unquote(m[2], m[1]))),
+    ...[...SOURCES.join('\n').matchAll(MARKED)].map((m) => unquote(m[2] ?? m[4])),
     SITE_TITLE,
     SITE_DESCRIPTION,
     OG_IMAGE_ALT,
