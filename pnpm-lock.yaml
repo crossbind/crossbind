@@ -398,7 +398,7 @@ importers:
         version: 16.0.3(rollup@4.69.1)
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.5
+        version: 2.3.6
       '@rspack/cli':
         specifier: ^2.2.6
         version: 2.3.4(@rspack/core@2.3.4(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.4(@swc/helpers@0.5.24))(selfsigned@5.5.0))
@@ -1131,10 +1131,10 @@ importers:
         version: 1.65.1
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.5
+        version: 2.3.6
       '@rsbuild/plugin-react':
         specifier: ^2.1.1
-        version: 2.1.1(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
+        version: 2.1.1(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -2071,7 +2071,7 @@ importers:
     devDependencies:
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.5
+        version: 2.3.6
 
   extensions/rust:
     dependencies:
@@ -10301,8 +10301,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rsbuild/core@2.3.5':
-    resolution: {integrity: sha512-V2/KL+aM0jR583khX8vJdlH3d5j6Tk1Z3luIKOlOG+jpnbBPqpEJCzxwTZnHcUjNypK3wAJFziusk3JAD0ANDw==}
+  '@rsbuild/core@2.3.6':
+    resolution: {integrity: sha512-IVuWh/0DO6XT8075eCAzxWIcVGA7c4xKggf/VEePq3yXqEiU302n6OVGD7uCxQwPaB4R9ViX4cAqalcQV/sxKQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -19676,19 +19676,19 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.69.1':
     optional: true
 
-  '@rsbuild/core@2.3.5':
+  '@rsbuild/core@2.3.6':
     dependencies:
       '@rspack/core': 2.3.4(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
 
-  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.5)(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
+  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.6)(@rspack/core@2.3.4(@swc/helpers@0.5.24))':
     dependencies:
       '@rspack/plugin-react-refresh': 2.0.3(@rspack/core@2.3.4(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       react-refresh: 0.19.0
     optionalDependencies:
-      '@rsbuild/core': 2.3.5
+      '@rsbuild/core': 2.3.6
     transitivePeerDependencies:
       - '@rspack/core'
 
