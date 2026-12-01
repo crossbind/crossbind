@@ -176,8 +176,9 @@ export function indicatorsOn({
             return (await byPage(role, { do: 'indicator' })).items;
         },
         // Several presses at once, armed natively where a page arms them, as the first may end the page, or in turn where
-        // extra says so, each once the one before it is done; on Android one after the other, as its user taps them. A
-        // session the app's own code opens after them, where given.
+        // extra says so, each once the one before it is done (items, buttons and notes alone, no session opened after
+        // them); on Android one after the other, as its user taps them. A session the app's own code opens after them,
+        // where given.
         async presses(role, presses, extra = {}) {
             if (platform === 'android') {
                 await byPage(role, extra.open ? { do: 'presses', presses: [], ...extra } : { do: 'stop' });
