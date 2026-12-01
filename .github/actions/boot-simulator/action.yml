@@ -1,0 +1,77 @@
+name: Boot an iPhone Simulator
+description: >-
+    Boot an iPhone of the newest iOS and name it in SIMULATOR_UDID. A device's first boot does iOS's first-boot work,
+    which on a runner's three cores held the job's setup beside it back by minutes; the device's data from a boot that
+    settled, which simulator-snapshot.yml keeps for the runner image's device, spares it two fifths of that. With
+    `save`, the action makes that snapshot instead, when none is kept.
+
+inputs:
+    save:
+        description: Boot the device, wait for its first boot to settle and keep its data as the snapshot, if none is kept.
+        required: false
+        default: 'false'
+
+runs:
+    using: composite
+    steps:
+        - name: Pick the iPhone of the newest iOS
+          id: device
+          shell: bash
+          run: |
+              read -r udid runtime < <(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains(".SimRuntime.iOS-")) | .key as $runtime | (.key | split(".SimRuntime.iOS-")[1] | split("-") | map(tonumber)) as $version | .value[] | select(.name | startswith("iPhone")) | {udid, $runtime, $version}] | sort_by(.version) | last | "\(.udid) \(.runtime)"')
+              build=$(xcrun simctl list runtimes --json | jq -r --arg runtime "$runtime" '.runtimes[] | select(.identifier == $runtime) | .buildversion')
+              {
+                  echo "udid=$udid"
+                  echo "data=$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
+                  # A runner image's devices keep their UDIDs on every runner, so a snapshot serves the image that made it.
+                  echo "key=simulator-${runtime##*.}-$build-$udid-1"
+              } >> "$GITHUB_OUTPUT"
+        - name: Restore the device's snapshot
+          id: snapshot
+          uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: ~/simulator-snapshot
+              key: ${{ steps.device.outputs.key }}
+              lookup-only: ${{ inputs.save }}
+        - name: Boot the iPhone
+          if: inputs.save != 'true' || steps.snapshot.outputs.cache-hit != 'true'
+          shell: bash
+          env:
+              UDID: ${{ steps.device.outputs.udid }}
+              DATA: ${{ steps.device.outputs.data }}
+              RESTORED: ${{ inputs.save != 'true' && steps.snapshot.outputs.cache-hit == 'true' }}
+          run: |
+              if [[ $RESTORED == true ]]; then
+                  rsync -a ~/simulator-snapshot/data/ "$DATA/"
+              fi
+              xcrun simctl boot "$UDID"
+              echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
+        - name: Keep the device's data once its first boot settles
+          if: inputs.save == 'true' && steps.snapshot.outputs.cache-hit != 'true'
+          shell: bash
+          env:
+              UDID: ${{ steps.device.outputs.udid }}
+              DATA: ${{ steps.device.outputs.data }}
+          run: |
+              xcrun simctl bootstatus "$UDID" -b
+              # The first boot's work is over once the runner idles: two 15-second samples at 85% idle or more.
+              settled=0
+              for _ in $(seq 60); do
+                  idle=$(top -l 2 -n 0 -s 15 | awk '/CPU usage/ { value = $7 } END { print int(value) }')
+                  if (( idle >= 85 )); then settled=$(( settled + 1 )); else settled=0; fi
+                  echo "idle $idle%"
+                  if (( settled == 2 )); then break; fi
+              done
+              xcrun simctl shutdown "$UDID"
+              # The mobile assets (1.3 GB, mostly Siri's) a boot copies anew: without them the snapshot is a third of the
+              # size and keeps four fifths of the gain. A file under data protection, as one of locationd's caches is, no
+              # copy can read: rsync names each it left out and ends with 23, and the snapshot goes without them.
+              rsync -a --exclude 'private/var/MobileAsset/AssetsV2/com_apple_MobileAsset_*' --exclude Library/Caches/locationd/locScoreInfo \
+                  "$DATA/" ~/simulator-snapshot/data/ || (( $? == 23 ))
+              du -sh ~/simulator-snapshot
+        - name: Keep the snapshot
+          if: inputs.save == 'true' && steps.snapshot.outputs.cache-hit != 'true'
+          uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: ~/simulator-snapshot
+              key: ${{ steps.device.outputs.key }}
