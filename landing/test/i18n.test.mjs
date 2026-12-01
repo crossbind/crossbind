@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import extensionsCatalog from '../generated/extensions-catalog.js';
 import {
-    HERO_LEDE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
+    HERO_HEADLINE, HERO_LEDE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
 } from '../src/data.js';
 import { GUIDE_SECTIONS } from '../src/guide/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
-    catalogOf, DEFAULT_LANGUAGE, fill, isTranslated, LANGUAGES, loadLanguages, localizePage, localizePath, pathIn, splitLanguage,
-    translate, translatedRoutes,
+    catalogOf, DEFAULT_LANGUAGE, fill, isSingular, isTranslated, LANGUAGES, loadLanguages, localizePage, localizePath, pathIn,
+    splitLanguage, translate, translatedRoutes,
 } from '../src/i18n/index.js';
 import { RELEASE } from '../src/release.js';
 import { searchGuide } from '../src/guide/search.js';
@@ -20,6 +20,9 @@ import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { APP_LIST } from '../src/apps/appList.js';
 import portsCatalog from '../generated/ports-catalog.js';
 import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud/worker/returns.js';
+// What a translation has to carry over unchanged, as scripts/site/i18n.mjs checks before it writes one: placeholders,
+// inline code and link targets.
+import { keptParts } from '../../scripts/site/i18n.mjs';
 
 await loadLanguages();
 
@@ -67,12 +70,6 @@ const marked = new Set([
 // The site's pages a language's entry stands for: the page, or for an entry ending in /*, it and every page under it.
 const pagesOf = (entry) => (entry.endsWith('/*') ? SITE_ROUTES.filter((route) => route.startsWith(entry.slice(0, -1))) : [entry]);
 
-// What a translation has to carry over unchanged: placeholders, inline code and link targets.
-const kept = (text) => [
-    ...[...text.matchAll(/\{\w+\}/g)].map(([part]) => part),
-    ...[...text.matchAll(/`[^`]+`/g)].map(([part]) => part),
-    ...[...text.matchAll(/\]\(([^)]+)\)/g)].map(([, target]) => target),
-].sort();
 
 for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
     const {
@@ -98,7 +95,7 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
 
     test(`each ${code} translation keeps the placeholders, inline code and link targets of its English`, () => {
         for (const [, catalog] of catalogs) {
-            for (const [english, own] of Object.entries(catalog)) assert.deepEqual(kept(own), kept(english), english);
+            for (const [english, own] of Object.entries(catalog)) assert.deepEqual(keptParts(own), keptParts(english), english);
         }
     });
 
@@ -215,7 +212,7 @@ test('every language has its share image, 1200 by 630', () => {
 
 test('the Turkish headline, page title, description and share image text say the same thing', () => {
     const tr = catalogOf('tr').messages;
-    const headline = tr['The app platform\nfor the agent\u00a0era'].replace(/\s/g, ' ');
+    const headline = tr[HERO_HEADLINE].replace(/\s/g, ' ');
     const sentence = `${headline.charAt(0).toLocaleLowerCase('tr')}${headline.slice(1)}`;
     assert.equal(tr[SITE_TITLE], `crossbind · ${sentence}`);
     assert.equal(tr[OG_IMAGE_ALT], `crossbind: ${sentence}`);
@@ -233,7 +230,7 @@ test('no catalog is in the bundle every page loads: each language is imported on
     const source = read('../src/i18n/index.js');
     assert.doesNotMatch(source, /^import\b/m);
     for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
-        assert.match(source, new RegExp(`\\b${code}: \\(\\) => import\\('\\./${code}/index\\.js'\\)`));
+        assert.match(source, new RegExp(`(?:^|[\\s{,])['"]?${code}['"]?: \\(\\) => import\\('\\./${code}/index\\.js'\\)`, 'm'));
     }
 });
 
@@ -304,6 +301,16 @@ test("a published extension's line reads in Turkish, its summary included", () =
 test('a translation fills its placeholders, and an English string stays as written', () => {
     assert.equal(translate('tr', '{count} prebuilt libraries', { count: 16 }), '16 hazır kütüphane');
     assert.equal(translate('en', '{count} prebuilt libraries', { count: 16 }), '16 prebuilt libraries');
+});
+
+test("a count takes its noun's singular by the language's own rule", () => {
+    assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('en', count)), [false, true, false, false]);
+    assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('tr', count)), [false, true, false, false]);
+});
+
+// French and Brazilian Portuguese say "0 jour", "0 dia": a count's noun goes through isSingular, never `=== 1`.
+test("no page picks a count's noun by comparing the count with 1", () => {
+    assert.deepEqual(SOURCES.flatMap((source) => source.match(/===\s*1\s*\?\s*(?:t\(|one\b)/g) ?? []), []);
 });
 
 test('a value that is a function of the language fills in words of the language it fills: a date', () => {

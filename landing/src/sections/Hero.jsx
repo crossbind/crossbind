@@ -9,7 +9,7 @@ import {
 import { primaryButtonStyle, secondaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import {
-    CREATE_COMMANDS, HERO_LEDE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
+    CREATE_COMMANDS, HERO_HEADLINE, HERO_LEDE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
 } from '../data.js';
 import heroMain from '../../../tooling/learn/src/samples/hero/main.js?raw';
 import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?raw';
@@ -167,7 +167,7 @@ export default function Hero({ tokens }) {
     const [promptOpen, setPromptOpen] = useState(false);
     // The headline sits on one line where it fits and on two balanced ones where it does not. The translation's line
     // break marks where the accent starts, so each language keeps its own word order.
-    const [headline, accent] = t('The app platform\nfor the agent\u00a0era').split('\n');
+    const [headline, accent] = t(HERO_HEADLINE).split('\n');
 
     return (
         <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>

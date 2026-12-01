@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { isSingular, msg } from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
@@ -742,7 +742,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
                             {`${opened.name} · ${grouped(info.bytes, lang)} B · ${info.kind === 'SQLite database' ? t('SQLite database') : info.kind}`}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
-                            <Stat tokens={tokens} accent value={grouped(tableCount, lang)} label={tableCount === 1 ? t('table') : t('tables')} />
+                            <Stat tokens={tokens} accent value={grouped(tableCount, lang)} label={isSingular(lang, tableCount) ? t('table') : t('tables')} />
                             <Stat tokens={tokens} value={info.journal} label={t('journal mode')} />
                             <Stat tokens={tokens} value={grouped(info.pages, lang)} label={t('pages of {size} B', { size: grouped(info.pageSize, lang) })} />
                         </div>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { HERO_TERMINAL, OG_IMAGE_ALT, SITE_TITLE } from '../src/data.js';
+import { HERO_HEADLINE, HERO_TERMINAL, OG_IMAGE_ALT, SITE_TITLE } from '../src/data.js';
 import { GUIDE_PAGES } from '../src/guide/nav.js';
 import { markdownPages } from '../src/llms/index.js';
 import { SUMMARY } from '../src/llms/overview.js';
@@ -69,7 +69,8 @@ test('the hero headline, the page title, the share image text and the README say
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
     const page = read('../index.html');
     // "agent era" stays together, so a narrow screen never leaves a lone word on a line.
-    assert.ok(read('../src/sections/Hero.jsx').includes(String.raw`t('The app platform\nfor the agent\u00a0era')`));
+    assert.equal(HERO_HEADLINE, `The app platform\nfor the agent${String.fromCharCode(0xa0)}era`);
+    assert.ok(read('../src/sections/Hero.jsx').includes('t(HERO_HEADLINE)'));
     assert.equal(SITE_TITLE, 'crossbind · the app platform for the agent era');
     assert.ok(page.includes(`<title>${SITE_TITLE}</title>`));
     // Written per page by main.jsx, in the page's language; a copy in the template would sit beside it.

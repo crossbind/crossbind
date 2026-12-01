@@ -156,8 +156,8 @@ Adding a page is three steps:
 
 1. Write `src/guide/pages/<slug>.js`, exporting `{ slug, title, description, lede, blocks }`.
 2. Import it in `src/guide/nav.js` and drop it into the section you want it in.
-3. Nothing else. The sidebar, reading order, search index, prerendered routes and
-   `dist/sitemap.xml` all derive from that array.
+3. Translate it into every language (see Languages below). The sidebar, reading order, search index,
+   prerendered routes and `dist/sitemap.xml` all derive from that array.
 
 Blocks are plain objects: `p`, `h2` (needs an `id`, which is what the page toc lists), `h3`, `ul`,
 `ol`, `code` (`{ file, code }`), `callout` (`{ tone: 'note' | 'warn', title, text }`), `table`
@@ -167,6 +167,16 @@ Blocks are plain objects: `p`, `h2` (needs an `id`, which is what the page toc l
 Search is derived from those same objects at load — no crawler, no index to download, no build
 step. `src/main.jsx` writes each route's `<title>`, description and canonical during prerender;
 `index.html` carries only the tags that are identical on every page.
+
+## Languages
+
+English pages sit at the root and each other language's under `/<code>/`, as `/tr/` for Turkish:
+`src/i18n/index.js` lists the languages, and `src/i18n/<code>/` holds a language's catalogs, its words
+keyed by the English. A language is on the site whole or not at all: `test/i18n.test.mjs` fails on a
+string a page shows with no translation, and `test/changelog.test.mjs` on a changelog section with no
+current translation. `node scripts/site/i18n.mjs status <code>` lists what a language lacks;
+[`docs/playbooks/adding-a-site-language.md`](../docs/playbooks/adding-a-site-language.md) adds a language
+or brings one up to date.
 
 ## Before this goes public
 
