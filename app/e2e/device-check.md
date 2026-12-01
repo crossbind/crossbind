@@ -42,6 +42,7 @@ Each step says what it must show; a step that shows otherwise is written down wi
 5. Settings: the account with Sign out; Delete account… asks to type delete before its button turns on. Project data
    lists the project opened in 2; once the project asked for the camera and its user allowed it, Camera reads Allowed
    with Revoke. Clear data… asks before it clears.
+
 ## Android's Back
 
 Each step twice: by the gesture, a swipe in from the screen's side, and by the button, with the system's three-button

@@ -87,6 +87,9 @@ const AWAY_MS = 2000;
 // root at most.
 const LEAVE_MS = 15000;
 const MAX_BACKS = 10;
+// How many of the device's last lines of log the run prints as it gives up on Android, and how long each look may take.
+const GIVE_UP_LINES = 400;
+const GIVE_UP_LOOK_MS = 30000;
 // The one activity of an Android app's host, as crossbind starts it.
 const ANDROID_ACTIVITY = 'dev.crossbind.app.CrossbindActivity';
 const ROOT = resolve(import.meta.dirname, '..');
@@ -846,7 +849,24 @@ function checks() {
     return problems;
 }
 
-setTimeout(() => finish([`the run did not end in ${RUN_MS / 1000} s`]), isMeasuring ? MEASURE_MS : RUN_MS).unref();
+// What Android shows as the run gives up: the activity resumed, the window in focus, whether the app's process lives,
+// and the end of the device's whole log, of every process and buffer.
+function printAndroidAtGivingUp() {
+    const shell = (...args) => spawnSync(adb, ['shell', ...args], { encoding: 'utf8', timeout: GIVE_UP_LOOK_MS, maxBuffer: 64 * MB }).stdout ?? '';
+    const linesOf = (text, pattern) => text.split(/\r?\n/).filter((line) => pattern.test(line)).map((line) => line.trim()).join(' | ');
+    console.error([
+        '--- what Android shows as the run gives up:',
+        `resumed: ${linesOf(shell('dumpsys', 'activity', 'activities'), /ResumedActivity/) || 'none'}`,
+        `in focus: ${linesOf(shell('dumpsys', 'window'), /mCurrentFocus|mFocusedApp/) || 'none'}`,
+        `the app's process: ${shell('pidof', TEST_ID).trim() || 'none'}`,
+        `--- the device's log, its last ${GIVE_UP_LINES} lines:`,
+        shell('logcat', '-d', '-b', 'all', '-t', String(GIVE_UP_LINES)),
+    ].join('\n'));
+}
+setTimeout(() => {
+    if (platform === 'android' && adb) printAndroidAtGivingUp();
+    finish([`the run did not end in ${RUN_MS / 1000} s`]);
+}, isMeasuring ? MEASURE_MS : RUN_MS).unref();
 setTimeout(() => {
     if (!said.some(({ what }) => what === 'START')) finish([`the page said nothing in ${START_MS / 1000} s: is this a test build (CROSSBIND_APP_E2E=1)?`]);
 }, START_MS).unref();
