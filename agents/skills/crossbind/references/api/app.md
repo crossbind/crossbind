@@ -313,10 +313,11 @@ take their roles:
   on Windows WebView2 shows its own downloads. The host's `page-downloads` saves them
   ([extensions.md](./extensions.md#downloads)).
 
-On Android, Back goes to the newest listener of the page's `back.take()` while one holds it ([The app's
-functions](#the-apps-functions)); with none, Back goes back in the page's history first, and leaves the app when there
-is none. Once an origin an extension served has ended, the app's page that shows holds none of that origin's history,
-behind or ahead of it, so Back on it leaves the app ([extensions.md](./extensions.md#origins)).
+On Android, while the keyboard shows, Back takes it down first. Otherwise Back goes to the newest listener of the page's
+`back.take()` while one holds it ([The app's functions](#the-apps-functions)); with none, it goes back in the page's
+history first, and leaves the app when there is none. Once an origin an extension served has ended, the app's page that
+shows holds none of that origin's history, behind or ahead of it, so Back on it leaves the app
+([extensions.md](./extensions.md#origins)).
 
 An app that cannot start, for want of the WebView2 Runtime or of a file it carries, writes why to its output; a desktop
 app its user opened says so in a message box as well.
@@ -687,11 +688,11 @@ std::string databasePath() { return crossbind::app::paths().data + "/notes.sqlit
   returns what stops it.
 - `events.held(name)` (every platform): The values of the events of this name the app's C++ held for the page, which
   came before it asked since it loaded; the page alone.
-- `back.take(listener)` (Android): Takes Android's Back for the page, once the app holds it, with the function that
-  lets go of it: each Back then calls the newest taker's `listener` with nothing, and does nothing else, the page's
-  history and the app staying where they are; once that taker lets go, the one before it hears the next, and a page
-  that goes lets go of all it took. Elsewhere it resolves with a function that does nothing, and never calls
-  `listener`; the page alone.
+- `back.take(listener)` (Android): Takes Android's Back for the page, once the app holds it, with the function that lets
+  go of it: each Back then calls the newest taker's `listener` with nothing, and does nothing else, the page's history
+  and the app staying where they are, but one while the keyboard shows, which takes the keyboard down and calls no
+  listener; once that taker lets go, the one before it hears the next, and a page that goes lets go of all it took.
+  Elsewhere it resolves with a function that does nothing, and never calls `listener`; the page alone.
 - `updater.check()` (desktop): `{ version }`, the newer version `app.updater.url` offers, or `null`.
 - `updater.install()` (desktop): Installs that version once its signature holds, then quits the app and opens the new
   one.

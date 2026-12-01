@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "75e8bd12e222bc11505274340263982acc64bdb794625ef9c3f4727074f53730"
+      "sha256": "253c24a3ebb71a1ca7d10921b0abe193aaa794968b164a24ec3a4a3e6d81ad9a"
     },
     {
       "source": "docs/api/build-state.md",
@@ -49,12 +49,12 @@
     {
       "source": "docs/api/crossbind-config.md",
       "output": "api/crossbind-config.md",
-      "sha256": "0d680200e62398e8141616b39088a7139678133fe9bfb81235557cb64ef4ab12"
+      "sha256": "fde4e03575ec0933e2c51b16636af557d87ee9febb33ac1dfb72bd0c3b935355"
     },
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "e8ae09d6f53dd65ffc27a2827561eb3d56d45ec67b875acb817c7f488651e771"
+      "sha256": "6bbe4641eaefb19c2c97ca6875b9bb53dfda84e3bf58a89778342fe75585b268"
     },
     {
       "source": "docs/api/filesystem.md",

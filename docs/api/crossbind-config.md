@@ -420,10 +420,10 @@ export default {
   ],
     // Usually what an extension package's crossbind.extension.js gives, its root
     // its own folder. An app's host builds them in beside its own extensions,
-    // activities, dialog, files, instance, links, menu, page-dialogs, page-downloads, page-drops, page-feel, page-files,
-    // page-location, page-navigation, page-permissions, power, shell, shortcuts and updater, whose roles one listed
-    // with replaces takes, and whose names, their roles' and app, events, crossbind and page-* none takes; and its
-    // sources add functions, and what they do as the app is launched, opens a link and quits,
+    // activities, back, dialog, files, instance, links, menu, page-dialogs, page-downloads, page-drops, page-feel,
+    // page-files, page-location, page-navigation, page-permissions, power, shell, shortcuts and updater, whose roles
+    // one listed with replaces takes, and whose names, their roles' and app, events, crossbind and page-* none takes;
+    // and its sources add functions, and what they do as the app is launched, opens a link and quits,
     // through <crossbind/extension.h>: C and C++ on every platform, Objective-C
     // and Objective-C++ on Apple's. Two owners of one URL scheme stop the build.
     // An Android extension's Java is the folder java names, class the
