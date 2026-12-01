@@ -273,9 +273,9 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
         }).detach();
     });
     // A step's presses, of the preview's menu, of a question's button or a script run as its user's click, and a session
-    // the app's own code opens, each once its ms passed, or in turn where the step says so, armed only once the run has
-    // the step's report, which the hook makes for the page: a press that ends the page cannot come before it, however slow
-    // the calls.
+    // the app's own code opens, each once its ms passed, or in turn where the step says so (items, buttons and notes
+    // alone: a step in turn runs no script and opens no session), armed only once the run has the step's report, which the
+    // hook makes for the page: a press that ends the page cannot come before it, however slow the calls.
     registry.function("e2e-hooks.presses", PAGES, [endpoint](Call call) {
         const Value step = call.options();
         const std::string report = Value(Value::Object{{"id", step["id"]}, {"value", "armed"}}).json();
