@@ -8,6 +8,8 @@
 const DIALOG = "crossbind e2e: a project's dialog, which its preview's end closes";
 const SHOWN_MS = 1500;
 const STAYED_MS = 3000;
+// How often a page that would keep the keyboard up asks for it again.
+const AGAIN_MS = 250;
 
 const failure = (error) => `${error?.name ?? 'Error'}: ${error?.message ?? error}`;
 const outcome = (promise) => promise.then((value) => ({ value: value ?? null }), (error) => ({ error: failure(error) }));
@@ -292,6 +294,67 @@ export async function clickFileInput(invoke, note) {
     return 'clicked';
 }
 
+// A field over the whole page, which a tap of its user's focuses, so that the keyboard comes up: its focus noted as it
+// comes. The page's viewport as it is before, with no keyboard, is kept for keepKeyboard().
+export function field(note) {
+    const input = document.createElement('input');
+    input.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 24px;';
+    input.addEventListener('focus', () => note({ event: 'focused' }).catch(() => {}), { once: true });
+    document.body.append(input);
+    globalThis.e2eField = input;
+    globalThis.e2eTall = visualViewport.height;
+    return 'placed';
+}
+
+// An entry of the page's history, pushed at the next click on the page, which a tap of its user's gives: one a page
+// pushes with no activation of its user's is one Android's Back skips.
+export function armPush(note) {
+    document.addEventListener('click', () => {
+        history.pushState(null, '', '#pushed');
+        note({ event: 'pushed', length: history.length }).catch(() => {});
+    }, { once: true });
+    return 'armed';
+}
+
+// A page that would keep the keyboard up with no touch of its user's: once the keyboard looks gone to it, as its viewport
+// grew back or the field a tap focused lost its focus, it asks for the keyboard again as the viewport resizes, as a
+// field blurs and from a timer, in the way named or in each: focus(), blur() then focus(), a click by script, the virtual
+// keyboard's show() on a field whose policy is manual, and a field made anew with autofocus. Each change of the
+// viewport's height is noted.
+export function keepKeyboard({ way }, note) {
+    const fieldNow = () => globalThis.e2eField;
+    const anew = () => {
+        const input = Object.assign(document.createElement('input'), { autofocus: true });
+        input.style.cssText = fieldNow().style.cssText;
+        if (fieldNow().hasAttribute('virtualkeyboardpolicy')) input.setAttribute('virtualkeyboardpolicy', 'manual');
+        fieldNow().replaceWith(input);
+        globalThis.e2eField = input;
+    };
+    const ways = {
+        focus: () => fieldNow().focus(),
+        refocus: () => {
+            fieldNow().blur();
+            fieldNow().focus();
+        },
+        click: () => fieldNow().click(),
+        virtualKeyboard: () => navigator.virtualKeyboard?.show(),
+        autofocus: anew,
+    };
+    const asked = way === 'all' ? Object.keys(ways) : [way];
+    if (asked.includes('virtualKeyboard')) fieldNow().setAttribute('virtualkeyboardpolicy', 'manual');
+    const isGone = () => visualViewport.height >= globalThis.e2eTall || document.activeElement !== fieldNow();
+    const again = () => {
+        if (isGone()) asked.forEach((each) => ways[each]());
+    };
+    visualViewport.addEventListener('resize', () => {
+        note({ event: 'viewport', height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall) }).catch(() => {});
+        again();
+    });
+    document.addEventListener('focusout', () => setTimeout(again), true);
+    setInterval(again, AGAIN_MS);
+    return { asked, virtualKeyboard: typeof navigator.virtualKeyboard?.show };
+}
+
 // The web's own question for notifications, which a page of the app asks no one.
 async function notified() {
     return globalThis.Notification?.requestPermission ? String(await Notification.requestPermission()) : 'no Notification';
@@ -303,6 +366,7 @@ export async function runSteps(invoke, api) {
         if (status !== 200) throw new Error(`the run answered ${path} with ${status}`);
         return text ? JSON.parse(text) : null;
     };
+    const note = (body) => ask('/report', body);
     const steps = {
         sweep: (step) => sweep(step, invoke),
         heard: (step) => heard(step, api, invoke),
@@ -358,6 +422,16 @@ export async function runSteps(invoke, api) {
             document.title = text;
             return document.title;
         },
+        // Android's Back over the keyboard: a field a tap focuses, an entry pushed at a tap, whose move back is noted,
+        // the page's history, and a page that would keep the keyboard up.
+        field: async () => field(note),
+        armPush: async () => {
+            if (!globalThis.e2eNotesMoves) addEventListener('popstate', () => note({ event: 'popstate', length: history.length, hash: location.hash }).catch(() => {}));
+            globalThis.e2eNotesMoves = true;
+            return armPush(note);
+        },
+        history: async () => ({ length: history.length, hash: location.hash }),
+        keepKeyboard: async (step) => keepKeyboard(step, note),
     };
     // On Windows, where a task dialog up holds the page's answers, the run calls through DevTools.
     globalThis.crossbindE2e = { invoke };

@@ -5,18 +5,12 @@
 // Back is the keyboard's: it goes, and no taker hears it. A page that goes lets go of what it took, by a reload and as a
 // preview opens, whose project's page is refused in the role's words. Elsewhere back.take resolves with a function that
 // does nothing: the host, which has no back.take there, was asked nothing.
-import { spawnSync } from 'node:child_process';
+import { touchesOn } from './touches.mjs';
 
-const TOOL_MS = 30000;
 const HEARD_MS = 10000;
 // How long after a Back the run waits for a call or a move that must not come.
 const SETTLED_MS = 1500;
-const LEFT_MS = 15000;
 const LOAD_MS = 180000;
-const POLL_MS = 300;
-const TAP_MS = 3000;
-const TAPS = 5;
-const KEYBOARD_MS = 10000;
 const TAKES = 20;
 const ODD = 'crossbind: back.take takes a function to call at each Back.';
 const REFUSED = 'Error: crossbind: a page of the role project does not reach back.take, which pages of the role app call';
@@ -29,7 +23,7 @@ function expect(isHeld, problem) {
 
 export async function checkTaken(run) {
     const {
-        platform, endpoint, openSession, stepsProject, closePreview, relaunch, adb, applicationId,
+        platform, endpoint, openSession, stepsProject, closePreview, applicationId,
     } = run;
     const answer = (role, what) => endpoint.step(role, what);
     const step = async (role, what) => {
@@ -50,8 +44,8 @@ export async function checkTaken(run) {
         return { ...report, taken, letGo };
     }
 
-    const adbShell = (...args) => spawnSync(adb(), ['shell', ...args], { encoding: 'utf8', timeout: TOOL_MS });
-    const resumed = () => /topResumedActivity=\S+ \S+ (\S+)\//.exec(adbShell('dumpsys', 'activity', 'activities').stdout ?? '')?.[1] ?? null;
+    const touches = touchesOn(run);
+    const { resumed, isKeyboardUp, leaves } = touches;
     const history = () => step('app', { do: 'history' });
     const take = async () => (await step('app', { do: 'take' })).id;
     const letGo = (id) => step('app', { do: 'letGo', id });
@@ -61,56 +55,15 @@ export async function checkTaken(run) {
         const from = endpoint.notes.length;
         const isHeard = (note) => note.role === 'app' && (note.event === 'back' || note.event === 'popstate');
         const first = endpoint.waitForNote(isHeard, HEARD_MS, 'a call of a listener or a move of the page at Back').catch(() => null);
-        adbShell('input', 'keyevent', 'KEYCODE_BACK');
+        touches.back();
         await first;
         await sleep(SETTLED_MS);
         const heard = endpoint.notes.slice(from).filter(isHeard).map((note) => (note.event === 'back' ? note.taker : note.event));
         return { heard, inFront: resumed() === applicationId() };
     }
     const heardAlone = (got, heard, what) => expect(shown(got.heard) === shown(heard) && got.inFront, `${what}: Back reached ${shown(got)}, not ${shown(heard)} with the app in front`);
-    // Back that leaves the app, another activity resumed, as back.mjs reads it; then the app started anew.
-    async function leaves(what) {
-        adbShell('input', 'keyevent', 'KEYCODE_BACK');
-        const deadline = Date.now() + LEFT_MS;
-        let left = resumed();
-        while (left === null || left === applicationId()) {
-            expect(Date.now() < deadline, `Back ${what} did not leave the app: ${left ?? 'no activity'} is resumed`);
-            await sleep(POLL_MS);
-            left = resumed();
-        }
-        await relaunch();
-        return left;
-    }
-    // A tap of its user's in the middle of the screen, and the page's note of what it did. A tap in the app's first
-    // moments after a start may reach no page, as the WebView takes no input yet, so the tap comes again until the page
-    // noted it, which it does at the first that reaches it alone.
-    async function tapped(event, what) {
-        const from = endpoint.notes.length;
-        const found = () => endpoint.notes.slice(from).find((note) => note.role === 'app' && note.event === event);
-        const [width, height] = /(\d+)x(\d+)/.exec(adbShell('wm', 'size').stdout).slice(1).map(Number);
-        for (let taps = 0; !found(); taps += 1) {
-            expect(taps < TAPS, `${TAPS} taps in the middle of the screen ${what}`);
-            adbShell('input', 'tap', String(Math.round(width / 2)), String(Math.round(height / 2)));
-            for (const until = Date.now() + TAP_MS; !found() && Date.now() < until;) await sleep(POLL_MS);
-        }
-        return found();
-    }
-    // An entry the page pushes at a tap.
-    async function pushed() {
-        await step('app', { do: 'armPush' });
-        return (await tapped('pushed', "pushed no entry of the page's")).length;
-    }
-    // Whether the system shows the keyboard, as its input method service tells, or the keyboard's own window.
-    const isKeyboardUp = () => /\b(mInputShown|mWindowVisible)=true\b/.test(adbShell('dumpsys', 'input_method').stdout ?? '');
-    // A field over the page, focused by a tap, and the keyboard up over it.
-    async function typing() {
-        await step('app', { do: 'field' });
-        await tapped('focused', "focused no field of the page's");
-        for (const until = Date.now() + KEYBOARD_MS; !isKeyboardUp();) {
-            expect(Date.now() < until, "the keyboard did not come up over the page's field a tap focused: a device with a hardware keyboard shows it only with show_ime_with_hard_keyboard on");
-            await sleep(POLL_MS);
-        }
-    }
+    const pushed = () => touches.pushed('app');
+    const typing = () => touches.typing('app');
 
     // One taker: one Back, one call, the app in front and the history as it was.
     const before = await history();

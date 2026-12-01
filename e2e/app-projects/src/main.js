@@ -6,7 +6,7 @@ import '/crossbind.js';
 import { back, events, invoke } from 'crossbind/app';
 import { preview } from '@crossbind/extension-preview';
 import {
-    clickFileInput, exitFullScreen, fileInput, fullScreen, shownDialog, storage,
+    armPush, clickFileInput, exitFullScreen, field, fileInput, fullScreen, keepKeyboard, shownDialog, storage,
 } from '../../app-preview/src/project-steps.js';
 
 const DIALOG = "crossbind e2e: the app's own dialog, after a preview";
@@ -102,25 +102,7 @@ async function takeMany({ count }) {
     return count;
 }
 
-// An entry of the page's history, pushed at the next click on the page, which the run's tap gives as its user's: one a
-// page pushes with no activation of its user's is one Android's Back skips.
-async function armPush() {
-    document.addEventListener('click', () => {
-        history.pushState(null, '', '#pushed');
-        ask('/report', { event: 'pushed', length: history.length });
-    }, { once: true });
-    return 'armed';
-}
-
-// A field over the whole page, which the run's tap focuses as its user's, so that the keyboard comes up: its focus noted
-// at the run's endpoint as it comes.
-async function field() {
-    const input = document.createElement('input');
-    input.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 24px;';
-    input.addEventListener('focus', () => ask('/report', { event: 'focused' }), { once: true });
-    document.body.append(input);
-    return 'placed';
-}
+const note = (body) => ask('/report', body);
 
 const STEPS = {
     account: () => preview.account(),
@@ -167,8 +149,9 @@ const STEPS = {
     letGo,
     takeMany,
     takeOdd: () => back.take(42),
-    armPush,
-    field,
+    armPush: async () => armPush(note),
+    field: async () => field(note),
+    keepKeyboard: async (step) => keepKeyboard(step, note),
     // How many entries the page's history holds, back and forward, and the entry it shows.
     history: async () => ({ length: history.length, hash: location.hash }),
     // A request of an origin, as a page of the app's could make one: its status, or why it failed.
