@@ -20,6 +20,8 @@ const GESTURES = '2';
 const NAVIGATION = { 0: 'threebutton', 1: 'twobutton', 2: 'gestural' };
 // The ways a page brings its keyboard back with no touch, as the fixture's keepKeyboard step names them.
 const AGAIN = ['refocus', 'virtualKeyboard'];
+// The setting that shows the keyboard on the screen beside a hardware keyboard.
+const WITH_HARD = 'show_ime_with_hard_keyboard';
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const shown = (value) => JSON.stringify(value);
 
@@ -140,29 +142,42 @@ export async function checkKeyboard(run) {
         return `not run: the device navigates by ${NAVIGATION[mode] ?? `a mode of number ${mode}`}, where no gesture is Back`;
     }
 
-    const report = { key: await inPreview('key'), gesture: await byGestures(() => inPreview('gesture')) };
+    // A device with a hardware keyboard, as CI's emulator, shows no keyboard on its screen beside it unless the setting
+    // is on: its input method says it shows while the page's viewport never changes. The check turns the setting on for
+    // its own time, puts it back after, and reports the device's keys and the setting as it found them.
+    const keys = /-(nokeys|qwerty|12key)-/.exec(touches.shell('cmd', 'activity', 'get-config').stdout ?? '')?.[1] ?? 'unread';
+    const withHard = touches.shell('settings', 'get', 'secure', WITH_HARD).stdout?.trim();
+    touches.shell('settings', 'put', 'secure', WITH_HARD, '1');
+    try {
+        const report = {
+            device: { keys, [WITH_HARD]: withHard }, key: await inPreview('key'), gesture: await byGestures(() => inPreview('gesture')),
+        };
 
-    // The app's own page with no taker, the keyboard up and then its first entry pushed at a touch above the keyboard:
-    // Back takes the keyboard down, the entry staying; the next goes back in the entry; the next leaves the app. And the
-    // other order, the entry first, the same.
-    for (const order of ['the keyboard first', 'the entry first']) {
-        await relaunch();
-        let entries;
-        if (order === 'the keyboard first') {
-            await touches.typing('app');
-            entries = await touches.pushed('app', 1 / 4);
-        } else {
-            entries = await touches.pushed('app');
-            await touches.typing('app');
+        // The app's own page with no taker, the keyboard up and then its first entry pushed at a touch above the
+        // keyboard: Back takes the keyboard down, the entry staying; the next goes back in the entry; the next leaves the
+        // app. And the other order, the entry first, the same.
+        for (const order of ['the keyboard first', 'the entry first']) {
+            await relaunch();
+            let entries;
+            if (order === 'the keyboard first') {
+                await touches.typing('app');
+                entries = await touches.pushed('app', 1 / 4);
+            } else {
+                entries = await touches.pushed('app');
+                await touches.typing('app');
+            }
+            const typed = await history('app');
+            expect(typed.length === entries && typed.hash === '#pushed', `the app's page pushed no entry, ${order}: ${shown(typed)}`);
+            const keyboard = await keyboardBack('app', `over the app's own page, ${order}`);
+            const after = await history('app');
+            expect(shown(after) === shown(typed), `Back with the keyboard up, ${order}, moved the app's history from ${shown(typed)} to ${shown(after)}`);
+            const backInEntry = await oneBack('app');
+            expect(shown(backInEntry.heard) === '["popstate"]' && backInEntry.inFront, `the next Back, ${order}, gave ${shown(backInEntry)}, not a step back in the entry`);
+            report[order] = { keyboard, backInEntry, left: await touches.leaves(`once the entry was gone back over, ${order}`) };
         }
-        const typed = await history('app');
-        expect(typed.length === entries && typed.hash === '#pushed', `the app's page pushed no entry, ${order}: ${shown(typed)}`);
-        const keyboard = await keyboardBack('app', `over the app's own page, ${order}`);
-        const after = await history('app');
-        expect(shown(after) === shown(typed), `Back with the keyboard up, ${order}, moved the app's history from ${shown(typed)} to ${shown(after)}`);
-        const backInEntry = await oneBack('app');
-        expect(shown(backInEntry.heard) === '["popstate"]' && backInEntry.inFront, `the next Back, ${order}, gave ${shown(backInEntry)}, not a step back in the entry`);
-        report[order] = { keyboard, backInEntry, left: await touches.leaves(`once the entry was gone back over, ${order}`) };
+        return report;
+    } finally {
+        if (withHard === 'null') touches.shell('settings', 'delete', 'secure', WITH_HARD);
+        else touches.shell('settings', 'put', 'secure', WITH_HARD, withHard);
     }
-    return report;
 }
