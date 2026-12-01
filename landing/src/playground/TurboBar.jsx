@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+    useEffect, useLayoutEffect, useRef, useState,
+} from 'react';
 import { TURBO } from '../components/turbo.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { Account, statusText, visuallyHidden } from './parts.jsx';
 
 // The Turbo look's menu bar in place of the modern toolbar, with the same actions: Run, the samples, packages and a
 // new file; ≡ is only drawn, as in the hero. A menu is a button that shows a list of buttons; the background is left
 // to styles.css, so hovering an item lights it.
+
+// The room a menu that opens leftwards keeps from the screen's left edge, as the bar does.
+const EDGE = 4;
 
 const item = (mono) => ({
     border: 'none', padding: '0 8px', font: 'inherit', fontFamily: mono, color: TURBO.black, cursor: 'pointer', whiteSpace: 'pre',
@@ -25,8 +31,16 @@ function Menu({
     id, mono, label, title, items, alignRight = false,
 }) {
     const [open, setOpen] = useState(false);
+    // How far a menu that opens leftwards moves right to stay on the screen: a word shorter than the English one
+    // leaves its button nearer the left edge.
+    const [nudge, setNudge] = useState(0);
     const ref = useRef(null);
     const trigger = useRef(null);
+    const list = useRef(null);
+    useLayoutEffect(() => {
+        if (!open || !alignRight) return;
+        setNudge(Math.max(0, EDGE - (ref.current.getBoundingClientRect().right - list.current.offsetWidth)));
+    }, [open]);
     useEffect(() => {
         if (!open) return undefined;
         const close = (event) => {
@@ -53,8 +67,8 @@ function Menu({
                 {label}
             </button>
             {open && (
-                <ul style={{
-                    position: 'absolute', top: '100%', ...(alignRight ? { right: 0 } : { left: 0 }), zIndex: 30, minWidth: 220, margin: 0, padding: '4px 0', listStyle: 'none', background: TURBO.gray, border: `1px solid ${TURBO.black}`, boxShadow: `6px 6px 0 ${TURBO.black}`,
+                <ul ref={list} style={{
+                    position: 'absolute', top: '100%', ...(alignRight ? { right: -nudge } : { left: 0 }), zIndex: 30, minWidth: 220, margin: 0, padding: '4px 0', listStyle: 'none', background: TURBO.gray, border: `1px solid ${TURBO.black}`, boxShadow: `6px 6px 0 ${TURBO.black}`,
                 }}
                 >
                     {items.map((entry) => (
@@ -86,9 +100,11 @@ export default function TurboBar({
     tokens, phase, session, ready, runOff, prebuilt, samples, sampleId, edited,
     onRun, onStop, onSelectSample, onNewFile, onReset, onAddPackage, onSignOut,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const { mono } = tokens;
     const busy = phase !== 'idle';
-    const runLabel = { loading: 'Loading…', compiling: 'Compiling…', running: 'Stop' }[phase];
+    const runLabel = { loading: t('Loading…'), compiling: t('Compiling…'), running: t('Stop') }[phase];
     const bar = {
         ...tokens, text: TURBO.black, textDim: TURBO.black, accentText: TURBO.black,
     };
@@ -102,23 +118,23 @@ export default function TurboBar({
             <Menu
                 id="turbo-file-menu"
                 mono={mono}
-                label={<Hotkey>File</Hotkey>}
-                title="File"
+                label={<Hotkey>{t('File')}</Hotkey>}
+                title={t('File')}
                 items={[
-                    { label: 'New file…', onSelect: onNewFile, disabled: busy },
-                    { label: 'Reset sample', onSelect: onReset, disabled: busy || !edited },
+                    { label: t('New file…'), onSelect: onNewFile, disabled: busy },
+                    { label: t('Reset sample'), onSelect: onReset, disabled: busy || !edited },
                 ]}
             />
-            <button type="button" onClick={onAddPackage} disabled={busy} aria-label="Packages" className="tap-target" style={item(mono)}>
-                <Hotkey>Packages</Hotkey>
+            <button type="button" onClick={onAddPackage} disabled={busy} aria-label={t('Packages')} className="tap-target" style={item(mono)}>
+                <Hotkey>{t('Packages')}</Hotkey>
             </button>
             <Menu
                 mono={mono}
-                label={<Hotkey>Samples</Hotkey>}
-                title="Samples"
+                label={<Hotkey>{t('Samples')}</Hotkey>}
+                title={t('Samples')}
                 alignRight
                 items={samples.map((sample) => ({
-                    label: sample.title, current: sample.id === sampleId, disabled: busy, onSelect: () => onSelectSample(sample.id),
+                    label: t(sample.title), current: sample.id === sampleId, disabled: busy, onSelect: () => onSelectSample(sample.id),
                 }))}
             />
             {/* Some browsers give a disabled button no pointer, so the reason sits on a wrapper the pointer reaches. */}
@@ -127,18 +143,18 @@ export default function TurboBar({
                     type="button"
                     onClick={phase === 'running' ? onStop : onRun}
                     disabled={phase !== 'running' && !ready}
-                    aria-label={runLabel ?? 'Run'}
+                    aria-label={runLabel ?? t('Run')}
                     aria-keyshortcuts="Control+Enter Meta+Enter"
                     className="tap-target"
                     style={{
                         ...item(mono), opacity: phase === 'running' || ready ? 1 : 0.55, cursor: phase === 'running' || ready ? 'pointer' : 'default', pointerEvents: runOff ? 'none' : undefined,
                     }}
                 >
-                    {runLabel ?? <Hotkey>Run</Hotkey>}
+                    {runLabel ?? <Hotkey>{t('Run')}</Hotkey>}
                 </button>
             </span>
             <span style={{ flex: 1 }} />
-            <span aria-live="polite" style={{ padding: '0 8px' }}>{statusText(phase, session, prebuilt)}</span>
+            <span aria-live="polite" style={{ padding: '0 8px' }}>{statusText(phase, session, prebuilt, i18n)}</span>
             <span style={{ padding: '0 8px' }}>
                 <Account tokens={bar} session={session} onSignOut={onSignOut} />
             </span>

@@ -8,6 +8,7 @@ import {
 import {
     returnPage, signedInPage, signInProviders, startLogin,
 } from './oauth.js';
+import { isReturn } from './returns.js';
 import {
     clearCookie, noticeCookie, readNotice, readPending, readSignedIn, sessionCookie, signSession, NOTICE_COOKIE, PENDING_COOKIE, SESSION_COOKIE, SESSION_TTL_MS,
 } from './session.js';
@@ -312,10 +313,10 @@ async function readForm(request) {
 
 const signedInUser = async ({ request, env, deps }) => (await readSignedIn(request, env.SESSION_SECRET, deps.accounts, (deps.now ?? Date.now)())).user;
 
-// Where a sign-in started on the page returns: a name of the three, never an address the request gives.
+// Where a sign-in started on the page returns: a name returns.js knows, never an address the request gives.
 const nextOf = (request) => {
     const next = new URL(request.url).searchParams.get('next');
-    return next === 'playground' || next === 'device' ? next : 'account';
+    return isReturn(next) ? next : 'account';
 };
 
 // A notice that came in its cookie is shown once: the page that shows it clears it.

@@ -1,37 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from '../AppCard.jsx';
-import { download, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
+import { decimal, download, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, Segmented } from './shared.jsx';
 
 const TERRAIN_SIZE = 512;
 
 const PRODUCTS = [
-    ['relief', 'Colour relief'],
-    ['hillshade', 'Hillshade'],
-    ['slope', 'Slope'],
-    ['aspect', 'Aspect'],
-    ['roughness', 'Roughness'],
+    ['relief', msg('Colour relief')],
+    ['hillshade', msg('Hillshade')],
+    ['slope', msg('Slope')],
+    ['aspect', msg('Aspect')],
+    ['roughness', msg('Roughness')],
     ['TPI', 'TPI'],
 ];
 const PRODUCT_UNITS = { relief: 'm', hillshade: '', slope: '°', aspect: '°', roughness: 'm', TPI: 'm' };
 const PRODUCT_NOTES = {
-    relief: 'Height coloured from green lowlands to white peaks, then shaded by a hillshade.',
-    hillshade: 'gdaldem hillshade: grey levels for the light falling on each cell from the chosen direction.',
-    slope: 'gdaldem slope in degrees, from white (flat) to dark red (steep).',
-    aspect: 'gdaldem aspect: the compass direction each slope faces, as a colour wheel.',
-    roughness: 'gdaldem roughness: the largest height difference between a cell and its eight neighbours.',
-    TPI: 'gdaldem TPI: a cell against the mean of its neighbours; ridges are red, valleys blue.',
+    relief: msg('Height coloured from green lowlands to white peaks, then shaded by a hillshade.'),
+    hillshade: msg('gdaldem hillshade: grey levels for the light falling on each cell from the chosen direction.'),
+    slope: msg('gdaldem slope in degrees, from white (flat) to dark red (steep).'),
+    aspect: msg('gdaldem aspect: the compass direction each slope faces, as a colour wheel.'),
+    roughness: msg('gdaldem roughness: the largest height difference between a cell and its eight neighbours.'),
+    TPI: msg('gdaldem TPI: a cell against the mean of its neighbours; ridges are red, valleys blue.'),
 };
 const INTERVALS = [
-    ['0', 'None'],
+    ['0', msg('None')],
     ['50', '50 m'],
     ['100', '100 m'],
     ['200', '200 m'],
 ];
 const HEIGHTS = [
-    ['2', 'a person, 2 m'],
-    ['10', 'a tower, 10 m'],
-    ['50', 'a mast, 50 m'],
+    ['2', msg('a person, 2 m')],
+    ['10', msg('a tower, 10 m')],
+    ['50', msg('a mast, 50 m')],
 ];
 
 function paintRgba(canvas, rgba, width, height) {
@@ -79,6 +81,7 @@ const seen = JSON.parse(await m.TerrainStudio.viewshed(dem, 256, 256, 10, '/memf
 // seen.visible: 3123 of 262144 cells`;
 
 export function TerrainStudioApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [terrain, generate] = useNativeTask(load);
     const [view, draw] = useNativeTask(load);
     const [lines, trace] = useNativeTask(load);
@@ -159,6 +162,7 @@ export function TerrainStudioApp({ tokens, index, load }) {
         }));
     const unit = PRODUCT_UNITS[product];
     const decimals = ['relief', 'hillshade', 'aspect'].includes(product) ? 0 : 1;
+    const productName = t(PRODUCTS.find(([id]) => id === product)[1]).toLocaleLowerCase(lang);
 
     return (
         <AppCard
@@ -166,12 +170,12 @@ export function TerrainStudioApp({ tokens, index, load }) {
             id="gdal-terrain"
             index={index}
             status={terrain.status}
-            pitch="The module generates a 15 km landscape and GDAL analyses it in the page: the gdaldem products, contour lines at the interval you pick, and a viewshed from any point you click, with the Earth's curvature. Every product downloads as a georeferenced GeoTIFF."
+            pitch={t("The module generates a 15 km landscape and GDAL analyses it in the page: the gdaldem products, contour lines at the interval you pick, and a viewshed from any point you click, with the Earth's curvature. Every product downloads as a georeferenced GeoTIFF.")}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={terrain.status === 'running'} onClick={() => start(seed)}>{model ? 'Generate again' : 'Generate the terrain'}</RunButton>
+                        <RunButton tokens={tokens} busy={terrain.status === 'running'} onClick={() => start(seed)}>{model ? t('Generate again') : t('Generate the terrain')}</RunButton>
                         <SecondaryButton
                             tokens={tokens}
                             disabled={terrain.status === 'running'}
@@ -180,29 +184,29 @@ export function TerrainStudioApp({ tokens, index, load }) {
                                 start(seed + 1);
                             }}
                         >
-                            A different landscape
+                            {t('A different landscape')}
                         </SecondaryButton>
                     </div>
-                    <Segmented tokens={tokens} label="Product" value={product} options={PRODUCTS} onChange={pick} disabled={!model} />
+                    <Segmented tokens={tokens} label={t('Product')} value={product} options={PRODUCTS.map(([id, text]) => [id, t(text)])} onChange={pick} disabled={!model} />
                     <label style={{ display: 'block' }}>
-                        <Label tokens={tokens}>{`LIGHT FROM ${azimuth}°`}</Label>
+                        <Label tokens={tokens}>{t('LIGHT FROM {angle}°', { angle: azimuth })}</Label>
                         <input type="range" min="0" max="345" step="15" value={azimuth} disabled={!model} onChange={(event) => turn(Number(event.target.value))} style={{ width: '100%', accentColor: tokens.accent }} />
                     </label>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="CONTOUR LINES EVERY" value={spacing} onChange={every} disabled={!model}>
-                            {INTERVALS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                        <Select tokens={tokens} label={t('CONTOUR LINES EVERY')} value={spacing} onChange={every} disabled={!model}>
+                            {INTERVALS.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                         </Select>
-                        <Select tokens={tokens} label="OBSERVER" value={height} onChange={setHeight} disabled={!model}>
-                            {HEIGHTS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                        <Select tokens={tokens} label={t('OBSERVER')} value={height} onChange={setHeight} disabled={!model}>
+                            {HEIGHTS.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                         </Select>
                     </div>
                     <Hint tokens={tokens}>
-                        {`${PRODUCT_NOTES[product]} Click the map to place the observer. The terrain is gradient noise from seed ${seed}, 512 × 512 cells of 30 m placed in UTM zone 35N; it is not a real place.`}
+                        {`${t(PRODUCT_NOTES[product])} ${t('Click the map to place the observer. The terrain is gradient noise from seed {seed}, 512 × 512 cells of 30 m placed in UTM zone 35N; it is not a real place.', { seed })}`}
                     </Hint>
                     {model ? (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                            <SecondaryButton tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep('dem')}>Download the elevation model</SecondaryButton>
-                            <SecondaryButton tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep(product)}>{`Download the ${PRODUCTS.find(([id]) => id === product)[1].toLowerCase()}`}</SecondaryButton>
+                            <SecondaryButton tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep('dem')}>{t('Download the elevation model')}</SecondaryButton>
+                            <SecondaryButton tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep(product)}>{t('Download the {product}', { product: productName })}</SecondaryButton>
                         </div>
                     ) : null}
                     {saved.status === 'failed' ? <Failure tokens={tokens} message={saved.message} /> : null}
@@ -216,7 +220,7 @@ export function TerrainStudioApp({ tokens, index, load }) {
                         <div
                             role="button"
                             tabIndex={0}
-                            aria-label="The terrain; click to place an observer"
+                            aria-label={t('The terrain; click to place an observer')}
                             data-terrain=""
                             onClick={observe}
                             style={{ position: 'relative', width: '100%', maxWidth: 512, aspectRatio: '1 / 1', cursor: 'crosshair', border: `1px solid ${tokens.border}`, borderRadius: 8, overflow: 'hidden', background: tokens.codeBg }}
@@ -238,17 +242,40 @@ export function TerrainStudioApp({ tokens, index, load }) {
                         {view.status === 'failed' ? <Failure tokens={tokens} message={view.message} /> : null}
                         {sight.status === 'failed' ? <Failure tokens={tokens} message={sight.message} /> : null}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} size={20} value={`${Math.round(model.min)}–${Math.round(model.max)} m`} label="elevation" />
-                            <Stat tokens={tokens} size={20} value={shown ? `${shown.min.toFixed(decimals)}–${shown.max.toFixed(decimals)}${unit ? ` ${unit}` : ''}` : '…'} label={PRODUCTS.find(([id]) => id === product)[1].toLowerCase()} />
-                            <Stat tokens={tokens} size={20} value={contours ? grouped(contours.paths.length) : '…'} label={contours?.every ? `contour lines, every ${contours.every} m` : 'contour lines'} />
-                            <Stat tokens={tokens} size={20} accent value={seen ? `${((seen.visible / seen.cells) * 100).toFixed(1)}%` : 'click'} label={seen ? `of the ground is seen from ${seen.observer} m` : 'the map for a viewshed'} />
+                            <Stat tokens={tokens} size={20} value={`${Math.round(model.min)}–${Math.round(model.max)} m`} label={t('elevation')} />
+                            <Stat
+                                tokens={tokens}
+                                size={20}
+                                value={shown ? `${decimal(shown.min, decimals, lang)}–${decimal(shown.max, decimals, lang)}${unit ? ` ${unit}` : ''}` : '…'}
+                                label={productName}
+                            />
+                            <Stat
+                                tokens={tokens}
+                                size={20}
+                                value={contours ? grouped(contours.paths.length, lang) : '…'}
+                                label={contours?.every ? t('contour lines, every {step} m', { step: contours.every }) : t('contour lines')}
+                            />
+                            <Stat
+                                tokens={tokens}
+                                size={20}
+                                accent
+                                value={seen ? percent(seen.visible / seen.cells, lang, 1) : t('click')}
+                                label={seen ? t('of the ground is seen from {height} m', { height: seen.observer }) : t('the map for a viewshed')}
+                            />
                         </div>
                         <Meta tokens={tokens}>
-                            {[shown ? `render ${view.ms} ms` : null, contours ? `contours ${lines.ms} ms` : null, seen ? `viewshed ${sight.ms} ms` : null, `model ${terrain.ms} ms`].filter(Boolean).join(' · ')}
+                            {[
+                                shown ? t('render {ms} ms', { ms: view.ms }) : null,
+                                contours ? t('contours {ms} ms', { ms: lines.ms }) : null,
+                                seen ? t('viewshed {ms} ms', { ms: sight.ms }) : null,
+                                t('model {ms} ms', { ms: terrain.ms }),
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Generate the terrain to see it shaded, measured and contoured.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Generate the terrain to see it shaded, measured and contoured.')}</Placeholder>
                 )
             }
             code={[

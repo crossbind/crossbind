@@ -18,6 +18,10 @@ import Hero from './sections/Hero.jsx';
 import LibraryDemo from './sections/LibraryDemo.jsx';
 import PlatformMap from './sections/PlatformMap.jsx';
 import Showcase from './sections/Showcase.jsx';
+import { LanguageProvider } from './i18n/context.jsx';
+import {
+    isTranslated, localizePage, splitLanguage, translate,
+} from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
 import { resolveTokens, useTheme } from './theme.js';
 import TutorialPage from './tutorial/TutorialPage.jsx';
@@ -54,40 +58,42 @@ export default function App({ url }) {
     const [theme, toggleTheme] = useTheme();
     const [searchOpen, setSearchOpen] = useState(false);
     const tokens = resolveTokens(theme);
-    const path = currentPath(url);
-    const page = findSitePage(path);
+    const { lang, path } = splitLanguage(currentPath(url));
+    const page = isTranslated(lang, path) ? localizePage(lang, findSitePage(path)) : null;
 
     const openSearch = useCallback(() => setSearchOpen(true), []);
     const closeSearch = useCallback(() => setSearchOpen(false), []);
 
     return (
-        <div
-            style={{
-                background: tokens.bg,
-                color: tokens.text,
-                fontFamily: tokens.sans,
-                minHeight: '100vh',
-                // The shade a hovered menu link takes (styles.css), set on the page so menus outside the navbar get it too.
-                '--nav-shade': tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)',
-            }}
-        >
-            <a href="#content" className="skip-link tap-target">
-                Skip to content
-            </a>
-            <Nav tokens={tokens} path={path} onToggleTheme={toggleTheme} onOpenSearch={openSearch} />
-            {page ? (
-                <Page tokens={tokens} page={page} />
-            ) : (
-                <main id="content">
-                    <Hero tokens={tokens} />
-                    <PlatformMap tokens={tokens} />
-                    <LibraryDemo tokens={tokens} />
-                    <Showcase tokens={tokens} />
-                </main>
-            )}
-            {/* The playground is one screen; its console links Privacy. */}
-            {page?.kind === 'playground' ? null : <Closing tokens={tokens} />}
-            <Search tokens={tokens} open={searchOpen} onOpen={openSearch} onClose={closeSearch} />
-        </div>
+        <LanguageProvider lang={lang}>
+            <div
+                style={{
+                    background: tokens.bg,
+                    color: tokens.text,
+                    fontFamily: tokens.sans,
+                    minHeight: '100vh',
+                    // The shade a hovered menu link takes (styles.css), set on the page so menus outside the navbar get it too.
+                    '--nav-shade': tokens.isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)',
+                }}
+            >
+                <a href="#content" className="skip-link tap-target">
+                    {translate(lang, 'Skip to content')}
+                </a>
+                <Nav tokens={tokens} path={path} onToggleTheme={toggleTheme} onOpenSearch={openSearch} />
+                {page ? (
+                    <Page tokens={tokens} page={page} />
+                ) : (
+                    <main id="content">
+                        <Hero tokens={tokens} />
+                        <PlatformMap tokens={tokens} />
+                        <LibraryDemo tokens={tokens} />
+                        <Showcase tokens={tokens} />
+                    </main>
+                )}
+                {/* The playground is one screen; its console links Privacy. */}
+                {page?.kind === 'playground' ? null : <Closing tokens={tokens} />}
+                <Search tokens={tokens} open={searchOpen} onOpen={openSearch} onClose={closeSearch} />
+            </div>
+        </LanguageProvider>
     );
 }

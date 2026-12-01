@@ -1,4 +1,5 @@
 import { CREATE_COMMAND, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const suffix = RELEASE.distTagSuffix;
@@ -171,7 +172,9 @@ console.log(Native.sample());`,
         },
         {
             type: 'p',
-            text: `Complete apps: ${example('backend-nodejs-wasm')}, ${example('backend-nodejs-native')} and ${example('backend-nodejs-standalone')}. Each is also a template: \`${CREATE_COMMAND} my-app Backend Node.js WebAssembly\`, with \`Node-API\` or \`Standalone\` as the last word.`,
+            text: fill('Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.', {
+                wasm: example('backend-nodejs-wasm'), native: example('backend-nodejs-native'), standalone: example('backend-nodejs-standalone'), create: CREATE_COMMAND,
+            }),
         },
     ],
 };

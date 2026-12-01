@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { AGENT_URL, BRAND, PLAYGROUND_URL, REPO_URL } from '../data.js';
+import { useI18n } from '../i18n/context.jsx';
 import DocsMenu from './DocsMenu.jsx';
 import EcosystemMenu from './EcosystemMenu.jsx';
+import LanguageMenu from './LanguageMenu.jsx';
 import Logo from './Logo.jsx';
 import { isUnder, navLinkStyle } from './menu.jsx';
 import VersionMenu from './VersionMenu.jsx';
@@ -109,6 +111,7 @@ const iconButton = (tokens) => ({
 
 export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch }) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const { t, href } = useI18n();
 
     return (
         <header
@@ -128,7 +131,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
             }}
         >
             <a
-                href="/"
+                href={href('/')}
                 className="tap-target"
                 style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 600, fontSize: 16, color: tokens.text }}
             >
@@ -151,7 +154,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                     return (
                         <a
                             key={link.id}
-                            href={link.href}
+                            href={href(link.href)}
                             className="tap-target nav-link"
                             aria-current={active ? 'page' : undefined}
                             style={navLinkStyle(tokens, active)}
@@ -163,6 +166,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                 {/* Resolved at build time from the configured npm channel (src/release.js), so it can
                     only show a version that is really published. */}
                 <VersionMenu tokens={tokens} path={path} />
+                <LanguageMenu tokens={tokens} path={path} />
             </nav>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>
@@ -170,8 +174,8 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                     type="button"
                     className="tap-target nav-button"
                     onClick={onOpenSearch}
-                    aria-label="Search the site"
-                    title="Search (⌘K)"
+                    aria-label={t('Search the site')}
+                    title={t('Search (⌘K)')}
                     style={iconButton(tokens)}
                 >
                     <SearchIcon />
@@ -180,7 +184,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                     type="button"
                     className="tap-target nav-button"
                     onClick={onToggleTheme}
-                    aria-label={tokens.isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                    aria-label={tokens.isLight ? t('Switch to dark mode') : t('Switch to light mode')}
                     style={iconButton(tokens)}
                 >
                     <ThemeIcon isLight={tokens.isLight} />
@@ -191,7 +195,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                     onClick={() => setMenuOpen((current) => !current)}
                     aria-expanded={menuOpen}
                     aria-controls="site-nav"
-                    aria-label={menuOpen ? 'Close the menu' : 'Open the menu'}
+                    aria-label={menuOpen ? t('Close the menu') : t('Open the menu')}
                     style={{ ...iconButton(tokens), display: 'none' }}
                 >
                     <MenuIcon open={menuOpen} />

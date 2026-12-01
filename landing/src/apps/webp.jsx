@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { inline } from '../../../tooling/learn/src/inline.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The WebP apps on /ports/webp/. Each one drives landing/demos/lib-webp, whose index.html checks the
 // same calls against cwebp and dwebp 1.6.0, numpy and a native libwebp build on the same generated images.
@@ -17,8 +20,11 @@ const STICKER_MAX_SIDE = 1024;
 const STREAM_MAX_PIXELS = 4000000;
 const STREAM_STEPS = 48;
 
-const times = (numerator, denominator) => `${(numerator / denominator).toFixed(1)}×`;
-const kilobytes = (value) => (value >= 1e6 ? `${(value / 1e6).toFixed(2)} MB` : value >= 1e4 ? `${Math.round(value / 1e3)} KB` : `${(value / 1e3).toFixed(1)} KB`);
+const times = (numerator, denominator, lang) => `${decimal(numerator / denominator, 1, lang)}×`;
+const kilobytes = (value, lang) => (value >= 1e6 ? `${decimal(value / 1e6, 2, lang)} MB` : value >= 1e4 ? `${Math.round(value / 1e3)} KB` : `${decimal(value / 1e3, 1, lang)} KB`);
+// What the module calls the kind of file an encode made.
+const FORMATS = new Set([msg('lossy'), msg('lossless'), msg('mixed'), msg('unknown')]);
+const formatOf = (t, format) => (FORMATS.has(format) ? t(format) : format);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function canvasOf(rgba, width, height) {
@@ -38,12 +44,12 @@ async function browserWebp(canvas, quality) {
 }
 
 // The browser decodes the file; libwebp only ever sees its RGBA pixels.
-async function readImageFile(file, maxSide) {
+async function readImageFile(file, maxSide, t) {
     let bitmap;
     try {
         bitmap = await createImageBitmap(file);
     } catch {
-        throw new Error(`${file.name} is not an image this browser can open.`);
+        throw new Error(t('{name} is not an image this browser can open.', { name: file.name }));
     }
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -70,11 +76,12 @@ function useBlobUrl(bytes, type) {
 }
 
 function Slider({ tokens, label, value, min = 0, max = 100, onChange, hint }) {
+    const { lang } = useI18n();
     return (
         <label style={{ display: 'block', minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
                 <Label tokens={tokens}>{label}</Label>
-                <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.text }}>{grouped(value)}</span>
+                <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.text }}>{grouped(value, lang)}</span>
             </div>
             <input type="range" min={min} max={max} value={value} onChange={(event) => onChange(Number(event.target.value))} style={{ width: '100%', accentColor: tokens.accent }} />
             {hint ? <div style={{ fontSize: 12, color: tokens.textMuted, marginTop: 2 }}>{hint}</div> : null}
@@ -82,13 +89,6 @@ function Slider({ tokens, label, value, min = 0, max = 100, onChange, hint }) {
     );
 }
 
-function Link({ tokens, href, children }) {
-    return (
-        <a href={href} target="_blank" rel="noreferrer" style={{ color: tokens.accentText }}>
-            {children}
-        </a>
-    );
-}
 
 // A flat checkerboard, so transparent pixels read as transparent.
 const checkerboard = (tokens) => ({
@@ -100,6 +100,7 @@ const checkerboard = (tokens) => ({
 
 // The original on the left of the divider, the decoded WebP on the right, at the chosen zoom.
 function Compare({ tokens, originalUrl, webpUrl, width, height }) {
+    const { t } = useI18n();
     const [split, setSplit] = useState(50);
     const [zoom, setZoom] = useState('fit');
     const size = zoom === 'fit' ? { width: '100%' } : { width: width * Number(zoom), maxWidth: 'none' };
@@ -108,17 +109,25 @@ function Compare({ tokens, originalUrl, webpUrl, width, height }) {
         <div>
             <div style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, overflow: 'auto', maxHeight: 460, ...checkerboard(tokens) }}>
                 <div style={{ position: 'relative', ...size, aspectRatio: `${width} / ${height}` }}>
-                    <img src={webpUrl} alt="The decoded WebP" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: rendering }} />
-                    <img src={originalUrl} alt="The original" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', clipPath: `inset(0 ${100 - split}% 0 0)`, imageRendering: rendering }} />
+                    <img src={webpUrl} alt={t('The decoded WebP')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: rendering }} />
+                    <img src={originalUrl} alt={t('The original')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', clipPath: `inset(0 ${100 - split}% 0 0)`, imageRendering: rendering }} />
                     <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${split}%`, width: 2, marginLeft: -1, background: tokens.accent }} />
                 </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
-                <span style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted }}>ORIGINAL</span>
-                <input type="range" min={0} max={100} value={split} aria-label="Move the divider between the original and the WebP" onChange={(event) => setSplit(Number(event.target.value))} style={{ flex: 1, minWidth: 0, accentColor: tokens.accent }} />
+                <span style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted }}>{t('ORIGINAL')}</span>
+                <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={split}
+                    aria-label={t('Move the divider between the original and the WebP')}
+                    onChange={(event) => setSplit(Number(event.target.value))}
+                    style={{ flex: 1, minWidth: 0, accentColor: tokens.accent }}
+                />
                 <span style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted }}>WEBP</span>
-                <select value={zoom} aria-label="Zoom" onChange={(event) => setZoom(event.target.value)} style={{ ...fieldStyle(tokens), width: 'auto', padding: '4px 8px', fontSize: 12 }}>
-                    <option value="fit">Fit</option>
+                <select value={zoom} aria-label={t('Zoom')} onChange={(event) => setZoom(event.target.value)} style={{ ...fieldStyle(tokens), width: 'auto', padding: '4px 8px', fontSize: 12 }}>
+                    <option value="fit">{t('Fit')}</option>
                     <option value="1">100%</option>
                     <option value="2">200%</option>
                     <option value="4">400%</option>
@@ -130,6 +139,7 @@ function Compare({ tokens, originalUrl, webpUrl, width, height }) {
 
 // Bytes against PSNR for every lossy quality in the sweep; the current quality in the accent.
 function RateCurve({ tokens, points, quality }) {
+    const { lang, t } = useI18n();
     const width = 320;
     const height = 150;
     const pad = 26;
@@ -140,7 +150,12 @@ function RateCurve({ tokens, points, quality }) {
     const current = points.reduce((best, point) => (Math.abs(point.quality - quality) < Math.abs(best.quality - quality) ? point : best), points[0]);
     return (
         <figure style={{ margin: '16px 0 0' }}>
-            <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={points.map((point) => `quality ${point.quality}: ${point.bytes} bytes, ${point.psnr} dB`).join('; ')}>
+            <svg
+                viewBox={`0 0 ${width} ${height}`}
+                width="100%"
+                role="img"
+                aria-label={points.map((point) => t('quality {quality}: {bytes} bytes, {psnr} dB', { quality: point.quality, bytes: point.bytes, psnr: marked(point.psnr, lang) })).join('; ')}
+            >
                 <line x1={pad} y1={height - pad} x2={width - pad} y2={height - pad} stroke={tokens.border} />
                 <line x1={pad} y1={pad} x2={pad} y2={height - pad} stroke={tokens.border} />
                 <polyline points={points.map((point) => `${x(point.bytes)},${y(point.psnr)}`).join(' ')} fill="none" stroke={tokens.textMuted} strokeWidth="1.5" />
@@ -152,11 +167,15 @@ function RateCurve({ tokens, points, quality }) {
                         ) : null}
                     </g>
                 ))}
-                <text x={width - pad} y={height - 8} textAnchor="end" fontSize="9" fill={tokens.textMuted} fontFamily={tokens.mono}>{`bytes, ${grouped(Math.min(...bytes))} to ${grouped(Math.max(...bytes))}`}</text>
-                <text x={pad} y={14} fontSize="9" fill={tokens.textMuted} fontFamily={tokens.mono}>{`PSNR, ${Math.min(...psnr)} to ${Math.max(...psnr)} dB`}</text>
+                <text x={width - pad} y={height - 8} textAnchor="end" fontSize="9" fill={tokens.textMuted} fontFamily={tokens.mono}>
+                    {t('bytes, {low} to {high}', { low: grouped(Math.min(...bytes), lang), high: grouped(Math.max(...bytes), lang) })}
+                </text>
+                <text x={pad} y={14} fontSize="9" fill={tokens.textMuted} fontFamily={tokens.mono}>
+                    {t('PSNR, {low} to {high} dB', { low: marked(Math.min(...psnr), lang), high: marked(Math.max(...psnr), lang) })}
+                </text>
             </svg>
             <figcaption style={{ fontSize: 12, color: tokens.textMuted, marginTop: 4 }}>
-                Every point is a lossy encode of this image with the same preset and method. Where the curve flattens, more bytes buy little PSNR.
+                {t('Every point is a lossy encode of this image with the same preset and method. Where the curve flattens, more bytes buy little PSNR.')}
             </figcaption>
         </figure>
     );
@@ -186,9 +205,10 @@ const report = JSON.parse(await m.WebpStudio.encode('/memfs/webpapps/studio/sour
 const webp = await m.getFileBytes('/memfs/webpapps/studio/out.webp');`;
 
 const STUDIO_DEFAULTS = { mode: 'lossy', quality: 75, near: 60, preset: 'default', method: 4, sharp: false };
-const PRESETS = [['default', 'Default'], ['photo', 'Photo'], ['picture', 'Picture'], ['drawing', 'Drawing'], ['icon', 'Icon'], ['text', 'Text']];
+const PRESETS = [['default', msg('Default')], ['photo', msg('Photo')], ['picture', msg('Picture')], ['drawing', msg('Drawing')], ['icon', msg('Icon')], ['text', msg('Text')]];
 
 export function WebpStudio({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [settings, setSettings] = useState(STUDIO_DEFAULTS);
     const [state, run] = useNativeTask(load);
     const [sweep, runSweep] = useNativeTask(load);
@@ -209,12 +229,12 @@ export function WebpStudio({ tokens, index, load }) {
             await m.FS.mkdirTree(`${DIRECTORY}/studio`);
             const [width, height] = (await m.WebpStudio.writeTestCard(STUDIO.source)).split('x').map(Number);
             const canvas = canvasOf(await m.getFileBytes(STUDIO.source), width, height);
-            source.current = { name: 'the test card', width, height, canvas, png: await blobOf(canvas, 'image/png'), fileBytes: null };
+            source.current = { name: t('the test card'), width, height, canvas, png: await blobOf(canvas, 'image/png'), fileBytes: null };
             return encode(m, settings);
         });
     const openFile = (file) =>
         run(async (m) => {
-            const image = await readImageFile(file, STUDIO_MAX_SIDE);
+            const image = await readImageFile(file, STUDIO_MAX_SIDE, t);
             await m.FS.mkdirTree(`${DIRECTORY}/studio`);
             await m.FS.writeFile(STUDIO.source, image.rgba);
             source.current = { name: file.name, width: image.width, height: image.height, canvas: image.canvas, png: await blobOf(image.canvas, 'image/png'), fileBytes: file.size };
@@ -238,47 +258,61 @@ export function WebpStudio({ tokens, index, load }) {
             id="webp-studio"
             index={index}
             status={state.status}
-            pitch={
-                <>
-                    Encode the test card or your own image with libwebp {versionOf('webp')}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all (
-                    <Link tokens={tokens} href={CANIUSE_WEBP_ENCODE}>caniuse</Link>
-                    ). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.
-                </>
-            }
+            pitch={inline(
+                t('Encode the test card or your own image with libwebp {version}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all ([caniuse]({url})). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.', {
+                    version: versionOf('webp'),
+                    url: CANIUSE_WEBP_ENCODE,
+                }),
+                tokens,
+            )}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openCard}>Encode the test card</RunButton>
-                        <FileButton tokens={tokens} accept="image/*" onFile={openFile}>Open your own image</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openCard}>{t('Encode the test card')}</RunButton>
+                        <FileButton tokens={tokens} accept="image/*" onFile={openFile}>{t('Open your own image')}</FileButton>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="MODE" value={settings.mode} onChange={(mode) => update({ mode })} options={[['lossy', 'Lossy'], ['lossless', 'Lossless'], ['near-lossless', 'Near-lossless']]} />
-                        <Select tokens={tokens} label="PRESET" value={settings.preset} disabled={!lossy} onChange={(preset) => update({ preset })} options={PRESETS} />
                         <Select
                             tokens={tokens}
-                            label="METHOD"
+                            label={t('MODE')}
+                            value={settings.mode}
+                            onChange={(mode) => update({ mode })}
+                            options={[['lossy', t('Lossy')], ['lossless', t('Lossless')], ['near-lossless', t('Near-lossless')]]}
+                        />
+                        <Select tokens={tokens} label={t('PRESET')} value={settings.preset} disabled={!lossy} onChange={(preset) => update({ preset })} options={PRESETS.map(([value, text]) => [value, t(text)])} />
+                        <Select
+                            tokens={tokens}
+                            label={t('METHOD')}
                             value={String(settings.method)}
                             onChange={(method) => update({ method: Number(method) })}
-                            options={[0, 1, 2, 3, 4, 5, 6].map((value) => [String(value), value === 4 ? '4 (default)' : value === 6 ? '6 (slowest)' : String(value)])}
+                            options={[0, 1, 2, 3, 4, 5, 6].map((value) => [String(value), value === 4 ? t('{value} (default)', { value }) : value === 6 ? t('{value} (slowest)', { value }) : String(value)])}
                         />
                     </div>
                     <Slider
                         tokens={tokens}
-                        label={lossy ? 'QUALITY' : 'EFFORT'}
+                        label={lossy ? t('QUALITY') : t('EFFORT')}
                         value={settings.quality}
                         onChange={(quality) => update({ quality })}
-                        hint={lossy ? 'Higher keeps more detail and costs more bytes.' : 'Higher searches longer for a smaller file; the pixels stay the same.'}
+                        hint={lossy ? t('Higher keeps more detail and costs more bytes.') : t('Higher searches longer for a smaller file; the pixels stay the same.')}
                     />
                     {settings.mode === 'near-lossless' ? (
-                        <Slider tokens={tokens} label="NEAR-LOSSLESS" value={settings.near} onChange={(near) => update({ near })} hint="0 lets libwebp adjust pixel values the most before the lossless pass; 100 is plain lossless." />
+                        <Slider
+                            tokens={tokens}
+                            label={t('NEAR-LOSSLESS')}
+                            value={settings.near}
+                            onChange={(near) => update({ near })}
+                            hint={t('0 lets libwebp adjust pixel values the most before the lossless pass; 100 is plain lossless.')}
+                        />
                     ) : null}
                     {lossy ? (
                         <Toggle tokens={tokens} checked={settings.sharp} onChange={(sharp) => update({ sharp })}>
-                            Sharp YUV: slower colour conversion, crisper colour edges
+                            {t('Sharp YUV: slower colour conversion, crisper colour edges')}
                         </Toggle>
                     ) : null}
                     <Hint tokens={tokens}>
-                        {`The test card is generated in the module, so its numbers are the same in every browser. Your own image stays in this tab; one longer than ${grouped(STUDIO_MAX_SIDE)} px on a side is scaled down first. After the first run, every change encodes again.`}
+                        {t('The test card is generated in the module, so its numbers are the same in every browser. Your own image stays in this tab; one longer than {side} px on a side is scaled down first. After the first run, every change encodes again.', {
+                            side: grouped(STUDIO_MAX_SIDE, lang),
+                        })}
                     </Hint>
                 </div>
             }
@@ -289,13 +323,17 @@ export function WebpStudio({ tokens, index, load }) {
                     <div>
                         <Compare tokens={tokens} originalUrl={originalUrl} webpUrl={webpUrl} width={result.image.width} height={result.image.height} />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 14, margin: '16px 0 4px' }}>
-                            <Stat tokens={tokens} accent value={kilobytes(report.bytes)} label={`WebP, ${report.format}`} />
-                            <Stat tokens={tokens} value={times(result.image.png.size, report.bytes)} label={`smaller than this browser's PNG (${kilobytes(result.image.png.size)})`} />
-                            <Stat tokens={tokens} value={report.identical ? 'identical' : `${report.psnr} dB`} label="PSNR" />
-                            <Stat tokens={tokens} value={report.ssim.toFixed(4)} label="SSIM" />
+                            <Stat tokens={tokens} accent value={kilobytes(report.bytes, lang)} label={`WebP, ${formatOf(t, report.format)}`} />
+                            <Stat
+                                tokens={tokens}
+                                value={times(result.image.png.size, report.bytes, lang)}
+                                label={t("smaller than this browser's PNG ({size})", { size: kilobytes(result.image.png.size, lang) })}
+                            />
+                            <Stat tokens={tokens} value={report.identical ? t('identical') : `${marked(report.psnr, lang)} dB`} label="PSNR" />
+                            <Stat tokens={tokens} value={decimal(report.ssim, 4, lang)} label="SSIM" />
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(result.bytes, 'image.webp', 'image/webp')}>Download the .webp</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(result.bytes, 'image.webp', 'image/webp')}>{t('Download the .webp')}</SecondaryButton>
                             <SecondaryButton
                                 tokens={tokens}
                                 disabled={sweep.status === 'running'}
@@ -306,27 +344,27 @@ export function WebpStudio({ tokens, index, load }) {
                                     }))
                                 }
                             >
-                                {sweep.status === 'running' ? 'Sweeping…' : 'Sweep lossy quality 0 to 100'}
+                                {sweep.status === 'running' ? t('Sweeping…') : t('Sweep lossy quality 0 to 100')}
                             </SecondaryButton>
                         </div>
                         {sweep.status === 'failed' ? <Failure tokens={tokens} message={sweep.message} /> : null}
                         {sweep.status !== 'failed' && sweep.result?.name === result.image.name ? <RateCurve tokens={tokens} points={sweep.result.points} quality={settings.quality} /> : null}
                         <Meta tokens={tokens}>
                             {[
-                                `${result.image.name}, ${result.image.width}×${result.image.height}${result.image.fileBytes ? ` (the file: ${kilobytes(result.image.fileBytes)})` : ''}`,
-                                `encoded, decoded and measured in ${state.ms} ms`,
+                                `${result.image.name}, ${result.image.width}×${result.image.height}${result.image.fileBytes ? ` ${t('(the file: {size})', { size: kilobytes(result.image.fileBytes, lang) })}` : ''}`,
+                                t('encoded, decoded and measured in {ms} ms', { ms: state.ms }),
                                 result.settings.mode !== 'lossy'
                                     ? null
                                     : result.browser === null
-                                      ? 'this browser cannot encode WebP from a canvas'
-                                      : `this browser's canvas.toBlob at quality ${result.settings.quality}: ${grouped(result.browser)} B`,
+                                      ? t('this browser cannot encode WebP from a canvas')
+                                      : t("this browser's canvas.toBlob at quality {quality}: {size} B", { quality: result.settings.quality, size: grouped(result.browser, lang) }),
                             ]
                                 .filter(Boolean)
                                 .join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Encode the test card or open an image to compare it with its WebP, side by side.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Encode the test card or open an image to compare it with its WebP, side by side.')}</Placeholder>
                 )
             }
             code={[
@@ -364,10 +402,11 @@ const sticker = await m.getFileBytes('/memfs/webpapps/sticker/sticker.webp');`;
 const BUDGETS = [['100000', '100 KB (WhatsApp)'], ['50000', '50 KB'], ['20000', '20 KB'], ['12000', '12 KB']];
 
 function StickerTile({ tokens, url, background, label }) {
+    const { lang, t } = useI18n();
     return (
         <div style={{ minWidth: 0 }}>
             <div style={{ background, border: `1px solid ${tokens.border}`, borderRadius: 10, padding: 12, display: 'grid', placeItems: 'center' }}>
-                <img src={url} alt={`The sticker ${label.toLowerCase()}`} style={{ width: '100%', maxWidth: 220, height: 'auto', display: 'block' }} />
+                <img src={url} alt={t('The sticker {place}', { place: label.toLocaleLowerCase(lang) })} style={{ width: '100%', maxWidth: 220, height: 'auto', display: 'block' }} />
             </div>
             <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted, marginTop: 6 }}>{label}</div>
         </div>
@@ -375,6 +414,7 @@ function StickerTile({ tokens, url, background, label }) {
 }
 
 export function StickerMakerApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [budget, setBudget] = useState(100000);
     const [outline, setOutline] = useState(true);
     const [state, run] = useNativeTask(load);
@@ -391,12 +431,12 @@ export function StickerMakerApp({ tokens, index, load }) {
         run(async (m) => {
             await m.FS.mkdirTree(`${DIRECTORY}/sticker`);
             const [width, height] = (await m.StickerMaker.writeSample(STICKER.source)).split('x').map(Number);
-            source.current = { name: 'the sample', width, height };
+            source.current = { name: t('the sample'), width, height };
             return make(m, { budget, outline });
         });
     const openFile = (file) =>
         run(async (m) => {
-            const image = await readImageFile(file, STICKER_MAX_SIDE);
+            const image = await readImageFile(file, STICKER_MAX_SIDE, t);
             await m.FS.mkdirTree(`${DIRECTORY}/sticker`);
             await m.FS.writeFile(STICKER.source, image.rgba);
             source.current = { name: file.name, width: image.width, height: image.height };
@@ -417,22 +457,21 @@ export function StickerMakerApp({ tokens, index, load }) {
             id="webp-sticker"
             index={index}
             status={state.status}
-            pitch={
-                <>
-                    WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline (
-                    <Link tokens={tokens} href={WHATSAPP_STICKERS}>its sticker guide</Link>
-                    ). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.
-                </>
-            }
+            pitch={inline(
+                t('WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.', {
+                    url: WHATSAPP_STICKERS,
+                }),
+                tokens,
+            )}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Make the sample sticker</RunButton>
-                        <FileButton tokens={tokens} accept="image/*" onFile={openFile}>Use your own picture</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Make the sample sticker')}</RunButton>
+                        <FileButton tokens={tokens} accept="image/*" onFile={openFile}>{t('Use your own picture')}</FileButton>
                     </div>
-                    <Select tokens={tokens} label="BUDGET" value={String(budget)} onChange={(value) => setBudget(Number(value))} options={BUDGETS} />
-                    <Toggle tokens={tokens} checked={outline} onChange={setOutline}>White outline, 8 px</Toggle>
-                    <Hint tokens={tokens}>The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.</Hint>
+                    <Select tokens={tokens} label={t('BUDGET')} value={String(budget)} onChange={(value) => setBudget(Number(value))} options={BUDGETS} />
+                    <Toggle tokens={tokens} checked={outline} onChange={setOutline}>{t('White outline, 8 px')}</Toggle>
+                    <Hint tokens={tokens}>{t('The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.')}</Hint>
                 </div>
             }
             output={
@@ -441,23 +480,31 @@ export function StickerMakerApp({ tokens, index, load }) {
                 ) : report && url ? (
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-                            <StickerTile tokens={tokens} url={url} background="#f3f3f0" label="ON LIGHT" />
-                            <StickerTile tokens={tokens} url={url} background="#17191e" label="ON DARK" />
+                            <StickerTile tokens={tokens} url={url} background="#f3f3f0" label={t('ON LIGHT')} />
+                            <StickerTile tokens={tokens} url={url} background="#17191e" label={t('ON DARK')} />
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, margin: '16px 0 4px' }}>
-                            <Stat tokens={tokens} accent value={`${grouped(report.bytes)} B`} label={report.fits ? `fits ${kilobytes(result.budget)}` : `over ${kilobytes(result.budget)}, even at quality 0`} />
-                            <Stat tokens={tokens} value={report.fits ? `q${report.quality}` : 'none'} label="highest quality that fits" />
-                            <Stat tokens={tokens} value={kilobytes(result.png)} label="the same 512 × 512 as PNG" />
+                            <Stat
+                                tokens={tokens}
+                                accent
+                                value={`${grouped(report.bytes, lang)} B`}
+                                label={report.fits ? t('fits {size}', { size: kilobytes(result.budget, lang) }) : t('over {size}, even at quality 0', { size: kilobytes(result.budget, lang) })}
+                            />
+                            <Stat tokens={tokens} value={report.fits ? `q${report.quality}` : t('none')} label={t('highest quality that fits')} />
+                            <Stat tokens={tokens} value={kilobytes(result.png, lang)} label={t('the same 512 × 512 as PNG')} />
                         </div>
                         <div style={{ marginTop: 12 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(result.bytes, 'sticker.webp', 'image/webp')}>Download sticker.webp</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(result.bytes, 'sticker.webp', 'image/webp')}>{t('Download {file}', { file: 'sticker.webp' })}</SecondaryButton>
                         </div>
                         <Meta tokens={tokens}>
-                            {`${result.name}: art fitted to ${report.contentWidth}×${report.contentHeight} on 512×512 · tried ${report.attempts.map(([quality, bytes]) => `q${quality} ${grouped(bytes)} B`).join(', ')}`}
+                            {[
+                                t('{name}: art fitted to {width}×{height} on 512×512', { name: result.name, width: report.contentWidth, height: report.contentHeight }),
+                                t('tried {list}', { list: report.attempts.map(([quality, bytes]) => `q${quality} ${grouped(bytes, lang)} B`).join(', ') }),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Make the sample sticker, or bring a PNG with transparency, to see it on light and dark chats.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Make the sample sticker, or bring a PNG with transparency, to see it on light and dark chats.')}</Placeholder>
                 )
             }
             code={[
@@ -484,6 +531,7 @@ const frame = await m.getFileBytes('/memfs/webpapps/stream/frame.rgba');
 context.putImageData(new ImageData(new Uint8ClampedArray(frame.buffer), report.width, report.height), 0, 0);`;
 
 export function WebpStreamApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [frame, setFrame] = useState(null);
     const [position, setPosition] = useState(0);
@@ -518,9 +566,9 @@ export function WebpStreamApp({ tokens, index, load }) {
     };
     const inspect = async (m, path, name, total) => {
         const header = JSON.parse(await m.WebpStream.decodePrefix(path, 64, STREAM.frame));
-        if (!header.width) throw new Error(`${name} does not start like a WebP file.`);
+        if (!header.width) throw new Error(t('{name} does not start like a WebP file.', { name }));
         if (header.width * header.height > STREAM_MAX_PIXELS) {
-            throw new Error(`${name} is ${header.width}×${header.height}; pick one under 4 megapixels, since every step copies the whole frame.`);
+            throw new Error(t('{name} is {width}×{height}; pick one under 4 megapixels, since every step copies the whole frame.', { name, width: header.width, height: header.height }));
         }
         return { path, name, total, width: header.width, height: header.height, firstRowsAt: await firstRows(m, path, total) };
     };
@@ -529,7 +577,7 @@ export function WebpStreamApp({ tokens, index, load }) {
             await m.FS.mkdirTree(`${DIRECTORY}/stream`);
             await m.WebpStudio.writeTestCard(STREAM.card);
             const report = JSON.parse(await m.WebpStudio.encode(STREAM.card, 512, 384, STREAM.webp, 'lossy', 75, 100, 'default', 4, false));
-            return inspect(m, STREAM.webp, 'the test card at quality 75', report.bytes);
+            return inspect(m, STREAM.webp, t('the test card at quality 75'), report.bytes);
         });
     const openFile = (file) =>
         run(async (m) => {
@@ -578,29 +626,29 @@ export function WebpStreamApp({ tokens, index, load }) {
         }
     };
 
-    const share = frame && info ? Math.round((frame.available / info.total) * 100) : 0;
+    const share = frame && info ? frame.available / info.total : 0;
     return (
         <AppCard
             tokens={tokens}
             id="webp-stream"
             index={index}
             status={state.status}
-            pitch="On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte."
+            pitch={t("On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Stream the test card</RunButton>
-                        <FileButton tokens={tokens} accept=".webp,image/webp" onFile={openFile}>Stream your own .webp</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Stream the test card')}</RunButton>
+                        <FileButton tokens={tokens} accept=".webp,image/webp" onFile={openFile}>{t('Stream your own .webp')}</FileButton>
                     </div>
                     {info ? (
                         <>
-                            <Slider tokens={tokens} label="BYTES RECEIVED" min={0} max={info.total} value={position} onChange={scrub} />
+                            <Slider tokens={tokens} label={t('BYTES RECEIVED')} min={0} max={info.total} value={position} onChange={scrub} />
                             <div>
-                                <SecondaryButton tokens={tokens} onClick={() => setReplay((count) => count + 1)}>Play again</SecondaryButton>
+                                <SecondaryButton tokens={tokens} onClick={() => setReplay((count) => count + 1)}>{t('Play again')}</SecondaryButton>
                             </div>
                         </>
                     ) : null}
-                    <Hint tokens={tokens}>The sample is the WebP Studio test card at quality 75. Your own file is mounted in memory and stays in this tab. Animated files are not decoded incrementally.</Hint>
+                    <Hint tokens={tokens}>{t('The sample is the WebP Studio test card at quality 75. Your own file is mounted in memory and stays in this tab. Animated files are not decoded incrementally.')}</Hint>
                 </div>
             }
             output={
@@ -609,20 +657,24 @@ export function WebpStreamApp({ tokens, index, load }) {
                 ) : info ? (
                     <div>
                         <div style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, overflow: 'hidden', ...checkerboard(tokens) }}>
-                            <canvas ref={canvas} width={info.width} height={info.height} aria-label="The rows decoded so far" style={{ display: 'block', width: '100%', height: 'auto' }} />
+                            <canvas ref={canvas} width={info.width} height={info.height} aria-label={t('The rows decoded so far')} style={{ display: 'block', width: '100%', height: 'auto' }} />
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, margin: '16px 0 4px' }}>
-                            <Stat tokens={tokens} accent value={`${frame?.rows ?? 0} of ${info.height}`} label="rows on screen" />
-                            <Stat tokens={tokens} value={`${share}%`} label={`of ${grouped(info.total)} B received`} />
-                            <Stat tokens={tokens} value={`${grouped(info.firstRowsAt)} B`} label="before the first row" />
+                            <Stat tokens={tokens} accent value={t('{count} of {total}', { count: frame?.rows ?? 0, total: info.height })} label={t('rows on screen')} />
+                            <Stat tokens={tokens} value={percent(share, lang, 0)} label={t('of {size} B received', { size: grouped(info.total, lang) })} />
+                            <Stat tokens={tokens} value={`${grouped(info.firstRowsAt, lang)} B`} label={t('before the first row')} />
                         </div>
                         {scrubError ? <Failure tokens={tokens} message={scrubError} /> : null}
                         <Meta tokens={tokens}>
-                            {`${info.name}, ${info.width}×${info.height} · ${frame?.complete ? 'complete' : `${grouped(frame?.available ?? 0)} B in, waiting for more`} · the header gives the size within 30 bytes; a row appears once everything it depends on has arrived`}
+                            {[
+                                `${info.name}, ${info.width}×${info.height}`,
+                                frame?.complete ? t('complete') : t('{size} B in, waiting for more', { size: grouped(frame?.available ?? 0, lang) }),
+                                t('the header gives the size within 30 bytes; a row appears once everything it depends on has arrived'),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Stream the test card, or open a .webp of your own, to watch it decode as the bytes arrive.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Stream the test card, or open a .webp of your own, to watch it decode as the bytes arrive.')}</Placeholder>
                 )
             }
             code={[

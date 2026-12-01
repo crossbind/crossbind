@@ -1,6 +1,9 @@
 import LIBRARY_EXAMPLES from '../../generated/library-examples.js';
 import { guideHref } from '../guide/nav.js';
-import { PORTS, publishedLibraryTargets, publishedTarget, TARGET_LABELS, WASI_TOOL_PORTS } from './catalog.js';
+import { fill, msg } from '../i18n/index.js';
+import {
+    CATEGORY_LABELS, PORTS, publishedLibraryTargets, publishedTarget, TARGET_LABELS, WASI_TOOL_PORTS,
+} from './catalog.js';
 import { installTabs } from './platforms.js';
 
 // /ports/ and /ports/<family>/. Every fact comes from the generated catalog and the checked usage
@@ -31,7 +34,19 @@ function installBlocks(port) {
     const library = examplesOf(port);
     const tabs = installTabs(port, { programId: library?.wasi ? PROGRAM_ID : null, headerImport: headerImportOf(library) });
     if (!tabs.length || !port.published) return [];
-    return [{ type: 'h2', id: 'install', text: 'Install' }, { type: 'tabs', tabs }];
+    return [{ type: 'h2', id: 'install', text: msg('Install') }, { type: 'tabs', tabs }];
+}
+
+// What the examples are, by whether the library has JavaScript only examples and a WASI program.
+function examplesIntro(port, direct, program) {
+    if (direct && program) {
+        return fill("Each one is a small C++ header and the JavaScript that calls it, with what it printed when the site was built. The **JavaScript only** tab does the same with {name}'s own headers and no C++ file. The last is a whole C++ program, built for WASI.", { name: port.name });
+    }
+    if (direct) {
+        return fill("Each one is a small C++ header and the JavaScript that calls it, with what it printed when the site was built. The **JavaScript only** tab does the same with {name}'s own headers and no C++ file.", { name: port.name });
+    }
+    if (program) return msg('Each one is a small C++ header and the JavaScript that calls it, with what it printed when the site was built. The last is a whole C++ program, built for WASI.');
+    return msg('Each one is a small C++ header and the JavaScript that calls it, with what it printed when the site was built.');
 }
 
 // The checked examples, folded so their titles read as a list of tasks: the JavaScript ones, the
@@ -41,19 +56,16 @@ function examplesBlocks(port) {
     if (!library) return [];
     const { direct, wasi: program } = library;
     return [
-        { type: 'h2', id: 'examples', text: 'Examples' },
-        {
-            type: 'p',
-            text: `Each one is a small C++ header and the JavaScript that calls it, with what it printed when the site was built.${direct ? ` The **JavaScript only** tab does the same with ${port.name}'s own headers and no C++ file.` : ''}${program ? ' The last is a whole C++ program, built for WASI.' : ''}`,
-        },
+        { type: 'h2', id: 'examples', text: msg('Examples') },
+        { type: 'p', text: examplesIntro(port, direct, program) },
         ...library.examples.map((example) => ({ type: 'example', demo: library.demo, example, runnable: true, direct, open: false })),
         ...(direct?.config?.length
             ? [
                   {
                       type: 'details',
-                      summary: 'Setup for the JavaScript only examples',
+                      summary: msg('Setup for the JavaScript only examples'),
                       blocks: [
-                          { type: 'p', text: 'Imported straight from JavaScript, the headers need this configuration today; its comments say why.' },
+                          { type: 'p', text: msg('Imported straight from JavaScript, the headers need this configuration today; its comments say why.') },
                           ...direct.config.map(({ file, code }) => ({ type: 'code', file, code })),
                       ],
                   },
@@ -84,16 +96,16 @@ function detailPage(port) {
         kind: 'port',
         slug: port.family,
         title: port.name,
-        description: `${port.summary}. Prebuilt for ${targets.length ? targets.join(', ') : 'no published target yet'}.`,
-        lede: `${port.summary}.`,
+        description: fill('{summary}. Prebuilt for {targets}.', { summary: port.summary, targets: targets.length ? targets : [msg('no published target yet')] }, ['summary', 'targets']),
+        lede: fill('{summary}.', { summary: port.summary }, ['summary']),
         section: 'Libraries',
         path: `${PORTS_BASE}/${port.family}`,
         href: portHref(port.family),
         port,
         links: [
             { label: 'npm', href: `https://www.npmjs.com/package/${port.npm}` },
-            { label: 'Port recipe', href: port.repositoryUrl },
-            { label: 'Upstream source', href: port.upstreamSource },
+            { label: msg('Port recipe'), href: port.repositoryUrl },
+            { label: msg('Upstream source'), href: port.upstreamSource },
         ],
         // `apps` marks where the page puts the live apps; nothing renders the block itself.
         blocks: [...installBlocks(port), { type: 'apps' }, ...examplesBlocks(port)],
@@ -106,23 +118,44 @@ const librariesCount = PORTS.filter((port) => publishedLibraryTargets(port).leng
 
 // The targets every library is published for, named the way the catalog's one-line summary reads.
 const SHIPPED_FOR = [
-    ['wasm', 'Web and Node.js'], ['android', 'Android'], ['ios', 'iOS'], ['darwin', 'macOS'],
-    ['linux', 'Linux'], ['linuxmusl', 'Linux (musl)'], ['win32', 'Windows'], ['wasi', 'WASI'],
+    ['wasm', msg('Web and Node.js')], ['android', msg('Android')], ['ios', msg('iOS')], ['darwin', msg('macOS')],
+    ['linux', msg('Linux')], ['linuxmusl', msg('Linux (musl)')], ['win32', msg('Windows')], ['wasi', msg('WASI')],
 ];
 const shippedEverywhere = SHIPPED_FOR.filter(([target]) => PORTS.every((port) => publishedTarget(port, target))).map(([, label]) => label);
-const listed = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items[0]);
+
+// "… and shipped for Web and Node.js, Android and iOS": what the release ships every library for, if anything.
+function indexLede(shipped) {
+    if (shipped.length > 1) {
+        return fill('Prebuilt C and C++ libraries, each compiled from its pinned upstream source and shipped for {targets} and {last}.', { targets: shipped.slice(0, -1), last: shipped.at(-1) }, ['targets', 'last']);
+    }
+    if (shipped.length === 1) return fill('Prebuilt C and C++ libraries, each compiled from its pinned upstream source and shipped for {last}.', { last: shipped[0] }, ['last']);
+    return msg('Prebuilt C and C++ libraries, each compiled from its pinned upstream source.');
+}
+
+// The rows of /ports/: each library under what it is for, with what a reader picks a library by.
+const CATEGORY_ORDER = ['geo', 'image', 'database', 'crypto', 'network', 'text', 'compression'];
+const LIBRARY_GROUPS = [...new Set([...CATEGORY_ORDER, ...PORTS.map((port) => port.category)])]
+    .map((category) => ({
+        id: `category-${category}`,
+        label: CATEGORY_LABELS[category] ?? category,
+        libraries: PORTS.filter((port) => port.category === category).map((port) => ({
+            name: port.name, summary: port.summary, version: port.nativeVersion, license: port.license, href: portHref(port.family),
+        })),
+    }))
+    .filter((group) => group.libraries.length);
 
 export const PORTS_INDEX = {
     kind: 'ports-index',
     slug: '',
     title: 'Libraries',
-    description: `${librariesCount} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of ${WASI_TOOL_PORTS.length} of them as npm executables.`,
-    lede: `Prebuilt C and C++ libraries, each compiled from its pinned upstream source${shippedEverywhere.length ? ` and shipped for ${listed(shippedEverywhere)}` : ''}.`,
+    description: fill('{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.', { libraries: librariesCount, tools: WASI_TOOL_PORTS.length }),
+    lede: indexLede(shippedEverywhere),
     section: 'Libraries',
     path: PORTS_BASE,
     href: PORTS_INDEX_HREF,
+    groups: LIBRARY_GROUPS,
     blocks: WASI_TOOL_PORTS.length
-        ? [{ type: 'p', text: `${WASI_TOOL_PORTS.length} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables](${guideHref('executables')}#tools).` }]
+        ? [{ type: 'p', text: fill('{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).', { count: WASI_TOOL_PORTS.length, href: guideHref('executables') }) }]
         : [],
 };
 

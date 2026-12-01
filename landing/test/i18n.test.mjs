@@ -1,0 +1,315 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import extensionsCatalog from '../generated/extensions-catalog.js';
+import {
+    HERO_LEDE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
+} from '../src/data.js';
+import { GUIDE_SECTIONS } from '../src/guide/nav.js';
+import { extensionBlocks } from '../src/guide/pages/apps.js';
+import { formatPublishedAt } from '../src/changelog/format.js';
+import {
+    catalogOf, DEFAULT_LANGUAGE, fill, isTranslated, LANGUAGES, loadLanguages, localizePage, localizePath, pathIn, splitLanguage,
+    translate, translatedRoutes,
+} from '../src/i18n/index.js';
+import { RELEASE } from '../src/release.js';
+import { searchGuide } from '../src/guide/search.js';
+import { findSitePage, SITE_PAGES, SITE_ROUTES } from '../src/site-pages.js';
+import { PACKAGES } from '../../tooling/cloud/compiler/packages.js';
+import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
+import { APP_LIST } from '../src/apps/appList.js';
+import portsCatalog from '../generated/ports-catalog.js';
+import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud/worker/returns.js';
+
+await loadLanguages();
+
+// The Samples menu opens leftwards from its button, so a sample's title has room for this many characters
+// (tooling/learn/src/sampleList.js), in every language.
+const SAMPLE_TITLE_MAX = 21;
+
+// Every source file but the catalogs themselves, the site's and @crossbind/learn's (the playground's and the tutorial's
+// words), but for the samples, which are code.
+function sources(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        if (entry.isDirectory()) return ['i18n', 'samples'].includes(entry.name) ? [] : sources(new URL(`${entry.name}/`, dir));
+        return /\.jsx?$/.test(entry.name) ? [readFileSync(new URL(entry.name, dir), 'utf8')] : [];
+    });
+}
+const SOURCES = [new URL('../src/', import.meta.url), new URL('../../tooling/learn/src/', import.meta.url)].flatMap(sources);
+
+// What the playground service can answer the page with, as written: the single-quoted message an `error:` gives in
+// its API (a one-line template literal names a number, and stays English) and what its compiler says of a project it
+// will not take.
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const unescape = (body) => body.replace(/\\(.)/g, '$1');
+const SERVICE_MESSAGES = [...new Set([
+    ...[...read('../../tooling/cloud/worker/api.js').replace(/`(?:\\.|[^`\\\n])*`/g, '``').matchAll(/\berror: [^'\n]*'((?:\\.|[^'\\\n])*)'/g)],
+    ...[...read('../../tooling/cloud/compiler/validate.js').matchAll(/new InvalidRequest\('((?:\\.|[^'\\\n])*)'\)/g)],
+].map(([, body]) => unescape(body)))];
+
+// What the site marks for translation: t('…'), msg('…') and fill('…') with a plain literal, and translate(lang, '…');
+// the head's strings are built from constants, so they come in by name. A marked string holds whether or not this
+// release shows it: the sentence a stable release says, or a row only a published package brings.
+const MARKED = /\b(?:t|msg|fill)\(\s*(['"])((?:\\.|(?!\1).)*)\1|\btranslate\([^,()]+,\s*(['"])((?:\\.|(?!\3).)*)\3/g;
+const unquote = (body, quote) => JSON.parse(`"${quote === "'" ? body.replace(/\\'/g, "'").replace(/"/g, '\\"') : body}"`);
+const marked = new Set([
+    ...[...SOURCES.join('\n').matchAll(MARKED)].map((m) => (m[2] === undefined ? unquote(m[4], m[3]) : unquote(m[2], m[1]))),
+    SITE_TITLE,
+    SITE_DESCRIPTION,
+    OG_IMAGE_ALT,
+]);
+
+// The site's pages a language's entry stands for: the page, or for an entry ending in /*, it and every page under it.
+const pagesOf = (entry) => (entry.endsWith('/*') ? SITE_ROUTES.filter((route) => route.startsWith(entry.slice(0, -1))) : [entry]);
+
+// What a translation has to carry over unchanged: placeholders, inline code and link targets.
+const kept = (text) => [
+    ...[...text.matchAll(/\{\w+\}/g)].map(([part]) => part),
+    ...[...text.matchAll(/`[^`]+`/g)].map(([part]) => part),
+    ...[...text.matchAll(/\]\(([^)]+)\)/g)].map(([, target]) => target),
+].sort();
+
+for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
+    const {
+        messages, pages, sections, ui, pageCatalogs, packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries,
+    } = catalogOf(code);
+    const catalogs = [
+        ['ui', ui], ['packages', packages], ['playground packages', playgroundPackages], ['samples', samples], ['apps', apps], ['app ui', appUi],
+        ['playground service', playgroundService], ['port summaries', portSummaries],
+        ...Object.entries(pageCatalogs),
+    ];
+
+    test(`every string the site marks for translation has its ${code} translation`, () => {
+        assert.deepEqual([...marked].filter((text) => !Object.hasOwn(messages, text)), []);
+    });
+
+    test(`the ${code} frame catalog holds no string the site no longer marks`, () => {
+        assert.deepEqual(Object.keys(ui).filter((text) => !marked.has(text)), []);
+    });
+
+    test(`the ${code} demo apps' catalogs hold no string the apps no longer mark`, () => {
+        assert.deepEqual(Object.keys(appUi).filter((text) => !marked.has(text)), []);
+    });
+
+    test(`each ${code} translation keeps the placeholders, inline code and link targets of its English`, () => {
+        for (const [, catalog] of catalogs) {
+            for (const [english, own] of Object.entries(catalog)) assert.deepEqual(kept(own), kept(english), english);
+        }
+    });
+
+    test(`a string in two ${code} catalogs has one translation`, () => {
+        const seen = new Map();
+        for (const [name, catalog] of catalogs) {
+            for (const [english, own] of Object.entries(catalog)) {
+                const [where, first] = seen.get(english) ?? [name, own];
+                assert.equal(own, first, `"${english}" in ${name} and ${where}`);
+                seen.set(english, [where, first]);
+            }
+        }
+    });
+
+    // Cloudflare Pages answers a missing path with the nearest 404.html up its tree, so /<code>/… finds the language's.
+    test(`${code} has its own not-found page, which leads back to its home`, () => {
+        const html = readFileSync(new URL(`../public/${code}/404.html`, import.meta.url), 'utf8');
+        assert.match(html, new RegExp(`<html lang="${code}">`));
+        assert.match(html, /<title>[^<]+ · crossbind<\/title>/);
+        assert.doesNotMatch(html, /<title>Not found · crossbind<\/title>/);
+        assert.match(html, new RegExp(`<a href="/${code}/">`));
+    });
+
+    test(`every ${code} page is a page of the site`, () => {
+        for (const page of pages) assert.ok(page === '/' || pagesOf(page).some((path) => findSitePage(path)), page);
+    });
+
+    // A reader stays in the language: with every page of the site in it, no link, menu entry or search result of a page
+    // in it falls back to the English page. scripts/site/check-site-links.mjs checks the links the build writes.
+    test(`every page of the site is in ${code}, so a link of a ${code} page never leads to an English one`, () => {
+        assert.deepEqual(['/', ...SITE_ROUTES].filter((route) => !isTranslated(code, route)), []);
+    });
+
+    test(`a search in ${code} finds pages in ${code} alone`, () => {
+        const hrefs = new Set(SITE_PAGES.flatMap((page) => searchGuide(localizePage(code, page).title, code)).map((hit) => hit.href));
+        assert.ok(hrefs.size > SITE_PAGES.length);
+        assert.deepEqual([...hrefs].filter((href) => !href.startsWith(`/${code}/`)), []);
+    });
+
+    // A page reads whole in the language or not at all: localizePage walks it as the site renders it, with this
+    // release's data, and each page an entry ending in /* stands for. A key none of them uses has to be a marked string
+    // another release shows.
+    for (const [path, catalog] of Object.entries(pageCatalogs)) {
+        test(`${path} reads whole in ${code}, and its catalog holds nothing the page lacks`, () => {
+            const missing = new Set();
+            const unknown = new Set();
+            const used = new Set();
+            for (const page of pagesOf(path)) {
+                localizePage(code, findSitePage(page), {
+                    missing: (text) => missing.add(text),
+                    unknown: (field) => unknown.add(field),
+                    used: (key) => used.add(key),
+                });
+            }
+            assert.deepEqual([...missing], []);
+            assert.deepEqual([...unknown], []);
+            assert.deepEqual(Object.keys(catalog).filter((english) => !used.has(english) && !marked.has(english)), []);
+        });
+    }
+
+    // Whether npm serves an extension yet is the release's; what it says of itself is the repository's.
+    test(`every extension the Apps guide can list says what it is in ${code}, and no other`, () => {
+        const summaries = extensionsCatalog.extensions.map(({ summary }) => summary);
+        assert.deepEqual(summaries.filter((summary) => !Object.hasOwn(packages, summary)), []);
+        assert.deepEqual(Object.keys(packages).filter((summary) => !summaries.includes(summary)), []);
+    });
+
+    test(`every playground sample has its title in ${code}, short enough for the Samples menu`, () => {
+        const titles = SAMPLE_LIST.map(({ title }) => title);
+        assert.deepEqual(titles.filter((title) => !Object.hasOwn(samples, title)), []);
+        assert.deepEqual(Object.keys(samples).filter((title) => !titles.includes(title)), []);
+        assert.deepEqual(Object.values(samples).filter((title) => title.length > SAMPLE_TITLE_MAX), []);
+    });
+
+    test(`every package the playground offers says what it is in ${code}, and no other`, () => {
+        const summaries = PACKAGES.map(({ summary }) => summary);
+        assert.deepEqual(summaries.filter((summary) => !Object.hasOwn(playgroundPackages, summary)), []);
+        assert.deepEqual(Object.keys(playgroundPackages).filter((summary) => !summaries.includes(summary)), []);
+    });
+
+    // What a library is comes from the ports catalog, the same in every release.
+    test(`every library says what it is in ${code}, and no other`, () => {
+        const summaries = portsCatalog.ports.map(({ summary }) => summary);
+        assert.deepEqual(summaries.filter((summary) => !Object.hasOwn(portSummaries, summary)), []);
+        assert.deepEqual(Object.keys(portSummaries).filter((summary) => !summaries.includes(summary)), []);
+    });
+
+    // An app is listed where the site was built with its library's module, so its title is checked against the list.
+    test(`every demo app has its title in ${code}, and no other`, () => {
+        const titles = APP_LIST.map(({ title }) => title);
+        assert.deepEqual(titles.filter((title) => !Object.hasOwn(apps, title)), []);
+        assert.deepEqual(Object.keys(apps).filter((title) => !titles.includes(title)), []);
+    });
+
+    test(`every message the playground service answers with has its ${code} translation, and no other`, () => {
+        assert.deepEqual(SERVICE_MESSAGES.filter((text) => !Object.hasOwn(playgroundService, text)), []);
+        assert.deepEqual(Object.keys(playgroundService).filter((text) => !SERVICE_MESSAGES.includes(text)), []);
+    });
+
+    test(`every guide sidebar group has its ${code} name`, () => {
+        const labels = GUIDE_SECTIONS.map(({ label }) => label);
+        assert.deepEqual(labels.filter((label) => !Object.hasOwn(sections, label)), []);
+        assert.deepEqual(Object.keys(sections).filter((label) => !labels.includes(label)), []);
+    });
+}
+
+// A language's pages show the share image in its words (main.jsx), at the size index.html states.
+test('every language has its share image, 1200 by 630', () => {
+    for (const { code } of LANGUAGES) {
+        const png = readFileSync(new URL(`../public${ogImagePath(code)}`, import.meta.url));
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], code);
+    }
+});
+
+test('the Turkish headline, page title, description and share image text say the same thing', () => {
+    const tr = catalogOf('tr').messages;
+    const headline = tr['The app platform\nfor the agent\u00a0era'].replace(/\s/g, ' ');
+    const sentence = `${headline.charAt(0).toLocaleLowerCase('tr')}${headline.slice(1)}`;
+    assert.equal(tr[SITE_TITLE], `crossbind · ${sentence}`);
+    assert.equal(tr[OG_IMAGE_ALT], `crossbind: ${sentence}`);
+    assert.equal(tr[SITE_DESCRIPTION], HERO_LEDE.map((line) => tr[line]).join(' '));
+});
+
+test("a sign-in from a translated playground comes back to it: crossbind cloud knows every language the site has", () => {
+    const translated = LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE);
+    assert.deepEqual([...PLAYGROUND_LANGUAGES].sort(), translated.sort());
+});
+
+// Each language's words are a chunk of their own, loaded with a page in the language, so an English reader downloads
+// none: the module every page imports names a catalog only in a dynamic import().
+test('no catalog is in the bundle every page loads: each language is imported only when a page in it renders', () => {
+    const source = read('../src/i18n/index.js');
+    assert.doesNotMatch(source, /^import\b/m);
+    for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_LANGUAGE)) {
+        assert.match(source, new RegExp(`\\b${code}: \\(\\) => import\\('\\./${code}/index\\.js'\\)`));
+    }
+});
+
+// A page renders from its address without the slash (scripts/site/prerender-pages.mjs), and the language menu links
+// it in each language: with the slash every page's address has, so the link opens the page, not a redirect to it.
+test("a page's address in a language ends in the slash every page's address has", () => {
+    assert.equal(pathIn('tr', '/guide/quick-start'), '/tr/guide/quick-start/');
+    assert.equal(pathIn('tr', '/guide/quick-start/'), '/tr/guide/quick-start/');
+    assert.equal(pathIn('en', '/guide/quick-start'), '/guide/quick-start/');
+    assert.equal(pathIn('tr', '/'), '/tr/');
+    assert.equal(pathIn('en', '/'), '/');
+});
+
+test('a language prefix splits off the path, and an English path has none', () => {
+    assert.deepEqual(splitLanguage('/tr/'), { lang: 'tr', path: '/' });
+    assert.deepEqual(splitLanguage('/tr'), { lang: 'tr', path: '/' });
+    assert.deepEqual(splitLanguage('/tr/guide/quick-start/'), { lang: 'tr', path: '/guide/quick-start/' });
+    assert.deepEqual(splitLanguage('/guide/quick-start/'), { lang: 'en', path: '/guide/quick-start/' });
+    assert.deepEqual(splitLanguage('/tracks/'), { lang: 'en', path: '/tracks/' });
+});
+
+test("a link stays in the page's language only where its target is translated", () => {
+    assert.equal(localizePath('tr', '/'), '/tr/');
+    assert.equal(localizePath('tr', '/no-such-page/'), '/no-such-page/');
+    assert.equal(localizePath('tr', 'https://github.com/crossbind/crossbind'), 'https://github.com/crossbind/crossbind');
+    assert.equal(localizePath('en', '/'), '/');
+    assert.ok(translatedRoutes(SITE_ROUTES).includes('/tr/'));
+});
+
+test('an entry ending in /* puts its page and every page under it in the language, and no page beside them', () => {
+    const packages = SITE_ROUTES.filter((route) => route.startsWith('/packages/'));
+    assert.ok(packages.length > 1);
+    assert.deepEqual(packages.filter((route) => !isTranslated('tr', route)), []);
+    assert.equal(isTranslated('tr', '/packagesx/'), false);
+    assert.ok(translatedRoutes(SITE_ROUTES).includes(`/tr${packages.at(-1)}`));
+});
+
+test('a sentence that names the current release keeps one translation across releases, and shows the release', () => {
+    const versions = localizePage('tr', findSitePage('/guide/quick-start/')).blocks.find((block) => block.type === 'callout' && block.text.includes('npm'));
+    assert.ok(versions.text.includes(`\`crossbind@${RELEASE.version}\``), versions.text);
+    assert.doesNotMatch(versions.text, /\{\w+\}/);
+});
+
+test('a filled sentence is translated by its template, whatever fills it', () => {
+    const page = { title: fill('{count} commands', { count: 7 }) };
+    assert.equal(page.title, '7 commands');
+    assert.equal(localizePage('tr', page).title, '7 komut');
+});
+
+test("a published extension's line reads in Turkish, its summary included", () => {
+    const [extension] = extensionsCatalog.extensions;
+    const list = extensionBlocks([{ ...extension, version: '1.0.0' }]).find((block) => block.type === 'ul');
+    const npm = `https://www.npmjs.com/package/${extension.name}`;
+    assert.deepEqual(localizePage('tr', list).items, [`[${extension.name}](${npm}): ${catalogOf('tr').packages[extension.summary]}`]);
+});
+
+test('a translation fills its placeholders, and an English string stays as written', () => {
+    assert.equal(translate('tr', '{count} prebuilt libraries', { count: 16 }), '16 hazır kütüphane');
+    assert.equal(translate('en', '{count} prebuilt libraries', { count: 16 }), '16 prebuilt libraries');
+});
+
+test('a value that is a function of the language fills in words of the language it fills: a date', () => {
+    const page = { title: fill('{date}', { date: (lang) => formatPublishedAt('2026-11-30T12:00:00Z', lang) }) };
+    assert.equal(page.title, '30 November 2026');
+    assert.equal(localizePage('tr', page).title, '30 Kasım 2026');
+});
+
+test('a block marked verbatim keeps its words in every language, as a version alone does', () => {
+    const page = {
+        blocks: [
+            { type: 'h2', text: 'v2.0.0-beta.84' },
+            { type: 'ul', verbatim: true, items: ['Fixes the build [abc1234](https://github.com/crossbind/crossbind/commit/abc1234)'] },
+        ],
+    };
+    const missing = [];
+    assert.deepEqual(localizePage('tr', page, { missing: (text) => missing.push(text) }).blocks, page.blocks);
+    assert.deepEqual(missing, []);
+});
+
+test('a page that carries its blocks in a language shows those in it, and its own in English', () => {
+    const page = { blocks: [{ type: 'p', text: 'English.' }], blocksIn: (lang) => ({ tr: [{ type: 'p', text: 'Türkçe.', verbatim: true }] })[lang] };
+    assert.deepEqual(localizePage('tr', page).blocks, [{ type: 'p', text: 'Türkçe.', verbatim: true }]);
+    assert.equal(localizePage('en', page), page);
+});

@@ -43,7 +43,7 @@ test('Try in Playground, a text link across the row from Run, opens that sample 
 
     assert.ok(SAMPLE_LIST.some(({ id, packages }) => id === 'sqlite' && packages.includes('port:sqlite3')));
     assert.match(page, /\?sample=sqlite`/);
-    assert.match(page, /className="tap-target demo-try"[^>]*>\s*Try in Playground →\s*</);
+    assert.match(page, /className="tap-target demo-try"[^>]*>\s*\{t\('Try in Playground →'\)\}\s*</);
     assert.doesNotMatch(page, /secondaryButtonStyle/);
     assert.match(css, /@media \(max-width: 860px\) \{[^@]*\.demo-try \{\s*display: none !important;/);
 });

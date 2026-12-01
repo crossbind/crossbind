@@ -1,3 +1,5 @@
+import { isReturn } from './returns.js';
+
 export const SESSION_COOKIE = '__Host-pg_session';
 export const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 
@@ -71,7 +73,7 @@ export async function readPending(request, secret, now = Date.now()) {
         subject: pending.subject,
         login: pending.login,
         ...(typeof pending.githubCreatedAt === 'string' ? { githubCreatedAt: pending.githubCreatedAt } : {}),
-        next: pending.next === 'playground' || pending.next === 'device' ? pending.next : 'account',
+        next: isReturn(pending.next) ? pending.next : 'account',
     };
 }
 

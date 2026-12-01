@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { REPO_URL } from '../data.js';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The OpenSSL apps on /ports/openssl/. Each one drives landing/demos/lib-openssl, whose index.html
 // checks the same calls against published test vectors, the host's OpenSSL 3.6.2, Python's
@@ -42,10 +44,12 @@ const KEY_TYPES = [
     { id: 'P-384', label: 'ECDSA P-384', cli: '-newkey ec -pkeyopt ec_paramgen_curve:P-384' },
     { id: 'RSA-2048', label: 'RSA 2048', cli: '-newkey rsa:2048' },
     { id: 'RSA-3072', label: 'RSA 3072', cli: '-newkey rsa:3072' },
-    { id: 'ML-DSA-65', label: 'ML-DSA-65, post-quantum (FIPS 204)', cli: '-newkey ML-DSA-65' },
+    { id: 'ML-DSA-65', label: msg('ML-DSA-65, post-quantum (FIPS 204)'), cli: '-newkey ML-DSA-65' },
 ];
 
-const formatted = (value) => Number(value).toLocaleString('en-US');
+// What the module calls a PEM block that is not a certificate.
+const KINDS = new Set([msg('certificate request'), msg('private key'), msg('public key')]);
+const kindOf = (t, kind) => (KINDS.has(kind) ? t(kind) : kind);
 
 // "shop.example.com" from "CN=shop.example.com,O=Example Shop,C=US".
 const commonName = (name) => /(?:^|,)CN=((?:\\.|[^,])+)/.exec(name ?? '')?.[1] ?? name;
@@ -58,10 +62,12 @@ const toBase64 = (bytes) => {
 const fromBase64 = (text) => Uint8Array.from(atob(text), (character) => character.charCodeAt(0));
 
 // "expires in 64 days" or "expired 12 days ago", from a time as OpenSSL prints it: "2026-05-30 00:00:00Z".
-function expiry(notAfter) {
+function expiry(t, lang, notAfter) {
     const days = Math.round((Date.parse(notAfter.replace(' ', 'T')) - Date.now()) / 86400000);
     if (!Number.isFinite(days)) return '';
-    return days >= 0 ? `expires in ${formatted(days)} day${days === 1 ? '' : 's'}` : `expired ${formatted(-days)} day${days === -1 ? '' : 's'} ago`;
+    return days >= 0
+        ? counted(t, lang, days, msg('expires in {count} day'), msg('expires in {count} days'))
+        : counted(t, lang, -days, msg('expired {count} day ago'), msg('expired {count} days ago'));
 }
 
 function Field({ tokens, label, value, onChange, type = 'text', rows = 0 }) {
@@ -110,11 +116,12 @@ function TextBox({ tokens, text, maxHeight = 180 }) {
 }
 
 function Block({ tokens, label, text, file, maxHeight }) {
+    const { t } = useI18n();
     return (
         <div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
                 <Label tokens={tokens}>{label}</Label>
-                {file ? <SecondaryButton tokens={tokens} onClick={() => download(text, file, 'application/x-pem-file')}>{`Download ${file}`}</SecondaryButton> : null}
+                {file ? <SecondaryButton tokens={tokens} onClick={() => download(text, file, 'application/x-pem-file')}>{t('Download {file}', { file })}</SecondaryButton> : null}
             </div>
             <TextBox tokens={tokens} text={text} maxHeight={maxHeight} />
         </div>
@@ -122,15 +129,16 @@ function Block({ tokens, label, text, file, maxHeight }) {
 }
 
 function LicenseNote({ tokens }) {
+    const { t } = useI18n();
     const external = { target: '_blank', rel: 'noreferrer', style: { color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 } };
     return (
         <span>
-            {`Runs OpenSSL ${versionOf('openssl')}, which is Apache-2.0: `}
-            <a href="https://github.com/openssl/openssl" {...external}>source</a>
+            {`${t('Runs OpenSSL {version}, which is Apache-2.0:', { version: versionOf('openssl') })} `}
+            <a href="https://github.com/openssl/openssl" {...external}>{t('source')}</a>
             {' · '}
-            <a href={licenseUrlOf('openssl')} {...external}>license</a>
+            <a href={licenseUrlOf('openssl')} {...external}>{t('license')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/openssl`} {...external}>build recipe</a>
+            <a href={`${REPO_URL}/tree/main/ports/openssl`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }
@@ -145,13 +153,19 @@ function cliFor(type, output, subject, altNames, days) {
 }
 
 function Facts({ tokens, item }) {
+    const { lang, t } = useI18n();
     if (item.kind !== 'certificate') {
         return (
             <div style={{ display: 'grid', gap: 12 }}>
                 <Stats>
-                    <Stat tokens={tokens} size={19} accent value={item.kind} label={item.subject ?? `${formatted(item.keyBits)}-bit key`} />
-                    <Stat tokens={tokens} size={19} value={item.keyType} label={item.securityBits ? `${item.securityBits}-bit security` : `signed with ${item.signature}`} />
-                    {'signatureValid' in item ? <Stat tokens={tokens} size={19} value={item.signatureValid ? 'valid' : 'invalid'} label="request signature" /> : null}
+                    <Stat tokens={tokens} size={19} accent value={kindOf(t, item.kind)} label={item.subject ?? t('{bits}-bit key', { bits: grouped(item.keyBits, lang) })} />
+                    <Stat
+                        tokens={tokens}
+                        size={19}
+                        value={item.keyType}
+                        label={item.securityBits ? t('{bits}-bit security', { bits: item.securityBits }) : t('signed with {signature}', { signature: item.signature })}
+                    />
+                    {'signatureValid' in item ? <Stat tokens={tokens} size={19} value={item.signatureValid ? t('valid') : t('invalid')} label={t('request signature')} /> : null}
                 </Stats>
                 {item.altNames ? <Meta tokens={tokens}>{item.altNames}</Meta> : null}
             </div>
@@ -160,15 +174,15 @@ function Facts({ tokens, item }) {
     return (
         <div style={{ display: 'grid', gap: 12 }}>
             <Stats>
-                <Stat tokens={tokens} size={19} accent value={commonName(item.subject)} label={item.selfSigned ? 'self-signed' : `issued by ${commonName(item.issuer)}`} />
-                <Stat tokens={tokens} size={19} value={item.notAfter.slice(0, 10)} label={expiry(item.notAfter)} />
-                <Stat tokens={tokens} size={19} value={item.keyType} label={`signed with ${item.signature}`} />
+                <Stat tokens={tokens} size={19} accent value={commonName(item.subject)} label={item.selfSigned ? t('self-signed') : t('issued by {issuer}', { issuer: commonName(item.issuer) })} />
+                <Stat tokens={tokens} size={19} value={item.notAfter.slice(0, 10)} label={expiry(t, lang, item.notAfter)} />
+                <Stat tokens={tokens} size={19} value={item.keyType} label={t('signed with {signature}', { signature: item.signature })} />
             </Stats>
             <Meta tokens={tokens}>
                 <div>{item.subject}</div>
                 {item.altNames ? <div>{item.altNames}</div> : null}
                 <div>{`SHA-256 ${item.fingerprint}`}</div>
-                {item.authority ? <div>a CA certificate: it can sign others</div> : null}
+                {item.authority ? <div>{t('a CA certificate: it can sign others')}</div> : null}
             </Meta>
         </div>
     );
@@ -197,6 +211,7 @@ const [cert] = JSON.parse(await studio.inspect(pem));
 // cert.text: what \`openssl x509 -text -noout\` prints for it`;
 
 export function CertificateStudio({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [mode, setMode] = useState('make');
     const [type, setType] = useState('ED25519');
     const [subject, setSubject] = useState('/CN=localhost');
@@ -213,7 +228,7 @@ export function CertificateStudio({ tokens, index, load }) {
     const make = () =>
         run(async (m) => {
             const count = Number(days);
-            if (output === 'certificate' && !(Number.isInteger(count) && count > 0)) throw new Error('days must be a whole number above 0');
+            if (output === 'certificate' && !(Number.isInteger(count) && count > 0)) throw new Error(t('days must be a whole number above 0'));
             const lab = await open(m);
             const key = await lab.generateKey(type);
             const names = altNames.trim();
@@ -233,40 +248,40 @@ export function CertificateStudio({ tokens, index, load }) {
             id="openssl-studio"
             index={index}
             status={state.status}
-            pitch="Generate an RSA, ECDSA, Ed25519 or post-quantum ML-DSA key, then a self-signed certificate or a certificate signing request for it, and read back what OpenSSL wrote, the way openssl x509 -text prints it. Paste a certificate, a chain, a request or a key to inspect it instead. WebCrypto makes keys but reads no certificates: here OpenSSL itself runs in the tab, and the private key is never sent anywhere."
+            pitch={t('Generate an RSA, ECDSA, Ed25519 or post-quantum ML-DSA key, then a self-signed certificate or a certificate signing request for it, and read back what OpenSSL wrote, the way openssl x509 -text prints it. Paste a certificate, a chain, a request or a key to inspect it instead. WebCrypto makes keys but reads no certificates: here OpenSSL itself runs in the tab, and the private key is never sent anywhere.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div>
-                        <Segmented tokens={tokens} value={mode} onChange={setMode} options={[['make', 'Make'], ['inspect', 'Inspect']]} />
+                        <Segmented tokens={tokens} value={mode} onChange={setMode} options={[['make', t('Make')], ['inspect', t('Inspect')]]} />
                     </div>
                     {mode === 'make' ? (
                         <>
-                            <Select tokens={tokens} label="KEY" value={type} onChange={setType}>
-                                {KEY_TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                            <Select tokens={tokens} label={t('KEY')} value={type} onChange={setType}>
+                                {KEY_TYPES.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
                             </Select>
-                            <Field tokens={tokens} label="SUBJECT, AS OPENSSL REQ -SUBJ TAKES IT" value={subject} onChange={setSubject} />
-                            <Field tokens={tokens} label="ALTERNATIVE NAMES, WHAT BROWSERS MATCH" value={altNames} onChange={setAltNames} />
+                            <Field tokens={tokens} label={t('SUBJECT, AS OPENSSL REQ -SUBJ TAKES IT')} value={subject} onChange={setSubject} />
+                            <Field tokens={tokens} label={t('ALTERNATIVE NAMES, WHAT BROWSERS MATCH')} value={altNames} onChange={setAltNames} />
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-                                <Select tokens={tokens} label="MAKE" value={output} onChange={setOutput}>
-                                    <option value="certificate">Self-signed certificate</option>
-                                    <option value="request">Certificate request (CSR)</option>
+                                <Select tokens={tokens} label={t('MAKE')} value={output} onChange={setOutput}>
+                                    <option value="certificate">{t('Self-signed certificate')}</option>
+                                    <option value="request">{t('Certificate request (CSR)')}</option>
                                 </Select>
-                                {output === 'certificate' ? <Field tokens={tokens} label="VALID FOR, DAYS" type="number" value={days} onChange={setDays} /> : null}
+                                {output === 'certificate' ? <Field tokens={tokens} label={t('VALID FOR, DAYS')} type="number" value={days} onChange={setDays} /> : null}
                             </div>
                             <div>
-                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={make}>Generate with OpenSSL</RunButton>
+                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={make}>{t('Generate with OpenSSL')}</RunButton>
                             </div>
-                            <Hint tokens={tokens}>RSA keys take longest: finding their primes is random work. ML-DSA-65 is the post-quantum signature of FIPS 204; its certificates are for experiments.</Hint>
+                            <Hint tokens={tokens}>{t('RSA keys take longest: finding their primes is random work. ML-DSA-65 is the post-quantum signature of FIPS 204; its certificates are for experiments.')}</Hint>
                         </>
                     ) : (
                         <>
-                            <Field tokens={tokens} label="CERTIFICATES, A REQUEST OR A KEY, AS PEM" value={pasted} onChange={setPasted} rows={9} />
-                            <Field tokens={tokens} label="PRIVATE KEY TO MATCH (OPTIONAL)" value={pastedKey} onChange={setPastedKey} rows={3} />
+                            <Field tokens={tokens} label={t('CERTIFICATES, A REQUEST OR A KEY, AS PEM')} value={pasted} onChange={setPasted} rows={9} />
+                            <Field tokens={tokens} label={t('PRIVATE KEY TO MATCH (OPTIONAL)')} value={pastedKey} onChange={setPastedKey} rows={3} />
                             <div>
-                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={inspect}>Inspect with OpenSSL</RunButton>
+                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={inspect}>{t('Inspect with OpenSSL')}</RunButton>
                             </div>
-                            <Hint tokens={tokens}>The sample is the usage example's test certificate for shop.example.com, followed by the test CA that issued it.</Hint>
+                            <Hint tokens={tokens}>{t("The sample is the usage example's test certificate for shop.example.com, followed by the test CA that issued it.")}</Hint>
                         </>
                     )}
                 </div>
@@ -277,22 +292,32 @@ export function CertificateStudio({ tokens, index, load }) {
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 16 }}>
                         <Facts tokens={tokens} item={first} />
-                        {done.mode === 'inspect' && done.items.length > 1 ? <Meta tokens={tokens}>{`A chain of ${done.items.length}: ${done.items.map((item) => item.subject).join(' ← ')}`}</Meta> : null}
+                        {done.mode === 'inspect' && done.items.length > 1 ? (
+                            <Meta tokens={tokens}>{t('A chain of {count}: {subjects}', { count: done.items.length, subjects: done.items.map((item) => item.subject).join(' ← ') })}</Meta>
+                        ) : null}
                         {done.matches === true || done.matches === false ? (
-                            <div style={{ fontSize: 14, color: done.matches ? tokens.accentText : tokens.warn }}>{done.matches ? 'The private key belongs to this certificate.' : 'The private key does not belong to this certificate.'}</div>
+                            <div style={{ fontSize: 14, color: done.matches ? tokens.accentText : tokens.warn }}>
+                                {done.matches ? t('The private key belongs to this certificate.') : t('The private key does not belong to this certificate.')}
+                            </div>
                         ) : null}
                         {done.mode === 'make' ? (
                             <>
-                                <Block tokens={tokens} label="THE SAME ON THE COMMAND LINE" text={done.cli} />
-                                <Block tokens={tokens} label="PRIVATE KEY, PKCS#8" text={done.key} file="key.pem" maxHeight={120} />
-                                <Block tokens={tokens} label={first.kind === 'certificate' ? 'CERTIFICATE' : 'CERTIFICATE REQUEST'} text={done.pem} file={first.kind === 'certificate' ? 'cert.pem' : 'request.csr'} maxHeight={120} />
+                                <Block tokens={tokens} label={t('THE SAME ON THE COMMAND LINE')} text={done.cli} />
+                                <Block tokens={tokens} label={t('PRIVATE KEY, PKCS#8')} text={done.key} file="key.pem" maxHeight={120} />
+                                <Block
+                                    tokens={tokens}
+                                    label={first.kind === 'certificate' ? t('CERTIFICATE') : t('CERTIFICATE REQUEST')}
+                                    text={done.pem}
+                                    file={first.kind === 'certificate' ? 'cert.pem' : 'request.csr'}
+                                    maxHeight={120}
+                                />
                             </>
                         ) : null}
-                        <Block tokens={tokens} label={first.kind === 'certificate' ? 'OPENSSL X509 -TEXT' : 'AS OPENSSL PRINTS IT'} text={first.text} maxHeight={260} />
-                        <Meta tokens={tokens}>{`${formatted(state.ms)} ms in this tab`}</Meta>
+                        <Block tokens={tokens} label={first.kind === 'certificate' ? 'OPENSSL X509 -TEXT' : t('AS OPENSSL PRINTS IT')} text={first.text} maxHeight={260} />
+                        <Meta tokens={tokens}>{t('{ms} ms in this tab', { ms: grouped(state.ms, lang) })}</Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Generate a key and a certificate, or inspect the sample chain.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Generate a key and a certificate, or inspect the sample chain.')}</Placeholder>
                 )
             }
             code={[
@@ -308,33 +333,34 @@ const CERTIFICATES = [
     ['ED25519', 'Ed25519'],
     ['P-256', 'ECDSA P-256'],
     ['RSA-2048', 'RSA 2048'],
-    ['ML-DSA-65', 'ML-DSA-65, post-quantum'],
+    ['ML-DSA-65', msg('ML-DSA-65, post-quantum')],
 ];
 const GROUPS = [
-    ['', "OpenSSL's default: X25519MLKEM768, hybrid post-quantum"],
-    ['X25519', 'X25519 only, classic'],
-    ['MLKEM768', 'ML-KEM-768 only, post-quantum'],
-    ['P-256', 'P-256 only'],
+    ['', msg("OpenSSL's default: X25519MLKEM768, hybrid post-quantum")],
+    ['X25519', msg('X25519 only, classic')],
+    ['MLKEM768', msg('ML-KEM-768 only, post-quantum')],
+    ['P-256', msg('P-256 only')],
 ];
 
 function Ladder({ tokens, messages, tls12 }) {
+    const { lang, t } = useI18n();
     const cell = { fontFamily: tokens.mono, fontSize: 12, lineHeight: 1.4, minWidth: 0, overflowWrap: 'anywhere' };
     return (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 40px minmax(0, 1fr)', gap: '6px 8px', alignItems: 'center' }}>
-            <Label tokens={tokens}>CLIENT</Label>
+            <Label tokens={tokens}>{t('CLIENT')}</Label>
             <span />
             <div style={{ textAlign: 'right' }}>
-                <Label tokens={tokens}>SERVER</Label>
+                <Label tokens={tokens}>{t('SERVER')}</Label>
             </div>
             {messages.map((message, position) => {
                 const fromClient = message.from === 'client';
                 const quiet = message.type === 'ChangeCipherSpec';
                 const alert = message.type.startsWith('Alert');
-                const detail = message.encrypted ? ' · encrypted' : quiet ? (tls12 ? ' · turns encryption on' : ' · for old middleboxes') : ' · readable on the wire';
+                const detail = ` · ${message.encrypted ? t('encrypted') : quiet ? (tls12 ? t('turns encryption on') : t('for old middleboxes')) : t('readable on the wire')}`;
                 const text = (
                     <div style={{ ...cell, textAlign: fromClient ? 'left' : 'right', color: alert ? tokens.warn : quiet ? tokens.textMuted : tokens.text }}>
                         <div>{message.type}</div>
-                        <div style={{ fontSize: 11, color: message.encrypted ? tokens.accentText : tokens.textMuted }}>{`${formatted(message.bytes)} B${detail}`}</div>
+                        <div style={{ fontSize: 11, color: message.encrypted ? tokens.accentText : tokens.textMuted }}>{`${grouped(message.bytes, lang)} B${detail}`}</div>
                     </div>
                 );
                 return [
@@ -371,6 +397,7 @@ const run = JSON.parse(await lab.handshake('ED25519', '', false, true, false));
 // run.secretNameOnWire: 0, the real name is in none of the bytes sent`;
 
 export function TlsLabApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [certificate, setCertificate] = useState('ED25519');
     const [groups, setGroups] = useState('');
     const [ech, setEch] = useState(false);
@@ -390,25 +417,27 @@ export function TlsLabApp({ tokens, index, load }) {
             id="openssl-tls"
             index={index}
             status={state.status}
-            pitch="An OpenSSL 4 client and server shake hands over memory buffers while this page carries every byte between them and lists every message. See the hybrid post-quantum key exchange OpenSSL picks by default, hide the server's name with Encrypted Client Hello, or flip one bit on the wire and watch the client refuse it. A web page cannot open its own TLS connections, so both ends run here; this page's own HTTPS is the browser's TLS, not OpenSSL's."
+            pitch={t("An OpenSSL 4 client and server shake hands over memory buffers while this page carries every byte between them and lists every message. See the hybrid post-quantum key exchange OpenSSL picks by default, hide the server's name with Encrypted Client Hello, or flip one bit on the wire and watch the client refuse it. A web page cannot open its own TLS connections, so both ends run here; this page's own HTTPS is the browser's TLS, not OpenSSL's.")}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="SERVER CERTIFICATE" value={certificate} onChange={setCertificate}>
-                        {CERTIFICATES.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                    <Select tokens={tokens} label={t('SERVER CERTIFICATE')} value={certificate} onChange={setCertificate}>
+                        {CERTIFICATES.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                     </Select>
-                    <Select tokens={tokens} label="KEY EXCHANGE" value={groups} onChange={setGroups}>
-                        {GROUPS.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                    <Select tokens={tokens} label={t('KEY EXCHANGE')} value={groups} onChange={setGroups}>
+                        {GROUPS.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                     </Select>
                     <div style={{ display: 'grid', gap: 10 }}>
-                        <Toggle tokens={tokens} checked={ech} onChange={setEch}>Encrypted Client Hello: the wire shows public.example, the server sees secret.example</Toggle>
-                        <Toggle tokens={tokens} checked={tamper} onChange={setTamper}>Flip one bit of the server's first encrypted record</Toggle>
-                        <Toggle tokens={tokens} checked={tls12} onChange={setTls12}>Cap the client at TLS 1.2, to compare</Toggle>
+                        <Toggle tokens={tokens} checked={ech} onChange={setEch}>{t('Encrypted Client Hello: the wire shows public.example, the server sees secret.example')}</Toggle>
+                        <Toggle tokens={tokens} checked={tamper} onChange={setTamper}>{t("Flip one bit of the server's first encrypted record")}</Toggle>
+                        <Toggle tokens={tokens} checked={tls12} onChange={setTls12}>{t('Cap the client at TLS 1.2, to compare')}</Toggle>
                     </div>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Shake hands</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Shake hands')}</RunButton>
                     </div>
-                    <Hint tokens={tokens}>The server's certificate is issued for secret.example and public.example by a CA the client trusts, all made in the module on the first run of each key type. RSA keys take a few seconds.</Hint>
+                    <Hint tokens={tokens}>
+                        {t("The server's certificate is issued for secret.example and public.example by a CA the client trusts, all made in the module on the first run of each key type. RSA keys take a few seconds.")}
+                    </Hint>
                 </div>
             }
             output={
@@ -419,36 +448,58 @@ export function TlsLabApp({ tokens, index, load }) {
                         {done.ok ? (
                             <Stats>
                                 <Stat tokens={tokens} size={19} accent value={done.version} label={done.cipher} />
-                                <Stat tokens={tokens} size={19} value={done.group} label="key exchange" />
-                                <Stat tokens={tokens} size={19} value={done.signature} label={`certificate ${done.verify === 'ok' ? 'verified' : done.verify}`} />
+                                <Stat tokens={tokens} size={19} value={done.group} label={t('key exchange')} />
+                                <Stat tokens={tokens} size={19} value={done.signature} label={done.verify === 'ok' ? t('certificate verified') : t('certificate {result}', { result: done.verify })} />
                             </Stats>
                         ) : (
-                            <Failure tokens={tokens} message={`No connection. Client: ${done.clientError || 'waiting'}. Server: ${done.serverError || 'waiting'}.${done.tampered ? ` Changed on the wire: ${done.tampered}.` : ''}`} />
+                            <Failure
+                                tokens={tokens}
+                                message={[
+                                    t('No connection. Client: {client}. Server: {server}.', { client: done.clientError || t('waiting'), server: done.serverError || t('waiting') }),
+                                    ...(done.tampered ? [t('Changed on the wire: {change}.', { change: done.tampered })] : []),
+                                ].join(' ')}
+                            />
                         )}
                         <Ladder tokens={tokens} messages={done.messages} tls12={done.tls12} />
                         <div>
-                            <Label tokens={tokens}>WHAT THE WIRE SHOWED</Label>
+                            <Label tokens={tokens}>{t('WHAT THE WIRE SHOWED')}</Label>
                             <Meta tokens={tokens}>
-                                <div>{`${formatted(done.bytesToServer)} B to the server, ${formatted(done.bytesToClient)} B back, in ${done.records.length} records`}</div>
-                                <div>{`key shares offered: ${done.clientShares.map((share) => `${share.group} ${formatted(share.bytes)} B`).join(', ') || 'none'}${done.serverGroup ? `; chosen: ${done.serverGroup} ${formatted(done.serverShare)} B` : ''}`}</div>
-                                <div>{`server name in clear text: ${done.serverNames.join(', ') || 'none'}`}</div>
-                                <div style={{ color: done.secretNameOnWire ? tokens.textMuted : tokens.accentText }}>{`"secret.example" appears ${done.secretNameOnWire} time${done.secretNameOnWire === 1 ? '' : 's'} in the bytes sent`}</div>
-                                {done.ok ? <div>{`the request "GET /inbox" appears ${done.requestOnWire} times; the server read it and answered "${done.response.split('\r\n').pop()}"`}</div> : null}
+                                <div>
+                                    {t('{sent} B to the server, {received} B back, in {count} records', {
+                                        sent: grouped(done.bytesToServer, lang),
+                                        received: grouped(done.bytesToClient, lang),
+                                        count: done.records.length,
+                                    })}
+                                </div>
+                                <div>
+                                    {`${t('key shares offered: {list}', { list: done.clientShares.map((share) => `${share.group} ${grouped(share.bytes, lang)} B`).join(', ') || t('none') })}${
+                                        done.serverGroup ? `; ${t('chosen: {group} {bytes} B', { group: done.serverGroup, bytes: grouped(done.serverShare, lang) })}` : ''
+                                    }`}
+                                </div>
+                                <div>{t('server name in clear text: {names}', { names: done.serverNames.join(', ') || t('none') })}</div>
+                                <div style={{ color: done.secretNameOnWire ? tokens.textMuted : tokens.accentText }}>
+                                    {counted(t, lang, done.secretNameOnWire, msg('"secret.example" appears {count} time in the bytes sent'), msg('"secret.example" appears {count} times in the bytes sent'))}
+                                </div>
+                                {done.ok ? (
+                                    <div>
+                                        {t('the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"', { count: done.requestOnWire, answer: done.response.split('\r\n').pop() })}
+                                    </div>
+                                ) : null}
                             </Meta>
                         </div>
                         {done.ech ? (
                             <div>
                                 <Label tokens={tokens}>ENCRYPTED CLIENT HELLO</Label>
                                 <Meta tokens={tokens}>
-                                    <div>{`status ${done.ech.status}: outer name ${done.ech.outer || '-'}, inner name ${done.ech.inner || '-'}`}</div>
-                                    <div>{`ECHConfigList, as a DNS HTTPS record publishes it: ${done.ech.configList}`}</div>
+                                    <div>{t('status {status}: outer name {outer}, inner name {inner}', { status: done.ech.status, outer: done.ech.outer || '-', inner: done.ech.inner || '-' })}</div>
+                                    <div>{t('ECHConfigList, as a DNS HTTPS record publishes it: {list}', { list: done.ech.configList })}</div>
                                 </Meta>
                             </div>
                         ) : null}
-                        <Meta tokens={tokens}>{`${formatted(state.ms)} ms in this tab, key making included on the first run`}</Meta>
+                        <Meta tokens={tokens}>{t('{ms} ms in this tab, key making included on the first run', { ms: grouped(state.ms, lang) })}</Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Shake hands to see every message of the handshake, and what an observer of the wire would see.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Shake hands to see every message of the handshake, and what an observer of the wire would see.')}</Placeholder>
                 )
             }
             code={[
@@ -485,6 +536,7 @@ const opened = JSON.parse(await pfx.unpack(base64, password));
 // opened.legacyProvider: true for RC2-40 files; opened.keyPem, opened.certPem, opened.chain`;
 
 export function PfxUnpacker({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [file, setFile] = useState(null);
     const [password, setPassword] = useState('');
     const [repackError, setRepackError] = useState('');
@@ -526,23 +578,25 @@ export function PfxUnpacker({ tokens, index, load }) {
             id="openssl-pfx"
             index={index}
             status={state.status}
-            pitch="Choose a .p12 or .pfx file and type its password: the key, the certificate and the chain come out as PEM, with the cipher and MAC that protect each part, named as openssl pkcs12 -info names them. Files written by OpenSSL 1.1.1 and other older tools use RC2-40 and 3DES, which OpenSSL 3 and later keep in a legacy provider; this build carries it and loads it only for such files. The file is read in this tab and not uploaded."
+            pitch={t('Choose a .p12 or .pfx file and type its password: the key, the certificate and the chain come out as PEM, with the cipher and MAC that protect each part, named as openssl pkcs12 -info names them. Files written by OpenSSL 1.1.1 and other older tools use RC2-40 and 3DES, which OpenSSL 3 and later keep in a legacy provider; this build carries it and loads it only for such files. The file is read in this tab and not uploaded.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                        <FileButton tokens={tokens} accept=".p12,.pfx,application/x-pkcs12" onFile={setFile}>Choose a .p12 or .pfx</FileButton>
-                        <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textMuted, overflowWrap: 'anywhere' }}>{file ? `${file.name}, ${formatted(file.size)} B` : 'no file chosen'}</span>
+                        <FileButton tokens={tokens} accept=".p12,.pfx,application/x-pkcs12" onFile={setFile}>{t('Choose a .p12 or .pfx')}</FileButton>
+                        <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textMuted, overflowWrap: 'anywhere' }}>{file ? `${file.name}, ${grouped(file.size, lang)} B` : t('no file chosen')}</span>
                     </div>
-                    <Field tokens={tokens} label="PASSWORD" type="password" value={password} onChange={setPassword} />
+                    <Field tokens={tokens} label={t('PASSWORD')} type="password" value={password} onChange={setPassword} />
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={unpack}>{file ? 'Open with OpenSSL' : 'Open the sample with OpenSSL'}</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={unpack}>{file ? t('Open with OpenSSL') : t('Open the sample with OpenSSL')}</RunButton>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                        <SecondaryButton tokens={tokens} onClick={() => sample(false)}>Try a sample file</SecondaryButton>
-                        <SecondaryButton tokens={tokens} onClick={() => sample(true)}>Try a legacy sample</SecondaryButton>
+                        <SecondaryButton tokens={tokens} onClick={() => sample(false)}>{t('Try a sample file')}</SecondaryButton>
+                        <SecondaryButton tokens={tokens} onClick={() => sample(true)}>{t('Try a legacy sample')}</SecondaryButton>
                     </div>
-                    <Hint tokens={tokens}>A sample is made in the module: a P-256 key and a self-signed certificate for sample.example, packed with the password "sample" as openssl pkcs12 -export writes it, with or without -legacy.</Hint>
+                    <Hint tokens={tokens}>
+                        {t('A sample is made in the module: a P-256 key and a self-signed certificate for sample.example, packed with the password "sample" as openssl pkcs12 -export writes it, with or without -legacy.')}
+                    </Hint>
                 </div>
             }
             output={
@@ -551,31 +605,35 @@ export function PfxUnpacker({ tokens, index, load }) {
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 16 }}>
                         <Stats>
-                            <Stat tokens={tokens} size={19} accent value={commonName(done.certificate.subject)} label={done.friendlyName ? `friendly name ${done.friendlyName}` : done.name} />
-                            <Stat tokens={tokens} size={19} value={done.keyType} label={done.keyMatches ? 'the key belongs to the certificate' : 'the key does not match the certificate'} />
-                            <Stat tokens={tokens} size={19} value={done.certificate.notAfter.slice(0, 10)} label={expiry(done.certificate.notAfter)} />
+                            <Stat tokens={tokens} size={19} accent value={commonName(done.certificate.subject)} label={done.friendlyName ? t('friendly name {name}', { name: done.friendlyName }) : done.name} />
+                            <Stat tokens={tokens} size={19} value={done.keyType} label={done.keyMatches ? t('the key belongs to the certificate') : t('the key does not match the certificate')} />
+                            <Stat tokens={tokens} size={19} value={done.certificate.notAfter.slice(0, 10)} label={expiry(t, lang, done.certificate.notAfter)} />
                         </Stats>
-                        {done.legacyProvider ? <Meta tokens={tokens}>{`Read with the legacy provider. Without it, OpenSSL stops with ${done.withoutLegacy}, the error such files give OpenSSL 3 and later.`}</Meta> : null}
-                        <Block tokens={tokens} label="WHAT PROTECTS EACH PART, AS OPENSSL PKCS12 -INFO PRINTS IT" text={[`MAC: ${done.mac}`, ...done.safes].join('\n')} />
+                        {done.legacyProvider ? (
+                            <Meta tokens={tokens}>{t('Read with the legacy provider. Without it, OpenSSL stops with {error}, the error such files give OpenSSL 3 and later.', { error: done.withoutLegacy })}</Meta>
+                        ) : null}
+                        <Block tokens={tokens} label={t('WHAT PROTECTS EACH PART, AS OPENSSL PKCS12 -INFO PRINTS IT')} text={[`MAC: ${done.mac}`, ...done.safes].join('\n')} />
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(done.keyPem, 'key.pem', 'application/x-pem-file')}>Download key.pem</SecondaryButton>
-                            <SecondaryButton tokens={tokens} onClick={() => download(done.certPem, 'cert.pem', 'application/x-pem-file')}>Download cert.pem</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(done.keyPem, 'key.pem', 'application/x-pem-file')}>{t('Download {file}', { file: 'key.pem' })}</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(done.certPem, 'cert.pem', 'application/x-pem-file')}>{t('Download {file}', { file: 'cert.pem' })}</SecondaryButton>
                             {done.chain.length ? (
-                                <SecondaryButton tokens={tokens} onClick={() => download(done.chain.map((cert) => cert.pem).join(''), 'chain.pem', 'application/x-pem-file')}>{`Download chain.pem (${done.chain.length})`}</SecondaryButton>
+                                <SecondaryButton tokens={tokens} onClick={() => download(done.chain.map((cert) => cert.pem).join(''), 'chain.pem', 'application/x-pem-file')}>
+                                    {`${t('Download {file}', { file: 'chain.pem' })} (${done.chain.length})`}
+                                </SecondaryButton>
                             ) : null}
                         </div>
                         <div>
-                            <Label tokens={tokens}>PACK THE SAME KEY AND CERTIFICATES AGAIN, WITH THE PASSWORD ABOVE</Label>
+                            <Label tokens={tokens}>{t('PACK THE SAME KEY AND CERTIFICATES AGAIN, WITH THE PASSWORD ABOVE')}</Label>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                                <SecondaryButton tokens={tokens} onClick={() => repack(false)}>Modern .p12: AES-256, SHA-256 MAC</SecondaryButton>
-                                <SecondaryButton tokens={tokens} onClick={() => repack(true)}>Legacy .p12: RC2-40 and 3DES, SHA-1 MAC</SecondaryButton>
+                                <SecondaryButton tokens={tokens} onClick={() => repack(false)}>{t('Modern .p12: AES-256, SHA-256 MAC')}</SecondaryButton>
+                                <SecondaryButton tokens={tokens} onClick={() => repack(true)}>{t('Legacy .p12: RC2-40 and 3DES, SHA-1 MAC')}</SecondaryButton>
                             </div>
                             {repackError ? <Failure tokens={tokens} message={repackError} /> : null}
                         </div>
-                        <Block tokens={tokens} label="CERTIFICATE, OPENSSL X509 -TEXT" text={done.certificate.text} maxHeight={220} />
+                        <Block tokens={tokens} label={t('CERTIFICATE, OPENSSL X509 -TEXT')} text={done.certificate.text} maxHeight={220} />
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open a .p12 or .pfx file, or try a sample, to see what is inside.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open a .p12 or .pfx file, or try a sample, to see what is inside.')}</Placeholder>
                 )
             }
             code={[

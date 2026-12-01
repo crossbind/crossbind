@@ -1,3 +1,5 @@
+import { ENGLISH } from './text.js';
+
 // main.js runs in the sandbox as a module whose native imports resolve to modules made from the build's import list
 // (browser/imports.json from `crossbind build --bind-imports`), as Node's import hooks serve them
 // (core/crossbind/src/assets/node-import-hooks.mjs): one module holding every bound name, one per imported file
@@ -37,10 +39,12 @@ const isName = (name) => (typeof name === 'string' ? IDENTIFIER.test(name) : IDE
 
 // The modules the sandbox makes, main.js last, after the project's other scripts, which go in as they are. Throws an
 // ImportError naming every import of a native file or a script the project cannot serve.
-export function prepareModules({ code, imports, token, scripts = {} }) {
+export function prepareModules({
+    code, imports, token, scripts = {}, i18n = ENGLISH,
+}) {
     const natives = imports?.natives ?? [];
     if (!natives.every(({ names }) => Array.isArray(names) && names.every(isName))) {
-        throw new ImportError('The module came with an import list this page cannot read.');
+        throw new ImportError(i18n.t('The module came with an import list this page cannot read.'));
     }
     const wires = [...new Set(natives.flatMap(({ names }) => names.map(wireOf)))];
     const entry = [
@@ -67,7 +71,7 @@ export function prepareModules({ code, imports, token, scripts = {} }) {
     });
     if (unknown.size) {
         const names = [...unknown].map((specifier) => `'${specifier}'`).join(', ');
-        throw new ImportError(`main.js imports ${names}, which this project does not provide: main.js can import its files under native/, its other scripts and its packages.`);
+        throw new ImportError(i18n.t('main.js imports {names}, which this project does not provide: main.js can import its files under native/, its other scripts and its packages.', { names }));
     }
     return [entry, ...proxies, ...Object.values(scripts), main];
 }

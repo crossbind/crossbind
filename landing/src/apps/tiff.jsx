@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { inline } from '../../../tooling/learn/src/inline.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { Bars, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The tiff apps on /ports/tiff/. Each one drives landing/demos/lib-tiff, whose index.html checks the
 // same calls against numbers verified outside the port, on the same generated files: libtiff 4.7.1
@@ -12,13 +15,13 @@ const THUMBNAILS = 24;
 const VIEW_SIDE = 1400;
 const SCAN_SIDE = 2480; // an A4 page at 300 dpi
 
-const size = (bytes) => {
-    if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(2)} MB`;
-    if (bytes >= 1e5) return `${grouped(Math.round(bytes / 1000))} KB`;
-    if (bytes >= 1e4) return `${(bytes / 1000).toFixed(1)} KB`;
-    return `${grouped(bytes)} B`;
+const size = (bytes, lang) => {
+    if (bytes >= 1e6) return `${decimal(bytes / 1e6, 2, lang)} MB`;
+    if (bytes >= 1e5) return `${grouped(Math.round(bytes / 1000), lang)} KB`;
+    if (bytes >= 1e4) return `${decimal(bytes / 1000, 1, lang)} KB`;
+    return `${grouped(bytes, lang)} B`;
 };
-const times = (numerator, denominator) => `${(numerator / denominator).toFixed(1)}×`;
+const times = (numerator, denominator, lang) => `${decimal(numerator / denominator, 1, lang)}×`;
 const failed = (error) => (error?.message ?? String(error)).replace(/^std::[\w:]+: /, '');
 // Native exceptions arrive as "std::runtime_error: <what>"; the card shows only the what.
 const plainly = (work) => async (m) => {
@@ -93,17 +96,17 @@ function Chip({ tokens, children }) {
     );
 }
 
-function pageChips(page) {
-    const samples = page.samplesPerPixel > 1 ? `${page.samplesPerPixel} × ${page.bitsPerSample}-bit` : `${page.bitsPerSample}-bit`;
+function pageChips(t, lang, page) {
+    const format = { bands: page.samplesPerPixel, bits: page.bitsPerSample, format: page.sampleFormat };
     return [
         `${page.width} × ${page.height}`,
-        `${samples} ${page.sampleFormat}`,
+        page.samplesPerPixel > 1 ? t('{bands} × {bits}-bit {format}', format) : t('{bits}-bit {format}', format),
         page.photometric,
-        page.predictor > 1 ? `${page.compression}, predictor ${page.predictor}` : page.compression,
-        page.tiled ? `${page.tileWidth} × ${page.tileHeight} tiles` : `${grouped(page.rowsPerStrip)}-row strips`,
+        page.predictor > 1 ? t('{compression}, predictor {predictor}', { compression: page.compression, predictor: page.predictor }) : page.compression,
+        page.tiled ? t('{width} × {height} tiles', { width: page.tileWidth, height: page.tileHeight }) : t('{count}-row strips', { count: grouped(page.rowsPerStrip, lang) }),
         ...(page.xResolution && page.resolutionUnit !== 'none' ? [`${Math.round(page.xResolution)} ${page.resolutionUnit === 'cm' ? 'px/cm' : 'dpi'}`] : []),
-        ...(page.nodata ? [`no-data ${page.nodata}`] : []),
-        ...(page.codecInBuild ? [] : ['codec not in this build']),
+        ...(page.nodata ? [t('no-data {value}', { value: page.nodata })] : []),
+        ...(page.codecInBuild ? [] : [t('codec not in this build')]),
     ];
 }
 
@@ -131,6 +134,7 @@ const pixels = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLeng
 canvas.getContext('2d').putImageData(new ImageData(pixels, view.width, view.height), 0, 0);`;
 
 export function TiffViewerApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [opened, open] = useNativeTask(load);
     const [view, draw] = useNativeTask(load);
     const [selected, setSelected] = useState(0);
@@ -181,25 +185,24 @@ export function TiffViewerApp({ tokens, index, load }) {
             id="tiff-viewer"
             index={index}
             status={opened.status}
-            pitch={
-                <>
-                    Scans, faxes, 16-bit microscope images, float elevation models and camera TIFFs, every page with its tags. MDN lists Safari as the only browser that shows TIFF images by itself (
-                    <a href={MDN_IMAGE_TYPES} style={{ color: tokens.accentText }}>image file type guide</a>
-                    ); here libtiff decodes the file in the page, and greyscale data too deep for a screen is stretched to its own range.
-                </>
-            }
+            pitch={inline(
+                t('Scans, faxes, 16-bit microscope images, float elevation models and camera TIFFs, every page with its tags. MDN lists Safari as the only browser that shows TIFF images by itself ([image file type guide]({url})); here libtiff decodes the file in the page, and greyscale data too deep for a screen is stretched to its own range.', { url: MDN_IMAGE_TYPES }),
+                tokens,
+            )}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={openSample}>Open the sample</RunButton>
-                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" busy={opened.status === 'running'} onFiles={openFile}>Open your own TIFF</FileButton>
+                        <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={openSample}>{t('Open the sample')}</RunButton>
+                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" busy={opened.status === 'running'} onFiles={openFile}>{t('Open your own TIFF')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is a four-page TIFF the module writes itself: a CCITT Group 4 letter, a JPEG photo, 12-bit cells in 16-bit ZSTD tiles and a float elevation model with no-data. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.
+                        {t("The sample is a four-page TIFF the module writes itself: a CCITT Group 4 letter, a JPEG photo, 12-bit cells in 16-bit ZSTD tiles and a float elevation model with no-data. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.")}
                     </Hint>
                     {file ? (
                         <div>
-                            <Label tokens={tokens}>{`${file.pages.length} ${file.pages.length === 1 ? 'PAGE' : 'PAGES'}${file.pages.length > THUMBNAILS ? `, FIRST ${THUMBNAILS} SHOWN` : ''}`}</Label>
+                            <Label tokens={tokens}>
+                                {`${counted(t, lang, file.pages.length, msg('{count} PAGE'), msg('{count} PAGES'))}${file.pages.length > THUMBNAILS ? `, ${t('FIRST {count} SHOWN', { count: THUMBNAILS })}` : ''}`}
+                            </Label>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 10 }}>
                                 {file.thumbnails.map((thumbnail, at) => (
                                     <button
@@ -210,9 +213,9 @@ export function TiffViewerApp({ tokens, index, load }) {
                                         style={{ padding: 4, borderRadius: 10, border: `1px solid ${at === selected ? tokens.accent : tokens.border}`, background: 'none', cursor: 'pointer', minWidth: 0 }}
                                     >
                                         {thumbnail.error ? (
-                                            <div style={{ fontSize: 11, color: tokens.warn, padding: 6, textAlign: 'left' }}>{`Page ${at + 1} cannot be drawn`}</div>
+                                            <div style={{ fontSize: 11, color: tokens.warn, padding: 6, textAlign: 'left' }}>{t('Page {number} cannot be drawn', { number: at + 1 })}</div>
                                         ) : (
-                                            <Picture tokens={tokens} view={thumbnail} label={`Page ${at + 1}`} style={{ margin: '0 auto', maxHeight: 110 }} />
+                                            <Picture tokens={tokens} view={thumbnail} label={t('Page {number}', { number: at + 1 })} style={{ margin: '0 auto', maxHeight: 110 }} />
                                         )}
                                         <div style={{ fontFamily: tokens.mono, fontSize: 10.5, color: tokens.textMuted, marginTop: 4 }}>{at + 1}</div>
                                     </button>
@@ -220,7 +223,13 @@ export function TiffViewerApp({ tokens, index, load }) {
                             </div>
                             {file.pages.length > THUMBNAILS ? (
                                 <div style={{ marginTop: 12 }}>
-                                    <Select tokens={tokens} label="PAGE" value={selected} onChange={(at) => show(file, at, true)} options={file.pages.map((entry) => [entry.index, `Page ${entry.index + 1}`])} />
+                                    <Select
+                                        tokens={tokens}
+                                        label={t('PAGE')}
+                                        value={selected}
+                                        onChange={(at) => show(file, at, true)}
+                                        options={file.pages.map((entry) => [entry.index, t('Page {number}', { number: entry.index + 1 })])}
+                                    />
                                 </div>
                             ) : null}
                         </div>
@@ -233,38 +242,46 @@ export function TiffViewerApp({ tokens, index, load }) {
                 ) : file ? (
                     <div>
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>
-                            {`${file.name} · ${size(file.bytes)}${file.bigTiff ? ' · BigTIFF' : ''} · page ${selected + 1} of ${file.pages.length}${page?.pageName ? ` · ${page.pageName}` : ''}`}
+                            {[
+                                file.name,
+                                size(file.bytes, lang),
+                                ...(file.bigTiff ? ['BigTIFF'] : []),
+                                t('page {number} of {count}', { number: selected + 1, count: file.pages.length }),
+                                ...(page?.pageName ? [page.pageName] : []),
+                            ].join(' · ')}
                         </div>
                         {view.status === 'failed' ? <Failure tokens={tokens} message={view.message} /> : null}
-                        {shown ? <Picture tokens={tokens} view={shown} label={`Page ${selected + 1} of ${file.name}`} canvasRef={canvas} style={{ maxHeight: 560 }} /> : null}
-                        {view.status === 'running' ? <Meta tokens={tokens}>drawing the page…</Meta> : null}
+                        {shown ? <Picture tokens={tokens} view={shown} label={t('Page {number} of {name}', { number: selected + 1, name: file.name })} canvasRef={canvas} style={{ maxHeight: 560 }} /> : null}
+                        {view.status === 'running' ? <Meta tokens={tokens}>{t('drawing the page…')}</Meta> : null}
                         {page ? (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-                                {pageChips(page).map((chip) => <Chip key={chip} tokens={tokens}>{chip}</Chip>)}
+                                {pageChips(t, lang, page).map((chip) => <Chip key={chip} tokens={tokens}>{chip}</Chip>)}
                             </div>
                         ) : null}
                         {page?.stretchable ? (
                             <div style={{ marginTop: 12 }}>
                                 <Toggle tokens={tokens} checked={stretch} onChange={(checked) => show(file, selected, checked)}>
-                                    Stretch between the lowest and highest sample
+                                    {t('Stretch between the lowest and highest sample')}
                                 </Toggle>
                             </div>
                         ) : null}
                         {shown ? (
                             <Meta tokens={tokens}>
                                 {shown.mode === 'stretch'
-                                    ? `samples from ${grouped(shown.low)} to ${grouped(shown.high)} spread over black to white${page?.nodata ? `; no-data (${page.nodata}) is transparent` : ''}`
-                                    : `drawn by TIFFRGBAImage, ${shown.width} × ${shown.height} on screen`}
+                                    ? `${t('samples from {low} to {high} spread over black to white', { low: grouped(shown.low, lang), high: grouped(shown.high, lang) })}${
+                                          page?.nodata ? `; ${t('no-data ({value}) is transparent', { value: page.nodata })}` : ''
+                                      }`
+                                    : t('drawn by TIFFRGBAImage, {width} × {height} on screen', { width: shown.width, height: shown.height })}
                             </Meta>
                         ) : null}
                         {shown ? (
                             <div style={{ marginTop: 14 }}>
-                                <SecondaryButton tokens={tokens} onClick={savePng}>Download this page as PNG</SecondaryButton>
+                                <SecondaryButton tokens={tokens} onClick={savePng}>{t('Download this page as PNG')}</SecondaryButton>
                             </div>
                         ) : null}
                         {shown?.tags ? (
                             <details style={{ marginTop: 14 }}>
-                                <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>ALL TAGS</summary>
+                                <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>{t('ALL TAGS')}</summary>
                                 <pre style={{ margin: '10px 0 0', maxHeight: 260, overflow: 'auto', fontFamily: tokens.mono, fontSize: 11.5, lineHeight: 1.55, color: tokens.codeText, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 9, padding: '10px 12px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                                     {shown.tags}
                                 </pre>
@@ -272,7 +289,7 @@ export function TiffViewerApp({ tokens, index, load }) {
                         ) : null}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample, or a TIFF of your own, to see its pages and tags.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample, or a TIFF of your own, to see its pages and tags.')}</Placeholder>
                 )
             }
             code={[
@@ -300,7 +317,7 @@ async function photoPixels(photo) {
     return { width, height, rgba: new Uint8Array(data.buffer) };
 }
 
-const THRESHOLDS = [[-1, "Otsu's, per page"], [100, '100'], [130, '130'], [160, '160'], [190, '190']];
+const THRESHOLDS = [[-1, msg("Otsu's, per page")], [100, '100'], [130, '130'], [160, '160'], [190, '190']];
 const RESOLUTIONS = [[150, '150 dpi'], [200, '200 dpi'], [300, '300 dpi']];
 
 const SCAN_WRAPPER = `// src/native/scan_archive.h (excerpt)
@@ -325,6 +342,7 @@ await m.ScanArchive.addPage(\`\${dir}/archive.tif\`, \`\${dir}/page.bits\`, widt
 const tiff = await m.getFileBytes(\`\${dir}/archive.tif\`);`;
 
 export function ScanArchiveApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [threshold, setThreshold] = useState(-1);
     const [dpi, setDpi] = useState(150);
     const [state, run] = useNativeTask(load);
@@ -363,26 +381,28 @@ export function ScanArchiveApp({ tokens, index, load }) {
     const result = state.status === 'ready' ? state.result : null;
     const bitBytes = result ? result.pages.reduce((total, page) => total + Math.ceil(page.width / 8) * page.height, 0) : 0;
     const smallest = result ? result.codecs.reduce((best, codec) => (codec.bytes < best.bytes ? codec : best)) : null;
-    const codecLabel = (codec) => (codec.name === 'AdobeDeflate' ? 'Deflate' : codec.name === 'None' ? 'Uncompressed' : codec.name);
+    const codecLabel = (codec) => (codec.name === 'AdobeDeflate' ? 'Deflate' : codec.name === 'None' ? t('Uncompressed') : codec.name);
     return (
         <AppCard
             tokens={tokens}
             id="tiff-scans"
             index={index}
             status={state.status}
-            pitch="Photograph a few pages, or use the two sample photos, and get one multi-page TIFF: each page is turned black and white with Otsu's threshold, then stored with CCITT Group 4, the coding of Group 4 fax. The two sample A4 pages take 19.6 KB in all, and nothing leaves this tab."
+            pitch={t("Photograph a few pages, or use the two sample photos, and get one multi-page TIFF: each page is turned black and white with Otsu's threshold, then stored with CCITT Group 4, the coding of Group 4 fax. The two sample A4 pages take 19.6 KB in all, and nothing leaves this tab.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="THRESHOLD" value={threshold} onChange={setThreshold} options={THRESHOLDS} />
-                        <Select tokens={tokens} label="RESOLUTION TAG" value={dpi} onChange={setDpi} options={RESOLUTIONS} />
+                        <Select tokens={tokens} label={t('THRESHOLD')} value={threshold} onChange={setThreshold} options={THRESHOLDS.map(([value, text]) => [value, t(text)])} />
+                        <Select tokens={tokens} label={t('RESOLUTION TAG')} value={dpi} onChange={setDpi} options={RESOLUTIONS} />
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => build(null)}>Archive the sample pages</RunButton>
-                        <FileButton tokens={tokens} accept="image/*" multiple busy={state.status === 'running'} onFiles={build}>Use your photos</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => build(null)}>{t('Archive the sample pages')}</RunButton>
+                        <FileButton tokens={tokens} accept="image/*" multiple busy={state.status === 'running'} onFiles={build}>{t('Use your photos')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        Your photos are decoded by this browser, scaled to at most {grouped(SCAN_SIDE)} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.
+                        {t('Your photos are decoded by this browser, scaled to at most {side} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.', {
+                            side: grouped(SCAN_SIDE, lang),
+                        })}
                     </Hint>
                 </div>
             }
@@ -392,32 +412,44 @@ export function ScanArchiveApp({ tokens, index, load }) {
                 ) : result ? (
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 18 }}>
-                            <Stat tokens={tokens} accent value={size(result.tiff.length)} label={`${result.pages.length} ${result.pages.length === 1 ? 'page' : 'pages'}, CCITT Group 4`} />
-                            <Stat tokens={tokens} value={times(bitBytes, result.tiff.length)} label="smaller than the same pages uncompressed" />
-                            {result.photoBytes ? <Stat tokens={tokens} value={times(result.photoBytes, result.tiff.length)} label="smaller than your photo files" /> : null}
+                            <Stat
+                                tokens={tokens}
+                                accent
+                                value={size(result.tiff.length, lang)}
+                                label={counted(t, lang, result.pages.length, msg('{count} page, CCITT Group 4'), msg('{count} pages, CCITT Group 4'))}
+                            />
+                            <Stat tokens={tokens} value={times(bitBytes, result.tiff.length, lang)} label={t('smaller than the same pages uncompressed')} />
+                            {result.photoBytes ? <Stat tokens={tokens} value={times(result.photoBytes, result.tiff.length, lang)} label={t('smaller than your photo files')} /> : null}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 10, marginBottom: 14 }}>
                             {result.pages.map((page) => (
                                 <div key={page.page} style={{ minWidth: 0 }}>
-                                    <Picture tokens={tokens} view={page.preview} label={`Archived page ${page.page}`} />
+                                    <Picture tokens={tokens} view={page.preview} label={t('Archived page {number}', { number: page.page })} />
                                     <div style={{ fontFamily: tokens.mono, fontSize: 10.5, color: tokens.textMuted, marginTop: 4, lineHeight: 1.5 }}>
-                                        {`p${page.page} · cut ${page.threshold} · ${((page.black / page.pixels) * 100).toFixed(1)}% black · ${size(page.bytes)}`}
+                                        {[
+                                            `p${page.page}`,
+                                            t('cut {value}', { value: page.threshold }),
+                                            t('{share} black', { share: percent(page.black / page.pixels, lang, 1) }),
+                                            size(page.bytes, lang),
+                                        ].join(' · ')}
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <Label tokens={tokens}>PAGE 1 AS A ONE-PAGE TIFF, BY CODEC</Label>
+                        <Label tokens={tokens}>{t('PAGE 1 AS A ONE-PAGE TIFF, BY CODEC')}</Label>
                         <Bars tokens={tokens} rows={result.codecs.map((codec) => ({ label: codecLabel(codec), bytes: codec.bytes, highlight: codec.name === 'CCITT Group 4' }))} />
                         <Meta tokens={tokens}>
-                            {`Smallest for this page: ${codecLabel(smallest)}. CCITT Group 3 and 4 are in the TIFF 6.0 specification; Deflate and ZSTD came later as extensions, so older TIFF readers may not open them.`}
+                            {t('Smallest for this page: {codec}. CCITT Group 3 and 4 are in the TIFF 6.0 specification; Deflate and ZSTD came later as extensions, so older TIFF readers may not open them.', {
+                                codec: codecLabel(smallest),
+                            })}
                         </Meta>
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 16 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(result.tiff, 'archive.tif', 'image/tiff')}>Download archive.tif</SecondaryButton>
-                            <span style={{ fontSize: 12.5, color: tokens.textMuted }}>{result.automatic ? "Threshold: Otsu's method, chosen per page." : 'Threshold: the same fixed value on every page.'}</span>
+                            <SecondaryButton tokens={tokens} onClick={() => download(result.tiff, 'archive.tif', 'image/tiff')}>{t('Download {file}', { file: 'archive.tif' })}</SecondaryButton>
+                            <span style={{ fontSize: 12.5, color: tokens.textMuted }}>{result.automatic ? t("Threshold: Otsu's method, chosen per page.") : t('Threshold: the same fixed value on every page.')}</span>
                         </div>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Archive the sample pages, or your own photos, to see each page in black and white and what each codec makes of it.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Archive the sample pages, or your own photos, to see each page in black and white and what each codec makes of it.')}</Placeholder>
                 )
             }
             code={[
@@ -433,36 +465,36 @@ ScanArchiveApp.appId = 'tiff-scans';
 const LAB = {
     0: {
         name: 'cells',
-        label: 'Fluorescent cells, 12-bit in 16-bit samples',
+        label: msg('Fluorescent cells, 12-bit in 16-bit samples'),
         unit: '',
         variants: [
-            ['Uncompressed', 1, 1, 0],
+            [msg('Uncompressed'), 1, 1, 0],
             ['PackBits', 32773, 1, 0],
             ['LZW', 5, 1, 0],
-            ['LZW + horizontal predictor', 5, 2, 0],
+            [msg('LZW + horizontal predictor'), 5, 2, 0],
             ['Deflate', 8, 1, 0],
-            ['Deflate + horizontal predictor', 8, 2, 0],
+            [msg('Deflate + horizontal predictor'), 8, 2, 0],
             ['ZSTD', 50000, 1, 0],
-            ['ZSTD + horizontal predictor', 50000, 2, 0],
-            ['LERC, exact', 34887, 1, 0],
-            ['LERC, error up to 8', 34887, 1, 8],
+            [msg('ZSTD + horizontal predictor'), 50000, 2, 0],
+            [msg('LERC, exact'), 34887, 1, 0],
+            [msg('LERC, error up to 8'), 34887, 1, 8],
         ],
     },
     1: {
         name: 'elevation',
-        label: 'Elevation in metres, 32-bit float',
+        label: msg('Elevation in metres, 32-bit float'),
         unit: ' m',
         variants: [
-            ['Uncompressed', 1, 1, 0],
+            [msg('Uncompressed'), 1, 1, 0],
             ['LZW', 5, 1, 0],
-            ['LZW + floating-point predictor', 5, 3, 0],
+            [msg('LZW + floating-point predictor'), 5, 3, 0],
             ['Deflate', 8, 1, 0],
-            ['Deflate + floating-point predictor', 8, 3, 0],
+            [msg('Deflate + floating-point predictor'), 8, 3, 0],
             ['ZSTD', 50000, 1, 0],
-            ['ZSTD + floating-point predictor', 50000, 3, 0],
-            ['LERC, exact', 34887, 1, 0],
-            ['LERC, error up to 0.1 m', 34887, 1, 0.1],
-            ['LERC, error up to 1 m', 34887, 1, 1],
+            [msg('ZSTD + floating-point predictor'), 50000, 3, 0],
+            [msg('LERC, exact'), 34887, 1, 0],
+            [msg('LERC, error up to 0.1 m'), 34887, 1, 0.1],
+            [msg('LERC, error up to 1 m'), 34887, 1, 1],
         ],
     },
 };
@@ -483,6 +515,7 @@ const run = JSON.parse(await lab.run(8, 3, 0, '/memfs/lab/deflate.tif'));
 // run.bytes: 287494, run.maxError: 0 (every sample came back exactly)`;
 
 export function CompressionLabApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [kind, setKind] = useState(1);
     const [state, run] = useNativeTask(load);
     const [saving, setSaving] = useState(null);
@@ -510,22 +543,22 @@ export function CompressionLabApp({ tokens, index, load }) {
     };
     const exact = result ? result.rows.filter((row) => row.maxError === 0) : [];
     const best = exact.length ? exact.reduce((low, row) => (row.bytes < low.bytes ? row : low)) : null;
-    const fidelity = (row) => (row.maxError === 0 ? 'exact' : `max error ${Number(row.maxError.toPrecision(3))}${LAB[result.kind].unit}`);
+    const fidelity = (row) => (row.maxError === 0 ? t('exact') : t('max error {value}', { value: `${precise(row.maxError, 3, lang)}${LAB[result.kind].unit}` }));
     return (
         <AppCard
             tokens={tokens}
             id="tiff-lab"
             index={index}
             status={state.status}
-            pitch="There is no best TIFF codec for scientific rasters, only a best one for each dataset. The module writes one raster with every codec in this build, reads each file back and compares every sample: here the floating-point predictor makes the elevation model 40% smaller with Deflate, while the horizontal predictor makes the noisy cells bigger."
+            pitch={t('There is no best TIFF codec for scientific rasters, only a best one for each dataset. The module writes one raster with every codec in this build, reads each file back and compares every sample: here the floating-point predictor makes the elevation model 40% smaller with Deflate, while the horizontal predictor makes the noisy cells bigger.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="RASTER, 512 × 512" value={kind} onChange={setKind} options={[[0, LAB[0].label], [1, LAB[1].label]]} />
+                    <Select tokens={tokens} label={t('RASTER, 512 × 512')} value={kind} onChange={setKind} options={[[0, t(LAB[0].label)], [1, t(LAB[1].label)]]} />
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Compress it every way</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Compress it every way')}</RunButton>
                     </div>
                     <Hint tokens={tokens}>
-                        Both rasters are generated in the module, so the sizes are the same on every machine. These are this data's sizes; other data will rank the codecs differently, and the same calls measure it. LERC can keep every sample, or trade a bounded error for size.
+                        {t("Both rasters are generated in the module, so the sizes are the same on every machine. These are this data's sizes; other data will rank the codecs differently, and the same calls measure it. LERC can keep every sample, or trade a bounded error for size.")}
                     </Hint>
                 </div>
             }
@@ -535,10 +568,27 @@ export function CompressionLabApp({ tokens, index, load }) {
                 ) : result ? (
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 18 }}>
-                            <Stat tokens={tokens} accent value={times(result.raw, best.bytes)} label={`smaller and exact: ${best.label}`} />
-                            <Stat tokens={tokens} value={size(result.raw)} label={`raw, ${result.dataset.bitsPerSample}-bit ${result.dataset.sampleFormat}, ${grouped(result.dataset.min)} to ${grouped(result.dataset.max)}${LAB[result.kind].unit}`} />
+                            <Stat tokens={tokens} accent value={times(result.raw, best.bytes, lang)} label={t('smaller and exact: {codec}', { codec: t(best.label) })} />
+                            <Stat
+                                tokens={tokens}
+                                value={size(result.raw, lang)}
+                                label={t('raw, {bits}-bit {format}, {low} to {high}', {
+                                    bits: result.dataset.bitsPerSample,
+                                    format: result.dataset.sampleFormat,
+                                    low: grouped(result.dataset.min, lang),
+                                    high: `${grouped(result.dataset.max, lang)}${LAB[result.kind].unit}`,
+                                })}
+                            />
                         </div>
-                        <Bars tokens={tokens} rows={result.rows.map((row) => ({ label: row.label, bytes: row.bytes, highlight: row === best, detail: `${size(row.bytes)} · ${times(result.raw, row.bytes)} · ${fidelity(row)}` }))} />
+                        <Bars
+                            tokens={tokens}
+                            rows={result.rows.map((row) => ({
+                                label: t(row.label),
+                                bytes: row.bytes,
+                                highlight: row === best,
+                                detail: `${size(row.bytes, lang)} · ${times(result.raw, row.bytes, lang)} · ${fidelity(row)}`,
+                            }))}
+                        />
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
                             {result.rows.map((row) => (
                                 <button
@@ -547,15 +597,15 @@ export function CompressionLabApp({ tokens, index, load }) {
                                     onClick={() => save(row)}
                                     style={{ background: 'none', border: `1px solid ${tokens.border}`, borderRadius: 7, padding: '4px 8px', color: tokens.accentText, fontFamily: tokens.mono, fontSize: 11, cursor: 'pointer' }}
                                 >
-                                    {`${row.label}.tif`}
+                                    {`${t(row.label)}.tif`}
                                 </button>
                             ))}
                         </div>
                         {saving ? <Failure tokens={tokens} message={saving} /> : null}
-                        <Meta tokens={tokens}>Every file was read back with libtiff and compared with the original, sample by sample. Sizes include the TIFF directory.</Meta>
+                        <Meta tokens={tokens}>{t('Every file was read back with libtiff and compared with the original, sample by sample. Sizes include the TIFF directory.')}</Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Pick a raster and compress it with every codec, to see sizes and which ones keep every sample.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Pick a raster and compress it with every codec, to see sizes and which ones keep every sample.')}</Placeholder>
                 )
             }
             code={[

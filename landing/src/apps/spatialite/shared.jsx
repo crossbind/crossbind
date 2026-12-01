@@ -1,12 +1,13 @@
 import { REPO_URL } from '../../data.js';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import { licenseUrlOf } from '../../ports/catalog.js';
-import { grouped } from '../controls.jsx';
+import { decimal, marked } from '../controls.jsx';
 
 export const MAX_ROWS = 2000;
 
-export const counted = (value, noun) => `${grouped(value)} ${noun}${value === 1 ? '' : 's'}`;
 // One run, timed with a clock browsers coarsen to about a tenth of a millisecond.
-export const once = (value) => (value < 0.1 ? '< 0.1 ms' : `${value.toFixed(1)} ms`);
+export const once = (value, lang) => (value < 0.1 ? `< ${marked('0.1', lang)} ms` : `${decimal(value, 1, lang)} ms`);
 // A wasm build puts the C++ type in front of an exception's message and keeps the text in cppMessage.
 const messageOf = (error) => error?.cppMessage ?? error?.message ?? String(error);
 export const withPlainErrors = (task) => async (m) => {
@@ -24,15 +25,16 @@ export function Stats({ children }) {
 // Serving SpatiaLite in this page conveys it and the LGPL libraries linked with it, so every app
 // links their sources and licenses.
 export function LicenseNote({ tokens }) {
+    const { t } = useI18n();
     const external = { target: '_blank', rel: 'noreferrer', style: { color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 } };
     return (
         <span>
-            {'Runs SpatiaLite, licensed MPL-1.1, GPL-2.0+ or LGPL-2.1+ at your choice, with GEOS and GNU libiconv under the LGPL: '}
-            <a href="https://www.gaia-gis.it/fossil/libspatialite/index" {...external}>source</a>
+            {`${t('Runs SpatiaLite, licensed MPL-1.1, GPL-2.0+ or LGPL-2.1+ at your choice, with GEOS and GNU libiconv under the LGPL:')} `}
+            <a href="https://www.gaia-gis.it/fossil/libspatialite/index" {...external}>{t('source')}</a>
             {' · '}
-            <a href={licenseUrlOf('spatialite')} {...external}>license</a>
+            <a href={licenseUrlOf('spatialite')} {...external}>{t('license')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/spatialite`} {...external}>build recipe</a>
+            <a href={`${REPO_URL}/tree/main/ports/spatialite`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }
@@ -139,7 +141,7 @@ export function GeoMap({ tokens, view, layers, onPick, label }) {
 export const PRESETS = [
     {
         id: 'hexbin',
-        label: 'Points per hexagon',
+        label: msg('Points per hexagon'),
         sql: `SELECT h.id, count(*) AS pois, h.geom
 FROM hexagons AS h JOIN pois AS p ON p.ROWID IN (
     SELECT ROWID FROM SpatialIndex WHERE f_table_name = 'pois' AND search_frame = h.geom)
@@ -148,7 +150,7 @@ GROUP BY h.id ORDER BY pois DESC, h.id`,
     },
     {
         id: 'knn',
-        label: 'Five nearest to Ankara',
+        label: msg('Five nearest to Ankara'),
         sql: `SELECT k.pos, p.id, p.kind, CAST(Round(k.distance_m) AS INTEGER) AS metres, p.geom
 FROM KNN2 AS k JOIN pois AS p ON p.id = k.fid
 WHERE k.f_table_name = 'pois' AND k.ref_geometry = MakePoint(32.8597, 39.9334, 4326)
@@ -157,7 +159,7 @@ ORDER BY k.pos`,
     },
     {
         id: 'within',
-        label: 'Within 25 km of Istanbul',
+        label: msg('Within 25 km of Istanbul'),
         sql: `SELECT id, kind, CAST(Round(ST_Distance(geom, MakePoint(28.9784, 41.0082, 4326), 1)) AS INTEGER) AS metres, geom
 FROM pois
 WHERE ROWID IN (SELECT ROWID FROM SpatialIndex WHERE f_table_name = 'pois'
@@ -167,20 +169,20 @@ ORDER BY metres`,
     },
     {
         id: 'dissolve',
-        label: "Izmir's parks, 5 km around",
+        label: msg("Izmir's parks, 5 km around"),
         sql: `SELECT parks, NumGeometries(zones) AS zones, Round(ST_Area(zones) / 1e6, 1) AS km2, ST_Transform(zones, 4326) AS geom
 FROM (SELECT count(*) AS parks, ST_Union(ST_Buffer(ST_Transform(geom, 32635), 5000)) AS zones
       FROM pois WHERE kind = 'park' AND city = 'Izmir')`,
     },
     {
         id: 'voronoi',
-        label: "Ankara's schools, Voronoi",
+        label: msg("Ankara's schools, Voronoi"),
         sql: `SELECT schools, NumGeometries(cells) AS cells, cells AS geom
 FROM (SELECT count(*) AS schools, VoronojDiagram(ST_Collect(geom)) AS cells FROM pois WHERE kind = 'school' AND city = 'Ankara')`,
     },
     {
         id: 'utm',
-        label: 'Bursa in UTM zone 35N',
+        label: msg('Bursa in UTM zone 35N'),
         sql: `SELECT id, kind, X(utm) AS easting, Y(utm) AS northing, utm AS geom
 FROM (SELECT id, kind, ST_Transform(geom, 32635) AS utm FROM pois WHERE city = 'Bursa' ORDER BY id LIMIT 5)`,
     },

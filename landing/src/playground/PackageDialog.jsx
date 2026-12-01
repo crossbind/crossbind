@@ -3,6 +3,8 @@ import { PACKAGES } from '../../../tooling/cloud/compiler/packages.js';
 import { MAX_PACKAGES } from '../../../tooling/cloud/compiler/validate.js';
 import Tabs from '../components/Tabs.jsx';
 import { TURBO, TitlePart, turboTokens } from '../components/turbo.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { PORTS } from '../ports/catalog.js';
 import { SOURCE_LABELS } from './ProjectPanel.jsx';
@@ -13,7 +15,7 @@ import { canAddPackage, usageOf } from '../../../tooling/learn/src/project.js';
 // the project from the side panel. The Turbo look draws this as a Turbo Vision dialog; what it does is the same.
 
 const SOURCES = Object.freeze([
-    { id: 'port', label: 'crossbind ports' },
+    { id: 'port', label: msg('crossbind ports') },
     { id: 'crate', label: 'crates.io' },
     { id: 'conan', label: 'ConanCenter' },
 ]);
@@ -22,14 +24,15 @@ const HIDDEN = {
     position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap',
 };
 
-const matches = (pkg, query) => `${pkg.name} ${pkg.summary}`.toLowerCase().includes(query.trim().toLowerCase());
+// A summary is searched in the page's language, as the list shows it.
+const matches = (pkg, query, { lang, t }) => `${pkg.name} ${t(pkg.summary)}`.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang));
 
 // A port's own version is its library's (the Libraries catalog), not its npm package's.
 const MAX_HEIGHT = 'min(80vh, 680px)';
 
 const versionOf = (pkg) => (pkg.source === 'port' ? PORTS.find(({ family }) => family === pkg.name)?.nativeVersion : null) ?? pkg.version;
 
-function modernLook(tokens) {
+function modernLook(tokens, t) {
     return {
         code: tokens,
         dialog: {
@@ -46,7 +49,7 @@ function modernLook(tokens) {
         tab: undefined,
         tabLabel: (label, count) => `${label} ${count}`,
         add: (added) => ({
-            label: added ? 'Added' : 'Add', style: { borderRadius: 7, border: `1px solid ${tokens.borderStrong}`, color: added ? tokens.accentText : tokens.text },
+            label: added ? t('Added') : t('Add'), style: { borderRadius: 7, border: `1px solid ${tokens.borderStrong}`, color: added ? tokens.accentText : tokens.text },
         }),
         usage: {
             background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 8, color: tokens.codeText,
@@ -83,6 +86,7 @@ function turboLook(tokens) {
 }
 
 function Usage({ look, pkg }) {
+    const { t } = useI18n();
     const [copied, setCopied] = useState(false);
     const { inMain, line } = usageOf(pkg);
     const copy = () => navigator.clipboard?.writeText(line).then(() => setCopied(true), () => undefined);
@@ -92,9 +96,9 @@ function Usage({ look, pkg }) {
                 display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12, color: look.muted, marginBottom: 6,
             }}
             >
-                <span>{inMain ? `Goes into main.js when you add ${pkg.name}` : 'Goes into your C++ under native/'}</span>
+                <span>{inMain ? t('Goes into main.js when you add {name}', { name: pkg.name }) : t('Goes into your C++ under native/')}</span>
                 <button type="button" onClick={copy} style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: look.link, cursor: 'pointer' }}>
-                    {copied ? 'Copied' : 'Copy'}
+                    {copied ? t('Copied') : t('Copy')}
                 </button>
             </div>
             <div style={{
@@ -110,11 +114,13 @@ function Usage({ look, pkg }) {
 export default function PackageDialog({
     tokens, turbo = false, open, project, onAdd, onClose,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const ref = useRef(null);
     const [query, setQuery] = useState('');
     const [source, setSource] = useState(SOURCES[0].id);
     const [chosen, setChosen] = useState(null);
-    const look = turbo ? turboLook(tokens) : modernLook(tokens);
+    const look = turbo ? turboLook(tokens) : modernLook(tokens, t);
 
     // Native <dialog>, so the focus trap, Escape and inertness come from the platform, as PromptModal does.
     useEffect(() => {
@@ -124,11 +130,11 @@ export default function PackageDialog({
         if (!open && el.open) el.close();
     }, [open]);
 
-    const found = PACKAGES.filter((pkg) => matches(pkg, query));
+    const found = PACKAGES.filter((pkg) => matches(pkg, query, i18n));
     const shown = found.filter((pkg) => pkg.source === source);
     const focused = shown.find((pkg) => pkg.id === chosen) ?? shown[0];
     const full = !canAddPackage(project);
-    const tabs = SOURCES.map(({ id, label }) => ({ id, label: look.tabLabel(label, found.filter((pkg) => pkg.source === id).length, id === source) }));
+    const tabs = SOURCES.map(({ id, label }) => ({ id, label: look.tabLabel(t(label), found.filter((pkg) => pkg.source === id).length, id === source) }));
 
     return (
         <dialog
@@ -147,28 +153,28 @@ export default function PackageDialog({
                 position: 'relative', display: 'flex', flexDirection: 'column', maxHeight: 'inherit', ...look.frame,
             }}
             >
-                {turbo && <TitlePart background={TURBO.gray} color={TURBO.white} style={{ left: '50%', top: -14, transform: 'translateX(-50%)' }}>Add package</TitlePart>}
+                {turbo && <TitlePart background={TURBO.gray} color={TURBO.white} style={{ left: '50%', top: -14, transform: 'translateX(-50%)' }}>{t('Add package')}</TitlePart>}
                 <div style={{ display: 'flex', alignItems: 'center', padding: turbo ? '18px 20px 10px' : '18px 20px 12px' }}>
                     <h2 id="package-dialog-title" style={{ margin: 0, fontSize: 16, fontWeight: 600, ...(turbo ? HIDDEN : {}) }}>
-                        Add a package
+                        {t('Add a package')}
                     </h2>
                     {!turbo && <span style={{ flex: 1 }} />}
-                    {!turbo && <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', padding: 4, fontSize: 18, color: look.dim, cursor: 'pointer' }}>×</button>}
+                    {!turbo && <button type="button" onClick={onClose} aria-label={t('Close')} style={{ background: 'none', border: 'none', padding: 4, fontSize: 18, color: look.dim, cursor: 'pointer' }}>×</button>}
                 </div>
                 <div style={{ padding: '0 20px' }}>
                     <input
                         type="search"
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
-                        placeholder="Search"
-                        aria-label="Search packages"
+                        placeholder={t('Search')}
+                        aria-label={t('Search packages')}
                         spellcheck={false}
                         style={{
                             width: '100%', boxSizing: 'border-box', padding: '8px 12px', fontFamily: tokens.mono, fontSize: 13, ...look.input,
                         }}
                     />
                 </div>
-                <Tabs tokens={tokens} label="Where packages come from" tabs={tabs} panelId="package-list" active={source} onSelect={setSource} tabStyle={look.tab} style={{ padding: '12px 20px 8px', margin: 0, flexWrap: 'wrap' }} />
+                <Tabs tokens={tokens} label={t('Where packages come from')} tabs={tabs} panelId="package-list" active={source} onSelect={setSource} tabStyle={look.tab} style={{ padding: '12px 20px 8px', margin: 0, flexWrap: 'wrap' }} />
                 <ul
                     role="tabpanel"
                     id="package-list"
@@ -197,7 +203,7 @@ export default function PackageDialog({
                             >
                                 <span className="package-name" style={{ fontFamily: tokens.mono, fontSize: 13, fontWeight: turbo ? 400 : 600 }}>{pkg.name}</span>
                                 <span className="package-summary" style={{ fontSize: 13, color: look.dim }}>
-                                    {pkg.summary}
+                                    {t(pkg.summary)}
                                     <span className="package-version" style={{ color: look.muted, fontSize: 12 }}>{` · ${versionOf(pkg)}`}</span>
                                 </span>
                                 {added ? (
@@ -206,12 +212,12 @@ export default function PackageDialog({
                                     }}
                                     >
                                         <span aria-hidden={turbo}>{add.label}</span>
-                                        {turbo && <span style={HIDDEN}>Added</span>}
+                                        {turbo && <span style={HIDDEN}>{t('Added')}</span>}
                                     </span>
                                 ) : (
                                     <button
                                         type="button"
-                                        aria-label={`Add ${pkg.name}`}
+                                        aria-label={t('Add {name}', { name: pkg.name })}
                                         disabled={full}
                                         onClick={() => {
                                             setChosen(pkg.id);
@@ -228,9 +234,9 @@ export default function PackageDialog({
                             </li>
                         );
                     })}
-                    {shown.length === 0 && <li style={{ padding: '14px 20px', fontSize: 13, color: look.muted }}>{`No ${SOURCE_LABELS[source]} package matches.`}</li>}
+                    {shown.length === 0 && <li style={{ padding: '14px 20px', fontSize: 13, color: look.muted }}>{t('No {source} package matches.', { source: t(SOURCE_LABELS[source]) })}</li>}
                 </ul>
-                {full && <p style={{ margin: 0, padding: '10px 20px 0', fontSize: 12.5, color: look.muted }}>{`A project uses ${MAX_PACKAGES} packages at most.`}</p>}
+                {full && <p style={{ margin: 0, padding: '10px 20px 0', fontSize: 12.5, color: look.muted }}>{t('A project uses {count} packages at most.', { count: MAX_PACKAGES })}</p>}
                 {focused && <Usage key={focused.id} look={look} pkg={focused} />}
                 {turbo && (
                     <div style={{ display: 'flex', justifyContent: 'center', padding: '0 20px 18px' }}>
@@ -238,13 +244,13 @@ export default function PackageDialog({
                             fontFamily: tokens.mono, fontSize: 13, padding: '0 18px', border: 'none', background: TURBO.green, color: TURBO.black, boxShadow: `6px 6px 0 ${TURBO.black}`, cursor: 'pointer',
                         }}
                         >
-                            OK
+                            {t('OK')}
                         </button>
                     </div>
                 )}
                 {/* Turbo Vision's close box, last so the dialog still opens with the search focused. */}
                 {turbo && (
-                    <button type="button" onClick={onClose} aria-label="Close" className="turbo-close" style={{
+                    <button type="button" onClick={onClose} aria-label={t('Close')} className="turbo-close" style={{
                         position: 'absolute', left: 8, top: -14, padding: '0 4px', border: 'none', color: TURBO.white, font: 'inherit', lineHeight: 'inherit', whiteSpace: 'pre', cursor: 'pointer',
                     }}
                     >

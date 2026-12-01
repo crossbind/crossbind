@@ -3,6 +3,7 @@ import RunnableExample from '../apps/RunnableExample.jsx';
 import Disclosure from '../components/Disclosure.jsx';
 import DocCode from './DocCode.jsx';
 import ReleaseMeta from '../changelog/ReleaseMeta.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 
 // One renderer for every guide page: pages are data (src/guide/pages/*.js), this turns their
@@ -49,7 +50,10 @@ function List({ tokens, ordered, items }) {
     );
 }
 
-function Callout({ tokens, tone, title, text }) {
+function Callout({
+    tokens, tone, title, text, hreflang,
+}) {
+    const { t } = useI18n();
     const accent = tone === 'warn' ? tokens.warn : tokens.accentText;
     return (
         <div style={{
@@ -67,9 +71,9 @@ function Callout({ tokens, tone, title, text }) {
             {/* Titles here are sentence-length, so unlike gdal3.js's short "NOTE" label this one
                 is not uppercased - a shouted sentence is harder to read than the text under it. */}
             <div style={{ fontFamily: tokens.mono, fontSize: 11, letterSpacing: 0.6, color: accent, marginBottom: 6 }}>
-                {title || (tone === 'warn' ? 'Watch out' : 'Note')}
+                {title || (tone === 'warn' ? t('Watch out') : t('Note'))}
             </div>
-            {inline(text, tokens)}
+            {inline(text, tokens, undefined, hreflang)}
         </div>
     );
 }
@@ -133,6 +137,8 @@ function Table({ tokens, head, rows }) {
 const NAME_CODE = { background: 'none', border: 0, padding: 0 };
 
 function Entries({ tokens, items }) {
+    const { t } = useI18n();
+
     return (
         <dl style={{ margin: '16px 0 28px', borderTop: `1px solid ${tokens.borderStrong}` }}>
             {items.map((item, i) => (
@@ -149,7 +155,7 @@ function Entries({ tokens, items }) {
                     {item.default && (
                         <dd style={{ margin: '3px 0 0', fontSize: 13.5, lineHeight: 1.6, color: tokens.textDim }}>
                             <span style={{ marginRight: 8, fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.3, color: tokens.textMuted }}>
-                                Default
+                                {t('Default')}
                             </span>
                             {inline(item.default, tokens)}
                         </dd>
@@ -217,7 +223,7 @@ export default function Article({ tokens, blocks }) {
             case 'code':
                 return <DocCode key={key} tokens={tokens} file={block.file} code={block.code} />;
             case 'callout':
-                return <Callout key={key} tokens={tokens} tone={block.tone} title={block.title} text={block.text} />;
+                return <Callout key={key} tokens={tokens} tone={block.tone} title={block.title} text={block.text} hreflang={block.hreflang} />;
             case 'table':
                 return <Table key={key} tokens={tokens} head={block.head} rows={block.rows} />;
             case 'entries':

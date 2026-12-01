@@ -113,7 +113,7 @@ const menuPanelStyle = (tokens) => ({
     zIndex: 6,
 });
 
-const menuItemStyle = (tokens, current) => ({
+export const menuItemStyle = (tokens, current) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',

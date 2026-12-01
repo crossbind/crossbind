@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { appOf } from './appList.js';
 
 // The chrome every library app shares: what it does, the controls, one run button, the result,
 // and the code that produced it. Nothing native loads until the visitor presses run; the first
 // press downloads the library's WebAssembly, later presses reuse it.
 
-export const megabytes = (bytes) => `${Math.round((bytes / 1024 / 1024) * 10) / 10} MB`;
+// In the page's language: 1.2 MB in English, 1,2 MB in Turkish.
+export const megabytes = (bytes, lang = 'en') => `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1, useGrouping: false }).format(bytes / 1024 / 1024)} MB`;
 
 // A run is one async task against the booted module; the card only tracks where it stands.
 export function useNativeTask(load) {
@@ -52,6 +54,7 @@ export const fieldStyle = (tokens) => ({
 });
 
 export function RunButton({ tokens, busy, onClick, children }) {
+    const { t } = useI18n();
     return (
         <button
             type="button"
@@ -70,7 +73,7 @@ export function RunButton({ tokens, busy, onClick, children }) {
                 cursor: busy ? 'progress' : 'pointer',
             }}
         >
-            {busy ? 'Running…' : children}
+            {busy ? t('Running…') : children}
         </button>
     );
 }
@@ -81,6 +84,7 @@ export function Failure({ tokens, message }) {
 
 // Its id is the anchor the Examples page links to; its title comes from appList.js.
 export default function AppCard({ tokens, id, index, pitch, status, note, controls, output, code }) {
+    const { lang, t } = useI18n();
     const { title } = appOf(id);
     return (
         <article
@@ -89,8 +93,10 @@ export default function AppCard({ tokens, id, index, pitch, status, note, contro
             data-status={status}
             style={{ border: `1px solid ${tokens.borderStrong}`, borderRadius: 16, background: tokens.panel, padding: 'clamp(16px, 2.5vw, 24px)', minWidth: 0, scrollMarginTop: 90 }}
         >
-            <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.4, color: tokens.textMuted, marginBottom: 10 }}>{`APP ${String(index + 1).padStart(2, '0')}`}</div>
-            <h3 style={{ fontSize: 21, fontWeight: 600, letterSpacing: -0.4, margin: '0 0 8px', color: tokens.text }}>{title}</h3>
+            <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.4, color: tokens.textMuted, marginBottom: 10 }}>
+                {t('App {number}', { number: String(index + 1).padStart(2, '0') }).toLocaleUpperCase(lang)}
+            </div>
+            <h3 style={{ fontSize: 21, fontWeight: 600, letterSpacing: -0.4, margin: '0 0 8px', color: tokens.text }}>{t(title)}</h3>
             <p style={{ fontSize: 14.5, lineHeight: 1.6, color: tokens.textDim, margin: '0 0 20px', maxWidth: 680 }}>{pitch}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 22, alignItems: 'start' }}>
                 <div style={{ minWidth: 0 }}>
@@ -101,7 +107,9 @@ export default function AppCard({ tokens, id, index, pitch, status, note, contro
             </div>
             {code?.length ? (
                 <details style={{ marginTop: 18 }}>
-                    <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>SHOW THE CODE</summary>
+                    <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>
+                        {t('Show the code').toLocaleUpperCase(lang)}
+                    </summary>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 14, marginTop: 14 }}>
                         {code.map((entry) => <Source key={entry.file} tokens={tokens} file={entry.file} code={entry.code} />)}
                     </div>

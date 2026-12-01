@@ -121,6 +121,17 @@ test('asks a first sign-in with GitHub or with Apple before it makes an account,
     assert.deepEqual(await rows(db, 'SELECT (SELECT count(1) FROM users) AS users, (SELECT count(1) FROM identities) AS identities'), [{ users: 0, identities: 0 }]);
 });
 
+test('a first sign-in started on a translated playground goes back to it once the account is made', async () => {
+    const { send } = setup();
+    const person = browser(send);
+
+    const asked = await person.signIn('github', '?next=playground-tr');
+    const made = await person.post('/account/new');
+
+    assert.equal(asked.headers.get('location'), `${API}/login?next=playground-tr`);
+    assert.deepEqual([made.status, made.headers.get('location')], [303, `${SITE}/tr/playground/#login=ok`]);
+});
+
 test('makes the account on "Make a new account", signs it in, and goes where the sign-in was to return', async () => {
     const { db, send } = setup();
     const [first, second] = [browser(send), browser(send)];

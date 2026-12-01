@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, RunButton, useNativeTask } from '../AppCard.jsx';
-import { Meta, Placeholder, SecondaryButton, Stat } from '../controls.jsx';
-import { counted, LicenseNote, once, Stats, withPlainErrors } from './shared.jsx';
+import { counted, marked, Meta, Placeholder, SecondaryButton, Stat } from '../controls.jsx';
+import { LicenseNote, once, Stats, withPlainErrors } from './shared.jsx';
 
 const GRID = 20;
 
@@ -33,13 +35,14 @@ function walk(streets, start, ids) {
 }
 
 function StreetGrid({ tokens, streets, closed, ends, fastest, fewest, onNode, onStreet }) {
+    const { lang, t } = useI18n();
     const line = ([, from, to]) => ({ x1: gx(from), y1: gy(from), x2: gx(to), y2: gy(to) });
     const polyline = (nodes) => nodes.map((node, at) => `${at ? 'L' : 'M'}${gx(node)} ${gy(node)}`).join('');
     return (
         <svg
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             role="img"
-            aria-label="The street grid with the fastest route and the route through the fewest streets"
+            aria-label={t('The street grid with the fastest route and the route through the fewest streets')}
             style={{ display: 'block', width: '100%', maxWidth: 520, height: 'auto', margin: '0 auto', background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}
         >
             {[...streets.values()].map((street) =>
@@ -53,7 +56,7 @@ function StreetGrid({ tokens, streets, closed, ends, fastest, fewest, onNode, on
             {fastest ? <path d={polyline(fastest)} fill="none" stroke={tokens.accent} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" /> : null}
             {[...streets.values()].map((street) => (
                 <line key={`hit${street[0]}`} {...line(street)} stroke="transparent" strokeWidth={12} style={{ cursor: 'pointer' }} onClick={() => onStreet(street[0])}>
-                    <title>{`Street ${street[0]}, ${street[3]} min${closed.has(street[0]) ? ', closed' : ''}`}</title>
+                    <title>{`${t('Street {id}, {minutes} min', { id: street[0], minutes: marked(street[3], lang) })}${closed.has(street[0]) ? `, ${t('closed')}` : ''}`}</title>
                 </line>
             ))}
             {Array.from({ length: GRID * GRID }, (_, at) => at + 1).map((node) => (
@@ -95,6 +98,7 @@ await planner.closeStreets('[381, 401, 39]');   // CreateRouting runs again with
 JSON.parse(await planner.route(1, 400, false)).rows[0][5];   // 47.75`;
 
 export function SqlRouting({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const session = useRef(null);
     const [ends, setEnds] = useState([1, GRID * GRID]);
@@ -160,26 +164,28 @@ export function SqlRouting({ tokens, index, load }) {
             id="spatialite-routing"
             index={index}
             status={state.status}
-            pitch="CreateRouting turns a table of streets into a routing network, and a SELECT on it returns the shortest path. This grid has 400 intersections and 718 two-way streets that take 1 to 2 minutes each; the darker a street, the slower. Click two intersections to route between them, click a street to close it: SpatiaLite rebuilds the network and the query runs again, all inside SQLite in this tab."
+            pitch={t('CreateRouting turns a table of streets into a routing network, and a SELECT on it returns the shortest path. This grid has 400 intersections and 718 two-way streets that take 1 to 2 minutes each; the darker a street, the slower. Click two intersections to route between them, click a street to close it: SpatiaLite rebuilds the network and the query runs again, all inside SQLite in this tab.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ fontSize: 13.5, lineHeight: 1.6, color: tokens.textDim }}>
                         {session.current
-                            ? `A is intersection ${ends[0]}, B is ${ends[1]}. The next intersection you click moves ${moving ? 'B' : 'A'}.`
-                            : 'The first route runs from the bottom-left corner to the top-right one.'}
+                            ? t('A is intersection {a}, B is {b}. The next intersection you click moves {end}.', { a: ends[0], b: ends[1], end: moving ? 'B' : 'A' })
+                            : t('The first route runs from the bottom-left corner to the top-right one.')}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                         <RunButton tokens={tokens} busy={busy} onClick={() => solve(ends, closed)}>
-                            Route
+                            {t('Route')}
                         </RunButton>
                         {closed.size ? (
                             <SecondaryButton tokens={tokens} disabled={busy} onClick={reopen}>
-                                {`Reopen ${counted(closed.size, 'street')}`}
+                                {counted(t, lang, closed.size, msg('Reopen {count} street'), msg('Reopen {count} streets'))}
                             </SecondaryButton>
                         ) : null}
                     </div>
-                    <Meta tokens={tokens} flush>The solid line is the fastest route, by travel time; the dashed one passes the fewest streets. Closed streets are dashed and thin.</Meta>
+                    <Meta tokens={tokens} flush>
+                        {t('The solid line is the fastest route, by travel time; the dashed one passes the fewest streets. Closed streets are dashed and thin.')}
+                    </Meta>
                 </div>
             }
             output={
@@ -199,17 +205,28 @@ export function SqlRouting({ tokens, index, load }) {
                         />
                         {done.fastest.found ? (
                             <Stats>
-                                <Stat tokens={tokens} size={24} accent value={`${done.fastest.cost} min`} label={`fastest, ${counted(done.fastest.ids.length, 'street')}`} />
-                                <Stat tokens={tokens} size={24} value={counted(done.fewest.ids.length, 'street')} label={`fewest, ${done.fewest.minutes} min`} />
-                                <Stat tokens={tokens} size={24} value={once(done.ms)} label="both routes" />
-                                {done.rebuild !== null ? <Stat tokens={tokens} size={24} value={once(done.rebuild)} label="CreateRouting, twice" /> : null}
+                                <Stat
+                                    tokens={tokens}
+                                    size={24}
+                                    accent
+                                    value={`${marked(done.fastest.cost, lang)} min`}
+                                    label={counted(t, lang, done.fastest.ids.length, msg('fastest, {count} street'), msg('fastest, {count} streets'))}
+                                />
+                                <Stat
+                                    tokens={tokens}
+                                    size={24}
+                                    value={counted(t, lang, done.fewest.ids.length, msg('{count} street'), msg('{count} streets'))}
+                                    label={t('fewest, {minutes} min', { minutes: marked(done.fewest.minutes, lang) })}
+                                />
+                                <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('both routes')} />
+                                {done.rebuild !== null ? <Stat tokens={tokens} size={24} value={once(done.rebuild, lang)} label={t('CreateRouting, twice')} /> : null}
                             </Stats>
                         ) : (
-                            <Meta tokens={tokens} flush>{`No route from A to B: SpatiaLite answers "${done.fastest.reason}". Reopen a street next to B.`}</Meta>
+                            <Meta tokens={tokens} flush>{t('No route from A to B: SpatiaLite answers "{reason}". Reopen a street next to B.', { reason: done.fastest.reason })}</Meta>
                         )}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Route to draw the street grid; then click intersections and streets.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Route to draw the street grid; then click intersections and streets.')}</Placeholder>
                 )
             }
             code={[

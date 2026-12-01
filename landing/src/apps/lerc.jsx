@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
+import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat } from './controls.jsx';
 
 // The LERC apps on /ports/lerc/. Each one drives landing/demos/lib-lerc, whose index.html checks the
 // same calls against numbers from Esri's Python wrapper over a native build of LERC 4.2.0, and numpy,
@@ -18,17 +20,16 @@ const BUDGETS = [
     { value: 5, label: '5 m' },
 ];
 const TERRAINS = [
-    [0, 'Mountains, 30 m cells (15 km)'],
-    [1, 'Lowland, 2 m cells (1 km)'],
+    [0, msg('Mountains, 30 m cells (15 km)')],
+    [1, msg('Lowland, 2 m cells (1 km)')],
 ];
 const INTEGER_TYPES = ['int8', 'uint8', 'int16', 'uint16', 'int32', 'uint32'];
 
-const times = (numerator, denominator) => `${(numerator / denominator).toFixed(2)}×`;
+const times = (numerator, denominator, lang) => `${decimal(numerator / denominator, 2, lang)}×`;
 const floats = (bytes) => new Float32Array(bytes.slice().buffer);
-const percent = (part, whole) => `${Math.round((part / whole) * 1000) / 10}%`;
-const short = (value) => String(Number(value.toPrecision(6)));
+const short = (value, lang) => precise(value, 6, lang);
 // Five significant digits, so an error just under its budget never rounds up to the budget itself.
-const measured = (value) => (value === 0 ? '0' : value.toPrecision(5));
+const measured = (value, lang) => (value === 0 ? '0' : marked(value.toPrecision(5), lang));
 
 const rgbOf = (hex) => {
     const value = Number.parseInt(hex.replace('#', ''), 16);
@@ -122,11 +123,12 @@ function Picture({ tokens, pixels, width, height, label, children }) {
 }
 
 function Bar({ tokens, label, bytes, largest, highlight, note, onClick, selected }) {
+    const { lang } = useI18n();
     const body = (
         <>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: tokens.textDim, marginBottom: 5 }}>
                 <span style={{ color: selected ? tokens.accentText : tokens.textDim, fontWeight: selected ? 600 : 400 }}>{label}</span>
-                <span style={{ fontFamily: tokens.mono, color: highlight ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{note ?? `${grouped(bytes)} B`}</span>
+                <span style={{ fontFamily: tokens.mono, color: highlight ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{note ?? `${grouped(bytes, lang)} B`}</span>
             </div>
             <div style={{ height: 10, borderRadius: 5, background: tokens.pillBg, border: `1px solid ${tokens.border}`, overflow: 'hidden' }}>
                 <div style={{ width: `${Math.max(0.5, (bytes / largest) * 100)}%`, height: '100%', background: highlight ? tokens.accent : tokens.textMuted }} />
@@ -170,6 +172,7 @@ const back = JSON.parse(await lab.decompress('/memfs/lercapps/t.lerc', '/memfs/l
 // back.maxError 0.009521484375: every height within 1 cm`;
 
 export function TerrainSqueeze({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [terrain, setTerrain] = useState(0);
     const [chosen, setChosen] = useState(1);
     const [showOriginal, setShowOriginal] = useState(false);
@@ -207,26 +210,26 @@ export function TerrainSqueeze({ tokens, index, load }) {
             id="lerc-squeeze"
             index={index}
             status={state.status}
-            pitch="LERC stores a raster so that no value moves by more than the error you choose. Here a 512 × 512 elevation model is encoded at six budgets, from lossless to 5 m, then every height is decoded and compared with the original. Esri's own lerc package on npm and loaders.gl only decode it; this is Esri's C++ library, compiled by crossbind, encoding in your tab."
+            pitch={t("LERC stores a raster so that no value moves by more than the error you choose. Here a 512 × 512 elevation model is encoded at six budgets, from lossless to 5 m, then every height is decoded and compared with the original. Esri's own lerc package on npm and loaders.gl only decode it; this is Esri's C++ library, compiled by crossbind, encoding in your tab.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="TERRAIN" value={terrain} onChange={setTerrain} options={TERRAINS} />
+                    <Select tokens={tokens} label={t('TERRAIN')} value={terrain} onChange={setTerrain} options={TERRAINS.map(([value, text]) => [value, t(text)])} />
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Compress at every budget</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Compress at every budget')}</RunButton>
                     </div>
                     {result ? (
                         <div style={{ display: 'grid', gap: 11 }}>
-                            <Label tokens={tokens}>PICK A BUDGET</Label>
-                            <Bar tokens={tokens} label="float32, as stored in memory" bytes={RAW_BYTES} largest={RAW_BYTES} />
-                            {result.gzip === null ? null : <Bar tokens={tokens} label="gzip in this browser (lossless)" bytes={result.gzip} largest={RAW_BYTES} />}
+                            <Label tokens={tokens}>{t('PICK A BUDGET')}</Label>
+                            <Bar tokens={tokens} label={t('float32, as stored in memory')} bytes={RAW_BYTES} largest={RAW_BYTES} />
+                            {result.gzip === null ? null : <Bar tokens={tokens} label={t('gzip in this browser (lossless)')} bytes={result.gzip} largest={RAW_BYTES} />}
                             {result.rows.map((entry, position) => (
                                 <Bar
                                     key={entry.label}
                                     tokens={tokens}
-                                    label={entry.value ? `LERC within ${entry.label}` : 'LERC, lossless'}
+                                    label={entry.value ? t('LERC within {budget}', { budget: entry.label }) : t('LERC, lossless')}
                                     bytes={entry.bytes}
                                     largest={RAW_BYTES}
-                                    note={`${grouped(entry.bytes)} B · ${times(RAW_BYTES, entry.bytes)}`}
+                                    note={`${grouped(entry.bytes, lang)} B · ${times(RAW_BYTES, entry.bytes, lang)}`}
                                     highlight={position === chosen}
                                     selected={position === chosen}
                                     onClick={() => setChosen(position)}
@@ -234,9 +237,7 @@ export function TerrainSqueeze({ tokens, index, load }) {
                             ))}
                         </div>
                     ) : (
-                        <Hint tokens={tokens}>
-                            The terrain is generated in the module from integer noise, so the sizes are the same on every machine.
-                        </Hint>
+                        <Hint tokens={tokens}>{t('The terrain is generated in the module from integer noise, so the sizes are the same on every machine.')}</Hint>
                     )}
                 </div>
             }
@@ -246,27 +247,44 @@ export function TerrainSqueeze({ tokens, index, load }) {
                 ) : result ? (
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 16 }}>
-                            <Stat tokens={tokens} size={26} accent value={times(RAW_BYTES, row.bytes)} label={`smaller, ${row.value ? `within ${row.label}` : 'lossless'}`} />
-                            <Stat tokens={tokens} size={26} value={row.measured === 0 ? 'none' : `${measured(row.measured)} m`} label="largest error, measured" />
+                            <Stat
+                                tokens={tokens}
+                                size={26}
+                                accent
+                                value={times(RAW_BYTES, row.bytes, lang)}
+                                label={row.value ? t('smaller, within {budget}', { budget: row.label }) : t('smaller, lossless')}
+                            />
+                            <Stat tokens={tokens} size={26} value={row.measured === 0 ? t('none') : `${measured(row.measured, lang)} m`} label={t('largest error, measured')} />
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-                            <Picture tokens={tokens} pixels={relief} width={SIDE} height={SIDE} label={showOriginal ? 'Original relief' : `Relief after LERC, ${row.label.toLowerCase()}`} />
-                            <Picture tokens={tokens} pixels={moved} width={SIDE} height={SIDE} label="Where heights moved">
-                                {row.value ? `Where heights moved: clear is 0, full colour is ${row.label}` : 'Nothing moved: every bit is back'}
+                            <Picture
+                                tokens={tokens}
+                                pixels={relief}
+                                width={SIDE}
+                                height={SIDE}
+                                label={showOriginal ? t('Original relief') : t('Relief after LERC, {budget}', { budget: row.value ? row.label : t('lossless') })}
+                            />
+                            <Picture tokens={tokens} pixels={moved} width={SIDE} height={SIDE} label={t('Where heights moved')}>
+                                {row.value ? t('Where heights moved: clear is 0, full colour is {budget}', { budget: row.label }) : t('Nothing moved: every bit is back')}
                             </Picture>
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 14 }}>
                             <SecondaryButton tokens={tokens} pressed={showOriginal} onClick={() => setShowOriginal(!showOriginal)}>
-                                {showOriginal ? 'Showing the original' : 'Compare with the original'}
+                                {showOriginal ? t('Showing the original') : t('Compare with the original')}
                             </SecondaryButton>
-                            <SecondaryButton tokens={tokens} onClick={() => download(row.blob, `terrain-${row.label.replace(' ', '').toLowerCase()}.lerc`)}>Download the .lerc</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(row.blob, `terrain-${row.label.replace(' ', '').toLowerCase()}.lerc`)}>{t('Download the .lerc')}</SecondaryButton>
                         </div>
                         <Meta tokens={tokens}>
-                            {`all ${grouped(SIDE * SIDE)} heights decoded and compared · ${row.measured <= row.value ? 'within the budget' : 'OVER THE BUDGET'} · maxZError ${short(row.maxErrorUsed)} in the blob · encoded in ${Math.round(row.ms)} ms, decoded in ${Math.round(row.decodeMs)} ms`}
+                            {[
+                                t('all {count} heights decoded and compared', { count: grouped(SIDE * SIDE, lang) }),
+                                row.measured <= row.value ? t('within the budget') : t('OVER THE BUDGET'),
+                                t('maxZError {value} in the blob', { value: short(row.maxErrorUsed, lang) }),
+                                t('encoded in {encode} ms, decoded in {decode} ms', { encode: Math.round(row.ms), decode: Math.round(row.decodeMs) }),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Compress the terrain to see how size and error trade off, budget by budget.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Compress the terrain to see how size and error trade off, budget by budget.')}</Placeholder>
                 )
             }
             code={[
@@ -297,13 +315,14 @@ const info = JSON.parse(await m.LercInspector.inspect(path));
 const band = JSON.parse(await m.LercInspector.decodeBand(path, 0, '/memfs/b.f32', '/memfs/b.mask'));
 const values = new Float32Array((await m.getFileBytes('/memfs/b.f32')).buffer);`;
 
-const storedWith = (info) => {
-    if (info.maxZErrorUsed === 0) return 'none: lossless';
-    if (INTEGER_TYPES.includes(info.type) && info.maxZErrorUsed === 0.5) return '0.5: exact for integers';
-    return String(Number(info.maxZErrorUsed.toPrecision(3)));
+const storedWith = (t, lang, info) => {
+    if (info.maxZErrorUsed === 0) return t('none: lossless');
+    if (INTEGER_TYPES.includes(info.type) && info.maxZErrorUsed === 0.5) return t('0.5: exact for integers');
+    return precise(info.maxZErrorUsed, 3, lang);
 };
 
 export function LercInspectorApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [view, runView] = useNativeTask(load);
     const decode = async (m, path, band) => {
@@ -336,19 +355,19 @@ export function LercInspectorApp({ tokens, index, load }) {
             id="lerc-inspector"
             index={index}
             status={state.status}
-            pitch="ArcGIS elevation services send each tile as a LERC blob. Open one to read its header without decoding: size, data type, bands, how many pixels hold a value, the value range and the error it was stored with. Then decode a band and draw it. Legacy Lerc1 tiles, the kind ArcGIS Terrain 3D serves, open too."
+            pitch={t('ArcGIS elevation services send each tile as a LERC blob. Open one to read its header without decoding: size, data type, bands, how many pixels hold a value, the value range and the error it was stored with. Then decode a band and draw it. Legacy Lerc1 tiles, the kind ArcGIS Terrain 3D serves, open too.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Open the sample</RunButton>
-                        <FileButton tokens={tokens} accept=".lerc,.lerc1,.lerc2,.lrc,application/octet-stream" onFile={openFile}>Open your own .lerc</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Open the sample')}</RunButton>
+                        <FileButton tokens={tokens} accept=".lerc,.lerc1,.lerc2,.lrc,application/octet-stream" onFile={openFile}>{t('Open your own .lerc')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is written by the module: the lowland from the first app as an island, the sea below 56 m left out through LERC's validity mask. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.
+                        {t("The sample is written by the module: the lowland from the first app as an island, the sea below 56 m left out through LERC's validity mask. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.")}
                     </Hint>
                     {info && info.bands > 1 ? (
                         <div>
-                            <Label tokens={tokens}>BAND</Label>
+                            <Label tokens={tokens}>{t('BAND')}</Label>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                 {Array.from({ length: Math.min(info.bands, 16) }, (_, band) => (
                                     <SecondaryButton key={band} tokens={tokens} pressed={shown?.band === band} onClick={() => pick(band)}>
@@ -365,13 +384,13 @@ export function LercInspectorApp({ tokens, index, load }) {
                     <Failure tokens={tokens} message={state.message} />
                 ) : result ? (
                     <div>
-                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${result.name} · ${grouped(result.size)} B`}</div>
+                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${result.name} · ${grouped(result.size, lang)} B`}</div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
-                            <Stat tokens={tokens} size={26} accent value={info.codec} label="codec" />
-                            <Stat tokens={tokens} size={26} value={`${info.width} × ${info.height}`} label={info.depth > 1 ? `${info.depth} values per pixel` : 'pixels'} />
-                            <Stat tokens={tokens} size={26} value={info.type} label={info.bands === 1 ? '1 band' : `${info.bands} bands`} />
-                            <Stat tokens={tokens} size={26} value={percent(info.validPixels, info.width * info.height)} label="of pixels hold a value" />
-                            <Stat tokens={tokens} size={26} value={storedWith(info)} label="error it was stored with" />
+                            <Stat tokens={tokens} size={26} accent value={info.codec} label={t('codec')} />
+                            <Stat tokens={tokens} size={26} value={`${info.width} × ${info.height}`} label={info.depth > 1 ? t('{count} values per pixel', { count: info.depth }) : t('pixels')} />
+                            <Stat tokens={tokens} size={26} value={info.type} label={counted(t, lang, info.bands, msg('{count} band'), msg('{count} bands'))} />
+                            <Stat tokens={tokens} size={26} value={percent(info.validPixels / (info.width * info.height), lang)} label={t('of pixels hold a value')} />
+                            <Stat tokens={tokens} size={26} value={storedWith(t, lang, info)} label={t('error it was stored with')} />
                         </div>
                         {pixels ? (
                             <Picture
@@ -379,16 +398,23 @@ export function LercInspectorApp({ tokens, index, load }) {
                                 pixels={pixels}
                                 width={info.width}
                                 height={info.height}
-                                label={`Band ${shown.band + 1}: dark at ${short(shown.stats.min)}, light at ${short(shown.stats.max)}${shown.stats.valid < info.width * info.height ? ', hatched where there is no value' : ''}`}
+                                label={`${t('Band {band}: dark at {low}, light at {high}', { band: shown.band + 1, low: short(shown.stats.min, lang), high: short(shown.stats.max, lang) })}${
+                                    shown.stats.valid < info.width * info.height ? `, ${t('hatched where there is no value')}` : ''
+                                }`}
                             />
                         ) : null}
                         {view.status === 'failed' ? <Failure tokens={tokens} message={view.message} /> : null}
                         <Meta tokens={tokens}>
-                            {`header: values ${short(info.zMin)} to ${short(info.zMax)} · ${info.masks === 0 ? 'no mask' : info.masks === 1 ? 'one validity mask' : `${info.masks} validity masks`} · blob ${grouped(info.blobSize)} B${shown ? ` · band ${shown.band + 1} decoded in ${Math.round(shown.stats.ms)} ms, ${grouped(shown.stats.valid)} values` : ''}`}
+                            {[
+                                t('header: values {low} to {high}', { low: short(info.zMin, lang), high: short(info.zMax, lang) }),
+                                info.masks === 0 ? t('no mask') : counted(t, lang, info.masks, msg('one validity mask'), msg('{count} validity masks')),
+                                t('blob {size} B', { size: grouped(info.blobSize, lang) }),
+                                ...(shown ? [t('band {band} decoded in {ms} ms, {count} values', { band: shown.band + 1, ms: Math.round(shown.stats.ms), count: grouped(shown.stats.valid, lang) })] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample, or a .lerc tile of your own, to read its header and draw a band.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample, or a .lerc tile of your own, to read its header and draw a band.')}</Placeholder>
                 )
             }
             code={[
@@ -402,10 +428,10 @@ LercInspectorApp.appId = 'lerc-inspector';
 
 // `steps` names the grid the values sit on, when there is one for LERC to find.
 const DATASETS = [
-    { name: 'Terrain heights, in metres', tolerance: 0.01, within: '±1 cm' },
-    { name: 'Air temperature, read to 0.01 °C', tolerance: 0.005, within: '±0.005 °C', steps: '0.01' },
-    { name: 'Land-cover classes, whole numbers 0 to 8', tolerance: null },
-    { name: 'Random values between 0 and 1', tolerance: 0.01, within: '±0.01' },
+    { name: msg('Terrain heights, in metres'), tolerance: 0.01, within: '±1 cm' },
+    { name: msg('Air temperature, read to 0.01 °C'), tolerance: 0.005, within: '±0.005 °C', steps: '0.01' },
+    { name: msg('Land-cover classes, whole numbers 0 to 8'), tolerance: null },
+    { name: msg('Random values between 0 and 1'), tolerance: 0.01, within: '±0.01' },
 ];
 
 const VERSUS_WRAPPER = `// src/native/dataset_lab.h (excerpt): LERC within maxError, decoded back and compared
@@ -423,19 +449,21 @@ const gzipped = await new Response(new Blob([raw]).stream().pipeThrough(gzip)).a
 JSON.parse(await lab.compress(1, 0));       // lossless: 252,904 B
 JSON.parse(await lab.compress(1, 0.005));   // 235,281 B, largest error 0.0000019`;
 
-function verdict(gzip, lossless) {
-    if (gzip === null) return 'This browser has no CompressionStream, so there is no gzip to compare with.';
-    if (lossless < gzip) return `Lossless, LERC is ${Math.round((1 - lossless / gzip) * 100)}% smaller than gzip.`;
-    return `Lossless, gzip is ${Math.round((1 - gzip / lossless) * 100)}% smaller than LERC: long runs of the same whole number are what gzip does best.`;
+function verdict(t, lang, gzip, lossless) {
+    if (gzip === null) return t('This browser has no CompressionStream, so there is no gzip to compare with.');
+    if (lossless < gzip) return t('Lossless, LERC is {share} smaller than gzip.', { share: percent(1 - lossless / gzip, lang, 0) });
+    return t('Lossless, gzip is {share} smaller than LERC: long runs of the same whole number are what gzip does best.', { share: percent(1 - gzip / lossless, lang, 0) });
 }
 
-function nearNote(row) {
+function nearNote(t, lang, row) {
     if (!row.near) return '';
-    const found = row.steps && row.near.maxError < row.tolerance / 100 ? `: LERC found the ${row.steps} steps in the data and stored those` : '';
-    return ` Within ${row.within}, the largest error measured was ${measured(row.near.maxError)}${found}.`;
+    const values = { within: marked(row.within, lang), error: measured(row.near.maxError, lang), steps: marked(row.steps ?? '', lang) };
+    const found = row.steps && row.near.maxError < row.tolerance / 100;
+    return ` ${found ? t('Within {within}, the largest error measured was {error}: LERC found the {steps} steps in the data and stored those.', values) : t('Within {within}, the largest error measured was {error}.', values)}`;
 }
 
 export function LercVersusGzip({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const start = () =>
         run(async (m) => {
@@ -462,14 +490,14 @@ export function LercVersusGzip({ tokens, index, load }) {
             id="lerc-vs-gzip"
             index={index}
             status={state.status}
-            pitch="gzip sees a float32 raster as bytes; LERC sees the values. Four 512 × 512 rasters go through this browser's own gzip and through LERC, losslessly and within a stated tolerance. Terrain and measurements come out smaller with LERC; a map of whole-number classes is where gzip wins."
+            pitch={t("gzip sees a float32 raster as bytes; LERC sees the values. Four 512 × 512 rasters go through this browser's own gzip and through LERC, losslessly and within a stated tolerance. Terrain and measurements come out smaller with LERC; a map of whole-number classes is where gzip wins.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Compress all four</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Compress all four')}</RunButton>
                     </div>
                     <Hint tokens={tokens}>
-                        Each raster is 1,048,576 bytes of float32, generated in the module. The gzip bars come from this browser's CompressionStream and can differ a little between browsers; the LERC numbers are the same everywhere.
+                        {t("Each raster is 1,048,576 bytes of float32, generated in the module. The gzip bars come from this browser's CompressionStream and can differ a little between browsers; the LERC numbers are the same everywhere.")}
                     </Hint>
                 </div>
             }
@@ -482,20 +510,24 @@ export function LercVersusGzip({ tokens, index, load }) {
                             const largest = Math.max(row.gzip ?? 0, row.lossless.bytes, row.near?.bytes ?? 0);
                             return (
                                 <div key={row.name}>
-                                    <div style={{ fontSize: 13.5, fontWeight: 600, color: tokens.text, marginBottom: 9 }}>{row.name}</div>
+                                    <div style={{ fontSize: 13.5, fontWeight: 600, color: tokens.text, marginBottom: 9 }}>{t(row.name)}</div>
                                     <div style={{ display: 'grid', gap: 9 }}>
-                                        {row.gzip === null ? null : <Bar tokens={tokens} label="gzip, lossless" bytes={row.gzip} largest={largest} highlight={row.gzip < row.lossless.bytes} />}
-                                        <Bar tokens={tokens} label="LERC, lossless" bytes={row.lossless.bytes} largest={largest} highlight={row.gzip !== null && row.lossless.bytes < row.gzip} />
-                                        {row.near ? <Bar tokens={tokens} label={`LERC within ${row.within}`} bytes={row.near.bytes} largest={largest} /> : null}
+                                        {row.gzip === null ? null : <Bar tokens={tokens} label={t('gzip, lossless')} bytes={row.gzip} largest={largest} highlight={row.gzip < row.lossless.bytes} />}
+                                        <Bar tokens={tokens} label={t('LERC, lossless')} bytes={row.lossless.bytes} largest={largest} highlight={row.gzip !== null && row.lossless.bytes < row.gzip} />
+                                        {row.near ? <Bar tokens={tokens} label={t('LERC within {budget}', { budget: marked(row.within, lang) })} bytes={row.near.bytes} largest={largest} /> : null}
                                     </div>
-                                    <div style={{ fontSize: 12.5, lineHeight: 1.6, color: tokens.textDim, marginTop: 8 }}>{`${verdict(row.gzip, row.lossless.bytes)}${nearNote(row)}`}</div>
+                                    <div style={{ fontSize: 12.5, lineHeight: 1.6, color: tokens.textDim, marginTop: 8 }}>{`${verdict(t, lang, row.gzip, row.lossless.bytes)}${nearNote(t, lang, row)}`}</div>
                                 </div>
                             );
                         })}
-                        <Meta tokens={tokens}>{`every blob was decoded again; the lossless ones came back ${rows.every((row) => row.lossless.identical) ? 'bit for bit' : 'WITH DIFFERENCES'}`}</Meta>
+                        <Meta tokens={tokens}>
+                            {rows.every((row) => row.lossless.identical)
+                                ? t('every blob was decoded again; the lossless ones came back bit for bit')
+                                : t('every blob was decoded again; the lossless ones came back WITH DIFFERENCES')}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Compress the four rasters to compare gzip and LERC on each.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Compress the four rasters to compare gzip and LERC on each.')}</Placeholder>
                 )
             }
             code={[

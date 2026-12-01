@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Disclosure from '../components/Disclosure.jsx';
 import DocCode from '../guide/DocCode.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
 import { megabytes, RunButton } from './AppCard.jsx';
@@ -13,12 +15,13 @@ import { megabytes, RunButton } from './AppCard.jsx';
 const EXAMPLE_MODULES = import.meta.glob(['../../demos/lib-*/examples/*.js', '../../demos/lib-*/direct/examples/*.js']);
 
 const MODES = [
-    { key: 'cpp', label: 'With a C++ header' },
-    { key: 'js', label: 'JavaScript only' },
+    { key: 'cpp', label: msg('With a C++ header') },
+    { key: 'js', label: msg('JavaScript only') },
 ];
 
 // What the example prints, as the site build checked it, and a run button when this tab can run it.
 function Output({ tokens, mode, moduleId, init, loadExample, expected, runnable }) {
+    const { lang, t } = useI18n();
     const [state, setState] = useState({ status: 'idle' });
     const live = Boolean(runnable && loadExample && moduleId && isLive(moduleId));
     const run = async () => {
@@ -33,7 +36,7 @@ function Output({ tokens, mode, moduleId, init, loadExample, expected, runnable 
         }
     };
     const ran = state.status === 'ready';
-    const label = ran ? (state.matches ? 'PRINTED IN THIS TAB · SAME AS THE CHECKED OUTPUT' : 'PRINTED IN THIS TAB · DIFFERS FROM THE CHECKED OUTPUT') : 'PRINTS';
+    const label = (ran ? (state.matches ? t('Printed in this tab · same as the checked output') : t('Printed in this tab · differs from the checked output')) : t('Prints')).toLocaleUpperCase(lang);
     return (
         <div data-mode={mode} data-status={state.status} style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, overflow: 'hidden', background: tokens.codeBg, marginTop: -8 }}>
             <div
@@ -52,9 +55,9 @@ function Output({ tokens, mode, moduleId, init, loadExample, expected, runnable 
                 {live ? (
                     <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                         {state.status === 'idle' ? (
-                            <span style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.codeMuted }}>{`first run downloads ${megabytes(liveDemo(moduleId).bytes ?? 0)}`}</span>
+                            <span style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.codeMuted }}>{t('first run downloads {size}', { size: megabytes(liveDemo(moduleId).bytes ?? 0, lang) })}</span>
                         ) : null}
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={run}>Run in this tab</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={run}>{t('Run in this tab')}</RunButton>
                     </span>
                 ) : null}
             </div>
@@ -78,8 +81,9 @@ function Output({ tokens, mode, moduleId, init, loadExample, expected, runnable 
 }
 
 function ModeSwitch({ tokens, id, mode, onChange, impossible }) {
+    const { t } = useI18n();
     return (
-        <div role="tablist" aria-label="How the example calls the library" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '16px 0 0' }}>
+        <div role="tablist" aria-label={t('How the example calls the library')} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '16px 0 0' }}>
             {MODES.map((item) => {
                 const active = item.key === mode;
                 return (
@@ -103,9 +107,9 @@ function ModeSwitch({ tokens, id, mode, onChange, impossible }) {
                             color: active ? tokens.text : tokens.textDim,
                         }}
                     >
-                        {item.label}
+                        {t(item.label)}
                         {/* .tap-target is a flex box, which drops a leading space, so the gap is a margin. */}
-                        {item.key === 'js' && impossible ? <span style={{ color: tokens.textMuted, marginLeft: 5 }}>· not possible</span> : null}
+                        {item.key === 'js' && impossible ? <span style={{ color: tokens.textMuted, marginLeft: 5 }}>{`· ${t('not possible')}`}</span> : null}
                     </button>
                 );
             })}
@@ -115,6 +119,7 @@ function ModeSwitch({ tokens, id, mode, onChange, impossible }) {
 
 // Why the example cannot be written against the library's headers alone.
 function Impossible({ tokens, reason }) {
+    const { t } = useI18n();
     return (
         <div
             data-mode="js"
@@ -132,7 +137,7 @@ function Impossible({ tokens, reason }) {
                 overflowWrap: 'anywhere',
             }}
         >
-            <div style={{ fontFamily: tokens.mono, fontSize: 11, letterSpacing: 0.6, color: tokens.warn, marginBottom: 6 }}>Not possible from JavaScript alone</div>
+            <div style={{ fontFamily: tokens.mono, fontSize: 11, letterSpacing: 0.6, color: tokens.warn, marginBottom: 6 }}>{t('Not possible from JavaScript alone')}</div>
             {inline(reason, tokens)}
         </div>
     );

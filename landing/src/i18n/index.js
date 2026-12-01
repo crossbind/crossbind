@@ -1,0 +1,162 @@
+// The site's languages. English pages sit at the root and every other language under /<code>/. A page joins a
+// language only once all of it is translated, and a language joins the site only once every page is in it, so a reader
+// never lands on a half-translated page nor follows a link out of their language (test/i18n.test.mjs). `locale` writes
+// a date the language's way. Must stay importable from Node with no JSX: vite.config.js reads it.
+export const LANGUAGES = Object.freeze([
+    { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
+]);
+export const DEFAULT_LANGUAGE = 'en';
+
+// How a language writes numbers and dates: 1,234 in English, 1.234 in Turkish.
+export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).locale;
+
+// Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
+// browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
+const LOADERS = Object.freeze({ tr: () => import('./tr/index.js') });
+const loaded = new Map();
+
+export async function loadLanguage(lang) {
+    if (lang === DEFAULT_LANGUAGE || loaded.has(lang)) return;
+    if (!LOADERS[lang]) throw new Error(`The site has no catalog for the language ${lang}.`);
+    loaded.set(lang, (await LOADERS[lang]()).default);
+}
+
+export const loadLanguages = () => Promise.all(LANGUAGES.map(({ code }) => loadLanguage(code)));
+
+// A language's catalog (tr/index.js): its pages, its messages and the rest.
+export function catalogOf(lang) {
+    const catalog = loaded.get(lang);
+    if (!catalog) throw new Error(`The ${lang} catalog is not loaded: a page in ${lang} awaits loadLanguage('${lang}') before it renders.`);
+    return catalog;
+}
+
+// A page's address in a language, ending in the slash every page's address has (a page renders from its path without
+// it). Every page of the site is in every language (test/i18n.test.mjs), so this needs no catalog: the language menu of
+// an English page links the others' without loading them.
+export function pathIn(lang, path) {
+    const page = path.endsWith('/') ? path : `${path}/`;
+    return lang === DEFAULT_LANGUAGE ? page : `/${lang}${page}`;
+}
+
+// Marks a string kept in data as one to translate, leaving it as it is: test/i18n.test.mjs finds it by this call.
+export const msg = (text) => text;
+
+const pathOf = (url) => String(url).split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+
+// A page of a language's list, or one ending in /* for that page and every page under it, as /packages/* stands for
+// the page of every package.
+const holds = (page, path) => {
+    if (!page.endsWith('/*')) return pathOf(page) === path;
+    const base = pathOf(page.slice(0, -1));
+    return path === base || path.startsWith(`${base}/`);
+};
+
+// '/tr/guide/x/' -> { lang: 'tr', path: '/guide/x/' }; a path without a language prefix is English.
+export function splitLanguage(url = '/') {
+    const lang = LANGUAGES.find(({ code }) => code !== DEFAULT_LANGUAGE && (url === `/${code}` || url.startsWith(`/${code}/`)))?.code;
+    if (!lang) return { lang: DEFAULT_LANGUAGE, path: url };
+    return { lang, path: url.slice(lang.length + 1) || '/' };
+}
+
+export function isTranslated(lang, url) {
+    if (lang === DEFAULT_LANGUAGE) return true;
+    const path = pathOf(url);
+    return catalogOf(lang).pages.some((page) => holds(page, path));
+}
+
+// Where a link on a page in `lang` goes: the same language where the target is translated, else the English page.
+export function localizePath(lang, href) {
+    if (lang === DEFAULT_LANGUAGE || !href?.startsWith('/') || !isTranslated(lang, href)) return href;
+    return `/${lang}${href}`;
+}
+
+// A list fills its place as items separated by commas: "Web and Node.js, Android, iOS". A value that is a function of
+// the language, as a date is, gives its words in the language of the text it fills.
+const shown = (value, lang) => {
+    if (typeof value === 'function') return value(lang);
+    return Array.isArray(value) ? value.join(', ') : String(value);
+};
+const fillIn = (text, values, lang) => text.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? shown(values[name], lang) : whole));
+
+export function translate(lang, text, values) {
+    const own = (lang === DEFAULT_LANGUAGE ? undefined : catalogOf(lang).messages[text]) ?? text;
+    return values ? fillIn(own, values, lang) : own;
+}
+
+// A page's sentence with release data in it (a version, a count, a list of what npm serves) is a template the page
+// fills, so its translation is keyed by the template and outlasts every release. `prose` names the values that are
+// English text themselves, translated in turn. test/i18n.test.mjs finds the template by this call, as it does msg's.
+const FILLED = new Map();
+export function fill(template, values = {}, prose = []) {
+    const text = fillIn(template, values, DEFAULT_LANGUAGE);
+    FILLED.set(text, { template, values, prose });
+    return text;
+}
+
+// A guide sidebar group's name. A table of its own, as a group can share its English with a button: "Get started".
+export const sectionLabel = (lang, label) => (lang === DEFAULT_LANGUAGE ? label : (catalogOf(lang).sections[label] ?? label));
+
+// The fields a reader reads, of a page and of its blocks; the rest stay as written: ids, code, file names, an entry's
+// name and type. A field in neither list is reported, so a new kind of block cannot reach a page untranslated.
+const PROSE = new Set([
+    'title', 'headTitle', 'description', 'lede', 'text', 'items', 'head', 'rows', 'summary', 'label', 'default', 'part', 'intro', 'shown', 'note', 'impossible',
+]);
+const AS_WRITTEN = new Set([
+    'type', 'id', 'slug', 'path', 'href', 'section', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
+    'expected', 'init', 'version', 'license',
+]);
+// A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's
+// day and links), whose words the page has already, and the page's blocks in another language (`blocksIn(lang)`).
+const DATA = new Set(['extension', 'port', 'release', 'blocksIn']);
+// A text of inline code alone, as a table cell's `@crossbind/port-gdal-darwin`, or of a version alone, as the heading
+// v2.0.0-beta.84, reads the same in every language.
+const CODE_ONLY = /^(?:`[^`]+`[\s,]*)+$/;
+const VERSION_ONLY = /^v?\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?$/;
+const localizeLinks = (lang, text) => text.replace(/\]\(([^)\s]+)\)/g, (whole, target) => `](${localizePath(lang, target)})`);
+
+// A page in `lang`: its prose translated and its links kept in the language. A block marked `verbatim` keeps its words
+// as written: a package page's commit lines, English on purpose, and a release note already in the language. A page
+// that carries its blocks in the language (`blocksIn(lang)`, the changelog's translated notes) shows those. `report` hears of
+// a missing translation (`missing`), a field it does not know (`unknown`) and every key it used (`used`), for
+// test/i18n.test.mjs.
+export function localizePage(lang, page, report = {}) {
+    if (!page || lang === DEFAULT_LANGUAGE) return page;
+    const { messages } = catalogOf(lang);
+    // A sentence, or a filled one by its template, whose prose values are sentences in turn: filled ones too.
+    const sentence = (text) => {
+        if (CODE_ONLY.test(text) || VERSION_ONLY.test(text)) return text;
+        const filled = FILLED.get(text);
+        const key = filled?.template ?? text;
+        report.used?.(key);
+        if (!Object.hasOwn(messages, key)) report.missing?.(key);
+        if (!filled) return translate(lang, text);
+        const values = { ...filled.values };
+        for (const name of filled.prose) values[name] = Array.isArray(values[name]) ? values[name].map(sentence) : sentence(values[name]);
+        return translate(lang, key, values);
+    };
+    const walk = (value, field, isVerbatim) => {
+        if (DATA.has(field)) return value;
+        if (Array.isArray(value)) return value.map((item) => walk(item, field, isVerbatim));
+        if (value && typeof value === 'object') {
+            const inner = isVerbatim || value.verbatim === true;
+            // A prompt's code is the reader's own words to their coding agent, so it reads in the language like text.
+            const fieldOf = (key) => (key === 'code' && value.file === 'prompt' ? 'text' : key);
+            return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item, fieldOf(key), inner)]));
+        }
+        if (typeof value !== 'string' || !value || AS_WRITTEN.has(field)) return value;
+        if (!PROSE.has(field)) {
+            report.unknown?.(field, value);
+            return value;
+        }
+        return localizeLinks(lang, isVerbatim ? value : sentence(value));
+    };
+    const own = page.blocksIn?.(lang);
+    return walk(own ? { ...page, blocks: own } : page, '', false);
+}
+
+// The translated pages the prerenderer and the sitemap add to the English routes, out of the site's `routes`: /tr/,
+// then /tr/<page>/.
+export const translatedRoutes = (routes) => LANGUAGES
+    .filter(({ code }) => code !== DEFAULT_LANGUAGE)
+    .flatMap(({ code }) => [...new Set(['/', ...routes])].filter((route) => isTranslated(code, route)).map((route) => pathIn(code, route)));

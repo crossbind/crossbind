@@ -1,14 +1,15 @@
 import { REPO_URL } from '../../data.js';
+import { useI18n } from '../../i18n/context.jsx';
 import { licenseUrlOf } from '../../ports/catalog.js';
 import { Label } from '../AppCard.jsx';
-import { grouped } from '../controls.jsx';
+import { decimal, grouped } from '../controls.jsx';
 
 const DIRECTORY = '/memfs/gdalapps';
 
-export const size = (bytes) => {
-    if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(2)} MB`;
-    if (bytes >= 1e4) return `${(bytes / 1000).toFixed(1)} KB`;
-    return `${grouped(bytes)} B`;
+export const size = (bytes, lang) => {
+    if (bytes >= 1e6) return `${decimal(bytes / 1e6, 2, lang)} MB`;
+    if (bytes >= 1e4) return `${decimal(bytes / 1000, 1, lang)} KB`;
+    return `${grouped(bytes, lang)} B`;
 };
 const failed = (error) => (error?.message ?? String(error)).replace(/^std::[\w:]+: /, '').trim();
 // Native exceptions arrive as "std::runtime_error: <what>"; the card shows only the what.
@@ -31,9 +32,10 @@ export async function freshFolder(m, name) {
 }
 
 export function Segmented({ tokens, label, value, options, onChange, disabled }) {
+    const { lang } = useI18n();
     return (
         <div role="group" aria-label={label} style={{ minWidth: 0 }}>
-            <Label tokens={tokens}>{label.toUpperCase()}</Label>
+            <Label tokens={tokens}>{label.toLocaleUpperCase(lang)}</Label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {options.map(([id, text]) => (
                     <button
@@ -63,17 +65,18 @@ export function Segmented({ tokens, label, value, options, onChange, disabled })
 
 // Serving this module conveys GEOS and libiconv, which it links statically, so every app links their sources.
 export function LicenseNote({ tokens }) {
+    const { t } = useI18n();
     const external = { target: '_blank', rel: 'noreferrer', style: { color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 } };
     return (
         <span>
-            {'GDAL is MIT; this module also links GEOS and libiconv, which are LGPL: '}
-            <a href={licenseUrlOf('gdal')} {...external}>license</a>
+            {`${t('GDAL is MIT; this module also links GEOS and libiconv, which are LGPL:')} `}
+            <a href={licenseUrlOf('gdal')} {...external}>{t('license')}</a>
             {' · '}
-            <a href="https://github.com/libgeos/geos" {...external}>GEOS source</a>
+            <a href="https://github.com/libgeos/geos" {...external}>{t('GEOS source')}</a>
             {' · '}
-            <a href="https://www.gnu.org/software/libiconv/" {...external}>libiconv source</a>
+            <a href="https://www.gnu.org/software/libiconv/" {...external}>{t('libiconv source')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/gdal`} {...external}>build recipe</a>
+            <a href={`${REPO_URL}/tree/main/ports/gdal`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }

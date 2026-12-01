@@ -24,12 +24,13 @@ function CodeSpan({ tokens, style, children }) {
     );
 }
 
-function Link({ tokens, href, children }) {
+function Link({ tokens, href, hreflang, children }) {
     // Anything that is not a same-site path or an anchor leaves the tab it came from.
     const isExternal = !href.startsWith('/') && !href.startsWith('#');
     return (
         <a
             href={href}
+            hreflang={hreflang}
             target={isExternal ? '_blank' : undefined}
             rel={isExternal ? 'noreferrer' : undefined}
             style={{ color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 }}
@@ -39,7 +40,8 @@ function Link({ tokens, href, children }) {
     );
 }
 
-export function inline(text, tokens, codeStyle) {
+// `hreflang`, where given, is the language of the pages the text's links open, for a text whose links leave its own.
+export function inline(text, tokens, codeStyle, hreflang) {
     return String(text).split(TOKEN).filter(Boolean).map((part, i) => {
         const key = `${i}-${part}`;
         if (part.startsWith('`') && part.endsWith('`')) {
@@ -50,7 +52,7 @@ export function inline(text, tokens, codeStyle) {
         }
         const link = part.match(LINK);
         if (link) {
-            return <Link key={key} tokens={tokens} href={link[2]}>{link[1]}</Link>;
+            return <Link key={key} tokens={tokens} href={link[2]} hreflang={hreflang}>{link[1]}</Link>;
         }
         return <span key={key}>{part}</span>;
     });

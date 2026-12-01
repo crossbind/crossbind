@@ -1,11 +1,12 @@
 import { AGENT_URL, DISCUSSIONS_URL, INTEGRATIONS_URL, LIBRARIES_URL } from '../data.js';
 import { guideHref } from '../guide/nav.js';
+import { fill } from '../i18n/index.js';
 import { PORTS } from '../ports/catalog.js';
 
 // /integrations/: the tools crossbind works with, by kind, each with one line of what it does and a link to the guide
 // section that sets it up, as /extensions/ lists its extensions. Each line says what its guide section says: the test
-// checks every link against that page's headings. IntegrationsPage.jsx lays it out; the blocks below are what search and
-// llms.txt read.
+// checks every link against that page's headings. IntegrationsPage.jsx lays out the page's `groups`, translated with the
+// page; the blocks below are what search and llms.txt read.
 
 const guide = (slug, anchor) => `${guideHref(slug)}#${anchor}`;
 
@@ -128,7 +129,7 @@ export const INTEGRATION_GROUPS = [
             {
                 id: 'npm',
                 name: 'npm',
-                summary: `The crossbind ports: ${PORTS.length} C and C++ libraries, prebuilt from pinned upstream sources`,
+                summary: fill('The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources', { count: PORTS.length }),
                 href: LIBRARIES_URL,
             },
             {
@@ -168,10 +169,11 @@ export default {
     section: 'Integrations',
     path: '/integrations',
     href: INTEGRATIONS_URL,
+    groups: INTEGRATION_GROUPS,
     blocks: [
         ...INTEGRATION_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.items.map((item) => `[${item.name}](${item.href}): ${item.summary}`) },
+            { type: 'ul', items: group.items.map(({ name, href, summary }) => fill('[{name}]({href}): {summary}', { name, href, summary }, ['name', 'summary'])) },
         ]),
         {
             type: 'p',

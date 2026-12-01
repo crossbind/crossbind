@@ -1,7 +1,8 @@
-import { PAUSED } from '../../../tooling/learn/src/runReason.js';
+import { paused } from '../../../tooling/learn/src/runReason.js';
 import { primaryButtonStyle, secondaryButtonStyle } from '../components/ui.jsx';
 import { PLAYGROUND_URL } from '../data.js';
-import { ACCOUNT_URL, LOGIN_URL } from './client.js';
+import { useI18n } from '../i18n/context.jsx';
+import { ACCOUNT_URL, loginUrl } from './client.js';
 
 // The run controls the playground and the tutorial share, with the site's sign-in; useSession.js and @crossbind/learn's
 // useRunner.js hold their state.
@@ -15,23 +16,25 @@ export const linkButtonStyle = (tokens, color = tokens.accentText) => ({
     background: 'none', border: 'none', padding: 0, color, cursor: 'pointer', font: 'inherit',
 });
 
-export function statusText(phase, session, prebuilt) {
-    if (phase === 'loading') return 'Loading the prebuilt module…';
-    if (phase === 'compiling') return 'Compiling on the playground server…';
-    if (phase === 'running') return 'Running in your browser…';
-    if (prebuilt) return 'Runs without a compile until the C++, Rust, packages or imports change.';
-    if (!session) return 'Connecting…';
+export function statusText(phase, session, prebuilt, i18n) {
+    const { t } = i18n;
+    if (phase === 'loading') return t('Loading the prebuilt module…');
+    if (phase === 'compiling') return t('Compiling on the playground server…');
+    if (phase === 'running') return t('Running in your browser…');
+    if (prebuilt) return t('Runs without a compile until the C++, Rust, packages or imports change.');
+    if (!session) return t('Connecting…');
     if (session.error) return session.error;
-    if (!session.enabled) return PAUSED;
-    return `${session.remaining} of ${session.limit} compiles left today`;
+    if (!session.enabled) return paused(i18n);
+    return t('{remaining} of {limit} compiles left today', { remaining: session.remaining, limit: session.limit });
 }
 
 // Signing in from the playground returns to the playground page (tooling/cloud/worker/oauth.js), so a page elsewhere
 // (`away`) sends the visitor there to do it. The account's page offers each way in.
 function SignInLink({ tokens, away }) {
+    const { lang, t, href } = useI18n();
     return (
-        <a href={away ? PLAYGROUND_URL : LOGIN_URL} className="tap-target" style={{ color: tokens.accentText, fontWeight: 500, textDecoration: 'none' }}>
-            {away ? 'Sign in on the playground' : 'Sign in'}
+        <a href={away ? href(PLAYGROUND_URL) : loginUrl(lang)} className="tap-target" style={{ color: tokens.accentText, fontWeight: 500, textDecoration: 'none' }}>
+            {away ? t('Sign in on the playground') : t('Sign in')}
         </a>
     );
 }
@@ -39,21 +42,22 @@ function SignInLink({ tokens, away }) {
 export function Account({
     tokens, session, away, onSignOut,
 }) {
+    const { t } = useI18n();
     if (!session || session.error) return null;
     const style = { display: 'inline-flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', fontSize: 13, color: tokens.textDim };
     if (session.user) {
         return (
             <span style={style}>
-                {`Signed in as ${session.user.name}`}
-                <button type="button" onClick={onSignOut} className="tap-target" style={linkButtonStyle(tokens)}>Sign out</button>
-                <a href={ACCOUNT_URL} className="tap-target" style={{ ...linkButtonStyle(tokens, tokens.textDim), textDecoration: 'none' }}>Delete account</a>
+                {t('Signed in as {name}', { name: session.user.name })}
+                <button type="button" onClick={onSignOut} className="tap-target" style={linkButtonStyle(tokens)}>{t('Sign out')}</button>
+                <a href={ACCOUNT_URL} className="tap-target" style={{ ...linkButtonStyle(tokens, tokens.textDim), textDecoration: 'none' }}>{t('Delete account')}</a>
             </span>
         );
     }
     if (!session.canSignIn) return null;
     return (
         <span style={style}>
-            More compiles a day:
+            {t('More compiles a day:')}
             <SignInLink tokens={tokens} away={away} />
         </span>
     );
@@ -64,10 +68,12 @@ export function Account({
 export function Toolbar({
     tokens, phase, session, ready, runOff, prebuilt, away, runFirst = false, onRun, onStop, onSignOut, children, style,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const button = { padding: '10px 20px', fontSize: 14, cursor: 'pointer' };
-    const busy = { loading: 'Loading…', compiling: 'Compiling…' }[phase];
+    const busy = { loading: t('Loading…'), compiling: t('Compiling…') }[phase];
     const run = phase === 'running' ? (
-        <button type="button" onClick={onStop} className="tap-target" style={{ ...secondaryButtonStyle(tokens), ...button }}>Stop</button>
+        <button type="button" onClick={onStop} className="tap-target" style={{ ...secondaryButtonStyle(tokens), ...button }}>{t('Stop')}</button>
     ) : (
         // Some browsers give a disabled button no pointer, so the reason sits on a wrapper the pointer reaches.
         <span title={runOff ?? undefined} style={{ display: 'inline-flex' }}>
@@ -81,7 +87,7 @@ export function Toolbar({
                     ...primaryButtonStyle(tokens), ...button, opacity: ready ? 1 : 0.55, cursor: ready ? 'pointer' : 'default', pointerEvents: runOff ? 'none' : undefined,
                 }}
             >
-                {busy ?? 'Run'}
+                {busy ?? t('Run')}
             </button>
         </span>
     );
@@ -93,7 +99,7 @@ export function Toolbar({
             {runFirst && run}
             {children}
             {!runFirst && <span style={{ flex: 1 }} />}
-            <span aria-live="polite" style={{ fontSize: 13, color: tokens.textDim, ...(runFirst ? { flex: 1, minWidth: 180 } : {}) }}>{statusText(phase, session, prebuilt)}</span>
+            <span aria-live="polite" style={{ fontSize: 13, color: tokens.textDim, ...(runFirst ? { flex: 1, minWidth: 180 } : {}) }}>{statusText(phase, session, prebuilt, i18n)}</span>
             <Account tokens={tokens} session={session} away={away} onSignOut={onSignOut} />
             {!runFirst && run}
         </div>

@@ -1,10 +1,19 @@
 import { useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+
+// A command's address, a word with a slash, moves to the next line whole where a line holds it (styles.css). Where none
+// does, it wraps after a slash of its path rather than mid-word: https://crossbind.dev/ agent/ prompt.md.
+const slashBreaks = (address) => address.split(/(\/+)/).flatMap((part, index) => (part === '/' ? [part, <wbr key={index} />] : [part]));
+const withAddresses = (text) => text.split(/(\S+\/\S+)/).map((part, index) => (
+    index % 2 ? <span key={index} className="command-chip-address">{slashBreaks(part)}</span> : part
+));
 
 // One command or line with a copy button: the install line on a library page, the create line on
 // an example, the line an agent is given. Sized to sit in a row with links, not a full code block.
 // `primary` is for a chip whose copy is the main action where it stands, like the Agent setup window's:
 // the copy segment then takes the main buttons' colors instead of reading as a label.
-export default function CommandChip({ tokens, command, label = 'Copy', primary = false }) {
+export default function CommandChip({ tokens, command, label, primary = false }) {
+    const { lang, t } = useI18n();
     const [copied, setCopied] = useState(false);
 
     const copy = async () => {
@@ -20,10 +29,14 @@ export default function CommandChip({ tokens, command, label = 'Copy', primary =
     const look = primary
         ? { background: tokens.buttonBg, color: tokens.buttonText, fontFamily: tokens.sans, fontSize: 13.5, fontWeight: 600, padding: '0 18px' }
         : { background: tokens.codeSurface, color: tokens.textDim, fontFamily: tokens.mono, fontSize: 11, letterSpacing: 0.8, padding: '0 14px' };
-    const [idle, done] = primary ? [label, 'Copied'] : [label.toUpperCase(), 'COPIED'];
+    const copyLabel = label ?? t('Copy');
+    // Upper case by the page's language, so a Turkish i becomes İ.
+    const [idle, done] = primary ? [copyLabel, t('Copied')] : [copyLabel.toLocaleUpperCase(lang), t('Copied').toLocaleUpperCase(lang)];
 
     return (
+        // In the Agent setup window on a phone, styles.css puts the copy button under the line.
         <div
+            className="command-chip"
             style={{
                 display: 'flex',
                 alignItems: 'stretch',
@@ -45,13 +58,13 @@ export default function CommandChip({ tokens, command, label = 'Copy', primary =
                     flex: 1,
                 }}
             >
-                {command}
+                {withAddresses(command)}
             </code>
             <button
                 type="button"
                 onClick={copy}
                 className="tap-target"
-                aria-label={`Copy: ${command}`}
+                aria-label={t('Copy: {command}', { command })}
                 style={{
                     border: 0,
                     borderLeft: `1px solid ${tokens.borderStrong}`,

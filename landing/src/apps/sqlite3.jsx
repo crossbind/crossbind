@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { inline } from '../../../tooling/learn/src/inline.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Stat } from './controls.jsx';
+import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
 
 // The SQLite apps on /ports/sqlite3/. Each one drives landing/demos/lib-sqlite3, whose index.html
 // checks the same calls against answers the host's own SQLite and plain Python computed from the
@@ -12,11 +15,11 @@ const POINTS = 50000;
 const SAMPLE_REQUESTS = 100000;
 const MAX_ROWS = 200;
 
-const counted = (value, noun) => `${grouped(value)} ${noun}${value === 1 ? '' : 's'}`;
 // Means of many repeated runs, so sub-millisecond digits carry information.
-const milliseconds = (value) => `${value < 1 ? value.toFixed(3) : value.toFixed(1)} ms`;
+const milliseconds = (value, lang) => `${decimal(value, value < 1 ? 3 : 1, lang)} ms`;
 // One run, timed with a clock browsers coarsen to about a tenth of a millisecond.
-const once = (value) => (value < 0.1 ? '< 0.1 ms' : `${value.toFixed(1)} ms`);
+const once = (value, lang) => (value < 0.1 ? `< ${marked('0.1', lang)} ms` : `${decimal(value, 1, lang)} ms`);
+const rowsOf = (t, lang, count) => counted(t, lang, count, msg('{count} row'), msg('{count} rows'));
 // A wasm build puts the C++ type in front of an exception's message and keeps the text in cppMessage.
 const messageOf = (error) => error?.cppMessage ?? error?.message ?? String(error);
 const withPlainErrors = (task) => async (m) => {
@@ -120,6 +123,7 @@ const { total, hits } = JSON.parse(await search.search('"react native"', 8));
 // hits[0]: { title, section, href, snippet, score }`;
 
 export function SiteSearch({ tokens, index, load }) {
+    const { href, lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [query, setQuery] = useState(SEARCH_EXAMPLES[0][1]);
     const [found, setFound] = useState(null);
@@ -163,24 +167,24 @@ export function SiteSearch({ tokens, index, load }) {
             id="sqlite3-search"
             index={index}
             status={state.status}
-            pitch="Every guide, reference, library and changelog page of crossbind.dev, split into its sections, goes into a SQLite FTS4 index in this tab. It matches word stems, phrases, prefixes, NEAR and NOT, and a BM25 function written in C++ ranks the results, because FTS4 has no ranking of its own."
+            pitch={t('Every guide, reference, library and changelog page of crossbind.dev, split into its sections, goes into a SQLite FTS4 index in this tab. It matches word stems, phrases, prefixes, NEAR and NOT, and a BM25 function written in C++ ranks the results, because FTS4 has no ranking of its own.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     {built ? (
                         <>
                             <label style={{ display: 'block' }}>
-                                <Label tokens={tokens}>FTS QUERY</Label>
+                                <Label tokens={tokens}>{t('FTS QUERY')}</Label>
                                 <input type="search" value={query} spellCheck={false} onChange={(event) => setQuery(event.target.value)} style={{ ...fieldStyle(tokens), fontSize: 14 }} />
                             </label>
                             <Chips tokens={tokens} items={SEARCH_EXAMPLES} onPick={setQuery} />
                         </>
                     ) : (
                         <div>
-                            <RunButton tokens={tokens} busy={state.status === 'running'} onClick={build}>Index this site</RunButton>
+                            <RunButton tokens={tokens} busy={state.status === 'running'} onClick={build}>{t('Index this site')}</RunButton>
                         </div>
                     )}
                     <Hint tokens={tokens}>
-                        The text is the site's own page data, the same copy you are reading. Try what substring matching cannot do: <code style={{ fontFamily: tokens.mono }}>parse</code> also finds "parsing", quotes make a phrase, <code style={{ fontFamily: tokens.mono }}>*</code> a prefix.
+                        {inline(t('The text is the site\'s own page data, the same copy you are reading. Try what substring matching cannot do: `parse` also finds "parsing", quotes make a phrase, `*` a prefix.'), tokens, PLAIN_CODE)}
                     </Hint>
                 </div>
             }
@@ -190,29 +194,36 @@ export function SiteSearch({ tokens, index, load }) {
                 ) : built ? (
                     <div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 16 }}>
-                            <Stat tokens={tokens} accent value={found && !found.error ? grouped(found.total) : '–'} label="matching sections" />
-                            <Stat tokens={tokens} value={found && !found.error ? once(found.ms) : '–'} label="to match and rank, in SQLite" />
+                            <Stat tokens={tokens} accent value={found && !found.error ? grouped(found.total, lang) : '–'} label={t('matching sections')} />
+                            <Stat tokens={tokens} value={found && !found.error ? once(found.ms, lang) : '–'} label={t('to match and rank, in SQLite')} />
                         </div>
-                        {found?.error ? <Failure tokens={tokens} message={`Not a complete FTS query yet: ${found.error}`} /> : null}
+                        {found?.error ? <Failure tokens={tokens} message={t('Not a complete FTS query yet: {error}', { error: found.error })} /> : null}
                         {found && !found.error ? (
                             <ol data-query={found.query} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 12 }}>
                                 {found.hits.map((hit, position) => (
                                     <li key={`${position}-${hit.href}`} style={{ borderTop: `1px solid ${tokens.border}`, paddingTop: 10 }}>
-                                        <a href={hit.href} style={{ color: tokens.text, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
+                                        <a href={href(hit.href)} style={{ color: tokens.text, fontWeight: 600, fontSize: 14, textDecoration: 'none' }}>
                                             {hit.section ? `${hit.title} › ${hit.section}` : hit.title}
                                         </a>
                                         <div style={{ fontSize: 13, lineHeight: 1.6, color: tokens.textDim, marginTop: 3 }}>
                                             <Marked tokens={tokens} text={hit.snippet} />
                                         </div>
-                                        <div style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted, marginTop: 3 }}>{`bm25 ${hit.score.toFixed(2)} · ${hit.href}`}</div>
+                                        <div style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted, marginTop: 3 }}>{`bm25 ${decimal(hit.score, 2, lang)} · ${hit.href}`}</div>
                                     </li>
                                 ))}
                             </ol>
                         ) : null}
-                        <Meta tokens={tokens}>{`${grouped(built.size)} sections from ${grouped(built.pages)} pages, ${grouped(Math.round(built.characters / 1000))} K characters, indexed in ${Math.round(built.indexedIn)} ms`}</Meta>
+                        <Meta tokens={tokens}>
+                            {t('{sections} sections from {pages} pages, {characters} K characters, indexed in {ms} ms', {
+                                sections: grouped(built.size, lang),
+                                pages: grouped(built.pages, lang),
+                                characters: grouped(Math.round(built.characters / 1000), lang),
+                                ms: Math.round(built.indexedIn),
+                            })}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Index the site, then search it as you type.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Index the site, then search it as you type.')}</Placeholder>
                 )
             }
             code={[
@@ -229,13 +240,13 @@ SiteSearch.appId = 'sqlite3-search';
 const CANVAS = 1000;
 const METHODS = [
     { key: 'rtree', label: 'R*Tree (rtree_i32)' },
-    { key: 'btree', label: 'B-tree index on x' },
-    { key: 'scan', label: 'No index: every row' },
+    { key: 'btree', label: msg('B-tree index on x') },
+    { key: 'scan', label: msg('No index: every row') },
 ];
 const BOXES = [
-    ['corner', [0, 0, 99, 99]],
-    ['center', [400, 400, 599, 599]],
-    ['wide strip', [250, 100, 749, 180]],
+    [msg('corner'), [0, 0, 99, 99]],
+    [msg('center'), [400, 400, 599, 599]],
+    [msg('wide strip'), [250, 100, 749, 180]],
 ];
 
 function xorshift32(seed) {
@@ -260,6 +271,7 @@ function pointsFrom(seed, count) {
 const ordered = ([x0, y0, x1, y1]) => [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
 
 function PointField({ tokens, points, hits, box, onBox }) {
+    const { lang, t } = useI18n();
     const canvasRef = useRef(null);
     const baseRef = useRef(null);
     const dragRef = useRef(null);
@@ -307,7 +319,7 @@ function PointField({ tokens, points, hits, box, onBox }) {
             width={CANVAS}
             height={CANVAS}
             role="img"
-            aria-label={`${grouped(points.length / 2)} generated points; drag to query a box`}
+            aria-label={t('{count} generated points; drag to query a box', { count: grouped(points.length / 2, lang) })}
             onPointerDown={(event) => {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 dragRef.current = at(event);
@@ -324,6 +336,7 @@ function PointField({ tokens, points, hits, box, onBox }) {
 }
 
 function MethodRows({ tokens, timings, plans }) {
+    const { lang, t } = useI18n();
     const slowest = Math.max(...METHODS.map((method) => timings[method.key]));
     return (
         <div style={{ display: 'grid', gap: 12 }}>
@@ -333,8 +346,8 @@ function MethodRows({ tokens, timings, plans }) {
                 return (
                     <div key={method.key}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: tokens.textDim, marginBottom: 5 }}>
-                            <span>{method.label}</span>
-                            <span style={{ fontFamily: tokens.mono, color: fastest ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{milliseconds(ms)}</span>
+                            <span>{t(method.label)}</span>
+                            <span style={{ fontFamily: tokens.mono, color: fastest ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{milliseconds(ms, lang)}</span>
                         </div>
                         <div style={{ height: 10, borderRadius: 5, background: tokens.pillBg, border: `1px solid ${tokens.border}`, overflow: 'hidden' }}>
                             <div style={{ width: `${Math.max(0.5, (ms / slowest) * 100)}%`, height: '100%', background: fastest ? tokens.accent : tokens.textMuted }} />
@@ -369,6 +382,7 @@ await space.plan('rtree');     // SCAN pts VIRTUAL TABLE INDEX 2:D0B1D2B3
 await space.measure(400, 400, 599, 599, 'scan');  // ms per query, timed in C++`;
 
 export function BoxQuery({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [box, setBox] = useState(BOXES[1][1]);
     const [answer, setAnswer] = useState(null);
@@ -431,24 +445,28 @@ export function BoxQuery({ tokens, index, load }) {
             id="sqlite3-rtree"
             index={index}
             status={state.status}
-            pitch="Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it."
+            pitch={t("Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     {loaded ? (
                         <>
                             <PointField tokens={tokens} points={loaded.points} hits={answer?.ids ?? []} box={box} onBox={pick} />
                             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-                                <span style={{ fontSize: 12.5, color: tokens.textMuted }}>or try</span>
-                                {BOXES.map(([label, target]) => <SecondaryButton key={label} tokens={tokens} onClick={() => pick(target, true)}>{label}</SecondaryButton>)}
+                                <span style={{ fontSize: 12.5, color: tokens.textMuted }}>{t('or try')}</span>
+                                {BOXES.map(([label, target]) => (
+                                    <SecondaryButton key={label} tokens={tokens} onClick={() => pick(target, true)}>
+                                        {t(label)}
+                                    </SecondaryButton>
+                                ))}
                             </div>
-                            <Hint tokens={tokens}>A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.</Hint>
+                            <Hint tokens={tokens}>{t('A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.')}</Hint>
                         </>
                     ) : (
                         <>
                             <div>
-                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Load 50,000 points</RunButton>
+                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Load {count} points', { count: grouped(POINTS, lang) })}</RunButton>
                             </div>
-                            <Hint tokens={tokens}>The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.</Hint>
+                            <Hint tokens={tokens}>{t('The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.')}</Hint>
                         </>
                     )}
                 </div>
@@ -461,14 +479,19 @@ export function BoxQuery({ tokens, index, load }) {
                 ) : loaded && answer ? (
                     <div data-box={answer.box.join(',')} data-timed={timings ? 'yes' : 'no'}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 18 }}>
-                            <Stat tokens={tokens} accent value={grouped(answer.count)} label={`points in x ${x0}–${x1}, y ${y0}–${y1}`} />
-                            <Stat tokens={tokens} value={timings ? `${Math.max(1, Math.round(timings.scan / timings.rtree))}×` : '…'} label="faster than reading every row" />
+                            <Stat tokens={tokens} accent value={grouped(answer.count, lang)} label={t('points in x {x0}–{x1}, y {y0}–{y1}', { x0, x1, y0, y1 })} />
+                            <Stat tokens={tokens} value={timings ? `${Math.max(1, Math.round(timings.scan / timings.rtree))}×` : '…'} label={t('faster than reading every row')} />
                         </div>
-                        {timings ? <MethodRows tokens={tokens} timings={timings} plans={loaded.plans} /> : <Meta tokens={tokens}>Release to time the three queries.</Meta>}
-                        <Meta tokens={tokens}>{`${grouped(POINTS)} points in three tables, generated in ${Math.round(loaded.generatedIn)} ms · each time is the mean of repeated runs inside the module`}</Meta>
+                        {timings ? <MethodRows tokens={tokens} timings={timings} plans={loaded.plans} /> : <Meta tokens={tokens}>{t('Release to time the three queries.')}</Meta>}
+                        <Meta tokens={tokens}>
+                            {t('{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module', {
+                                count: grouped(POINTS, lang),
+                                ms: Math.round(loaded.generatedIn),
+                            })}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Load the points, then drag a box over them.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Load the points, then drag a box over them.')}</Placeholder>
                 )
             }
             code={[
@@ -496,24 +519,25 @@ const REGIONS = `select client ->> 'region' as region, count(*) as requests,
 from requests group by region order by region`;
 const SCHEMA = 'select type, name, tbl_name, sql from sqlite_schema order by type, name';
 const SAMPLE_PRESETS = [
-    ['p50 and p95 per route', LATENCY],
-    ['error spike, 5-minute average', SPIKE],
-    ['JSON: cache hits by region', REGIONS],
-    ['schema', SCHEMA],
+    [msg('p50 and p95 per route'), LATENCY],
+    [msg('error spike, 5-minute average'), SPIKE],
+    [msg('JSON: cache hits by region'), REGIONS],
+    [msg('schema'), SCHEMA],
 ];
 
 const tableQuery = (name) => `select * from "${name.replace(/"/g, '""')}" limit 100`;
 const baseName = (name) => name.replace(/\.[^.]+$/, '') || 'database';
 
-function cellText(value) {
+function cellText(value, lang) {
     if (value === null) return 'NULL';
-    if (typeof value === 'object') return `BLOB · ${grouped(value.blob)} B`;
+    if (typeof value === 'object') return `BLOB · ${grouped(value.blob, lang)} B`;
     const text = String(value);
     return text.length > 160 ? `${text.slice(0, 160)}…` : text;
 }
 
 function ResultTable({ tokens, result }) {
-    if (!result.columns.length) return <Meta tokens={tokens}>The statement ran and returned no columns.</Meta>;
+    const { lang, t } = useI18n();
+    if (!result.columns.length) return <Meta tokens={tokens}>{t('The statement ran and returned no columns.')}</Meta>;
     const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'left' };
     return (
         <div style={{ maxHeight: 320, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
@@ -536,7 +560,7 @@ function ResultTable({ tokens, result }) {
                                     title={typeof value === 'string' && value.length > 160 ? value : undefined}
                                     style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'right' : 'left', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}
                                 >
-                                    {cellText(value)}
+                                    {cellText(value, lang)}
                                 </td>
                             ))}
                         </tr>
@@ -548,25 +572,26 @@ function ResultTable({ tokens, result }) {
 }
 
 function SchemaList({ tokens, tables, onPick }) {
+    const { lang, t } = useI18n();
     const readable = tables.filter((entry) => entry.type === 'table' || entry.type === 'view');
     const others = tables.length - readable.length;
     return (
         <div>
-            <Label tokens={tokens}>TABLES AND VIEWS</Label>
+            <Label tokens={tokens}>{t('TABLES AND VIEWS')}</Label>
             <div style={{ maxHeight: 220, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
                 {readable.map((entry) => (
                     <div key={entry.name} style={{ padding: '7px 10px', borderBottom: `1px solid ${tokens.border}`, fontSize: 12.5 }}>
                         <button type="button" onClick={() => onPick(tableQuery(entry.name))} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'left' }}>
                             {entry.name}
                         </button>
-                        <span style={{ color: tokens.textMuted }}>{entry.rows === null || entry.rows === undefined ? ` · ${entry.type}` : ` · ${counted(entry.rows, 'row')}`}</span>
+                        <span style={{ color: tokens.textMuted }}>{entry.rows === null || entry.rows === undefined ? ` · ${entry.type}` : ` · ${rowsOf(t, lang, entry.rows)}`}</span>
                         <div style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted, marginTop: 2, overflowWrap: 'anywhere' }}>
                             {entry.error ?? entry.columns.map((column) => `${column.name}${column.type ? ` ${column.type}` : ''}${column.pk ? ' PK' : ''}`).join(', ')}
                         </div>
                     </div>
                 ))}
             </div>
-            <Meta tokens={tokens}>{`${grouped(others)} indexes and triggers`}</Meta>
+            <Meta tokens={tokens}>{t('{count} indexes and triggers', { count: grouped(others, lang) })}</Meta>
         </div>
     );
 }
@@ -595,6 +620,7 @@ await db.csv('select * from requests');          // RFC 4180 text
 await db.saveAs('/memfs/sqliteapps/copy.sqlite');  // then m.getFileBytes(...)`;
 
 export function DatabaseExplorer({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [sql, setSql] = useState(LATENCY);
     const [answer, setAnswer] = useState(null);
@@ -653,7 +679,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
         act('csv', async () => {
             const text = await opened.db.csv(sql);
             download(new Blob([text], { type: 'text/csv' }), `${baseName(opened.name)}.csv`);
-            setNote({ text: `CSV of the last statement: ${grouped(text.split('\r\n').length - 2)} rows` });
+            setNote({ text: t('CSV of the last statement: {count} rows', { count: grouped(text.split('\r\n').length - 2, lang) }) });
         });
     const saveCopy = () =>
         act('copy', async () => {
@@ -664,7 +690,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
             const data = await m.getFileBytes(target);
             await m.FS.unlink(target);
             download(new Blob([data], { type: 'application/vnd.sqlite3' }), `${baseName(opened.name)}-compacted.sqlite`);
-            setNote({ text: `VACUUM INTO wrote a compacted copy: ${grouped(bytes)} B, from ${grouped(opened.info.bytes)} B` });
+            setNote({ text: t('VACUUM INTO wrote a compacted copy: {size} B, from {original} B', { size: grouped(bytes, lang), original: grouped(opened.info.bytes, lang) }) });
         });
     const check = () => act('check', async () => setNote({ text: `PRAGMA quick_check: ${await opened.db.check()}` }));
 
@@ -676,12 +702,14 @@ export function DatabaseExplorer({ tokens, index, load }) {
             id="sqlite3-explorer"
             index={index}
             status={state.status}
-            pitch="Open a .sqlite or .db file, a GeoPackage or an MBTiles tile set to see its tables, run SQL on it and export the result as CSV. SQLite opens it read-only as an immutable database, so it never writes to your file, and a WAL-mode file opens without its -wal and -shm companions. Or generate a log of 100,000 API requests and ask it for p95 latency with SQLite's percentile()."
+            pitch={t("Open a .sqlite or .db file, a GeoPackage or an MBTiles tile set to see its tables, run SQL on it and export the result as CSV. SQLite opens it read-only as an immutable database, so it never writes to your file, and a WAL-mode file opens without its -wal and -shm companions. Or generate a log of 100,000 API requests and ask it for p95 latency with SQLite's percentile().")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Open the sample log</RunButton>
-                        <FileButton tokens={tokens} accept=".sqlite,.sqlite3,.db,.db3,.gpkg,.mbtiles,application/vnd.sqlite3,application/x-sqlite3" onFile={openFile}>Open your own file</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Open the sample log')}</RunButton>
+                        <FileButton tokens={tokens} accept=".sqlite,.sqlite3,.db,.db3,.gpkg,.mbtiles,application/vnd.sqlite3,application/x-sqlite3" onFile={openFile}>
+                            {t('Open your own file')}
+                        </FileButton>
                     </div>
                     {opened ? (
                         <>
@@ -690,16 +718,18 @@ export function DatabaseExplorer({ tokens, index, load }) {
                                 <Label tokens={tokens}>SQL</Label>
                                 <textarea value={sql} rows={6} spellCheck={false} onChange={(event) => setSql(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical' }} />
                             </label>
-                            <Chips tokens={tokens} items={opened.sample ? SAMPLE_PRESETS : [['schema', SCHEMA]]} onPick={query} />
+                            <Chips tokens={tokens} items={(opened.sample ? SAMPLE_PRESETS : [[msg('schema'), SCHEMA]]).map(([label, text]) => [t(label), text])} onPick={query} />
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                                <RunButton tokens={tokens} busy={busy === 'query'} onClick={() => query(sql)}>Run</RunButton>
-                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={exportCsv}>Download CSV</SecondaryButton>
-                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={saveCopy}>Save a compacted copy</SecondaryButton>
-                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={check}>Check integrity</SecondaryButton>
+                                <RunButton tokens={tokens} busy={busy === 'query'} onClick={() => query(sql)}>{t('Run')}</RunButton>
+                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={exportCsv}>{t('Download CSV')}</SecondaryButton>
+                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={saveCopy}>{t('Save a compacted copy')}</SecondaryButton>
+                                <SecondaryButton tokens={tokens} disabled={Boolean(busy)} onClick={check}>{t('Check integrity')}</SecondaryButton>
                             </div>
                         </>
                     ) : (
-                        <Hint tokens={tokens}>Your file stays in this tab: it is copied into the module's in-memory filesystem and never uploaded. Changes still waiting in a separate -wal file are not part of what you see.</Hint>
+                        <Hint tokens={tokens}>
+                            {t("Your file stays in this tab: it is copied into the module's in-memory filesystem and never uploaded. Changes still waiting in a separate -wal file are not part of what you see.")}
+                        </Hint>
                     )}
                 </div>
             }
@@ -708,22 +738,29 @@ export function DatabaseExplorer({ tokens, index, load }) {
                     <Failure tokens={tokens} message={state.message} />
                 ) : opened ? (
                     <div>
-                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${opened.name} · ${grouped(info.bytes)} B · ${info.kind}`}</div>
+                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>
+                            {`${opened.name} · ${grouped(info.bytes, lang)} B · ${info.kind === 'SQLite database' ? t('SQLite database') : info.kind}`}
+                        </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
-                            <Stat tokens={tokens} accent value={grouped(tableCount)} label={tableCount === 1 ? 'table' : 'tables'} />
-                            <Stat tokens={tokens} value={info.journal} label="journal mode" />
-                            <Stat tokens={tokens} value={grouped(info.pages)} label={`pages of ${grouped(info.pageSize)} B`} />
+                            <Stat tokens={tokens} accent value={grouped(tableCount, lang)} label={tableCount === 1 ? t('table') : t('tables')} />
+                            <Stat tokens={tokens} value={info.journal} label={t('journal mode')} />
+                            <Stat tokens={tokens} value={grouped(info.pages, lang)} label={t('pages of {size} B', { size: grouped(info.pageSize, lang) })} />
                         </div>
                         {answer?.error ? <Failure tokens={tokens} message={answer.error} /> : null}
                         {answer?.result ? <ResultTable tokens={tokens} result={answer.result} /> : null}
                         {answer?.result ? (
-                            <Meta tokens={tokens}>{`${counted(answer.result.rows.length, 'row')}${answer.result.truncated ? ` (the first ${MAX_ROWS})` : ''} · ${once(answer.result.ms)} in SQLite`}</Meta>
+                            <Meta tokens={tokens}>
+                                {[
+                                    `${rowsOf(t, lang, answer.result.rows.length)}${answer.result.truncated ? ` ${t('(the first {count})', { count: MAX_ROWS })}` : ''}`,
+                                    t('{time} in SQLite', { time: once(answer.result.ms, lang) }),
+                                ].join(' · ')}
+                            </Meta>
                         ) : null}
                         {note?.error ? <Failure tokens={tokens} message={note.error} /> : note ? <Meta tokens={tokens}>{note.text}</Meta> : null}
-                        <Meta tokens={tokens}>{`${info.encoding} · user_version ${info.userVersion} · last written by SQLite ${info.writtenBy}`}</Meta>
+                        <Meta tokens={tokens}>{[info.encoding, `user_version ${info.userVersion}`, t('last written by SQLite {version}', { version: info.writtenBy })].join(' · ')}</Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample or a SQLite file of your own to see its tables and query it.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample or a SQLite file of your own to see its tables and query it.')}</Placeholder>
                 )
             }
             code={[

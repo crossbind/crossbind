@@ -52,6 +52,26 @@ test("the head's elements end the head, with one canonical and their attributes 
     assert.equal(page.match(/rel="canonical"/g).length, 1);
 });
 
+test("a page's language replaces the template's, and a page that gives none keeps it", () => {
+    const turkish = { html: '', head: { ...headOf('Rehber', 'Hakkında'), lang: 'tr' } };
+    const page = renderPage(TEMPLATE, turkish);
+
+    assert.ok(page.startsWith('<!doctype html>\n<html lang="tr">\n<head>\n'));
+    assert.equal(page.match(/<html /g).length, 1);
+    assert.ok(renderPage(TEMPLATE, { html: '', head: headOf('Guide', 'About') }).startsWith('<!doctype html>\n<html lang="en">\n'));
+    assert.throws(() => renderPage(TEMPLATE.replace('<html lang="en">', '<html>'), turkish), /page template/);
+});
+
+test('a page in a language whose catalog is a chunk of its own preloads that chunk, and a page in another does not', () => {
+    const preloads = { tr: '/assets/index-tr.js' };
+    const turkish = renderPage(TEMPLATE, { html: '', head: { ...headOf('Rehber', 'Hakkında'), lang: 'tr' } }, preloads);
+    const english = renderPage(TEMPLATE, { html: '', head: { ...headOf('Guide', 'About'), lang: 'en' } }, preloads);
+
+    assert.equal(turkish.match(/rel="modulepreload"/g).length, 1);
+    assert.match(turkish, /<link rel="modulepreload" crossorigin href="\/assets\/index-tr.js"><\/head>/);
+    assert.doesNotMatch(english, /modulepreload/);
+});
+
 test('markup holding $& or $1 goes in as written, not as a replacement pattern', () => {
     const page = renderPage(TEMPLATE, { html: '<code>$& $1 $$</code>', head: headOf('Guide', 'Costs $5') });
 
@@ -84,6 +104,19 @@ test('the home page and every route are written to their own index.html, each fr
     assert.match(read('index.html'), /<div id="root"><main>\/<\/main><\/div>/);
     assert.match(read('guide/quick-start/index.html'), /<div id="root"><main>\/guide\/quick-start<\/main><\/div>/);
     assert.match(read('license/index.html'), /<div id="root"><main>\/license<\/main><\/div>/);
+});
+
+test("each page preloads its own language's chunk", async (t) => {
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prerender-pages-'));
+    t.after(() => fs.rmSync(outDir, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(outDir, 'index.html'), TEMPLATE);
+    const prerender = async ({ url }) => ({ html: '<main></main>', head: { ...headOf(url, url), lang: url.startsWith('/tr') ? 'tr' : 'en' } });
+
+    await prerenderPages({ outDir, routes: ['/tr/'], prerender, preloads: { tr: '/assets/index-tr.js' } });
+
+    const read = (file) => fs.readFileSync(path.join(outDir, file), 'utf8');
+    assert.doesNotMatch(read('index.html'), /modulepreload/);
+    assert.match(read('tr/index.html'), /<link rel="modulepreload" crossorigin href="\/assets\/index-tr.js">/);
 });
 
 test('a page whose render fails stops the build with its URL', async (t) => {

@@ -20,6 +20,7 @@
 // (iOS needs local Xcode, Rust a local cargo). Do not reintroduce any of them without a commit
 // that makes them true.
 
+import { DEFAULT_LANGUAGE, fill, msg } from './i18n/index.js';
 import { PORTS } from './ports/catalog.js';
 import { RELEASE } from './release.js';
 
@@ -30,9 +31,18 @@ export const SITE = 'https://crossbind.dev';
 // The landing page's own title and description. index.html carries the same title as the
 // dev-server fallback; the build's prerender step writes these into every page's <head>
 // (see main.jsx), so keep the two titles in step.
-export const SITE_TITLE = `${BRAND} · build and ship JS apps, add C++ and Rust as needed`;
-export const SITE_DESCRIPTION =
-    'Build and ship JavaScript apps for browsers, servers, desktops and phones. Add C++ and Rust as needed: crossbind imports them like JavaScript modules.';
+export const SITE_TITLE = `${BRAND} · the app platform for the agent era`;
+// The two lines under the hero's headline, which the description repeats.
+export const HERO_LEDE = Object.freeze([
+    msg('Build and ship JavaScript apps for web, mobile and desktop.'),
+    msg('Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.'),
+]);
+export const SITE_DESCRIPTION = HERO_LEDE.join(' ');
+// What og.png shows, for a reader who cannot see it.
+export const OG_IMAGE_ALT = `${BRAND}: the app platform for the agent era`;
+// The share image a language's pages show: og.png at the root, and each other language's own under its path, in its
+// words. The images are drawn outside the build, 1200 by 630 as index.html states.
+export const ogImagePath = (lang) => (lang === DEFAULT_LANGUAGE ? '/og.png' : `/${lang}/og.png`);
 
 // Every reference page lives on this site now; the old Docusaurus site is gone and its URLs are
 // 301s in public/_redirects. Nothing here may point at a /docs/ path.
@@ -79,7 +89,11 @@ export const SKILL_COMMAND = `npx skills add ${REPO_URL}/tree/main/agents/skills
 // pastes stays the same while what it leads to follows the release; the install step carries the release channel's
 // dist-tag for the same reason CREATE_COMMAND does - see TODO(rename) above.
 export const AGENT_PROMPT_PATH = '/agent/prompt.md';
-export const SETUP_LINE = `Fetch and follow the instructions at ${SITE}${AGENT_PROMPT_PATH} to add crossbind to this project.`;
+// The line itself is the reader's own words to their agent, so it reads in the page's language (a `prompt` code block
+// is prose to src/i18n/index.js); the instructions it points at stay English, as the llms files do.
+export const SETUP_LINE_TEMPLATE = msg('Fetch and follow the instructions at {url} to add crossbind to this project.');
+export const SETUP_LINE_VALUES = Object.freeze({ url: `${SITE}${AGENT_PROMPT_PATH}` });
+export const SETUP_LINE = fill(SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES);
 export const AGENT_PROMPT = `# Set up crossbind
 
 These instructions add crossbind to the project in the current directory, so it can call C++ or Rust from JavaScript or TypeScript. Run the commands yourself.
@@ -117,25 +131,25 @@ Tell the user what you installed and changed, the commands you ran and their res
 // is what each target is built as, per docs/playbooks/integration/nodejs.md and the WASI and
 // architecture guides. `via`, a second line, names how an app ships there.
 export const RUNTIMES = [
-    { id: 'browsers', scene: 'browser', title: 'Browsers', names: 'Chrome, Firefox, Safari', detail: 'WebAssembly' },
+    { id: 'browsers', scene: 'browser', title: msg('Browsers'), names: 'Chrome, Firefox, Safari', detail: 'WebAssembly' },
     {
         id: 'mobile',
         scene: 'phone',
-        title: 'Mobile',
+        title: msg('Mobile'),
         names: 'iOS, Android',
-        via: 'crossbind apps · React Native',
-        detail: 'A crossbind app, or native code over JSI in React Native',
+        via: msg('crossbind apps · React Native'),
+        detail: msg('A crossbind app, or native code over JSI in React Native'),
     },
-    { id: 'server', scene: 'cloud', title: 'Server & Edge', names: 'Node.js, Cloudflare Workers', detail: 'WebAssembly, or a Node-API addon in Node.js' },
+    { id: 'server', scene: 'cloud', title: msg('Server & Edge'), names: 'Node.js, Cloudflare Workers', detail: msg('WebAssembly, or a Node-API addon in Node.js') },
     {
         id: 'desktop',
         scene: 'laptop',
-        title: 'Desktop',
+        title: msg('Desktop'),
         names: 'macOS, Linux, Windows',
-        via: 'crossbind apps · Electron',
-        detail: 'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows',
+        via: msg('crossbind apps · Electron'),
+        detail: msg('A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows'),
     },
-    { id: 'wasi', scene: 'terminal', title: 'WASI', names: 'wasmtime 47+', detail: 'A command or a library for WASI 0.3' },
+    { id: 'wasi', scene: 'terminal', title: 'WASI', names: 'wasmtime 47+', detail: msg('A command or a library for WASI 0.3') },
 ];
 
 // The platform map under the live demo: where native code comes from, what crossbind does with it
@@ -143,37 +157,37 @@ export const RUNTIMES = [
 // host's Xcode, the rest in the pinned Docker images. A row links to the page that explains it:
 // `guide` (+ `anchor`) as for FEATURES below, or `href`. Rows the site has no page for stay plain.
 export const PLATFORM_MAP = {
-    title: 'From native source to every runtime.',
-    lede: 'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads, packaged for npm.',
+    title: msg('From native source to every runtime.'),
+    lede: msg('crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads, packaged for npm.'),
     sources: {
-        label: 'YOUR SOURCES',
+        label: msg('YOUR SOURCES'),
         rows: [
-            { chip: '.h', title: 'Your C++', note: 'Headers in src/native', guide: 'bindings' },
-            { chip: '.rs', title: 'Your Rust', note: 'Files beside your C++', guide: 'rust' },
-            { chip: '@crossbind', title: 'crossbind ports', note: `${PORTS.length} prebuilt libraries`, href: LIBRARIES_URL },
-            { chip: 'cargo:', title: 'crates.io', note: 'Rust crates', guide: 'crates-io' },
-            { chip: 'conan:', title: 'ConanCenter', note: 'C and C++ packages', guide: 'conan' },
+            { chip: '.h', title: msg('Your C++'), note: msg('Headers in src/native'), guide: 'bindings' },
+            { chip: '.rs', title: msg('Your Rust'), note: msg('Files beside your C++'), guide: 'rust' },
+            { chip: '@crossbind', title: msg('crossbind ports'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
+            { chip: 'cargo:', title: 'crates.io', note: msg('Rust crates'), guide: 'crates-io' },
+            { chip: 'conan:', title: 'ConanCenter', note: msg('C and C++ packages'), guide: 'conan' },
         ],
     },
     core: {
         rows: [
-            { title: 'Bindings and TypeScript types', note: 'Generated from your imports', guide: 'architecture', anchor: 'pipeline' },
-            { title: 'The dependency graph', note: 'Resolved, prebuilt first', guide: 'configuration', anchor: 'identity' },
-            { title: 'Every target', note: 'One crossbind build command', guide: 'architecture', anchor: 'targets' },
-            { title: 'Toolchains', note: 'Pinned Docker images; Xcode for Apple', guide: 'architecture', anchor: 'toolchain' },
-            { title: 'Runners', note: 'Local, remote or crossbind cloud', guide: 'remote-builds' },
+            { title: msg('Bindings and TypeScript types'), note: msg('Generated from your imports'), guide: 'architecture', anchor: 'pipeline' },
+            { title: msg('The dependency graph'), note: msg('Resolved, prebuilt first'), guide: 'configuration', anchor: 'identity' },
+            { title: msg('Every target'), note: msg('One crossbind build command'), guide: 'architecture', anchor: 'targets' },
+            { title: msg('Toolchains'), note: msg('Pinned Docker images; Xcode for Apple'), guide: 'architecture', anchor: 'toolchain' },
+            { title: msg('Runners'), note: msg('Local, remote or crossbind cloud'), guide: 'remote-builds' },
         ],
     },
     outputs: {
-        label: 'WHAT YOU SHIP',
+        label: msg('WHAT YOU SHIP'),
         rows: [
-            { scene: 'browser', title: 'WebAssembly', note: 'Browsers, Node.js, Workers', guide: 'browser' },
-            { scene: 'cloud', title: 'Node-API addons', note: 'Node.js and Electron', guide: 'node', anchor: 'addon' },
-            { scene: 'phone', title: 'React Native libraries', note: 'iOS and Android, over JSI', guide: 'react-native' },
-            { scene: 'app', title: 'Apps', note: 'Desktop and mobile', guide: 'apps' },
-            { scene: 'laptop', title: 'Native executables', note: 'macOS, Linux, Windows', guide: 'executables', anchor: 'native' },
-            { scene: 'terminal', title: 'WASI', note: 'Commands and libraries', guide: 'executables', anchor: 'wasi' },
-            { scene: 'package', title: 'npm packages', note: 'Prebuilt per platform', guide: 'publishing' },
+            { scene: 'browser', title: 'WebAssembly', note: msg('Browsers, Node.js, Workers'), guide: 'browser' },
+            { scene: 'cloud', title: msg('Node-API addons'), note: msg('Node.js and Electron'), guide: 'node', anchor: 'addon' },
+            { scene: 'phone', title: msg('React Native libraries'), note: msg('iOS and Android, over JSI'), guide: 'react-native' },
+            { scene: 'app', title: msg('Apps'), note: msg('Desktop and mobile'), guide: 'apps' },
+            { scene: 'laptop', title: msg('Native executables'), note: 'macOS, Linux, Windows', guide: 'executables', anchor: 'native' },
+            { scene: 'terminal', title: 'WASI', note: msg('Commands and libraries'), guide: 'executables', anchor: 'wasi' },
+            { scene: 'package', title: msg('npm packages'), note: msg('Prebuilt per platform'), guide: 'publishing' },
         ],
     },
 };
@@ -481,14 +495,14 @@ export const FEATURE_EXTRAS = [
 // from the generated ports catalog (each recipe's nativeVersion), so they cannot go stale; only
 // the one-line pitch is written here. A family missing from the catalog drops off the grid.
 const SHOWCASE_PITCH = {
-    gdal: 'The geospatial stack, 200+ raster and vector formats',
-    openssl: 'TLS and crypto, real https from a WASI command',
-    sqlite3: 'The database, in the browser and on device',
-    proj: 'Coordinate transforms with the EPSG database',
-    geos: 'Planar geometry: buffers, overlays, predicates',
-    tiff: 'TIFF read/write with JPEG, ZSTD and LERC codecs',
-    webp: 'WebP encode and decode anywhere',
-    spatialite: 'Spatial SQL on top of SQLite',
+    gdal: msg('The geospatial stack, 200+ raster and vector formats'),
+    openssl: msg('TLS and crypto, real https from a WASI command'),
+    sqlite3: msg('The database, in the browser and on device'),
+    proj: msg('Coordinate transforms with the EPSG database'),
+    geos: msg('Planar geometry: buffers, overlays, predicates'),
+    tiff: msg('TIFF read/write with JPEG, ZSTD and LERC codecs'),
+    webp: msg('WebP encode and decode anywhere'),
+    spatialite: msg('Spatial SQL on top of SQLite'),
 };
 export const SHOWCASE = Object.entries(SHOWCASE_PITCH)
     .map(([family, desc]) => {

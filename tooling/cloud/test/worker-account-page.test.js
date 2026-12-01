@@ -246,7 +246,7 @@ test('starts a sign-in with GitHub from a link, through the callback GitHub know
     const { send } = setup();
 
     const started = {};
-    for (const query of ['', '?next=playground', '?next=account', `?next=${encodeURIComponent('https://evil.example/')}`]) {
+    for (const query of ['', '?next=playground', '?next=playground-tr', '?next=playground-xx', '?next=account', `?next=${encodeURIComponent('https://evil.example/')}`]) {
         const response = await send('GET', `/account/login/github${query}`);
         const location = new URL(response.headers.get('location'));
         const state = response.headers.getSetCookie().find((cookie) => cookie.startsWith(`${STATE_COOKIE}=`)).split(';')[0].slice(STATE_COOKIE.length + 1);
@@ -257,6 +257,8 @@ test('starts a sign-in with GitHub from a link, through the callback GitHub know
     assert.deepEqual(started, {
         none: github('account'),
         '?next=playground': github('playground'),
+        '?next=playground-tr': github('playground-tr'),
+        '?next=playground-xx': github('account'),
         '?next=account': github('account'),
         [`?next=${encodeURIComponent('https://evil.example/')}`]: github('account'),
     });

@@ -1,4 +1,5 @@
 import { servesProject } from './project.js';
+import { ENGLISH } from './text.js';
 
 // A sample's module built ahead of time, where the caller keeps it: { script, wasm, imports }, the addresses of its
 // loader, its wasm and its import list. A sample with none compiles like any other code.
@@ -17,19 +18,19 @@ function toBase64(bytes) {
     return btoa(binary);
 }
 
-async function fetchOk(url) {
+async function fetchOk(url, t) {
     const response = await fetch(url);
-    if (!response.ok) throw new Error(`The prebuilt sample did not load (${response.status}).`);
+    if (!response.ok) throw new Error(t('The prebuilt sample did not load ({status}).', { status: response.status }));
     return response;
 }
 
 // The loader, the wasm and the import list in the shape the playground compiler answers with: text, the bytes as
 // base64, and the list as parsed JSON.
-export async function loadPrebuilt({ script, wasm, imports }) {
+export async function loadPrebuilt({ script, wasm, imports }, { t } = ENGLISH) {
     const [js, bytes, list] = await Promise.all([
-        fetchOk(script).then((response) => response.text()),
-        fetchOk(wasm).then((response) => response.arrayBuffer()),
-        fetchOk(imports).then((response) => response.json()),
+        fetchOk(script, t).then((response) => response.text()),
+        fetchOk(wasm, t).then((response) => response.arrayBuffer()),
+        fetchOk(imports, t).then((response) => response.json()),
     ]);
     return { js, wasm: toBase64(new Uint8Array(bytes)), imports: list };
 }

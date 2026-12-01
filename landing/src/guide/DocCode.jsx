@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
+import { useI18n } from '../i18n/context.jsx';
 
 // Docs code block. Forty framed windows down a reference page would be noise, so this is the slim bar
 // gdal3.js uses on its doc pages: what file you are looking at, and a copy button.
 export default function DocCode({ tokens, file, code, maxHeight }) {
+    const { lang, t } = useI18n();
     const [copied, setCopied] = useState(false);
 
     const copy = async () => {
@@ -35,13 +37,25 @@ export default function DocCode({ tokens, file, code, maxHeight }) {
                 borderBottom: `1px solid ${tokens.border}`,
             }}
             >
-                <span style={{ fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.6, color: tokens.codeMuted }}>
+                {/* A long file name shortens on a phone, so the copy button stays on screen. */}
+                <span style={{
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    fontFamily: tokens.mono,
+                    fontSize: 11.5,
+                    letterSpacing: 0.6,
+                    color: tokens.codeMuted,
+                }}
+                >
                     {file}
                 </span>
                 <button
                     type="button"
                     onClick={copy}
                     style={{
+                        flexShrink: 0,
                         fontFamily: tokens.mono,
                         fontSize: 10.5,
                         letterSpacing: 0.8,
@@ -53,7 +67,7 @@ export default function DocCode({ tokens, file, code, maxHeight }) {
                         cursor: 'pointer',
                     }}
                 >
-                    <span aria-live="polite">{copied ? 'COPIED' : 'COPY'}</span>
+                    <span aria-live="polite">{(copied ? t('Copied') : t('Copy')).toLocaleUpperCase(lang)}</span>
                 </button>
             </div>
             {/* The highlighter emits one div per line, so the indentation only survives with `pre`. */}

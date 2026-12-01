@@ -1,4 +1,5 @@
 import { LIBRARIES_URL, SHOWCASE_COUNT } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { WASI_TOOL_PORTS } from '../../ports/catalog.js';
 import { RELEASE } from '../../release.js';
 
@@ -92,7 +93,7 @@ export default {
         { type: 'h2', id: 'standalone', text: 'Nothing to build' },
         {
             type: 'p',
-            text: `Two kinds of package need no crossbind build. Every port has a \`-standalone-napi\` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For ${WASI_TOOL_PORTS.length} ports, a \`-standalone-wasi\` package publishes the upstream command-line tools as npm commands (\`gdalinfo-wasi\`, \`ogr2ogr-wasi\`, \`sqlite3-wasi\`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a \`license\` field covering everything linked in.`,
+            text: fill('Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.', { count: WASI_TOOL_PORTS.length }),
         },
 
         { type: 'h2', id: 'rebuild', text: 'Rebuilding from source' },

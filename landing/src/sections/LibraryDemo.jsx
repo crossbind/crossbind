@@ -3,6 +3,7 @@ import { TURBO, TURBO_SYNTAX, TurboWindow } from '../components/turbo.jsx';
 import { primaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { PLAYGROUND_URL } from '../data.js';
+import { useI18n } from '../i18n/context.jsx';
 import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
 import {
     createStatement, DEFAULT_QUERY, insertStatement, MAIN_AFTER, MAIN_BEFORE, toTable, withoutCommentLines,
@@ -18,13 +19,14 @@ const HEADER_CODE = withoutCommentLines(databaseHeader).trimEnd();
 // The playground's SQLite sample: the same database.h and main.js, where the C++ can change too.
 const PLAYGROUND_SAMPLE = `${PLAYGROUND_URL}?sample=sqlite`;
 
-const megabytes = (bytes) => `${Math.round((bytes / 1024 / 1024) * 10) / 10} MB`;
+// Numbers in the page's language: 1.2 MB in English, 1,2 MB in Turkish.
+const decimal = (value, lang, digits) => new Intl.NumberFormat(lang, { maximumFractionDigits: digits, useGrouping: false }).format(value);
 
-function statusText(state, bytes) {
-    if (!state.db) return `The first run downloads ${megabytes(bytes)} of WebAssembly.`;
+function statusText(state, bytes, t, lang) {
+    if (!state.db) return t('The first run downloads {size} of WebAssembly.', { size: `${decimal(bytes / 1024 / 1024, lang, 1)} MB` });
     if (!state.table) return `SQLite ${state.version}`;
-    const count = state.table.rows.length;
-    return `SQLite ${state.version} · ${count} ${count === 1 ? 'row' : 'rows'} in ${state.ms} ms`;
+    const values = { version: state.version, count: state.table.rows.length, ms: decimal(state.ms, lang, 2) };
+    return values.count === 1 ? t('SQLite {version} · {count} row in {ms} ms', values) : t('SQLite {version} · {count} rows in {ms} ms', values);
 }
 
 // A line too long for its window wraps under its own indent plus four, as an editor's soft wrap does, so the code
@@ -96,6 +98,7 @@ function Results({ tokens, state }) {
 }
 
 export default function LibraryDemo({ tokens }) {
+    const { lang, t, href } = useI18n();
     const demo = liveDemo(DEMO_ID);
     const [sql, setSql] = useState(DEFAULT_QUERY);
     const [state, setState] = useState({ status: 'idle' });
@@ -134,10 +137,10 @@ export default function LibraryDemo({ tokens }) {
         <section style={{ padding: '80px var(--content-x) 80px' }}>
             <div style={{ marginBottom: 32 }}>
                 <h2 style={{ fontSize: 36, margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>
-                    Use SQLite from JavaScript.
+                    {t('Use SQLite from JavaScript.')}
                 </h2>
                 <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: 0, maxWidth: 640 }}>
-                    Run SQL queries against crossbind&apos;s library catalog. SQLite runs as WebAssembly in your browser.
+                    {t("Run SQL queries against crossbind's library catalog. SQLite runs as WebAssembly in your browser.")}
                 </p>
             </div>
 
@@ -163,7 +166,7 @@ export default function LibraryDemo({ tokens }) {
                         value={sql}
                         onChange={(event) => setSql(event.target.value)}
                         spellCheck="false"
-                        aria-label="SQL to run against the library catalog"
+                        aria-label={t('SQL to run against the library catalog')}
                         rows={sql.split('\n').length}
                         style={{
                             display: 'block', width: '100%', boxSizing: 'border-box', resize: 'vertical', margin: 0, padding: '0 6px', border: 'none', borderRadius: 0, background: TURBO.cyan, color: TURBO.black, font: 'inherit', lineHeight: 'inherit',
@@ -182,13 +185,13 @@ export default function LibraryDemo({ tokens }) {
                     aria-keyshortcuts="Control+Enter Meta+Enter"
                     style={{ ...primaryButtonStyle(tokens), padding: '10px 20px', fontSize: 14, cursor: busy ? 'progress' : 'pointer' }}
                 >
-                    {busy ? 'Running…' : 'Run'}
+                    {busy ? t('Running…') : t('Run')}
                 </button>
                 <span aria-live="polite" style={{ fontSize: 13, color: tokens.textDim }}>
-                    {statusText(state, demo.bytes ?? 0)}
+                    {statusText(state, demo.bytes ?? 0, t, lang)}
                 </span>
-                <a href={PLAYGROUND_SAMPLE} className="tap-target demo-try" style={{ marginLeft: 'auto', color: tokens.accentText, fontSize: 14 }}>
-                    Try in Playground →
+                <a href={href(PLAYGROUND_SAMPLE)} className="tap-target demo-try" style={{ marginLeft: 'auto', color: tokens.accentText, fontSize: 14 }}>
+                    {t('Try in Playground →')}
                 </a>
             </div>
 

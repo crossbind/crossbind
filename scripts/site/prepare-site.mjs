@@ -24,9 +24,17 @@ import { buildPackagesCatalog, renderPackagesModule } from './build-packages-cat
 import { DEMOS_ROOT, MANIFEST_NAME } from './build-example-demos.mjs';
 import { buildLibraryExamples, renderLibraryExamplesModule } from './build-library-examples.mjs';
 import { siteNativeVersions } from './native-versions.mjs';
-import { parseReleaseNotes } from '../release/release-lib.mjs';
+import { parseReleaseNotes, RELEASE_NOTES_DIRECTORY } from '../release/release-lib.mjs';
 import { releaseNotesBlocks } from '../release/release-notes-blocks.mjs';
-import { assertChangelogCurrent, CHANGELOG_FILE, REPOSITORY_ROOT as CHANGELOG_ROOT, splitChangelog } from '../release/render-changelog.mjs';
+import {
+    assertChangelogCurrent,
+    CHANGELOG_FILE,
+    NOTE_FILE,
+    NOTES_DIRECTORY,
+    REPOSITORY_ROOT as CHANGELOG_ROOT,
+    renderSection,
+    splitChangelog,
+} from '../release/render-changelog.mjs';
 
 // Everything the site needs from outside its own tree, resolved once per dev/build run:
 // the verified release snapshot, and the ports, extensions and packages catalogs with their npm publication
@@ -53,15 +61,58 @@ function loadFixture(env) {
     }
 }
 
-// The changelog page is CHANGELOG.md, converted section by section. Two checks keep it honest:
-// the generated region must match the notes in releases/crossbind/, and every released version's
-// note in the tree must be the one published with it, so the page shows what shipped.
+// A changelog section's English as a short hash, which a translation of it names as `translates`: a section whose
+// English changed since reads as one to translate again.
+const hashOf = (body) => crypto.createHash('sha256').update(body).digest('hex').slice(0, 12);
+
+// The site's other languages each have a folder of translated notes, releases/crossbind/<code>/<version>.md: the
+// English note's frontmatter and body translated, and `translates`, the hash of the section it translates. A note
+// becomes a section the way an English one does in CHANGELOG.md, so the two compare block for block
+// (landing/test/changelog.test.mjs).
+const LANGUAGE_FOLDER = /^[a-z]{2}(?:-[A-Z]{2})?$/;
+
+function readTranslations(versions) {
+    const folders = fs
+        .readdirSync(NOTES_DIRECTORY, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && LANGUAGE_FOLDER.test(entry.name));
+    return folders.flatMap(({ name: code }) =>
+        fs
+            .readdirSync(path.join(NOTES_DIRECTORY, code))
+            .filter((name) => NOTE_FILE.test(name))
+            .map((name) => {
+                const source = `${RELEASE_NOTES_DIRECTORY}/${code}/${name}`;
+                const { metadata, body } = parseReleaseNotes(fs.readFileSync(path.join(NOTES_DIRECTORY, code, name), 'utf8'), source);
+                if (`${metadata.version}.md` !== name)
+                    throw new Error(`${source}: frontmatter version "${metadata.version}" does not match the file name.`);
+                if (!versions.has(metadata.version))
+                    throw new Error(`${source} translates ${metadata.version}, which CHANGELOG.md has no section for.`);
+                const [section] = splitChangelog(renderSection({ version: metadata.version, summary: metadata.summary, body }));
+                return { code, version: metadata.version, translates: metadata.translates ?? null, blocks: releaseNotesBlocks(section.body, source) };
+            }),
+    );
+}
+
+// The changelog page is CHANGELOG.md, converted section by section, and each language's translations of its sections,
+// by version, which the language's chunk of the site carries (landing/src/i18n/<code>/index.js). Two checks keep it
+// honest: the generated region must match the notes in releases/crossbind/, and every released version's note in the
+// tree must be the one published with it, so the page shows what shipped.
 function buildChangelog(snapshot) {
     assertChangelogCurrent();
-    const sections = splitChangelog(fs.readFileSync(CHANGELOG_FILE, 'utf8')).map((section) => ({
+    const english = splitChangelog(fs.readFileSync(CHANGELOG_FILE, 'utf8'));
+    const translations = readTranslations(new Set(english.map((section) => section.version)));
+    const sections = english.map((section) => ({
         version: section.version,
+        hash: hashOf(section.body),
         blocks: releaseNotesBlocks(section.body, `CHANGELOG.md ${section.version}`),
     }));
+    const notesIn = Object.fromEntries(
+        [...new Set(translations.map(({ code }) => code))].map((code) => [
+            code,
+            Object.fromEntries(
+                translations.filter((entry) => entry.code === code).map(({ version, translates, blocks }) => [version, { translates, blocks }]),
+            ),
+        ]),
+    );
     if (!sections.some((section) => section.version === snapshot.version)) {
         throw new Error(`CHANGELOG.md has no entry for ${snapshot.version}; add its release note and run pnpm changelog.`);
     }
@@ -75,7 +126,7 @@ function buildChangelog(snapshot) {
             );
         }
     }
-    return { sections };
+    return { sections, notesIn };
 }
 
 export async function prepareSite({ channel, outDir, env = process.env }) {
@@ -91,11 +142,17 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
     const buildToken = crypto.randomUUID();
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'release-snapshot.js'), renderSnapshotModule(snapshot, { buildToken }));
-    const changelog = buildChangelog(snapshot);
+    const { sections, notesIn } = buildChangelog(snapshot);
     fs.writeFileSync(
         path.join(outDir, 'changelog.js'),
-        `// Generated by scripts/site/prepare-site.mjs before every site build. Do not edit.\nexport default ${JSON.stringify(changelog, null, 4)};\n`,
+        `// Generated by scripts/site/prepare-site.mjs before every site build. Do not edit.\nexport default ${JSON.stringify({ sections }, null, 4)};\n`,
     );
+    for (const [code, notes] of Object.entries(notesIn)) {
+        fs.writeFileSync(
+            path.join(outDir, `changelog-${code}.js`),
+            `// Generated by scripts/site/prepare-site.mjs before every site build. Do not edit.\nexport default ${JSON.stringify(notes, null, 4)};\n`,
+        );
+    }
     // /license/ shows the repository's LICENSE as it is, so the page cannot drift from it.
     fs.writeFileSync(
         path.join(outDir, 'license.js'),
@@ -122,7 +179,7 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
     const exampleCount = Object.values(libraries).reduce((total, library) => total + library.examples.length, 0);
     log(
         `Prepared ${outDir}: crossbind@${snapshot.version} (${snapshot.channel}, ${snapshot.source}, ${snapshot.gitCommit}), ` +
-            `${changelog.sections.length} changelog entries (${snapshot.history.length} verified), ${catalog.ports.length} port families, ${demos.demos.length} live demos, ` +
+            `${sections.length} changelog entries (${snapshot.history.length} verified), ${catalog.ports.length} port families, ${demos.demos.length} live demos, ` +
             `${exampleCount} usage examples.`,
     );
     return { snapshot, catalog, buildToken };

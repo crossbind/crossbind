@@ -9,29 +9,32 @@ import {
 import { primaryButtonStyle, secondaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import {
-    CREATE_COMMANDS, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
+    CREATE_COMMANDS, HERO_LEDE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
 } from '../data.js';
 import heroMain from '../../../tooling/learn/src/samples/hero/main.js?raw';
 import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?raw';
 import heroMath from '../../../tooling/learn/src/samples/hero/native/math.rs?raw';
 import { guideHref } from '../guide/nav.js';
+import { useI18n } from '../i18n/context.jsx';
 
 // The band under the hero; the detail of each target is its tooltip.
 function RunsOn({ tokens }) {
+    const { t } = useI18n();
+
     return (
-        <ul className="runs-on-list" style={{ marginTop: 56 }}>
+        <ul className="runs-on-list" style={{ marginTop: 40 }}>
             {RUNTIMES.map((runtime) => (
-                <li key={runtime.id} className="runs-on-item" title={runtime.detail}>
+                <li key={runtime.id} className="runs-on-item" title={t(runtime.detail)}>
                     <span style={{ display: 'flex', color: tokens.textMuted, marginBottom: 8 }}>
                         <PlatformScene id={runtime.scene} />
                     </span>
-                    <span style={{ fontSize: 15, fontWeight: 600, color: tokens.text }}>{runtime.title}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, color: tokens.text }}>{t(runtime.title)}</span>
                     <span style={{ maxWidth: 190, fontSize: 13, color: tokens.textMuted, textAlign: 'center', textWrap: 'balance' }}>
                         {runtime.names}
                         {runtime.via && (
                             <>
                                 <br />
-                                {runtime.via}
+                                {t(runtime.via)}
                             </>
                         )}
                     </span>
@@ -42,12 +45,13 @@ function RunsOn({ tokens }) {
 }
 
 function CreateCommand({ tokens }) {
+    const { t } = useI18n();
     const [active, setActive] = useState(CREATE_COMMANDS[0].id);
     const { command } = CREATE_COMMANDS.find((entry) => entry.id === active);
 
     return (
         <>
-            <Tabs tokens={tokens} label="Package manager" tabs={CREATE_COMMANDS} panelId="create-panel" active={active} onSelect={setActive} />
+            <Tabs tokens={tokens} label={t('Package manager')} tabs={CREATE_COMMANDS} panelId="create-panel" active={active} onSelect={setActive} />
             <div role="tabpanel" id="create-panel" aria-labelledby={`create-panel-${active}`} style={{ maxWidth: 560 }}>
                 <CommandChip tokens={tokens} command={command} />
             </div>
@@ -65,10 +69,16 @@ const HERO_FILES = Object.freeze([
 ]);
 const HERO_RUN = `${PLAYGROUND_URL}?sample=hero`;
 
-// The headline claims C++ and Rust, so the proof sits right beside it: main.js imports both, shown
+// A browser breaks a line at a hyphen, so the lede keeps each hyphenated word (third-party) whole.
+const keepHyphenated = (text) => text.split(/(\S+-\S+)/).map((part, index) => (
+    index % 2 ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part
+));
+
+// The lede claims C++ and Rust, so the proof sits right beside it: main.js imports both, shown
 // in Turbo C++, the IDE a generation first wrote C++ in: the files are its menu, the code is in its
 // editor window. Every file stays in one grid cell, so switching keeps the window's height.
 function UniversalCode({ tokens }) {
+    const { t, href } = useI18n();
     const [active, setActive] = useState(HERO_FILES[0].id);
     const syntax = { ...tokens, ...TURBO_SYNTAX };
 
@@ -83,8 +93,8 @@ function UniversalCode({ tokens }) {
             lineHeight: '20px',
         }}
         >
-            <TurboMenu tokens={tokens} label="Files" tabs={HERO_FILES} panelId="hero-file" active={active} onSelect={setActive}>
-                <TurboMenuLink href={HERO_RUN} aria-label="Try in Playground" lead="Try" rest=" in Playground" />
+            <TurboMenu tokens={tokens} label={t('Files')} tabs={HERO_FILES} panelId="hero-file" active={active} onSelect={setActive}>
+                <TurboMenuLink href={href(HERO_RUN)} label={t('Try in Playground')} short={t('Try')} />
             </TurboMenu>
             <div style={{ padding: '14px 6px 6px' }}>
                 <div style={{ position: 'relative', border: `3px double ${TURBO.white}` }}>
@@ -117,16 +127,19 @@ function AppTerminal({ tokens }) {
             marginTop: 16, padding: '14px 6px 6px', borderRadius: 4, background: TURBO.black, fontFamily: tokens.mono, fontSize: 13, lineHeight: '20px',
         }}
         >
-            <TurboWindow title="Terminal" background={TURBO.black} style={{ padding: '10px 14px', color: TURBO.white, whiteSpace: 'pre' }}>
-                {HERO_TERMINAL.map(({ comment, command }, index) => (
-                    <div key={command} style={{ marginTop: index ? 20 : 0 }}>
-                        <div style={{ color: TURBO.gray }}>{`# ${comment}`}</div>
-                        <div>
-                            <span aria-hidden="true" style={{ color: TURBO.gray }}>$ </span>
-                            {command}
+            <TurboWindow title="Terminal" background={TURBO.black}>
+                {/* A long command scrolls inside the frame, as the code window's do, so a phone never scrolls the page sideways. */}
+                <div style={{ overflowX: 'auto', padding: '10px 14px', color: TURBO.white, whiteSpace: 'pre' }}>
+                    {HERO_TERMINAL.map(({ comment, command }, index) => (
+                        <div key={command} style={{ marginTop: index ? 20 : 0 }}>
+                            <div style={{ color: TURBO.gray }}>{`# ${comment}`}</div>
+                            <div>
+                                <span aria-hidden="true" style={{ color: TURBO.gray }}>$ </span>
+                                {command}
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))}
+                </div>
             </TurboWindow>
         </div>
     );
@@ -134,6 +147,8 @@ function AppTerminal({ tokens }) {
 
 // The docs path is the primary call; the agent prompt stays one click away as the secondary.
 function AgentSetup({ tokens, onOpen }) {
+    const { t } = useI18n();
+
     return (
         <button
             type="button"
@@ -142,16 +157,20 @@ function AgentSetup({ tokens, onOpen }) {
             aria-haspopup="dialog"
             style={{ ...secondaryButtonStyle(tokens), cursor: 'pointer' }}
         >
-            Agent setup
+            {t('Agent setup')}
         </button>
     );
 }
 
 export default function Hero({ tokens }) {
+    const { t, href } = useI18n();
     const [promptOpen, setPromptOpen] = useState(false);
+    // The headline sits on one line where it fits and on two balanced ones where it does not. The translation's line
+    // break marks where the accent starts, so each language keeps its own word order.
+    const [headline, accent] = t('The app platform\nfor the agent\u00a0era').split('\n');
 
     return (
-        <section className="hero" style={{ padding: '56px var(--content-x) 48px' }}>
+        <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>
             <div className="hero-grid">
                 <div>
                     <h1 style={{
@@ -160,25 +179,35 @@ export default function Hero({ tokens }) {
                         fontWeight: 600,
                         lineHeight: 1.04,
                         letterSpacing: '-0.04em',
-                        margin: '0 0 64px',
+                        margin: '0 0 20px',
+                        textWrap: 'balance',
                     }}
                     >
-                        Build and ship JS&nbsp;apps.
-                        <br />
-                        <span style={{ color: tokens.accentDisplay }}>Add C++ and Rust as&nbsp;needed.</span>
+                        {headline}
+                        {' '}
+                        <span style={{ color: tokens.accentDisplay }}>{accent}</span>
                     </h1>
+
+                    {/* Each line is a paragraph of its own, set apart so the two read as two thoughts. */}
+                    <div style={{
+                        maxWidth: 640, margin: '0 0 36px', fontSize: 17, lineHeight: 1.55, color: tokens.textDim, textWrap: 'pretty',
+                    }}
+                    >
+                        <p style={{ margin: '0 0 10px' }}>{keepHyphenated(t(HERO_LEDE[0]))}</p>
+                        <p style={{ margin: 0 }}>{keepHyphenated(t(HERO_LEDE[1]))}</p>
+                    </div>
 
                     <CreateCommand tokens={tokens} />
 
-                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '52px 0 18px' }}>
-                        <a className="tap-target" href={guideHref('quick-start')} style={primaryButtonStyle(tokens)}>
-                            Get started
+                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '36px 0 18px' }}>
+                        <a className="tap-target" href={href(guideHref('quick-start'))} style={primaryButtonStyle(tokens)}>
+                            {t('Get started')}
                         </a>
                         <AgentSetup tokens={tokens} onOpen={() => setPromptOpen(true)} />
                     </div>
 
                     <p style={{ margin: 0, fontSize: 13.5, color: tokens.textMuted }}>
-                        Free and open source under the MIT license.
+                        {t('Free and open source under the MIT license.')}
                     </p>
                 </div>
 

@@ -14,6 +14,7 @@ export default {
     section: 'Privacy',
     path: '/privacy',
     href: '/privacy/',
+    bindingInEnglish: true,
     blocks: [
         { type: 'h2', id: 'site', text: 'This site' },
         {

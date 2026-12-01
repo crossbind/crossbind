@@ -1,21 +1,22 @@
 import { useRef, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
+import { counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
 // The Expat apps on /ports/expat/. Each one drives landing/demos/lib-expat, whose index.html checks the
 // same calls against pyexpat and a host build of Expat 2.8.5 run on the same generated input.
 
-const size = (bytes) => {
-    if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
-    if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
-    if (bytes >= 1e3) return `${(bytes / 1e3).toFixed(1)} kB`;
+const size = (bytes, lang) => {
+    if (bytes >= 1e9) return `${decimal(bytes / 1e9, 2, lang)} GB`;
+    if (bytes >= 1e6) return `${decimal(bytes / 1e6, 1, lang)} MB`;
+    if (bytes >= 1e3) return `${decimal(bytes / 1e3, 1, lang)} kB`;
     return `${bytes} B`;
 };
-const counted = (count, noun) => `${grouped(count)} ${noun}${count === 1 ? '' : 's'}`;
-const duration = (seconds) => {
+const duration = (t, seconds) => {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
-    return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
+    return h ? t('{hours} h {minutes} min', { hours: h, minutes: String(m).padStart(2, '0') }) : t('{minutes} min', { minutes: m });
 };
 
 // Binary data crosses the binding as a string with one UTF-16 code unit (0-255) per byte.
@@ -39,6 +40,7 @@ function Progress({ tokens, value }) {
 }
 
 function ElementBars({ tokens, rows }) {
+    const { lang } = useI18n();
     const largest = Math.max(...rows.map(([, count]) => count), 1);
     return (
         <div style={{ display: 'grid', gap: 9 }}>
@@ -46,7 +48,7 @@ function ElementBars({ tokens, rows }) {
                 <div key={name}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: tokens.textDim, marginBottom: 4 }}>
                         <span style={{ fontFamily: tokens.mono, overflowWrap: 'anywhere' }}>{`<${name}>`}</span>
-                        <span style={{ fontFamily: tokens.mono, whiteSpace: 'nowrap' }}>{grouped(count)}</span>
+                        <span style={{ fontFamily: tokens.mono, whiteSpace: 'nowrap' }}>{grouped(count, lang)}</span>
                     </div>
                     <div style={{ height: 8, borderRadius: 4, background: tokens.pillBg, border: `1px solid ${tokens.border}`, overflow: 'hidden' }}>
                         <div style={{ width: `${Math.max(0.5, (count / largest) * 100)}%`, height: '100%', background: index === 0 ? tokens.accent : tokens.textMuted }} />
@@ -60,9 +62,9 @@ function ElementBars({ tokens, rows }) {
 // ---- App 1: a gigabyte of XML through one parser.
 
 const FIREHOSE_SIZES = [
-    ['1000000', '86 MB · 2.4 million elements'],
-    ['5000000', '441 MB · 12 million elements'],
-    ['12000000', '1.07 GB · 28.8 million elements'],
+    ['1000000', msg('86 MB · 2.4 million elements')],
+    ['5000000', msg('441 MB · 12 million elements')],
+    ['12000000', msg('1.07 GB · 28.8 million elements')],
 ];
 const STEP_BYTES = 32 * 1000 * 1000;
 const FEED_BYTES = 1 << 20;
@@ -97,6 +99,7 @@ await hose.begin(file.size);
 // for each piece of file.stream(): await hose.feed(bytes, last)`;
 
 export function FirehoseApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [nodes, setNodes] = useState('1000000');
     const [live, setLive] = useState(null);
     const stop = useRef(false);
@@ -126,7 +129,7 @@ export function FirehoseApp({ tokens, index, load }) {
             const hose = await new m.XmlFirehose();
             await hose.generate(Number(nodes));
             const [, label] = FIREHOSE_SIZES.find(([value]) => value === nodes);
-            const update = tracker('generated OpenStreetMap-style XML', label.split(' · ')[0]);
+            const update = tracker(t('generated OpenStreetMap-style XML'), t(label).split(' · ')[0]);
             let view = update(JSON.parse(await hose.step(1)));
             while (!view.done && !stop.current) view = update(JSON.parse(await hose.step(STEP_BYTES)));
             return view.done ? view : stopped(view);
@@ -137,7 +140,7 @@ export function FirehoseApp({ tokens, index, load }) {
             stop.current = false;
             const hose = await new m.XmlFirehose();
             await hose.begin(file.size);
-            const update = tracker(file.name, size(file.size));
+            const update = tracker(file.name, size(file.size, lang));
             const reader = file.stream().getReader();
             let pending = [];
             let pendingBytes = 0;
@@ -176,17 +179,17 @@ export function FirehoseApp({ tokens, index, load }) {
             id="expat-firehose"
             index={index}
             status={state.status}
-            pitch="Expat reads XML as a stream: a piece goes in, callbacks come out, and nothing piles up. Here it parses an OpenStreetMap-style document that is generated as it goes, up to 1.07 GB, inside the Web Worker the module runs in, and its memory stays the same size from start to finish. DOMParser needs the whole document as one string, which Chrome caps at 536,870,888 characters, and Workers do not have it at all."
+            pitch={t('Expat reads XML as a stream: a piece goes in, callbacks come out, and nothing piles up. Here it parses an OpenStreetMap-style document that is generated as it goes, up to 1.07 GB, inside the Web Worker the module runs in, and its memory stays the same size from start to finish. DOMParser needs the whole document as one string, which Chrome caps at 536,870,888 characters, and Workers do not have it at all.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="GENERATE" value={nodes} onChange={setNodes} options={FIREHOSE_SIZES} />
+                    <Select tokens={tokens} label={t('GENERATE')} value={nodes} onChange={setNodes} options={FIREHOSE_SIZES.map(([value, text]) => [value, t(text)])} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={running} onClick={generate}>Generate and parse</RunButton>
-                        <FileButton tokens={tokens} accept=".xml,.osm,.gpx,.kml,.svg,.rss,.atom,text/xml,application/xml" onFile={parseFile}>Parse your own XML</FileButton>
-                        {running ? <SecondaryButton tokens={tokens} onClick={() => (stop.current = true)}>Stop</SecondaryButton> : null}
+                        <RunButton tokens={tokens} busy={running} onClick={generate}>{t('Generate and parse')}</RunButton>
+                        <FileButton tokens={tokens} accept=".xml,.osm,.gpx,.kml,.svg,.rss,.atom,text/xml,application/xml" onFile={parseFile}>{t('Parse your own XML')}</FileButton>
+                        {running ? <SecondaryButton tokens={tokens} onClick={() => (stop.current = true)}>{t('Stop')}</SecondaryButton> : null}
                     </div>
                     <Hint tokens={tokens}>
-                        The document never exists as a whole: each megabyte is generated, parsed and dropped. A file you pick is read in pieces of about a megabyte in the same way; it stays in this tab and is never uploaded.
+                        {t('The document never exists as a whole: each megabyte is generated, parsed and dropped. A file you pick is read in pieces of about a megabyte in the same way; it stays in this tab and is never uploaded.')}
                     </Hint>
                 </div>
             }
@@ -198,27 +201,37 @@ export function FirehoseApp({ tokens, index, load }) {
                         <div style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textDim, marginBottom: 8, overflowWrap: 'anywhere' }}>{`${shown.source} · ${shown.total}`}</div>
                         <Progress tokens={tokens} value={shown.progress} />
                         <Stats pairs>
-                            <Stat tokens={tokens} accent value={size(shown.bytes)} label="parsed" />
-                            <Stat tokens={tokens} value={grouped(shown.elements)} label="elements" />
+                            <Stat tokens={tokens} accent value={size(shown.bytes, lang)} label={t('parsed')} />
+                            <Stat tokens={tokens} value={grouped(shown.elements, lang)} label={t('elements')} />
                             <Stat
                                 tokens={tokens}
                                 value={timed ? `${(shown.bytes / 1e6 / shown.seconds).toFixed(0)} MB/s` : `${Math.round(shown.seconds * 1000)} ms`}
-                                label={timed ? `for ${shown.seconds.toFixed(1)} s` : 'elapsed'}
+                                label={timed ? t('for {seconds} s', { seconds: decimal(shown.seconds, 1, lang) }) : t('elapsed')}
                             />
-                            <Stat tokens={tokens} value={size(shown.memory)} label={flat ? 'module memory, unchanged' : `module memory, from ${size(shown.firstMemory)}`} />
+                            <Stat
+                                tokens={tokens}
+                                value={size(shown.memory, lang)}
+                                label={flat ? t('module memory, unchanged') : t('module memory, from {size}', { size: size(shown.firstMemory, lang) })}
+                            />
                         </Stats>
                         {shown.top.length ? <ElementBars tokens={tokens} rows={shown.top.slice(0, 5)} /> : null}
                         {shown.error ? (
                             <div style={{ marginTop: 14 }}>
-                                <Failure tokens={tokens} message={`Expat stopped: ${shown.error}`} />
+                                <Failure tokens={tokens} message={t('Expat stopped: {error}', { error: shown.error })} />
                             </div>
                         ) : null}
                         <Meta tokens={tokens}>
-                            {`${counted(shown.attributes, 'attribute')} · ${size(shown.textBytes)} of text · nested ${shown.maxDepth} deep · line ${grouped(shown.line)}${shown.stopped ? ' · stopped by you' : shown.done && !shown.error ? ' · well-formed' : ''}`}
+                            {[
+                                counted(t, lang, shown.attributes, msg('{count} attribute'), msg('{count} attributes')),
+                                t('{size} of text', { size: size(shown.textBytes, lang) }),
+                                t('nested {depth} deep', { depth: shown.maxDepth }),
+                                t('line {line}', { line: grouped(shown.line, lang) }),
+                                ...(shown.stopped ? [t('stopped by you')] : shown.done && !shown.error ? [t('well-formed')] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Generate a document, or pick an XML file of any size, and watch it stream through Expat.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Generate a document, or pick an XML file of any size, and watch it stream through Expat.')}</Placeholder>
                 )
             }
             code={[
@@ -234,23 +247,32 @@ FirehoseApp.appId = 'expat-firehose';
 
 const ATTACKS = {
     laughs: {
-        label: 'Billion laughs',
-        sizes: [['5', '5 levels · 300 kB if expanded'], ['7', '7 levels · 30 MB if expanded'], ['9', '9 levels · 3 GB if expanded'], ['10', '10 levels · 30 GB if expanded']],
+        label: msg('Billion laughs'),
+        sizes: [
+            ['5', msg('5 levels · 300 kB if expanded')],
+            ['7', msg('7 levels · 30 MB if expanded')],
+            ['9', msg('9 levels · 3 GB if expanded')],
+            ['10', msg('10 levels · 30 GB if expanded')],
+        ],
         preset: '9',
         full: (n) => 3 * 10 ** n,
     },
     quadratic: {
-        label: 'Quadratic blowup',
-        sizes: [['10000', '10,000 characters × 10,000 · 100 MB'], ['50000', '50,000 characters × 50,000 · 2.5 GB'], ['100000', '100,000 characters × 100,000 · 10 GB']],
+        label: msg('Quadratic blowup'),
+        sizes: [
+            ['10000', msg('10,000 characters × 10,000 · 100 MB')],
+            ['50000', msg('50,000 characters × 50,000 · 2.5 GB')],
+            ['100000', msg('100,000 characters × 100,000 · 10 GB')],
+        ],
         preset: '50000',
         full: (n) => n * n,
     },
-    external: { label: 'External entity (XXE)', sizes: [['0', 'file:///etc/passwd and a remote DTD']], preset: '0', full: () => null },
-    deep: { label: 'Deep nesting', sizes: [['10000', '10,000 levels'], ['100000', '100,000 levels']], preset: '100000', full: () => null },
+    external: { label: msg('External entity (XXE)'), sizes: [['0', msg('file:///etc/passwd and a remote DTD')]], preset: '0', full: () => null },
+    deep: { label: msg('Deep nesting'), sizes: [['10000', msg('10,000 levels')], ['100000', msg('100,000 levels')]], preset: '100000', full: () => null },
 };
-const AMPLIFICATIONS = [['10', '10×'], ['100', '100× (Expat default)'], ['1000', '1,000×'], ['10000', '10,000×']];
-const THRESHOLDS = [['65536', '64 KiB'], ['1048576', '1 MiB'], ['8388608', '8 MiB (Expat default)'], ['67108864', '64 MiB']];
-const DEPTHS = [['0', 'none (Expat has none)'], ['1000', '1,000 levels'], ['10000', '10,000 levels']];
+const AMPLIFICATIONS = [['10', '10×'], ['100', msg('100× (Expat default)')], ['1000', msg('1,000×')], ['10000', msg('10,000×')]];
+const THRESHOLDS = [['65536', '64 KiB'], ['1048576', '1 MiB'], ['8388608', msg('8 MiB (Expat default)')], ['67108864', '64 MiB']];
+const DEPTHS = [['0', msg('none (Expat has none)')], ['1000', msg('1,000 levels')], ['10000', msg('10,000 levels')]];
 
 const LAB_WRAPPER = `// src/native/attack_lab.h (excerpt)
 XML_SetBillionLaughsAttackProtectionMaximumAmplification(parser, maxAmplification);
@@ -273,13 +295,18 @@ const result = JSON.parse(await m.AttackLab.parse(xml, 100, 8 * 1024 * 1024, 0))
 // result.textBytes  0: nothing got through before the stop`;
 
 function Verdict({ tokens, result }) {
-    const heading = result.ok ? 'Parsed' : result.code === 43 ? 'Blocked by Expat' : result.stoppedByDepth ? 'Stopped by the depth limit' : 'Rejected';
+    const { t } = useI18n();
+    const heading = result.ok ? t('Parsed') : result.code === 43 ? t('Blocked by Expat') : result.stoppedByDepth ? t('Stopped by the depth limit') : t('Rejected');
     return (
         <div style={{ marginBottom: 14 }}>
             <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: -0.5, color: result.ok ? tokens.text : tokens.accentDisplay }}>{heading}</div>
             {result.ok ? null : (
                 <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.textDim, marginTop: 6, lineHeight: 1.6, overflowWrap: 'anywhere' }}>
-                    {`${result.stoppedByDepth ? 'XML_StopParser from the start handler' : result.error} · line ${result.line}, column ${result.column}`}
+                    {t('{reason} · line {line}, column {column}', {
+                        reason: result.stoppedByDepth ? t('XML_StopParser from the start handler') : result.error,
+                        line: result.line,
+                        column: result.column,
+                    })}
                 </div>
             )}
         </div>
@@ -287,6 +314,7 @@ function Verdict({ tokens, result }) {
 }
 
 export function AttackLabApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [attack, setAttack] = useState('laughs');
     const [sizeValue, setSizeValue] = useState(ATTACKS.laughs.preset);
     const [amplification, setAmplification] = useState('100');
@@ -313,27 +341,29 @@ export function AttackLabApp({ tokens, index, load }) {
             id="expat-attacks"
             index={index}
             status={state.status}
-            pitch="Four classic attacks on XML parsers, run against Expat in this tab. Entity bombs hit Expat's amplification limit, which you can loosen or tighten here. External entities reach your code as a callback and are never fetched. Expat has no nesting limit of its own, so the lab adds one from a start handler."
+            pitch={t("Four classic attacks on XML parsers, run against Expat in this tab. Entity bombs hit Expat's amplification limit, which you can loosen or tighten here. External entities reach your code as a callback and are never fetched. Expat has no nesting limit of its own, so the lab adds one from a start handler.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="ATTACK" value={attack} onChange={chooseAttack} options={Object.entries(ATTACKS).map(([value, entry]) => [value, entry.label])} />
-                        <Select tokens={tokens} label="SIZE" value={sizeValue} onChange={setSizeValue} options={ATTACKS[attack].sizes} />
+                        <Select tokens={tokens} label={t('ATTACK')} value={attack} onChange={chooseAttack} options={Object.entries(ATTACKS).map(([value, entry]) => [value, t(entry.label)])} />
+                        <Select tokens={tokens} label={t('SIZE')} value={sizeValue} onChange={setSizeValue} options={ATTACKS[attack].sizes.map(([value, text]) => [value, t(text)])} />
                     </div>
                     {entityBombs ? (
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
-                            <Select tokens={tokens} label="MAXIMUM AMPLIFICATION" value={amplification} onChange={setAmplification} options={AMPLIFICATIONS} />
-                            <Select tokens={tokens} label="CHECKED AFTER" value={threshold} onChange={setThreshold} options={THRESHOLDS} />
+                            <Select tokens={tokens} label={t('MAXIMUM AMPLIFICATION')} value={amplification} onChange={setAmplification} options={AMPLIFICATIONS.map(([value, text]) => [value, t(text)])} />
+                            <Select tokens={tokens} label={t('CHECKED AFTER')} value={threshold} onChange={setThreshold} options={THRESHOLDS.map(([value, text]) => [value, t(text)])} />
                         </div>
                     ) : null}
-                    {attack === 'deep' ? <Select tokens={tokens} label="DEPTH LIMIT IN YOUR HANDLER" value={depth} onChange={setDepth} options={DEPTHS} /> : null}
+                    {attack === 'deep' ? (
+                        <Select tokens={tokens} label={t('DEPTH LIMIT IN YOUR HANDLER')} value={depth} onChange={setDepth} options={DEPTHS.map(([value, text]) => [value, t(text)])} />
+                    ) : null}
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Run the attack</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Run the attack')}</RunButton>
                     </div>
                     <Hint tokens={tokens}>
                         {entityBombs && Number(threshold) < 4 * 1024 * 1024
-                            ? "Expat's documentation advises checking from 4 MiB or later: an earlier check rejects some legitimate documents, such as DITA 1.3."
-                            : 'The attack documents are built in the module when you run them; nothing hostile ships with the page.'}
+                            ? t("Expat's documentation advises checking from 4 MiB or later: an earlier check rejects some legitimate documents, such as DITA 1.3.")
+                            : t('The attack documents are built in the module when you run them; nothing hostile ships with the page.')}
                     </Hint>
                 </div>
             }
@@ -344,35 +374,43 @@ export function AttackLabApp({ tokens, index, load }) {
                     <div>
                         <Verdict tokens={tokens} result={result} />
                         <Stats>
-                            <Stat tokens={tokens} value={size(done.inputBytes)} label="attack document" />
-                            {done.full ? <Stat tokens={tokens} value={size(done.full)} label="if expanded in full" /> : null}
-                            <Stat tokens={tokens} accent={!result.ok} value={size(result.textBytes)} label={result.ok ? 'text delivered' : 'text delivered before the stop'} />
-                            {done.attack === 'deep' ? <Stat tokens={tokens} value={grouped(result.maxDepth)} label="levels opened" /> : null}
+                            <Stat tokens={tokens} value={size(done.inputBytes, lang)} label={t('attack document')} />
+                            {done.full ? <Stat tokens={tokens} value={size(done.full, lang)} label={t('if expanded in full')} /> : null}
+                            <Stat tokens={tokens} accent={!result.ok} value={size(result.textBytes, lang)} label={result.ok ? t('text delivered') : t('text delivered before the stop')} />
+                            {done.attack === 'deep' ? <Stat tokens={tokens} value={grouped(result.maxDepth, lang)} label={t('levels opened')} /> : null}
                         </Stats>
                         {done.attack === 'external' ? (
                             <div style={{ display: 'grid', gap: 6, fontSize: 13, color: tokens.textDim, lineHeight: 1.6, marginBottom: 12 }}>
                                 {result.external.map((reference) => (
                                     <div key={reference.systemId}>
                                         <span style={{ fontFamily: tokens.mono, color: tokens.text }}>{`&${reference.entity};`}</span>
-                                        {` points at ${reference.systemId}: Expat called the handler, and the handler loaded nothing.`}
+                                        {` ${t('points at {target}: Expat called the handler, and the handler loaded nothing.', { target: reference.systemId })}`}
                                     </div>
                                 ))}
                                 {result.doctype?.systemId ? (
                                     <div>
                                         <span style={{ fontFamily: tokens.mono, color: tokens.text }}>{result.doctype.systemId}</span>
-                                        {': never requested, because parameter entity parsing is off by default.'}
+                                        {`: ${t('never requested, because parameter entity parsing is off by default.')}`}
                                     </div>
                                 ) : null}
                             </div>
                         ) : null}
-                        <Label tokens={tokens}>{`THE DOCUMENT · FIRST ${Math.min(done.preview.length, done.inputBytes)} OF ${grouped(done.inputBytes)} CHARACTERS`}</Label>
+                        <Label tokens={tokens}>
+                            {t('THE DOCUMENT · FIRST {count} OF {total} CHARACTERS', { count: Math.min(done.preview.length, done.inputBytes), total: grouped(done.inputBytes, lang) })}
+                        </Label>
                         <pre style={{ margin: 0, maxHeight: 150, overflow: 'auto', fontFamily: tokens.mono, fontSize: 11.5, lineHeight: 1.5, color: tokens.codeText, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 9, padding: '10px 12px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                             {done.preview}
                         </pre>
-                        <Meta tokens={tokens}>{`${result.entityCount} ${result.entityCount === 1 ? 'entity' : 'entities'} declared · ${counted(result.elements, 'element')} · ${Math.round(done.ms)} ms`}</Meta>
+                        <Meta tokens={tokens}>
+                            {[
+                                counted(t, lang, result.entityCount, msg('{count} entity declared'), msg('{count} entities declared')),
+                                counted(t, lang, result.elements, msg('{count} element'), msg('{count} elements')),
+                                `${Math.round(done.ms)} ms`,
+                            ].join(' · ')}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Pick an attack and run it to see where Expat stops it, and how much got through first.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Pick an attack and run it to see where Expat stops it, and how much got through first.')}</Placeholder>
                 )
             }
             code={[
@@ -406,6 +444,7 @@ const track = JSON.parse(await m.GpxTrack.summary(path));
 const geojson = await m.GpxTrack.geojson(path);     // one LineString per segment`;
 
 function TrackMap({ tokens, line }) {
+    const { t } = useI18n();
     if (line.length < 2) return null;
     const lons = line.map(([lon]) => lon);
     const lats = line.map(([, lat]) => lat);
@@ -422,7 +461,7 @@ function TrackMap({ tokens, line }) {
             width="100%"
             style={{ maxHeight: 280, display: 'block', margin: '0 auto 16px' }}
             role="img"
-            aria-label="The track, drawn from its GPX points"
+            aria-label={t('The track, drawn from its GPX points')}
         >
             <polyline points={points.join(' ')} fill="none" stroke={tokens.accent} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <circle cx={startX} cy={startY} r="5" fill={tokens.panel} stroke={tokens.text} strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -431,6 +470,7 @@ function TrackMap({ tokens, line }) {
 }
 
 function Profile({ tokens, profile }) {
+    const { lang, t } = useI18n();
     if (profile.length < 2) return null;
     const km = profile.at(-1)[0] || 1;
     const eles = profile.map(([, ele]) => ele);
@@ -439,19 +479,20 @@ function Profile({ tokens, profile }) {
     const points = profile.map(([at, ele]) => `${((at / km) * 600).toFixed(1)},${(78 - ((ele - low) / range) * 70).toFixed(1)}`);
     return (
         <figure style={{ margin: '0 0 6px' }}>
-            <svg viewBox="0 0 600 80" width="100%" height="80" preserveAspectRatio="none" role="img" aria-label="Elevation along the track">
+            <svg viewBox="0 0 600 80" width="100%" height="80" preserveAspectRatio="none" role="img" aria-label={t('Elevation along the track')}>
                 <polygon points={`0,80 ${points.join(' ')} 600,80`} fill={tokens.pillBg} stroke="none" />
                 <polyline points={points.join(' ')} fill="none" stroke={tokens.textMuted} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
             </svg>
             <figcaption style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: tokens.textMuted }}>
-                <span>{`elevation ${low.toFixed(0)}-${high.toFixed(0)} m`}</span>
-                <span>{`${km.toFixed(1)} km`}</span>
+                <span>{t('elevation {low}-{high} m', { low: low.toFixed(0), high: high.toFixed(0) })}</span>
+                <span>{`${decimal(km, 1, lang)} km`}</span>
             </figcaption>
         </figure>
     );
 }
 
 export function GpxApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [prefix, setPrefix] = useState('gpxtpx');
     const [state, run] = useNativeTask(load);
     const [exported, runExport] = useNativeTask(load);
@@ -461,7 +502,7 @@ export function GpxApp({ tokens, index, load }) {
             await m.FS.mkdirTree(DIRECTORY);
             const path = `${DIRECTORY}/sample-${prefix}.gpx`;
             await m.GpxTrack.writeSample(path, prefix);
-            return summarize(m, path, `sample ride, heart rate as ${prefix}:hr`, 'sample-ride');
+            return summarize(m, path, t('sample ride, heart rate as {prefix}:hr', { prefix }), 'sample-ride');
         });
     const openFile = (file) =>
         run(async (m) => {
@@ -483,16 +524,16 @@ export function GpxApp({ tokens, index, load }) {
             id="expat-gpx"
             index={index}
             status={state.status}
-            pitch="GPX files keep heart rate and cadence in extension namespaces, under whatever prefix the exporting app chose. Expat's namespace mode resolves every prefix to its URI before the handlers see a name, so this reader finds the heart rates under any spelling. It streams the file in 64 KiB reads, draws the track, totals the climb and writes GeoJSON."
+            pitch={t("GPX files keep heart rate and cadence in extension namespaces, under whatever prefix the exporting app chose. Expat's namespace mode resolves every prefix to its URI before the handlers see a name, so this reader finds the heart rates under any spelling. It streams the file in 64 KiB reads, draws the track, totals the climb and writes GeoJSON.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="THE SAMPLE WRITES HEART RATE AS" value={prefix} onChange={setPrefix} options={[['gpxtpx', 'gpxtpx:hr'], ['ns3', 'ns3:hr']]} />
+                    <Select tokens={tokens} label={t('THE SAMPLE WRITES HEART RATE AS')} value={prefix} onChange={setPrefix} options={[['gpxtpx', 'gpxtpx:hr'], ['ns3', 'ns3:hr']]} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Open the sample ride</RunButton>
-                        <FileButton tokens={tokens} accept=".gpx,application/gpx+xml" onFile={openFile}>Open your own .gpx</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Open the sample ride')}</RunButton>
+                        <FileButton tokens={tokens} accept=".gpx,application/gpx+xml" onFile={openFile}>{t('Open your own .gpx')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is a 64 km loop recorded every second, generated in the module. Your own file is copied into the module's in-memory filesystem in this tab and never uploaded. The tracks of GPX 1.0 and 1.1 files are read; routes and waypoints are not.
+                        {t("The sample is a 64 km loop recorded every second, generated in the module. Your own file is copied into the module's in-memory filesystem in this tab and never uploaded. The tracks of GPX 1.0 and 1.1 files are read; routes and waypoints are not.")}
                     </Hint>
                 </div>
             }
@@ -501,17 +542,21 @@ export function GpxApp({ tokens, index, load }) {
                     <Failure tokens={tokens} message={state.message} />
                 ) : track ? (
                     <div>
-                        <div style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textDim, marginBottom: 10, overflowWrap: 'anywhere' }}>{`${track.name || result.name} · ${size(track.bytes)}`}</div>
-                        {track.points ? <TrackMap tokens={tokens} line={track.line} /> : <Placeholder tokens={tokens}>This file holds no track points.</Placeholder>}
+                        <div style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textDim, marginBottom: 10, overflowWrap: 'anywhere' }}>{`${track.name || result.name} · ${size(track.bytes, lang)}`}</div>
+                        {track.points ? <TrackMap tokens={tokens} line={track.line} /> : <Placeholder tokens={tokens}>{t('This file holds no track points.')}</Placeholder>}
                         <Stats pairs>
-                            <Stat tokens={tokens} accent value={`${track.lengthKm.toFixed(1)} km`} label={`${grouped(track.points)} points`} />
-                            <Stat tokens={tokens} value={`${Math.round(track.gain)} m`} label="climbed" />
-                            <Stat tokens={tokens} value={track.avgHr === null ? 'none' : `${track.avgHr.toFixed(0)} bpm`} label={track.avgHr === null ? 'heart rate' : `average, max ${track.maxHr}`} />
-                            <Stat tokens={tokens} value={track.seconds === null ? 'untimed' : duration(track.seconds)} label="duration" />
+                            <Stat tokens={tokens} accent value={`${decimal(track.lengthKm, 1, lang)} km`} label={t('{count} points', { count: grouped(track.points, lang) })} />
+                            <Stat tokens={tokens} value={`${Math.round(track.gain)} m`} label={t('climbed')} />
+                            <Stat
+                                tokens={tokens}
+                                value={track.avgHr === null ? t('none') : `${track.avgHr.toFixed(0)} bpm`}
+                                label={track.avgHr === null ? t('heart rate') : t('average, max {max}', { max: track.maxHr })}
+                            />
+                            <Stat tokens={tokens} value={track.seconds === null ? t('untimed') : duration(t, track.seconds)} label={t('duration')} />
                         </Stats>
                         <Profile tokens={tokens} profile={track.profile} />
                         <div style={{ marginTop: 12 }}>
-                            <Label tokens={tokens}>NAMESPACES THE FILE DECLARES</Label>
+                            <Label tokens={tokens}>{t('NAMESPACES THE FILE DECLARES')}</Label>
                             <div style={{ display: 'grid', gap: 4 }}>
                                 {Object.entries(track.namespaces).map(([name, uri]) => (
                                     <div key={name} style={{ fontFamily: tokens.mono, fontSize: 11.5, color: uri === heartRateUri ? tokens.accentText : tokens.textDim, overflowWrap: 'anywhere' }}>
@@ -521,15 +566,21 @@ export function GpxApp({ tokens, index, load }) {
                             </div>
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 14 }}>
-                            <SecondaryButton tokens={tokens} onClick={exportGeojson}>{exported.status === 'running' ? 'Writing…' : 'Download GeoJSON'}</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={exportGeojson}>{exported.status === 'running' ? t('Writing…') : t('Download GeoJSON')}</SecondaryButton>
                             {exported.status === 'failed' ? <Failure tokens={tokens} message={exported.message} /> : null}
                         </div>
                         <Meta tokens={tokens}>
-                            {`${counted(track.tracks, 'track')} · ${counted(track.segments, 'segment')} · ${counted(track.heartRates, 'heart rate')} · descent ${Math.round(track.loss)} m · read in ${state.ms} ms`}
+                            {[
+                                counted(t, lang, track.tracks, msg('{count} track'), msg('{count} tracks')),
+                                counted(t, lang, track.segments, msg('{count} segment'), msg('{count} segments')),
+                                counted(t, lang, track.heartRates, msg('{count} heart rate'), msg('{count} heart rates')),
+                                t('descent {meters} m', { meters: Math.round(track.loss) }),
+                                t('read in {ms} ms', { ms: state.ms }),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample ride, or a .gpx from your watch or app, to see the track it holds.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample ride, or a .gpx from your watch or app, to see the track it holds.')}</Placeholder>
                 )
             }
             code={[

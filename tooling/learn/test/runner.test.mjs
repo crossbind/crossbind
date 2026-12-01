@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compiled } from '../src/compiled.js';
 import { canRunPrebuilt, hasPrebuilt, loadPrebuilt } from '../src/prebuilt.js';
-import { PAUSED, runOffReason } from '../src/runReason.js';
+import { paused, runOffReason } from '../src/runReason.js';
 
 test('Run that cannot run says why: the compile the project needs, and what keeps the service from it', () => {
     const unreachable = 'The playground service cannot be reached right now.';
@@ -10,7 +10,7 @@ test('Run that cannot run says why: the compile the project needs, and what keep
     assert.equal(runOffReason({ prebuilt: false, session: { enabled: true } }), null);
     assert.equal(runOffReason({ prebuilt: false, session: null }), 'This project needs a compile. The playground service has not answered yet.');
     assert.equal(runOffReason({ prebuilt: false, session: { error: unreachable } }), `This project needs a compile. ${unreachable}`);
-    assert.equal(runOffReason({ prebuilt: false, session: { enabled: false } }), `This project needs a compile. ${PAUSED}`);
+    assert.equal(runOffReason({ prebuilt: false, session: { enabled: false } }), `This project needs a compile. ${paused()}`);
     assert.equal(
         runOffReason({ prebuilt: false, session: { error: unreachable }, canReset: true }),
         `This project needs a compile. ${unreachable} Reset your changes to run it without one.`,

@@ -1,13 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Stat } from './controls.jsx';
+import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
 
 // The libgeotiff apps on /ports/geotiff/. Each one drives landing/demos/lib-geotiff, whose index.html
 // checks the same calls against the host's own listgeo, GDAL and PROJ, the Krueger series for
 // transverse Mercator and a Python model of the generated terrain.
 
-const degrees = (value) => (value === null || value === undefined ? '–' : value.toFixed(6));
-const short = (value) => String(Number(Number(value).toPrecision(10)));
+const degrees = (value, lang) => (value === null || value === undefined ? '–' : decimal(value, 6, lang));
+const short = (value, lang) => precise(value, 10, lang);
+
+// The module answers in English words: corner names, sample formats, compressions, models and placements.
+const MODULE_WORDS = new Set([
+    msg('upper left'), msg('upper right'), msg('lower right'), msg('lower left'), msg('centre'),
+    msg('signed integer'), msg('floating point'), msg('complex'), msg('unsigned integer'), msg('none'),
+    msg('projected'), msg('geographic'), msg('geocentric'), msg('unknown'),
+    msg('transformation matrix'), msg('tiepoint and pixel scale'),
+]);
+const moduleWord = (t, word) => (MODULE_WORDS.has(word) ? t(word) : word);
+const placedBy = (t, transform) => {
+    const points = /^(\d+) ground control points$/.exec(transform);
+    return points ? t('{count} ground control points', { count: points[1] }) : moduleWord(t, transform);
+};
 
 // Fetches a file the module wrote and hands it to the browser as a download.
 async function saveFile(load, file) {
@@ -69,9 +84,10 @@ function Picture({ tokens, pixels, width, height, label, onPointerMove, onPointe
 
 // Cities for orientation on the world map.
 const CITIES = [
-    ['London', -0.13, 51.51], ['Moscow', 37.62, 55.76], ['Istanbul', 28.98, 41.01], ['Cairo', 31.24, 30.04], ['Lagos', 3.38, 6.52], ['Cape Town', 18.42, -33.92],
-    ['New York', -74.01, 40.71], ['Los Angeles', -118.24, 34.05], ['Mexico City', -99.13, 19.43], ['São Paulo', -46.63, -23.55],
-    ['Mumbai', 72.88, 19.08], ['Singapore', 103.82, 1.35], ['Beijing', 116.4, 39.9], ['Tokyo', 139.69, 35.69], ['Sydney', 151.21, -33.87],
+    [msg('London'), -0.13, 51.51], [msg('Moscow'), 37.62, 55.76], [msg('Istanbul'), 28.98, 41.01], [msg('Cairo'), 31.24, 30.04], [msg('Lagos'), 3.38, 6.52],
+    [msg('Cape Town'), 18.42, -33.92], [msg('New York'), -74.01, 40.71], [msg('Los Angeles'), -118.24, 34.05], [msg('Mexico City'), -99.13, 19.43],
+    [msg('São Paulo'), -46.63, -23.55], [msg('Mumbai'), 72.88, 19.08], [msg('Singapore'), 103.82, 1.35], [msg('Beijing'), 116.4, 39.9], [msg('Tokyo'), 139.69, 35.69],
+    [msg('Sydney'), 151.21, -33.87],
 ];
 
 const outlinePath = (points, x, y) => `${points.map(([lon, lat], index) => `${index ? 'L' : 'M'}${x(lon).toFixed(3)} ${y(lat).toFixed(3)}`).join('')}Z`;
@@ -84,12 +100,13 @@ function extentOf(points) {
 
 // Longitude and latitude drawn as x and y, the whole world, with the file's outline on top.
 function WorldMap({ tokens, outline }) {
+    const { t } = useI18n();
     const x = (lon) => lon + 180;
     const y = (lat) => 90 - lat;
     const [west, south, east, north] = extentOf(outline);
     const small = Math.max(east - west, north - south) < 4;
     return (
-        <svg viewBox="0 0 360 180" role="img" aria-label="The file's outline on a map of the world in longitude and latitude" style={{ display: 'block', width: '100%', height: 'auto', background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
+        <svg viewBox="0 0 360 180" role="img" aria-label={t("The file's outline on a map of the world in longitude and latitude")} style={{ display: 'block', width: '100%', height: 'auto', background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
             {[-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150].map((lon) => (
                 <line key={`m${lon}`} x1={x(lon)} y1={0} x2={x(lon)} y2={180} stroke={tokens.border} strokeWidth={lon === 0 ? 1.4 : 0.7} vectorEffect="non-scaling-stroke" />
             ))}
@@ -99,7 +116,7 @@ function WorldMap({ tokens, outline }) {
             {CITIES.map(([name, lon, lat]) => (
                 <g key={name}>
                     <circle cx={x(lon)} cy={y(lat)} r={1.3} fill={tokens.textMuted} />
-                    <text x={x(lon) + 2.4} y={y(lat) + 2.4} fontSize={7} fill={tokens.textMuted} fontFamily={tokens.sans}>{name}</text>
+                    <text x={x(lon) + 2.4} y={y(lat) + 2.4} fontSize={7} fill={tokens.textMuted} fontFamily={tokens.sans}>{t(name)}</text>
                 </g>
             ))}
             <path d={outlinePath(outline, x, y)} fill={tokens.accent} fillOpacity={0.22} stroke={tokens.accent} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -113,6 +130,7 @@ const STEPS = [0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.
 // The outline up close, longitude stretched by the cosine of the middle latitude so the shape reads
 // as it would on the ground, with a graticule and the four corners.
 function CloseUp({ tokens, outline, corners }) {
+    const { lang, t } = useI18n();
     const [minLon, minLat, maxLon, maxLat] = extentOf(outline);
     const padLon = (maxLon - minLon) * 0.14 || 0.01;
     const padLat = (maxLat - minLat) * 0.14 || 0.01;
@@ -135,17 +153,17 @@ function CloseUp({ tokens, outline, corners }) {
     const size = Math.max(width, height);
     const font = size * 0.024;
     return (
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="The file's outline close up, with its corners" style={{ display: 'block', width: '100%', maxHeight: 300, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
+        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("The file's outline close up, with its corners")} style={{ display: 'block', width: '100%', maxHeight: 300, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
             {lines(west, east).filter((lon) => x(lon) < width - font * 3.5).map((lon) => (
                 <g key={`m${lon}`}>
                     <line x1={x(lon)} y1={0} x2={x(lon)} y2={height} stroke={tokens.border} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
-                    <text x={x(lon) + font * 0.3} y={height - font * 0.4} fontSize={font} fill={tokens.textMuted} fontFamily={tokens.mono}>{`${lon.toFixed(decimals)}°`}</text>
+                    <text x={x(lon) + font * 0.3} y={height - font * 0.4} fontSize={font} fill={tokens.textMuted} fontFamily={tokens.mono}>{`${decimal(lon, decimals, lang)}°`}</text>
                 </g>
             ))}
             {lines(south, north).filter((lat) => y(lat) > font * 1.5).map((lat) => (
                 <g key={`p${lat}`}>
                     <line x1={0} y1={y(lat)} x2={width} y2={y(lat)} stroke={tokens.border} strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
-                    <text x={font * 0.3} y={y(lat) - font * 0.3} fontSize={font} fill={tokens.textMuted} fontFamily={tokens.mono}>{`${lat.toFixed(decimals)}°`}</text>
+                    <text x={font * 0.3} y={y(lat) - font * 0.3} fontSize={font} fill={tokens.textMuted} fontFamily={tokens.mono}>{`${decimal(lat, decimals, lang)}°`}</text>
                 </g>
             ))}
             <path d={outlinePath(outline, x, y)} fill={tokens.accent} fillOpacity={0.18} stroke={tokens.accent} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
@@ -160,7 +178,7 @@ function CloseUp({ tokens, outline, corners }) {
                         fill={tokens.text}
                         fontFamily={tokens.sans}
                     >
-                        {corner.name}
+                        {moduleWord(t, corner.name)}
                     </text>
                 </g>
             ))}
@@ -171,7 +189,7 @@ function CloseUp({ tokens, outline, corners }) {
 const unitOf = (info) => (info.model === 'geographic' ? '°' : info.unit?.[1] === 'metre' ? ' m' : ` ${info.unit?.[1] ?? ''}`);
 
 const SAMPLES = [
-    ['istanbul', 'Istanbul, UTM zone 35N'], ['london', 'London, British National Grid'], ['conus', 'Contiguous US, Albers'], ['world', 'The world, WGS 84'],
+    ['istanbul', msg('Istanbul, UTM zone 35N')], ['london', msg('London, British National Grid')], ['conus', msg('Contiguous US, Albers')], ['world', msg('The world, WGS 84')],
 ];
 
 const INSPECTOR_WRAPPER = `// src/support/geotiff_app.h (excerpt)
@@ -199,6 +217,7 @@ const info = JSON.parse(await m.GeoTiffInspector.inspect(path));
 // info.outline: 64 points around the footprint; info.listgeo: listgeo's report`;
 
 export function GeoTiffInspectorApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [chosen, setChosen] = useState(null);
     const inspect = async (m, path, name, bytes) => ({ name, bytes, info: JSON.parse(await m.GeoTiffInspector.inspect(path)) });
@@ -226,20 +245,24 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
             id="geotiff-inspector"
             index={index}
             status={state.status}
-            pitch="Drop a satellite scene, an elevation tile or a drone map and see its coordinate system by name, its corners in degrees and its footprint on the map, with listgeo's full report. geotiff.js, the most used JavaScript GeoTIFF reader, returns the raw GeoKeys; libgeotiff names the system they describe through PROJ's EPSG database."
+            pitch={t("Drop a satellite scene, an elevation tile or a drone map and see its coordinate system by name, its corners in degrees and its footprint on the map, with listgeo's full report. geotiff.js, the most used JavaScript GeoTIFF reader, returns the raw GeoKeys; libgeotiff names the system they describe through PROJ's EPSG database.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div>
-                        <Label tokens={tokens}>SAMPLES</Label>
+                        <Label tokens={tokens}>{t('SAMPLES')}</Label>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                            {SAMPLES.map(([id, label]) => <SecondaryButton key={id} tokens={tokens} pressed={chosen === id} run onClick={() => openSample(id)}>{label}</SecondaryButton>)}
+                            {SAMPLES.map(([id, label]) => (
+                                <SecondaryButton key={id} tokens={tokens} pressed={chosen === id} run onClick={() => openSample(id)}>
+                                    {t(label)}
+                                </SecondaryButton>
+                            ))}
                         </div>
                     </div>
                     <div>
-                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" onFile={openFile}>Open your own GeoTIFF</FileButton>
+                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" onFile={openFile}>{t('Open your own GeoTIFF')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The samples are written by the module: blank pixels, real placements. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, and libtiff reads its directories and tags, not its pixels. Degrees are on the file's own datum, OSGB36 for the London sample. For drawing GeoTIFF pixels on a web map, geotiff.js is the lighter choice.
+                        {t("The samples are written by the module: blank pixels, real placements. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, and libtiff reads its directories and tags, not its pixels. Degrees are on the file's own datum, OSGB36 for the London sample. For drawing GeoTIFF pixels on a web map, geotiff.js is the lighter choice.")}
                     </Hint>
                 </div>
             }
@@ -249,16 +272,33 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                 ) : info ? (
                     <div style={{ display: 'grid', gap: 16 }}>
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, overflowWrap: 'anywhere' }}>
-                            {`${done.name} · ${grouped(done.bytes)} B · ${info.file.width} × ${info.file.height} px · ${info.file.bands} × ${info.file.bits}-bit ${info.file.format} · ${info.file.compression}${info.file.directories > 1 ? ` · ${info.file.directories} directories` : ''}`}
+                            {[
+                                done.name,
+                                `${grouped(done.bytes, lang)} B`,
+                                `${info.file.width} × ${info.file.height} px`,
+                                t('{bands} × {bits}-bit {format}', { bands: info.file.bands, bits: info.file.bits, format: moduleWord(t, info.file.format) }),
+                                moduleWord(t, info.file.compression),
+                                ...(info.file.directories > 1 ? [t('{count} directories', { count: info.file.directories })] : []),
+                            ].join(' · ')}
                         </div>
                         {info.keys === 0 ? (
-                            <Placeholder tokens={tokens}>This TIFF has no GeoKeys, so nothing in it says where it is.</Placeholder>
+                            <Placeholder tokens={tokens}>{t('This TIFF has no GeoKeys, so nothing in it says where it is.')}</Placeholder>
                         ) : (
                             <>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 14 }}>
-                                    <Stat tokens={tokens} size={22} accent value={info.epsg ? `EPSG:${info.epsg}` : 'no EPSG code'} label={info.name ?? 'no coordinate system'} />
-                                    <Stat tokens={tokens} size={22} value={info.model ?? '–'} label={info.model === 'projected' ? `${info.projection?.[1]} · ${info.method?.replace(/^CT_/, '')}` : `datum ${info.datum?.[1] ?? '–'}`} />
-                                    <Stat tokens={tokens} size={22} value={info.pixelSize ? `${short(info.pixelSize[0])}${unitOf(info)}` : '–'} label={info.transform ? `pixel size, from the ${info.transform}` : 'nothing places the pixels'} />
+                                    <Stat tokens={tokens} size={22} accent value={info.epsg ? `EPSG:${info.epsg}` : t('no EPSG code')} label={info.name ?? t('no coordinate system')} />
+                                    <Stat
+                                        tokens={tokens}
+                                        size={22}
+                                        value={info.model ? moduleWord(t, info.model) : '–'}
+                                        label={info.model === 'projected' ? `${info.projection?.[1]} · ${info.method?.replace(/^CT_/, '')}` : t('datum {name}', { name: info.datum?.[1] ?? '–' })}
+                                    />
+                                    <Stat
+                                        tokens={tokens}
+                                        size={22}
+                                        value={info.pixelSize ? `${short(info.pixelSize[0], lang)}${unitOf(info)}` : '–'}
+                                        label={info.transform ? t('pixel size, from the {transform}', { transform: placedBy(t, info.transform) }) : t('nothing places the pixels')}
+                                    />
                                 </div>
                                 {placed ? (
                                     <>
@@ -266,22 +306,34 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                         <CloseUp tokens={tokens} outline={info.outline} corners={info.corners} />
                                     </>
                                 ) : (
-                                    <Placeholder tokens={tokens}>{info.transform ? `This file is placed by ${info.transform}, which GTIFImageToPCS does not turn into corners.` : 'This file has GeoKeys but no tiepoint, pixel scale or matrix to place its pixels.'}</Placeholder>
+                                    <Placeholder tokens={tokens}>
+                                        {info.transform
+                                            ? t('This file is placed by {transform}, which GTIFImageToPCS does not turn into corners.', { transform: placedBy(t, info.transform) })
+                                            : t('This file has GeoKeys but no tiepoint, pixel scale or matrix to place its pixels.')}
+                                    </Placeholder>
                                 )}
                                 {info.corners ? (
                                     <div style={{ overflowX: 'auto' }}>
                                         <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12.5 }}>
                                             <thead>
                                                 <tr style={{ color: tokens.textMuted, textAlign: 'left' }}>
-                                                    {['CORNER', 'MAP X, Y', 'LONGITUDE, LATITUDE'].map((head) => <th key={head} style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1, fontWeight: 500, padding: '0 10px 6px 0' }}>{head}</th>)}
+                                                    {[msg('CORNER'), msg('MAP X, Y'), msg('LONGITUDE, LATITUDE')].map((head) => (
+                                                        <th key={head} style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1, fontWeight: 500, padding: '0 10px 6px 0' }}>
+                                                            {t(head)}
+                                                        </th>
+                                                    ))}
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {info.corners.map((corner) => (
                                                     <tr key={corner.name} style={{ borderTop: `1px solid ${tokens.border}` }}>
-                                                        <td style={{ padding: '6px 10px 6px 0', color: tokens.textDim, whiteSpace: 'nowrap' }}>{corner.name}</td>
-                                                        <td style={{ padding: '6px 10px 6px 0', fontFamily: tokens.mono, color: tokens.text, whiteSpace: 'nowrap' }}>{corner.map.map((value) => short(value)).join(', ')}</td>
-                                                        <td style={{ padding: '6px 0', fontFamily: tokens.mono, color: tokens.accentText, whiteSpace: 'nowrap' }}>{corner.lonLat ? `${degrees(corner.lonLat[0])}, ${degrees(corner.lonLat[1])}` : '–'}</td>
+                                                        <td style={{ padding: '6px 10px 6px 0', color: tokens.textDim, whiteSpace: 'nowrap' }}>{moduleWord(t, corner.name)}</td>
+                                                        <td style={{ padding: '6px 10px 6px 0', fontFamily: tokens.mono, color: tokens.text, whiteSpace: 'nowrap' }}>
+                                                            {pair(t, short(corner.map[0], lang), short(corner.map[1], lang))}
+                                                        </td>
+                                                        <td style={{ padding: '6px 0', fontFamily: tokens.mono, color: tokens.accentText, whiteSpace: 'nowrap' }}>
+                                                            {corner.lonLat ? pair(t, degrees(corner.lonLat[0], lang), degrees(corner.lonLat[1], lang)) : '–'}
+                                                        </td>
                                                     </tr>
                                                 ))}
                                             </tbody>
@@ -290,13 +342,23 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                 ) : null}
                                 {info.datum ? (
                                     <Meta tokens={tokens}>
-                                        {`datum ${info.datum[0]} ${info.datum[1]} · ellipsoid ${info.ellipsoid[1]}, ${grouped(Math.round(info.axes[0] * 1000) / 1000)} × ${grouped(Math.round(info.axes[1] * 1000) / 1000)} m · unit ${info.unit[1]}`}
-                                        {info.parameters?.length ? <div>{info.parameters.map(([name, value]) => `${name.replace(/GeoKey$/, '')} ${short(value)}`).join(' · ')}</div> : null}
+                                        {[
+                                            t('datum {name}', { name: `${info.datum[0]} ${info.datum[1]}` }),
+                                            t('ellipsoid {name}, {a} × {b} m', {
+                                                name: info.ellipsoid[1],
+                                                a: grouped(Math.round(info.axes[0] * 1000) / 1000, lang),
+                                                b: grouped(Math.round(info.axes[1] * 1000) / 1000, lang),
+                                            }),
+                                            t('unit {name}', { name: info.unit[1] }),
+                                        ].join(' · ')}
+                                        {info.parameters?.length ? <div>{info.parameters.map(([name, value]) => `${name.replace(/GeoKey$/, '')} ${short(value, lang)}`).join(' · ')}</div> : null}
                                         <div>{info.proj}</div>
                                     </Meta>
                                 ) : null}
                                 <details>
-                                    <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>LISTGEO REPORT</summary>
+                                    <summary className="tap-target" style={{ cursor: 'pointer', fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.8, color: tokens.accentText }}>
+                                        {t('LISTGEO REPORT')}
+                                    </summary>
                                     <pre style={{ margin: '10px 0 0', maxHeight: 280, overflow: 'auto', fontFamily: tokens.mono, fontSize: 11.5, lineHeight: 1.5, color: tokens.codeText, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 9, padding: '10px 12px' }}>
                                         {info.listgeo}
                                     </pre>
@@ -305,7 +367,7 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                         )}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open a sample or a GeoTIFF of your own to see where it is.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open a sample or a GeoTIFF of your own to see where it is.')}</Placeholder>
                 )
             }
             code={[
@@ -354,25 +416,25 @@ async function decodePicture(file) {
 }
 
 const BOXES = [
-    { id: 'istanbul', label: 'Istanbul', box: ['28.6', '40.8', '29.4', '41.3'] },
-    { id: 'london', label: 'London', box: ['-0.51', '51.28', '0.33', '51.69'] },
-    { id: 'world', label: 'The world', box: ['-180', '-90', '180', '90'] },
+    { id: 'istanbul', label: msg('Istanbul'), box: ['28.6', '40.8', '29.4', '41.3'] },
+    { id: 'london', label: msg('London'), box: ['-0.51', '51.28', '0.33', '51.69'] },
+    { id: 'world', label: msg('The world'), box: ['-180', '-90', '180', '90'] },
 ];
 
-const COMPRESSIONS = [['deflate', 'Deflate'], ['zstd', 'ZSTD'], ['lzw', 'LZW'], ['jpeg', 'JPEG, quality 85'], ['none', 'none']];
+const COMPRESSIONS = [['deflate', 'Deflate'], ['zstd', 'ZSTD'], ['lzw', 'LZW'], ['jpeg', msg('JPEG, quality 85')], ['none', msg('none')]];
 
-function placement(mode, box, projected, width, height) {
+function placement(mode, box, projected, width, height, t) {
     const numbers = (values) => values.map((value) => (String(value).trim() === '' ? NaN : Number(value)));
     if (mode === 'box') {
         const [west, south, east, north] = numbers(box);
-        if (![west, south, east, north].every(Number.isFinite)) throw new Error('west, south, east and north must be numbers');
-        if (!(west < east && south < north)) throw new Error('west must be less than east, and south less than north');
-        if (west < -180 || east > 180 || south < -90 || north > 90) throw new Error('the box must lie within -180 to 180 and -90 to 90 degrees');
+        if (![west, south, east, north].every(Number.isFinite)) throw new Error(t('west, south, east and north must be numbers'));
+        if (!(west < east && south < north)) throw new Error(t('west must be less than east, and south less than north'));
+        if (west < -180 || east > 180 || south < -90 || north > 90) throw new Error(t('the box must lie within -180 to 180 and -90 to 90 degrees'));
         return { epsg: 4326, x: west, y: north, pixelWidth: (east - west) / width, pixelHeight: (north - south) / height };
     }
     const [epsg, x, y, pixel] = numbers(projected);
-    if (!Number.isInteger(epsg)) throw new Error('the EPSG code must be a whole number');
-    if (![x, y, pixel].every(Number.isFinite) || pixel <= 0) throw new Error('the corner must be numbers and the pixel size above zero');
+    if (!Number.isInteger(epsg)) throw new Error(t('the EPSG code must be a whole number'));
+    if (![x, y, pixel].every(Number.isFinite) || pixel <= 0) throw new Error(t('the corner must be numbers and the pixel size above zero'));
     return { epsg, x, y, pixelWidth: pixel, pixelHeight: pixel };
 }
 
@@ -400,6 +462,7 @@ const written = JSON.parse(await m.Georeferencer.write(
 const tif = await m.getFileBytes(\`\${dir}/picture.tif\`);`;
 
 export function GeoreferencerApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [picture, setPicture] = useState(null);
     const [problem, setProblem] = useState(null);
@@ -413,12 +476,12 @@ export function GeoreferencerApp({ tokens, index, load }) {
     };
     const choose = (file) => {
         setProblem(null);
-        decodePicture(file).then(setPicture, (error) => setProblem(`The browser could not decode ${file.name}: ${error?.message ?? error}`));
+        decodePicture(file).then(setPicture, (error) => setProblem(t('The browser could not decode {name}: {error}', { name: file.name, error: error?.message ?? error })));
     };
     const start = () =>
         run(async (m) => {
             const source = picture ?? { name: 'sample.png', width: SAMPLE_SIZE[0], height: SAMPLE_SIZE[1], rgba: samplePicture(...SAMPLE_SIZE) };
-            const place = placement(mode, box, projected, source.width, source.height);
+            const place = placement(mode, box, projected, source.width, source.height, t);
             const dir = await m.getRandomPath('/memfs');
             await m.FS.writeFile(`${dir}/picture.rgba`, source.rgba);
             const base = source.name.replace(/\.[^.]+$/, '') || 'picture';
@@ -426,7 +489,7 @@ export function GeoreferencerApp({ tokens, index, load }) {
             for (const [id, label] of COMPRESSIONS) {
                 const path = `${dir}/${base}-${id}.tif`;
                 const written = JSON.parse(await m.Georeferencer.write(`${dir}/picture.rgba`, source.width, source.height, place.epsg, place.x, place.y, place.pixelWidth, place.pixelHeight, id, 85, path));
-                files.push({ ...written, label, path, name: `${base}-${id}.tif`, note: `${grouped(written.bytes)} B` });
+                files.push({ ...written, label: t(label), path, name: `${base}-${id}.tif`, note: `${grouped(written.bytes, lang)} B` });
             }
             return { files, back: JSON.parse(await m.GeoTiffInspector.inspect(files[0].path)) };
         });
@@ -437,46 +500,49 @@ export function GeoreferencerApp({ tokens, index, load }) {
             id="geotiff-georeferencer"
             index={index}
             status={state.status}
-            pitch="Give a scanned map, a screenshot or a render its place on Earth: a longitude and latitude box, or a corner and a pixel size in any projected EPSG system. The module writes it as a GeoTIFF in five compressions that GDAL places where you said, and reads it back with libgeotiff to show it. geotiff.js's writer stores pixels uncompressed."
+            pitch={t("Give a scanned map, a screenshot or a render its place on Earth: a longitude and latitude box, or a corner and a pixel size in any projected EPSG system. The module writes it as a GeoTIFF in five compressions that GDAL places where you said, and reads it back with libgeotiff to show it. geotiff.js's writer stores pixels uncompressed.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div>
-                        <Label tokens={tokens}>PICTURE</Label>
+                        <Label tokens={tokens}>{t('PICTURE')}</Label>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                            <SecondaryButton tokens={tokens} pressed={!picture} onClick={() => setPicture(null)}>The sample, 384 × 256</SecondaryButton>
+                            <SecondaryButton tokens={tokens} pressed={!picture} onClick={() => setPicture(null)}>{t('The sample, 384 × 256')}</SecondaryButton>
                             <FileButton tokens={tokens} accept="image/*" onFile={choose}>
-                                {picture ? `${picture.name}, ${picture.width} × ${picture.height}` : 'Choose a picture'}
+                                {picture ? `${picture.name}, ${picture.width} × ${picture.height}` : t('Choose a picture')}
                             </FileButton>
                         </div>
-                        {picture?.scaled ? <Meta tokens={tokens}>{`Scaled to ${picture.width} × ${picture.height}, at most ${MAX_SIDE} pixels a side.`}</Meta> : null}
+                        {picture?.scaled ? <Meta tokens={tokens}>{t('Scaled to {width} × {height}, at most {side} pixels a side.', { width: picture.width, height: picture.height, side: MAX_SIDE })}</Meta> : null}
                         {problem ? <Failure tokens={tokens} message={problem} /> : null}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                        <SecondaryButton tokens={tokens} pressed={mode === 'box'} onClick={() => setMode('box')}>Longitude, latitude box</SecondaryButton>
-                        <SecondaryButton tokens={tokens} pressed={mode === 'projected'} onClick={() => setMode('projected')}>Projected, by EPSG code</SecondaryButton>
+                        <SecondaryButton tokens={tokens} pressed={mode === 'box'} onClick={() => setMode('box')}>{t('Longitude, latitude box')}</SecondaryButton>
+                        <SecondaryButton tokens={tokens} pressed={mode === 'projected'} onClick={() => setMode('projected')}>{t('Projected, by EPSG code')}</SecondaryButton>
                     </div>
                     {mode === 'box' ? (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                             {BOXES.map((item) => (
                                 <SecondaryButton key={item.id} tokens={tokens} pressed={boxId === item.id} onClick={() => pickBox(item.id)}>
-                                    {item.label}
+                                    {t(item.label)}
                                 </SecondaryButton>
                             ))}
                         </div>
                     ) : null}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10 }}>
-                        {(mode === 'box' ? ['WEST, DEGREES', 'SOUTH, DEGREES', 'EAST, DEGREES', 'NORTH, DEGREES'] : ['EPSG CODE', 'UPPER-LEFT X', 'UPPER-LEFT Y', 'PIXEL SIZE']).map((label, position) => {
+                        {(mode === 'box'
+                            ? [msg('WEST, DEGREES'), msg('SOUTH, DEGREES'), msg('EAST, DEGREES'), msg('NORTH, DEGREES')]
+                            : [msg('EPSG CODE'), msg('UPPER-LEFT X'), msg('UPPER-LEFT Y'), msg('PIXEL SIZE')]
+                        ).map((label, position) => {
                             const [values, update] = mode === 'box' ? [box, setBox] : [projected, setProjected];
-                            return <NumberField key={label} tokens={tokens} label={label} value={values[position]} onChange={(value) => update(values.map((current, at) => (at === position ? value : current)))} />;
+                            return <NumberField key={label} tokens={tokens} label={t(label)} value={values[position]} onChange={(value) => update(values.map((current, at) => (at === position ? value : current)))} />;
                         })}
                     </div>
                     <Hint tokens={tokens}>
                         {mode === 'box'
-                            ? "Written as EPSG:4326, WGS 84 longitude and latitude. The box is the picture's outer edge: GTRasterTypeGeoKey says each pixel covers an area."
-                            : "The corner and the pixel size are in the system's own unit, metres for most projected systems. EPSG:32635 is UTM zone 35N, which covers Istanbul."}
+                            ? t("Written as EPSG:4326, WGS 84 longitude and latitude. The box is the picture's outer edge: GTRasterTypeGeoKey says each pixel covers an area.")
+                            : t("The corner and the pixel size are in the system's own unit, metres for most projected systems. EPSG:32635 is UTM zone 35N, which covers Istanbul.")}
                     </Hint>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Write the GeoTIFFs</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Write the GeoTIFFs')}</RunButton>
                     </div>
                 </div>
             }
@@ -485,15 +551,32 @@ export function GeoreferencerApp({ tokens, index, load }) {
                     <Failure tokens={tokens} message={state.message} />
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 16 }}>
-                        <Stat tokens={tokens} size={22} accent value={`EPSG:${done.back.epsg} ${done.back.name}`} label={`${done.back.file.width} × ${done.back.file.height} pixels, ${done.files[0].bands === 4 ? 'RGB and alpha' : 'RGB'}, read back from the Deflate file`} />
+                        <Stat
+                            tokens={tokens}
+                            size={22}
+                            accent
+                            value={`EPSG:${done.back.epsg} ${done.back.name}`}
+                            label={
+                                done.files[0].bands === 4
+                                    ? t('{width} × {height} pixels, RGB and alpha, read back from the Deflate file', { width: done.back.file.width, height: done.back.file.height })
+                                    : t('{width} × {height} pixels, RGB, read back from the Deflate file', { width: done.back.file.width, height: done.back.file.height })
+                            }
+                        />
                         <FileRows tokens={tokens} rows={done.files} largest={Math.max(...done.files.map((file) => file.bytes))} onSave={(file) => saveFile(load, file)} />
                         {done.back.outline ? <WorldMap tokens={tokens} outline={done.back.outline} /> : null}
                         <Meta tokens={tokens}>
-                            {`${done.back.corners.slice(0, 4).map((corner) => `${corner.name} ${degrees(corner.lonLat?.[0])}, ${degrees(corner.lonLat?.[1])}`).join(' · ')}. JPEG is lossy; the others keep every pixel.`}
+                            {`${done.back.corners
+                                .slice(0, 4)
+                                .map((corner) => `${moduleWord(t, corner.name)} ${pair(t, degrees(corner.lonLat?.[0], lang), degrees(corner.lonLat?.[1], lang))}`)
+                                .join(' · ')}. ${t('JPEG is lossy; the others keep every pixel.')}`}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>{picture ? `${picture.name}, ${picture.width} × ${picture.height}: choose where it goes, then write the GeoTIFFs.` : 'Choose a picture, or keep the sample, then write the GeoTIFFs.'}</Placeholder>
+                    <Placeholder tokens={tokens}>
+                        {picture
+                            ? t('{picture}: choose where it goes, then write the GeoTIFFs.', { picture: `${picture.name}, ${picture.width} × ${picture.height}` })
+                            : t('Choose a picture, or keep the sample, then write the GeoTIFFs.')}
+                    </Placeholder>
                 )
             }
             code={[
@@ -545,8 +628,8 @@ function cellMetres(info) {
 }
 
 const DEM_CODECS = [
-    ['deflate', 0, 'Deflate, float predictor'], ['zstd', 0, 'ZSTD, float predictor'],
-    ['lerc', 0.01, 'LERC, within 1 cm'], ['lerc', 0.1, 'LERC, within 10 cm'], ['lerc', 1, 'LERC, within 1 m'],
+    ['deflate', 0, msg('Deflate, float predictor')], ['zstd', 0, msg('ZSTD, float predictor')],
+    ['lerc', 0.01, msg('LERC, within 1 cm')], ['lerc', 0.1, msg('LERC, within 10 cm')], ['lerc', 1, msg('LERC, within 1 m')],
 ];
 
 const DEM_WRAPPER = `// src/support/dem_file.h (excerpt)
@@ -576,6 +659,7 @@ const saved = JSON.parse(await probe.encode('lerc', 0.1, \`\${dir}/dem-lerc.tif\
 // saved.bytes: 283298 of 1048576 raw; saved.maxError: 0.100006103515625`;
 
 export function ElevationProbe({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [saved, runSave] = useNativeTask(load);
     const [hover, setHover] = useState(null);
@@ -584,7 +668,7 @@ export function ElevationProbe({ tokens, index, load }) {
     const open = async (m, path, name, bytes) => {
         const instance = await new m.DemProbe(path, GRID_SIDE);
         const info = JSON.parse(await instance.info());
-        if (!info.valid) throw new Error('band 1 holds no values');
+        if (!info.valid) throw new Error(t('band 1 holds no values'));
         const middle = info.georeferenced ? JSON.parse(await instance.at(info.width / 2, info.height / 2)).lonLat : null;
         const gridPath = `${await m.getRandomPath('/memfs')}/grid.f32`;
         await instance.writeGrid(gridPath);
@@ -637,7 +721,8 @@ export function ElevationProbe({ tokens, index, load }) {
                 const path = `${dir}/dem-${codec}-${budget}.tif`;
                 const result = JSON.parse(await probe.current.encode(codec, budget, path));
                 const name = `${done.name.replace(/\.[^.]+$/, '')}-${codec}${budget ? `-${budget}` : ''}.tif`;
-                results.push({ ...result, label, path, name, note: `${grouped(result.bytes)} B · ${result.maxError === 0 ? 'exact' : `max ${Number(result.maxError.toPrecision(5))}`}` });
+                const fidelity = result.maxError === 0 ? t('exact') : t('max {error}', { error: precise(result.maxError, 5, lang) });
+                results.push({ ...result, label: t(label), path, name, note: `${grouped(result.bytes, lang)} B · ${fidelity}` });
             }
             return { results, source: done };
         });
@@ -648,19 +733,19 @@ export function ElevationProbe({ tokens, index, load }) {
             id="geotiff-elevation"
             index={index}
             status={state.status}
-            pitch="Open an elevation GeoTIFF and move over its relief: libgeotiff turns the position under the cursor into longitude and latitude, next to the height stored there. Then save the model again, losslessly or with LERC within an error you choose, and compare the sizes. A cloud-optimized file is read from the smallest overview that still fills the view."
+            pitch={t('Open an elevation GeoTIFF and move over its relief: libgeotiff turns the position under the cursor into longitude and latitude, next to the height stored there. Then save the model again, losslessly or with LERC within an error you choose, and compare the sizes. A cloud-optimized file is read from the smallest overview that still fills the view.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>Open the sample</RunButton>
-                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" onFile={openFile}>Open your own DEM</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={openSample}>{t('Open the sample')}</RunButton>
+                        <FileButton tokens={tokens} accept=".tif,.tiff,image/tiff" onFile={openFile}>{t('Open your own DEM')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is written by the module: generated heights on 512 × 512 cells of 30 m, placed in UTM zone 33N. Your own file stays in this tab. Band 1 is read, integers or floats, and GDAL's no-data value is left out. A file larger than 512 pixels a side is sampled to fit, nearest pixel, and the heights shown are those samples.
+                        {t("The sample is written by the module: generated heights on 512 × 512 cells of 30 m, placed in UTM zone 33N. Your own file stays in this tab. Band 1 is read, integers or floats, and GDAL's no-data value is left out. A file larger than 512 pixels a side is sampled to fit, nearest pixel, and the heights shown are those samples.")}
                     </Hint>
                     {done ? (
                         <div>
-                            <RunButton tokens={tokens} busy={saved.status === 'running'} onClick={saveAgain}>Save it again five ways</RunButton>
+                            <RunButton tokens={tokens} busy={saved.status === 'running'} onClick={saveAgain}>{t('Save it again five ways')}</RunButton>
                         </div>
                     ) : null}
                     {saved.status === 'failed' ? <Failure tokens={tokens} message={saved.message} /> : null}
@@ -668,7 +753,9 @@ export function ElevationProbe({ tokens, index, load }) {
                         <div style={{ display: 'grid', gap: 9 }}>
                             <FileRows tokens={tokens} rows={savedFor.results} largest={savedFor.results[0].raw} onSave={(file) => saveFile(load, file)} />
                             <Meta tokens={tokens}>
-                                {`Each bar runs to ${grouped(savedFor.results[0].raw)} B, the grid as raw float32. Every file was read back and compared height by height; LERC's largest change can pass its budget by float32 rounding. LERC files open only in readers whose libtiff has the LERC codec.`}
+                                {t("Each bar runs to {size} B, the grid as raw float32. Every file was read back and compared height by height; LERC's largest change can pass its budget by float32 rounding. LERC files open only in readers whose libtiff has the LERC codec.", {
+                                    size: grouped(savedFor.results[0].raw, lang),
+                                })}
                             </Meta>
                         </div>
                     ) : null}
@@ -680,35 +767,61 @@ export function ElevationProbe({ tokens, index, load }) {
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 14 }}>
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, overflowWrap: 'anywhere' }}>
-                            {`${done.name} · ${grouped(done.bytes)} B · ${info.width} × ${info.height} · ${info.bits}-bit ${info.format} · ${info.compression}`}
+                            {[
+                                done.name,
+                                `${grouped(done.bytes, lang)} B`,
+                                `${info.width} × ${info.height}`,
+                                t('{bits}-bit {format}', { bits: info.bits, format: moduleWord(t, info.format) }),
+                                moduleWord(t, info.compression),
+                            ].join(' · ')}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} size={22} accent value={`${short(info.min.toFixed(1))} to ${short(info.max.toFixed(1))}`} label="heights, in the file's units" />
-                            <Stat tokens={tokens} size={22} value={info.epsg ? `EPSG:${info.epsg}` : '–'} label={info.name ?? 'no coordinate system'} />
+                            <Stat
+                                tokens={tokens}
+                                size={22}
+                                accent
+                                value={t('{low} to {high}', { low: short(info.min.toFixed(1), lang), high: short(info.max.toFixed(1), lang) })}
+                                label={t("heights, in the file's units")}
+                            />
+                            <Stat tokens={tokens} size={22} value={info.epsg ? `EPSG:${info.epsg}` : '–'} label={info.name ?? t('no coordinate system')} />
                         </div>
-                        <Picture tokens={tokens} pixels={pixels} width={info.gridWidth} height={info.gridHeight} label={`Shaded relief of ${done.name}`} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)}
+                        <Picture tokens={tokens} pixels={pixels} width={info.gridWidth} height={info.gridHeight} label={t('Shaded relief of {name}', { name: done.name })} onPointerMove={onPointerMove} onPointerLeave={() => setHover(null)}
                             marker={hover ? [(hover.column + 0.5) / info.gridWidth, (hover.row + 0.5) / info.gridHeight] : null} />
                         <div style={{ minHeight: 44, fontFamily: tokens.mono, fontSize: 12.5, lineHeight: 1.7, color: tokens.text }}>
                             {hover ? (
                                 <>
                                     <div>
-                                        <span style={{ color: tokens.accentText }}>{Number.isNaN(hover.height) ? 'no value' : `height ${short(hover.height.toFixed(2))}`}</span>
-                                        {` at pixel ${Math.floor(hover.pixel[0])}, ${Math.floor(hover.pixel[1])}`}
+                                        <span style={{ color: tokens.accentText }}>{Number.isNaN(hover.height) ? t('no value') : t('height {value}', { value: short(hover.height.toFixed(2), lang) })}</span>
+                                        {` ${t('at pixel {x}, {y}', { x: Math.floor(hover.pixel[0]), y: Math.floor(hover.pixel[1]) })}`}
                                     </div>
                                     <div style={{ color: tokens.textDim }}>
-                                        {hover.place?.lonLat ? `lon ${hover.place.lonLat[0].toFixed(6)}, lat ${hover.place.lonLat[1].toFixed(6)} · map ${hover.place.map.map((value) => short(value.toFixed(3))).join(', ')}` : hover.place?.error ?? (info.georeferenced ? 'asking libgeotiff…' : 'no coordinate system to place it')}
+                                        {hover.place?.lonLat
+                                            ? t('lon {lon}, lat {lat} · map {map}', {
+                                                  lon: degrees(hover.place.lonLat[0], lang),
+                                                  lat: degrees(hover.place.lonLat[1], lang),
+                                                  map: pair(t, short(hover.place.map[0].toFixed(3), lang), short(hover.place.map[1].toFixed(3), lang)),
+                                              })
+                                            : (hover.place?.error ?? (info.georeferenced ? t('asking libgeotiff…') : t('no coordinate system to place it')))}
                                     </div>
                                 </>
                             ) : (
-                                <div style={{ color: tokens.textMuted }}>Move over the relief to read a height and where it is.</div>
+                                <div style={{ color: tokens.textMuted }}>{t('Move over the relief to read a height and where it is.')}</div>
                             )}
                         </div>
                         <Meta tokens={tokens}>
-                            {`${info.gridWidth} × ${info.gridHeight} grid${info.directory ? `, from overview ${info.directory} of ${info.directories - 1}` : ''}${info.factor[0] > 1 ? `, one sample per ${short(info.factor[0].toFixed(2))} pixels` : ''} · ${grouped(info.valid)} values${info.noData !== null ? ` · no-data ${short(info.noData)}` : ''}`}
+                            {[
+                                [
+                                    t('{width} × {height} grid', { width: info.gridWidth, height: info.gridHeight }),
+                                    ...(info.directory ? [t('from overview {number} of {count}', { number: info.directory, count: info.directories - 1 })] : []),
+                                    ...(info.factor[0] > 1 ? [t('one sample per {count} pixels', { count: short(info.factor[0].toFixed(2), lang) })] : []),
+                                ].join(', '),
+                                t('{count} values', { count: grouped(info.valid, lang) }),
+                                ...(info.noData !== null ? [t('no-data {value}', { value: short(info.noData, lang) })] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample, or an elevation GeoTIFF of your own, then move over it.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample, or an elevation GeoTIFF of your own, then move over it.')}</Placeholder>
                 )
             }
             code={[

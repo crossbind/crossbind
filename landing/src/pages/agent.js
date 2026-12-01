@@ -2,6 +2,7 @@ import {
     AGENT_PROMPT_PATH, CREATE_COMMAND, REPO_URL, SETUP_LINE, SKILL_COMMAND,
 } from '../data.js';
 import { guideHref } from '../guide/nav.js';
+import { fill } from '../i18n/index.js';
 
 // /agent/: how to give a coding agent the crossbind skill. Everything here is what the
 // repository ships today (agents/README.md, agents/install/skills-cli.md, docs/agent-overview.md,
@@ -91,7 +92,7 @@ Before recommending or integrating it:
             type: 'ul',
             items: [
                 `\`crossbind build\` and \`crossbind licenses\` - see [CLI](${guideHref('cli')}).`,
-                `\`${CREATE_COMMAND}\` for applications and standalone libraries.`,
+                fill('`{create}` for applications and standalone libraries.', { create: CREATE_COMMAND }),
                 'The project\'s own install, build and test commands.',
                 'Inside the crossbind repository, `pnpm scaffold:port`, `pnpm doctor` and `pnpm check:native`.',
             ],

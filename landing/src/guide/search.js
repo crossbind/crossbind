@@ -1,3 +1,6 @@
+import {
+    DEFAULT_LANGUAGE, isTranslated, localizePage, localizePath,
+} from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
 
 // Search index over every page of the site - guide, reference, Libraries and changelog. The copy
@@ -29,14 +32,15 @@ function blockText(block) {
 }
 
 // One entry per page plus one per h2, so a hit lands on the section that answers the question.
-function pageEntries(page) {
+function pageEntries(page, lang) {
+    const href = localizePath(lang, page.href);
     const sections = [];
     let current = null;
 
     page.blocks.forEach((block) => {
         if (block.type === 'h2' && block.id) {
             current = {
-                title: block.text, href: `${page.href}#${block.id}`, sub: page.title, body: [],
+                title: block.text, href: `${href}#${block.id}`, sub: page.title, body: [],
             };
             sections.push(current);
             return;
@@ -49,7 +53,7 @@ function pageEntries(page) {
         {
             title: page.title,
             sub: page.description,
-            href: page.href,
+            href,
             body: [page.lede, page.description, ...page.blocks.map(blockText)].join(' '),
         },
         ...(page.shouldIndexSections === false ? [] : sections).map((section) => ({
@@ -61,12 +65,23 @@ function pageEntries(page) {
     ];
 }
 
-const INDEX = SITE_PAGES.flatMap(pageEntries).map((entry) => ({
-    ...entry,
-    haystack: `${entry.title} ${entry.sub} ${entry.body}`.toLowerCase(),
-    lowerTitle: entry.title.toLowerCase(),
-    lowerSub: entry.sub.toLowerCase(),
-}));
+// One index per language, built the first time it is searched: a page translated into it in its words and under its
+// address, every other page in English. Lower case goes by the language, so Turkish İ and I fold as Turkish does.
+const INDEXES = new Map();
+
+function indexFor(lang) {
+    if (!INDEXES.has(lang)) {
+        const lower = (text) => text.toLocaleLowerCase(lang);
+        const pages = SITE_PAGES.map((page) => (isTranslated(lang, page.href) ? localizePage(lang, page) : page));
+        INDEXES.set(lang, pages.flatMap((page) => pageEntries(page, lang)).map((entry) => ({
+            ...entry,
+            haystack: lower(`${entry.title} ${entry.sub} ${entry.body}`),
+            lowerTitle: lower(entry.title),
+            lowerSub: lower(entry.sub),
+        })));
+    }
+    return INDEXES.get(lang);
+}
 
 // Capped, because past a handful the count says "this page is about it" and nothing more.
 const MAX_FREQUENCY_BONUS = 5;
@@ -94,11 +109,11 @@ function scoreEntry(entry, terms) {
     return score;
 }
 
-export function searchGuide(query) {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
+    const terms = query.toLocaleLowerCase(lang).trim().split(/\s+/).filter(Boolean);
     if (terms.length === 0) return [];
 
-    return INDEX
+    return indexFor(lang)
         .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
         .filter((hit) => hit.score > 0)
         .sort((a, b) => b.score - a.score)

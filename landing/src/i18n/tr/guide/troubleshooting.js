@@ -1,0 +1,105 @@
+// The guide's "Troubleshooting" page (src/guide/pages/troubleshooting.js) in Turkish, keyed by its English.
+export default {
+    'Troubleshooting':
+        'Sorun giderme',
+    'The errors people actually hit, and the standard fix for each.':
+        'İnsanların gerçekten karşılaştığı hatalar ve her birinin standart çözümü.',
+    'Most failures have a standard fix that does not touch generated files. Read the error, find its layer (build, link, binding, runtime or hosting) and apply the smallest fix that layer offers.':
+        'Çoğu hatanın, üretilmiş dosyalara dokunmayan standart bir çözümü vardır. Hatayı okuyun, katmanını bulun (derleme, bağlama, binding, çalışma zamanı ya da barındırma) ve o katmanın sunduğu en küçük çözümü uygulayın.',
+    'Build errors':
+        'Derleme hataları',
+    'ENOENT: no such file or directory … /dist/…':
+        'ENOENT: no such file or directory … /dist/…',
+    'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
+        'Bir bağımlılık henüz derlenmemiş. Tüm grafiği (`npm install && npm run build`) ya da önce o bağımlılığı derleyin: tek bir paketin süzülmüş derlemesi onun bağımlılıklarını atlar.',
+    'undefined symbol: <name>':
+        'undefined symbol: <name>',
+    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
+        '**Eksik bir bağımlılık.** Sembolü sağlayan paket `dependencies` içinde değil: onu hem `crossbind.config.js` hem de `package.json` dosyasına ekleyin.',
+    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
+        '**Sembol çakışması.** İki kütüphane aynı adı dışa aktarıyor (klasik örnek `iconv`). Birinin adlarını `crossbind.build.js` içindeki bir `replaceList` girdisiyle değiştirin ya da yinelenen arşivi `targetSpecs[].specs.ignoreLibName` ile çıkarın.',
+    'cannot find -l<libname>':
+        'cannot find -l<libname>',
+    'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
+        'Bağımlılık derlendi, ama beklenenden farklı bir `.a` adı üretti. O paketteki `export.libName` değerini denetleyin ve dosyanın `dist/.../lib/` altında bulunduğunu doğrulayın.',
+    'CPU intrinsics that will not compile':
+        "Derlenmeyen CPU intrinsic'leri",
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
+        '`__asm__`, `CPL_CPUID` ya da `<immintrin.h>` kullanan upstream kodunun wasm karşılığı yoktur. Onu bir `replaceList` girdisiyle `#ifdef __wasm__` arkasına alın:',
+    'shared-memory is disallowed … not compiled with atomics':
+        'shared-memory is disallowed … not compiled with atomics',
+    "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
+        'Çok iş parçacıklı bir bağlama, atomics olmadan derlenmiş bir Rust arşivini içeri çekmiş; bu neredeyse her zaman bir Rust paketinin eski bir hazır derlemesidir. O paketin wasm çıktısını (`rustup toolchain install nightly --component rust-src` sonrasında) yeniden derleyin ya da `mt` hazır derlemesinde atomics bulunan bir sürüme güncelleyin.',
+    'RuntimeError: index out of bounds during the build':
+        'Derleme sırasında RuntimeError: index out of bounds',
+    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten'in kendisi bağlama sırasında belleği tüketti. Belleği `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` ile yükseltin.",
+    'Binding errors':
+        'Binding hataları',
+    'Cannot call … due to unbound types':
+        'Cannot call … due to unbound types',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
+        "Fonksiyon JavaScript'e açılır, ama imzası köprünün tanımadığı bir tipi adlandırır; bu yüzden çağrı hata fırlatır. Ayrıntılar [binding kurallarında](/guide/bindings/#rules):",
+    'A template instantiation such as `Buffer<int>`: put a plain class over it.':
+        '`Buffer<int>` gibi bir şablon (template) örneklemesi: önüne sade bir sınıf koyun.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
+        "`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` ya da `std::variant`: bir struct ya da JavaScript'e açılabilen [vector ve map'lerden](/guide/bindings/#containers) birini döndürün.",
+    'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
+        "Değer olarak tutulan bir sınıfın vector'ü: `std::vector<std::shared_ptr<MyClass>>` döndürün.",
+    '… is not a function':
+        '… is not a function',
+    'The name is missing from the object or from the module:':
+        'Ad, nesnede ya da modülde yok:',
+    'A method of a second base class: a class binds with its first base only.':
+        "İkinci bir taban sınıfın metodu: bir sınıf yalnızca ilk tabanıyla JavaScript'e açılır.",
+    'A template, or a method inherited from one.':
+        'Bir şablon ya da bir şablondan kalıtılan bir metot.',
+    'A private member or an operator.':
+        'Private bir üye ya da bir operatör.',
+    'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
+        'Yalnızca `.cpp` içinde ya da anonim bir namespace içinde bildirilen bir fonksiyon veya sınıf: public yüzeyin başlık dosyasında (header) olması gerekir.',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
+        "Uygulamanın adıyla içe aktarmadığı, bir kütüphanenin başlık dosyasındaki fonksiyon: bkz. [bir kütüphanenin başlık dosyası neyi JavaScript'e açar](/guide/bindings/#imports).",
+    'An overload answers with an argument error':
+        'Bir aşırı yükleme argüman hatasıyla yanıt veriyor',
+    'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
+        'Aşırı yüklemeler argüman sayılarına göre ayırt edilir; bu yüzden aynı sayıda argüman alan iki aşırı yüklemeden yalnızca ilk bildirilen JavaScript\'e açılır ve diğerine yönelik bir çağrı `int takes a number, got "…"` gibi bir `TypeError` fırlatır. Derleme dışarıda bıraktığı her aşırı yüklemenin adını verir: ona başka bir ad verin.',
+    'Runtime errors':
+        'Çalışma zamanı hataları',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
+        "Yalıtım başlıklarını göndermeyen bir sunucuda çok iş parçacıklı bir derleme. COOP/COEP ekleyin; bkz. [İş parçacıkları ve worker'lar](/guide/threading/#coop-coep).",
+    'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
+        '`/opfs/...` yolunu sayfa iş parçacığında bağlamak. `initNative({ useWorker: true })` kullanın.',
+    'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
+        'OPFS kapalı: `st` derlemelerinde varsayılan budur, ya da `fs: { opfs: false }` belirlenmiş. Onu `fs: { opfs: true }` ile açın ya da `/memfs/...` altına yazın.',
+    'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
+        "wasm heap'i tavanına ulaştı. `-sINITIAL_MEMORY` ya da `-sMAXIMUM_MEMORY` değerini yükseltin veya girdinin hepsini tutmak yerine akış olarak işleyin. Bellek varsayılan olarak büyür; bu yüzden bu genellikle tasarımın aynı anda fazla şey tuttuğu anlamına gelir.",
+    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'Bir [binding kuralı](/guide/bindings/#rules) çiğnenmiş ya da çağrı `initNative()` çözümlenmeden önce yapılmış. Önce kuralları, sonra sırayı denetleyin.',
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
+        "Worker modunda nesne oluşturma bir promise döndürdü. `const c = await new X(...)` yazın ve `dts: 'promise'` belirleyin.",
+    'Calls hang forever with useWorker: true':
+        'useWorker: true ile çağrılar sonsuza kadar bekliyor',
+    'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
+        "Ya worker hiç başlamadı (worker betiği için Network sekmesine bakın) ya da içindeki C++ bir döngüde takıldı (Sources sekmesi worker'ı gösterir).",
+    'Cross-cutting symptoms':
+        'Katmanlar arası belirtiler',
+    '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
+        '**Akışlı derleme (streaming compile) başarısız oluyor.** `wasm streaming compile failed`, ya sunucunun `.wasm` dosyasını `application/wasm` yerine `application/octet-stream` olarak sunduğu ya da `mt` ve `st` derlemelerinin karıştığı anlamına gelir: geçiş yaptıktan sonra temizleyip yeniden derleyin.',
+    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
+        '**Derleme başarılı ama hiçbir şey üretmiyor.** Günlükte `Skipping target: ...` arayın: bir `functions.isEnabled` geçersiz kılması ya da bir `target.platform` süzgeci her şeyi dışarıda bırakıyor.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
+        '**Anında yeniden yükleme (hot reload) bir C++ değişikliğini yok sayıyor.** Geliştirme sunucusunu yeniden başlatın, sonra `paths.native` değerinin nereyi gösterdiğini denetleyin: eklentiler tam olarak o dosyaları izler.',
+    'When nothing above matches':
+        'Yukarıdakilerin hiçbiri uymadığında',
+    'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
+        '[Ön koşulları](/guide/quick-start/#prerequisites) denetleyin: tuhaf derleme hatalarının çoğu eksik bir araçtır.',
+    'Rerun the `crossbind` command with `DEBUG=1`: a failure prints its full error, stack and cause chain, which usually names the failing step.':
+        '`crossbind` komutunu `DEBUG=1` ile yeniden çalıştırın: bir hata tam mesajını, yığınını ve neden zincirini yazdırır; bu da genellikle başarısız adımın adını verir.',
+    'Reduce to the smallest reproducer: a fresh project with only the failing dependency.':
+        'Sorunu yeniden üreten en küçük örneğe indirin: yalnızca hata veren bağımlılığı içeren yeni bir proje.',
+    'Search the error text in the source - error messages are unique enough to find where they are thrown.':
+        'Hata metnini kaynakta arayın; hata mesajları, fırlatıldıkları yeri bulmaya yetecek kadar benzersizdir.',
+    'File an issue when the error comes from the toolchain itself rather than from your configuration or the upstream library.':
+        'Hata yapılandırmanızdan ya da upstream kütüphaneden değil de araç zincirinin kendisinden geliyorsa bir issue açın.',
+};
