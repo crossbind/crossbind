@@ -17,7 +17,7 @@ const WASI_CONFIGURE_FLAGS = [
 ];
 
 export default {
-    sha256: '50c17baf54cb008f6ce42d50deb4b28050a1aad711636cabd4b241c7e90cc2fd', // openssl-4.1.0.tar.gz
+    sha256: 'cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62', // openssl-4.1.1.tar.gz
     getURL: (version) => `https://github.com/openssl/openssl/releases/download/openssl-${version}/openssl-${version}.tar.gz`,
     buildType: 'configure',
     configureProgram: './Configure',
