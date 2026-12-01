@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-webpack",
-    "version": "2.0.0-beta.84",
+    "version": "2.0.0-beta.85",
     "description": "crossbind extension: crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/webpack#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
