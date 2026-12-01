@@ -26,16 +26,22 @@ const decoded = (text) => text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (all, name)
 
 // Each node of the screen uiautomator dumps, as its attributes.
 export function screenOf(adb) {
+    let said = '';
     for (let tries = 0; tries < DUMP_TRIES; tries += 1) {
-        const { stdout = '' } = spawnSync(adb, ['exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8', timeout: TOOL_MS });
+        const {
+            stdout = '', stderr = '', status, signal,
+        } = spawnSync(adb, ['exec-out', 'uiautomator', 'dump', '/dev/tty'], { encoding: 'utf8', timeout: TOOL_MS });
         const end = stdout.lastIndexOf('</hierarchy>');
-        if (end < 0) continue;
+        if (end < 0) {
+            said = `${`${stdout} ${stderr}`.replace(/\s+/g, ' ').trim() || 'nothing'} (${signal ?? `exit ${status}`})`;
+            continue;
+        }
         const xml = stdout.slice(stdout.indexOf('<hierarchy'), end);
         return [...xml.matchAll(/<node\b([^>]*?)\/?>/g)].map(([, attributes]) => Object.fromEntries(
             [...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, decoded(value)]),
         ));
     }
-    throw new Error('uiautomator dumped no screen');
+    throw new Error(`uiautomator dumped no screen in ${DUMP_TRIES} tries, the last saying ${said}`);
 }
 
 export const centerOf = (node) => {
