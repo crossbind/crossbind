@@ -1,4 +1,5 @@
 import { CREATE_COMMAND, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 import { httpComponentName, httpHandlerCode, spinManifestCode } from '../../wasiHttp.js';
 
@@ -68,7 +69,7 @@ npx wrangler deploy`,
         },
         {
             type: 'p',
-            text: `To start from a working Worker instead, \`${CREATE_COMMAND} -- ${WORKER} Cloud "Cloudflare Worker"\` scaffolds one.`,
+            text: fill('To start from a working Worker instead, `{create} -- {worker} Cloud "Cloudflare Worker"` scaffolds one.', { create: CREATE_COMMAND, worker: WORKER }),
         },
         { type: 'h3', text: 'Limits' },
         {

@@ -1,6 +1,7 @@
 import TEMPLATE_MANIFEST from '../../../tooling/create-app/src/manifest.json' with { type: 'json' };
 import { APP_LIST } from '../apps/appList.js';
 import { REPO_URL } from '../data.js';
+import { fill, msg } from '../i18n/index.js';
 import { isLive } from '../live/runtime.js';
 import { CATEGORY_LABELS, PORTS } from '../ports/catalog.js';
 import { RELEASE } from '../release.js';
@@ -33,7 +34,10 @@ export const APP_COUNT = LIVE_APPS.length;
 export const LIBRARY_COUNT = new Set(LIVE_APPS.map((app) => app.family)).size;
 
 // create-crossbind's groups, named as a reader looks for them.
-const GROUP_LABELS = [['Web', 'Web'], ['Backend', 'Node.js'], ['Mobile', 'Mobile'], ['Desktop', 'Desktop'], ['Cloud', 'Edge'], ['Native', 'Executable'], ['Library', 'Library'], ['Extension', 'Extension']];
+const GROUP_LABELS = [
+    ['Web', msg('Web')], ['Backend', msg('Node.js')], ['Mobile', msg('Mobile')], ['Desktop', msg('Desktop')], ['Cloud', msg('Edge')],
+    ['Native', msg('Executable')], ['Library', msg('Library')], ['Extension', msg('Extension')],
+];
 // The folder a command scaffolds, whose name a library's and an extension's package take.
 const TEMPLATE_DIRS = { lib: 'my-lib', extension: 'my-extension' };
 const CREATOR_REF = `create-crossbind@${RELEASE.companions['create-crossbind'].version}`;
@@ -59,13 +63,15 @@ export const TEMPLATE_GROUPS = GROUP_LABELS.map(([group, label]) => ({
 // The template the page opens on: the most common start.
 export const DEFAULT_TEMPLATE = 'web-react-vite';
 
-const lede = `${APP_COUNT} apps on ${LIBRARY_COUNT} open-source libraries, from GDAL and OpenSSL to SQLite, compiled to WebAssembly by crossbind. Open one with your own files, and read the C++ and JavaScript behind it.`;
+// How many apps are live is the site build's, so the sentences that count them are templates.
+const counts = { apps: APP_COUNT, libraries: LIBRARY_COUNT };
+const lede = fill('{apps} apps on {libraries} open-source libraries, from GDAL and OpenSSL to SQLite, compiled to WebAssembly by crossbind. Open one with your own files, and read the C++ and JavaScript behind it.', counts);
 
 export default {
     kind: 'examples',
     slug: 'examples',
     title: 'Examples',
-    description: `${APP_COUNT} apps on ${LIBRARY_COUNT} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.`,
+    description: fill('{apps} apps on {libraries} open-source C and C++ libraries running in the browser, each with its code, and a start for every create-crossbind template: web, Node.js, mobile, desktop, edge, executables, libraries and app extensions.', counts),
     lede,
     section: 'Examples',
     path: '/examples',
@@ -74,12 +80,12 @@ export default {
         { type: 'h2', id: 'start', text: 'Start a project' },
         {
             type: 'ul',
-            items: TEMPLATE_GROUPS.flatMap((group) => group.templates.map((template) => `${template.title}: \`${template.command}\` ([source](${template.source}))`)),
+            items: TEMPLATE_GROUPS.flatMap((group) => group.templates.map(({ title, command, source }) => fill('{title}: `{command}` ([source]({source}))', { title, command, source }, ['title']))),
         },
         // A library page's Markdown copy has no app sections, so the list links to the page itself.
         ...APP_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.apps.map((app) => `[${app.title}](/ports/${app.family}/), with ${app.library}`) },
+            { type: 'ul', items: group.apps.map(({ title, family, library }) => fill('[{title}](/ports/{family}/), with {library}', { title, family, library }, ['title'])) },
         ]),
     ],
 };

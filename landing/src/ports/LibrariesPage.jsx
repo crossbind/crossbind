@@ -1,16 +1,9 @@
 import { Fragment } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
-import { CATEGORY_LABELS, PORTS } from './catalog.js';
-import { portHref } from './pages.js';
+import { useI18n } from '../i18n/context.jsx';
 
 // /ports/ as its own page: one row per library, grouped by what it is for, with what a reader picks
-// a library by. Everything else is on the library's own page.
-
-const CATEGORY_ORDER = ['geo', 'image', 'database', 'crypto', 'network', 'text', 'compression'];
-
-const GROUPS = [...new Set([...CATEGORY_ORDER, ...PORTS.map((port) => port.category)])]
-    .map((category) => [category, PORTS.filter((port) => port.category === category)])
-    .filter(([, ports]) => ports.length);
+// a library by: the page's `groups` (pages.js), in its language. Everything else is on the library's own page.
 
 // An SPDX expression breaks only between its terms, never inside `GPL-2.0-or-later`.
 const license = (expression) =>
@@ -21,14 +14,15 @@ const license = (expression) =>
         </Fragment>
     ));
 
-function LibraryRow({ tokens, port }) {
+function LibraryRow({ tokens, library }) {
+    const { href } = useI18n();
     return (
         <li style={{ borderTop: `1px solid ${tokens.border}` }}>
-            <a href={portHref(port.family)} className="lib-row" style={{ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 }}>
-                <span className="lib-name" style={{ color: tokens.text, fontWeight: 600, fontSize: 15 }}>{port.name}</span>
-                <span className="lib-summary">{port.summary}</span>
-                <span className="lib-version" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{port.nativeVersion}</span>
-                <span className="lib-license" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{license(port.license)}</span>
+            <a href={href(library.href)} className="lib-row" style={{ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 }}>
+                <span className="lib-name" style={{ color: tokens.text, fontWeight: 600, fontSize: 15 }}>{library.name}</span>
+                <span className="lib-summary">{library.summary}</span>
+                <span className="lib-version" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{library.version}</span>
+                <span className="lib-license" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{license(library.license)}</span>
             </a>
         </li>
     );
@@ -87,14 +81,16 @@ export function RowGroup({ tokens, id, label, columns = null, children }) {
 }
 
 // A row per entry, its name and one line of what it is beside it, opening its page, under the label of its group: the
-// rows of /extensions/ and /integrations/. The line is the entry's `shown` where it has one, else its `summary`.
+// rows of /extensions/ and /integrations/. The line is the entry's `shown` where it has one, else its `summary`. A name
+// that is no product's, "No bundler", reads in the page's language.
 export function SummaryRows({ tokens, groups }) {
+    const { t, href } = useI18n();
     return groups.map((group) => (
         <RowGroup key={group.id} tokens={tokens} id={group.id} label={group.label}>
             {group.items.map((item) => (
                 <li key={item.id} style={{ borderTop: `1px solid ${tokens.border}` }}>
-                    <a href={item.href} className="lib-row summary-row" style={{ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 }}>
-                        <span className="lib-name" style={{ color: tokens.text, fontWeight: 600, fontSize: 15 }}>{item.name}</span>
+                    <a href={href(item.href)} className="lib-row summary-row" style={{ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 }}>
+                        <span className="lib-name" style={{ color: tokens.text, fontWeight: 600, fontSize: 15 }}>{t(item.name)}</span>
                         <span className="lib-summary">{inline(item.shown ?? item.summary, tokens)}</span>
                     </a>
                 </li>
@@ -104,23 +100,24 @@ export function SummaryRows({ tokens, groups }) {
 }
 
 export default function LibrariesPage({ tokens, page }) {
+    const { t } = useI18n();
     return (
         <RowsPage tokens={tokens} page={page}>
-            {GROUPS.map(([category, ports], index) => (
+            {page.groups.map((group, index) => (
                 <RowGroup
-                    key={category}
+                    key={group.id}
                     tokens={tokens}
-                    id={`category-${category}`}
-                    label={CATEGORY_LABELS[category] ?? category}
+                    id={group.id}
+                    label={group.label}
                     columns={index === 0 ? (
                         <>
-                            <span className="lib-version lib-label" aria-hidden="true">Version</span>
-                            <span className="lib-license lib-label" aria-hidden="true">License</span>
+                            <span className="lib-version lib-label" aria-hidden="true">{t('Version')}</span>
+                            <span className="lib-license lib-label" aria-hidden="true">{t('License')}</span>
                         </>
                     ) : null}
                 >
-                    {ports.map((port) => (
-                        <LibraryRow key={port.family} tokens={tokens} port={port} />
+                    {group.libraries.map((library) => (
+                        <LibraryRow key={library.href} tokens={tokens} library={library} />
                     ))}
                 </RowGroup>
             ))}

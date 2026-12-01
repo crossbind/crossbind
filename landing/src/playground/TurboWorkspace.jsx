@@ -1,4 +1,5 @@
 import { TURBO, TurboWindow, turboOutputTokens, turboTokens } from '../components/turbo.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { FileList, PackageList, plainButton } from './ProjectPanel.jsx';
 import { ConsoleLines, runInfo } from '../../../tooling/learn/src/output.jsx';
 import { OpenFile, ViewSwitch, shortName } from './workspace.jsx';
@@ -19,6 +20,8 @@ export default function TurboWorkspace({
     tokens, project, sampleId, shown, view, busy, creating, lines, buildLog, lastRun, intro,
     onView, onOpen, onCreating, onCreateFile, onRemoveFile, onAddPackage, onRemovePackage, onEdit,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const turbo = turboTokens(tokens);
     const output = turboOutputTokens(tokens);
     const content = { flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 4px 6px' };
@@ -30,7 +33,7 @@ export default function TurboWorkspace({
         <>
             <ViewSwitch view={view} onView={onView} buttonStyle={viewButton} style={{ background: TURBO.gray, padding: '2px 4px', borderTop: `1px solid ${TURBO.black}` }} />
             <div className="turbo-body" style={{ background: TURBO.blue, color: TURBO.yellow, fontFamily: tokens.mono, fontSize: 13, lineHeight: '20px' }}>
-                <TurboWindow title="Project" className="playground-pane turbo-project" data-shown={view === 'files'}>
+                <TurboWindow title={t('Project')} className="playground-pane turbo-project" data-shown={view === 'files'}>
                     <div style={content}>
                         <FileList
                             tokens={turbo}
@@ -43,23 +46,23 @@ export default function TurboWorkspace({
                             onCreateFile={onCreateFile}
                             onRemoveFile={onRemoveFile}
                         />
-                        <AddButton tokens={turbo} onClick={() => onCreating(true)} disabled={busy}>[+] New file</AddButton>
+                        <AddButton tokens={turbo} onClick={() => onCreating(true)} disabled={busy}>{`[+] ${t('New file')}`}</AddButton>
                     </div>
                 </TurboWindow>
-                <TurboWindow title="Packages" className="playground-pane turbo-packages" data-shown={view === 'files'}>
+                <TurboWindow title={t('Packages')} className="playground-pane turbo-packages" data-shown={view === 'files'}>
                     <div style={content}>
                         <PackageList tokens={turbo} project={project} disabled={busy} onRemovePackage={onRemovePackage} />
-                        <AddButton tokens={turbo} onClick={onAddPackage} disabled={busy}>[+] Add package</AddButton>
+                        <AddButton tokens={turbo} onClick={onAddPackage} disabled={busy}>{`[+] ${t('Add package')}`}</AddButton>
                     </div>
                 </TurboWindow>
-                <TurboWindow title={shortName(shown)} number="1" label={`Editor, ${shown}`} className="playground-pane turbo-editor" data-shown={view === 'code'}>
+                <TurboWindow title={shortName(shown)} number="1" label={t('Editor, {name}', { name: shown })} className="playground-pane turbo-editor" data-shown={view === 'code'}>
                     <div style={{ flex: 1, minHeight: 0, paddingTop: 8 }}>
                         <OpenFile tokens={turbo} project={project} sampleId={sampleId} shown={shown} onEdit={onEdit} />
                     </div>
                 </TurboWindow>
-                <TurboWindow title="Output" number={runInfo(lastRun) || null} background={TURBO.black} className="playground-pane turbo-output" data-shown={view === 'console'}>
+                <TurboWindow title={t('Output')} number={runInfo(lastRun, { i18n }) || null} background={TURBO.black} className="playground-pane turbo-output" data-shown={view === 'console'}>
                     <div style={{ ...content, padding: '10px 14px' }}>
-                        <ConsoleLines tokens={output} lines={lines} buildLog={buildLog} intro={intro} />
+                        <ConsoleLines tokens={output} lines={lines} buildLog={buildLog} intro={intro} i18n={i18n} />
                     </div>
                 </TurboWindow>
             </div>

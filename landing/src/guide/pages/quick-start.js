@@ -2,9 +2,13 @@ import { changelogHref } from '../../changelog/route.js';
 import {
     AGENT_PROMPT_PATH, BRAND, CREATE_COMMAND, installCommand, SETUP_LINE, TUTORIAL_URL,
 } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE, WEB_IMAGE } from '../../release.js';
 
 const CREATOR = RELEASE.companions['create-crossbind'];
+const VERSIONS = {
+    brand: BRAND, release: RELEASE.version, changelog: changelogHref(RELEASE.version), creator: CREATOR.version, tag: RELEASE.distTag,
+};
 
 // These three come from data.js on purpose: the hero's setup modal, the landing's scaffolder
 // terminal and this page have to show the same commands, and the skill has to outrank the prompt
@@ -18,7 +22,7 @@ export default {
         {
             type: 'callout',
             title: 'Rather try it first?',
-            text: `The [tutorial](${TUTORIAL_URL}) runs in your browser with nothing to install: nine short steps from a first function to Rust and packages.`,
+            text: `The [tutorial](${TUTORIAL_URL}) runs in your browser with nothing to install: short steps from a first function to Rust and packages.`,
         },
         { type: 'h2', id: 'prerequisites', text: 'Prerequisites' },
         {
@@ -94,10 +98,9 @@ npm run dev`,
             type: 'callout',
             tone: 'note',
             title: 'Versions on this page',
-            text: `${RELEASE.distTagSuffix ? `Install commands here follow the npm \`${RELEASE.distTag}\` tag` : 'Install commands here follow the default npm tag'}. `
-                + `When this page was built, that meant \`${BRAND}@${RELEASE.version}\` ([changelog](${changelogHref(RELEASE.version)})) `
-                + `and \`create-crossbind@${CREATOR.version}\`. `
-                + 'To set up the same versions later, pin them:',
+            text: RELEASE.distTagSuffix
+                ? fill('Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:', VERSIONS)
+                : fill('Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:', VERSIONS),
         },
         {
             type: 'code',

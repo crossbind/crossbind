@@ -1,10 +1,16 @@
 import { useRef, useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
-import { download, grouped, Meta, Placeholder, SecondaryButton, Stat, Toggle } from '../controls.jsx';
-import { BACKDROP, boundsOf, counted, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
+import { counted, download, grouped, marked, Meta, pair, Placeholder, SecondaryButton, Stat, Toggle } from '../controls.jsx';
+import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
 
 const idText = (value) => String.fromCharCode((value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255);
 const coordinate = (value) => Math.round(value * 1e5) / 1e5;
+// A layer's features counted by its geometry type; other types keep the module's own word.
+const NOUNS = { POINT: [msg('{count} point'), msg('{count} points')], POLYGON: [msg('{count} polygon'), msg('{count} polygons')] };
+const featuresOf = (t, lang, layer) =>
+    NOUNS[layer.type] ? counted(t, lang, layer.features, ...NOUNS[layer.type]) : `${grouped(layer.features, lang)} ${layer.type.toLowerCase()}${layer.features === 1 ? '' : 's'}`;
 
 const GEOPACKAGE_WRAPPER = `// src/native/geopackage_builder.h (excerpt)
 spatial::Connection connection(path);   // a new file in /memfs
@@ -28,6 +34,7 @@ const report = JSON.parse(await m.GeoPackageBuilder.build(path, true, true, JSON
 const bytes = await m.getFileBytes(path);   // the .gpkg QGIS and GDAL open`;
 
 export function GeoPackageExport({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const preview = useRef(null);
     const [withPois, setWithPois] = useState(true);
@@ -51,7 +58,7 @@ export function GeoPackageExport({ tokens, index, load }) {
             }),
         );
     const addPin = (lon, lat) => {
-        const label = name.trim() || `Pin ${pins.length + 1}`;
+        const label = name.trim() || t('Pin {number}', { number: pins.length + 1 });
         setPins([...pins, { name: label, lon: coordinate(lon), lat: coordinate(lat) }]);
         setName('');
     };
@@ -64,31 +71,33 @@ export function GeoPackageExport({ tokens, index, load }) {
             id="spatialite-geopackage"
             index={index}
             status={state.status}
-            pitch="GeoPackage is the OGC's one-file format for vector data, which GDAL and QGIS open as it is. This writes one with SpatiaLite's gpkg functions, from the generated points, their count per hexagon and the pins you drop on the map, then opens the file again to check it. GDAL's validate_gpkg.py passes the files it writes. Nothing leaves the tab until you download."
+            pitch={t("GeoPackage is the OGC's one-file format for vector data, which GDAL and QGIS open as it is. This writes one with SpatiaLite's gpkg functions, from the generated points, their count per hexagon and the pins you drop on the map, then opens the file again to check it. GDAL's validate_gpkg.py passes the files it writes. Nothing leaves the tab until you download.")}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'grid', gap: 8 }}>
-                        <Label tokens={tokens}>LAYERS</Label>
+                        <Label tokens={tokens}>{t('LAYERS')}</Label>
                         <Toggle tokens={tokens} checked={withPois} onChange={setWithPois}>
-                            pois: the 2,000 generated points
+                            {t('pois: the 2,000 generated points')}
                         </Toggle>
                         <Toggle tokens={tokens} checked={withHexbins} onChange={setWithHexbins}>
-                            hexbins: 53 hexagons with the number of points in each
+                            {t('hexbins: 53 hexagons with the number of points in each')}
                         </Toggle>
-                        <div style={{ fontSize: 13.5, lineHeight: 1.45, color: tokens.textDim }}>{pins.length ? `pins: ${counted(pins.length, 'pin')} from the map` : 'pins: click the map to drop some'}</div>
+                        <div style={{ fontSize: 13.5, lineHeight: 1.45, color: tokens.textDim }}>
+                            {pins.length ? counted(t, lang, pins.length, msg('pins: {count} pin from the map'), msg('pins: {count} pins from the map')) : t('pins: click the map to drop some')}
+                        </div>
                     </div>
                     <label style={{ display: 'block', minWidth: 0 }}>
-                        <Label tokens={tokens}>NEXT PIN&apos;S NAME</Label>
-                        <input value={name} placeholder={`Pin ${pins.length + 1}`} onInput={(event) => setName(event.target.value)} style={{ ...fieldStyle(tokens), fontFamily: tokens.sans, fontSize: 13.5 }} />
+                        <Label tokens={tokens}>{t("NEXT PIN'S NAME")}</Label>
+                        <input value={name} placeholder={t('Pin {number}', { number: pins.length + 1 })} onInput={(event) => setName(event.target.value)} style={{ ...fieldStyle(tokens), fontFamily: tokens.sans, fontSize: 13.5 }} />
                     </label>
                     {pins.length ? (
                         <div style={{ display: 'grid', gap: 4 }}>
                             {pins.map((pin, at) => (
                                 <div key={`${pin.name}${at}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontFamily: tokens.mono, fontSize: 11.5, color: tokens.textDim }}>
-                                    <span style={{ overflowWrap: 'anywhere' }}>{`${pin.name} · ${pin.lon}, ${pin.lat}`}</span>
+                                    <span style={{ overflowWrap: 'anywhere' }}>{`${pin.name} · ${pair(t, marked(pin.lon, lang), marked(pin.lat, lang))}`}</span>
                                     <button type="button" onClick={() => setPins(pins.filter((_, other) => other !== at))} style={{ background: 'none', border: 'none', color: tokens.textMuted, cursor: 'pointer', fontSize: 12 }}>
-                                        remove
+                                        {t('remove')}
                                     </button>
                                 </div>
                             ))}
@@ -96,7 +105,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                     ) : null}
                     <div>
                         <RunButton tokens={tokens} busy={state.status === 'running'} onClick={build}>
-                            {done ? 'Build field.gpkg again' : 'Build field.gpkg'}
+                            {done ? t('Build field.gpkg again') : t('Build field.gpkg')}
                         </RunButton>
                     </div>
                 </div>
@@ -108,7 +117,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                             <GeoMap
                                 tokens={tokens}
                                 view={map.view}
-                                label="The hexagons and points, with your pins; click to drop a pin"
+                                label={t('The hexagons and points, with your pins; click to drop a pin')}
                                 onPick={addPin}
                                 layers={[
                                     { features: map.cells, stroke: tokens.accent, fill: tokens.accent, width: 0.8, strokeOpacity: 0.5, fillOpacity: (cell) => 0.06 + (0.5 * cell.weight) / heaviest },
@@ -116,7 +125,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                                     { features: pins.map((pin) => ({ geometry: { type: 'Point', coordinates: [pin.lon, pin.lat] } })), stroke: tokens.accent, radius: 5.5 },
                                 ]}
                             />
-                            <Meta tokens={tokens} flush>Click the map to drop a pin, then build again.</Meta>
+                            <Meta tokens={tokens} flush>{t('Click the map to drop a pin, then build again.')}</Meta>
                         </div>
                     ) : null}
                     {state.status === 'failed' ? (
@@ -124,28 +133,41 @@ export function GeoPackageExport({ tokens, index, load }) {
                     ) : done ? (
                         <div style={{ display: 'grid', gap: 14 }}>
                             <Stats>
-                                <Stat tokens={tokens} size={24} accent value={`${grouped(Math.round(done.bytes.length / 1024))} KB`} label="field.gpkg" />
-                                <Stat tokens={tokens} size={24} value={counted(done.report.layers.length, 'layer')} label={`${grouped(done.report.layers.reduce((sum, layer) => sum + layer.features, 0))} features`} />
-                                <Stat tokens={tokens} size={24} value={once(done.ms)} label="written and reopened" />
+                                <Stat tokens={tokens} size={24} accent value={`${grouped(Math.round(done.bytes.length / 1024), lang)} KB`} label="field.gpkg" />
+                                <Stat
+                                    tokens={tokens}
+                                    size={24}
+                                    value={counted(t, lang, done.report.layers.length, msg('{count} layer'), msg('{count} layers'))}
+                                    label={t('{count} features', { count: grouped(done.report.layers.reduce((sum, layer) => sum + layer.features, 0), lang) })}
+                                />
+                                <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('written and reopened')} />
                             </Stats>
                             <div style={{ display: 'grid', gap: 4 }}>
                                 {done.report.layers.map((layer) => (
                                     <div key={layer.name} style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.text, overflowWrap: 'anywhere' }}>
-                                        {`${layer.name} · ${counted(layer.features, layer.type.toLowerCase())} · ${layer.crs.toUpperCase()} · ${layer.validGeometries === layer.features ? 'every geometry a valid GeoPackage binary' : `${layer.validGeometries} valid`}`}
+                                        {[
+                                            layer.name,
+                                            featuresOf(t, lang, layer),
+                                            layer.crs.toUpperCase(),
+                                            layer.validGeometries === layer.features ? t('every geometry a valid GeoPackage binary') : t('{count} valid', { count: layer.validGeometries }),
+                                        ].join(' · ')}
                                     </div>
                                 ))}
                             </div>
                             <Meta tokens={tokens} flush>
-                                {`CheckGeoPackageMetaData() returned ${done.report.check}. The header says ${idText(done.report.applicationId)}, the GeoPackage version SpatiaLite writes: GDAL reads it, and QGIS through GDAL.`}
+                                {t('CheckGeoPackageMetaData() returned {result}. The header says {id}, the GeoPackage version SpatiaLite writes: GDAL reads it, and QGIS through GDAL.', {
+                                    result: done.report.check,
+                                    id: idText(done.report.applicationId),
+                                })}
                             </Meta>
                             <div>
                                 <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, 'field.gpkg', 'application/geopackage+sqlite3')}>
-                                    Download field.gpkg
+                                    {t('Download {file}', { file: 'field.gpkg' })}
                                 </SecondaryButton>
                             </div>
                         </div>
                     ) : map ? null : (
-                        <Placeholder tokens={tokens}>Build the file to see the map, then drop pins on it and build again.</Placeholder>
+                        <Placeholder tokens={tokens}>{t('Build the file to see the map, then drop pins on it and build again.')}</Placeholder>
                     )}
                 </div>
             }

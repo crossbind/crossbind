@@ -14,6 +14,7 @@ export default {
     section: 'Terms',
     path: '/terms',
     href: '/terms/',
+    bindingInEnglish: true,
     blocks: [
         { type: 'h2', id: 'software', text: 'The software' },
         {

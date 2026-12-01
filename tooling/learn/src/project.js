@@ -1,6 +1,7 @@
 import { PACKAGES } from '../../cloud/compiler/packages.js';
 import { FILE_NAME, MAX_FILES, MAX_PACKAGES } from '../../cloud/compiler/validate.js';
 import { importSpecifiers } from './modules.js';
+import { ENGLISH } from './text.js';
 
 // A project in the shape the playground compiler takes: { files: { 'main.js', 'native/<name>': text }, packages: [id] }.
 
@@ -14,10 +15,10 @@ export const fileNames = (project) => Object.keys(project.files)
     .sort((a, b) => Number(b === MAIN) - Number(a === MAIN) || a.localeCompare(b));
 
 // Why a new native file cannot be called `name`, or null when it can.
-export function newFileError(project, name) {
-    if (!FILE_NAME.test(`native/${name}`)) return 'Name it like a C identifier, ending in .h, .hpp, .cpp, .cc or .rs.';
-    if (`native/${name}` in project.files) return `There is a ${name} already.`;
-    if (Object.keys(project.files).length >= MAX_FILES) return `A project holds ${MAX_FILES} files at most.`;
+export function newFileError(project, name, { t } = ENGLISH) {
+    if (!FILE_NAME.test(`native/${name}`)) return t('Name it like a C identifier, ending in .h, .hpp, .cpp, .cc or .rs.');
+    if (`native/${name}` in project.files) return t('There is a {name} already.', { name });
+    if (Object.keys(project.files).length >= MAX_FILES) return t('A project holds {count} files at most.', { count: MAX_FILES });
     return null;
 }
 

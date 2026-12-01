@@ -26,7 +26,7 @@ test('the catalog and the guide page are pages of the site, each linking to the 
 });
 
 test('the Ecosystem menu links to the catalog', () => {
-    assert.match(read('landing/src/components/EcosystemMenu.jsx'), /label: 'Extensions', href: EXTENSIONS_URL/);
+    assert.match(read('landing/src/components/EcosystemMenu.jsx'), /label: msg\('Extensions'\), href: EXTENSIONS_URL/);
     assert.match(read('landing/src/components/Nav.jsx'), /ECOSYSTEM_PREFIXES = \[[^\]]*'\/extensions'/);
 });
 

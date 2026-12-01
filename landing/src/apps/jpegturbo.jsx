@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, Label, megabytes, RunButton, useNativeTask } from './AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The libjpeg-turbo apps on /ports/jpegturbo/. Each one drives landing/demos/lib-jpegturbo, whose
 // index.html checks the same calls against files and numbers native libjpeg-turbo 3.2.0 (cjpeg,
@@ -14,8 +16,14 @@ const ZOOM = 3;
 const RUNS = 3;
 const JPEG_ACCEPT = 'image/jpeg,.jpg,.jpeg';
 
-const kilobytes = (bytes) => `${grouped(Math.round(bytes / 102.4) / 10)} KB`;
-const decibels = (psnr) => (psnr === null ? 'lossless' : `${psnr.toFixed(2)} dB`);
+const kilobytes = (bytes, lang) => `${grouped(Math.round(bytes / 102.4) / 10, lang)} KB`;
+const decibels = (psnr, t, lang) => (psnr === null ? t('lossless') : `${decimal(psnr, 2, lang)} dB`);
+
+// The module's segment and sampling words that are English rather than names.
+const MODULE_WORDS = new Set([msg('comment'), msg('JFIF thumbnail'), msg('XMP extension'), msg('ICC profile'), msg('unknown'), msg('greyscale')]);
+const moduleWord = (t, word) => (MODULE_WORDS.has(word) ? t(word) : word);
+const scanOf = (t, progressive) => (progressive ? t('progressive') : t('baseline'));
+const qualityOf = (t, quality) => t('quality {value}', { value: `${quality.exact ? '' : '≈'}${quality.quality}` });
 
 // m.FS.writeFile appends when the file already exists, so every browser encode gets a new name.
 let browserFiles = 0;
@@ -151,22 +159,27 @@ const done = JSON.parse(await m.JpegScrub.clean(path, '/memfs/out/clean.jpg', tr
 const proof = JSON.parse(await m.JpegScrub.compare(path, '/memfs/out/clean.jpg'));
 // the sample: 123,613 B before, 106,361 B after, proof.differing 0`;
 
-function revealed(exif, preview) {
+function revealed(t, lang, exif, preview) {
     if (!exif?.valid) return [];
     const rows = [];
-    if (exif.gps) rows.push(['Location', `${Math.abs(exif.gps.lat).toFixed(5)}° ${exif.gps.lat < 0 ? 'S' : 'N'}, ${Math.abs(exif.gps.lon).toFixed(5)}° ${exif.gps.lon < 0 ? 'W' : 'E'}${exif.gps.alt === null ? '' : `, ${exif.gps.alt} m`}`, true]);
-    if (exif.taken || exif.dateTime) rows.push(['Taken', exif.taken ?? exif.dateTime]);
-    if (exif.make || exif.model) rows.push(['Camera', [exif.make, exif.model].filter(Boolean).join(' ')]);
-    if (exif.lens) rows.push(['Lens', exif.lens]);
-    if (exif.serial) rows.push(['Serial number', exif.serial, true]);
-    if (exif.owner) rows.push(['Owner', exif.owner, true]);
-    if (exif.software) rows.push(['Software', exif.software]);
-    if (preview) rows.push(['Preview image', `${preview.width}×${preview.height}`, true]);
-    if (exif.orientation > 1) rows.push(['Orientation', `${exif.orientation} (stored rotated)`]);
+    if (exif.gps) {
+        const latitude = `${decimal(Math.abs(exif.gps.lat), 5, lang)}° ${exif.gps.lat < 0 ? t('S') : t('N')}`;
+        const longitude = `${decimal(Math.abs(exif.gps.lon), 5, lang)}° ${exif.gps.lon < 0 ? t('W') : t('E')}`;
+        rows.push([t('Location'), `${pair(t, latitude, longitude)}${exif.gps.alt === null ? '' : `, ${exif.gps.alt} m`}`, true]);
+    }
+    if (exif.taken || exif.dateTime) rows.push([t('Taken'), exif.taken ?? exif.dateTime]);
+    if (exif.make || exif.model) rows.push([t('Camera'), [exif.make, exif.model].filter(Boolean).join(' ')]);
+    if (exif.lens) rows.push([t('Lens'), exif.lens]);
+    if (exif.serial) rows.push([t('Serial number'), exif.serial, true]);
+    if (exif.owner) rows.push([t('Owner'), exif.owner, true]);
+    if (exif.software) rows.push([t('Software'), exif.software]);
+    if (preview) rows.push([t('Preview image'), `${preview.width}×${preview.height}`, true]);
+    if (exif.orientation > 1) rows.push([t('Orientation'), t('{value} (stored rotated)', { value: exif.orientation })]);
     return rows;
 }
 
 export function JpegPrivacy({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [keepProfile, setKeepProfile] = useState(true);
     const [keepOrientation, setKeepOrientation] = useState(true);
     const [optimize, setOptimize] = useState(true);
@@ -201,7 +214,7 @@ export function JpegPrivacy({ tokens, index, load }) {
         });
     const done = cleaned.status !== 'failed' && cleaned.result && photo && cleaned.result.source.path === photo.path ? cleaned.result : null;
     const report = photo?.report;
-    const rows = report ? revealed(report.exif, report.preview) : [];
+    const rows = report ? revealed(t, lang, report.exif, report.preview) : [];
     const removedBytes = done ? done.result.removed.reduce((total, segment) => total + segment.bytes + 4, 0) + done.result.trailing : 0;
     return (
         <AppCard
@@ -209,24 +222,24 @@ export function JpegPrivacy({ tokens, index, load }) {
             id="jpegturbo-privacy"
             index={index}
             status={cleaned.status === 'idle' ? opened.status : cleaned.status}
-            pitch="A phone photo can carry where it was taken, the camera's serial number and a preview image of its own. This reads every segment and shows what they reveal, then writes a copy without them. The image data is copied coefficient by coefficient, not re-encoded, so every pixel of the copy is the same, and the page proves it by decoding both."
+            pitch={t("A phone photo can carry where it was taken, the camera's serial number and a preview image of its own. This reads every segment and shows what they reveal, then writes a copy without them. The image data is copied coefficient by coefficient, not re-encoded, so every pixel of the copy is the same, and the page proves it by decoding both.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={() => open(openSample)}>Open the sample</RunButton>
-                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={openFile}>Open your photo</FileButton>
+                        <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={() => open(openSample)}>{t('Open the sample')}</RunButton>
+                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={openFile}>{t('Open your photo')}</FileButton>
                     </div>
                     <div style={{ display: 'grid', gap: 8 }}>
-                        <Toggle tokens={tokens} checked={keepProfile} onChange={setKeepProfile}>Keep the colour profile (ICC)</Toggle>
-                        <Toggle tokens={tokens} checked={keepOrientation} onChange={setKeepOrientation}>Keep the orientation, so the photo stays upright</Toggle>
-                        <Toggle tokens={tokens} checked={optimize} onChange={setOptimize}>Optimise the Huffman tables</Toggle>
-                        <Toggle tokens={tokens} checked={progressive} onChange={setProgressive}>Progressive</Toggle>
+                        <Toggle tokens={tokens} checked={keepProfile} onChange={setKeepProfile}>{t('Keep the colour profile (ICC)')}</Toggle>
+                        <Toggle tokens={tokens} checked={keepOrientation} onChange={setKeepOrientation}>{t('Keep the orientation, so the photo stays upright')}</Toggle>
+                        <Toggle tokens={tokens} checked={optimize} onChange={setOptimize}>{t('Optimise the Huffman tables')}</Toggle>
+                        <Toggle tokens={tokens} checked={progressive} onChange={setProgressive}>{t('Progressive')}</Toggle>
                     </div>
                     <div>
-                        <RunButton tokens={tokens} busy={cleaned.status === 'running'} onClick={writeClean}>Write the clean copy</RunButton>
+                        <RunButton tokens={tokens} busy={cleaned.status === 'running'} onClick={writeClean}>{t('Write the clean copy')}</RunButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is generated in the module with a made-up camera and the coordinates of a public landmark. Your own photo stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.
+                        {t("The sample is generated in the module with a made-up camera and the coordinates of a public landmark. Your own photo stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.")}
                     </Hint>
                 </div>
             }
@@ -236,50 +249,77 @@ export function JpegPrivacy({ tokens, index, load }) {
                 ) : report ? (
                     <div style={{ display: 'grid', gap: 16 }}>
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, overflowWrap: 'anywhere' }}>
-                            {`${photo.name} · ${grouped(report.bytes)} B · ${report.width}×${report.height} · ${report.subsampling} · ${report.progressive ? 'progressive' : 'baseline'}${report.quality ? ` · quality ${report.quality.exact ? '' : '≈'}${report.quality.quality}` : ''}`}
+                            {[
+                                photo.name,
+                                `${grouped(report.bytes, lang)} B`,
+                                `${report.width}×${report.height}`,
+                                moduleWord(t, report.subsampling),
+                                scanOf(t, report.progressive),
+                                ...(report.quality ? [qualityOf(t, report.quality)] : []),
+                            ].join(' · ')}
                         </div>
                         <div>
-                            <Label tokens={tokens}>WHAT THE FILE SAYS</Label>
-                            {rows.length ? <Rows tokens={tokens} rows={rows} /> : <div style={{ fontSize: 13.5, color: tokens.textDim }}>No EXIF block: nothing about place, time or camera.</div>}
+                            <Label tokens={tokens}>{t('WHAT THE FILE SAYS')}</Label>
+                            {rows.length ? <Rows tokens={tokens} rows={rows} /> : <div style={{ fontSize: 13.5, color: tokens.textDim }}>{t('No EXIF block: nothing about place, time or camera.')}</div>}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: photo.preview ? 'minmax(0, 3fr) minmax(0, 2fr)' : '1fr', gap: 12, alignItems: 'start' }}>
-                            <Figure tokens={tokens} caption="The photo">
-                                <JpegPicture tokens={tokens} bytes={photo.original} alt="The photo" />
+                            <Figure tokens={tokens} caption={t('The photo')}>
+                                <JpegPicture tokens={tokens} bytes={photo.original} alt={t('The photo')} />
                             </Figure>
                             {photo.preview ? (
-                                <Figure tokens={tokens} caption={photo.sample ? 'The preview inside its EXIF: made before the photo was cropped, it still shows the banner.' : 'The preview inside its EXIF, written by the camera or the last editor.'}>
-                                    <JpegPicture tokens={tokens} bytes={photo.preview} alt="The preview stored in the EXIF block" />
+                                <Figure
+                                    tokens={tokens}
+                                    caption={photo.sample ? t('The preview inside its EXIF: made before the photo was cropped, it still shows the banner.') : t('The preview inside its EXIF, written by the camera or the last editor.')}
+                                >
+                                    <JpegPicture tokens={tokens} bytes={photo.preview} alt={t('The preview stored in the EXIF block')} />
                                 </Figure>
                             ) : null}
                         </div>
                         <Meta tokens={tokens}>
-                            {`segments: ${report.segments.map((segment) => `${segment.marker} ${segment.label} ${grouped(segment.bytes)} B`).join(' · ') || 'none'}${report.trailing ? ` · ${grouped(report.trailing)} B after the end of the image` : ''}${report.warnings ? ` · libjpeg-turbo: ${report.warning}` : ''}`}
+                            {[
+                                t('segments: {list}', { list: report.segments.map((segment) => `${segment.marker} ${moduleWord(t, segment.label)} ${grouped(segment.bytes, lang)} B`).join(' · ') || t('none') }),
+                                ...(report.trailing ? [t('{size} B after the end of the image', { size: grouped(report.trailing, lang) })] : []),
+                                ...(report.warnings ? [`libjpeg-turbo: ${report.warning}`] : []),
+                            ].join(' · ')}
                         </Meta>
                         {done ? (
                             <div style={{ borderTop: `1px solid ${tokens.border}`, paddingTop: 16 }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, marginBottom: 14 }}>
-                                    <Stat tokens={tokens} accent value={`${grouped(done.result.before - done.result.after)} B`} label={`smaller: ${grouped(done.result.before)} B to ${grouped(done.result.after)} B`} />
-                                    <Stat tokens={tokens} value={`${grouped(done.proof.differing)} of ${grouped(done.proof.samples)}`} label="decoded samples that differ" />
+                                    <Stat
+                                        tokens={tokens}
+                                        accent
+                                        value={`${grouped(done.result.before - done.result.after, lang)} B`}
+                                        label={t('smaller: {before} B to {after} B', { before: grouped(done.result.before, lang), after: grouped(done.result.after, lang) })}
+                                    />
+                                    <Stat
+                                        tokens={tokens}
+                                        value={t('{count} of {total}', { count: grouped(done.proof.differing, lang), total: grouped(done.proof.samples, lang) })}
+                                        label={t('decoded samples that differ')}
+                                    />
                                 </div>
                                 <Rows
                                     tokens={tokens}
                                     rows={[
-                                        ['Removed', done.result.removed.map((segment) => segment.label).join(', ') + (done.result.trailing ? `${done.result.removed.length ? ', ' : ''}data after the image` : '') || 'nothing', true],
-                                        ['Kept', done.result.kept.map((segment) => segment.label).join(', ') || 'nothing'],
-                                        ['Metadata removed', `${grouped(removedBytes)} B`],
+                                        [
+                                            t('Removed'),
+                                            [...done.result.removed.map((segment) => moduleWord(t, segment.label)), ...(done.result.trailing ? [t('data after the image')] : [])].join(', ') || t('nothing'),
+                                            true,
+                                        ],
+                                        [t('Kept in the copy'), done.result.kept.map((segment) => moduleWord(t, segment.label)).join(', ') || t('nothing')],
+                                        [t('Metadata removed'), `${grouped(removedBytes, lang)} B`],
                                     ]}
                                 />
                                 {done.proof.differing && report.warnings ? (
-                                    <Meta tokens={tokens}>{`The original is damaged (${report.warning}); the copy keeps what libjpeg-turbo could read, so the two decode differently.`}</Meta>
+                                    <Meta tokens={tokens}>{t('The original is damaged ({warning}); the copy keeps what libjpeg-turbo could read, so the two decode differently.', { warning: report.warning })}</Meta>
                                 ) : null}
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
-                                    <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, `${photo.name.replace(/\.jpe?g$/i, '')}-clean.jpg`, 'image/jpeg')}>Download the clean copy</SecondaryButton>
+                                    <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, `${photo.name.replace(/\.jpe?g$/i, '')}-clean.jpg`, 'image/jpeg')}>{t('Download the clean copy')}</SecondaryButton>
                                 </div>
                             </div>
                         ) : null}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample, or a JPEG from your phone, to see what its metadata says.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample, or a JPEG from your phone, to see what its metadata says.')}</Placeholder>
                 )
             }
             code={[
@@ -311,6 +351,7 @@ const full = JSON.parse(await lab.encode(75, 444, false, false, false, '/memfs/o
 // q75: 59,481 B at 31.40 dB; full colour detail: 74,930 B at 36.06 dB`;
 
 export function JpegEncoderLab({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [quality, setQuality] = useState(75);
     const [subsampling, setSubsampling] = useState(420);
     const [progressive, setProgressive] = useState(false);
@@ -328,7 +369,7 @@ export function JpegEncoderLab({ tokens, index, load }) {
             if (held.version !== wanted.version) {
                 const info = JSON.parse(wanted.file ? await held.instance.load((await m.autoMountFiles([wanted.file], await m.getRandomPath('/memfs')))[0], LAB_MAX_SIDE) : await held.instance.useSample(SAMPLE_WIDTH, SAMPLE_HEIGHT));
                 await held.instance.writeSource(`${DIRECTORY}/lab-source.rgba`);
-                current = { instance: held.instance, version: wanted.version, info, name: wanted.file ? wanted.file.name : 'The sample', pixels: await m.getFileBytes(`${DIRECTORY}/lab-source.rgba`) };
+                current = { instance: held.instance, version: wanted.version, info, name: wanted.file ? wanted.file.name : t('The sample'), pixels: await m.getFileBytes(`${DIRECTORY}/lab-source.rgba`) };
             }
             lab.current = current;
             const result = JSON.parse(await current.instance.encode(quality, subsampling, progressive, optimize, arithmetic, `${DIRECTORY}/lab.jpg`, `${DIRECTORY}/lab-view.rgba`));
@@ -367,26 +408,36 @@ export function JpegEncoderLab({ tokens, index, load }) {
             id="jpegturbo-lab"
             index={index}
             status={state.status}
-            pitch="canvas.toBlob('image/jpeg', quality) takes one number, and each browser maps it to its own encoder. Here the same pixels go through libjpeg-turbo with every setting yours: quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding. Each result is measured in bytes and PSNR, next to what this browser's toBlob makes at the same quality."
+            pitch={t("canvas.toBlob('image/jpeg', quality) takes one number, and each browser maps it to its own encoder. Here the same pixels go through libjpeg-turbo with every setting yours: quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding. Each result is measured in bytes and PSNR, next to what this browser's toBlob makes at the same quality.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <label style={{ display: 'block' }}>
-                        <Label tokens={tokens}>{`QUALITY ${quality}`}</Label>
+                        <Label tokens={tokens}>{t('QUALITY {value}', { value: quality })}</Label>
                         <input type="range" min="1" max="100" value={quality} onInput={(event) => setQuality(Number(event.target.value))} onChange={(event) => setQuality(Number(event.target.value))} style={{ width: '100%', accentColor: tokens.accent }} />
                     </label>
-                    <Select tokens={tokens} label="CHROMA SUBSAMPLING" value={subsampling} onChange={setSubsampling} options={[[444, '4:4:4, full colour detail'], [422, '4:2:2, half horizontally'], [420, '4:2:0, a quarter (the default)']]} />
+                    <Select
+                        tokens={tokens}
+                        label={t('CHROMA SUBSAMPLING')}
+                        value={subsampling}
+                        onChange={setSubsampling}
+                        options={[[444, t('4:4:4, full colour detail')], [422, t('4:2:2, half horizontally')], [420, t('4:2:0, a quarter (the default)')]]}
+                    />
                     <div style={{ display: 'grid', gap: 8 }}>
-                        <Toggle tokens={tokens} checked={optimize} onChange={setOptimize}>Optimised Huffman tables</Toggle>
-                        <Toggle tokens={tokens} checked={progressive} onChange={setProgressive}>Progressive</Toggle>
-                        <Toggle tokens={tokens} checked={arithmetic} onChange={setArithmetic}>Arithmetic coding (not every viewer opens it)</Toggle>
+                        <Toggle tokens={tokens} checked={optimize} onChange={setOptimize}>{t('Optimised Huffman tables')}</Toggle>
+                        <Toggle tokens={tokens} checked={progressive} onChange={setProgressive}>{t('Progressive')}</Toggle>
+                        <Toggle tokens={tokens} checked={arithmetic} onChange={setArithmetic}>{t('Arithmetic coding (not every viewer opens it)')}</Toggle>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => encode()}>Encode</RunButton>
-                        <SecondaryButton tokens={tokens} onClick={() => choose(null)}>Use the sample</SecondaryButton>
-                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={choose}>Use your photo</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => encode()}>{t('Encode')}</RunButton>
+                        <SecondaryButton tokens={tokens} onClick={() => choose(null)}>{t('Use the sample')}</SecondaryButton>
+                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={choose}>{t('Use your photo')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        {`The sample is a ${SAMPLE_WIDTH}×${SAMPLE_HEIGHT} scene drawn in the module. A photo of yours is decoded straight to at most ${LAB_MAX_SIDE} pixels a side and stays in this tab. After the first run, every change re-encodes.`}
+                        {t('The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {side} pixels a side and stays in this tab. After the first run, every change re-encodes.', {
+                            width: SAMPLE_WIDTH,
+                            height: SAMPLE_HEIGHT,
+                            side: LAB_MAX_SIDE,
+                        })}
                     </Hint>
                 </div>
             }
@@ -396,43 +447,57 @@ export function JpegEncoderLab({ tokens, index, load }) {
                 ) : shown ? (
                     <div style={{ display: 'grid', gap: 16, opacity: state.status === 'running' ? 0.7 : 1 }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} accent value={kilobytes(shown.result.bytes)} label={`${grouped(shown.result.bytes)} B, ${bitsPerPixel.toFixed(2)} bits a pixel`} />
-                            <Stat tokens={tokens} value={decibels(shown.result.psnr)} label="PSNR against the original" />
+                            <Stat
+                                tokens={tokens}
+                                accent
+                                value={kilobytes(shown.result.bytes, lang)}
+                                label={t('{bytes} B, {bits} bits a pixel', { bytes: grouped(shown.result.bytes, lang), bits: decimal(bitsPerPixel, 2, lang) })}
+                            />
+                            <Stat tokens={tokens} value={decibels(shown.result.psnr, t, lang)} label={t('PSNR against the original')} />
                         </div>
-                        <RgbaPicture tokens={tokens} rgba={shown.view} width={info.width} height={info.height} label="The encoded picture, decoded by libjpeg-turbo" />
+                        <RgbaPicture tokens={tokens} rgba={shown.view} width={info.width} height={info.height} label={t('The encoded picture, decoded by libjpeg-turbo')} />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-                            <Figure tokens={tokens} caption={`Original, ${ZOOM}× zoom`}>
-                                <Zoomed tokens={tokens} rgba={shown.pixels} width={info.width} focus={info.focus} label="Original, enlarged" />
+                            <Figure tokens={tokens} caption={t('Original, {zoom}× zoom', { zoom: ZOOM })}>
+                                <Zoomed tokens={tokens} rgba={shown.pixels} width={info.width} focus={info.focus} label={t('Original, enlarged')} />
                             </Figure>
-                            <Figure tokens={tokens} caption={`libjpeg-turbo, ${ZOOM}× zoom`}>
-                                <Zoomed tokens={tokens} rgba={shown.view} width={info.width} focus={info.focus} label="Encoded, enlarged" />
+                            <Figure tokens={tokens} caption={t('libjpeg-turbo, {zoom}× zoom', { zoom: ZOOM })}>
+                                <Zoomed tokens={tokens} rgba={shown.view} width={info.width} focus={info.focus} label={t('Encoded, enlarged')} />
                             </Figure>
                         </div>
                         {shown.browser ? (
                             <div>
-                                <Label tokens={tokens}>{`THIS BROWSER'S canvas.toBlob AT ${(shown.quality / 100).toFixed(2)}`}</Label>
+                                <Label tokens={tokens}>{t("THIS BROWSER'S canvas.toBlob AT {quality}", { quality: (shown.quality / 100).toFixed(2) })}</Label>
                                 <Rows
                                     tokens={tokens}
                                     rows={[
-                                        ['Size', `${grouped(shown.browser.bytes)} B`],
-                                        ['PSNR', decibels(shown.browser.psnr)],
-                                        ['Chosen for you', `${shown.browser.subsampling}, ${shown.browser.progressive ? 'progressive' : 'baseline'}, quality ${shown.browser.quality.exact ? '' : '≈'}${shown.browser.quality.quality}`],
+                                        [t('Size'), `${grouped(shown.browser.bytes, lang)} B`],
+                                        ['PSNR', decibels(shown.browser.psnr, t, lang)],
+                                        [t('Chosen for you'), [moduleWord(t, shown.browser.subsampling), scanOf(t, shown.browser.progressive), qualityOf(t, shown.browser.quality)].join(', ')],
                                     ]}
                                 />
                             </div>
                         ) : null}
                         {shown.display ? (
-                            <Meta tokens={tokens}>{`This browser with the arithmetic-coded file: <img> ${shown.display.shown ? 'shows it' : 'cannot show it'}, createImageBitmap ${shown.display.bitmap ? 'decodes it' : 'rejects it'}. libjpeg-turbo decoded the picture above.`}</Meta>
+                            <Meta tokens={tokens}>
+                                {t('This browser with the arithmetic-coded file: <img> {img}, createImageBitmap {bitmap}. libjpeg-turbo decoded the picture above.', {
+                                    img: shown.display.shown ? t('shows it') : t('cannot show it'),
+                                    bitmap: shown.display.bitmap ? t('decodes it') : t('rejects it'),
+                                })}
+                            </Meta>
                         ) : null}
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(shown.jpeg, `lab-q${shown.quality}-${shown.subsampling}.jpg`, 'image/jpeg')}>Download this JPEG</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(shown.jpeg, `lab-q${shown.quality}-${shown.subsampling}.jpg`, 'image/jpeg')}>{t('Download this JPEG')}</SecondaryButton>
                         </div>
                         <Meta tokens={tokens}>
-                            {`${shown.name}, ${info.width}×${info.height}${info.scale ? `, decoded at ${info.scale} of ${info.originalWidth}×${info.originalHeight}` : ''} · encoded in ${shown.result.encodeMs} ms${info.warnings ? ` · libjpeg-turbo: ${info.warning}` : ''}`}
+                            {[
+                                [`${shown.name}, ${info.width}×${info.height}`, ...(info.scale ? [t('decoded at {scale} of {width}×{height}', { scale: info.scale, width: info.originalWidth, height: info.originalHeight })] : [])].join(', '),
+                                t('encoded in {ms} ms', { ms: shown.result.encodeMs }),
+                                ...(info.warnings ? [`libjpeg-turbo: ${info.warning}`] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Encode the sample, or a photo of yours, to see bytes, PSNR and a zoomed crop for every setting.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Encode the sample, or a photo of yours, to see bytes, PSNR and a zoomed crop for every setting.')}</Placeholder>
                 )
             }
             code={[
@@ -464,6 +529,7 @@ const thumb = JSON.parse(await m.ThumbnailBench.decode('/memfs/out/photo.jpg', 8
 const rgba = await m.getFileBytes('/memfs/out/thumb.rgba');`;
 
 export function JpegThumbnails({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const measure = async (m, path, name, bytes) => {
         const rows = [];
@@ -476,7 +542,7 @@ export function JpegThumbnails({ tokens, index, load }) {
         run(async (m) => {
             await m.FS.mkdirTree(DIRECTORY);
             const path = `${DIRECTORY}/twelve.jpg`;
-            return measure(m, path, 'the 12 MP sample', await m.ThumbnailBench.writeSample(path));
+            return measure(m, path, t('the 12 MP sample'), await m.ThumbnailBench.writeSample(path));
         });
     const decodeFile = (file) =>
         run(async (m) => {
@@ -493,15 +559,15 @@ export function JpegThumbnails({ tokens, index, load }) {
             id="jpegturbo-thumbnails"
             index={index}
             status={state.status}
-            pitch="Set scale_denom before decoding and libjpeg-turbo runs a smaller inverse DCT on every 8×8 block, so a 1/8 thumbnail is decoded at its own size instead of shrunk from a full decode. Every number here is measured in this tab: the same file at 1/1, 1/2, 1/4 and 1/8. Entropy decoding costs the same at every scale, so how much a thumbnail saves depends on the file."
+            pitch={t('Set scale_denom before decoding and libjpeg-turbo runs a smaller inverse DCT on every 8×8 block, so a 1/8 thumbnail is decoded at its own size instead of shrunk from a full decode. Every number here is measured in this tab: the same file at 1/1, 1/2, 1/4 and 1/8. Entropy decoding costs the same at every scale, so how much a thumbnail saves depends on the file.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={decodeSample}>Decode the 12 MP sample</RunButton>
-                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={decodeFile}>Decode your photo</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={decodeSample}>{t('Decode the 12 MP sample')}</RunButton>
+                        <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={decodeFile}>{t('Decode your photo')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is a 4032×3024 scene, the size a 12 MP phone camera writes, encoded in the module at quality 85. Each scale is decoded three times and the fastest run counts.
+                        {t('The sample is a 4032×3024 scene, the size a 12 MP phone camera writes, encoded in the module at quality 85. Each scale is decoded three times and the fastest run counts.')}
                     </Hint>
                 </div>
             }
@@ -511,15 +577,24 @@ export function JpegThumbnails({ tokens, index, load }) {
                 ) : result ? (
                     <div style={{ display: 'grid', gap: 16, opacity: state.status === 'running' ? 0.7 : 1 }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} accent value={`${(full.ms / eighth.ms).toFixed(1)}×`} label={`faster at 1/8: ${eighth.ms} ms instead of ${full.ms} ms`} />
-                            <Stat tokens={tokens} value={`${Math.round(full.pixelBytes / eighth.pixelBytes)}×`} label={`less pixel memory: ${megabytes(eighth.pixelBytes)} instead of ${megabytes(full.pixelBytes)}`} />
+                            <Stat
+                                tokens={tokens}
+                                accent
+                                value={`${decimal(full.ms / eighth.ms, 1, lang)}×`}
+                                label={t('faster at 1/8: {eighth} ms instead of {full} ms', { eighth: eighth.ms, full: full.ms })}
+                            />
+                            <Stat
+                                tokens={tokens}
+                                value={`${Math.round(full.pixelBytes / eighth.pixelBytes)}×`}
+                                label={t('less pixel memory: {eighth} instead of {full}', { eighth: megabytes(eighth.pixelBytes, lang), full: megabytes(full.pixelBytes, lang) })}
+                            />
                         </div>
                         <div style={{ display: 'grid', gap: 10 }}>
                             {result.rows.map((row) => (
                                 <div key={row.denominator}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: tokens.textDim, marginBottom: 5 }}>
                                         <span>{`1/${row.denominator} · ${row.width}×${row.height}`}</span>
-                                        <span style={{ fontFamily: tokens.mono, color: row.denominator === 8 ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{`${row.ms} ms · ${megabytes(row.pixelBytes)}`}</span>
+                                        <span style={{ fontFamily: tokens.mono, color: row.denominator === 8 ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{`${row.ms} ms · ${megabytes(row.pixelBytes, lang)}`}</span>
                                     </div>
                                     <div style={{ height: 10, borderRadius: 5, background: tokens.pillBg, border: `1px solid ${tokens.border}`, overflow: 'hidden' }}>
                                         <div style={{ width: `${Math.max(0.5, (row.ms / slowest) * 100)}%`, height: '100%', background: row.denominator === 8 ? tokens.accent : tokens.textMuted }} />
@@ -527,15 +602,20 @@ export function JpegThumbnails({ tokens, index, load }) {
                                 </div>
                             ))}
                         </div>
-                        <Figure tokens={tokens} caption={`The 1/8 decode of ${result.name}: ${eighth.width}×${eighth.height}.`}>
-                            <RgbaPicture tokens={tokens} rgba={result.thumbnail} width={eighth.width} height={eighth.height} label="The thumbnail decoded at 1/8" />
+                        <Figure tokens={tokens} caption={t('The 1/8 decode of {name}: {width}×{height}.', { name: result.name, width: eighth.width, height: eighth.height })}>
+                            <RgbaPicture tokens={tokens} rgba={result.thumbnail} width={eighth.width} height={eighth.height} label={t('The thumbnail decoded at 1/8')} />
                         </Figure>
                         <Meta tokens={tokens}>
-                            {`${grouped(result.bytes)} B file · libjpeg-turbo's own buffers: ${kilobytes(full.workBytes)} at 1/1, ${kilobytes(eighth.workBytes)} at 1/8${full.progressive ? ' · progressive: every coefficient stays in memory at any scale' : ''}${full.warnings ? ` · libjpeg-turbo: ${full.warning}` : ''}`}
+                            {[
+                                t('{size} B file', { size: grouped(result.bytes, lang) }),
+                                t("libjpeg-turbo's own buffers: {full} at 1/1, {eighth} at 1/8", { full: kilobytes(full.workBytes, lang), eighth: kilobytes(eighth.workBytes, lang) }),
+                                ...(full.progressive ? [t('progressive: every coefficient stays in memory at any scale')] : []),
+                                ...(full.warnings ? [`libjpeg-turbo: ${full.warning}`] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Decode the sample, or a photo of yours, to time each scale.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Decode the sample, or a photo of yours, to time each scale.')}</Placeholder>
                 )
             }
             code={[

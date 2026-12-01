@@ -1,9 +1,16 @@
-// Fixed locale and zone: these render during prerender in Node and again on hydration in the
-// browser, and the two must agree byte for byte.
-const LONG = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const SHORT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+import { DEFAULT_LANGUAGE, LANGUAGES, msg } from '../i18n/index.js';
 
-export const formatPublishedAt = (iso) => LONG.format(new Date(iso));
-export const formatPublishedAtShort = (iso) => SHORT.format(new Date(iso));
+// Fixed locales and zone: these render during prerender in Node and again on hydration in the browser, and the two
+// must agree byte for byte. Each language writes a date its own way (its locale in LANGUAGES): 30 November 2026,
+// 30 Kasım 2026.
+const formats = (month) =>
+    Object.fromEntries(
+        LANGUAGES.map(({ code, locale }) => [code, new Intl.DateTimeFormat(locale, { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' })]),
+    );
+const LONG = formats('long');
+const SHORT = formats('short');
 
-export const CHANNEL_LABEL = { beta: 'Beta', rc: 'Release candidate', stable: 'Stable' };
+export const formatPublishedAt = (iso, lang = DEFAULT_LANGUAGE) => LONG[lang].format(new Date(iso));
+export const formatPublishedAtShort = (iso, lang = DEFAULT_LANGUAGE) => SHORT[lang].format(new Date(iso));
+
+export const CHANNEL_LABEL = { beta: msg('Beta'), rc: msg('Release candidate'), stable: msg('Stable') };

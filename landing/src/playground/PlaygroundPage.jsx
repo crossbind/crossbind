@@ -16,6 +16,8 @@ import { runOffReason } from '../../../tooling/learn/src/runReason.js';
 import { DEFAULT_SAMPLE, SAMPLES, findSample } from '../../../tooling/learn/src/samples.js';
 import { useRunner } from '../../../tooling/learn/src/useRunner.js';
 import { samplePrebuilt } from '../demos.js';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { useSession } from './useSession.js';
 import { shortName } from './workspace.jsx';
 
@@ -27,10 +29,10 @@ import { shortName } from './workspace.jsx';
 // Only the Turbo look is offered; the modern one stays in the code, but nothing leads to it.
 const SKIN = 'turbo';
 const SAMPLE_PARAM = 'sample';
-const RESET_QUESTION = 'Discard your changes to this sample?';
+const RESET_QUESTION = msg('Discard your changes to this sample?');
 // A sign-in started here comes back signed in; any other outcome stays on crossbind cloud's account page, which says it.
 const LOGIN_NOTICES = Object.freeze({
-    ok: 'Signed in.',
+    ok: msg('Signed in.'),
 });
 
 // ?sample=<id> opens that sample, and the address follows the picker, so every sample can be linked to.
@@ -52,9 +54,10 @@ function takeLoginResult() {
 function SamplePicker({
     tokens, sampleId, edited, disabled, onSelect, onReset,
 }) {
+    const { t } = useI18n();
     return (
         <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: 13, color: tokens.textDim }}>
-            <label htmlFor="playground-sample">Sample</label>
+            <label htmlFor="playground-sample">{t('Sample')}</label>
             <select
                 id="playground-sample"
                 value={sampleId}
@@ -73,12 +76,12 @@ function SamplePicker({
                 }}
             >
                 {SAMPLES.map((sample) => (
-                    <option key={sample.id} value={sample.id}>{sample.title}</option>
+                    <option key={sample.id} value={sample.id}>{t(sample.title)}</option>
                 ))}
             </select>
             {edited && (
                 <button type="button" onClick={onReset} disabled={disabled} className="tap-target" style={linkButtonStyle(tokens)}>
-                    Reset
+                    {t('Reset')}
                 </button>
             )}
         </span>
@@ -86,6 +89,8 @@ function SamplePicker({
 }
 
 export default function PlaygroundPage({ tokens, page }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const [sampleId, setSampleId] = useState(DEFAULT_SAMPLE.id);
     const [drafts, setDrafts] = useState({});
     const [restored, setRestored] = useState(false);
@@ -97,7 +102,9 @@ export default function PlaygroundPage({ tokens, page }) {
     const creatingRequests = useRef(0);
     const returnFocus = useRef(null);
     const service = useSession();
-    const runner = useRunner({ compile: service.compile, canCompile: service.canCompile, prebuilt: samplePrebuilt });
+    const runner = useRunner({
+        compile: service.compile, canCompile: service.canCompile, prebuilt: samplePrebuilt, i18n,
+    });
     const sample = findSample(sampleId);
     const project = projectOf(sample, drafts[sampleId]);
     const prebuilt = canRunPrebuilt(samplePrebuilt(sampleId), project, sample.project);
@@ -107,7 +114,9 @@ export default function PlaygroundPage({ tokens, page }) {
     const ready = restored && !busy && (prebuilt || service.canCompile);
     // Only an idle Run that cannot run has a reason; a busy one says what it is doing on its face.
     const runOff = restored && !busy && !ready
-        ? runOffReason({ prebuilt, session: service.session, canReset: edited && hasPrebuilt(samplePrebuilt(sampleId)) })
+        ? runOffReason({
+            prebuilt, session: service.session, canReset: edited && hasPrebuilt(samplePrebuilt(sampleId)), i18n,
+        })
         : null;
 
     useEffect(() => {
@@ -120,7 +129,7 @@ export default function PlaygroundPage({ tokens, page }) {
         // A sample restored from an earlier visit goes into the address too, so a copied link keeps it.
         if (!linked && id !== DEFAULT_SAMPLE.id) setParam(SAMPLE_PARAM, id);
         const loginNotice = takeLoginResult();
-        if (loginNotice) runner.setNotice({ text: loginNotice });
+        if (loginNotice) runner.setNotice({ text: t(loginNotice) });
     }, []);
 
     // Applied to the project as each copy holds it, so a second tab's edits to the same sample survive.
@@ -145,7 +154,7 @@ export default function PlaygroundPage({ tokens, page }) {
 
     // The Reset link goes with the draft, so focus moves to the picker beside it; Turbo's File menu keeps its own.
     function resetSample() {
-        if (!window.confirm(RESET_QUESTION)) return;
+        if (!window.confirm(t(RESET_QUESTION))) return;
         setDrafts((current) => without(current, sampleId));
         updateDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: without(store.drafts, sampleId) }));
         setActive(MAIN);
@@ -198,7 +207,7 @@ export default function PlaygroundPage({ tokens, page }) {
             open(`native/${name}`);
         },
         onRemoveFile: (name) => {
-            if (window.confirm(`Delete ${shortName(name)}?`)) change((current) => removeFile(current, name));
+            if (window.confirm(t('Delete {name}?', { name: shortName(name) }))) change((current) => removeFile(current, name));
         },
         onAddPackage: () => setAdding(true),
         onRemovePackage: (id) => change((current) => removePackage(current, id)),

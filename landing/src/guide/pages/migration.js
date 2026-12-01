@@ -1,4 +1,5 @@
 import { V1_DOCS_URL } from '../../data.js';
+import { fill, msg } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 // Every rename on this page was read from the last cpp.js release, git tag cpp.js@1.0.4, and the
@@ -37,7 +38,9 @@ export default {
             type: 'callout',
             tone: 'note',
             title: 'Versions',
-            text: `cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind ${RELEASE.version} is current${suffix ? `, on the npm \`${RELEASE.distTag}\` tag` : ''}; the [changelog](/changelog/) covers both lines.`,
+            text: suffix
+                ? fill('cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.', { release: RELEASE.version, tag: RELEASE.distTag })
+                : fill('cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.', { release: RELEASE.version }),
         },
 
         {
@@ -50,7 +53,9 @@ export default {
         { type: 'h2', id: 'requirements', text: '1. Requirements' },
         {
             type: 'p',
-            text: `crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.${suffix ? ` Until the first stable release, crossbind packages are on the npm \`${RELEASE.distTag}\` tag, so install commands carry \`${suffix}\`.` : ''}`,
+            text: suffix
+                ? fill('crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.', { tag: RELEASE.distTag, suffix })
+                : msg('crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.'),
         },
 
         { type: 'h2', id: 'packages', text: '2. Replace the packages' },

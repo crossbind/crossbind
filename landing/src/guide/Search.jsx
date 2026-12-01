@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
 import { searchGuide } from './search.js';
 
 // ⌘K search over the guide. Native <dialog> for the focus trap and Escape handling, same as
@@ -6,10 +7,11 @@ import { searchGuide } from './search.js';
 export default function Search({
     tokens, open, onOpen, onClose,
 }) {
+    const { lang, t } = useI18n();
     const ref = useRef(null);
     const [query, setQuery] = useState('');
     const [cursor, setCursor] = useState(0);
-    const results = searchGuide(query);
+    const results = searchGuide(query, lang);
 
     useEffect(() => {
         const onShortcut = (event) => {
@@ -59,7 +61,7 @@ export default function Search({
             onClose={onClose}
             onClick={(event) => { if (event.target === ref.current) onClose(); }}
             onKeyDown={onKeyDown}
-            aria-label="Search the guide"
+            aria-label={t('Search the guide')}
             className="prompt-dialog"
             style={{
                 width: 'min(620px, calc(100vw - 32px))',
@@ -76,8 +78,8 @@ export default function Search({
             <input
                 value={query}
                 onInput={(event) => { setQuery(event.target.value); setCursor(0); }}
-                placeholder="Search the guide…"
-                aria-label="Search the guide"
+                placeholder={t('Search the guide…')}
+                aria-label={t('Search the guide')}
                 style={{
                     width: '100%',
                     padding: '18px 20px',
@@ -91,7 +93,7 @@ export default function Search({
                 }}
             />
 
-            <div role="listbox" aria-label="Results" style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
+            <div role="listbox" aria-label={t('Results')} style={{ maxHeight: 'min(52vh, 420px)', overflowY: 'auto' }}>
                 {results.map((result, i) => (
                     <a
                         key={result.href}
@@ -115,7 +117,7 @@ export default function Search({
                 ))}
                 {results.length === 0 ? (
                     <div style={{ padding: '18px 20px', fontSize: 13.5, color: tokens.textMuted }}>
-                        {query ? `No guide page matches “${query}”.` : 'Type to search every guide page and section.'}
+                        {query ? t('No guide page matches “{query}”.', { query }) : t('Type to search every guide page and section.')}
                     </div>
                 ) : null}
             </div>
@@ -130,9 +132,9 @@ export default function Search({
                 color: tokens.textMuted,
             }}
             >
-                <span>↑↓ navigate</span>
-                <span>↵ open</span>
-                <span>esc close</span>
+                <span>{t('↑↓ navigate')}</span>
+                <span>{t('↵ open')}</span>
+                <span>{t('esc close')}</span>
             </div>
         </dialog>
     );

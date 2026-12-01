@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import {
     MAIN, fileNames, newFileError, packageOf,
 } from '../../../tooling/learn/src/project.js';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 
 // The project's files with the config the compiler writes for it, and its packages: the modern look's side panel, and
 // the lists both looks share.
 
 export const CONFIG = 'crossbind.config.js';
-export const SOURCE_LABELS = Object.freeze({ port: 'crossbind port', crate: 'crates.io', conan: 'ConanCenter' });
+export const SOURCE_LABELS = Object.freeze({ port: msg('crossbind port'), crate: 'crates.io', conan: 'ConanCenter' });
 
 export const plainButton = {
     background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer',
@@ -71,6 +73,8 @@ function Row({
 function NewFile({
     tokens, project, request, onCreate, onCancel,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const [name, setName] = useState('');
     const [error, setError] = useState(null);
     const input = useRef(null);
@@ -79,7 +83,7 @@ function NewFile({
     }, [request]);
     const submit = (event) => {
         event.preventDefault();
-        const problem = newFileError(project, name.trim());
+        const problem = newFileError(project, name.trim(), i18n);
         if (problem) setError(problem);
         else onCreate(name.trim());
     };
@@ -98,7 +102,7 @@ function NewFile({
                         if (event.key === 'Escape') onCancel();
                     }}
                     placeholder="name.h"
-                    aria-label="New file name"
+                    aria-label={t('New file name')}
                     aria-invalid={Boolean(error)}
                     spellcheck={false}
                     autocapitalize="off"
@@ -109,8 +113,8 @@ function NewFile({
             </label>
             {error && <div role="alert" style={{ marginTop: 6, fontSize: 12, lineHeight: 1.45, color: tokens.warn }}>{error}</div>}
             <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 12.5 }}>
-                <button type="submit" style={{ ...plainButton, color: tokens.accentText, fontWeight: 500 }}>Create</button>
-                <button type="button" onClick={onCancel} style={{ ...plainButton, color: tokens.textDim }}>Cancel</button>
+                <button type="submit" style={{ ...plainButton, color: tokens.accentText, fontWeight: 500 }}>{t('Create')}</button>
+                <button type="button" onClick={onCancel} style={{ ...plainButton, color: tokens.textDim }}>{t('Cancel')}</button>
             </div>
         </form>
     );
@@ -121,6 +125,7 @@ const LIST = { listStyle: 'none', margin: 0, padding: 0 };
 export function FileList({
     tokens, project, active, disabled, creating, onCreating, onOpen, onCreateFile, onRemoveFile,
 }) {
+    const { t } = useI18n();
     return (
         <>
             {creating > 0 && (
@@ -144,7 +149,7 @@ export function FileList({
                         active={name === active}
                         onSelect={() => onOpen(name)}
                         onRemove={name === MAIN ? null : () => onRemoveFile(name)}
-                        removeLabel={`Delete ${name}`}
+                        removeLabel={t('Delete {name}', { name })}
                         disabled={disabled}
                     />
                 ))}
@@ -157,7 +162,8 @@ export function FileList({
 export function PackageList({
     tokens, project, disabled, onRemovePackage,
 }) {
-    if (project.packages.length === 0) return <p style={{ margin: '4px 10px', fontSize: 12.5, color: tokens.textMuted }}>None yet.</p>;
+    const { t } = useI18n();
+    if (project.packages.length === 0) return <p style={{ margin: '4px 10px', fontSize: 12.5, color: tokens.textMuted }}>{t('None yet.')}</p>;
     return (
         <ul style={LIST}>
             {project.packages.map((id) => packageOf(id)).map((pkg) => (
@@ -165,9 +171,9 @@ export function PackageList({
                     key={pkg.id}
                     tokens={tokens}
                     label={pkg.name}
-                    note={SOURCE_LABELS[pkg.source]}
+                    note={t(SOURCE_LABELS[pkg.source])}
                     onRemove={() => onRemovePackage(pkg.id)}
-                    removeLabel={`Remove ${pkg.name}`}
+                    removeLabel={t('Remove {name}', { name: pkg.name })}
                     disabled={disabled}
                 />
             ))}
@@ -178,11 +184,12 @@ export function PackageList({
 export default function ProjectPanel({
     tokens, disabled, onCreating, onAddPackage, ...lists
 }) {
+    const { t } = useI18n();
     return (
-        <nav aria-label="Project" style={{ padding: '4px 10px 16px' }}>
-            <Heading tokens={tokens} action="+ New" actionLabel="New file" onAction={() => onCreating(true)} disabled={disabled}>Files</Heading>
+        <nav aria-label={t('Project')} style={{ padding: '4px 10px 16px' }}>
+            <Heading tokens={tokens} action={`+ ${t('New')}`} actionLabel={t('New file')} onAction={() => onCreating(true)} disabled={disabled}>{t('Files')}</Heading>
             <FileList tokens={tokens} disabled={disabled} onCreating={onCreating} {...lists} />
-            <Heading tokens={tokens} action="+ Add" actionLabel="Add package" onAction={onAddPackage} disabled={disabled}>Packages</Heading>
+            <Heading tokens={tokens} action={`+ ${t('Add')}`} actionLabel={t('Add package')} onAction={onAddPackage} disabled={disabled}>{t('Packages')}</Heading>
             <PackageList tokens={tokens} disabled={disabled} {...lists} />
         </nav>
     );

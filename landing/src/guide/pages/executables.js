@@ -1,4 +1,5 @@
 import { CREATE_COMMAND, LIBRARIES_URL, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 import { BIN_TARGET, publishedTarget, WASI_TOOL_PORTS } from '../../ports/catalog.js';
 
@@ -6,12 +7,13 @@ const tag = RELEASE.distTagSuffix;
 const DESKTOP = ['linux', 'linuxmusl', 'darwin', 'win32'];
 const MAX_LISTED_COMMANDS = 6;
 
+// A list of commands is code, which reads the same in every language.
 const commandsOf = (port) => (port.binCommands.length > MAX_LISTED_COMMANDS
-    ? `${port.binCommands.length} commands`
+    ? fill('{count} commands', { count: port.binCommands.length })
     : port.binCommands.map((command) => `\`${command}\``).join(', '));
 
 const TOOL_ROWS = WASI_TOOL_PORTS.map((port) => [
-    `[${port.name}](${LIBRARIES_URL}${port.family}/)`,
+    fill('[{name}]({href})', { name: port.name, href: `${LIBRARIES_URL}${port.family}/` }),
     `\`${publishedTarget(port, BIN_TARGET).package}\``,
     commandsOf(port),
 ]);
@@ -20,7 +22,7 @@ export default {
     slug: 'executables',
     title: 'Executables',
     description: 'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.',
-    lede: `For programs with no JavaScript host, crossbind links your \`main()\` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of ${WASI_TOOL_PORTS.length} ports straight from npm, or link the ports' archives into a build of your own.`,
+    lede: fill("For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.", { count: WASI_TOOL_PORTS.length }),
     blocks: [
         { type: 'h2', id: 'native', text: 'Native executables' },
         {
@@ -141,7 +143,7 @@ ogr2ogr-wasi out.gpkg in.geojson`,
         },
         {
             type: 'p',
-            text: `Each tool installs as \`<tool>-wasi\`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: \`npx -p @crossbind/port-gdal-standalone-wasi${tag} gdal-wasi --version\`.`,
+            text: fill("Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.", { suffix: tag }),
         },
         { type: 'table', head: ['Library', 'Package', 'Commands'], rows: TOOL_ROWS },
         {
@@ -194,7 +196,7 @@ clang++ -stdlib=libc++ app.o -o app $(pkg-config --static --libs geos)`,
 
         {
             type: 'p',
-            text: `[examples/native-executable](${REPO_URL}/tree/main/examples/native-executable) is a complete program, a \`main()\` with a library linked in for every desktop platform, and \`${CREATE_COMMAND} -- my-tool Native Executable\` scaffolds it.`,
+            text: fill('[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.', { repo: REPO_URL, create: CREATE_COMMAND }),
         },
     ],
 };

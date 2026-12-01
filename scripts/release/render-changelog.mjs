@@ -18,7 +18,7 @@ export const REGION_END = '<!-- release-notes:end -->';
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([a-z]+)\.(\d+))?$/;
 const HEADING = /^## (\S+)\s*$/;
 // Only version-named files are notes; TEMPLATE.md and anything else in the directory are not.
-const NOTE_FILE = /^\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?\.md$/;
+export const NOTE_FILE = /^\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?\.md$/;
 
 function parseVersion(version) {
     const match = VERSION.exec(version);

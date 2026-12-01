@@ -1,15 +1,25 @@
 import { inline } from './inline.jsx';
+import { ENGLISH } from './text.js';
 
 // The console's lines the playground and the tutorial share, and what the last run took; useRunner.js holds their
 // state.
 
 const ERROR_STREAMS = new Set(['stderr', 'warn', 'error']);
 
-// `lead` is left out where the text sits on a narrow window's frame, beside its title.
-export const runInfo = (lastRun, lead = 'Ran in ') => (lastRun ? `${lead}${lastRun.seconds.toFixed(1)} s · ${lastRun.prebuilt ? 'prebuilt' : 'compiled'}` : '');
+// `short` leaves "Ran in" out where the text sits on a narrow window's frame, beside its title.
+export function runInfo(lastRun, { short = false, i18n = ENGLISH } = {}) {
+    if (!lastRun) return '';
+    const values = {
+        seconds: lastRun.seconds.toLocaleString(i18n.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+        how: lastRun.prebuilt ? i18n.t('prebuilt') : i18n.t('compiled'),
+    };
+    return short ? i18n.t('{seconds} s · {how}', values) : i18n.t('Ran in {seconds} s · {how}', values);
+}
 
 // `intro` is what the playground says until the first run; the tutorial's steps explain themselves and pass none.
-export function ConsoleLines({ tokens, lines, buildLog, intro }) {
+export function ConsoleLines({
+    tokens, lines, buildLog, intro, i18n = ENGLISH,
+}) {
     const colorOf = ({ stream }) => {
         if (stream === 'done') return tokens.codeMuted;
         return ERROR_STREAMS.has(stream) ? tokens.warn : tokens.codeText;
@@ -23,7 +33,7 @@ export function ConsoleLines({ tokens, lines, buildLog, intro }) {
             ))}
             {!buildLog && lines.length === 0 && (
                 <>
-                    <span style={{ color: tokens.codeMuted }}>Press Run, or Ctrl+Enter, to run main.js.</span>
+                    <span style={{ color: tokens.codeMuted }}>{i18n.t('Press Run, or Ctrl+Enter, to run main.js.')}</span>
                     {intro?.map((text) => (
                         <p key={text} style={{ margin: '12px 0 0', fontFamily: tokens.sans, fontSize: 13, lineHeight: 1.65, color: tokens.textDim, whiteSpace: 'normal' }}>
                             {inline(text, tokens)}

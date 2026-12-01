@@ -1,4 +1,5 @@
 import Tabs from '../components/Tabs.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import ProjectPanel, { CONFIG } from './ProjectPanel.jsx';
 import { ConsoleLines, runInfo } from '../../../tooling/learn/src/output.jsx';
 import { fileNames } from '../../../tooling/learn/src/project.js';
@@ -11,6 +12,8 @@ export default function ModernWorkspace({
     tokens, project, sampleId, shown, view, busy, creating, lines, buildLog, lastRun, intro,
     onView, onOpen, onSelectFile, onCreating, onCreateFile, onRemoveFile, onAddPackage, onRemovePackage, onEdit,
 }) {
+    const i18n = useI18n();
+    const { t } = i18n;
     const fileTabs = [...fileNames(project), CONFIG].map((name) => ({ id: name, label: shortName(name) }));
     const fileTab = (selected) => ({
         borderRadius: '8px 8px 0 0',
@@ -47,7 +50,7 @@ export default function ModernWorkspace({
                 <div className="playground-pane" data-shown={view === 'code'} style={{ background: tokens.codeBg }}>
                     <Tabs
                         tokens={tokens}
-                        label="Open file"
+                        label={t('Open file')}
                         tabs={fileTabs}
                         panelId="playground-file"
                         active={shown}
@@ -66,14 +69,14 @@ export default function ModernWorkspace({
                         display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 16px', fontSize: 12.5, color: tokens.textMuted, borderBottom: `1px solid ${tokens.border}`,
                     }}
                     >
-                        <h2 style={{ margin: 0, font: 'inherit', fontWeight: 600, color: tokens.textDim }}>Console</h2>
-                        <span>{runInfo(lastRun)}</span>
+                        <h2 style={{ margin: 0, font: 'inherit', fontWeight: 600, color: tokens.textDim }}>{t('Console')}</h2>
+                        <span>{runInfo(lastRun, { i18n })}</span>
                     </div>
                     <div style={{
                         flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, fontFamily: tokens.mono, fontSize: 12.5, lineHeight: 1.8,
                     }}
                     >
-                        <ConsoleLines tokens={tokens} lines={lines} buildLog={buildLog} intro={intro} />
+                        <ConsoleLines tokens={tokens} lines={lines} buildLog={buildLog} intro={intro} i18n={i18n} />
                     </div>
                 </div>
             </div>

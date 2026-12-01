@@ -3,6 +3,7 @@ import Logo from '../components/Logo.jsx';
 import PlatformScene from '../components/PlatformScene.jsx';
 import { BRAND, PLATFORM_MAP } from '../data.js';
 import { guideHref } from '../guide/nav.js';
+import { useI18n } from '../i18n/context.jsx';
 
 // The flow is drawn in a fixed space, x in thousandths of the width and y in pixels, so the curves
 // meet the nodes without measuring them and the prerendered page already shows them.
@@ -39,12 +40,15 @@ const rowHref = ({ href, guide, anchor }) => {
 };
 
 function RowLink({ row, style, children, ...events }) {
+    const { href: localize } = useI18n();
     const href = rowHref(row);
     if (!href) return <div style={style} {...events}>{children}</div>;
-    return <a href={href} className="map-link" style={style} {...events}>{children}</a>;
+    return <a href={localize(href)} className="map-link" style={style} {...events}>{children}</a>;
 }
 
 function FlowNode({ tokens, row, lead, active, onHover, left, width, centre }) {
+    const { t } = useI18n();
+
     return (
         <RowLink
             row={row}
@@ -69,10 +73,10 @@ function FlowNode({ tokens, row, lead, active, onHover, left, width, centre }) {
             {lead}
             <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {row.title}
+                    {t(row.title)}
                 </div>
                 <div style={{ fontSize: 12.5, color: tokens.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {row.note}
+                    {t(row.note, row.values)}
                 </div>
             </div>
         </RowLink>
@@ -80,6 +84,7 @@ function FlowNode({ tokens, row, lead, active, onHover, left, width, centre }) {
 }
 
 function PlatformFlow({ tokens }) {
+    const { t } = useI18n();
     const { sources, core, outputs } = PLATFORM_MAP;
     const [active, setActive] = useState(null);
     const hover = (key) => (on) => setActive(on ? key : null);
@@ -153,8 +158,8 @@ function PlatformFlow({ tokens }) {
                     {core.rows.map((row) => (
                         <li key={row.title} style={{ borderTop: `1px solid ${tokens.border}` }}>
                             <RowLink row={row} style={{ display: 'block', padding: '9px 10px', margin: '0 -10px', borderRadius: 8 }}>
-                                <div style={{ fontSize: 13.5, fontWeight: 600, color: tokens.text }}>{row.title}</div>
-                                <div style={{ fontSize: 12.5, color: tokens.textMuted }}>{row.note}</div>
+                                <div style={{ fontSize: 13.5, fontWeight: 600, color: tokens.text }}>{t(row.title)}</div>
+                                <div style={{ fontSize: 12.5, color: tokens.textMuted }}>{t(row.note, row.values)}</div>
                             </RowLink>
                         </li>
                     ))}
@@ -191,6 +196,8 @@ function Arrow({ tokens }) {
 }
 
 function Panel({ tokens, heading, rows, highlight }) {
+    const { t } = useI18n();
+
     return (
         <div style={{
             border: `1px solid ${highlight ? accentLine(tokens) : tokens.borderStrong}`,
@@ -219,8 +226,8 @@ function Panel({ tokens, heading, rows, highlight }) {
                 {rows.map((row, index) => (
                     <li key={row.title} style={{ borderTop: index ? `1px solid ${tokens.border}` : 'none' }}>
                         <RowLink row={row} style={{ display: 'block', padding: '11px 16px' }}>
-                            <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text }}>{row.title}</div>
-                            <div style={{ marginTop: 2, fontSize: 13, color: tokens.textMuted }}>{row.note}</div>
+                            <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text }}>{t(row.title)}</div>
+                            <div style={{ marginTop: 2, fontSize: 13, color: tokens.textMuted }}>{t(row.note, row.values)}</div>
                         </RowLink>
                     </li>
                 ))}
@@ -230,19 +237,20 @@ function Panel({ tokens, heading, rows, highlight }) {
 }
 
 export default function PlatformMap({ tokens }) {
+    const { t } = useI18n();
     const { title, lede, sources, core, outputs } = PLATFORM_MAP;
 
     return (
         <section style={{ padding: '80px var(--content-x) 80px' }}>
             <div style={{ marginBottom: 32 }}>
-                <h2 style={{ fontSize: 36, margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{title}</h2>
-                <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: 0, maxWidth: 640 }}>{lede}</p>
+                <h2 style={{ fontSize: 36, margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{t(title)}</h2>
+                <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: 0, maxWidth: 640 }}>{t(lede)}</p>
             </div>
 
             <PlatformFlow tokens={tokens} />
 
             <div className="platform-map">
-                <Panel tokens={tokens} heading={sources.label} rows={sources.rows} />
+                <Panel tokens={tokens} heading={t(sources.label)} rows={sources.rows} />
                 <Arrow tokens={tokens} />
                 <Panel
                     tokens={tokens}
@@ -256,7 +264,7 @@ export default function PlatformMap({ tokens }) {
                     highlight
                 />
                 <Arrow tokens={tokens} />
-                <Panel tokens={tokens} heading={outputs.label} rows={outputs.rows} />
+                <Panel tokens={tokens} heading={t(outputs.label)} rows={outputs.rows} />
             </div>
         </section>
     );

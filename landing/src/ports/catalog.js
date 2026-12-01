@@ -1,4 +1,5 @@
 import catalog from '../../generated/ports-catalog.js';
+import { msg } from '../i18n/index.js';
 
 // The Libraries catalog, generated before every build by scripts/site/build-ports-catalog.mjs
 // from ports/catalog.json, the port manifests and what npm serves on the release channel's
@@ -21,25 +22,25 @@ export const BIN_TARGET = 'standalone-wasi';
 export const NAPI_TARGET = 'standalone-napi';
 
 export const CATEGORY_LABELS = {
-    geo: 'Geospatial',
-    image: 'Imaging',
-    database: 'Database',
-    crypto: 'Crypto and TLS',
-    network: 'Networking',
-    text: 'Text',
-    compression: 'Compression',
+    geo: msg('Geospatial'),
+    image: msg('Imaging'),
+    database: msg('Database'),
+    crypto: msg('Crypto and TLS'),
+    network: msg('Networking'),
+    text: msg('Text'),
+    compression: msg('Compression'),
 };
 
 export const TARGET_LABELS = {
-    wasm: 'Web and Node.js',
-    wasi: 'WASI library',
-    android: 'Android',
-    ios: 'iOS',
-    darwin: 'macOS',
-    linux: 'Linux',
-    linuxmusl: 'Linux (musl)',
-    win32: 'Windows',
-    'standalone-wasi': 'WASI commands',
+    wasm: msg('Web and Node.js'),
+    wasi: msg('WASI library'),
+    android: msg('Android'),
+    ios: msg('iOS'),
+    darwin: msg('macOS'),
+    linux: msg('Linux'),
+    linuxmusl: msg('Linux (musl)'),
+    win32: msg('Windows'),
+    'standalone-wasi': msg('WASI commands'),
 };
 
 export const publishedTarget = (port, target) => port.targets.find((entry) => entry.target === target && entry.published) ?? null;

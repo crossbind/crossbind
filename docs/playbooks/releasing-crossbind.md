@@ -138,6 +138,15 @@ these notes: run `pnpm changelog` after writing or editing one (`check:release` 
 refuse a stale file), and never edit its generated region by hand; the entries below that region are
 the hand-written history from before the notes existed and stay as they are.
 
+The site shows the changelog in each of its languages from a translation of every section:
+`releases/crossbind/<code>/<version>.md`, as `releases/crossbind/tr/` for Turkish. Write it in the
+same commit as the note: the note's frontmatter with its summary translated, `translates:` the hash
+of the English section, and the body translated block for block, each list item, code block, inline
+code span and link target kept as the English has them; the words come from
+`landing/src/i18n/<code>/GLOSSARY.md`. The site's test names a translation that is missing or older
+than its English, with the hash to give it, so an edit to a note after its translation shows there
+until the translation follows.
+
 The release commit supplies the remaining canonical identities:
 
 - Package/version: `core/crossbind/package.json`.

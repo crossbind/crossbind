@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { REPO_URL } from '../data.js';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { licenseUrlOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
+import { counted, grouped, Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
 
 // The GEOS apps on /ports/geos/. Each one drives landing/demos/lib-geos, whose index.html checks the
 // same calls against values worked out with plain Python geometry and with the host's own GEOS.
@@ -15,7 +17,6 @@ const POINTS = 'MULTIPOINT ((12 18), (27 8), (45 14), (62 6), (78 20), (88 40), 
 const COAST = 'POLYGON ((10 30, 18 22, 16 12, 28 8, 36 14, 44 6, 58 10, 62 22, 72 24, 70 36, 60 42, 64 54, 52 60, 42 52, 34 60, 22 56, 20 44, 8 40, 10 30))';
 const BOWTIE = 'POLYGON ((0 0, 10 10, 10 0, 0 10, 0 0))';
 
-const formatted = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 3 });
 
 // GeoJSON as the simple parts SVG draws: polygons with their holes, lines and points. GEOS writes an
 // empty polygon with one empty ring, so empty rings and lines are dropped here.
@@ -127,55 +128,57 @@ function WktBox({ tokens, wkt }) {
 
 // Serving GEOS in this page conveys it, so every app links its LGPL source and license.
 function LicenseNote({ tokens }) {
+    const { t } = useI18n();
     const external = { target: '_blank', rel: 'noreferrer', style: { color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 } };
     return (
         <span>
-            {'Runs GEOS, which is LGPL-2.1: '}
-            <a href="https://github.com/libgeos/geos" {...external}>source</a>
+            {`${t('Runs GEOS, which is LGPL-2.1:')} `}
+            <a href="https://github.com/libgeos/geos" {...external}>{t('source')}</a>
             {' · '}
-            <a href={licenseUrlOf('geos')} {...external}>license</a>
+            <a href={licenseUrlOf('geos')} {...external}>{t('license')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/geos`} {...external}>build recipe</a>
+            <a href={`${REPO_URL}/tree/main/ports/geos`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }
 
 const OPERATIONS = [
-    { group: 'Overlay of A and B', id: 'intersection', label: 'Intersection' },
-    { group: 'Overlay of A and B', id: 'union', label: 'Union' },
-    { group: 'Overlay of A and B', id: 'difference', label: 'Difference, A minus B' },
-    { group: 'Overlay of A and B', id: 'symDifference', label: 'Symmetric difference' },
-    { group: 'On A', id: 'buffer', label: 'Buffer', parameter: { label: 'DISTANCE', value: '2' } },
-    { group: 'On A', id: 'offsetCurve', label: 'Offset curve', parameter: { label: 'DISTANCE', value: '2' } },
-    { group: 'On A', id: 'makeValid', label: 'Make valid' },
-    { group: 'On A', id: 'simplify', label: 'Simplify, keeping topology', parameter: { label: 'TOLERANCE', value: '4' } },
-    { group: 'On A', id: 'maximumInscribedCircle', label: 'Largest inscribed circle', parameter: { label: 'TOLERANCE', value: '0.01' } },
-    { group: 'On A', id: 'constrainedDelaunay', label: 'Constrained Delaunay triangulation' },
-    { group: 'On A and B together', id: 'convexHull', label: 'Convex hull' },
-    { group: 'On A and B together', id: 'concaveHull', label: 'Concave hull', parameter: { label: 'EDGE LENGTH RATIO, 0 TO 1', value: '0.3' } },
-    { group: 'On A and B together', id: 'voronoi', label: 'Voronoi diagram of the vertices' },
-    { group: 'On A and B together', id: 'delaunay', label: 'Delaunay triangulation of the vertices' },
-    { group: 'On A and B together', id: 'minimumRotatedRectangle', label: 'Smallest enclosing rectangle' },
+    { group: msg('Overlay of A and B'), id: 'intersection', label: msg('Intersection') },
+    { group: msg('Overlay of A and B'), id: 'union', label: msg('Union') },
+    { group: msg('Overlay of A and B'), id: 'difference', label: msg('Difference, A minus B') },
+    { group: msg('Overlay of A and B'), id: 'symDifference', label: msg('Symmetric difference') },
+    { group: msg('On A'), id: 'buffer', label: msg('Buffer'), parameter: { label: msg('DISTANCE'), value: '2' } },
+    { group: msg('On A'), id: 'offsetCurve', label: msg('Offset curve'), parameter: { label: msg('DISTANCE'), value: '2' } },
+    { group: msg('On A'), id: 'makeValid', label: msg('Make valid') },
+    { group: msg('On A'), id: 'simplify', label: msg('Simplify, keeping topology'), parameter: { label: msg('TOLERANCE'), value: '4' } },
+    { group: msg('On A'), id: 'maximumInscribedCircle', label: msg('Largest inscribed circle'), parameter: { label: msg('TOLERANCE'), value: '0.01' } },
+    { group: msg('On A'), id: 'constrainedDelaunay', label: msg('Constrained Delaunay triangulation') },
+    { group: msg('On A and B together'), id: 'convexHull', label: msg('Convex hull') },
+    { group: msg('On A and B together'), id: 'concaveHull', label: msg('Concave hull'), parameter: { label: msg('EDGE LENGTH RATIO, 0 TO 1'), value: '0.3' } },
+    { group: msg('On A and B together'), id: 'voronoi', label: msg('Voronoi diagram of the vertices') },
+    { group: msg('On A and B together'), id: 'delaunay', label: msg('Delaunay triangulation of the vertices') },
+    { group: msg('On A and B together'), id: 'minimumRotatedRectangle', label: msg('Smallest enclosing rectangle') },
 ];
 const operationOf = (id) => OPERATIONS.find((operation) => operation.id === id);
 
 const PRESETS = [
-    { id: 'squares', label: 'Two squares', a: SQUARE, b: SHIFTED, operation: 'intersection' },
-    { id: 'park', label: 'A park with a pond, and a river', a: PARK, b: RIVER, operation: 'intersection' },
-    { id: 'points', label: 'Scattered points', a: POINTS, b: '', operation: 'voronoi' },
-    { id: 'coast', label: 'A coastline', a: COAST, b: '', operation: 'maximumInscribedCircle' },
-    { id: 'bowtie', label: 'A self-crossing bowtie', a: BOWTIE, b: '', operation: 'makeValid' },
+    { id: 'squares', label: msg('Two squares'), a: SQUARE, b: SHIFTED, operation: 'intersection' },
+    { id: 'park', label: msg('A park with a pond, and a river'), a: PARK, b: RIVER, operation: 'intersection' },
+    { id: 'points', label: msg('Scattered points'), a: POINTS, b: '', operation: 'voronoi' },
+    { id: 'coast', label: msg('A coastline'), a: COAST, b: '', operation: 'maximumInscribedCircle' },
+    { id: 'bowtie', label: msg('A self-crossing bowtie'), a: BOWTIE, b: '', operation: 'makeValid' },
 ];
 
 const PREDICATES = ['intersects', 'overlaps', 'crosses', 'touches', 'contains', 'within', 'covers', 'coveredBy', 'equals', 'disjoint'];
 
 function Matrix({ tokens, relation }) {
+    const { t } = useI18n();
     const cell = { fontFamily: tokens.mono, fontSize: 12.5, padding: '4px 0', textAlign: 'center', border: `1px solid ${tokens.border}` };
     const head = { ...cell, color: tokens.textMuted, fontSize: 11, border: 'none' };
     const parts = ['I', 'B', 'E'];
     return (
         <div>
-            <Label tokens={tokens}>HOW A AND B RELATE (DE-9IM)</Label>
+            <Label tokens={tokens}>{t('HOW A AND B RELATE (DE-9IM)')}</Label>
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 220px) minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
                 <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                     <thead>
@@ -200,7 +203,7 @@ function Matrix({ tokens, relation }) {
                     {PREDICATES.filter((name) => relation[name]).map((name) => <div key={name}>{`${name} ✓`}</div>)}
                 </div>
             </div>
-            <Meta tokens={tokens}>{`Rows are A's interior, boundary and exterior, columns B's. Each cell is the dimension where they meet: 2 an area, 1 a line, 0 points, F nowhere.`}</Meta>
+            <Meta tokens={tokens}>{t("Rows are A's interior, boundary and exterior, columns B's. Each cell is the dimension where they meet: 2 an area, 1 a line, 0 points, F nowhere.")}</Meta>
         </div>
     );
 }
@@ -233,6 +236,7 @@ const relation = JSON.parse(await lab.relate(park, river));
 // relation.matrix: '1F20F1102', relation.crosses: true`;
 
 export function GeometryLab({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [preset, setPreset] = useState(PRESETS[0].id);
     const [a, setA] = useState(PRESETS[0].a);
     const [b, setB] = useState(PRESETS[0].b);
@@ -254,7 +258,7 @@ export function GeometryLab({ tokens, index, load }) {
     const start = () =>
         run(async (m) => {
             const value = chosen.parameter ? Number(parameter) : 0;
-            if (chosen.parameter && (parameter.trim() === '' || !Number.isFinite(value))) throw new Error(`${chosen.parameter.label.toLowerCase()} must be a number`);
+            if (chosen.parameter && (parameter.trim() === '' || !Number.isFinite(value))) throw new Error(t('{name} must be a number', { name: t(chosen.parameter.label).toLocaleLowerCase(lang) }));
             const lab = await new m.GeometryLab();
             const first = a.trim();
             const second = b.trim();
@@ -279,32 +283,32 @@ export function GeometryLab({ tokens, index, load }) {
             id="geos-lab"
             index={index}
             status={state.status}
-            pitch="Pick two shapes or type your own as WKT, then run an overlay, a buffer, a hull, a triangulation or a repair. The result is drawn over the inputs with its measurements, next to the DE-9IM matrix of how the two shapes relate. This is the engine PostGIS, QGIS, GDAL and Shapely call, built from the same C++."
+            pitch={t('Pick two shapes or type your own as WKT, then run an overlay, a buffer, a hull, a triangulation or a repair. The result is drawn over the inputs with its measurements, next to the DE-9IM matrix of how the two shapes relate. This is the engine PostGIS, QGIS, GDAL and Shapely call, built from the same C++.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="SHAPES" value={preset} onChange={pickPreset}>
-                        {PRESETS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    <Select tokens={tokens} label={t('SHAPES')} value={preset} onChange={pickPreset}>
+                        {PRESETS.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
                     </Select>
-                    <WktField tokens={tokens} label="A, AS WKT" value={a} onChange={setA} />
-                    <WktField tokens={tokens} label="B, AS WKT (OPTIONAL)" value={b} onChange={setB} rows={2} />
+                    <WktField tokens={tokens} label={t('A, AS WKT')} value={a} onChange={setA} />
+                    <WktField tokens={tokens} label={t('B, AS WKT (OPTIONAL)')} value={b} onChange={setB} rows={2} />
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="OPERATION" value={operation} onChange={pickOperation}>
+                        <Select tokens={tokens} label={t('OPERATION')} value={operation} onChange={pickOperation}>
                             {[...new Set(OPERATIONS.map((item) => item.group))].map((group) => (
-                                <optgroup key={group} label={group}>
-                                    {OPERATIONS.filter((item) => item.group === group).map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                                <optgroup key={group} label={t(group)}>
+                                    {OPERATIONS.filter((item) => item.group === group).map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
                                 </optgroup>
                             ))}
                         </Select>
                         {chosen.parameter ? (
                             <label style={{ display: 'block', minWidth: 0 }}>
-                                <Label tokens={tokens}>{chosen.parameter.label}</Label>
+                                <Label tokens={tokens}>{t(chosen.parameter.label)}</Label>
                                 <input type="number" step="any" value={parameter} onInput={(event) => setParameter(event.target.value)} style={fieldStyle(tokens)} />
                             </label>
                         ) : null}
                     </div>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Run GEOS</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Run GEOS')}</RunButton>
                     </div>
                 </div>
             }
@@ -316,7 +320,7 @@ export function GeometryLab({ tokens, index, load }) {
                         <div>
                             <Drawing
                                 tokens={tokens}
-                                label={`${done.result.type} drawn over the input shapes`}
+                                label={t('{type} drawn over the input shapes', { type: done.result.type })}
                                 frame={done.operation === 'voronoi' ? [done.a.geojson, done.b?.geojson] : [done.a.geojson, done.b?.geojson, done.result.geojson]}
                                 layers={[
                                     { geometry: done.a.geojson, fill: tokens.textMuted, fillOpacity: 0.12, stroke: tokens.textDim },
@@ -325,23 +329,29 @@ export function GeometryLab({ tokens, index, load }) {
                                 ]}
                                 circles={inscribed ? [{ center: done.result.geojson.coordinates[0], radius: done.result.length, stroke: tokens.accent }] : []}
                             />
-                            <Meta tokens={tokens}>A is the solid outline, B the dashed one, the result is green.</Meta>
+                            <Meta tokens={tokens}>{t('A is the solid outline, B the dashed one, the result is green.')}</Meta>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} size={26} accent value={done.result.type} label={done.result.empty ? 'empty' : `${formatted(done.result.parts)} part${done.result.parts === 1 ? '' : 's'}`} />
-                            <Stat tokens={tokens} size={26} value={formatted(done.result.area)} label="area" />
-                            <Stat tokens={tokens} size={26} value={formatted(done.result.length)} label={inscribed ? 'radius' : 'length'} />
-                            <Stat tokens={tokens} size={26} value={formatted(done.result.points)} label="vertices" />
+                            <Stat
+                                tokens={tokens}
+                                size={26}
+                                accent
+                                value={done.result.type}
+                                label={done.result.empty ? t('empty') : counted(t, lang, done.result.parts, msg('{count} part'), msg('{count} parts'))}
+                            />
+                            <Stat tokens={tokens} size={26} value={grouped(done.result.area, lang)} label={t('area')} />
+                            <Stat tokens={tokens} size={26} value={grouped(done.result.length, lang)} label={inscribed ? t('radius') : t('length')} />
+                            <Stat tokens={tokens} size={26} value={grouped(done.result.points, lang)} label={t('vertices')} />
                         </div>
                         {done.relation?.matrix ? <Matrix tokens={tokens} relation={done.relation} /> : null}
-                        {done.relation?.error ? <Meta tokens={tokens}>{`No DE-9IM matrix for these shapes: ${done.relation.error}`}</Meta> : null}
+                        {done.relation?.error ? <Meta tokens={tokens}>{t('No DE-9IM matrix for these shapes: {error}', { error: done.relation.error })}</Meta> : null}
                         <div>
-                            <Label tokens={tokens}>{`RESULT AS WKT${done.result.valid ? '' : ' · NOT VALID'}`}</Label>
+                            <Label tokens={tokens}>{done.result.valid ? t('RESULT AS WKT') : `${t('RESULT AS WKT')} · ${t('NOT VALID')}`}</Label>
                             <WktBox tokens={tokens} wkt={done.result.wkt} />
                         </div>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Run an operation to draw its result over the two shapes.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Run an operation to draw its result over the two shapes.')}</Placeholder>
                 )
             }
             code={[
@@ -354,13 +364,13 @@ export function GeometryLab({ tokens, index, load }) {
 GeometryLab.appId = 'geos-lab';
 
 const BROKEN = [
-    { id: 'bowtie', label: 'A bowtie: the ring crosses itself', wkt: BOWTIE },
-    { id: 'leaky', label: 'A hole that leaks out of its shell', wkt: 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0), (5 5, 15 5, 15 15, 5 15, 5 5))' },
-    { id: 'outside', label: 'A hole outside its shell', wkt: 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0), (12 2, 18 2, 18 8, 12 8, 12 2))' },
-    { id: 'touching', label: 'A ring that touches itself', wkt: 'POLYGON ((0 0, 10 0, 10 10, 5 10, 7 6, 3 6, 5 10, 0 10, 0 0))' },
-    { id: 'spike', label: 'A zero-width spike', wkt: 'POLYGON ((0 0, 10 0, 10 10, 5 10, 5 16, 5 10, 0 10, 0 0))' },
-    { id: 'overlap', label: 'Two parts that overlap', wkt: 'MULTIPOLYGON (((0 0, 10 0, 10 10, 0 10, 0 0)), ((5 5, 15 5, 15 15, 5 15, 5 5)))' },
-    { id: 'flat', label: 'A part flattened into a line', wkt: 'MULTIPOLYGON (((0 0, 10 0, 10 10, 0 10, 0 0)), ((12 0, 18 0, 15 0, 12 0)))' },
+    { id: 'bowtie', label: msg('A bowtie: the ring crosses itself'), wkt: BOWTIE },
+    { id: 'leaky', label: msg('A hole that leaks out of its shell'), wkt: 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0), (5 5, 15 5, 15 15, 5 15, 5 5))' },
+    { id: 'outside', label: msg('A hole outside its shell'), wkt: 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0), (12 2, 18 2, 18 8, 12 8, 12 2))' },
+    { id: 'touching', label: msg('A ring that touches itself'), wkt: 'POLYGON ((0 0, 10 0, 10 10, 5 10, 7 6, 3 6, 5 10, 0 10, 0 0))' },
+    { id: 'spike', label: msg('A zero-width spike'), wkt: 'POLYGON ((0 0, 10 0, 10 10, 5 10, 5 16, 5 10, 0 10, 0 0))' },
+    { id: 'overlap', label: msg('Two parts that overlap'), wkt: 'MULTIPOLYGON (((0 0, 10 0, 10 10, 0 10, 0 0)), ((5 5, 15 5, 15 15, 5 15, 5 5)))' },
+    { id: 'flat', label: msg('A part flattened into a line'), wkt: 'MULTIPOLYGON (((0 0, 10 0, 10 10, 0 10, 0 0)), ((12 0, 18 0, 15 0, 12 0)))' },
 ];
 
 const DOCTOR_WRAPPER = `// src/native/validity_doctor.h (excerpt)
@@ -384,12 +394,13 @@ const structure = JSON.parse(await doctor.repair(leaky, 'structure', false));
 // linework.area: 150 in 2 parts; structure.area: 75, the shell minus its hole`;
 
 function RepairPanel({ tokens, title, input, repaired }) {
+    const { lang, t } = useI18n();
     return (
         <div style={{ minWidth: 0 }}>
             <Label tokens={tokens}>{title}</Label>
             <Drawing
                 tokens={tokens}
-                label={`${title.toLowerCase()}: ${repaired.type}`}
+                label={`${title.toLocaleLowerCase(lang)}: ${repaired.type}`}
                 frame={[input.geojson, repaired.geojson]}
                 maxHeight={200}
                 layers={[
@@ -397,12 +408,20 @@ function RepairPanel({ tokens, title, input, repaired }) {
                     { geometry: repaired.geojson, fill: tokens.accent, fillOpacity: 0.3, stroke: tokens.accent, width: 2 },
                 ]}
             />
-            <Meta tokens={tokens}>{`${repaired.type} · ${repaired.parts} part${repaired.parts === 1 ? '' : 's'} · area ${formatted(repaired.area)} · ${repaired.valid ? 'valid' : 'still invalid'}`}</Meta>
+            <Meta tokens={tokens}>
+                {[
+                    repaired.type,
+                    counted(t, lang, repaired.parts, msg('{count} part'), msg('{count} parts')),
+                    t('area {area}', { area: grouped(repaired.area, lang) }),
+                    repaired.valid ? t('valid') : t('still invalid'),
+                ].join(' · ')}
+            </Meta>
         </div>
     );
 }
 
 export function ValidityDoctor({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [sample, setSample] = useState(BROKEN[1].id);
     const [wkt, setWkt] = useState(BROKEN[1].wkt);
     const [allowSelfTouching, setAllowSelfTouching] = useState(false);
@@ -430,22 +449,22 @@ export function ValidityDoctor({ tokens, index, load }) {
             id="geos-doctor"
             index={index}
             status={state.status}
-            pitch="Invalid polygons break overlays and spatial joins. GEOS names the problem and marks where it is, then repairs the shape with either of its two methods: one rebuilds the shape from all of its edges, the other keeps shells as shells and holes as holes. They agree on some shapes and not on others. jsts 2.12.1, the JavaScript port of the same Java library, has no GeometryFixer, the class behind the second method."
+            pitch={t('Invalid polygons break overlays and spatial joins. GEOS names the problem and marks where it is, then repairs the shape with either of its two methods: one rebuilds the shape from all of its edges, the other keeps shells as shells and holes as holes. They agree on some shapes and not on others. jsts 2.12.1, the JavaScript port of the same Java library, has no GeometryFixer, the class behind the second method.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="BROKEN SHAPE" value={sample} onChange={pickSample}>
-                        {BROKEN.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    <Select tokens={tokens} label={t('BROKEN SHAPE')} value={sample} onChange={pickSample}>
+                        {BROKEN.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
                     </Select>
-                    <WktField tokens={tokens} label="OR YOUR OWN, AS WKT" value={wkt} onChange={setWkt} rows={4} />
+                    <WktField tokens={tokens} label={t('OR YOUR OWN, AS WKT')} value={wkt} onChange={setWkt} rows={4} />
                     <Toggle tokens={tokens} checked={allowSelfTouching} onChange={setAllowSelfTouching}>
-                        Accept a ring that touches itself to enclose a hole, as ESRI's model does
+                        {t("Accept a ring that touches itself to enclose a hole, as ESRI's model does")}
                     </Toggle>
                     <Toggle tokens={tokens} checked={keepCollapsed} onChange={setKeepCollapsed}>
-                        Keep parts that collapsed into lines (structure method)
+                        {t('Keep parts that collapsed into lines (structure method)')}
                     </Toggle>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Diagnose and repair</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Diagnose and repair')}</RunButton>
                     </div>
                 </div>
             }
@@ -458,24 +477,30 @@ export function ValidityDoctor({ tokens, index, load }) {
                             tokens={tokens}
                             warn={!diagnosis.valid}
                             accent={diagnosis.valid}
-                            value={diagnosis.valid ? 'Valid' : diagnosis.reason}
-                            label={diagnosis.valid ? 'GEOS finds nothing wrong' : `what GEOS found${diagnosis.location ? `, at ${diagnosis.location.map((value) => formatted(value)).join(', ')} (marked below)` : ''}`}
+                            value={diagnosis.valid ? t('Valid') : diagnosis.reason}
+                            label={
+                                diagnosis.valid
+                                    ? t('GEOS finds nothing wrong')
+                                    : diagnosis.location
+                                      ? t('what GEOS found, at {x}, {y} (marked below)', { x: grouped(diagnosis.location[0], lang), y: grouped(diagnosis.location[1], lang) })
+                                      : t('what GEOS found')
+                            }
                         />
                         <Drawing
                             tokens={tokens}
-                            label="The shape as given, with the problem marked"
+                            label={t('The shape as given, with the problem marked')}
                             layers={[{ geometry: diagnosis.shape.geojson, fill: tokens.textMuted, fillOpacity: 0.14, stroke: tokens.textDim }]}
                             markers={diagnosis.location ? [{ at: diagnosis.location, stroke: tokens.warn }] : []}
                             maxHeight={240}
                         />
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14 }}>
-                            <RepairPanel tokens={tokens} title="LINEWORK METHOD" input={diagnosis.shape} repaired={done.linework} />
-                            <RepairPanel tokens={tokens} title="STRUCTURE METHOD" input={diagnosis.shape} repaired={done.structure} />
+                            <RepairPanel tokens={tokens} title={t('LINEWORK METHOD')} input={diagnosis.shape} repaired={done.linework} />
+                            <RepairPanel tokens={tokens} title={t('STRUCTURE METHOD')} input={diagnosis.shape} repaired={done.structure} />
                         </div>
-                        <Meta tokens={tokens}>{done.linework.wkt === done.structure.wkt ? 'Both methods return the same shape here.' : 'The two methods disagree on this shape.'}</Meta>
+                        <Meta tokens={tokens}>{done.linework.wkt === done.structure.wkt ? t('Both methods return the same shape here.') : t('The two methods disagree on this shape.')}</Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Pick a broken shape, or paste one, to see what is wrong and both repairs.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Pick a broken shape, or paste one, to see what is wrong and both repairs.')}</Placeholder>
                 )
             }
             code={[
@@ -509,12 +534,14 @@ const result = JSON.parse(await lab.simplify(2));
 // result.coverage:   506 vertices, gaps 0, overlaps 0, coverageValid true`;
 
 function CoveragePanel({ tokens, title, side }) {
+    const { lang, t } = useI18n();
+    const slivers = counted(t, lang, side.slivers, msg('{count} sliver'), msg('{count} slivers'));
     return (
         <div style={{ minWidth: 0 }}>
             <Label tokens={tokens}>{title}</Label>
             <Drawing
                 tokens={tokens}
-                label={`${title.toLowerCase()}: ${side.slivers} slivers`}
+                label={`${title.toLocaleLowerCase(lang)}: ${slivers}`}
                 frame={side.regionsGeojson}
                 maxHeight={300}
                 layers={[
@@ -524,13 +551,19 @@ function CoveragePanel({ tokens, title, side }) {
                 ]}
             />
             <Meta tokens={tokens}>
-                {`${formatted(side.vertices)} vertices · gaps ${formatted(side.gapArea)} · overlaps ${formatted(side.overlapArea)} · ${side.coverageValid ? 'borders still shared' : `${formatted(side.slivers)} slivers`}`}
+                {[
+                    t('{count} vertices', { count: grouped(side.vertices, lang) }),
+                    t('gaps {area}', { area: grouped(side.gapArea, lang) }),
+                    t('overlaps {area}', { area: grouped(side.overlapArea, lang) }),
+                    side.coverageValid ? t('borders still shared') : slivers,
+                ].join(' · ')}
             </Meta>
         </div>
     );
 }
 
 export function CoverageSimplifier({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [tolerance, setTolerance] = useState('2');
     const [state, run] = useNativeTask(load);
     const start = () =>
@@ -546,20 +579,22 @@ export function CoverageSimplifier({ tokens, index, load }) {
             id="geos-coverage"
             index={index}
             status={state.status}
-            pitch="Simplify each region of a map on its own and neighbours stop agreeing on their borders: slivers of gap and overlap open along every edge they share. GEOS can simplify the map as one coverage instead, so each border is simplified once and stays shared. jsts 2.12.1, the JavaScript port of the same Java library, has no coverage package."
+            pitch={t('Simplify each region of a map on its own and neighbours stop agreeing on their borders: slivers of gap and overlap open along every edge they share. GEOS can simplify the map as one coverage instead, so each border is simplified once and stays shared. jsts 2.12.1, the JavaScript port of the same Java library, has no coverage package.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="TOLERANCE" value={tolerance} onChange={setTolerance}>
-                        {['1', '2', '3', '4'].map((value) => <option key={value} value={value}>{`${value} ${value === '1' ? 'unit' : 'units'}${value === '2' ? ' (default)' : ''}`}</option>)}
+                    <Select tokens={tokens} label={t('TOLERANCE')} value={tolerance} onChange={setTolerance}>
+                        {['1', '2', '3', '4'].map((value) => (
+                            <option key={value} value={value}>
+                                {`${counted(t, lang, Number(value), msg('{count} unit'), msg('{count} units'))}${value === '2' ? ` ${t('(default)')}` : ''}`}
+                            </option>
+                        ))}
                     </Select>
                     <div>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>Simplify the map</RunButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Simplify the map')}</RunButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The map is 36 regions in a 100 × 100 square, generated in the module. Every inner border is computed once and shared by its two regions, as in a
-                        real administrative map. Both methods get the same tolerance: GEOSTopologyPreserveSimplify for each region alone, GEOSCoverageSimplifyVW for the
-                        coverage.
+                        {t('The map is 36 regions in a 100 × 100 square, generated in the module. Every inner border is computed once and shared by its two regions, as in a real administrative map. Both methods get the same tolerance: GEOSTopologyPreserveSimplify for each region alone, GEOSCoverageSimplifyVW for the coverage.')}
                     </Hint>
                 </div>
             }
@@ -569,17 +604,28 @@ export function CoverageSimplifier({ tokens, index, load }) {
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 16 }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16 }}>
-                            <Stat tokens={tokens} size={26} warn value={formatted(done.separately.gapArea + done.separately.overlapArea)} label="square units of gap and overlap, one region at a time" />
-                            <Stat tokens={tokens} size={26} accent value={formatted(done.coverage.gapArea + done.coverage.overlapArea)} label="as one coverage" />
+                            <Stat
+                                tokens={tokens}
+                                size={26}
+                                warn
+                                value={grouped(done.separately.gapArea + done.separately.overlapArea, lang)}
+                                label={t('square units of gap and overlap, one region at a time')}
+                            />
+                            <Stat tokens={tokens} size={26} accent value={grouped(done.coverage.gapArea + done.coverage.overlapArea, lang)} label={t('as one coverage')} />
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14 }}>
-                            <CoveragePanel tokens={tokens} title="ONE REGION AT A TIME" side={done.separately} />
-                            <CoveragePanel tokens={tokens} title="AS ONE COVERAGE" side={done.coverage} />
+                            <CoveragePanel tokens={tokens} title={t('ONE REGION AT A TIME')} side={done.separately} />
+                            <CoveragePanel tokens={tokens} title={t('AS ONE COVERAGE')} side={done.coverage} />
                         </div>
-                        <Meta tokens={tokens}>{`From ${formatted(done.original.vertices)} vertices in ${done.original.regions} regions. Gaps are solid, overlaps are outlined; GEOSCoverageIsValid checks that the borders still match.`}</Meta>
+                        <Meta tokens={tokens}>
+                            {t('From {vertices} vertices in {regions} regions. Gaps are solid, overlaps are outlined; GEOSCoverageIsValid checks that the borders still match.', {
+                                vertices: grouped(done.original.vertices, lang),
+                                regions: done.original.regions,
+                            })}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Simplify the map to compare the two methods, border by border.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Simplify the map to compare the two methods, border by border.')}</Placeholder>
                 )
             }
             code={[

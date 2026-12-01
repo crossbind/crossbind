@@ -12,6 +12,9 @@ import { assertSnapshotMatchesConfig, BUILD_TOKEN_ENVIRONMENT_VARIABLE } from '.
 import { BUILD_TOKEN } from './generated/release-snapshot.js';
 import releaseConfig from './release.config.js';
 import { SITE } from './src/data.js';
+import {
+    DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, translatedRoutes,
+} from './src/i18n/index.js';
 import { markdownPages, renderLlmsFull, renderLlmsIndex } from './src/llms/index.js';
 import { RELEASE } from './src/release.js';
 import { SITE_ROUTES } from './src/site-pages.js';
@@ -19,6 +22,24 @@ import { SITE_ROUTES } from './src/site-pages.js';
 const SERVER_DIR = resolve(import.meta.dirname, 'node_modules/.prerender');
 // Vite runs a plugin's closeBundle after each environment's build; the site's files are written once, after the browser's.
 const onClient = (environment) => environment.name === 'client';
+// The site's pages after the home page, then every language's own (/tr/, /tr/guide/…), which its catalog lists.
+async function pageRoutes() {
+    await loadLanguages();
+    return [...SITE_ROUTES, ...translatedRoutes(SITE_ROUTES)];
+}
+
+// Each language's catalog as the browser build wrote it, a chunk of its own (src/i18n/index.js), by language: a page in
+// the language preloads it beside the entry.
+function languageChunks(output) {
+    const chunks = output.filter((chunk) => chunk.type === 'chunk');
+    return Object.fromEntries(
+        LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE).map(({ code }) => {
+            const chunk = chunks.find(({ facadeModuleId }) => facadeModuleId?.endsWith(`/src/i18n/${code}/index.js`));
+            if (!chunk) throw new Error(`The browser build has no chunk of its own for the ${code} catalog, src/i18n/${code}/index.js.`);
+            return [code, `/${chunk.fileName}`];
+        }),
+    );
+}
 
 // The sitemap is derived from the same route list the prerenderer walks, so a new guide page
 // cannot be prerendered and left out of it. Replaces the hand-written public/sitemap.xml; no
@@ -28,8 +49,8 @@ function sitemap() {
         name: 'sitemap',
         apply: 'build',
         applyToEnvironment: onClient,
-        closeBundle() {
-            const urls = ['/', ...SITE_ROUTES].map((path) => `${SITE}${path}`);
+        async closeBundle() {
+            const urls = ['/', ...(await pageRoutes())].map((path) => `${SITE}${path}`);
             const xml = [
                 '<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -138,12 +159,13 @@ function demoDirectories() {
 }
 
 async function prerenderSite(builder) {
-    await builder.build(builder.environments.client);
+    const client = await builder.build(builder.environments.client);
     const { output } = await builder.build(builder.environments.ssr);
     const entry = output.find((chunk) => chunk.type === 'chunk' && chunk.isEntry);
     const { prerender } = await import(pathToFileURL(resolve(SERVER_DIR, entry.fileName)).href);
-    await prerenderPages({ outDir: resolve(import.meta.dirname, 'dist'), routes: SITE_ROUTES, prerender });
-    builder.config.logger.info(`Prerendered ${SITE_ROUTES.length + 1} pages.`);
+    const routes = await pageRoutes();
+    await prerenderPages({ outDir: resolve(import.meta.dirname, 'dist'), routes, prerender, preloads: languageChunks(client.output) });
+    builder.config.logger.info(`Prerendered ${routes.length + 1} pages.`);
 }
 
 export default defineConfig(({ isPreview }) => {

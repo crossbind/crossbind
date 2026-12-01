@@ -1,6 +1,7 @@
 import extensionPages from '../../generated/extension-pages.js';
 import { EXTENSIONS_URL } from '../data.js';
 import { guideHref } from '../guide/nav.js';
+import { fill } from '../i18n/index.js';
 
 // /extensions/: crossbind's own extensions, by what they do, what ships an app first, each row opening the extension's
 // page, which is its README (scripts/site/build-extension-pages.mjs). Only the one-line summaries are written here: the
@@ -15,7 +16,7 @@ const row = (name, summary, { isAdded = false } = {}) => ({
     id: name,
     name,
     summary,
-    shown: isAdded ? `${summary}. Add it with \`crossbind add\`` : summary,
+    shown: isAdded ? fill('{summary}. Add it with `crossbind add`', { summary }, ['summary']) : summary,
     isAdded,
     href: `${EXTENSIONS_URL}${name}/`,
 });
@@ -139,10 +140,11 @@ export default {
     section: 'Extensions',
     path: '/extensions',
     href: EXTENSIONS_URL,
+    groups: EXTENSION_GROUPS,
     blocks: [
         ...EXTENSION_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.items.map((item) => `[${item.name}](${item.href}): ${item.shown}`) },
+            { type: 'ul', items: group.items.map(({ name, href, shown }) => fill('[{name}]({href}): {shown}', { name, href, shown }, ['shown'])) },
         ]),
         {
             type: 'p',

@@ -1,8 +1,11 @@
+import { english } from './text.js';
+
 // The tutorial: crossbind lesson by lesson, one lesson per playground sample (samples/), each runnable where it is
 // read, the site's /tutorial/ among them. A lesson names its part of the tutorial; the lessons of one part sit together
 // and make a section of the contents (sections.js). Plain data, so Node can import it. Its text links to pages of the
 // site, which the caller places: `lesson(sample)`, `guide(slug)`, `libraries` and `playground`; `createCommand` is
-// the command that starts a project.
+// the command that starts a project, and `fill(template, values)` puts it into its sentence, so a caller that
+// translates can key the sentence by its template.
 //
 // A lesson is one idea on one screen: a lede, two short paragraphs and a "Try it" that changes only main.js below its
 // imports, so it runs at once from the sample's prebuilt module. Its code awaits every call, `new` and value read from
@@ -10,7 +13,9 @@
 
 const tryIt = (text) => ({ type: 'callout', title: 'Try it', text });
 
-export const tutorialSteps = ({ lesson, guide, libraries, playground, createCommand }) => [
+export const tutorialSteps = ({
+    lesson, guide, libraries, playground, createCommand, fill = english,
+}) => [
     {
         part: 'Start',
         sample: 'function',
@@ -286,7 +291,7 @@ export const tutorialSteps = ({ lesson, guide, libraries, playground, createComm
             { type: 'p', text: 'In a Web Worker each crossing is also a message to another thread, so the gap grows many times over. And native code is not faster by nature: for a small job the crossing can cost more than it saves, so measure, as this sample does.' },
             tryIt('Halve and double `count`, and watch how each timing follows.'),
             { type: 'h2', id: 'next', text: 'Your project' },
-            { type: 'p', text: `\`${createCommand}\` starts a project of your own. From there:` },
+            { type: 'p', text: fill('`{create}` starts a project of your own. From there:', { create: createCommand }) },
             {
                 type: 'ul',
                 items: [

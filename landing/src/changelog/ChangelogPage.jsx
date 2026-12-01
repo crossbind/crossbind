@@ -1,4 +1,5 @@
 import Article from '../guide/Article.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { RELEASE } from '../release.js';
 
 // /changelog/: a page of its own, reached from the version menu in the navbar. The entries are the
@@ -6,9 +7,12 @@ import { RELEASE } from '../release.js';
 // and marks the one the site resolved.
 
 function VersionRail({ tokens, versions }) {
+    const { lang, t } = useI18n();
     return (
-        <nav className="changelog-rail" aria-label="Versions">
-            <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted, marginBottom: 12 }}>VERSIONS</div>
+        <nav className="changelog-rail" aria-label={t('Versions')}>
+            <div style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, color: tokens.textMuted, marginBottom: 12 }}>
+                {t('Versions').toLocaleUpperCase(lang)}
+            </div>
             {versions.map((version) => {
                 const current = version === RELEASE.version;
                 return (
@@ -29,7 +33,7 @@ function VersionRail({ tokens, versions }) {
                         }}
                     >
                         {`v${version}`}
-                        {current ? <span style={{ fontSize: 10, letterSpacing: 1, color: tokens.accentText }}>CURRENT</span> : null}
+                        {current ? <span style={{ fontSize: 10, letterSpacing: 1, color: tokens.accentText }}>{t('Current').toLocaleUpperCase(lang)}</span> : null}
                     </a>
                 );
             })}

@@ -1,7 +1,10 @@
+import { useI18n } from '../i18n/context.jsx';
+
 // The way on through a reading order: the guide's pages, the tutorial's steps. A page outside the order has neither.
 // On phones the .tap-target rule makes each link a flex row, so the column direction keeps its caption above it.
 // `style` lets a page with less room tighten the space above the links.
 export default function PrevNext({ tokens, label, prev, next, style }) {
+    const { lang, t } = useI18n();
     if (!prev && !next) return null;
     const caption = {
         fontFamily: tokens.mono,
@@ -28,7 +31,7 @@ export default function PrevNext({ tokens, label, prev, next, style }) {
         >
             {prev ? (
                 <a href={prev.href} className="tap-target" style={{ color: tokens.textDim, display: 'block', flexDirection: 'column', alignItems: 'flex-start' }}>
-                    <span style={caption}>← PREV</span>
+                    <span style={caption}>{`← ${t('Prev').toLocaleUpperCase(lang)}`}</span>
                     {prev.title}
                 </a>
             ) : (
@@ -36,7 +39,7 @@ export default function PrevNext({ tokens, label, prev, next, style }) {
             )}
             {next ? (
                 <a href={next.href} className="tap-target" style={{ color: tokens.accentText, display: 'block', textAlign: 'right', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <span style={caption}>NEXT →</span>
+                    <span style={caption}>{`${t('Next').toLocaleUpperCase(lang)} →`}</span>
                     {next.title}
                 </a>
             ) : (

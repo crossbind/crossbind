@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { Bars, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
+import { Bars, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
 // The zlib apps on /ports/zlib/. Each one drives landing/demos/lib-zlib, whose index.html checks the
 // same calls against values computed without the port: stock zlib 1.3.2 built natively, CPython's
@@ -9,13 +11,13 @@ import { Bars, download, FileButton, grouped, Hint, Meta, Placeholder, Secondary
 const DIRECTORY = '/memfs/zlibapps';
 const LINE_BYTES = 64;
 
-const humanBytes = (value) => {
-    if (value >= 1e9) return `${(value / 1e9).toFixed(1)} GB`;
-    if (value >= 1e6) return `${(value / 1e6).toFixed(1)} MB`;
-    if (value >= 1e3) return `${(value / 1e3).toFixed(1)} kB`;
+const humanBytes = (value, lang) => {
+    if (value >= 1e9) return `${decimal(value / 1e9, 1, lang)} GB`;
+    if (value >= 1e6) return `${decimal(value / 1e6, 1, lang)} MB`;
+    if (value >= 1e3) return `${decimal(value / 1e3, 1, lang)} kB`;
     return `${value} B`;
 };
-const milliseconds = (value) => (value < 10 ? `${value.toFixed(1)} ms` : `${grouped(Math.round(value))} ms`);
+const milliseconds = (value, lang) => (value < 10 ? `${decimal(value, 1, lang)} ms` : `${grouped(Math.round(value), lang)} ms`);
 const toBytes = (text) => Uint8Array.from(text, (unit) => unit.charCodeAt(0));
 
 // A byte string from the module as readable text: UTF-8 where it decodes, control bytes as dots.
@@ -84,9 +86,9 @@ async function fastest(read) {
 }
 
 // Reads one line of the generated log, or 2 KB of a dropped file, both ways, and times each.
-async function readBoth(source, value) {
+async function readBoth(source, value, t) {
     const wanted = Math.floor(Number(value));
-    if (!Number.isFinite(wanted)) throw new Error(source.mode === 'log' ? 'Enter a line number.' : 'Enter a byte offset.');
+    if (!Number.isFinite(wanted)) throw new Error(source.mode === 'log' ? t('Enter a line number.') : t('Enter a byte offset.'));
     const log = source.mode === 'log';
     const offset = log ? (Math.min(Math.max(wanted, 1), source.lines) - 1) * LINE_BYTES : Math.min(Math.max(wanted, 0), source.size - 1);
     const length = log ? LINE_BYTES - 1 : 2048;
@@ -102,6 +104,7 @@ async function readBoth(source, value) {
 
 // The compressed file as a strip, with a tick per access point; the one the read started from is in the accent.
 function AccessPoints({ tokens, source, read }) {
+    const { lang, t } = useI18n();
     const width = 1000;
     const x = (at) => (at / Math.max(1, source.compressed)) * width;
     const used = source.points[read.point];
@@ -109,7 +112,7 @@ function AccessPoints({ tokens, source, read }) {
     const end = next ? x(next[0]) : width;
     return (
         <figure style={{ margin: '18px 0 0' }}>
-            <svg viewBox={`0 0 ${width} 36`} width="100%" height="36" preserveAspectRatio="none" role="img" aria-label="Access points along the compressed file">
+            <svg viewBox={`0 0 ${width} 36`} width="100%" height="36" preserveAspectRatio="none" role="img" aria-label={t('Access points along the compressed file')}>
                 <rect x="0.5" y="8.5" width={width - 1} height="19" fill="none" stroke={tokens.borderStrong} />
                 {used ? <rect x={x(used[0])} y="9" width={Math.max(2, end - x(used[0]))} height="18" fill={tokens.accent} opacity="0.25" /> : null}
                 {source.points.map(([at], i) => (
@@ -117,13 +120,18 @@ function AccessPoints({ tokens, source, read }) {
                 ))}
             </svg>
             <figcaption style={{ fontSize: 12, color: tokens.textMuted, marginTop: 6 }}>
-                {`The ${humanBytes(source.compressed)} file with its ${source.points.length} access points. The read started at point ${read.point + 1} and decompressed only inside the shaded stretch.`}
+                {t('The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.', {
+                    size: humanBytes(source.compressed, lang),
+                    count: source.points.length,
+                    point: read.point + 1,
+                })}
             </figcaption>
         </figure>
     );
 }
 
 export function SeekableGzipApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [lines, setLines] = useState(250000);
     const [line, setLine] = useState('123456');
     const [offset, setOffset] = useState('0');
@@ -142,7 +150,7 @@ export function SeekableGzipApp({ tokens, index, load }) {
             const gz = await new m.SeekableGzip(path, 1024);
             const indexMs = performance.now() - started;
             const made = { key: path, mode: 'log', name: 'access.log.gz', lines, gz, compressed, writeMs, indexMs, ...(await describe(gz)) };
-            return { source: made, first: await readBoth(made, line) };
+            return { source: made, first: await readBoth(made, line, t) };
         }));
     const openFile = (file) =>
         run(plain(async (m) => {
@@ -151,10 +159,10 @@ export function SeekableGzipApp({ tokens, index, load }) {
             const gz = await new m.SeekableGzip(path, 1024);
             const indexMs = performance.now() - started;
             const made = { key: path, mode: 'file', name: file.name, gz, compressed: file.size, indexMs, ...(await describe(gz)) };
-            return { source: made, first: await readBoth(made, offset) };
+            return { source: made, first: await readBoth(made, offset, t) };
         }));
     const byOffset = source?.mode === 'file';
-    const again = () => runLookup(plain(() => readBoth(source, byOffset ? offset : line)));
+    const again = () => runLookup(plain(() => readBoth(source, byOffset ? offset : line, t)));
     const read = lookup.status === 'ready' && source && lookup.result.key === source.key ? lookup.result : result?.first;
     return (
         <AppCard
@@ -162,17 +170,23 @@ export function SeekableGzipApp({ tokens, index, load }) {
             id="zlib-seek"
             index={index}
             status={state.status}
-            pitch="gzip has no index, so every reader, the browser's DecompressionStream included, decompresses from the first byte to reach the middle. zlib can start at any deflate block if it gets the block's position, down to the bit, and the 32 KB of text before it. One pass records that about every megabyte, and after it any line is a few milliseconds away. It is the technique of zran.c, an example that ships with zlib; pako, the JavaScript port of zlib, leaves out inflatePrime, the call it rests on."
+            pitch={t("gzip has no index, so every reader, the browser's DecompressionStream included, decompresses from the first byte to reach the middle. zlib can start at any deflate block if it gets the block's position, down to the bit, and the 32 KB of text before it. One pass records that about every megabyte, and after it any line is a few milliseconds away. It is the technique of zran.c, an example that ships with zlib; pako, the JavaScript port of zlib, leaves out inflatePrime, the call it rests on.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
-                    <Select tokens={tokens} label="LOG TO GENERATE" value={lines} onChange={setLines} options={[[250000, '250,000 lines, 16 MB'], [1000000, '1,000,000 lines, 64 MB']]} />
+                    <Select
+                        tokens={tokens}
+                        label={t('LOG TO GENERATE')}
+                        value={lines}
+                        onChange={setLines}
+                        options={[[250000, t('250,000 lines, 16 MB')], [1000000, t('1,000,000 lines, 64 MB')]]}
+                    />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={generate}>Generate and index</RunButton>
-                        <FileButton tokens={tokens} accept=".gz,.tgz,.gzip,.zz,application/gzip" onFile={openFile}>Index your own .gz</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={generate}>{t('Generate and index')}</RunButton>
+                        <FileButton tokens={tokens} accept=".gz,.tgz,.gzip,.zz,application/gzip" onFile={openFile}>{t('Index your own .gz')}</FileButton>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
                         <label style={{ display: 'block', minWidth: 0, flex: '1 1 140px' }}>
-                            <Label tokens={tokens}>{byOffset ? 'BYTE OFFSET' : 'LINE'}</Label>
+                            <Label tokens={tokens}>{byOffset ? t('BYTE OFFSET') : t('LINE')}</Label>
                             <input
                                 type="number"
                                 inputMode="numeric"
@@ -183,11 +197,11 @@ export function SeekableGzipApp({ tokens, index, load }) {
                             />
                         </label>
                         <SecondaryButton tokens={tokens} onClick={again} disabled={!source || lookup.status === 'running'}>
-                            {lookup.status === 'running' ? 'Reading…' : 'Read it'}
+                            {lookup.status === 'running' ? t('Reading…') : t('Read it')}
                         </SecondaryButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The log is generated in the module, 64 bytes a line, and gzipped at level 6. Your own file stays in this tab: it is copied into the module's memory, never uploaded.
+                        {t("The log is generated in the module, 64 bytes a line, and gzipped at level 6. Your own file stays in this tab: it is copied into the module's memory, never uploaded.")}
                     </Hint>
                 </div>
             }
@@ -197,28 +211,38 @@ export function SeekableGzipApp({ tokens, index, load }) {
                 ) : source && read ? (
                     <div>
                         <Stats>
-                            <Stat tokens={tokens} accent value={milliseconds(read.ms)} label="to read it with the index" />
-                            <Stat tokens={tokens} value={milliseconds(read.scanMs)} label="decompressing from the start" />
+                            <Stat tokens={tokens} accent value={milliseconds(read.ms, lang)} label={t('to read it with the index')} />
+                            <Stat tokens={tokens} value={milliseconds(read.scanMs, lang)} label={t('decompressing from the start')} />
                         </Stats>
-                        <Label tokens={tokens}>{read.line ? `LINE ${grouped(read.line)}` : `2 KB FROM BYTE ${grouped(read.offset)}`}</Label>
+                        <Label tokens={tokens}>
+                            {read.line ? t('LINE {number}', { number: grouped(read.line, lang) }) : t('2 KB FROM BYTE {offset}', { offset: grouped(read.offset, lang) })}
+                        </Label>
                         <TextBox tokens={tokens} maxHeight={180}>{read.text}</TextBox>
                         {lookup.status === 'failed' ? <Failure tokens={tokens} message={lookup.message} /> : null}
                         <div style={{ marginTop: 16 }}>
                             <Bars
                                 tokens={tokens}
                                 rows={[
-                                    { label: 'decompressed from the start', bytes: read.scanned },
-                                    { label: 'decompressed from the nearest access point', bytes: read.decoded, highlight: true },
+                                    { label: t('decompressed from the start'), bytes: read.scanned },
+                                    { label: t('decompressed from the nearest access point'), bytes: read.decoded, highlight: true },
                                 ]}
                             />
                         </div>
                         <AccessPoints tokens={tokens} source={source} read={read} />
                         <Meta tokens={tokens}>
-                            {`${source.name} · ${source.format} · ${humanBytes(source.size)} of data in ${humanBytes(source.compressed)} · ${source.points.length} access points, up to 32 KB each${source.writeMs ? ` · written in ${milliseconds(source.writeMs)}` : ''} · indexed in ${milliseconds(source.indexMs)}${source.trailing > 0 ? ` · ${grouped(source.trailing)} bytes after the gzip data ignored, as gunzip does` : ''}`}
+                            {[
+                                source.name,
+                                source.format,
+                                t('{size} of data in {compressed}', { size: humanBytes(source.size, lang), compressed: humanBytes(source.compressed, lang) }),
+                                t('{count} access points, up to 32 KB each', { count: source.points.length }),
+                                ...(source.writeMs ? [t('written in {time}', { time: milliseconds(source.writeMs, lang) })] : []),
+                                t('indexed in {time}', { time: milliseconds(source.indexMs, lang) }),
+                                ...(source.trailing > 0 ? [t('{count} bytes after the gzip data ignored, as gunzip does', { count: grouped(source.trailing, lang) })] : []),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Generate a log, or index a .gz of your own, then read any line or offset in it.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Generate a log, or index a .gz of your own, then read any line or offset in it.')}</Placeholder>
                 )
             }
             code={[
@@ -250,12 +274,12 @@ const report = JSON.parse(await m.PngSqueezer.optimize(path, path + '.min.png'))
 await m.PngSqueezer.samePixels(path, path + '.min.png'); // true
 const smaller = await m.getFileBytes(path + '.min.png');`;
 
-const COLOURS = { 0: 'greyscale', 2: 'RGB', 3: 'palette', 4: 'greyscale and alpha', 6: 'RGBA' };
-const LEVELS = ['fastest', 'fast', 'default', 'maximum'];
+const COLOURS = { 0: msg('greyscale'), 2: 'RGB', 3: msg('palette'), 4: msg('greyscale and alpha'), 6: 'RGBA' };
+const LEVELS = [msg('fastest'), msg('fast'), msg('default'), msg('maximum')];
 const FILTER_NAMES = ['None', 'Sub', 'Up', 'Average', 'Paeth'];
 
 // Something that looks like a screenshot, encoded by this browser's own canvas.
-async function drawnPng() {
+async function drawnPng(t) {
     const canvas = document.createElement('canvas');
     canvas.width = 1280;
     canvas.height = 720;
@@ -277,7 +301,7 @@ async function drawnPng() {
         context.fillStyle = bar % 3 ? '#93c5fd' : '#2563eb';
         context.fillRect(836 + bar * 40, 660 - height, 26, height);
     }
-    const blob = await new Promise((resolve, reject) => canvas.toBlob((made) => (made ? resolve(made) : reject(new Error('This browser did not encode the canvas as PNG.'))), 'image/png'));
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((made) => (made ? resolve(made) : reject(new Error(t('This browser did not encode the canvas as PNG.')))), 'image/png'));
     return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -302,13 +326,14 @@ async function sameInBrowser(before, after) {
     }
 }
 
-function filterSummary(filters) {
+function filterSummary(t, lang, filters) {
     const used = filters.map((count, type) => [type, count]).filter(([, count]) => count > 0);
-    if (used.length === 1) return `every row ${FILTER_NAMES[used[0][0]]}`;
-    return used.map(([type, count]) => `${FILTER_NAMES[type]} ${grouped(count)}`).join(', ');
+    if (used.length === 1) return t('every row {filter}', { filter: FILTER_NAMES[used[0][0]] });
+    return used.map(([type, count]) => `${FILTER_NAMES[type]} ${grouped(count, lang)}`).join(', ');
 }
 
 export function PngSqueezerApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const result = state.status === 'ready' ? state.result : null;
     const url = result?.url;
@@ -323,7 +348,7 @@ export function PngSqueezerApp({ tokens, index, load }) {
             } else if (source === 'canvas') {
                 path = `${DIRECTORY}/drawn.png`;
                 name = 'drawn.png';
-                await m.FS.writeFile(path, await drawnPng());
+                await m.FS.writeFile(path, await drawnPng(t));
             } else {
                 [path] = await m.autoMountFiles([source], await m.getRandomPath('/memfs'));
                 name = source.name;
@@ -345,16 +370,16 @@ export function PngSqueezerApp({ tokens, index, load }) {
             id="zlib-png"
             index={index}
             status={state.status}
-            pitch="A PNG's pixels are zlib data: each row is filtered, predicted from the rows around it, and the rows are deflated. This tries the file's own filters and five others at zlib's maximum level, keeps the smallest, and copies every other chunk as it was. The browser gives you no such control: canvas.toBlob takes a quality only for formats with variable quality, such as JPEG, so a PNG comes out however its encoder writes it. The result is decoded again and compared, row by row in C++ and pixel by pixel by this browser."
+            pitch={t("A PNG's pixels are zlib data: each row is filtered, predicted from the rows around it, and the rows are deflated. This tries the file's own filters and five others at zlib's maximum level, keeps the smallest, and copies every other chunk as it was. The browser gives you no such control: canvas.toBlob takes a quality only for formats with variable quality, such as JPEG, so a PNG comes out however its encoder writes it. The result is decoded again and compared, row by row in C++ and pixel by pixel by this browser.")}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={busy} onClick={() => squeeze('sample')}>Squeeze the sample</RunButton>
-                        <SecondaryButton tokens={tokens} onClick={() => squeeze('canvas')} disabled={busy}>Use a PNG this browser draws</SecondaryButton>
-                        <FileButton tokens={tokens} accept=".png,image/png" onFile={squeeze}>Open your own PNG</FileButton>
+                        <RunButton tokens={tokens} busy={busy} onClick={() => squeeze('sample')}>{t('Squeeze the sample')}</RunButton>
+                        <SecondaryButton tokens={tokens} onClick={() => squeeze('canvas')} disabled={busy}>{t('Use a PNG this browser draws')}</SecondaryButton>
+                        <FileButton tokens={tokens} accept=".png,image/png" onFile={squeeze}>{t('Open your own PNG')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is a chart the module draws and saves the way a fast encoder does, with no filtering at zlib level 1. The drawn PNG comes from this browser's canvas encoder, so its numbers depend on the browser. Large images take a few seconds: every attempt deflates the whole image.
+                        {t("The sample is a chart the module draws and saves the way a fast encoder does, with no filtering at zlib level 1. The drawn PNG comes from this browser's canvas encoder, so its numbers depend on the browser. Large images take a few seconds: every attempt deflates the whole image.")}
                     </Hint>
                 </div>
             }
@@ -364,29 +389,47 @@ export function PngSqueezerApp({ tokens, index, load }) {
                 ) : result ? (
                     <div>
                         <Stats>
-                            <Stat tokens={tokens} accent value={report.improved ? `${(saved * 100).toFixed(1)}%` : '0%'} label={report.improved ? 'smaller, same pixels' : 'already as small as zlib gets it'} />
-                            <Stat tokens={tokens} value={humanBytes(report.bytes)} label={`from ${humanBytes(report.original)}`} />
+                            <Stat
+                                tokens={tokens}
+                                accent
+                                value={percent(report.improved ? saved : 0, lang, 1)}
+                                label={report.improved ? t('smaller, same pixels') : t('already as small as zlib gets it')}
+                            />
+                            <Stat tokens={tokens} value={humanBytes(report.bytes, lang)} label={t('from {size}', { size: humanBytes(report.original, lang) })} />
                         </Stats>
                         <div style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, padding: 8, background: tokens.pillBg, marginBottom: 16 }}>
-                            <img src={result.url} alt={`The optimized ${result.name}`} style={{ display: 'block', maxWidth: '100%', maxHeight: 260, margin: '0 auto' }} />
+                            <img src={result.url} alt={t('The optimized {name}', { name: result.name })} style={{ display: 'block', maxWidth: '100%', maxHeight: 260, margin: '0 auto' }} />
                         </div>
                         <Bars
                             tokens={tokens}
                             rows={report.trials.map((trial) => ({
-                                label: `${trial.filter === 'as found' ? "the file's own filters" : `${trial.filter} filter`}${trial.strategy === 'filtered' ? ', Z_FILTERED' : ''}${trial.reused ? ' (same rows as the file)' : ''}`,
+                                label: `${trial.filter === 'as found' ? t("the file's own filters") : t('{filter} filter', { filter: trial.filter })}${trial.strategy === 'filtered' ? ', Z_FILTERED' : ''}${
+                                    trial.reused ? ` ${t('(same rows as the file)')}` : ''
+                                }`,
                                 bytes: trial.idat,
                                 highlight: trial.filter === report.best.filter && trial.strategy === report.best.strategy && trial.idat === report.best.idat,
                             }))}
                         />
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 16 }}>
-                            <SecondaryButton tokens={tokens} onClick={() => download(result.after, result.name.replace(/\.png$/i, '') + '.min.png', 'image/png')}>Download the smaller PNG</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={() => download(result.after, result.name.replace(/\.png$/i, '') + '.min.png', 'image/png')}>{t('Download the smaller PNG')}</SecondaryButton>
                         </div>
                         <Meta tokens={tokens}>
-                            {`${result.name} · ${result.info.width} × ${result.info.height}, ${result.info.bitDepth}-bit ${COLOURS[result.info.colorType]}${result.info.interlaced ? ', interlaced' : ''} · ${result.info.chunks.length} chunks, ${result.info.idatChunks} of them image data · rows filtered: ${filterSummary(result.info.filters)} · deflated at the ${LEVELS[result.info.zlibLevel] ?? 'unknown'} level · ${milliseconds(result.ms)} · rows compared in C++: same · pixels compared by this browser: ${result.browser === null ? 'it could not decode the file' : result.browser ? 'same' : 'DIFFERENT'}`}
+                            {[
+                                result.name,
+                                `${result.info.width} × ${result.info.height}, ${t('{bits}-bit {format}', { bits: result.info.bitDepth, format: t(COLOURS[result.info.colorType]) })}${result.info.interlaced ? `, ${t('interlaced')}` : ''}`,
+                                t('{count} chunks, {idat} of them image data', { count: result.info.chunks.length, idat: result.info.idatChunks }),
+                                t('rows filtered: {summary}', { summary: filterSummary(t, lang, result.info.filters) }),
+                                t('deflated at the {level} level', { level: LEVELS[result.info.zlibLevel] ? t(LEVELS[result.info.zlibLevel]) : t('unknown') }),
+                                milliseconds(result.ms, lang),
+                                t('rows compared in C++: same'),
+                                t('pixels compared by this browser: {verdict}', {
+                                    verdict: result.browser === null ? t('it could not decode the file') : result.browser ? t('same') : t('DIFFERENT'),
+                                }),
+                            ].join(' · ')}
                         </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Squeeze the sample, a PNG this browser draws, or one of your own, and compare every filter and strategy tried.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Squeeze the sample, a PNG this browser draws, or one of your own, and compare every filter and strategy tried.')}</Placeholder>
                 )
             }
             code={[
@@ -429,21 +472,21 @@ entry.crcOk;                                     // true: inflated and checked
 const report = JSON.parse(await m.ZipReader.test(path)); // every CRC-32, as unzip -t does`;
 
 const KINDS = [
-    [['word/document.xml'], 'a Word document'],
-    [['xl/workbook.xml'], 'an Excel workbook'],
-    [['ppt/presentation.xml'], 'a PowerPoint deck'],
-    [['META-INF/container.xml', 'mimetype'], 'an EPUB book'],
-    [['AndroidManifest.xml', 'classes.dex'], 'an Android app'],
-    [['content.xml', 'mimetype'], 'an OpenDocument file'],
-    [['META-INF/MANIFEST.MF'], 'a Java archive'],
+    [['word/document.xml'], msg('a Word document')],
+    [['xl/workbook.xml'], msg('an Excel workbook')],
+    [['ppt/presentation.xml'], msg('a PowerPoint deck')],
+    [['META-INF/container.xml', 'mimetype'], msg('an EPUB book')],
+    [['AndroidManifest.xml', 'classes.dex'], msg('an Android app')],
+    [['content.xml', 'mimetype'], msg('an OpenDocument file')],
+    [['META-INF/MANIFEST.MF'], msg('a Java archive')],
 ];
 
 function kindOf(entries) {
     const names = new Set(entries.map((entry) => entry.name));
-    return KINDS.find(([needed]) => needed.every((name) => names.has(name)))?.[1] ?? 'a ZIP archive';
+    return KINDS.find(([needed]) => needed.every((name) => names.has(name)))?.[1] ?? msg('a ZIP archive');
 }
 
-const METHODS = { 0: 'stored', 8: 'deflate' };
+const METHODS = { 0: msg('stored'), 8: 'deflate' };
 
 // Text if the first bytes are UTF-8 without control characters; anything else is shown in hex.
 function looksBinary(hex) {
@@ -468,6 +511,7 @@ function hexDump(hex) {
 }
 
 export function ZipInspectorApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [state, run] = useNativeTask(load);
     const [entry, runEntry] = useNativeTask(load);
     const [test, runTest] = useNativeTask(load);
@@ -501,15 +545,15 @@ export function ZipInspectorApp({ tokens, index, load }) {
             id="zlib-zip"
             index={index}
             status={state.status}
-            pitch="A ZIP is a row of deflate streams with a table of contents at the end, and Word, Excel, EPUB and Java files are ZIPs too. zlib has no ZIP API, and its contrib/minizip is not in this build, but it has the two parts that matter: raw inflate and CRC-32. A few hundred lines of C++ on top read the table of contents, inflate one entry on demand and check every checksum, the way unzip -t does."
+            pitch={t('A ZIP is a row of deflate streams with a table of contents at the end, and Word, Excel, EPUB and Java files are ZIPs too. zlib has no ZIP API, and its contrib/minizip is not in this build, but it has the two parts that matter: raw inflate and CRC-32. A few hundred lines of C++ on top read the table of contents, inflate one entry on demand and check every checksum, the way unzip -t does.')}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => open('sample')}>Open the sample</RunButton>
-                        <FileButton tokens={tokens} accept=".zip,.docx,.xlsx,.pptx,.epub,.jar,.apk,.odt,.ods,application/zip" onFile={open}>Open your own file</FileButton>
+                        <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => open('sample')}>{t('Open the sample')}</RunButton>
+                        <FileButton tokens={tokens} accept=".zip,.docx,.xlsx,.pptx,.epub,.jar,.apk,.odt,.ods,application/zip" onFile={open}>{t('Open your own file')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        The sample is a four-entry archive the module writes itself. Your own file stays in this tab: it is copied into the module's memory, never uploaded. Entries that are encrypted, or compressed with anything but deflate, are listed but not opened.
+                        {t("The sample is a four-entry archive the module writes itself. Your own file stays in this tab: it is copied into the module's memory, never uploaded. Entries that are encrypted, or compressed with anything but deflate, are listed but not opened.")}
                     </Hint>
                 </div>
             }
@@ -518,10 +562,14 @@ export function ZipInspectorApp({ tokens, index, load }) {
                     <Failure tokens={tokens} message={state.message} />
                 ) : result ? (
                     <div>
-                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${result.name} · ${result.kind} · ${grouped(result.size)} B`}</div>
+                        <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${result.name} · ${t(result.kind)} · ${grouped(result.size, lang)} B`}</div>
                         <Stats>
-                            <Stat tokens={tokens} accent value={grouped(result.listing.count)} label="entries" />
-                            <Stat tokens={tokens} value={humanBytes(unpacked)} label={result.listing.count > listed.length ? `in the first ${grouped(listed.length)}, unpacked` : 'unpacked'} />
+                            <Stat tokens={tokens} accent value={grouped(result.listing.count, lang)} label={t('entries')} />
+                            <Stat
+                                tokens={tokens}
+                                value={humanBytes(unpacked, lang)}
+                                label={result.listing.count > listed.length ? t('in the first {count}, unpacked', { count: grouped(listed.length, lang) }) : t('unpacked')}
+                            />
                         </Stats>
                         <div style={{ maxHeight: 240, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
@@ -538,9 +586,11 @@ export function ZipInspectorApp({ tokens, index, load }) {
                                                 )}
                                             </td>
                                             <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, color: tokens.textMuted, whiteSpace: 'nowrap' }}>
-                                                {item.encrypted ? 'encrypted' : METHODS[item.method] ?? `method ${item.method}`}
+                                                {item.encrypted ? t('encrypted') : METHODS[item.method] ? t(METHODS[item.method]) : t('method {number}', { number: item.method })}
                                             </td>
-                                            <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'right', whiteSpace: 'nowrap' }}>{grouped(item.size)}</td>
+                                            <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                {grouped(item.size, lang)}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -549,25 +599,36 @@ export function ZipInspectorApp({ tokens, index, load }) {
                         {entry.status === 'failed' ? <Failure tokens={tokens} message={entry.message} /> : null}
                         {shown ? (
                             <div style={{ marginTop: 14 }}>
-                                <Label tokens={tokens}>{`${binary ? 'FIRST 64 BYTES' : 'FIRST 4 KB'} OF ${shown.name.toUpperCase()} · CRC-32 ${shown.crcOk === null ? 'NOT CHECKED (OVER 1 GiB)' : shown.crcOk ? 'MATCHES' : 'DOES NOT MATCH'}`}</Label>
+                                <Label tokens={tokens}>
+                                    {`${binary ? t('FIRST 64 BYTES OF {name}', { name: shown.name.toUpperCase() }) : t('FIRST 4 KB OF {name}', { name: shown.name.toUpperCase() })} · CRC-32 ${
+                                        shown.crcOk === null ? t('NOT CHECKED (OVER 1 GiB)') : shown.crcOk ? t('MATCHES') : t('DOES NOT MATCH')
+                                    }`}
+                                </Label>
                                 <TextBox tokens={tokens}>{binary ? hexDump(shown.head) : shown.text}</TextBox>
                             </div>
                         ) : null}
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 14 }}>
-                            <SecondaryButton tokens={tokens} onClick={check} disabled={test.status === 'running'}>{test.status === 'running' ? 'Checking…' : 'Check every CRC-32'}</SecondaryButton>
+                            <SecondaryButton tokens={tokens} onClick={check} disabled={test.status === 'running'}>{test.status === 'running' ? t('Checking…') : t('Check every CRC-32')}</SecondaryButton>
                             {test.status === 'failed' ? <Failure tokens={tokens} message={test.message} /> : null}
                         </div>
                         {tested ? (
                             <Meta tokens={tokens}>
                                 {tested.failed.length
-                                    ? `${grouped(tested.checked)} entries read, ${humanBytes(tested.bytes)}; ${tested.failed.length} did not pass: ${tested.failed.map((item) => `${item.name} (${item.reason})`).join('; ')}`
-                                    : `${grouped(tested.checked)} entries read, ${humanBytes(tested.bytes)} inflated, every CRC-32 matches${tested.stopped ? ' (stopped after 4 GiB)' : ''}`}
+                                    ? t('{count} entries read, {size}; {failed} did not pass: {list}', {
+                                          count: grouped(tested.checked, lang),
+                                          size: humanBytes(tested.bytes, lang),
+                                          failed: tested.failed.length,
+                                          list: tested.failed.map((item) => `${item.name} (${item.reason})`).join('; '),
+                                      })
+                                    : `${t('{count} entries read, {size} inflated, every CRC-32 matches', { count: grouped(tested.checked, lang), size: humanBytes(tested.bytes, lang) })}${
+                                          tested.stopped ? ` ${t('(stopped after 4 GiB)')}` : ''
+                                      }`}
                             </Meta>
                         ) : null}
-                        {result.listing.comment ? <Meta tokens={tokens}>{`archive comment: ${result.listing.comment}`}</Meta> : null}
+                        {result.listing.comment ? <Meta tokens={tokens}>{t('archive comment: {comment}', { comment: result.listing.comment })}</Meta> : null}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample, or a .zip, .docx, .xlsx or .epub of your own, to list its entries and read any of them.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample, or a .zip, .docx, .xlsx or .epub of your own, to list its entries and read any of them.')}</Placeholder>
                 )
             }
             code={[

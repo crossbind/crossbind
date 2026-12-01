@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { download, grouped, Meta, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, Segmented, size } from './shared.jsx';
@@ -28,22 +30,22 @@ function paintMask(canvas, mask, ink) {
 }
 
 const SIEVES = [
-    ['0', 'Keep every pixel'],
-    ['5', 'Under 5 pixels'],
-    ['20', 'Under 20 pixels'],
-    ['80', 'Under 80 pixels'],
+    ['0', msg('Keep every pixel')],
+    ['5', msg('Under 5 pixels')],
+    ['20', msg('Under 20 pixels')],
+    ['80', msg('Under 80 pixels')],
 ];
 const TOLERANCES = [
-    ['0', 'None: pixel edges'],
-    ['0.75', '0.75 pixel'],
-    ['1.5', '1.5 pixels'],
-    ['3', '3 pixels'],
+    ['0', msg('None: pixel edges')],
+    ['0.75', msg('0.75 pixel')],
+    ['1.5', msg('1.5 pixels')],
+    ['3', msg('3 pixels')],
 ];
 const SAVES = [
     ['GeoJSON', 'GeoJSON', 'geojson'],
     ['GPKG', 'GeoPackage', 'gpkg'],
     ['ESRI Shapefile', 'Shapefile', 'shp'],
-    ['DXF', 'DXF for CAD', 'dxf'],
+    ['DXF', msg('DXF for CAD'), 'dxf'],
 ];
 
 const POLYGONS_WRAPPER = `// src/native/vectorizer.h (excerpt): specks out, then every region of ink as a polygon
@@ -62,6 +64,7 @@ const traced = JSON.parse(await m.Vectorizer.trace('/memfs/trace/mask.bin', 128,
 const saved = JSON.parse(await m.Vectorizer.save('/memfs/trace/mask.bin', 128, 128, 5, 1.5, 'GPKG', '/memfs/trace/out/shapes.gpkg'));`;
 
 export function PixelsToPolygonsApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [traced, trace] = useNativeTask(load);
     const [saved, save] = useNativeTask(load);
     const [sieve, setSieve] = useState('5');
@@ -126,14 +129,20 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
             id="gdal-polygons"
             index={index}
             status={traced.status}
-            pitch="Paint on the grid, or keep the sample. GDAL removes the specks below a size you pick, traces every region of ink into a polygon with its holes, simplifies the staircase edges and saves the result as GeoJSON, GeoPackage, Shapefile or DXF. The same calls turn classified satellite images and scanned maps into vector layers."
+            pitch={t('Paint on the grid, or keep the sample. GDAL removes the specks below a size you pick, traces every region of ink into a polygon with its holes, simplifies the staircase edges and saves the result as GeoJSON, GeoPackage, Shapefile or DXF. The same calls turn classified satellite images and scanned maps into vector layers.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-end' }}>
-                        <Segmented tokens={tokens} label="Brush" value={erasing ? 'erase' : 'paint'} options={[['paint', 'Paint'], ['erase', 'Erase']]} onChange={(mode) => setErasing(mode === 'erase')} />
+                        <Segmented
+                            tokens={tokens}
+                            label={t('Brush')}
+                            value={erasing ? 'erase' : 'paint'}
+                            options={[['paint', t('Paint')], ['erase', t('Erase')]]}
+                            onChange={(mode) => setErasing(mode === 'erase')}
+                        />
                         <label style={{ display: 'block', minWidth: 140 }}>
-                            <Label tokens={tokens}>{`SIZE ${brush}`}</Label>
+                            <Label tokens={tokens}>{t('SIZE {value}', { value: brush })}</Label>
                             <input type="range" min="1" max="8" value={brush} onChange={(event) => setBrush(Number(event.target.value))} style={{ width: '100%', accentColor: tokens.accent }} />
                         </label>
                     </div>
@@ -155,24 +164,24 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
                             painting.current = false;
                         }}
                         role="img"
-                        aria-label="A 128 by 128 grid to paint on"
+                        aria-label={t('A 128 by 128 grid to paint on')}
                     >
                         <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: 'pixelated' }} />
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                        <SecondaryButton tokens={tokens} onClick={() => reset(sampleMask())}>The sample</SecondaryButton>
-                        <SecondaryButton tokens={tokens} onClick={() => reset(new Uint8Array(CANVAS_SIZE * CANVAS_SIZE))}>Clear</SecondaryButton>
+                        <SecondaryButton tokens={tokens} onClick={() => reset(sampleMask())}>{t('The sample')}</SecondaryButton>
+                        <SecondaryButton tokens={tokens} onClick={() => reset(new Uint8Array(CANVAS_SIZE * CANVAS_SIZE))}>{t('Clear')}</SecondaryButton>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
-                        <Select tokens={tokens} label="REMOVE SPECKS" value={sieve} onChange={setSieve}>
-                            {SIEVES.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                        <Select tokens={tokens} label={t('REMOVE SPECKS')} value={sieve} onChange={setSieve}>
+                            {SIEVES.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                         </Select>
-                        <Select tokens={tokens} label="SIMPLIFY BY" value={tolerance} onChange={setTolerance}>
-                            {TOLERANCES.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                        <Select tokens={tokens} label={t('SIMPLIFY BY')} value={tolerance} onChange={setTolerance}>
+                            {TOLERANCES.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                         </Select>
                     </div>
                     <div>
-                        <RunButton tokens={tokens} busy={traced.status === 'running'} onClick={start}>Trace the polygons</RunButton>
+                        <RunButton tokens={tokens} busy={traced.status === 'running'} onClick={start}>{t('Trace the polygons')}</RunButton>
                     </div>
                 </div>
             }
@@ -181,7 +190,7 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
                     <Failure tokens={tokens} message={traced.message} />
                 ) : done ? (
                     <div style={{ display: 'grid', gap: 14 }}>
-                        <svg viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`} role="img" aria-label="The traced polygons" style={{ display: 'block', width: '100%', maxWidth: 384, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 8 }}>
+                        <svg viewBox={`0 0 ${CANVAS_SIZE} ${CANVAS_SIZE}`} role="img" aria-label={t('The traced polygons')} style={{ display: 'block', width: '100%', maxWidth: 384, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 8 }}>
                             {shapes.features.map((feature, i) => (
                                 <path
                                     key={i}
@@ -197,24 +206,28 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
                             ))}
                         </svg>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} size={20} accent value={grouped(done.polygons)} label={done.polygons === 1 ? 'polygon' : 'polygons'} />
-                            <Stat tokens={tokens} size={20} value={grouped(done.holes)} label={done.holes === 1 ? 'hole' : 'holes'} />
-                            <Stat tokens={tokens} size={20} value={grouped(done.vertices)} label="vertices" />
+                            <Stat tokens={tokens} size={20} accent value={grouped(done.polygons, lang)} label={done.polygons === 1 ? t('polygon') : t('polygons')} />
+                            <Stat tokens={tokens} size={20} value={grouped(done.holes, lang)} label={done.holes === 1 ? t('hole') : t('holes')} />
+                            <Stat tokens={tokens} size={20} value={grouped(done.vertices, lang)} label={t('vertices')} />
                         </div>
-                        <Meta tokens={tokens}>{`areas in pixels: ${done.areas.slice(0, 12).map((area) => grouped(area)).join(', ')}${done.areas.length > 12 ? ', …' : ''} · ${traced.ms} ms`}</Meta>
+                        <Meta tokens={tokens}>
+                            {`${t('areas in pixels: {list}', { list: `${done.areas.slice(0, 12).map((area) => grouped(area, lang)).join(', ')}${done.areas.length > 12 ? ', …' : ''}` })} · ${traced.ms} ms`}
+                        </Meta>
                         <div>
-                            <Label tokens={tokens}>SAVE AS</Label>
+                            <Label tokens={tokens}>{t('SAVE AS')}</Label>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                 {SAVES.map((entry) => (
-                                    <SecondaryButton key={entry[0]} tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep(entry)}>{entry[1]}</SecondaryButton>
+                                    <SecondaryButton key={entry[0]} tokens={tokens} disabled={saved.status === 'running'} onClick={() => keep(entry)}>
+                                        {t(entry[1])}
+                                    </SecondaryButton>
                                 ))}
                             </div>
                             {saved.status === 'failed' ? <Failure tokens={tokens} message={saved.message} /> : null}
-                            {saved.status === 'ready' ? <Meta tokens={tokens}>{`${saved.result.name} · ${size(saved.result.bytes)}`}</Meta> : null}
+                            {saved.status === 'ready' ? <Meta tokens={tokens}>{`${saved.result.name} · ${size(saved.result.bytes, lang)}`}</Meta> : null}
                         </div>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Trace the polygons to see them drawn over the grid, with their areas.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Trace the polygons to see them drawn over the grid, with their areas.')}</Placeholder>
                 )
             }
             code={[

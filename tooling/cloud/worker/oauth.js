@@ -4,6 +4,7 @@ import { log } from './http.js';
 import {
     signSession, sessionCookie, clearCookie, noticeCookie, pendingCookie, readCookie, readSignedIn, randomToken, toBase64Url, SESSION_COOKIE, SESSION_TTL_MS,
 } from './session.js';
+import { isPlaygroundReturn, isReturn, playgroundPage } from './returns.js';
 import { numberOr } from './settings.js';
 
 export const STATE_COOKIE = '__Host-pg_oauth';
@@ -96,16 +97,16 @@ export const signInProviders = (env) => Object.keys(PROVIDERS).filter((provider)
 
 const callbackUrl = (request, provider) => `${new URL(request.url).origin}/playground/callback/${provider}`;
 
-// Where a sign-in returns, by the name its start keeps (`account`, `device` or `playground`): signed in, to the account's
-// page or the device page on this origin, or to the configured playground page; with anything else, to the account's
-// page, which says what happened and keeps the name for the sign-ins it offers.
-export const signedInPage = (origin, next, env) => (next === 'playground' ? env.PLAYGROUND_URL : `${origin}${next === 'device' ? '/device' : '/login'}`);
+// Where a sign-in returns, by the name its start keeps (returns.js): signed in, to the account's page or the device page
+// on this origin, or to the configured playground page in the language the sign-in started from; with anything else, to
+// the account's page, which says what happened and keeps the name for the sign-ins it offers.
+export const signedInPage = (origin, next, env) => (isPlaygroundReturn(next) ? playgroundPage(next, env.PLAYGROUND_URL) : `${origin}${next === 'device' ? '/device' : '/login'}`);
 export const returnPage = (origin, next) => (next === 'account' ? `${origin}/login` : `${origin}/login?next=${next}`);
 
 // The state cookie holds `<state>.<secret>.<next>.<provider>.<purpose>`: the secret is GitHub's PKCE verifier or the
-// source of Apple's nonce, `next` where a sign-in returns, `account`, the account's page, `device`, the device page, or
-// `playground`, and the purpose `signin`, or `link:<account id>` for a link the account's page started. No script holds
-// any of it. A cookie of a sign-in started before Apple, with three parts or two, is GitHub's and signs in.
+// source of Apple's nonce, `next` where a sign-in returns (returns.js), and the purpose `signin`, or `link:<account id>`
+// for a link the account's page started. No script holds any of it. A cookie of a sign-in started before Apple, with
+// three parts or two, is GitHub's and signs in.
 export async function startLogin(request, env, { provider = 'github', next = 'playground', purpose = 'signin' } = {}) {
     const { configured, unset, authorizeUrl } = PROVIDERS[provider];
     if (!configured(env)) return Response.json({ error: unset }, { status: 503 });
@@ -138,7 +139,7 @@ export async function finishLogin(request, env, {
 }) {
     const [expected, secret, kept, started = 'github', purpose = 'signin'] = readCookie(request, STATE_COOKIE)?.split('.') ?? [];
     const { origin } = new URL(request.url);
-    const next = kept === 'account' || kept === 'device' ? kept : 'playground';
+    const next = isReturn(kept) ? kept : 'playground';
     const page = returnPage(origin, next);
     const done = (location, cookies = []) => redirect(location, [clearCookie(STATE_COOKIE), ...cookies]);
     const back = (result) => done(`${page}#login=${result}`);

@@ -1,5 +1,6 @@
 import extensionsCatalog from '../../../generated/extensions-catalog.js';
 import { CREATE_COMMAND, EXTENSIONS_URL, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const suffix = RELEASE.distTagSuffix;
@@ -17,11 +18,11 @@ export const extensionBlocks = (extensions) => {
             text: "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.",
         },
         ...(published.length > 0
-            ? [{ type: 'ul', items: published.map((extension) => `[${extension.name}](https://www.npmjs.com/package/${extension.name}): ${extension.summary}`) }]
+            ? [{ type: 'ul', items: published.map(({ name, summary }) => fill('[{name}](https://www.npmjs.com/package/{name}): {summary}', { name, summary }, ['summary'])) }]
             : []),
         {
             type: 'p',
-            text: `Every extension carries the npm keyword [crossbind-extension](${NPM_KEYWORD_SEARCH}), crossbind's own as well, and crossbind has not reviewed the ones others publish. \`${CREATE_COMMAND} -- my-extension Extension\` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog](${EXTENSIONS_URL}) lists crossbind's own.`,
+            text: fill("Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.", { search: NPM_KEYWORD_SEARCH, create: CREATE_COMMAND, catalog: EXTENSIONS_URL }),
         },
     ];
 };

@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { AGENT_PROMPT_PATH, SETUP_LINE } from '../data.js';
+import { AGENT_PROMPT_PATH, SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES } from '../data.js';
+import { useI18n } from '../i18n/context.jsx';
 import CommandChip from './CommandChip.jsx';
 
 // Native <dialog> so the focus trap, Escape handling and inertness come from the platform
 // rather than from hand-rolled key listeners. One line to paste: the instructions it points at do
 // the rest, the skill first and the integration after it.
 export default function PromptModal({ tokens, open, onClose }) {
+    const { t } = useI18n();
     const ref = useRef(null);
 
     useEffect(() => {
@@ -21,7 +23,7 @@ export default function PromptModal({ tokens, open, onClose }) {
             onClose={onClose}
             // A backdrop click lands on the dialog element itself, not on its children.
             onClick={(e) => { if (e.target === ref.current) onClose(); }}
-            aria-label="Agent setup"
+            aria-label={t('Agent setup')}
             className="prompt-dialog"
             style={{
                 width: 'min(760px, calc(100vw - 32px))',
@@ -46,12 +48,12 @@ export default function PromptModal({ tokens, open, onClose }) {
                     borderBottom: `1px solid ${tokens.border}`,
                 }}
                 >
-                    <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Agent setup</h2>
+                    <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>{t('Agent setup')}</h2>
                     <div style={{ flex: 1 }} />
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Close"
+                        aria-label={t('Close')}
                         style={{
                             background: 'transparent',
                             border: 'none',
@@ -69,13 +71,13 @@ export default function PromptModal({ tokens, open, onClose }) {
                 {/* minHeight:0 lets this flex child scroll instead of stretching the dialog past its cap. */}
                 <div style={{ overflow: 'auto', minHeight: 0, padding: 20 }}>
                     <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.55, color: tokens.textDim }}>
-                        Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:
+                        {t('Paste this into Claude Code, Codex, Cursor, Copilot or any coding agent:')}
                     </p>
-                    <CommandChip tokens={tokens} command={SETUP_LINE} primary />
+                    <CommandChip tokens={tokens} command={t(SETUP_LINE_TEMPLATE, SETUP_LINE_VALUES)} primary />
                     <p style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.55, color: tokens.textMuted }}>
-                        It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.
+                        {t('It installs the crossbind skill, adds crossbind to the project and checks one call from JavaScript.')}
                         {' '}
-                        <a href={AGENT_PROMPT_PATH} style={{ color: tokens.accentText }}>Read the instructions</a>
+                        <a href={AGENT_PROMPT_PATH} style={{ color: tokens.accentText }}>{t('Read the instructions')}</a>
                     </p>
                 </div>
             </div>

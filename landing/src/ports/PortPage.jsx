@@ -1,5 +1,6 @@
 import LibraryApps from '../apps/LibraryApps.jsx';
 import Article from '../guide/Article.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { PORTS_INDEX_HREF } from './pages.js';
 
@@ -40,6 +41,8 @@ export function DetailPage({ tokens, page, back, facts, children }) {
                             lineHeight: 1.02,
                             margin: '18px 0 14px',
                             color: tokens.text,
+                            // A package's name, as @crossbind/extension-react-native-ios, is wider than a phone.
+                            overflowWrap: 'anywhere',
                         }}
                     >
                         {page.title}
@@ -63,18 +66,19 @@ export function DetailPage({ tokens, page, back, facts, children }) {
 }
 
 export default function PortPage({ tokens, page }) {
+    const { t, href } = useI18n();
     const { port } = page;
     const apps = page.blocks.findIndex((block) => block.type === 'apps');
     const before = apps === -1 ? page.blocks : page.blocks.slice(0, apps);
     const after = apps === -1 ? [] : page.blocks.slice(apps + 1);
     const facts = (
         <>
-            <Fact tokens={tokens} label="Version" value={port.nativeVersion} />
-            <Fact tokens={tokens} label="License" value={port.license} href={port.licenseUrl} />
+            <Fact tokens={tokens} label={t('Version')} value={port.nativeVersion} />
+            <Fact tokens={tokens} label={t('License')} value={port.license} href={port.licenseUrl} />
         </>
     );
     return (
-        <DetailPage tokens={tokens} page={page} back={{ href: PORTS_INDEX_HREF, label: 'All libraries' }} facts={facts}>
+        <DetailPage tokens={tokens} page={page} back={{ href: href(PORTS_INDEX_HREF), label: t('All libraries') }} facts={facts}>
             <Article tokens={tokens} blocks={before} />
             {apps === -1 ? null : <LibraryApps tokens={tokens} family={port.family} name={port.name} />}
             <Article tokens={tokens} blocks={after} />

@@ -1,4 +1,5 @@
 import { CREATE_COMMAND, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const RANGE = `^${RELEASE.version}`;
@@ -25,7 +26,7 @@ export default {
         },
         {
             type: 'p',
-            text: `Each C++ type has a template: \`${CREATE_COMMAND} -- my-lib Library Prebuilt\`, with \`Source\` or \`CMake\` in place of \`Prebuilt\`.`,
+            text: fill('Each C++ type has a template: `{create} -- my-lib Library Prebuilt`, with `Source` or `CMake` in place of `Prebuilt`.', { create: CREATE_COMMAND }),
         },
 
         { type: 'h2', id: 'config', text: 'The package config' },

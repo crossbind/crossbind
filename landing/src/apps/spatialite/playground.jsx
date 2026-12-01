@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
-import { grouped, Meta, Placeholder, Stat } from '../controls.jsx';
-import { BACKDROP, boundsOf, counted, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
+import { counted, grouped, Meta, Placeholder, Stat } from '../controls.jsx';
+import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
 
 const TABLE_ROWS = 50;
 
 function Chips({ tokens, items, active, onPick }) {
+    const { t } = useI18n();
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {items.map((item) => (
@@ -25,7 +28,7 @@ function Chips({ tokens, items, active, onPick }) {
                         cursor: 'pointer',
                     }}
                 >
-                    {item.label}
+                    {t(item.label)}
                 </button>
             ))}
         </div>
@@ -34,16 +37,19 @@ function Chips({ tokens, items, active, onPick }) {
 
 const isGeometry = (value) => Boolean(value && typeof value === 'object' && value.geometry);
 
-function cellText(value) {
+function cellText(value, lang) {
     if (value === null) return 'NULL';
     if (isGeometry(value)) return `${value.type} · SRID ${value.srid}`;
-    if (typeof value === 'object') return `BLOB · ${grouped(value.blob)} B`;
+    if (typeof value === 'object') return `BLOB · ${grouped(value.blob, lang)} B`;
     const text = String(value);
     return text.length > 120 ? `${text.slice(0, 120)}…` : text;
 }
 
 function ResultTable({ tokens, result }) {
-    if (!result.columns.length) return <Meta tokens={tokens} flush>{`${counted(result.statements, 'statement')} ran; none returned rows.`}</Meta>;
+    const { lang, t } = useI18n();
+    if (!result.columns.length) {
+        return <Meta tokens={tokens} flush>{counted(t, lang, result.statements, msg('{count} statement ran; none returned rows.'), msg('{count} statements ran; none returned rows.'))}</Meta>;
+    }
     const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'left' };
     return (
         <div style={{ maxHeight: 280, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
@@ -62,7 +68,7 @@ function ResultTable({ tokens, result }) {
                         <tr key={rowIndex}>
                             {row.map((value, position) => (
                                 <td key={position} style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'right' : 'left', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}>
-                                    {cellText(value)}
+                                    {cellText(value, lang)}
                                 </td>
                             ))}
                         </tr>
@@ -138,6 +144,7 @@ const result = JSON.parse(await playground.run(\`
 // result.rows[0]: [164, 497, { geometry: { type: 'Polygon', ... }, type: 'POLYGON', srid: 4326 }]`;
 
 export function SqlPlayground({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [sql, setSql] = useState(PRESETS[0].sql);
     const [active, setActive] = useState(PRESETS[0].id);
     const [state, run] = useNativeTask(load);
@@ -166,12 +173,12 @@ export function SqlPlayground({ tokens, index, load }) {
             id="spatialite-playground"
             index={index}
             status={state.status}
-            pitch="PostGIS-style SQL in a SpatiaLite database inside this tab, over 2,000 points of interest generated around twelve Turkish cities. Pick a query or write your own: a spatial join through the R*Tree index, nearest neighbours with KNN2, buffers merged with ST_Union, Voronoi cells, a transform to UTM. Every geometry the query returns is drawn above its rows."
+            pitch={t('PostGIS-style SQL in a SpatiaLite database inside this tab, over 2,000 points of interest generated around twelve Turkish cities. Pick a query or write your own: a spatial join through the R*Tree index, nearest neighbours with KNN2, buffers merged with ST_Union, Voronoi cells, a transform to UTM. Every geometry the query returns is drawn above its rows.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div>
-                        <Label tokens={tokens}>QUERIES</Label>
+                        <Label tokens={tokens}>{t('QUERIES')}</Label>
                         <Chips tokens={tokens} items={PRESETS} active={active} onPick={pick} />
                     </div>
                     <label style={{ display: 'block', minWidth: 0 }}>
@@ -189,11 +196,11 @@ export function SqlPlayground({ tokens, index, load }) {
                     </label>
                     <div>
                         <RunButton tokens={tokens} busy={state.status === 'running'} onClick={() => execute(sql)}>
-                            Run the query
+                            {t('Run the query')}
                         </RunButton>
                     </div>
                     <Meta tokens={tokens} flush>
-                        Tables: pois (id, kind, city, geom), hexagons (id, geom) and cities (id, name, geom), all in EPSG:4326, with spatial indexes on pois and hexagons.
+                        {t('Tables: pois (id, kind, city, geom), hexagons (id, geom) and cities (id, name, geom), all in EPSG:4326, with spatial indexes on pois and hexagons.')}
                     </Meta>
                 </div>
             }
@@ -204,24 +211,33 @@ export function SqlPlayground({ tokens, index, load }) {
                     <div style={{ display: 'grid', gap: 14 }}>
                         {done.drawing ? (
                             <div style={{ display: 'grid', gap: 8 }}>
-                                <GeoMap tokens={tokens} view={done.drawing.view} layers={done.drawing.layers} label={`${counted(done.drawing.count, 'geometry')} from the query`} />
+                                <GeoMap
+                                    tokens={tokens}
+                                    view={done.drawing.view}
+                                    layers={done.drawing.layers}
+                                    label={counted(t, lang, done.drawing.count, msg('{count} geometry from the query'), msg('{count} geometries from the query'))}
+                                />
                                 <Meta tokens={tokens} flush>
-                                    {`${done.drawing.geographic ? 'Longitude and latitude; the grey dots are the 2,000 points.' : 'Projected coordinates, in metres.'}${done.drawing.weight ? ` Shaded by ${done.drawing.weight}.` : ''}`}
+                                    {`${done.drawing.geographic ? t('Longitude and latitude; the grey dots are the 2,000 points.') : t('Projected coordinates, in metres.')}${
+                                        done.drawing.weight ? ` ${t('Shaded by {column}.', { column: done.drawing.weight })}` : ''
+                                    }`}
                                 </Meta>
                             </div>
                         ) : (
-                            <Meta tokens={tokens} flush>The result has no geometry to draw.</Meta>
+                            <Meta tokens={tokens} flush>{t('The result has no geometry to draw.')}</Meta>
                         )}
                         <Stats>
-                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total)} label={done.result.total === 1 ? 'row' : 'rows'} />
-                            <Stat tokens={tokens} size={24} value={grouped(done.drawing?.count ?? 0)} label="geometries drawn" />
-                            <Stat tokens={tokens} size={24} value={once(done.ms)} label="query in this tab" />
+                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total, lang)} label={done.result.total === 1 ? t('row') : t('rows')} />
+                            <Stat tokens={tokens} size={24} value={grouped(done.drawing?.count ?? 0, lang)} label={t('geometries drawn')} />
+                            <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('query in this tab')} />
                         </Stats>
                         <ResultTable tokens={tokens} result={done.result} />
-                        {done.result.total > TABLE_ROWS ? <Meta tokens={tokens} flush>{`The table shows the first ${TABLE_ROWS} of ${grouped(done.result.total)} rows.`}</Meta> : null}
+                        {done.result.total > TABLE_ROWS ? (
+                            <Meta tokens={tokens} flush>{t('The table shows the first {count} of {total} rows.', { count: TABLE_ROWS, total: grouped(done.result.total, lang) })}</Meta>
+                        ) : null}
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Run a query to see its rows and draw its geometries.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Run a query to see its rows and draw its geometries.')}</Placeholder>
                 )
             }
             code={[

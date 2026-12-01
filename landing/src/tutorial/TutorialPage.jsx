@@ -7,6 +7,8 @@ import {
 } from '../components/turbo.jsx';
 import { PLAYGROUND_URL } from '../data.js';
 import Article from '../guide/Article.jsx';
+import { useI18n } from '../i18n/context.jsx';
+import { msg } from '../i18n/index.js';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { TUTORIAL_PAGES, TUTORIAL_SECTIONS } from '../pages/tutorial.js';
 import {
@@ -34,8 +36,8 @@ import { positionOf } from '../../../tooling/learn/src/sections.js';
 // reading through the tutorial never needs a compile. The columns and their breakpoints are in styles.css.
 
 const DRAFT_KEY = 'crossbind.tutorial.project';
-const RESET_QUESTION = 'Discard your changes to this step?';
-const REPLACE_QUESTION = 'Replace your changes to this sample in the playground?';
+const RESET_QUESTION = msg('Discard your changes to this step?');
+const REPLACE_QUESTION = msg('Replace your changes to this sample in the playground?');
 // The hero's line, closer than the playground's, so a lesson's header and its main.js both show whole.
 const LINE = 20;
 const MENU_COLUMNS = 2;
@@ -56,13 +58,17 @@ const textOf = (project, file) => (file === CONFIG ? configOf(project) : project
 const windowHeight = (text) => fitHeight(text, LINE) + 14;
 
 export default function TutorialPage({ tokens, page }) {
+    const i18n = useI18n();
+    const { lang, t, href } = i18n;
     const sample = findSample(page.sample);
     const tabs = tabsOf(sample.project);
     const [file, setOpenFile] = useState(tabs[0].id);
     const [drafts, setDrafts] = useState({});
     const [restored, setRestored] = useState(false);
     const service = useSession({ lazy: true });
-    const runner = useRunner({ compile: service.compile, canCompile: service.canCompile, prebuilt: samplePrebuilt });
+    const runner = useRunner({
+        compile: service.compile, canCompile: service.canCompile, prebuilt: samplePrebuilt, i18n,
+    });
     const output = useRef(null);
     const project = projectOf(sample, drafts[sample.id]);
     const edited = Boolean(drafts[sample.id]);
@@ -70,10 +76,13 @@ export default function TutorialPage({ tokens, page }) {
     const idle = restored && runner.phase === 'idle';
     const ready = idle && (prebuilt || service.canCompile);
     const runOff = idle && !ready
-        ? runOffReason({ prebuilt, session: service.session, canReset: edited && hasPrebuilt(samplePrebuilt(sample.id)) })
+        ? runOffReason({
+            prebuilt, session: service.session, canReset: edited && hasPrebuilt(samplePrebuilt(sample.id)), i18n,
+        })
         : null;
     const index = TUTORIAL_PAGES.findIndex((step) => step.path === page.path);
     const position = positionOf(TUTORIAL_SECTIONS, page.path);
+    const near = (step) => step && { title: t(step.title), href: href(step.href) };
     // The last step's "where to go next" sits with the links to the other steps, after the output.
     const onwardAt = page.blocks.findIndex((block) => block.id === 'next');
     const lesson = onwardAt === -1 ? page.blocks : page.blocks.slice(0, onwardAt);
@@ -107,7 +116,7 @@ export default function TutorialPage({ tokens, page }) {
     };
 
     function reset() {
-        if (!window.confirm(RESET_QUESTION)) return;
+        if (!window.confirm(t(RESET_QUESTION))) return;
         setDrafts((current) => without(current, sample.id));
         updateDrafts(DRAFT_KEY, SAMPLES, (store) => ({ ...store, drafts: without(store.drafts, sample.id) }));
         // The button goes with the draft, so focus moves to the open file's tab.
@@ -118,7 +127,7 @@ export default function TutorialPage({ tokens, page }) {
     function openInPlayground(event) {
         const draft = drafts[sample.id];
         if (!draft) return;
-        if (replacesEdits(readDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES).drafts, sample, draft) && !window.confirm(REPLACE_QUESTION)) {
+        if (replacesEdits(readDrafts(PLAYGROUND_DRAFT_KEY, SAMPLES).drafts, sample, draft) && !window.confirm(t(REPLACE_QUESTION))) {
             event.preventDefault();
             return;
         }
@@ -134,7 +143,7 @@ export default function TutorialPage({ tokens, page }) {
 
     return (
         <main id="content" className="tutorial-page" style={{ padding: '28px var(--content-x) 20px' }}>
-            <nav aria-label="Tutorial contents" className="tutorial-rail">
+            <nav aria-label={t('Tutorial contents')} className="tutorial-rail">
                 <Contents tokens={tokens} sections={TUTORIAL_SECTIONS} path={page.path} />
             </nav>
 
@@ -142,13 +151,13 @@ export default function TutorialPage({ tokens, page }) {
                 <NavMenu
                     tokens={tokens}
                     className="tutorial-menu"
-                    label={`TUTORIAL · ${position.section.toUpperCase()} ${position.step} OF ${position.steps}`}
+                    label={t('Tutorial · {section} {step} of {steps}', { section: t(position.section), step: position.step, steps: position.steps }).toLocaleUpperCase(lang)}
                     style={{ width: 'fit-content', margin: '-4px 0 10px -8px' }}
                     summaryStyle={{ padding: '4px 8px', fontFamily: tokens.mono, fontSize: 11, letterSpacing: 1.2, color: tokens.textMuted }}
                     // Under the sticky header (z-index 5), so a page scrolled with the list open slides it beneath.
                     panelStyle={{ padding: '16px 20px 16px 26px', zIndex: 4 }}
                 >
-                    <nav aria-label="Tutorial contents">
+                    <nav aria-label={t('Tutorial contents')}>
                         <Contents tokens={tokens} sections={TUTORIAL_SECTIONS} path={page.path} columns={MENU_COLUMNS} />
                     </nav>
                 </NavMenu>
@@ -159,34 +168,33 @@ export default function TutorialPage({ tokens, page }) {
                 <Article tokens={tokens} blocks={lesson} />
             </article>
 
-            <section aria-label="Code" className="tutorial-desk" onKeyDown={onKeyDown} style={{ ...desk, background: TURBO.blue, color: TURBO.yellow }}>
-                <TurboMenu tokens={tokens} label="Files" tabs={tabs} panelId="tutorial-file" active={file} onSelect={setOpenFile}>
+            <section aria-label={t('Code')} className="tutorial-desk" onKeyDown={onKeyDown} style={{ ...desk, background: TURBO.blue, color: TURBO.yellow }}>
+                <TurboMenu tokens={tokens} label={t('Files')} tabs={tabs} panelId="tutorial-file" active={file} onSelect={setOpenFile}>
                     {edited && (
                         <button type="button" onClick={reset} disabled={runner.phase !== 'idle'} className="tap-target turbo-action" style={{ marginLeft: 'auto', padding: '0 8px', border: 'none', font: 'inherit', color: TURBO.black, cursor: 'pointer' }}>
-                            Reset
+                            {t('Reset')}
                         </button>
                     )}
                     <TurboMenuLink
-                        href={`${PLAYGROUND_URL}?sample=${sample.id}`}
+                        href={href(`${PLAYGROUND_URL}?sample=${sample.id}`)}
                         onClick={openInPlayground}
                         onAuxClick={(event) => { if (event.button === 1) openInPlayground(event); }}
-                        aria-label="Open in playground"
-                        lead="Open"
-                        rest=" in playground"
+                        label={t('Open in playground')}
+                        short={t('Open')}
                         style={edited ? { marginLeft: 0 } : undefined}
                     />
                 </TurboMenu>
                 <div className="tutorial-windows">
-                    <TurboWindow title={shortName(file)} number="1" label={`Editor, ${shortName(file)}`} className="playground-pane tutorial-window" style={{ '--window-h': `${tabbedHeight}px` }}>
+                    <TurboWindow title={shortName(file)} number="1" label={t('Editor, {name}', { name: shortName(file) })} className="playground-pane tutorial-window" style={{ '--window-h': `${tabbedHeight}px` }}>
                         <div role="tabpanel" id="tutorial-file" aria-labelledby={`tutorial-file-${file}`} style={{ flex: 1, minHeight: 0, paddingTop: 8 }}>
                             {file === CONFIG ? (
-                                <Editor key={`${sample.id}/${CONFIG}`} tokens={turbo} label={`${CONFIG}, written from the packages`} value={configOf(project)} onChange={() => {}} lineHeight={desk.lineHeight} fill readOnly />
+                                <Editor key={`${sample.id}/${CONFIG}`} tokens={turbo} label={t('{file}, written from the packages', { file: CONFIG })} value={configOf(project)} onChange={() => {}} lineHeight={desk.lineHeight} fill readOnly />
                             ) : (
                                 <Editor key={`${sample.id}/${file}`} tokens={turbo} label={file} value={project.files[file] ?? ''} onChange={edit(file)} lineHeight={desk.lineHeight} fill />
                             )}
                         </div>
                     </TurboWindow>
-                    <TurboWindow title={MAIN} number="2" label={`Editor, ${MAIN}`} className="playground-pane tutorial-window tutorial-main" style={{ '--window-h': `${mainHeight}px` }}>
+                    <TurboWindow title={MAIN} number="2" label={t('Editor, {name}', { name: MAIN })} className="playground-pane tutorial-window tutorial-main" style={{ '--window-h': `${mainHeight}px` }}>
                         <div style={{ flex: 1, minHeight: 0, paddingTop: 8 }}>
                             <Editor key={`${sample.id}/${MAIN}`} tokens={turbo} label={MAIN} value={project.files[MAIN] ?? ''} onChange={edit(MAIN)} lineHeight={desk.lineHeight} fill />
                         </div>
@@ -212,14 +220,14 @@ export default function TutorialPage({ tokens, page }) {
                 <div ref={service.check} />
                 {runner.notice && <Notice tokens={tokens} notice={runner.notice} canSignIn={Boolean(service.session?.canSignIn)} away style={{ margin: '0 0 12px' }} />}
                 <div ref={output} className="tutorial-output" style={{ ...desk, background: TURBO.black }}>
-                    <TurboWindow title="Output" number={runInfo(runner.lastRun, '') || null} background={TURBO.black} className="playground-pane" style={{ flex: 1 }}>
+                    <TurboWindow title={t('Output')} number={runInfo(runner.lastRun, { short: true, i18n }) || null} background={TURBO.black} className="playground-pane" style={{ flex: 1 }}>
                         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '10px 14px' }}>
-                            <ConsoleLines tokens={turboOutputTokens(tokens)} lines={runner.lines} buildLog={runner.buildLog} />
+                            <ConsoleLines tokens={turboOutputTokens(tokens)} lines={runner.lines} buildLog={runner.buildLog} i18n={i18n} />
                         </div>
                     </TurboWindow>
                 </div>
                 {onward.length > 0 && <Article tokens={tokens} blocks={onward} />}
-                <PrevNext tokens={tokens} label="Tutorial steps" prev={TUTORIAL_PAGES[index - 1]} next={TUTORIAL_PAGES[index + 1]} style={{ marginTop: 14, paddingTop: 0, borderTop: 'none' }} />
+                <PrevNext tokens={tokens} label={t('Tutorial steps')} prev={near(TUTORIAL_PAGES[index - 1])} next={near(TUTORIAL_PAGES[index + 1])} style={{ marginTop: 14, paddingTop: 0, borderTop: 'none' }} />
             </div>
         </main>
     );

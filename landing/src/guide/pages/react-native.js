@@ -1,4 +1,5 @@
 import { CREATE_COMMAND, REPO_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 
 const tag = RELEASE.distTagSuffix;
@@ -65,7 +66,7 @@ export default function App() {
         },
         {
             type: 'p',
-            text: `To start from a template instead: \`${CREATE_COMMAND} -- my-app Mobile "React Native" "Native CLI"\`, or \`Expo\` as the last argument.`,
+            text: fill('To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.', { create: CREATE_COMMAND }),
         },
 
         { type: 'h2', id: 'metro', text: 'Metro' },

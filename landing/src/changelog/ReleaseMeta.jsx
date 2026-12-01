@@ -1,4 +1,5 @@
 import { Pill } from '../components/ui.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { CHANNEL_LABEL, formatPublishedAt } from './format.js';
 
 function MetaLink({
@@ -19,7 +20,8 @@ function MetaLink({
 }
 
 export default function ReleaseMeta({ tokens, release }) {
-    const channel = CHANNEL_LABEL[release.channel];
+    const { lang, t } = useI18n();
+    const channel = t(CHANNEL_LABEL[release.channel]);
     return (
         <div style={{
             display: 'flex',
@@ -31,8 +33,8 @@ export default function ReleaseMeta({ tokens, release }) {
             color: tokens.textDim,
         }}
         >
-            <Pill tokens={tokens}>{release.prerelease ? `${channel} · prerelease` : channel}</Pill>
-            <span>{`Published ${formatPublishedAt(release.publishedAt)}`}</span>
+            <Pill tokens={tokens}>{release.prerelease ? t('{channel} · prerelease', { channel }) : channel}</Pill>
+            <span>{t('Published {date}', { date: formatPublishedAt(release.publishedAt, lang) })}</span>
             <MetaLink tokens={tokens} href={release.npmUrl} external>npm</MetaLink>
             <MetaLink tokens={tokens} href={release.githubReleaseUrl} external>GitHub Release</MetaLink>
         </div>

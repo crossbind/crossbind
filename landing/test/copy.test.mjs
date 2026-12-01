@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { HERO_TERMINAL, SITE_TITLE } from '../src/data.js';
+import { HERO_TERMINAL, OG_IMAGE_ALT, SITE_TITLE } from '../src/data.js';
 import { GUIDE_PAGES } from '../src/guide/nav.js';
 import { markdownPages } from '../src/llms/index.js';
 import { SUMMARY } from '../src/llms/overview.js';
@@ -68,12 +68,16 @@ test('the not-found page is titled like every other page', () => {
 test('the hero headline, the page title, the share image text and the README say the same thing', () => {
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
     const page = read('../index.html');
-    // "JS apps" and "as needed" stay together, so a narrow screen never leaves a lone word on a line.
-    assert.match(read('../src/sections/Hero.jsx'), /Build and ship JS&nbsp;apps\.\s*<br \/>\s*<span[^>]*>Add C\+\+ and Rust as&nbsp;needed\.<\/span>/);
-    assert.equal(SITE_TITLE, 'crossbind · build and ship JS apps, add C++ and Rust as needed');
+    // "agent era" stays together, so a narrow screen never leaves a lone word on a line.
+    assert.ok(read('../src/sections/Hero.jsx').includes(String.raw`t('The app platform\nfor the agent\u00a0era')`));
+    assert.equal(SITE_TITLE, 'crossbind · the app platform for the agent era');
     assert.ok(page.includes(`<title>${SITE_TITLE}</title>`));
-    assert.ok(page.includes('<meta property="og:image:alt" content="crossbind: build and ship JS apps, add C++ and Rust as needed" />'));
-    assert.ok(read('../../core/crossbind/README.md').includes('<strong>Build and ship JS apps. Add C++ and Rust as needed.</strong>'));
+    // Written per page by main.jsx, in the page's language; a copy in the template would sit beside it.
+    assert.equal(OG_IMAGE_ALT, 'crossbind: the app platform for the agent era');
+    assert.ok(!page.includes('og:image:alt'));
+    // So is the image, which says the headline in the page's language.
+    assert.doesNotMatch(page, /property="og:image"|name="twitter:image"/);
+    assert.ok(read('../../core/crossbind/README.md').includes('<strong>The app platform for the agent era</strong>'));
 });
 
 test('the hero terminal types only commands docs/api documents, each under the kind of project it is for', () => {
@@ -88,9 +92,10 @@ test('the hero terminal types only commands docs/api documents, each under the k
 
 test('the code window links the playground as "Try in Playground", and as "Try" alone on a phone', () => {
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-    assert.match(read('../src/sections/Hero.jsx'), /<TurboMenuLink[^>]*aria-label="Try in Playground"[^>]*lead="Try"[^>]*rest=" in Playground"/);
-    assert.match(read('../src/components/turbo.jsx'), /\{lead\}\s*<span className="turbo-link-rest">\{rest\}<\/span>/);
-    assert.match(read('../src/styles.css'), /\.turbo-link-rest \{\s*display: none;\s*\}/);
+    assert.match(read('../src/sections/Hero.jsx'), /<TurboMenuLink[^>]*label=\{t\('Try in Playground'\)\}[^>]*short=\{t\('Try'\)\}/);
+    assert.match(read('../src/components/turbo.jsx'), /aria-label=\{label\}[\s\S]*<span className="turbo-link-label">\{label\}<\/span>\s*<span className="turbo-link-short" aria-hidden="true">\{short\}<\/span>/);
+    assert.match(read('../src/styles.css'), /\.turbo-link-short \{\s*display: none;\s*\}/);
+    assert.match(read('../src/styles.css'), /@media \(max-width: 480px\) \{[^@]*\.turbo-link-label \{\s*display: none;\s*\}\s*\.turbo-link-short \{\s*display: inline;\s*\}/);
 });
 
 test('the summary agents read names the apps the headline promises', () => {

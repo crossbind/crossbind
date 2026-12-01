@@ -1,9 +1,32 @@
+import { useI18n } from '../i18n/context.jsx';
+import { DEFAULT_LANGUAGE, localeOf } from '../i18n/index.js';
 import { fieldStyle, Label } from './AppCard.jsx';
 
 // The small controls and readouts every library app shares. Nothing here reaches for the DOM
 // outside an event handler, so the pages still prerender.
 
-export const grouped = (value) => Number(value).toLocaleString('en-US');
+// A number grouped the way the page's language writes it: 50,000 in English, 50.000 in Turkish.
+export const grouped = (value, lang = DEFAULT_LANGUAGE) => Number(value).toLocaleString(localeOf(lang));
+
+// A number written as text, as toFixed and toPrecision write it, with the language's decimal mark: 1.07, or 1,07 in Turkish.
+const separatorOf = (lang) => (1.5).toLocaleString(localeOf(lang)).charAt(1);
+export const marked = (text, lang = DEFAULT_LANGUAGE) => String(text).replace('.', separatorOf(lang));
+export const decimal = (value, digits, lang = DEFAULT_LANGUAGE) => marked(Number(value).toFixed(digits), lang);
+
+// A share as a percentage in the language's way: 65.4% in English, %65,4 in Turkish.
+export const percent = (fraction, lang = DEFAULT_LANGUAGE, digits = 1) => new Intl.NumberFormat(localeOf(lang), { style: 'percent', maximumFractionDigits: digits }).format(fraction);
+
+// A value to `digits` significant digits, trailing zeros dropped, in the language's digits: 0.25 in English, 0,25 in Turkish.
+export const precise = (value, digits, lang = DEFAULT_LANGUAGE) => Number(value).toLocaleString(localeOf(lang), { maximumSignificantDigits: digits, useGrouping: false });
+
+// Two numbers that belong together, as a coordinate's: "28.2, 41.5", or "28,2; 41,5" where the comma is the decimal mark.
+export const pair = (t, x, y) => t('{x}, {y}', { x, y });
+
+// Inline code in a translated hint keeps the plain monospace look it had as JSX.
+export const PLAIN_CODE = { background: 'none', border: 'none', borderRadius: 0, padding: 0, fontSize: 'inherit' };
+
+// A count and its noun from one of two templates, "1 file" or "3 files", the count in the language's digits.
+export const counted = (t, lang, count, one, many, values) => t(count === 1 ? one : many, { ...values, count: grouped(count, lang) });
 
 // A Blob keeps its own type; bytes and strings are wrapped in one of `type`.
 export function download(data, name, type = 'application/octet-stream') {
@@ -100,6 +123,7 @@ export function Stat({ tokens, value, label, accent, warn, size = 28 }) {
 }
 
 export function Bars({ tokens, rows }) {
+    const { lang } = useI18n();
     const largest = Math.max(...rows.map((row) => row.bytes));
     return (
         <div style={{ display: 'grid', gap: 11 }}>
@@ -107,7 +131,7 @@ export function Bars({ tokens, rows }) {
                 <div key={row.label}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 12.5, color: tokens.textDim, marginBottom: 5 }}>
                         <span>{row.label}</span>
-                        <span style={{ fontFamily: tokens.mono, color: row.highlight ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{row.detail ?? `${grouped(row.bytes)} B`}</span>
+                        <span style={{ fontFamily: tokens.mono, color: row.highlight ? tokens.accentText : tokens.textDim, whiteSpace: 'nowrap' }}>{row.detail ?? `${grouped(row.bytes, lang)} B`}</span>
                     </div>
                     <div style={{ height: 10, borderRadius: 5, background: tokens.pillBg, border: `1px solid ${tokens.border}`, overflow: 'hidden' }}>
                         <div style={{ width: `${Math.max(0.5, (row.bytes / largest) * 100)}%`, height: '100%', background: row.highlight ? tokens.accent : tokens.textMuted }} />

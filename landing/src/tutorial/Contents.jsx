@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { SideHeading, SideLink } from '../components/side.jsx';
+import { useI18n } from '../i18n/context.jsx';
 import { contentsColumns } from '../../../tooling/learn/src/sections.js';
 
 // The tutorial's contents: every step under its section, numbered, so a reader sees all there is and jumps to any of
@@ -13,11 +14,12 @@ const LINK = { padding: '2px 0 2px 10px' };
 const CURRENT = { ...LINK, fontWeight: 600 };
 
 function Sections({ tokens, sections, path }) {
+    const { t, href } = useI18n();
     return sections.map((section, index) => (
         <Fragment key={section.label}>
-            <SideHeading tokens={tokens} number={section.number} style={index === 0 ? FIRST_HEADING : HEADING}>{section.label}</SideHeading>
+            <SideHeading tokens={tokens} number={section.number} style={index === 0 ? FIRST_HEADING : HEADING}>{t(section.label)}</SideHeading>
             {section.pages.map((page) => (
-                <SideLink key={page.path} tokens={tokens} href={page.href} label={page.title} number={page.number} active={page.path === path} style={page.path === path ? CURRENT : LINK} />
+                <SideLink key={page.path} tokens={tokens} href={href(page.href)} label={t(page.title)} number={page.number} active={page.path === path} style={page.path === path ? CURRENT : LINK} />
             ))}
         </Fragment>
     ));

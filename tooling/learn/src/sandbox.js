@@ -1,4 +1,5 @@
 import { ImportError, prepareModules } from './modules.js';
+import { ENGLISH } from './text.js';
 
 export const SANDBOX_URL = '/playground/sandbox.html';
 const RUN_TIMEOUT_MS = 20_000;
@@ -54,11 +55,15 @@ export function runClock(onTimeout, ms = RUN_TIMEOUT_MS) {
 // { stream, text } per printed line. `relay(name, options)`, where given, answers what the frame's `learn.call` asks:
 // the frame then has `learn`, and its run's clock stops while a call waits. Returns { done, stop }; `done` settles with
 // 'done', 'error', 'timeout' or 'stopped', after which the frame is gone and an answer still to come goes nowhere.
-export function runInSandbox({ js, wasm, imports, code, scripts, onOutput, relay }) {
+export function runInSandbox({
+    js, wasm, imports, code, scripts, onOutput, relay, i18n = ENGLISH,
+}) {
     const token = randomToken();
     let modules;
     try {
-        modules = prepareModules({ code, imports, token, scripts });
+        modules = prepareModules({
+            code, imports, token, scripts, i18n,
+        });
     } catch (error) {
         if (!(error instanceof ImportError)) throw error;
         onOutput({ stream: 'error', text: error.message });
@@ -69,14 +74,14 @@ export function runInSandbox({ js, wasm, imports, code, scripts, onOutput, relay
     // No device of its page's: a web view hands a frame's own request to the app as its page's.
     frame.setAttribute('allow', "camera 'none'; microphone 'none'; display-capture 'none'; geolocation 'none'; clipboard-read 'none'");
     frame.setAttribute('referrerpolicy', 'no-referrer');
-    frame.title = 'Playground sandbox';
+    frame.title = i18n.t('Playground sandbox');
     frame.hidden = true;
     frame.src = SANDBOX_URL;
 
     let finish;
     const done = new Promise((resolve) => {
         const clock = runClock(() => {
-            onOutput({ stream: 'error', text: `Stopped after ${RUN_TIMEOUT_MS / 1000} s.` });
+            onOutput({ stream: 'error', text: i18n.t('Stopped after {seconds} s.', { seconds: RUN_TIMEOUT_MS / 1000 }) });
             finish('timeout');
         });
         const answer = (id, answered) => {

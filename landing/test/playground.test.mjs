@@ -61,7 +61,7 @@ test('the playground always opens in the Turbo look and nothing leads to the mod
 
 test('Run closes the Turbo menu bar, after File, Packages and Samples', () => {
     const bar = source('../src/playground/TurboBar.jsx');
-    const at = (label) => bar.indexOf(`<Hotkey>${label}</Hotkey>`);
+    const at = (label) => bar.indexOf(`<Hotkey>{t('${label}')}</Hotkey>`);
     const labels = ['Run', 'Samples', 'Packages', 'File'].filter((label) => at(label) >= 0);
     assert.deepEqual(labels.toSorted((a, b) => at(a) - at(b)), ['File', 'Packages', 'Samples', 'Run']);
 });
@@ -80,7 +80,7 @@ test('the hero shows the hero sample in the 66 characters its code column holds;
 
 test("the package dialog's close box is a button that closes it, as Turbo Vision's was, and comes last so the search keeps the opening focus", () => {
     const dialog = readFileSync(new URL('../src/playground/PackageDialog.jsx', import.meta.url), 'utf8');
-    const closeBox = dialog.search(/<button type="button" onClick=\{onClose\} aria-label="Close" className="turbo-close"[^>]*>\s*\[<span>■<\/span>\]/);
+    const closeBox = dialog.search(/<button type="button" onClick=\{onClose\} aria-label=\{t\('Close'\)\} className="turbo-close"[^>]*>\s*\[<span>■<\/span>\]/);
     assert.ok(closeBox > 0);
     assert.ok(closeBox > dialog.indexOf('type="search"'));
     // Its mark lightens on the hover's green, or the green square would vanish into it.
@@ -119,9 +119,9 @@ test('/device and /device/ lead to the device page on crossbind cloud', () => {
 test('the playground signs in on crossbind cloud\'s account page, which offers each way in and comes back to it, and deletes the account there', () => {
     const client = source('../src/playground/client.js');
 
-    assert.ok(client.includes('export const LOGIN_URL = `${CLOUD_URL}/login?next=playground`;'));
-    assert.ok(source('../src/playground/parts.jsx').includes("{away ? 'Sign in on the playground' : 'Sign in'}"));
+    assert.ok(client.includes("export const loginUrl = (lang) => `${CLOUD_URL}/login?next=${lang === DEFAULT_LANGUAGE ? 'playground' : `playground-${lang}`}`;"));
+    assert.ok(source('../src/playground/parts.jsx').includes("{away ? t('Sign in on the playground') : t('Sign in')}"));
     assert.ok(client.includes('export const ACCOUNT_URL = `${CLOUD_URL}/login`;'));
     assert.ok(!client.includes('delete-account'));
-    assert.match(source('../src/playground/parts.jsx'), /<a href=\{ACCOUNT_URL\}[^>]*>Delete account<\/a>/);
+    assert.match(source('../src/playground/parts.jsx'), /<a href=\{ACCOUNT_URL\}[^>]*>\{t\('Delete account'\)\}<\/a>/);
 });

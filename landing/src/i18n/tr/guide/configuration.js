@@ -1,0 +1,103 @@
+// The guide's "Configuration" page (src/guide/pages/configuration.js) in Turkish, keyed by its English.
+export default {
+    'Configuration':
+        'Yapılandırma',
+    'Everything crossbind.config.js can declare, and how its paths resolve.':
+        'crossbind.config.js dosyasının bildirebildiği her şey ve yollarının nasıl çözümlendiği.',
+    '`crossbind.config.js` sits at your project root and configures the build. Runtime options go to `initNative(opts)` instead. Most projects need only the lines below.':
+        '`crossbind.config.js` proje kökünüzde durur ve derlemeyi yapılandırır. Çalışma zamanı seçenekleri ise `initNative(opts)` çağrısına verilir. Çoğu projenin yalnızca aşağıdaki satırlara ihtiyacı vardır.',
+    'The minimum':
+        'En az gereken',
+    'Always set paths.config':
+        'paths.config değerini her zaman belirleyin',
+    'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
+        'Göreli yollar bu dosyadan çözümlenir. O olmadan, başka bir klasörden başlatılan bir derleme kaynaklarınızı yanlış yerde arar.',
+    'Identity and dependencies':
+        'Kimlik ve bağımlılıklar',
+    'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
+        'Çıktının (`lib<name>.a`) ve tarayıcı klasörünün (`/opfs/<name>/`) adını belirler.',
+    'your package name':
+        'paketinizin adı',
+    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
+        "Diğer paketlerin yapılandırmaları; her biri `@crossbind/port-*-wasm/crossbind.config.js` gibi bir platform varyantından, derlediğiniz her platform için bir tane olacak şekilde içe aktarılır. Onların kendi bağımlılıkları da gelir; çok iş parçacıklı bir bağımlılık derlemenizi `mt` yapar ([İş parçacıkları ve worker'lar](/guide/threading/#mt)).",
+    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
+        "Projenin npm dışından aldıkları: `packages.cargo`, `cargo:` içe aktarmalarının crate'lerini (crate adı ve Cargo bağımlılık tanımı), `packages.conan` da `conan:` içe aktarmalarının paketlerini tutar. Bkz. [Rust](/guide/rust/) ve [Conan](/guide/conan/).",
+    'Paths':
+        'Yollar',
+    'Always `import.meta.url`.':
+        'Her zaman `import.meta.url`.',
+    'The project root.':
+        'Proje kökü.',
+    'the folder of `config`':
+        '`config` dosyasının klasörü',
+    'A root above the project, for a monorepo (see below).':
+        'Bir monorepo için projenin üstünde bir kök (aşağıya bakın).',
+    'The C++ source roots, **an array**. Their order sets include precedence.':
+        'C++ kaynak kökleri, **bir dizi**. Sıraları include önceliğini belirler.',
+    'The build cache.':
+        'Derleme önbelleği.',
+    'The staging folder.':
+        'Hazırlık klasörü.',
+    'Where the built files go.':
+        'Derlenen dosyaların gittiği yer.',
+    'the same as `build`':
+        '`build` ile aynı',
+    'Set them only when your layout differs.':
+        'Yalnızca düzeniniz farklıysa belirleyin.',
+    'derived from `native`':
+        '`native` değerinden türetilir',
+    'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
+        "Docker proje klasörünün üstündeki hiçbir şeyi görmez. Bir monorepo'da `base` değerini deponun köküne yönlendirin:",
+    'Target':
+        'Hedef',
+    "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
+        "`target` neyin derleneceğini daraltır. Çoğu proje yalnızca `runtime` değerini belirler: `'st'` (varsayılan) ya da `'mt'`. `mt` sunucudan daha fazlasını ister; bkz. [İş parçacıkları ve worker'lar](/guide/threading/).",
+    'targetSpecs':
+        'targetSpecs',
+    'Settings for some targets only. An entry applies when every field it sets (`platform`, `arch`, `runtime`, `buildType`, `runtimeEnv`) matches the target.':
+        'Yalnızca bazı hedefler için ayarlar. Bir girdi, belirlediği her alan (`platform`, `arch`, `runtime`, `buildType`, `runtimeEnv`) hedefle eşleştiğinde uygulanır.',
+    'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
+        'En yaygın kullanımının, veri dosyası göndermenin, kendi sayfası var: [Veri dosyaları](/guide/assets/).',
+    'App':
+        'Uygulama',
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
+        "`app` bir uygulamayı tanımlar (`target: { runtimeEnv: 'app' }`): adını, kimliğini, simgesini ve penceresini, onu açan bağlantıları, cihazlar için verdiği gerekçeleri ve güncellemelerini. Her anahtarı [Uygulamalar](/guide/apps/#config) listeler. `extensions` ise uygulamanın uzantılarını, her birini kendi paketinin `crossbind.extension.js` dosyasından listeler.",
+    'Export':
+        'Dışa aktarım',
+    '`export` matters only when you publish a package: it describes what its users receive.':
+        '`export` yalnızca bir paket yayınladığınızda önemlidir: paketin kullanıcılarının ne aldığını tanımlar.',
+    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
+        "C ve C++ için `'cmake'`, her platform için derlenen bir Rust crate'i için `'cargo'`.",
+    '`cargo` only: the folder that holds `Cargo.toml`.':
+        'Yalnızca `cargo`: `Cargo.toml` dosyasını tutan klasör.',
+    'The `.a` basenames the build makes, one per entry.':
+        'Derlemenin ürettiği `.a` taban adları; her girdi için bir tane.',
+    'The include and library folder names inside `dist`.':
+        '`dist` içindeki include ve kütüphane klasörlerinin adları.',
+    'Extra `Vec<T>` classes to expose without touching the Rust source.':
+        'Rust kaynağına dokunmadan sunulacak ek `Vec<T>` sınıfları.',
+    'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
+        'Kullanılmayan kodu atmak yerine her arşivi bütün olarak bağlar. Yalnızca üyeler kendilerini statik başlatıcılardan kaydediyorsa kullanın.',
+    'TypeScript output':
+        'TypeScript çıktısı',
+    "`'promise'` wraps every generated return type in `Promise<...>`, for worker runtimes.":
+        "`'promise'`, worker çalışma ortamları için üretilen her dönüş tipini `Promise<...>` içine sarar.",
+    'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
+        'Paket yazarları için: dışa açık başlık dosyaları (header) için tek bir `.d.ts` yazar ve `package.json` dosyasını ayarlar; böylece `<pkg>/<any>.h` içe aktarmaları tip kazanır.',
+    'The rest':
+        'Diğerleri',
+    'Which file extensions count as headers, sources and SWIG modules.':
+        'Hangi dosya uzantılarının başlık dosyası, kaynak ve SWIG modülü sayılacağı.',
+    'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
+        "Burada belirlemeyin: derleme hook'ları, yapılandırmayla birleştirilen `crossbind.build.js` dosyasında durur.",
+    'Overrides the check whether a target is enabled, which by default asks whether its output exists.':
+        'Bir hedefin etkin olup olmadığını denetleyen, varsayılan olarak çıktısının var olup olmadığına bakan kontrolün yerine geçer.',
+    'Machine settings (runner, Xcode team, local wasi-sdk) live in `~/.crossbind/config.json`, never in the project config. When more than one layer can change a setting, use the highest one: see the [override hierarchy](/guide/architecture/#overrides).':
+        'Makine ayarları (çalıştırıcı, Xcode ekibi, yerel wasi-sdk) proje yapılandırmasında değil, `~/.crossbind/config.json` içinde durur. Bir ayarı birden fazla katman değiştirebiliyorsa en üsttekini kullanın: bkz. [geçersiz kılma hiyerarşisi](/guide/architecture/#overrides).',
+    'Not in this file: runtime options':
+        'Bu dosyada değil: çalışma zamanı seçenekleri',
+    '`useWorker: true` in `crossbind.config.js` does nothing. Runtime options go to `initNative`:':
+        '`crossbind.config.js` içindeki `useWorker: true` hiçbir şey yapmaz. Çalışma zamanı seçenekleri `initNative` çağrısına verilir:',
+    'Every option is in [Runtime API](/guide/runtime-api/#options). The ones that change behavior most: [Threads and workers](/guide/threading/) and [Files](/guide/filesystem/).':
+        "Her seçenek [Runtime API](/guide/runtime-api/#options) sayfasındadır. Davranışı en çok değiştirenler: [İş parçacıkları ve worker'lar](/guide/threading/) ve [Dosyalar](/guide/filesystem/).",
+};

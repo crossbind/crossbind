@@ -87,17 +87,15 @@ export function TurboMenu({
     );
 }
 
-// The bar's link out, at its right end. A phone shows `lead` alone, as the whole label would wrap the menu.
+// The bar's link out, at its right end. A phone shows `short` in place of `label`, as the whole label would wrap the
+// menu; each language words both, and `label` names the link at every width.
 export function TurboMenuLink({
-    lead, rest, style, ...link
+    label, short, style, ...link
 }) {
     return (
-        <a className="tap-target" style={{ marginLeft: 'auto', padding: '0 8px', color: MENU_RED, fontWeight: 700, textDecoration: 'none', ...style }} {...link}>
-            {/* One inline run, so the flex link keeps the space before the rest. */}
-            <span>
-                {lead}
-                <span className="turbo-link-rest">{rest}</span>
-            </span>
+        <a className="tap-target" aria-label={label} style={{ marginLeft: 'auto', padding: '0 8px', color: MENU_RED, fontWeight: 700, textDecoration: 'none', ...style }} {...link}>
+            <span className="turbo-link-label">{label}</span>
+            <span className="turbo-link-short" aria-hidden="true">{short}</span>
         </a>
     );
 }
@@ -111,16 +109,29 @@ export function TitlePart({ background = TURBO.blue, color = TURBO.white, style,
     );
 }
 
+// A window's top border carries the close box at its left, the title in the middle and the number at its right, each
+// part's background breaking the line. The title's column takes what the other two leave: the title stays in the middle
+// while the number leaves it room, and moves left, towards the close box, where a long one (a run's time in a phone's
+// window, in any language) would cover it.
+const FRAME_LINE = {
+    position: 'absolute', top: -11.5, left: 8, right: 8, display: 'grid', gridTemplateColumns: '1fr auto 1fr', pointerEvents: 'none',
+};
+
 // A window: a double frame with the close box at the left of its title, the title in the middle and its number at the
 // right. `label` names it for screen readers, since the title on the frame is drawn for the eye.
 export function TurboWindow({
     title, number, label, background = TURBO.blue, frame = TURBO.white, closeBox = TURBO.lime, className, style, children, ...rest
 }) {
+    const part = {
+        padding: '0 4px', background, color: frame, whiteSpace: 'pre',
+    };
     return (
         <section aria-label={label ?? title} className={className} style={{ position: 'relative', border: `3px double ${frame}`, background, ...style }} {...rest}>
-            <TitlePart background={background} color={frame} style={{ left: 8 }}>[<span style={{ color: closeBox }}>■</span>]</TitlePart>
-            {title && <TitlePart background={background} color={frame} style={{ left: '50%', transform: 'translateX(-50%)' }}>{title}</TitlePart>}
-            {number && <TitlePart background={background} color={frame} style={{ right: 8 }}>{number}</TitlePart>}
+            <span aria-hidden="true" style={FRAME_LINE}>
+                <span style={{ ...part, gridColumn: 1, justifySelf: 'start' }}>[<span style={{ color: closeBox }}>■</span>]</span>
+                {title && <span style={{ ...part, gridColumn: 2 }}>{title}</span>}
+                {number && <span style={{ ...part, gridColumn: 3, justifySelf: 'end' }}>{number}</span>}
+            </span>
             {children}
         </section>
     );

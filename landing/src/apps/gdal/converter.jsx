@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useI18n } from '../../i18n/context.jsx';
+import { msg } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, size } from './shared.jsx';
@@ -28,18 +30,18 @@ const shellQuote = (arg) => (arg === '' || /[\s'"<>|&;*?()]/.test(arg) ? `'${arg
 const commandLine = (options, layers, input, output) => ['ogr2ogr', ...options, output, input, ...layers].map(shellQuote).join(' ');
 
 const CRS_CHOICES = [
-    ['keep', 'Keep the source CRS'],
-    ['EPSG:4326', 'WGS 84, longitude and latitude'],
-    ['EPSG:3857', 'Web Mercator, as web maps use'],
-    ['utm', 'UTM zone of the data'],
-    ['custom', 'Another CRS'],
+    ['keep', msg('Keep the source CRS')],
+    ['EPSG:4326', msg('WGS 84, longitude and latitude')],
+    ['EPSG:3857', msg('Web Mercator, as web maps use')],
+    ['utm', msg('UTM zone of the data')],
+    ['custom', msg('Another CRS')],
 ];
 
-const crsLabel = (layer) => {
+const crsLabel = (t, layer) => {
     const system = layer.geometryFields?.[0]?.coordinateSystem;
-    if (!system) return 'no CRS';
+    if (!system) return t('no CRS');
     const id = system.projjson?.id;
-    return id ? `${id.authority}:${id.code}` : (system.projjson?.name ?? 'custom CRS');
+    return id ? `${id.authority}:${id.code}` : (system.projjson?.name ?? t('custom CRS'));
 };
 
 function boundsOf(features) {
@@ -57,11 +59,11 @@ function boundsOf(features) {
     return box;
 }
 
-function utmFor(box) {
-    if (!box) throw new Error('the data has no geometry to place in a UTM zone');
+function utmFor(box, t) {
+    if (!box) throw new Error(t('the data has no geometry to place in a UTM zone'));
     const lon = (box[0] + box[2]) / 2;
     const lat = (box[1] + box[3]) / 2;
-    if (Math.abs(lon) > 180 || Math.abs(lat) > 84) throw new Error('the data is not in longitude and latitude, so its UTM zone is unknown');
+    if (Math.abs(lon) > 180 || Math.abs(lat) > 84) throw new Error(t('the data is not in longitude and latitude, so its UTM zone is unknown'));
     const zone = Math.min(60, Math.floor((lon + 180) / 6) + 1);
     return `EPSG:${lat >= 0 ? 32600 + zone : 32700 + zone}`;
 }
@@ -82,9 +84,10 @@ function geometryParts(geometry, out = []) {
 // Every layer's preview drawn together. Longitude is shrunk by the cosine of the middle latitude, so
 // shapes keep their proportions; data without a CRS is drawn as it is.
 function VectorPreview({ tokens, layers, geographic }) {
+    const { t } = useI18n();
     const features = layers.flatMap((layer) => layer.features ?? []);
     const box = boundsOf(features);
-    if (!box) return <Placeholder tokens={tokens}>No geometry to draw.</Placeholder>;
+    if (!box) return <Placeholder tokens={tokens}>{t('No geometry to draw.')}</Placeholder>;
     const squeeze = geographic ? Math.cos((((box[1] + box[3]) / 2) * Math.PI) / 180) : 1;
     const width = Math.max((box[2] - box[0]) * squeeze, 1e-9);
     const height = Math.max(box[3] - box[1], 1e-9);
@@ -102,7 +105,7 @@ function VectorPreview({ tokens, layers, geographic }) {
         <svg
             viewBox={`0 0 ${viewWidth.toFixed(5)} ${viewHeight.toFixed(5)}`}
             role="img"
-            aria-label="The layers drawn"
+            aria-label={t('The layers drawn')}
             style={{ display: 'block', width: '100%', maxHeight: 340, background: tokens.codeBg, border: `1px solid ${tokens.border}`, borderRadius: 10 }}
         >
             {features.flatMap((feature, featureIndex) =>
@@ -129,14 +132,15 @@ function VectorPreview({ tokens, layers, geographic }) {
 }
 
 function LayerTable({ tokens, layers }) {
+    const { lang, t } = useI18n();
     const cell = { padding: '6px 8px', borderBottom: `1px solid ${tokens.border}`, textAlign: 'left', fontSize: 12.5, whiteSpace: 'nowrap' };
     return (
         <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', fontFamily: tokens.mono, color: tokens.textDim }}>
                 <thead>
                     <tr>
-                        {['layer', 'geometry', 'features', 'CRS', 'fields'].map((head) => (
-                            <th key={head} style={{ ...cell, color: tokens.textMuted, fontWeight: 500, fontSize: 11 }}>{head.toUpperCase()}</th>
+                        {[msg('layer'), msg('geometry'), msg('features'), 'CRS', msg('fields')].map((head) => (
+                            <th key={head} style={{ ...cell, color: tokens.textMuted, fontWeight: 500, fontSize: 11 }}>{t(head).toLocaleUpperCase(lang)}</th>
                         ))}
                     </tr>
                 </thead>
@@ -144,9 +148,9 @@ function LayerTable({ tokens, layers }) {
                     {layers.map((layer) => (
                         <tr key={layer.name}>
                             <td style={{ ...cell, color: tokens.text }}>{layer.name}</td>
-                            <td style={cell}>{layer.geometryFields?.[0]?.type ?? 'none'}</td>
-                            <td style={cell}>{grouped(layer.featureCount ?? 0)}</td>
-                            <td style={cell}>{crsLabel(layer)}</td>
+                            <td style={cell}>{layer.geometryFields?.[0]?.type ?? t('none')}</td>
+                            <td style={cell}>{grouped(layer.featureCount ?? 0, lang)}</td>
+                            <td style={cell}>{crsLabel(t, layer)}</td>
                             <td style={cell}>{layer.fields?.length ?? 0}</td>
                         </tr>
                     ))}
@@ -179,6 +183,7 @@ const result = JSON.parse(await m.VectorStudio.convert(input, '/memfs/out/data.g
 const bytes = await m.getFileBytes(result.download); // zipped when GDAL wrote several files`;
 
 export function VectorConverterApp({ tokens, index, load }) {
+    const { lang, t } = useI18n();
     const [opened, open] = useNativeTask(load);
     const [converted, convert] = useNativeTask(load);
     const [formatName, setFormatName] = useState('GPKG');
@@ -236,7 +241,7 @@ export function VectorConverterApp({ tokens, index, load }) {
                 layers = kept.map((layer) => layer.name);
             }
             let crs = '';
-            if (crsChoice === 'utm') crs = utmFor(boundsOf(source.previews.flatMap((layer) => layer.features)));
+            if (crsChoice === 'utm') crs = utmFor(boundsOf(source.previews.flatMap((layer) => layer.features)), t);
             else if (crsChoice === 'custom') crs = customCrs.trim();
             else if (crsChoice !== 'keep') crs = crsChoice;
             const options = conversionOptions(format.name, { crs, where: where.trim() });
@@ -259,7 +264,7 @@ export function VectorConverterApp({ tokens, index, load }) {
             id="gdal-converter"
             index={index}
             status={opened.status}
-            pitch="Drop a Shapefile (its parts or a zip), a GeoPackage, KML, GPX, GeoJSON, FlatGeobuf, DXF, CSV, an Excel or OpenDocument sheet, MapInfo TAB, GML, PMTiles or an Esri File Geodatabase, and take it away as another of them, in another coordinate system, filtered by a SQL condition. GDAL does what its ogr2ogr tool does, on this device; the file is never uploaded."
+            pitch={t('Drop a Shapefile (its parts or a zip), a GeoPackage, KML, GPX, GeoJSON, FlatGeobuf, DXF, CSV, an Excel or OpenDocument sheet, MapInfo TAB, GML, PMTiles or an Esri File Geodatabase, and take it away as another of them, in another coordinate system, filtered by a SQL condition. GDAL does what its ogr2ogr tool does, on this device; the file is never uploaded.')}
             note={<LicenseNote tokens={tokens} />}
             controls={
                 <div style={{ display: 'grid', gap: 14 }}>
@@ -278,51 +283,61 @@ export function VectorConverterApp({ tokens, index, load }) {
                         style={{ border: `1px dashed ${dragging ? tokens.accent : tokens.borderStrong}`, borderRadius: 12, padding: 16, display: 'grid', gap: 12 }}
                     >
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                            <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={openSample}>Open the sample</RunButton>
-                            <FileButton tokens={tokens} multiple busy={opened.status === 'running'} onFiles={openFiles}>Open your own files</FileButton>
+                            <RunButton tokens={tokens} busy={opened.status === 'running'} onClick={openSample}>{t('Open the sample')}</RunButton>
+                            <FileButton tokens={tokens} multiple busy={opened.status === 'running'} onFiles={openFiles}>{t('Open your own files')}</FileButton>
                         </div>
                         <Hint tokens={tokens}>
-                            Or drop them here. Give a Shapefile all its parts (.shp, .shx, .dbf, .prj) or a zip of them. The sample is a GeoPackage the module writes: eight Turkish cities, the lines between some of them and two regions.
+                            {t('Or drop them here. Give a Shapefile all its parts (.shp, .shx, .dbf, .prj) or a zip of them. The sample is a GeoPackage the module writes: eight Turkish cities, the lines between some of them and two regions.')}
                         </Hint>
                     </div>
                     {source ? (
                         <div style={{ display: 'grid', gap: 12 }}>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-                                <Select tokens={tokens} label="WRITE AS" value={formatName} onChange={setFormatName}>
+                                <Select tokens={tokens} label={t('WRITE AS')} value={formatName} onChange={setFormatName}>
                                     {source.formats.filter(writable).map((entry) => (
                                         <option key={entry.name} value={entry.name}>{`${entry.description} (.${extensionOf(entry)})`}</option>
                                     ))}
                                 </Select>
-                                <Select tokens={tokens} label="COORDINATE SYSTEM" value={WGS84_ONLY.includes(formatName) ? 'EPSG:4326' : crsChoice} onChange={setCrsChoice} disabled={WGS84_ONLY.includes(formatName)}>
-                                    {CRS_CHOICES.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+                                <Select
+                                    tokens={tokens}
+                                    label={t('COORDINATE SYSTEM')}
+                                    value={WGS84_ONLY.includes(formatName) ? 'EPSG:4326' : crsChoice}
+                                    onChange={setCrsChoice}
+                                    disabled={WGS84_ONLY.includes(formatName)}
+                                >
+                                    {CRS_CHOICES.map(([id, text]) => <option key={id} value={id}>{t(text)}</option>)}
                                 </Select>
                             </div>
                             {crsChoice === 'custom' && !WGS84_ONLY.includes(formatName) ? (
                                 <label style={{ display: 'block' }}>
-                                    <Label tokens={tokens}>CRS AS EPSG:CODE, WKT OR PROJ</Label>
+                                    <Label tokens={tokens}>{t('CRS AS EPSG:CODE, WKT OR PROJ')}</Label>
                                     <input value={customCrs} onInput={(event) => setCustomCrs(event.target.value)} style={fieldStyle(tokens)} />
                                 </label>
                             ) : null}
                             {layerNames.length > 1 ? (
-                                <Select tokens={tokens} label="LAYERS" value={shownLayer} onChange={setLayerChoice}>
-                                    {allLayers ? <option value="all">{`All ${layerNames.length} layers`}</option> : null}
+                                <Select tokens={tokens} label={t('LAYERS')} value={shownLayer} onChange={setLayerChoice}>
+                                    {allLayers ? <option value="all">{t('All {count} layers', { count: layerNames.length })}</option> : null}
                                     {layerNames.map((name) => <option key={name} value={name}>{name}</option>)}
                                 </Select>
                             ) : null}
                             <label style={{ display: 'block' }}>
-                                <Label tokens={tokens}>ONLY FEATURES WHERE (OPTIONAL SQL)</Label>
+                                <Label tokens={tokens}>{t('ONLY FEATURES WHERE (OPTIONAL SQL)')}</Label>
                                 <input value={where} placeholder="plate < 20" onInput={(event) => setWhere(event.target.value)} style={fieldStyle(tokens)} />
                             </label>
-                            {where.trim() && shownLayer === 'all' ? <Hint tokens={tokens}>The condition applies to every layer written, so each needs the fields it names; pick one layer otherwise.</Hint> : null}
+                            {where.trim() && shownLayer === 'all' ? (
+                                <Hint tokens={tokens}>{t('The condition applies to every layer written, so each needs the fields it names; pick one layer otherwise.')}</Hint>
+                            ) : null}
                             <div>
-                                <RunButton tokens={tokens} busy={converted.status === 'running'} onClick={start}>Convert</RunButton>
+                                <RunButton tokens={tokens} busy={converted.status === 'running'} onClick={start}>{t('Convert')}</RunButton>
                             </div>
                             {converted.status === 'failed' ? <Failure tokens={tokens} message={converted.message} /> : null}
                             {done ? (
                                 <div data-converted="" style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, padding: 12, display: 'grid', gap: 10 }}>
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <span style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text }}>{`${done.name} · ${size(done.bytes.length)}${done.files.length > 1 ? ` · ${done.files.length} files zipped` : ''}`}</span>
-                                        <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, done.name)}>Download</SecondaryButton>
+                                        <span style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text }}>
+                                            {[done.name, size(done.bytes.length, lang), ...(done.files.length > 1 ? [t('{count} files zipped', { count: done.files.length })] : [])].join(' · ')}
+                                        </span>
+                                        <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, done.name)}>{t('Download')}</SecondaryButton>
                                     </div>
                                     <LayerTable tokens={tokens} layers={done.info.layers} />
                                     <Meta tokens={tokens}>{`${done.command} · ${converted.ms} ms`}</Meta>
@@ -340,10 +355,15 @@ export function VectorConverterApp({ tokens, index, load }) {
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, overflowWrap: 'anywhere' }}>{`${source.name} · ${source.info.driverLongName}`}</div>
                         <VectorPreview tokens={tokens} layers={source.previews} geographic={source.geographic} />
                         <LayerTable tokens={tokens} layers={source.info.layers} />
-                        <Meta tokens={tokens}>{`Drawn in WGS 84 from GDAL's own GeoJSON output, at most ${grouped(PREVIEW_LIMIT)} features a layer. Formats this page registered: ${registered}.`}</Meta>
+                        <Meta tokens={tokens}>
+                            {t("Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.", {
+                                count: grouped(PREVIEW_LIMIT, lang),
+                                formats: registered,
+                            })}
+                        </Meta>
                     </div>
                 ) : (
-                    <Placeholder tokens={tokens}>Open the sample or a file of your own to see its layers, then convert it.</Placeholder>
+                    <Placeholder tokens={tokens}>{t('Open the sample or a file of your own to see its layers, then convert it.')}</Placeholder>
                 )
             }
             code={[

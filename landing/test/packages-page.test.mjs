@@ -23,7 +23,7 @@ const IN_CHANGELOG = new Set(CHANGELOG_PAGE.blocks.filter(({ type }) => type ===
 test('the page is a page of the site, and the version menu links to it after the changelog', () => {
     assert.equal(PACKAGES_PAGE.href, '/packages/');
     assert.equal(findSitePage(PACKAGES_PAGE.href), PACKAGES_PAGE);
-    assert.match(read('landing/src/components/VersionMenu.jsx'), /label: 'Changelog'[^\n]*\n\s*\{ label: 'All packages', href: PACKAGES_URL/);
+    assert.match(read('landing/src/components/VersionMenu.jsx'), /label: msg\('Changelog'\)[^\n]*\n\s*\{ label: msg\('All packages'\), href: PACKAGES_URL/);
 });
 
 test('every package the release train publishes has one row, with the version npm serves on the dist-tag', () => {
