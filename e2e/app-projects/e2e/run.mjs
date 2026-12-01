@@ -14,6 +14,7 @@ import {
     ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
 } from './cloud.mjs';
 import { checkBack } from './back.mjs';
+import { checkKeyboard } from './keyboard.mjs';
 import { checkTaken } from './taken.mjs';
 import { checkClearing, checkDeletedAccount } from './clearing.mjs';
 import { checkConsents } from './consents.mjs';
@@ -33,7 +34,7 @@ import {
 // preview's terminal, as phase 2's checks read them. With CROSSBIND_APP_PLATFORM=ios the app opens in the Simulator,
 // with android on the attached device.
 //   node e2e/run.mjs
-const RUN_TIMEOUT_MS = 1500000;
+const RUN_TIMEOUT_MS = 1800000;
 const START_MS = 300000;
 const LOAD_MS = 180000;
 const HOT_MS = 5000;
@@ -1196,6 +1197,16 @@ async function flow() {
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
     });
+    // Android's Back while the keyboard shows, in a preview and on the app's own page with no taker.
+    const keyboard = await checkKeyboard({
+        platform: devicePlatform,
+        endpoint,
+        openSession,
+        stepsProject: (projectName) => stepsProject(address, projectName),
+        relaunch,
+        adb: adbPath,
+        applicationId: () => applicationIdOf(builtForDevice),
+    });
 
     // 7: the snapshot, at the project's one origin.
     const snapshotSheet = await openSession(snapshot, devOrigin);
@@ -1227,7 +1238,7 @@ async function flow() {
     });
     const secrets = checkSecrets();
     console.log(`PROJECTS CHECKS ${JSON.stringify({
-        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, taken, ranges, other, dependency, deletedAccount, secrets,
+        platform: devicePlatform, keyring, stops, ownClipboard, first, consents, indicator, permissions, clearing, pickers, back, taken, keyboard, ranges, other, dependency, deletedAccount, secrets,
     })}`);
     console.log(`TIMING a JavaScript edit to the page: ${first.js} ms`);
     console.log(`ok: ${devicePlatform} projects of e2e/app-projects`);
