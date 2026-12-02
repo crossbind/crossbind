@@ -374,6 +374,9 @@ const stepsOf = (projects) => Object.freeze([
 // page. A step another run kept, as one that failed or was stopped, is none of this run's. The run's --persistence takes
 // the restart alone, again and again: a start that read the note says so and holds.
 async function flow() {
+    // Said before the page's first ask of the run, so that a start whose ask goes unanswered is told from one whose page
+    // never ran.
+    say('LOADED');
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
     await waitFor(() => find('button', 'Learn', document.querySelector('nav.areas')), CONTROL_MS, "the page's areas");
     const { only, run: runId, projects } = await toRun('plan');
