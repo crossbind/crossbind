@@ -3,11 +3,11 @@
 // navigates by gestures, by the gesture: with no entry of the project's behind its page and with one it pushed at a
 // touch; over a page that brings its keyboard back with no touch of its user's, whose keyboard a Back takes down once
 // and the page brings back, the next Back with no touch between being the preview's own, so that the page holds no Back
-// by it; and once a touch ended on the page, Back takes the keyboard down again. On the app's own page with no taker,
-// by the key, the keyboard up before its page's first entry came and after it. Where no page brings it back, the
-// keyboard is read up before each such Back and down after it, so that none passes with no keyboard. Where the device
-// has keys of its own and shows no keyboard beside them, a preview's first Back takes down the keyboard nobody sees, a
-// known issue. Elsewhere there is no Back.
+// by it, as it is after a touch the system cancelled, which the page heard; and once a touch ended on the page, Back
+// takes the keyboard down again. On the app's own page with no taker, by the key, the keyboard up before its page's
+// first entry came and after it. Where no page brings it back, the keyboard is read up before each such Back and down
+// after it, so that none passes with no keyboard. Where the device has keys of its own and shows no keyboard beside
+// them, a preview's first Back takes down the keyboard nobody sees, a known issue. Elsewhere there is no Back.
 import { indicatorsOn } from './indicator.mjs';
 import { touchesOn } from './touches.mjs';
 
@@ -80,6 +80,24 @@ export async function checkKeyboard(run) {
         const project = await stepsProject(name);
         await openSession(project.session, project.origin);
     };
+    // A touch the system cancels is none: over a page that brings its keyboard back, Back takes the keyboard down and
+    // the page brings it back; a touch begins on the page and is cancelled, which the page hears; the next Back is the
+    // preview's own.
+    async function afterCancelledTouch(how, by) {
+        const [way] = AGAIN;
+        await opened(`e2e keyboard after a cancelled touch ${by}`);
+        await touches.typing('project');
+        const kept = await step('project', { do: 'keepKeyboard', way });
+        await step('project', { do: 'noteTouches' });
+        await step('project', { do: 'stop' });
+        const first = await keyboardBack('project', `over a page that brings its keyboard back by ${way} ${by}, before a cancelled touch`, how, true);
+        expect(first.keyboardUp, `the page that brings its keyboard back by ${way} did not have it up again after the first Back ${by}, before a cancelled touch: ${shown(first)}`);
+        const touched = await touches.cancelled('project');
+        expect(shown(touched) === '["touchstart","touchcancel"]', `a touch begun and cancelled on the project's page ${by} reached it as ${shown(touched)}`);
+        return {
+            kept, first, touched, ended: await ends(`the Back after a cancelled touch ${by}, over a page that brings its keyboard back by ${way}`, how, true),
+        };
+    }
 
     async function inPreview(how) {
         const out = {};
@@ -120,6 +138,7 @@ export async function checkKeyboard(run) {
             expect(first.keyboardUp, `the page that brings its keyboard back by ${way} did not have it up again after the first Back ${by}: ${shown(first)}`);
             out[way] = { kept, first, ended: await ends(`the second of two Backs ${by} with no touch between, over a page that brings its keyboard back by ${way}`, how, true) };
         }
+        out.cancelledTouch = await afterCancelledTouch(how, by);
 
         // Once a touch ended on the page, Back takes the keyboard down again: Back, a tap on the project's field, which
         // brings the keyboard up, Back, and the next ends the preview.
