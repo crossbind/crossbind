@@ -333,6 +333,7 @@ export async function checkIndicator(run) {
     report.pastFirst = await checkPastFirst();
     report.readings = await checkReadings();
     report.together = await checkTogether();
+    if (platform === 'android') report.rendererEnd = await checkRendererEnd();
     return report;
 
     // Rule 8 and 7.4's table: what the page's own dialogs do with the menu's Reload and Close preview where the menu is
@@ -801,6 +802,29 @@ export async function checkIndicator(run) {
         // The armed presses a hook refused, in its words.
         out.refusedPresses = endpoint.notes.filter((note) => note.event === 'press').map(({ item, failure }) => ({ item, failure }));
         return out;
+    }
+
+    // Android: the WebView's renderer ended with a project's page showing and its consent's question up, as the system
+    // ends one to reclaim its memory, by the fixture's hook. The activity made anew shows the app's first page, whose
+    // start ends the preview: preview.ended held once with no words, the indicator down, the origin refusing a request,
+    // and the question gone.
+    async function checkRendererEnd() {
+        await openSession(marked.session, marked.origin);
+        await step('project', { do: 'request', requests: [{ tag: 9101, kinds: ['microphone'], via: 'page' }] });
+        const asked = await until(() => questions.read('project'), (up) => up !== null, 'no question came before the renderer ended');
+        const back = appLoaded("the app's page after the renderer ended");
+        endpoint.step('project', { do: 'endRenderer' }).catch(() => {});
+        const home = await back;
+        const own = await step('app', { do: 'history' });
+        expect(own.length === 1, `the app's page after the renderer ended had ${own.length} entries of history, not the one of a WebView of its own`);
+        expect(home.ended.length === 1 && Object.keys(home.ended[0]).length === 0,
+            `after the renderer ended the app's page found preview.ended held as ${JSON.stringify(home.ended)}, not once with no words`);
+        await down('the indicator after the renderer ended');
+        const refused = await step('app', { do: 'fetched', url: marked.url });
+        expect(refused !== '200', `a request of the origin after the renderer ended answered ${refused}`);
+        const left = await questions.read('app');
+        expect(left === null, `the question ${JSON.stringify(asked.texts)} was up after the renderer ended: ${JSON.stringify(left)}`);
+        return { page: 'the first, of a WebView of its own', ended: 'once, no words', indicator: 'down', origin: refused, question: 'gone' };
     }
 
     // Rule 1 with two sessions the app's own code opens, the second's open on its way while the first one's indicator
