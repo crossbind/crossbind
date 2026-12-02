@@ -1064,6 +1064,9 @@ async function checkWindows(m, isDesktop, isAndroid) {
     channel.close();
 }
 
+// How long a page whose renderer the probe ended may still be there: Android ends it at once.
+const RENDERER_END_MS = 10000;
+
 const otherWindow = new URLSearchParams(location.search).get('window');
 if (isPickerWindow()) runPickerWindow();
 else if (otherWindow) runOtherWindow(otherWindow);
@@ -1076,6 +1079,17 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         const isAndroid = Boolean(globalThis.__crossbind_port);
         // The desktop window opens the page at the size app.window gives, whatever frame it adds around it.
         const isDesktop = !isAndroid && navigator.maxTouchPoints === 0;
+        // On Android, the page made anew after its renderer ended, in the same process: the app's first page, in a WebView
+        // of its own, gives the summary the page before kept.
+        const kept = isAndroid ? await invoke('probe.renewed') : null;
+        if (kept !== null) {
+            if (location.href !== `${location.origin}/` || history.length !== 1) {
+                throw new Error(`the page after its renderer ended is ${location.href}, with ${history.length} entries of history, not the app's first page in a WebView of its own`);
+            }
+            console.log(kept);
+            document.getElementById('conf').textContent = kept;
+            return;
+        }
         // A built desktop app asks for an update first, which tells e2e/run.mjs that the app app.relaunch() opened anew
         // has opened; one from its MSIX package is refused, and e2e/run.mjs sees it open among Windows' processes.
         if (isDesktop && !import.meta.env.DEV) isPackaged = await updater.check().then(() => false, heardPackaged);
@@ -1267,6 +1281,13 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
             caps: { worker: true, jsiNative: true },
         });
         // The summary comes last: the run ends the app once it reads it, or a built desktop app's once it has opened anew.
+        // On Android the page's renderer ends first, as the system ends one to reclaim its memory, and the app goes on:
+        // the page made anew gives the summary.
+        if (isAndroid && result.pass === result.run) {
+            await invoke('probe.endRenderer', { summary: result.summary });
+            await new Promise((resolve) => { setTimeout(resolve, RENDERER_END_MS); });
+            throw new Error(`the page's renderer did not end in ${RENDERER_END_MS / 1000} s`);
+        }
         if (result.pass !== result.run) console.log(result.lines.join('\n'));
         console.log(result.summary);
         document.getElementById('conf').textContent = result.summary;
