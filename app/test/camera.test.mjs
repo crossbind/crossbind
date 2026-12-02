@@ -1,31 +1,38 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CAMERA_OFF, FRAME_MS, MOST, NO_CAMERA, NO_PICTURE, sizeOf, takePicture,
+    CAMERA_OFF, FRAME_MS, LIGHT_MS, MOST, NO_CAMERA, NO_PICTURE, sizeOf, takePicture,
 } from '../src/camera.js';
 import { ENDED } from '../src/relay.js';
 
-// A made-up camera: its stream's tracks, each ended once stopped, and the page's elements it is drawn with, a video of
-// the camera's size, whose frame comes unless `frame` is false, and a canvas that gives the bytes of what it was asked
-// for.
+// A made-up camera: its stream's tracks, each ended once stopped, and the page's elements it is drawn with: a video of
+// the camera's size, whose frames come at the times `frames` gives, each with its light, from its play() on, none where
+// `frame` is false; and a canvas that gives the bytes of what it was asked for, each of the light drawn.
 function camera({
-    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null, frame = true,
+    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null, frame = true, frames = [[0, 0]],
 } = {}) {
     const tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
     const made = [];
     const make = (tag) => {
         made.push(tag);
         if (tag === 'video') {
-            return {
-                videoWidth: width, videoHeight: height, play, pause() {}, requestVideoFrameCallback: (call) => frame && setTimeout(call, 0),
+            const video = {
+                videoWidth: width, videoHeight: height, light: null, pause() {},
+                play: () => {
+                    if (frame) frames.forEach(([at, light]) => setTimeout(() => { video.light = light; }, at));
+                    return play();
+                },
+                requestVideoFrameCallback: (call) => frame && setTimeout(call, frames[0][0]),
             };
+            return video;
         }
+        let drawn = null;
         return {
             getContext: () => ({
-                drawImage() {},
+                drawImage(video) { drawn = video.light; },
                 getImageData: (x, y, w, h) => {
                     if (draw) draw();
-                    return { data: new Uint8ClampedArray(w * h * 4) };
+                    return { data: new Uint8ClampedArray(w * h * 4).fill(drawn) };
                 },
             }),
         };
@@ -124,4 +131,26 @@ test('a camera that gives no frame in its time is refused in words, its tracks s
         assert.ok(made.isStopped(), `${what}: the camera ran on`);
     }
     assert.equal(NO_PICTURE, 'The camera gave no picture.');
+});
+
+test("the picture is the frame LIGHT_MS after the first, as a cold camera's light comes, timed and never read", async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const turn = () => new Promise((done) => { setImmediate(done); });
+    // This Mac's FaceTime camera started cold: its first frame 1.47 s after play(), then its light as measured.
+    const first = 1470;
+    const made = camera({ frames: [[first, 6], [first + 250, 28], [first + 500, 75], [first + LIGHT_MS, 121], [first + 2000, 141]] });
+    let picture = null;
+    const taking = takePicture({ mediaDevices: devices(made.stream), make: made.make, ended: live().signal }).then((answer) => { picture = answer; });
+    await turn();
+    t.mock.timers.tick(first);
+    await turn();
+    t.mock.timers.tick(LIGHT_MS - 1);
+    await turn();
+    assert.ok(picture === null, `taken before ${LIGHT_MS} ms after the first frame, of light ${picture?.data[0]}`);
+    t.mock.timers.tick(1);
+    await turn();
+    await taking;
+    assert.equal(picture.data[0], 121, 'not the frame 1 s after the first');
+    assert.ok(made.isStopped());
+    assert.equal(LIGHT_MS, 1000);
 });

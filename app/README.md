@@ -36,13 +36,14 @@ dialog or question of a call is up, until it is answered, the app's going inacti
 desktop's host tells the app inactive as a dialog takes the focus from the app's window, macOS as its question for the
 camera does, and Android as that question pauses the app. The page calls the function in its own role and answers that
 frame alone: a dialog's call once it closed, with nothing of what the system gave; the camera's with one picture, as
-`src/camera.js` takes it: the camera asked of the system, one frame drawn to a canvas of 640 by 480 at most, its ratio
-kept, the stream's tracks stopped, and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before
-the answer, and wherever anything after the camera came throws or the run ended meanwhile; the page shows, keeps and
-reads nothing of the picture. Where there is no camera, or the system refused it, the call is refused in words: "This
-device has no camera." or "The camera is off for crossbind in the system’s settings." The steps' files lie beside the
-tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's build would read
-as the app's own native imports.
+`src/camera.js` takes it: the camera asked of the system, the frame 1 s after its first drawn to a canvas of 640 by 480
+at most, its ratio kept, as a camera started cold lights its picture in about that time, the stream's tracks stopped,
+and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before the answer, and wherever anything
+after the camera came throws or the run ended meanwhile; the page shows, keeps and reads nothing of the picture. Where
+there is no camera, the system refused it, or no frame came in 10 s, the call is refused in words: "This device has no
+camera.", "The camera is off for crossbind in the system’s settings." or "The camera gave no picture." The steps' files
+lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's
+build would read as the app's own native imports.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
 functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;

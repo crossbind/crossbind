@@ -12,6 +12,11 @@ export const NO_PICTURE = 'The camera gave no picture.';
 // How long a camera has for its first frame: the slowest measured came 1.5 s after the stream, this Mac's FaceTime
 // camera starting, and the others' in 0.05 to 0.19 s; one that gives none in 10 s gives none.
 export const FRAME_MS = 10000;
+// How long after its first frame the picture is taken: this Mac's FaceTime camera, started cold, gave a first frame of
+// mean light 6 of 255, then 28 at 0.25 s, 75 at 0.5 s, 121 at 1 s and 141 at 2 s; started again, 127 at once. The
+// other cameras measured gave a lit first frame. So the picture is the frame 1 s after the first, about 2.5 s after the
+// stream on a cold camera: by the time alone, never by the picture's light, which the page does not read.
+export const LIGHT_MS = 1000;
 // What a web view answers where there is no camera: Chromium's NotFoundError, WebKitGTK's OverconstrainedError.
 const NONE = new Set(['NotFoundError', 'OverconstrainedError']);
 
@@ -57,6 +62,7 @@ async function drawn(stream, make, ended) {
     video.srcObject = stream;
     try {
         await untilEnded(firstFrame(video), ended);
+        await untilEnded(new Promise((done) => { setTimeout(done, LIGHT_MS); }), ended);
         const { width, height } = sizeOf(video.videoWidth, video.videoHeight);
         const canvas = make('canvas');
         canvas.width = width;
