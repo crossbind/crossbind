@@ -322,6 +322,7 @@ async function learnBack({ leave }) {
     const { isAndroid } = await toRun('sessions');
     if (!isAndroid) return undefined;
     await openStep(RESTARTED_ROW);
+    await control('button', '‹ Learn');
     const { inFront } = await toRun('back');
     const closed = Boolean(await waitFor(() => !find('button', '‹ Learn', area()) && find('button', RESTARTED_ROW, area()), CONTROL_MS, "Learn's list after Back on a step"));
     say('LEARNBACK', { closed, inFront, entries: history.length });

@@ -523,11 +523,17 @@ async function leftWithin(ms) {
     }
     return null;
 }
-// Back on Android, as its user presses it, and whether the app stayed in front; one that leaves the app leaves it to the
+// Back on Android, as its user presses it. One that is to keep the app in front and leaves it fails the run at once, by
+// what resumed, as the page that asked no longer runs to hear an answer; one that leaves the app leaves it to the
 // launcher, and the run starts it again.
 async function pressBack(isLeaving) {
     execFileSync(adb, ['shell', 'input', 'keyevent', 'KEYCODE_BACK']);
-    if (!isLeaving) return { inFront: (await leftWithin(SETTLE_MS)) === null };
+    if (!isLeaving) {
+        let resumed = await leftWithin(SETTLE_MS);
+        for (const until = Date.now() + LEAVE_MS; !resumed && Date.now() < until; await sleep(POLL_MS)) resumed = resumedApp();
+        if (resumed !== TEST_ID) finish([`a Back that was to keep the app in front left it: ${resumed ?? 'no activity'} is resumed`]);
+        return { inFront: true };
+    }
     const left = await leftWithin(LEAVE_MS);
     if (!left) throw new Error(`Back on the app's page at an area's root did not leave the app: ${resumedApp() ?? 'no activity'} is resumed`);
     leftAfterBack = left;
