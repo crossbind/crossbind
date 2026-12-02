@@ -1,0 +1,16 @@
+// The webpack extension's page, its README (extensions/webpack/README.md), in Spanish, keyed by its English.
+export default {
+    webpack: 'webpack',
+    "`crossbind()` in webpack's plugin list, and Rspack's, with the loader and the dev server's part it needs.":
+        '`crossbind()` en la lista de plugins de webpack, y en la de Rspack, con el loader y la parte del servidor de desarrollo que necesita.',
+    npm: 'npm',
+    Source: 'Código fuente',
+    'crossbind has it as a dependency: there is nothing to install or list.':
+        'crossbind la tiene como dependencia: no hay nada que instalar ni enumerar.',
+    Use: 'Uso',
+    "The plugin adds the rule for headers and `.rs` files, and gives the dev server the headers that isolate the page and the middleware that links and serves the glue the boot code asks for, under the public path. A production build puts `crossbind.js` and `crossbind.wasm` beside webpack's output, or where `crossbind.config.js` names.":
+        'El plugin añade la regla para los archivos de encabezado y los archivos `.rs`, y da al servidor de desarrollo los encabezados que aíslan la página y el middleware que enlaza y sirve el código de unión que pide el código de arranque, bajo la ruta pública. Una compilación de producción pone `crossbind.js` y `crossbind.wasm` junto a la salida de webpack, o donde indique `crossbind.config.js`.',
+    Replace: 'Reemplazar',
+    'An extension named `webpack` that `crossbind.config.js` lists, with an integration of its own, takes its place.':
+        'Una extensión llamada `webpack` que enumera `crossbind.config.js`, con una integración propia, ocupa su lugar.',
+};
