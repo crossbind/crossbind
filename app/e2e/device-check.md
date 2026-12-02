@@ -95,7 +95,7 @@ navigation turned on in its settings.
    with Don’t Allow and Allow. Press Don’t Allow: the output reads "Error: This step was not allowed to use the camera.",
    and the system asks nothing.
 8. Press Run, then Allow: the system asks once for crossbind, with the text "Learn’s camera step takes one picture, and
-   a project you open in crossbind may use the camera. crossbind asks you first each time." on an iPhone, and "Allow
+   a project you open in crossbind may use the camera. crossbind asks you first." on an iPhone, and "Allow
    crossbind to take pictures and record video?" on Android; write down its words as they show. While it is up the run
    waits. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings."
 9. Allow the camera for crossbind (on an iPhone in Settings, crossbind, Camera; on Android at the system's next question,

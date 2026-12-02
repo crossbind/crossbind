@@ -58,7 +58,7 @@ test("a build asks crossbind cloud's production service, and the run's test buil
 test("the app lists the camera, the microphone and the location with the texts the system shows, the camera's naming Learn's step", () => {
     const { app } = configIn({});
     assert.deepEqual(app.permissions, {
-        camera: 'Learn’s camera step takes one picture, and a project you open in crossbind may use the camera. crossbind asks you first each time.',
+        camera: 'Learn’s camera step takes one picture, and a project you open in crossbind may use the camera. crossbind asks you first.',
         microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
         location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
     });
