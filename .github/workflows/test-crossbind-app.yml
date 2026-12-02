@@ -11,8 +11,39 @@ on:
             - main
         paths:
             - app/**
+            # The extensions the app is built with: the app's own, then those @crossbind/core-app-host has
+            # (scripts/ci/test/app-test-paths.test.mjs).
             - extensions/preview/**
             - extensions/clipboard/**
+            - extensions/activities/**
+            - extensions/app-store/**
+            - extensions/back/**
+            - extensions/deb/**
+            - extensions/dialog/**
+            - extensions/dmg/**
+            - extensions/files/**
+            - extensions/github/**
+            - extensions/google-play/**
+            - extensions/instance/**
+            - extensions/links/**
+            - extensions/menu/**
+            - extensions/microsoft-store/**
+            - extensions/msix/**
+            - extensions/nsis/**
+            - extensions/page-dialogs/**
+            - extensions/page-downloads/**
+            - extensions/page-drops/**
+            - extensions/page-feel/**
+            - extensions/page-files/**
+            - extensions/page-location/**
+            - extensions/page-navigation/**
+            - extensions/page-permissions/**
+            - extensions/power/**
+            - extensions/shell/**
+            - extensions/shortcuts/**
+            - extensions/tar-gz/**
+            - extensions/updater/**
+            - extensions/zip/**
             - tooling/learn/**
             - tooling/cloud/compiler/**
             - core/app-host/**
@@ -30,8 +61,39 @@ on:
             - main
         paths:
             - app/**
+            # The extensions the app is built with: the app's own, then those @crossbind/core-app-host has
+            # (scripts/ci/test/app-test-paths.test.mjs).
             - extensions/preview/**
             - extensions/clipboard/**
+            - extensions/activities/**
+            - extensions/app-store/**
+            - extensions/back/**
+            - extensions/deb/**
+            - extensions/dialog/**
+            - extensions/dmg/**
+            - extensions/files/**
+            - extensions/github/**
+            - extensions/google-play/**
+            - extensions/instance/**
+            - extensions/links/**
+            - extensions/menu/**
+            - extensions/microsoft-store/**
+            - extensions/msix/**
+            - extensions/nsis/**
+            - extensions/page-dialogs/**
+            - extensions/page-downloads/**
+            - extensions/page-drops/**
+            - extensions/page-feel/**
+            - extensions/page-files/**
+            - extensions/page-location/**
+            - extensions/page-navigation/**
+            - extensions/page-permissions/**
+            - extensions/power/**
+            - extensions/shell/**
+            - extensions/shortcuts/**
+            - extensions/tar-gz/**
+            - extensions/updater/**
+            - extensions/zip/**
             - tooling/learn/**
             - tooling/cloud/compiler/**
             - core/app-host/**
