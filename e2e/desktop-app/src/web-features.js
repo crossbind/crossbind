@@ -5,6 +5,7 @@ import { device, invoke } from 'crossbind/app';
 import { REACH_PORT } from '../e2e/launch.mjs';
 
 const ANSWER_TIMEOUT_MS = 5000;
+const NO_ANSWER = 'error: no answer in time';
 const LOOP_RUNS = 4;
 const LOOP_ITERATIONS = 30000000;
 // The smallest module: the magic number and the version.
@@ -20,7 +21,7 @@ const failure = (error) => `error: ${error?.name ?? 'Error'}: ${error?.message ?
 function settled(run) {
     let timer;
     const late = new Promise((resolve) => {
-        timer = setTimeout(() => resolve('error: no answer in time'), ANSWER_TIMEOUT_MS);
+        timer = setTimeout(() => resolve(NO_ANSWER), ANSWER_TIMEOUT_MS);
     });
     return Promise.race([Promise.resolve().then(run).catch(failure), late]).finally(() => clearTimeout(timer));
 }
@@ -44,12 +45,14 @@ function openIndexedDb() {
     });
 }
 
+// What a worker of the page answers, with the ms from its start to its answer.
 function askWorker(options) {
+    const start = performance.now();
     return new Promise((resolve, reject) => {
         const worker = new Worker(WORKER_URL, options);
         worker.onmessage = ({ data }) => {
             worker.terminate();
-            resolve(data);
+            resolve({ ...data, ms: Math.round(performance.now() - start) });
         };
         worker.onerror = (event) => {
             worker.terminate();
@@ -118,8 +121,12 @@ export async function reportWebFeatures(isAndroid, prefix = '') {
     put('indexeddb', await settled(openIndexedDb));
     put('subtle', await settled(() => crypto.subtle.digest('SHA-256', EMPTY_MODULE).then(() => 'ok')));
     put('locks', await settled(() => navigator.locks.request('page-gets', () => 'ok')));
-    put('worker-classic', await settled(() => askWorker()));
-    put('worker-module', await settled(() => askWorker({ type: 'module' })));
+    for (const [name, options] of [['worker-classic'], ['worker-module', { type: 'module' }]]) {
+        const asked = askWorker(options);
+        put(name, await settled(() => asked));
+        // An answer that came late, printed as it comes: how long the worker took.
+        if (got[name] === NO_ANSWER) asked.then((answer) => report(`${prefix}${name}-late`, answer), () => {});
+    }
     put('js-loop', timeLoop());
     const hosts = { loopback: '127.0.0.1', network: await settled(() => networkHost(isAndroid)) };
     for (const [name, host] of Object.entries(hosts)) {
