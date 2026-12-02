@@ -675,8 +675,11 @@ export async function checkIndicator(run) {
         // A higher version, served at Reload, the line naming both; the version opened stays as it was.
         cloud.raise(snapshot.session.id);
         let reloaded = projectLoaded('the snapshot after Reload');
+        const raised = endpoint.notes.length;
         await indicators.press('project', 'Reload');
         await reloaded;
+        // Its start note, which may come after its load, before the next Reload's start is looked for.
+        await startedSince(raised, 'project', "the snapshot's start after Reload");
         expect(await lineOf() === `${accountName} ${DOT} a snapshot, version 2, changed since you opened version 1`, 'the line named no higher version');
         expect(versions.read()?.[snapshot.session.id] === 1, `the version opened was noted as ${JSON.stringify(versions.read())} once version 2 was served`);
         // A key made anew, taken at Reload, with 3.4's words.
