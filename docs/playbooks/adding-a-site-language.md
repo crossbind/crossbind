@@ -56,7 +56,12 @@ strings and words it lacks, the release notes to translate and the wiring still 
 Fill in `GLOSSARY.md` before translating, and add a term to it before the first page that uses it. Its **Voice** says,
 each with an example:
 
+- which variety of the language the site writes, where it has several, and the locale that writes its numbers: Spanish
+  writes one Spanish that every country uses, with `es` (1234 and 12.345,6), not Spain's `es-ES` or Latin America's
+  `es-419` (1,234 and 12,345.6) alone;
 - how the site addresses the reader, buttons included, and how a control that acts in a tool is labelled;
+- how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
+  where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
   product's own labels as the product shows them;
 - which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
@@ -106,16 +111,19 @@ commit (`releasing-crossbind.md`).
 
 ## 5. Wire it up
 
-- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`) and in
-  `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
+- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`), where a
+  landing test shows: English first, then the others by their own names as `Intl.Collator('und')` sorts them, the
+  order of the language menu (English · Español · Türkçe · 简体中文). And in `LOADERS`, quoted where the code has a
+  region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
 - `landing/public/<code>/404.html`: its title, sentence and link in the language.
 - The share image, once the site is prepared (`pnpm --filter @crossbind/landing dev` or `build`):
   `node scripts/site/render-share-image.mjs <code>` writes `landing/public/<code>/og.png` and fails when the words do
   not fit.
-- `landing/test/i18n.test.mjs` holds the Turkish headline, page title, description and share image text to one
-  sentence; give the language the same test, as its own grammar turns a headline into a sentence.
+- `landing/test/i18n.test.mjs` holds each language's headline, page title, description and share image text to one
+  sentence: add the language to the Spanish and Turkish test where its headline turns into the sentence by its first
+  letter in lower case, or give it a test of its own, as Chinese has.
 - `node scripts/site/i18n.mjs status <code>`: every box ticked.
 
 ## 6. Check

@@ -1,0 +1,100 @@
+// The webp demo apps (src/apps/webp.jsx) in Spanish, keyed by the English.
+export default {
+    lossy: 'con pérdida',
+    mixed: 'mixto',
+    '{name} is not an image this browser can open.': '{name} no es una imagen que este navegador pueda abrir.',
+    'The decoded WebP': 'El WebP decodificado',
+    'The original': 'El original',
+    ORIGINAL: 'ORIGINAL',
+    'Move the divider between the original and the WebP': 'Mueve el divisor entre el original y el WebP',
+    Zoom: 'Zoom',
+    Fit: 'Ajustar',
+    'quality {quality}: {bytes} bytes, {psnr} dB': 'calidad {quality}: {bytes} bytes, {psnr} dB',
+    'bytes, {low} to {high}': 'bytes, de {low} a {high}',
+    'PSNR, {low} to {high} dB': 'PSNR, de {low} a {high} dB',
+    'Every point is a lossy encode of this image with the same preset and method. Where the curve flattens, more bytes buy little PSNR.':
+        'Cada punto es una codificación con pérdida de esta imagen con el mismo preset y el mismo método. Donde la curva se aplana, más bytes aportan poco PSNR.',
+    Photo: 'Foto',
+    Picture: 'Imagen',
+    Drawing: 'Dibujo',
+    Icon: 'Icono',
+    'the test card': 'la imagen de prueba',
+    'Encode the test card or your own image with libwebp {version}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all ([caniuse]({url})). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.':
+        'Codifica la imagen de prueba o tu propia imagen con libwebp {version}, y después compara el resultado con el original junto a su tamaño, PSNR y SSIM. A un canvas solo se le puede indicar un tipo y una calidad, y Safari no puede codificar WebP desde un canvas en absoluto ([caniuse]({url})). Aquí también tienes sin pérdida, casi sin pérdida, presets según el contenido, esfuerzo y sharp YUV.',
+    'Encode the test card': 'Codificar la imagen de prueba',
+    'Open your own image': 'Abrir tu propia imagen',
+    MODE: 'MODO',
+    Lossy: 'Con pérdida',
+    Lossless: 'Sin pérdida',
+    'Near-lossless': 'Casi sin pérdida',
+    PRESET: 'PRESET',
+    METHOD: 'MÉTODO',
+    '{value} (default)': '{value} (predeterminado)',
+    '{value} (slowest)': '{value} (el más lento)',
+    QUALITY: 'CALIDAD',
+    EFFORT: 'ESFUERZO',
+    'Higher keeps more detail and costs more bytes.': 'Más alto conserva más detalle y cuesta más bytes.',
+    'Higher searches longer for a smaller file; the pixels stay the same.':
+        'Más alto busca durante más tiempo un archivo más pequeño; los píxeles no cambian.',
+    'NEAR-LOSSLESS': 'CASI SIN PÉRDIDA',
+    '0 lets libwebp adjust pixel values the most before the lossless pass; 100 is plain lossless.':
+        'Con 0, libwebp ajusta al máximo los valores de los píxeles antes de la pasada sin pérdida; 100 es sin pérdida a secas.',
+    'Sharp YUV: slower colour conversion, crisper colour edges':
+        'Sharp YUV: conversión de color más lenta, bordes de color más nítidos',
+    'The test card is generated in the module, so its numbers are the same in every browser. Your own image stays in this tab; one longer than {side} px on a side is scaled down first. After the first run, every change encodes again.':
+        'La imagen de prueba se genera en el módulo, así que sus cifras son las mismas en cualquier navegador. Tu propia imagen se queda en esta pestaña; si un lado mide más de {side} px, primero se reduce. Después de la primera ejecución, cada cambio vuelve a codificar.',
+    "smaller than this browser's PNG ({size})": 'más pequeño que el PNG de este navegador ({size})',
+    identical: 'idéntico',
+    'Download the .webp': 'Descargar el .webp',
+    'Sweeping…': 'Recorriendo…',
+    'Sweep lossy quality 0 to 100': 'Recorrer la calidad con pérdida de 0 a 100',
+    '(the file: {size})': '(el archivo: {size})',
+    'encoded, decoded and measured in {ms} ms': 'codificado, decodificado y medido en {ms} ms',
+    'this browser cannot encode WebP from a canvas': 'este navegador no puede codificar WebP desde un canvas',
+    "this browser's canvas.toBlob at quality {quality}: {size} B":
+        'canvas.toBlob de este navegador con calidad {quality}: {size} B',
+    'Encode the test card or open an image to compare it with its WebP, side by side.':
+        'Codifica la imagen de prueba o abre una imagen para compararla con su WebP, lado a lado.',
+    'The sticker {place}': 'El sticker {place}',
+    'the sample': 'el ejemplo',
+    'WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.':
+        'WhatsApp pide stickers en WebP, de exactamente 512 × 512 y como máximo 100 KB, y recomienda un contorno blanco de 8 px ([su guía de stickers]({url})). libwebp recorta el borde vacío, ajusta el resto al cuadrado, conserva exacta la transparencia y encuentra la calidad más alta que se mantiene dentro del presupuesto.',
+    'Make the sample sticker': 'Crear el sticker de ejemplo',
+    'Use your own picture': 'Usar tu propia imagen',
+    BUDGET: 'PRESUPUESTO',
+    'White outline, 8 px': 'Contorno blanco, 8 px',
+    'The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.':
+        'El ejemplo es una cara sonriente dibujada en el módulo sobre un fondo transparente. Un PNG con transparencia es el mejor sticker; una foto se convierte en un cuadrado enmarcado. No se sube nada.',
+    'ON LIGHT': 'SOBRE CLARO',
+    'ON DARK': 'SOBRE OSCURO',
+    'fits {size}': 'cabe en {size}',
+    'over {size}, even at quality 0': 'supera {size}, incluso con calidad 0',
+    'highest quality that fits': 'la calidad más alta que cabe',
+    'the same 512 × 512 as PNG': 'el mismo 512 × 512 en PNG',
+    '{name}: art fitted to {width}×{height} on 512×512': '{name}: imagen ajustada a {width}×{height} en 512×512',
+    'tried {list}': 'probado: {list}',
+    'Make the sample sticker, or bring a PNG with transparency, to see it on light and dark chats.':
+        'Crea el sticker de ejemplo, o trae un PNG con transparencia, para verlo en chats claros y oscuros.',
+    '{name} does not start like a WebP file.': '{name} no empieza como un archivo WebP.',
+    '{name} is {width}×{height}; pick one under 4 megapixels, since every step copies the whole frame.':
+        '{name} mide {width}×{height}; elige uno de menos de 4 megapíxeles, porque cada paso copia el fotograma entero.',
+    'the test card at quality 75': 'la imagen de prueba con calidad 75',
+    "On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte.":
+        'Con una conexión lenta, una imagen se va completando desde arriba. El decodificador incremental de libwebp hace esto con WebP: dale los bytes que han llegado y devuelve cada fila que ya puede terminar. Reproduce la descarga o arrastra por el archivo byte a byte.',
+    'Stream the test card': 'Transmitir la imagen de prueba',
+    'Stream your own .webp': 'Transmitir tu propio .webp',
+    'BYTES RECEIVED': 'BYTES RECIBIDOS',
+    'Play again': 'Reproducir de nuevo',
+    'The sample is the WebP Studio test card at quality 75. Your own file is mounted in memory and stays in this tab. Animated files are not decoded incrementally.':
+        'El ejemplo es la imagen de prueba de WebP Studio con calidad 75. Tu propio archivo se monta en memoria y se queda en esta pestaña. Los archivos animados no se decodifican de forma incremental.',
+    'The rows decoded so far': 'Las filas decodificadas hasta ahora',
+    'rows on screen': 'filas en pantalla',
+    'of {size} B received': 'de {size} B recibidos',
+    'before the first row': 'antes de la primera fila',
+    complete: 'completo',
+    '{size} B in, waiting for more': '{size} B recibidos, esperando más',
+    'the header gives the size within 30 bytes; a row appears once everything it depends on has arrived':
+        'el encabezado da el tamaño en los primeros 30 bytes; una fila aparece cuando ha llegado todo aquello de lo que depende',
+    'Stream the test card, or open a .webp of your own, to watch it decode as the bytes arrive.':
+        'Transmite la imagen de prueba, o abre un .webp propio, para verlo decodificarse a medida que llegan los bytes.',
+};

@@ -202,6 +202,14 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
     });
 }
 
+// The language menu (LanguageMenu.jsx) lists LANGUAGES in order: English, then each language by its own name as
+// Intl.Collator('und') sorts it, so no reader's language decides the order.
+test('the language menu lists English first, then the other languages by their own names', () => {
+    const [first, ...rest] = LANGUAGES.map(({ name }) => name);
+    assert.equal(first, 'English');
+    assert.deepEqual(rest, [...rest].sort(new Intl.Collator('und').compare));
+});
+
 // A language's pages show the share image in its words (main.jsx), at the size index.html states.
 test('every language has its share image, 1200 by 630', () => {
     for (const { code } of LANGUAGES) {
@@ -210,14 +218,16 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-test('the Turkish headline, page title, description and share image text say the same thing', () => {
-    const tr = catalogOf('tr').messages;
-    const headline = tr[HERO_HEADLINE].replace(/\s/g, ' ');
-    const sentence = `${headline.charAt(0).toLocaleLowerCase('tr')}${headline.slice(1)}`;
-    assert.equal(tr[SITE_TITLE], `crossbind · ${sentence}`);
-    assert.equal(tr[OG_IMAGE_ALT], `crossbind: ${sentence}`);
-    assert.equal(tr[SITE_DESCRIPTION], HERO_LEDE.map((line) => tr[line]).join(' '));
-});
+for (const [code, language] of [['es', 'Spanish'], ['tr', 'Turkish']]) {
+    test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
+        const messages = catalogOf(code).messages;
+        const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
+        const sentence = `${headline.charAt(0).toLocaleLowerCase(code)}${headline.slice(1)}`;
+        assert.equal(messages[SITE_TITLE], `crossbind · ${sentence}`);
+        assert.equal(messages[OG_IMAGE_ALT], `crossbind: ${sentence}`);
+        assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(' '));
+    });
+}
 
 // Chinese puts no space between its words, so the headline's two lines join with none.
 test('the Chinese headline, page title, description and share image text say the same thing', () => {

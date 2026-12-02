@@ -153,7 +153,10 @@ test('binds GitHub\'s code to the browser that asked for it: with another verifi
 test('sends a sign-in back to the playground it started from, in its language, and one naming no language the site has to the English playground', async () => {
     const back = async (next, query) => (await finish(callback({ state: 's1', next, query }))).headers.get('location');
 
-    assert.deepEqual(await Promise.all([back('playground-tr'), back('playground-zh-CN'), back('playground-xx'), back('playground-tr', { error: 'access_denied' })]), [
+    assert.deepEqual(await Promise.all([
+        back('playground-es'), back('playground-tr'), back('playground-zh-CN'), back('playground-xx'), back('playground-tr', { error: 'access_denied' }),
+    ]), [
+        'https://crossbind.dev/es/playground/#login=ok',
         'https://crossbind.dev/tr/playground/#login=ok',
         'https://crossbind.dev/zh-CN/playground/#login=ok',
         'https://crossbind.dev/playground/#login=ok',

@@ -4,6 +4,7 @@
 // a date the language's way. Must stay importable from Node with no JSX: vite.config.js reads it.
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'es', name: 'Español', locale: 'es' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
     { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
@@ -25,7 +26,11 @@ export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
-const LOADERS = Object.freeze({ tr: () => import('./tr/index.js'), 'zh-CN': () => import('./zh-CN/index.js') });
+const LOADERS = Object.freeze({
+    es: () => import('./es/index.js'),
+    tr: () => import('./tr/index.js'),
+    'zh-CN': () => import('./zh-CN/index.js'),
+});
 const loaded = new Map();
 
 export async function loadLanguage(lang) {
