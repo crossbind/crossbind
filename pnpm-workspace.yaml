@@ -49,7 +49,13 @@ overrides:
   '@expo/config-plugins': '~58.0.10'
   metro: '^0.87.1'
   react-native: '0.88.1'
-  'minimatch@11': '^11.0.7'
+  'minimatch@11': '^11.0.8'
+  # app-builder-lib 26, @expo/fingerprint 0.21, eslint 10.11, @eslint/config-array 0.23 and typescript-estree 8.70 ask
+  # for minimatch 10, @electron/universal 2 for 9, and no 9.x or 10.x release fixes GHSA-c859-jr93-m5j4. They call
+  # minimatch(), new Minimatch() and its match(), negate, set and pattern, which minimatch 11 keeps; none calls makeRe,
+  # matchOne or AST, which it drops. Drop these two once each asks for minimatch 11.
+  'minimatch@10': '^11.0.8'
+  'minimatch@9': '^11.0.8'
   'minimatch@3': '^3.1.4'
   'nanoid@3': '^3.3.18'
   'on-headers@1': '^1.1.0'
@@ -66,8 +72,9 @@ overrides:
   'vite@8': '^8.3.3'
   'webpack-dev-server@5': '^5.2.6'
   websocket-driver: '^0.7.5'
-  'ws@6': '^6.2.6'
-  'ws@7': '^7.5.13'
+  'ws@6': '^6.2.7'
+  'ws@7': '^7.5.14'
+  'ws@8': '^8.23.0'
   'zod@4': '^4.6.6'
   # @expo/cli 58 asks for zod ^3.25.76, and no 3.x release fixes GHSA-mrhx-c7xc-m3w5. Its two schemas use
   # only what zod 4 keeps (object, string, enum, safeParse, error.issues). Drop this once it moves to zod 4.
