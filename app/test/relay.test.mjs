@@ -5,11 +5,12 @@ import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { DEVICE_PART, DEVICE_STEPS, namesOf } from '../src/device.js';
 import { appPrebuilt } from '../src/parts.js';
 import {
-    MOST_CALLS, RELAYED, askedWords, deniedWords, madeOptions, relayRun,
+    ENDED, MOST_CALLS, RELAYED, askedWords, deniedWords, madeOptions, relayRun,
 } from '../src/relay.js';
 
 test("the relay passes on these functions and nothing else of the app's", () => {
-    assert.deepEqual(Object.keys(RELAYED).sort(), ['clipboard.writeText', 'dialog.message']);
+    assert.deepEqual(Object.keys(RELAYED).sort(), ['camera', 'clipboard.writeText', 'dialog.message']);
+    assert.deepEqual(DEVICE_STEPS.map(({ sample, names }) => [sample, names]), [['dialog', ['dialog.message']], ['clipboard', ['clipboard.writeText']], ['camera', ['camera']]]);
 });
 
 test("Learn's own part follows the tutorial's, each step naming functions the relay passes on, its files the app's own", () => {
@@ -29,6 +30,8 @@ test("a step's question and its refusal say what it would do", () => {
     assert.equal(askedWords('clipboard.writeText'), 'This step asks to write to the clipboard.');
     assert.equal(deniedWords('dialog.message'), 'This step was not allowed to show a dialog.');
     assert.equal(deniedWords('clipboard.writeText'), 'This step was not allowed to write to the clipboard.');
+    assert.equal(askedWords('camera'), 'This step asks to use the camera.');
+    assert.equal(deniedWords('camera'), 'This step was not allowed to use the camera.');
 });
 
 test('the page makes what it passes on from the fields it knows, each checked, and never passes the frame\'s object', () => {
@@ -45,6 +48,10 @@ test('the page makes what it passes on from the fields it knows, each checked, a
     assert.equal(madeOptions('clipboard.writeText', { text: 'y'.repeat(10001) }).refused, 'clipboard.writeText takes a text of 10,000 characters at most.');
     assert.deepEqual(madeOptions('clipboard.writeText', { text: 'y'.repeat(10000) }).made, { text: 'y'.repeat(10000) });
     assert.equal(madeOptions('clipboard.writeText').refused, 'clipboard.writeText takes its text as a string.');
+    assert.deepEqual(madeOptions('camera'), { made: {} });
+    assert.deepEqual(madeOptions('camera', {}), { made: {} });
+    assert.equal(madeOptions('camera', { facingMode: 'user' }).refused, 'camera takes no facingMode.');
+    assert.equal(madeOptions('camera', { video: true }).refused, 'camera takes no video.');
 });
 
 // A relay of one run whose questions the test answers: each question asked is noted, and answered by `answers`.
@@ -69,10 +76,11 @@ function runOf(names, answers = {}) {
 }
 
 test("a name off the step's list is refused in words, with no question and no call", async () => {
-    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': true });
+    const { run, asked, performed } = runOf(['dialog.message'], { 'dialog.message': true, 'clipboard.writeText': true, camera: true });
     await assert.rejects(run.call('clipboard.readText', {}), { message: 'This step does not call clipboard.readText.' });
     await assert.rejects(run.call('learn.camera'), { message: 'This step does not call learn.camera.' });
     await assert.rejects(run.call('toString'), { message: 'This step does not call toString.' });
+    await assert.rejects(run.call('camera'), { message: 'This step does not call camera.' });
     assert.deepEqual([asked, performed], [[], []]);
 });
 
@@ -187,4 +195,35 @@ test("a question up, a clipboard's call waiting, a dialog that failed: none hold
     calls.shift().fail(new Error('the system showed no dialog'));
     await assert.rejects(failing, { message: 'the system showed no dialog' });
     assert.equal(run.endsOnInactive(), true, 'a dialog that failed still held the run');
+});
+
+test("while the system's question of a camera's call is up, the app's going inactive does not end the run", async () => {
+    const { run, calls } = waitingRun(['camera']);
+    const taken = run.call('camera');
+    await settled();
+    assert.deepEqual(calls.map(({ name }) => name), ['camera']);
+    assert.equal(run.endsOnInactive(), false, "the camera's call waiting did not hold the run");
+    calls.shift().done({ width: 1, height: 1, data: new Uint8Array(4) });
+    assert.deepEqual(await taken, { width: 1, height: 1, data: new Uint8Array(4) });
+    assert.equal(run.endsOnInactive(), true, "the camera's call answered still held the run");
+});
+
+test("a call answered after its run ended answers nothing, and the function's signal told it the run ended", async () => {
+    const signals = [];
+    const pending = [];
+    const run = relayRun({
+        names: ['camera'],
+        ask: async () => true,
+        perform: (name, made, ended) => new Promise((done) => {
+            signals.push(ended);
+            pending.push(done);
+        }),
+    });
+    const taken = run.call('camera');
+    await settled();
+    assert.equal(signals[0].aborted, false);
+    run.end();
+    assert.equal(signals[0].aborted, true, "the run's end did not reach the function");
+    pending.shift()({ width: 1, height: 1, data: new Uint8Array(4) });
+    await assert.rejects(taken, { message: ENDED });
 });

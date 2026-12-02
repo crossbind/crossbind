@@ -29,7 +29,7 @@ test('CROSSBIND_APP_PROJECTS unset or empty is a build with Projects, off one wi
     }
 });
 
-test("a store's build and a test build, each with Projects and without: the cloud and the id as they are, and the devices listed with Projects alone", () => {
+test("a store's build and a test build, each with Projects and without: the cloud and the id as they are, and without Projects the camera alone listed", () => {
     for (const [env, cloud, id] of [[{}, PRODUCTION, 'dev.crossbind.app'], [{ CROSSBIND_APP_E2E: '1' }, { api: TEST_CLOUD.cloud, snapshots: TEST_CLOUD.snapshots }, TEST_ID]]) {
         const withProjects = configIn(env);
         const withoutProjects = configIn({ ...env, CROSSBIND_APP_PROJECTS: 'off' });
@@ -38,9 +38,9 @@ test("a store's build and a test build, each with Projects and without: the clou
         assert.equal(withProjects.app.id, id);
         assert.equal(withoutProjects.app.id, id);
         assert.deepEqual(Object.keys(withProjects.app.permissions), ['camera', 'microphone', 'location']);
-        assert.equal(Object.hasOwn(withoutProjects.app, 'permissions'), false, JSON.stringify(env));
-        const rest = Object.fromEntries(Object.entries(withProjects.app).filter(([key]) => key !== 'permissions'));
-        assert.deepEqual(withoutProjects.app, rest, JSON.stringify(env));
+        assert.deepEqual(withoutProjects.app.permissions, { camera: withProjects.app.permissions.camera }, JSON.stringify(env));
+        const rest = (app) => Object.fromEntries(Object.entries(app).filter(([key]) => key !== 'permissions'));
+        assert.deepEqual(rest(withoutProjects.app), rest(withProjects.app), JSON.stringify(env));
     }
 });
 
@@ -55,12 +55,13 @@ test("a build asks crossbind cloud's production service, and the run's test buil
     assert.doesNotMatch(readFileSync(new URL('crossbind.config.js', APP), 'utf8'), /127\.0\.0\.1|localhost|\[::1\]|loopback|cloud:/);
 });
 
-test('the app lists the camera, the microphone and the location with the texts the system shows, or no project is ever asked', () => {
+test("the app lists the camera, the microphone and the location with the texts the system shows, the camera's naming Learn's step", () => {
     const { app } = configIn({});
-    assert.deepEqual(Object.keys(app.permissions), ['camera', 'microphone', 'location']);
-    for (const [kind, text] of Object.entries(app.permissions)) {
-        assert.match(text, new RegExp(`^A project you open in crossbind may use (the )?(your )?${kind}\\. crossbind asks you again for each project\\.$`));
-    }
+    assert.deepEqual(app.permissions, {
+        camera: 'Learn’s camera step takes one picture, and a project you open in crossbind may use the camera. crossbind asks you first each time.',
+        microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
+        location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
+    });
 });
 
 test("a phone's system bars and launch screen show the page's own background in each theme", () => {
