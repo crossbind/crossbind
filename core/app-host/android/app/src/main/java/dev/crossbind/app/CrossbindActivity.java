@@ -20,8 +20,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -32,6 +34,7 @@ import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.MimeTypeMap;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -183,6 +186,12 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private static final ExecutorService COPIES = Executors.newSingleThreadExecutor();
     // Whether the process has had COPIES remove the copies of the process before, ahead of its own, on the main thread.
     private static boolean isOpenedCleared = false;
+    // A WebView's renderer that ends within this long of the last one ends the app, as Android would: a page made anew
+    // would otherwise start again without end where its load ends its renderer, or where the system keeps reclaiming
+    // memory.
+    private static final long RENDERER_AGAIN_MS = 60000;
+    // When the process last made its page anew after its renderer ended, by SystemClock.elapsedRealtime(); null before.
+    private static Long renewedAt = null;
     // A copy's name, as Android's file systems take it: 255 bytes at most, which keep an extension of 16 characters.
     private static final int MAX_NAME_BYTES = 255;
     private static final int MAX_ENDING = 16;
@@ -249,6 +258,10 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     private final Set<String> origins = new HashSet<>();
     // The page the activity shows first, which it shows again as a served origin its page is of ends.
     private String firstUrl;
+    // The intent that launched the activity, which the activity made anew after its renderer ended is launched with, as
+    // one the system restores is: a link's or a quick action's since, which setIntent() made its own, names neither the
+    // dev server nor the console the launch named.
+    private Intent launchIntent;
     // The page dialogs its holder was given that wait for their answer, which go as their origin ends; on the UI thread.
     private final List<Extension.PageDialog> pageDialogs = new ArrayList<>();
     // The served origins whose scripts and objects the WebView has, which it keeps as long as it lives.
@@ -461,6 +474,7 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         current = this;
+        launchIntent = getIntent();
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         // The page sends byte arrays as ArrayBuffer messages, which Android System WebView passes from 116 on.
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)
@@ -1254,6 +1268,23 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
             forgetHistory(url);
             matchBack();
+        }
+
+        // A WebView whose renderer ended, as the system ends one to reclaim its memory or as one crashes, shows nothing
+        // more, and Android ends an app that keeps it: the activity is made anew instead, whose WebView loads the app's
+        // first page. The WebView goes with the activity.
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            long now = SystemClock.elapsedRealtime();
+            boolean isAgain = renewedAt != null && now - renewedAt < RENDERER_AGAIN_MS;
+            Log.w(TAG, "crossbind: the WebView's renderer " + (detail.didCrash() ? "crashed" : "ended")
+                    + (isAgain ? " again within " + RENDERER_AGAIN_MS / 1000 + " s, which ends the app" : ": the app's first page starts again"));
+            if (isAgain) return false;
+            renewedAt = now;
+            ((ViewGroup) view.getParent()).removeView(view);
+            setIntent(launchIntent);
+            recreate();
+            return true;
         }
     }
 

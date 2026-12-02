@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "cacbc28a4d21a755ab67aaaddef0a5d4574fcb5082313ce7e3d07f8c64e1cd33"
+      "sha256": "705faa5a0d176f181c1815b046a1c1ba458d2422b95ad8cff405c706db72a3fe"
     },
     {
       "source": "docs/api/build-state.md",
