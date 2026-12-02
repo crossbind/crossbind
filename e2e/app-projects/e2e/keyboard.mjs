@@ -5,8 +5,9 @@
 // and the page brings back, the next Back with no touch between being the preview's own, so that the page holds no Back
 // by it; and once a touch ended on the page, Back takes the keyboard down again. On the app's own page with no taker,
 // by the key, the keyboard up before its page's first entry came and after it. Where no page brings it back, the
-// keyboard is read up before each such Back and down after it, so that none passes with no keyboard. Elsewhere there is
-// no Back.
+// keyboard is read up before each such Back and down after it, so that none passes with no keyboard. Where the device
+// has keys of its own and shows no keyboard beside them, a preview's first Back takes down the keyboard nobody sees, a
+// known issue. Elsewhere there is no Back.
 import { indicatorsOn } from './indicator.mjs';
 import { touchesOn } from './touches.mjs';
 
@@ -142,15 +143,36 @@ export async function checkKeyboard(run) {
         return `not run: the device navigates by ${NAVIGATION[mode] ?? `a mode of number ${mode}`}, where no gesture is Back`;
     }
 
-    // A device with a hardware keyboard, as CI's emulator, shows no keyboard on its screen beside it unless the setting
-    // is on: its input method says it shows while the page's viewport never changes. The check turns the setting on for
-    // its own time, puts it back after, and reports the device's keys and the setting as it found them.
+    // Where the device has keys of its own and the setting is off, as found on CI's emulator, the system says the
+    // keyboard is up over a field a tap focused while none is on the screen, the page's viewport as tall as with none:
+    // a preview's first Back takes down the keyboard nobody sees, which changes nothing on the screen, and the next is
+    // the preview's own. A known issue (docs/known-issues.md), whose check reads the line this prints.
+    async function keyboardOffScreen(keys, withHard) {
+        if (keys !== 'qwerty') return `not run: the device has no keys of its own (${keys})`;
+        if (withHard === '1') return `not run: ${WITH_HARD} is on`;
+        await opened('e2e keyboard off the screen');
+        await touches.typing('project');
+        await sleep(SETTLED_MS);
+        const viewport = await step('project', { do: 'viewport' });
+        expect(viewport.height >= viewport.tall, `the keyboard showed on the screen beside the device's keys with ${WITH_HARD} off: the page's viewport ${shown(viewport)}`);
+        const first = await keyboardBack('project', 'over a project\'s field, the keyboard off the screen');
+        const ended = await ends('the next Back over a project\'s field, the keyboard off the screen');
+        console.log(`PREVIEW KNOWN keyboard-off-screen ${shown(first)}`);
+        return { viewport, first, ended };
+    }
+
+    // A device with keys of its own, as CI's emulator, shows no keyboard on its screen beside them unless the setting
+    // is on: its input method says it shows while the page's viewport never changes. Where it is off, the keyboard
+    // nobody sees comes first; then the check turns the setting on for its own time, puts it back after, and reports
+    // the device's keys and the setting as it found them.
     const keys = /-(nokeys|qwerty|12key)-/.exec(touches.shell('cmd', 'activity', 'get-config').stdout ?? '')?.[1] ?? 'unread';
     const withHard = touches.shell('settings', 'get', 'secure', WITH_HARD).stdout?.trim();
-    touches.shell('settings', 'put', 'secure', WITH_HARD, '1');
+    const device = { keys, [WITH_HARD]: withHard };
     try {
+        const offScreen = await keyboardOffScreen(keys, withHard);
+        touches.shell('settings', 'put', 'secure', WITH_HARD, '1');
         const report = {
-            device: { keys, [WITH_HARD]: withHard }, key: await inPreview('key'), gesture: await byGestures(() => inPreview('gesture')),
+            device, offScreen, key: await inPreview('key'), gesture: await byGestures(() => inPreview('gesture')),
         };
 
         // The app's own page with no taker, the keyboard up and then its first entry pushed at a touch above the
