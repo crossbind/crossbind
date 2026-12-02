@@ -80,6 +80,8 @@ function answering(button) {
 }
 const CALLS = 'const call = async (name, options) => { try { await learn.call(name, options); console.log(\'called\', name); } catch (error) { console.log(\'refused:\', error.message); } };';
 const TAKE = "const take = async () => { try { const { width, height, data } = await learn.camera(); console.log('picture', width, height, data.length, data instanceof Uint8Array); } catch (error) { console.log('refused:', error.message); } };";
+// The frame's own request for the camera, with how long its answer took.
+const FRAME_ASKS = "const asked = performance.now(); try { await navigator.mediaDevices.getUserMedia({ video: true }); console.log('the frame got the camera'); } catch (error) { console.log('the frame was refused:', error.name, Math.round(performance.now() - asked)); }";
 // The camera step's own code, with what the picture is printed before its bright pixels are counted.
 const PICTURE = [
     'const picture = await learn.camera();',
@@ -282,7 +284,8 @@ async function cameraDenied() {
 // The camera's step allowed, where the run lets it take a picture: the picture's width, height and bytes, its bright
 // pixels counted, and the camera stopped as the answer came, or the words of a leg with none. On Android the system's
 // own question is answered by the run: Don't Allow first, which the step tells in its words, then While using the app,
-// the run going on while it is up as the app goes inactive.
+// the run going on while it is up as the app goes inactive; and with the app allowed the camera, the frame's own request
+// for it, refused at once with no call of the page's.
 async function cameraAllowed() {
     const camera = await toRun('camera');
     if (!camera.canAllow) {
@@ -307,6 +310,11 @@ async function cameraAllowed() {
     if (camera.answersSystem) report.systemAllowed = await toRun('cameraQuestion', { press: 'allow' });
     await ended();
     report.allowed = { lines: lines(), cameras: camerasSince(from) };
+    if (camera.answersSystem) {
+        await typed(FRAME_ASKS);
+        const asking = cameraCalls.length;
+        report.frameAfter = { ...(await runUnasked()), cameras: camerasSince(asking) };
+    }
     say('CAMERAALLOWED', report);
     await discardEdits();
 }

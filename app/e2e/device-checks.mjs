@@ -10,6 +10,9 @@ import { WRITTEN } from './clipboard.mjs';
 // camera's step take a picture, whether the leg has a camera, and whether the run answers the system's own question.
 
 const ANSWERS = ['Don’t Allow', 'Allow'];
+// What refuses a frame's own request for the camera, by its policy or its origin: never a want of a device.
+const FRAME_REFUSALS = ['NotAllowedError', 'SecurityError'];
+const AT_ONCE_MS = 2000;
 const shown = (value) => JSON.stringify(value);
 const errorOf = (words) => `Error: ${words}`;
 
@@ -98,6 +101,10 @@ export function deviceProblems({
             const isAsked = (system) => system?.words?.some((words) => /^Allow crossbind to take pictures and record video\?$/.test(words));
             check(isAsked(systemDenied) && systemDenied.lines.includes(errorOf(CAMERA_OFF)), `the system's Don't Allow for the camera read ${shown(systemDenied)}`);
             check(isAsked(systemAllowed), `the system's question for the camera read ${shown(systemAllowed)}`);
+            const { frameAfter } = cameraAllowed ?? {};
+            const [refused, ms] = (frameAfter?.lines.length === 1 ? frameAfter.lines[0] : '').split('the frame was refused: ')[1]?.split(' ') ?? [];
+            check(frameAfter?.wasAsked === false && FRAME_REFUSALS.includes(refused) && Number(ms) < AT_ONCE_MS && shown(frameAfter.cameras) === shown([]),
+                `the frame's own request for the camera, the app allowed it, read ${shown(frameAfter)}`);
         }
     }
 
