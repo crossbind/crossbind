@@ -1,7 +1,8 @@
 # The crossbind app on a real phone
 
-What no runner shows, run on a real iPhone and a real Android phone with the build of the app its maintainer signs.
-Each step says what it must show; a step that shows otherwise is written down with what it showed.
+What no runner shows, run on a real iPhone and a real Android phone with the build of the app its maintainer signs, and
+on a Mac for the camera's question, which no run can answer there. Each step says what it must show; a step that shows
+otherwise is written down with what it showed.
 
 ## Learn and the Playground, with no account
 
@@ -104,3 +105,20 @@ navigation turned on in its settings.
    pixels". Turned to a lamp, the count is larger.
 10. In 6.3's `main.js`, call `learn.camera()` four times: one question, three pictures, and the fourth ends the run with
     "Error: This step has called camera 3 times." Reset and Discard.
+
+## On a Mac: Learn's camera step
+
+macOS asks its own question for the camera before the page hears of it, and only a person answers it, so the app's run
+on macOS allows the camera nothing. With the app opened from the Finder or the Dock, whose camera answer is reset
+(`tccutil reset Camera dev.crossbind.app`):
+
+1. Open 6.3 The camera, press Run, then Allow: macOS asks once for crossbind, "“crossbind” would like to access the
+   camera.", with the text "Learn’s camera step takes one picture, and a project you open in crossbind may use the
+   camera. crossbind asks you first."; write down its words as they show. While it is up the run waits.
+2. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings." Press
+   Run and Allow again: the same words, and macOS asks nothing.
+3. Allow the camera for crossbind in System Settings, Privacy & Security, Camera. Press Run, then Allow: the menu bar's
+   camera indicator comes on, the output reads a count of bright pixels, and the indicator goes out within a few
+   seconds.
+4. Reset the camera's answer again, press Run and Allow, and quit the app while macOS's question is up: the question
+   stays on the screen until it is answered, and answering it turns no camera on.
