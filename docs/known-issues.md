@@ -116,8 +116,9 @@ and whose name a lookup resolves. CSP's `webrtc` directive, which would close th
 (WebKit ignored `webrtc 'block'`, measured on macOS 27); no directive covers a preconnect. The app's run measured
 both against a listener of its own on the loopback on 29 Nov 2026: open on macOS 27, the iOS 27 Simulator, Windows
 (WebView2 157 and 158) and the Android 15 emulator (WebView 124); on Ubuntu 26.04 (WebKitGTK 2.52) the preconnect
-alone, as it has no `RTCPeerConnection`. The frame holds nothing of the device or of the app's, so what can leave by
-them is what the code itself wrote.
+alone, as it has no `RTCPeerConnection`. The frame holds nothing of the app's, and of the device nothing but what the
+app's Learn hands its camera step after its user's two answers, the step's question and the system's: one picture of
+the camera, which can leave by the same two ways as anything the code itself wrote.
 
 - Seen: 2026-11-29, the app's run 46297102902.
 - Check: the jobs of the last app run on main that passed print them open:
