@@ -36,6 +36,9 @@ void probePlatform(crossbind::Registry &registry) {
     registry.function("probe.holdUi", [](Call call) { crossbind::android::callJava("probe", "holdUi", call); });
     // A tap amid the page, which gives it its user's activation.
     registry.function("probe.tapWebView", [](Call call) { crossbind::android::callJava("probe", "tapWebView", call); });
+    // The WebView's renderer ends, with the summary the page made anew gives, and what the page before kept, once.
+    registry.function("probe.endRenderer", [](Call call) { crossbind::android::callJava("probe", "endRenderer", call); });
+    registry.function("probe.renewed", [](Call call) { crossbind::android::callJava("probe", "renewed", call); });
     // The close the dialog extension sends for a message dialog that is not the one shown, as for a call whose dialog
     // was answered just as another call's showed: the extension numbers its dialogs from 1.
     registry.function("probe.closeAnotherMessage", {"app", "project"}, [](Call call) {

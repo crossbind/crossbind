@@ -34,8 +34,10 @@ import org.jsoup.Jsoup;
 // The probe's Java: what the app took of the probe's manifest, permissions and resources, the page's WebView, the
 // activity's resumes, of which the e2e app's page-permissions, before the probe, fails as each, and the words of its Kotlin
 // and of its library from Maven; the app's static shortcuts and their taps; calls with messages, cancels and bytes, as
-// probe.cpp's; and a hold of the UI thread's Java messages.
+// probe.cpp's; a hold of the UI thread's Java messages; and the end of the WebView's renderer.
 public final class ProbeExtension implements Extension {
+    // The summary the page kept as its renderer ended, which the page made anew in the same process gives.
+    private static String kept = null;
     private int resumes;
     private int cancels;
     // The calls that wait for their cancel.
@@ -142,6 +144,18 @@ public final class ProbeExtension implements Extension {
                     down.recycle();
                     up.recycle();
                     call.resolve(null);
+                }
+                // The WebView's renderer ends, as the system ends one to reclaim its memory, by the address Android's own
+                // tests end one with, once the page's summary is kept; the page goes with it.
+                case "endRenderer" -> {
+                    kept = options.getString("summary");
+                    call.resolve(null);
+                    host.webView().loadUrl("chrome://kill");
+                }
+                // What the page before kept as its renderer ended, once: null at any other start.
+                case "renewed" -> {
+                    call.resolve(kept);
+                    kept = null;
                 }
                 // What the activity's WebView client answers, asked as the WebView asks it, in this one turn of the UI
                 // thread, with a project's page shown: once a Back toward the app's page is on its way, of a navigation
