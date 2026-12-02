@@ -21,6 +21,7 @@ import { checkConsents } from './consents.mjs';
 import { checkIndicator } from './indicator.mjs';
 import { checkPermissions } from './permissions.mjs';
 import { checkPickers } from './pickers.mjs';
+import { deviceLog } from './device-log.mjs';
 import { serveEndpoint } from './endpoint.mjs';
 import {
     CLOUD, CLOUD_PORT, ENDPOINT_PORT, SNAPSHOTS_PORT,
@@ -143,6 +144,8 @@ let cloud = null;
 let endpoint = null;
 let preview = null;
 let opened = null;
+// Android's adb, read as the app opens there, for the device's log at a failure.
+let adb = null;
 const sources = [];
 const made = [];
 const kept = new Map();
@@ -177,7 +180,9 @@ function finish(problem) {
     const calls = (cloud?.calls ?? []).map(({ host, call, status }) => `${host} ${call}${status ? ` ${status}` : ''}`).join('\n');
     const said = `--- the preview's terminal:\n${terminal.text()}\n--- the app:\n${device.text()}\n--- the pages' notes:\n${(endpoint?.notes ?? []).map((note) => JSON.stringify(note)).join('\n')}\n--- crossbind cloud's calls:\n${calls}`;
     if (problem) {
-        console.error(`FAIL: ${problem}\n${said}`);
+        // A phone's own log as the run failed: what its system did with the app, which the app's lines do not tell.
+        const logged = platform ? `\n--- what the device logged lately:\n${deviceLog({ platform, adb, device: opened?.device, name })}` : '';
+        console.error(`FAIL: ${problem}\n${said}${logged}`);
         process.exit(1);
     }
     console.log(said);
@@ -248,6 +253,7 @@ async function launch(args = []) {
         const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
         const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
         if (platform === 'android') {
+            adb = adbPath();
             for (const port of [ENDPOINT_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adbPath(), ['reverse', `tcp:${port}`, `tcp:${port}`]);
             if (!builtForDevice) {
                 builtForDevice = buildApk(built);
