@@ -1508,8 +1508,9 @@ shows function names. Hermes and fbjni come stripped from their releases, so the
 
 When the system ends the page's renderer, as it does to reclaim memory, mostly while the app is in the background, or
 the renderer crashes, Android would end the app; the host makes its activity anew instead, whose page starts again at
-the app's first page and frees what the page before held, while the app's process goes on. A renderer that ends again
-within a minute ends the app, so that a page whose load ends its renderer does not start again without end.
+the app's first page and frees what the page before held, while the app's process goes on. In the background that
+waits until its user comes back to the app, and no page loads meanwhile. A renderer that ends again within a minute
+ends the app, so that a page whose load ends its renderer does not start again without end.
 
 ### The upload key
 
