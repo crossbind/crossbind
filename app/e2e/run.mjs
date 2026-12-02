@@ -14,6 +14,7 @@ import config from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
 import { CAMERA_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
+import { deviceLog, deviceNow } from '../../e2e/app-projects/e2e/device-log.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems, withoutProblems } from './account-checks.mjs';
@@ -40,6 +41,8 @@ import {
 const RUN_MS = 1500000;
 const MEASURE_MS = 5400000;
 const START_MS = 300000;
+// How long each start of the app has for its page's first lines, which a passing run's starts say within seconds.
+const FIRST_LINES_MS = 120000;
 const SETTLE_MS = 1000;
 const POLL_MS = 200;
 // This run's own, which the flow keeps beside its step: a step another run kept is none of this one's.
@@ -348,6 +351,26 @@ async function launch(args = []) {
     opened.child.stderr.on('data', take);
     opened.onExit = (code) => setTimeout(() => finish([`the app exited with ${code}`]), SETTLE_MS);
     opened.child.once('exit', opened.onExit);
+    watchStart();
+}
+
+// Each start's own deadline: a page that says nothing, or says LOADED and has its first ask of the run unanswered, fails
+// the run with what the device logged since that start, where the run would wait out its own deadline.
+let starts = 0;
+function watchStart() {
+    starts += 1;
+    const start = starts;
+    const from = said.length;
+    const since = isPhone ? deviceNow({ platform, adb }) : undefined;
+    setTimeout(() => {
+        const heard = said.slice(from).map(({ what }) => what);
+        if (start !== starts || heard.includes('START')) return;
+        const problem = heard.includes('LOADED')
+            ? `the app's page loaded at its start ${start} and did not start its flow in ${FIRST_LINES_MS / 1000} s: its first ask of the run had no answer`
+            : `the app's page said nothing in ${FIRST_LINES_MS / 1000} s after its start ${start}${start === 1 ? ': is this a test build (CROSSBIND_APP_E2E=1)?' : ''}`;
+        if (isPhone) console.error(`--- what the device logged since the start ${start}:\n${deviceLog({ platform, adb, device, name: NAME, since })}`);
+        finish([problem]);
+    }, FIRST_LINES_MS).unref();
 }
 
 const sleep = (ms) => new Promise((done) => {
