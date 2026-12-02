@@ -341,13 +341,17 @@ export async function checkIndicator(run) {
         const out = {};
         if (isApple) {
             // Reload with the page's alert() up waits: no page starts until the alert is answered, one starts once it is.
+            // The opened page's own start note, which may come after its report of its load, is waited for first.
+            const opening = endpoint.notes.length;
             await openSession(marked.session, marked.origin);
+            await startedSince(opening, 'project', "the project's page's start before Reload with its alert up");
             from = endpoint.notes.length;
             const after = projectLoaded("the project's page after Reload with its alert up");
             await step('project', {
                 do: 'held', dialog: 'alert', text: DIALOG, presses: [{ item: 'Reload', ms: 1500 }, { button: 'OK', words: MARKED_NAME, ms: 1500 + HELD_MS }],
             });
             await after;
+            await startedSince(from, 'project', "the project's page's start after Reload with its alert up");
             const notes = endpoint.notes.slice(from);
             const answeredAt = notes.findIndex((note) => note.event === 'answered');
             const startedAt = notes.findIndex((note) => note.event === 'page' && note.role === 'project');
