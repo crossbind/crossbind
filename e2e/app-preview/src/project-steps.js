@@ -438,7 +438,7 @@ export async function runSteps(invoke, api) {
             return document.title;
         },
         // Android's Back over the keyboard: a field a tap focuses, an entry pushed at a tap, whose move back is noted,
-        // the page's history, a page that would keep the keyboard up, and its viewport.
+        // the page's history, a page that would keep the keyboard up, its viewport and the touches it hears.
         field: async () => field(note),
         armPush: async () => {
             if (!globalThis.e2eNotesMoves) addEventListener('popstate', () => note({ event: 'popstate', length: history.length, hash: location.hash }).catch(() => {}));
@@ -449,6 +449,13 @@ export async function runSteps(invoke, api) {
         keepKeyboard: async (step) => keepKeyboard(step, note),
         // The page's viewport, against its height before the field took focus.
         viewport: async () => ({ height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall) }),
+        // Each touch the page hears from now on, as it begins, ends or is cancelled.
+        noteTouches: async () => {
+            ['touchstart', 'touchend', 'touchcancel'].forEach((type) => {
+                document.addEventListener(type, () => note({ event: 'touch', type }).catch(() => {}), { capture: true, passive: true });
+            });
+            return 'noting';
+        },
     };
     // On Windows, where a task dialog up holds the page's answers, the run calls through DevTools.
     globalThis.crossbindE2e = { invoke };

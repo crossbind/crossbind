@@ -1,6 +1,6 @@
 // What the checks of Android's Back do as its user would, on the device adb reaches: the activity in front, a tap, one a
-// page notes, an entry a page pushes at a tap, a field a tap focuses with the keyboard up over it, the keyboard as the
-// system tells it, Back by the key or by the gesture, and Back that leaves the app.
+// page notes, a touch the system cancels, an entry a page pushes at a tap, a field a tap focuses with the keyboard up
+// over it, the keyboard as the system tells it, Back by the key or by the gesture, and Back that leaves the app.
 import { spawnSync } from 'node:child_process';
 
 const TOOL_MS = 30000;
@@ -9,6 +9,7 @@ const POLL_MS = 300;
 const TAP_MS = 3000;
 const TAPS = 5;
 const KEYBOARD_MS = 10000;
+const TOUCH_MS = 10000;
 const SWIPE_MS = 300;
 const sleep = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
@@ -66,6 +67,20 @@ export function touchesOn({
         async pushed(role, height) {
             await step(role, { do: 'armPush' });
             return (await tapped(role, 'pushed', `pushed no entry of the ${role}'s page`, height)).length;
+        },
+        // A touch of its user's that begins across the middle of the screen, a quarter of its height down, above the
+        // keyboard, and that the system cancels, as it cancels one a Back gesture began on the page: what the page of
+        // this role, noting its touches, heard of it.
+        async cancelled(role) {
+            const from = endpoint.notes.length;
+            const isTouch = (note) => note.role === role && note.event === 'touch';
+            const heard = endpoint.waitForNote((note) => isTouch(note) && note.type === 'touchcancel', TOUCH_MS, `a touch begun and cancelled on the ${role}'s page`);
+            const [width, tall] = screen();
+            const at = [String(Math.round(width / 2)), String(Math.round(tall / 4))];
+            shell('input', 'motionevent', 'DOWN', ...at);
+            shell('input', 'motionevent', 'CANCEL', ...at);
+            await heard;
+            return endpoint.notes.slice(from).filter(isTouch).map((note) => note.type);
         },
         // A field over the page, focused by a tap, and the keyboard up over it.
         async typing(role) {
