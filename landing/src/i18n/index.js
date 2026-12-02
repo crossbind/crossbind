@@ -5,6 +5,7 @@
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'es', name: 'Español', locale: 'es' },
+    { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
     { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
@@ -13,9 +14,13 @@ export const DEFAULT_LANGUAGE = 'en';
 // How a language writes numbers and dates: 1,234 in English, 1.234 in Turkish.
 export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).locale;
 
-// Whether a count takes a noun's singular, by the language's own rule: 1 alone in English and Turkish, 0 and 1 in French
-// and Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`.
-export const isSingular = (lang, count) => new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
+// Whether a count takes a noun's singular, by the language's own rule: 1 alone in English and Turkish, 0 and 1 in French,
+// 1 and 1,5 in Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`. CLDR files
+// a Brazilian Portuguese 0 under "one" with 1, and usage is split; the site writes "0 arquivos", as a singular after a
+// count reads as a missing plural.
+const ZERO_IS_PLURAL = new Set(['pt-BR']);
+export const isSingular = (lang, count) =>
+    !(count === 0 && ZERO_IS_PLURAL.has(lang)) && new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
 
 // What a language writes where the code joins what it shows: between a list's items, "Web and Node.js, Android, iOS";
 // between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; after a sentence that
@@ -28,6 +33,7 @@ export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
 const LOADERS = Object.freeze({
     es: () => import('./es/index.js'),
+    'pt-BR': () => import('./pt-BR/index.js'),
     tr: () => import('./tr/index.js'),
     'zh-CN': () => import('./zh-CN/index.js'),
 });

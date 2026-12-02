@@ -1,0 +1,69 @@
+// The guide's "ConanCenter" page (src/guide/pages/conan.js) in Brazilian Portuguese, keyed by its English.
+export default {
+    ConanCenter: 'ConanCenter',
+    'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
+        'Importe uma biblioteca C ou C++ do ConanCenter com o esquema conan:, compilada a partir do código-fonte pelo crossbind.',
+    "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
+        'Declare um pacote do ConanCenter no `crossbind.config.js` e importe os arquivos de cabeçalho dele com o prefixo `conan:`. O crossbind compila o pacote a partir do código-fonte, vincula-o estaticamente e expõe o arquivo de cabeçalho como o de um port.',
+    'What you need': 'Do que você precisa',
+    'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
+        'Com o executor Docker padrão, as compilações para web, Android, Linux e Windows não precisam de nada instalado: as imagens trazem o Conan. Os pacotes de iOS e macOS são compilados no seu Mac com o Xcode em qualquer executor, então precisam do Conan 2.19 ou posterior e do CMake no `PATH`. A primeira compilação de um pacote precisa de rede.',
+    'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
+        'Com `RUNNER=LOCAL`, as compilações para web precisam do Conan 2.19 ou posterior, do Emscripten e do CMake no `PATH`; pacotes de Android, Linux e Windows não podem ser compilados ali.',
+    'Declare the package': 'Declare o pacote',
+    "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
+        '`packages.conan` guarda o que o `conan:` importa. A chave é o nome do pacote no Conan; o valor é uma versão, um intervalo de versões do Conan ou `{ version, options }` com as opções da receita como strings, números ou booleanos.',
+    '`shared` cannot be set: every package links statically.':
+        '`shared` não pode ser definido: todo pacote é vinculado estaticamente.',
+    'Import a header': 'Importe um arquivo de cabeçalho',
+    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.":
+        '`conan:<package>/<header>` indica um arquivo de cabeçalho na pasta de include do pacote, subpastas incluídas: `conan:libxml2/libxml/parser.h`. Importar um pacote que `packages.conan` não declara faz a compilação falhar. Um pacote que outro exige (a zlib sob a libpng) é compilado e vinculado de qualquer forma; declare-o para importá-lo também.',
+    'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
+        'O arquivo de cabeçalho é exposto como qualquer [arquivo de cabeçalho de biblioteca](/guide/bindings/#imports). Sem um bundler, o Node.js resolve as importações `conan:` pelos hooks que o `crossbind build -e node` escreve ([Node.js](/guide/node/)).',
+    'Through your own header': 'Por meio do seu próprio arquivo de cabeçalho',
+    "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
+        'Os arquivos de cabeçalho de todos os pacotes estão no seu caminho de include nativo, então o seu próprio arquivo de cabeçalho pode usá-los. É também assim que se alcança o que não pode ser exposto diretamente, como templates e bibliotecas só de arquivos de cabeçalho:',
+    "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
+        'Uma exceção lançada dentro de um pacote, como o `fmt::format_error` da libfmt, chega ao seu `catch`. O seu código-fonte é compilado com os defines que uma receita declara para quem a usa, como o `CURL_STATICLIB` da libcurl no Windows.',
+    'React Native and Node.js': 'React Native e Node.js',
+    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.':
+        'As mesmas importações funcionam em um app React Native no Android e no iOS. Os pacotes de Android são compilados para o nível de API 33: em um app com um `minSdkVersion` menor, um pacote que chama uma função mais nova da libc falha na vinculação. Os pacotes de iOS são compilados para o iOS 15.1, dispositivo e simulador; rode `pod install` de novo depois de mudar `packages.conan`.',
+    'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
+        'Um [addon de Node.js](/guide/node/#addon) para macOS, Linux ou Windows vincula os pacotes do alvo dele, com as bibliotecas do sistema que as receitas deles pedem. Os símbolos deles ficam dentro do addon, então nunca entram em conflito com a zlib e o OpenSSL que o Node.js exporta.',
+    'What a build does': 'O que uma compilação faz',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.':
+        'O ConanCenter não publica binários para essas toolchains, então a primeira compilação de um pacote o compila a partir do código-fonte. Os pacotes compilados ficam em `~/.crossbind/cache/conan/store`, compartilhados por todos os projetos (`~/.crossbind/cache/conan-local/store` para iOS, macOS e `RUNNER=LOCAL`). Um alvo só é instalado de novo quando `packages.conan`, a toolchain ou o `conan.lock` muda. Uma compilação de depuração vincula as bibliotecas estáticas de produção.',
+    "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
+        'Cada instalação escreve o log completo do Conan em `.crossbind/conan/logs/<target>.log`; uma que falha também imprime o final dele.',
+    'What a recipe can reach': 'O que uma receita pode alcançar',
+    "A recipe is Python that runs the package's own build system, so crossbind fences it in as far as the runner allows:":
+        'Uma receita é código Python que roda o próprio sistema de compilação do pacote, então o crossbind a isola até onde o executor permite:',
+    'Each `conan install` gets a work directory and a Conan home of its own, deleted when it ends: plugins, hooks, remotes or settings a recipe writes never reach the next install.':
+        'Cada `conan install` ganha um diretório de trabalho e uma home do Conan próprios, excluídos quando ele termina: plugins, hooks, remotes ou configurações que uma receita escreve nunca chegam à próxima instalação.',
+    'In the default Docker runner the container sees the package store and that work directory, not your project, and every path it reports back is checked before anything is copied. A [remote runner](/guide/remote-builds/) sends back only the built packages.':
+        'No executor Docker padrão, o contêiner enxerga o armazenamento de pacotes e esse diretório de trabalho, não o seu projeto, e todo caminho que ele devolve é verificado antes de qualquer coisa ser copiada. Um [executor remoto](/guide/remote-builds/) devolve só os pacotes compilados.',
+    'The store is shared and writable, so a recipe built for one project can change what another later takes from it. Delete `~/.crossbind/cache/conan/store` to build every package again.':
+        'O armazenamento é compartilhado e gravável, então uma receita compilada para um projeto pode mudar o que outro pega dele depois. Exclua `~/.crossbind/cache/conan/store` para compilar todos os pacotes de novo.',
+    'Under `RUNNER=LOCAL`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
+        'Com `RUNNER=LOCAL`, e para iOS e macOS em qualquer executor, as receitas rodam na sua máquina com as suas permissões.',
+    'The lockfile': 'O lockfile',
+    'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it; delete it to resolve every version again.':
+        'A primeira instalação escreve o `conan.lock` ao lado do `crossbind.config.js`. Ele fixa a versão e a revisão da receita de cada pacote: inclua-o no repositório. As instalações seguintes o seguem; exclua-o para resolver todas as versões de novo.',
+    TypeScript: 'TypeScript',
+    'Each `conan:` import is typed by a declaration in `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes; a tsconfig with its own `include` needs `.crossbind/conan/types/**/*.d.ts` in it. The types list every function of the header, but only the ones you import are compiled in.':
+        'Cada importação `conan:` ganha tipos de uma declaração em `.crossbind/conan/types/`, que o `@crossbind/typescript-config` inclui; um tsconfig com o próprio `include` precisa de `.crossbind/conan/types/**/*.d.ts` nele. Os tipos listam todas as funções do arquivo de cabeçalho, mas só as que você importa são compiladas.',
+    Licenses: 'Licenças',
+    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
+        '`crossbind licenses` lista todos os pacotes do Conan da compilação com a licença, o código-fonte e os textos de licença de cada um. Ele lê o que a última compilação instalou, então, em um checkout novo, compile primeiro ([CLI](/guide/cli/#licenses)).',
+    Limits: 'Limites',
+    'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.':
+        'Sem WASI: o Conan não tem alvo WASI. Enquanto `packages.conan` declarar um pacote, nomeie as suas plataformas com `-p` para que o `crossbind build` pule o WASI.',
+    "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.":
+        'Uma receita que não compila para o Emscripten, o NDK, iOS, macOS, um sysroot de Linux ou o llvm-mingw falha com o próprio erro do Conan; as opções dela muitas vezes conseguem desativar a parte que falha.',
+    "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
+        'As compilações para web e React Native vinculam só as bibliotecas estáticas do próprio pacote: as bibliotecas do sistema e os frameworks da Apple que a receita pede não são adicionados.',
+    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'Um arquivo de cabeçalho é exposto até onde o de um port é: APIs C são expostas, funções variádicas quando importadas pelo nome, e templates não.',
+    'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
+        'Os pacotes vêm só do ConanCenter; outro remote, ou um login em um, não é suportado.',
+};

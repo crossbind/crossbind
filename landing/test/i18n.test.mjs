@@ -218,7 +218,7 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-for (const [code, language] of [['es', 'Spanish'], ['tr', 'Turkish']]) {
+for (const [code, language] of [['es', 'Spanish'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
@@ -343,9 +343,10 @@ test('a translation fills its placeholders, and an English string stays as writt
 test("a count takes its noun's singular by the language's own rule", () => {
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('en', count)), [false, true, false, false]);
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('tr', count)), [false, true, false, false]);
+    assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('pt-BR', count)), [false, true, false, true]);
 });
 
-// French and Brazilian Portuguese say "0 jour", "0 dia": a count's noun goes through isSingular, never `=== 1`.
+// French says "0 jour" and Brazilian Portuguese "1,5 hora": a count's noun goes through isSingular, never `=== 1`.
 test("no page picks a count's noun by comparing the count with 1", () => {
     assert.deepEqual(SOURCES.flatMap((source) => source.match(/===\s*1\s*\?\s*(?:t\(|one\b)/g) ?? []), []);
 });

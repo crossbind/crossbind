@@ -69,6 +69,9 @@ each with an example:
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone;
 - numbers, dates and quotation marks the language's way;
+- how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
+  with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
+  as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular;
 - the headline: worded to take as many lines as the English, its last two words held together with a no-break space
   where the language puts spaces between words;
 - upper case through the page's language (`toLocaleUpperCase(lang)`);
