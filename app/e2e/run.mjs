@@ -887,8 +887,8 @@ function checks() {
     problems.push(...account.problems);
     if (!HAS_PROJECTS) problems.push(...withoutProblems(one('WITHOUT')));
     console.log(`APP E2E DEVICE on ${leg}: the clipboard ${canReadClipboard ? 'read' : 'not read'} past the page, the dialog ${canPressDialog ? 'pressed' : 'not pressed'}, the camera ${CAMERA.canAllow ? `allowed, ${CAMERA.hasCamera ? 'a picture taken' : 'none to take'}${CAMERA.answersSystem ? ", the system's question answered" : ''}` : "not allowed: the system's own question waits for a person (e2e/device-check.md)"}`);
-    const picture = one('CAMERAALLOWED')?.allowed;
-    if (picture) console.log(`APP E2E CAMERA on ${leg}: ${JSON.stringify(picture)}`);
+    const { allowed: picture, frameAfter } = one('CAMERAALLOWED') ?? {};
+    if (picture) console.log(`APP E2E CAMERA on ${leg}: ${JSON.stringify(picture)}${frameAfter ? `, the frame's own request after: ${JSON.stringify(frameAfter)}` : ''}`);
     problems.push(...deviceProblems({
         one, isPhone, canReadClipboard, canPressDialog, camera: CAMERA,
     }));
