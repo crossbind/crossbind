@@ -8,6 +8,10 @@ import { ENDED } from './relay.js';
 export const MOST = Object.freeze({ width: 640, height: 480 });
 export const NO_CAMERA = 'This device has no camera.';
 export const CAMERA_OFF = 'The camera is off for crossbind in the system’s settings.';
+export const NO_PICTURE = 'The camera gave no picture.';
+// How long a camera has for its first frame: the slowest measured came 1.5 s after the stream, this Mac's FaceTime
+// camera starting, and the others' in 0.05 to 0.19 s; one that gives none in 10 s gives none.
+export const FRAME_MS = 10000;
 // What a web view answers where there is no camera: Chromium's NotFoundError, WebKitGTK's OverconstrainedError.
 const NONE = new Set(['NotFoundError', 'OverconstrainedError']);
 
@@ -32,18 +36,27 @@ function untilEnded(promise, ended) {
     });
 }
 
+// The video's first frame, played: refused in words where none comes in FRAME_MS.
+function firstFrame(video) {
+    let timer;
+    const late = new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(new Error(NO_PICTURE)), FRAME_MS);
+    });
+    const shown = video.play().then(() => new Promise((resolve) => {
+        if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => resolve());
+        else if (video.readyState >= 2) resolve();
+        else video.addEventListener('loadeddata', () => resolve(), { once: true });
+    }));
+    return Promise.race([shown, late]).finally(() => clearTimeout(timer));
+}
+
 async function drawn(stream, make, ended) {
     const video = make('video');
     video.muted = true;
     video.playsInline = true;
     video.srcObject = stream;
     try {
-        await untilEnded(video.play(), ended);
-        await untilEnded(new Promise((resolve) => {
-            if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => resolve());
-            else if (video.readyState >= 2) resolve();
-            else video.addEventListener('loadeddata', () => resolve(), { once: true });
-        }), ended);
+        await untilEnded(firstFrame(video), ended);
         const { width, height } = sizeOf(video.videoWidth, video.videoHeight);
         const canvas = make('canvas');
         canvas.width = width;
