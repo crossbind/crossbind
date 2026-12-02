@@ -55,13 +55,16 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}
                   RUN: ${{ github.event.workflow_run.id }}
-                  WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+                  SHA: ${{ github.event.workflow_run.head_sha }}
                   BRANCH: ${{ github.event.workflow_run.head_branch }}
-                  EVENT: ${{ github.event.workflow_run.event }}
+              # Superseded is read from the branch's head, not from the list of runs, which lags behind a push at times.
               run: |
-                  latest=$(gh run list --repo "$REPO" --workflow "$WORKFLOW" --branch "$BRANCH" --event "$EVENT" --limit 1 --json databaseId --jq '.[0].databaseId')
-                  if [ "$latest" != "$RUN" ]; then
-                      echo "Run $latest of $BRANCH supersedes run $RUN."
+                  if ! head=$(gh api "repos/$REPO/commits/$BRANCH" --jq .sha); then
+                      echo "$BRANCH has no head to read, as once it is deleted: run $RUN is not run again."
+                      exit 0
+                  fi
+                  if [ "$head" != "$SHA" ]; then
+                      echo "$BRANCH is at $head, past run $RUN's $SHA."
                       exit 0
                   fi
                   gh run rerun "$RUN" --failed --repo "$REPO"
