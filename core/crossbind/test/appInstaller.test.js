@@ -266,9 +266,53 @@ describe("a macOS app's disk image", () => {
         const made = await writeInstallers(path.join(root, 'dist/demo.app'), target);
 
         expect(made).toEqual([{ name: 'dmg', files: [path.join(root, 'dist/demo.dmg')] }]);
-        expect(run).toHaveBeenCalledWith(null, ['hdiutil', 'create', '-quiet', '-volname', 'My Demo', '-srcfolder', expect.any(String), '-fs', 'HFS+',
+        // Not -quiet, which would keep back what hdiutil says as it fails.
+        expect(run).toHaveBeenCalledWith(null, ['hdiutil', 'create', '-volname', 'My Demo', '-srcfolder', expect.any(String), '-fs', 'HFS+',
             '-format', 'UDZO', path.join(root, 'dist/demo.dmg')], null, target, { workdir: path.join(root, 'dist') });
         expect(folder).toEqual({ entries: ['Applications', 'demo.app'], link: '/Applications', plist: 'plist' });
+    });
+
+    // hdiutil failing as crossbind's runner fails a tool: its exit status in the message, what it printed in the cause.
+    describe('where hdiutil fails', () => {
+        const failed = (words) => new Error('crossbind: command failed (hdiutil) with exit code 1', {
+            cause: { status: 1, stdout: Buffer.from(''), stderr: Buffer.from(`hdiutil: create failed - ${words}\n`) },
+        });
+        const macos = { platform: 'darwin', arch: 'arm64' };
+        // The image made, or the failure, once every wait between tries has passed.
+        const made = async (app) => {
+            const making = writeInstallers(app, macos).then((files) => ({ files }), (error) => ({ error: error.message }));
+            await vi.runAllTimersAsync();
+            return making;
+        };
+        let app;
+        beforeEach(() => {
+            app = upath.join(project({ 'demo.app/Contents/Info.plist': 'plist' }), 'dist/demo.app');
+            vi.useFakeTimers();
+        });
+        afterEach(() => vi.useRealTimers());
+
+        test.skipIf(process.platform === 'win32')('makes the image again where hdiutil says a resource is busy, five times at most', async () => {
+            run.mockImplementationOnce(() => {
+                throw failed('Resource busy');
+            });
+            expect(await made(app)).toEqual({ files: [{ name: 'dmg', files: [app.replace(/\.app$/, '.dmg')] }] });
+            expect(run).toHaveBeenCalledTimes(2);
+
+            run.mockReset();
+            run.mockImplementation(() => {
+                throw failed('Resource busy');
+            });
+            expect(await made(app)).toEqual({ error: 'crossbind: command failed (hdiutil) with exit code 1' });
+            expect(run).toHaveBeenCalledTimes(5);
+        });
+
+        test.skipIf(process.platform === 'win32')('fails at once where hdiutil says anything else', async () => {
+            run.mockImplementationOnce(() => {
+                throw failed('No space left on device');
+            });
+            expect(await made(app)).toEqual({ error: 'crossbind: command failed (hdiutil) with exit code 1' });
+            expect(run).toHaveBeenCalledTimes(1);
+        });
     });
 });
 
