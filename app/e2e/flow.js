@@ -3,8 +3,8 @@
 // controls, found by their role and their words, and reads what the page shows (e2e/page.js). It calls nothing past
 // the page. The page loads anew as a preview opens and ends, a clearing runs and the app restarts: the flow keeps the
 // step it is at, and goes on from there. The run restarts the app where the flow says RESTART, turns a phone's system
-// dark or light where it says THEME, and takes a screenshot where it says SHOT, if it was asked for them. Which build
-// the app is, with Projects or without, the run says, never the page.
+// dark or light where it says THEME, and takes a screenshot where the flow asks it for one, if it was asked for them,
+// answering once it is taken. Which build the app is, with Projects or without, the run says, never the page.
 import { accountSteps } from './account.js';
 import { DEVICE_PART } from '../src/device.js';
 import { DEVICE_FLOW, deviceShots } from './device.js';
@@ -17,7 +17,6 @@ import {
 
 const KEY = 'crossbind.app.e2e';
 const THEME_MS = 30000;
-const SHOT_MS = 1500;
 const SETTLE_MS = 500;
 // How long an edit holds a run, to be seen while it goes.
 const HELD_RUN_MS = 2000;
@@ -270,11 +269,11 @@ async function systemTheme(theme) {
 // The screens the report shows beside the drawing, each held for the run's screenshot.
 async function shots(theme, isPhone) {
     // Shown once the web view had a moment to put the screen's frame on the display, which a phone's emulator does late
-    // after its theme turned; no animation frame is awaited, as a window behind others draws none.
+    // after its theme turned; no animation frame is awaited, as a window behind others draws none. The screen stays until
+    // the run answers that its shot is taken.
     const shot = async (name) => {
         await sleep(SETTLE_MS);
-        say('SHOT', `${name}-${theme}`);
-        await sleep(SHOT_MS);
+        await toRun('shot', { name: `${name}-${theme}` });
     };
     await learnList();
     area().scrollTo(0, 0);
