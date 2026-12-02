@@ -16,6 +16,7 @@ import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?ra
 import heroMath from '../../../tooling/learn/src/samples/hero/native/math.rs?raw';
 import { guideHref } from '../guide/nav.js';
 import { useI18n } from '../i18n/context.jsx';
+import { separatorsOf } from '../i18n/index.js';
 
 // The band under the hero; the detail of each target is its tooltip.
 function RunsOn({ tokens }) {
@@ -163,11 +164,14 @@ function AgentSetup({ tokens, onOpen }) {
 }
 
 export default function Hero({ tokens }) {
-    const { t, href } = useI18n();
+    const { lang, t, href } = useI18n();
     const [promptOpen, setPromptOpen] = useState(false);
     // The headline sits on one line where it fits and on two balanced ones where it does not. The translation's line
-    // break marks where the accent starts, so each language keeps its own word order.
+    // break marks where the accent starts, so each language keeps its own word order. A language that puts no space
+    // between its words (Chinese) would break a line between any two of its characters: its headline breaks there
+    // alone.
     const [headline, accent] = t(HERO_HEADLINE).split('\n');
+    const isUnspaced = separatorsOf(lang).word === '';
 
     return (
         <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>
@@ -181,10 +185,11 @@ export default function Hero({ tokens }) {
                         letterSpacing: '-0.04em',
                         margin: '0 0 20px',
                         textWrap: 'balance',
+                        wordBreak: isUnspaced ? 'keep-all' : undefined,
                     }}
                     >
                         {headline}
-                        {' '}
+                        {isUnspaced ? <wbr /> : ' '}
                         <span style={{ color: tokens.accentDisplay }}>{accent}</span>
                     </h1>
 

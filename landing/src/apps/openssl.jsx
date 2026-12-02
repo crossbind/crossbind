@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
@@ -472,11 +472,11 @@ export function TlsLabApp({ tokens, index, load }) {
                                     })}
                                 </div>
                                 <div>
-                                    {`${t('key shares offered: {list}', { list: done.clientShares.map((share) => `${share.group} ${grouped(share.bytes, lang)} B`).join(', ') || t('none') })}${
-                                        done.serverGroup ? `; ${t('chosen: {group} {bytes} B', { group: done.serverGroup, bytes: grouped(done.serverShare, lang) })}` : ''
+                                    {`${t('key shares offered: {list}', { list: done.clientShares.map((share) => `${share.group} ${grouped(share.bytes, lang)} B`).join(separatorsOf(lang).list) || t('none') })}${
+                                        done.serverGroup ? `${separatorsOf(lang).semicolon}${t('chosen: {group} {bytes} B', { group: done.serverGroup, bytes: grouped(done.serverShare, lang) })}` : ''
                                     }`}
                                 </div>
-                                <div>{t('server name in clear text: {names}', { names: done.serverNames.join(', ') || t('none') })}</div>
+                                <div>{t('server name in clear text: {names}', { names: done.serverNames.join(separatorsOf(lang).list) || t('none') })}</div>
                                 <div style={{ color: done.secretNameOnWire ? tokens.textMuted : tokens.accentText }}>
                                     {counted(t, lang, done.secretNameOnWire, msg('"secret.example" appears {count} time in the bytes sent'), msg('"secret.example" appears {count} times in the bytes sent'))}
                                 </div>
@@ -584,7 +584,7 @@ export function PfxUnpacker({ tokens, index, load }) {
                 <div style={{ display: 'grid', gap: 14 }}>
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                         <FileButton tokens={tokens} accept=".p12,.pfx,application/x-pkcs12" onFile={setFile}>{t('Choose a .p12 or .pfx')}</FileButton>
-                        <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textMuted, overflowWrap: 'anywhere' }}>{file ? `${file.name}, ${grouped(file.size, lang)} B` : t('no file chosen')}</span>
+                        <span style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textMuted, overflowWrap: 'anywhere' }}>{file ? [file.name, `${grouped(file.size, lang)} B`].join(separatorsOf(lang).clause) : t('no file chosen')}</span>
                     </div>
                     <Field tokens={tokens} label={t('PASSWORD')} type="password" value={password} onChange={setPassword} />
                     <div>

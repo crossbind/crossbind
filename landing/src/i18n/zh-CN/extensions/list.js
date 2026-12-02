@@ -1,0 +1,76 @@
+// The /extensions/ page (src/pages/extensions.js) in Chinese (China), keyed by its English: its rows and what search reads.
+export default {
+    Extensions: '扩展',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'crossbind 应用在页面之外所需的一切：菜单、对话框、安装程序、更新、上传到应用商店。其中任何一个都可以替换，你也可以编写自己的扩展。',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'crossbind 应用在页面之外所需的一切：菜单、对话框、安装程序、更新、上传到应用商店。大多数扩展随每个应用自带；其余的按需添加。',
+    Publishing: '发布',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        '把 iOS 或 macOS 应用上传到 App Store Connect，用于 TestFlight 和 App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        '把 Android bundle 发送到 Google Play 轨道，作为草稿或分阶段发布',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        '通过 Partner Center 的提交 API，把 Windows 应用的 MSIX 包和商店详情页发送到 Microsoft Store',
+    "Puts a desktop app's installers and update on a GitHub release": '把桌面应用的安装程序和更新放到 GitHub Release 上',
+    'Installers and updates': '安装程序与更新',
+    'A macOS disk image, which is also what Apple notarizes': 'macOS 磁盘映像，也是 Apple 进行公证的对象',
+    'A Windows setup program, which a Windows app updates itself from': 'Windows 安装包，Windows 应用也通过它自行更新',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK': 'Linux 的 Debian 包，它的依赖会带上 WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from': 'Linux 归档文件，Linux 应用通过它自行更新',
+    'A Windows zip, for those who take no setup program': 'Windows zip 文件，供不想使用安装包的用户使用',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Windows 应用的 MSIX 包，用于 Microsoft Store，或签名后直接分发',
+    "A desktop app's own updates, each checked against its Ed25519 signature": '桌面应用自己的更新，每个更新都会用其 Ed25519 签名校验',
+    System: '系统',
+    'Open and message dialogs everywhere, save dialogs on the desktop': '在所有平台上提供打开对话框和消息对话框，在桌面上提供保存对话框',
+    "The app's menus and context menus, the tray icon and system notifications": '应用的菜单和上下文菜单、托盘图标和系统通知',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        '在应用之外打开网址和文件、在文件管理器中显示它们、把它们移到回收站',
+    "The system clipboard's text, read and written whenever the system lets an app": '系统剪贴板中的文本，只要系统允许应用访问，就可以读写',
+    '{summary}. Add it with `crossbind add`': '{summary}。用 `crossbind add` 添加它',
+    'Tells a desktop page when the system sleeps and wakes': '在系统睡眠和唤醒时通知桌面页面',
+    "Android's Back, which a page takes while it shows what Back closes": 'Android 的返回键，页面在显示可由返回键关闭的内容时接管它',
+    'Links and launches': '链接与启动',
+    'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手机上你的网站的 https 链接',
+    'The files the system opens the app with': '系统用这个应用打开的文件',
+    'Keeps a desktop app to one instance, handing later launches to the one running': '让桌面应用只运行一个实例，并把之后的启动交给正在运行的实例',
+    "The quick actions of a phone app's icon": '手机应用图标的快捷操作',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'iOS 和 macOS 上的接力（Handoff），用于页面设置和继续的用户活动',
+    'Page behavior': '页面行为',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        '加载应用的页面及其列出的源，并在浏览器中打开用户点击的其他链接',
+    'What a page may use, such as the camera and the microphone': '页面可以使用的功能，例如摄像头和麦克风',
+    "The system's picker for a page's file input, on macOS and Android": '在 macOS 和 Android 上，为页面的文件输入提供系统的文件选择器',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        '页面下载的文件保存到哪里：在 macOS、iOS 和 Android 上会询问用户，在 Linux 上则保存到“下载”文件夹',
+    "A page's alert, confirm and prompt, as the system's dialogs": '把页面的 alert、confirm 和 prompt 显示为系统对话框',
+    'The paths of files dropped on a desktop page, which a web page never gets': '拖放到桌面页面上的文件的路径，这是网页永远拿不到的',
+    "A page that behaves as an app's own view, not as a web page": '让页面表现得像应用自己的视图，而不是网页',
+    'Navigator.geolocation on macOS, which WKWebView leaves out': 'macOS 上的 Navigator.geolocation，WKWebView 没有提供它',
+    'Package sources': '包来源',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        '来自 ConanCenter 的 C 和 C++ 包，每个包都用它所链接的目标的工具链构建',
+    Languages: '语言',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'crossbind 绑定的 Rust：.rs 文件、cargo: 导入、packages.cargo 和 cargo 包',
+    Integrations: '集成',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'Vite 插件列表中的 crossbind()，用于 Web 构建、应用构建和预览',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'Rollup 和 Rolldown 插件列表中的 crossbind()',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'webpack 和 Rspack 插件列表中的 crossbind()，包括它的 loader 和开发服务器中间件',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'Rsbuild 插件列表中的 crossbind()，包括它的开发服务器中间件和标头',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build": 'esbuild 和 Bun 插件列表中的 crossbind()，用于 Web 构建',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        '包装 Metro 配置的 crossbind(config)，用于 React Native 和 Expo，包括 Web 导出',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        '包装 Next.js 配置的 crossbind(nextConfig)，可在 Turbopack 或 webpack 下使用',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'React Native 和 Expo 应用：它们的原生模块、构建，以及 Expo 配置中的 "plugins": ["crossbind"]',
+    '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '你可以替换其中任何一个、去掉某一个，或者编写自己的扩展：[指南](/guide/extensions/)介绍了具体做法。每个扩展都带有 npm 关键字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，这些扩展也不例外；crossbind 不会审核其他人发布的扩展。',
+};

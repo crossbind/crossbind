@@ -26,9 +26,15 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   (`landing/src/i18n/<code>/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
   playground's sign-in return (`playground-<code>`).
 - **The locale** that writes the language's numbers and dates, `LANGUAGES`' `locale`: `ja-JP`, `zh-CN`, `pt-BR`.
-- **Script.** The site's font, Geist, has Latin and Latin Extended letters alone. A language in another script needs
-  its own font stack in `landing/src/styles.css` (system fonts: a font for Chinese, Japanese or Korean is several
-  megabytes) and the page's `lang` set, which picks the right glyphs where scripts share code points.
+- **Script.** The site's font, Geist, has Latin and Latin Extended letters alone. A language in another script names
+  system fonts for it in `SCRIPT_FACES` in `landing/src/theme.js` (a font for Chinese, Japanese or Korean is several
+  megabytes to download). The page's `lang`, which the site sets, picks the right glyphs where scripts share code
+  points.
+- **Separators.** What the code writes between the parts it joins comes from `SEPARATORS` in
+  `landing/src/i18n/index.js`: between a list's items, between the parts of one description, where English puts a
+  semicolon, after a sentence that another follows, and between two words. A language whose marks differ from
+  English's gives its own there: Chinese writes 、，；。 and no space, so its hero headline's two lines join with none.
+  A demo joins what it shows by `separatorsOf(lang)`, never by a written `', '`; a landing test fails on one.
 - **Direction.** The site has no right-to-left layout yet. Arabic, Hebrew or Persian first needs `dir="rtl"` on its
   pages, logical CSS properties in place of left and right, and inline code and filled-in values isolated from the
   text around them; that is a change of its own, made and reviewed before the translation.

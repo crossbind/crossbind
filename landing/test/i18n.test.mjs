@@ -219,6 +219,15 @@ test('the Turkish headline, page title, description and share image text say the
     assert.equal(tr[SITE_DESCRIPTION], HERO_LEDE.map((line) => tr[line]).join(' '));
 });
 
+// Chinese puts no space between its words, so the headline's two lines join with none.
+test('the Chinese headline, page title, description and share image text say the same thing', () => {
+    const zh = catalogOf('zh-CN').messages;
+    const headline = zh[HERO_HEADLINE].replace(/\s/g, '');
+    assert.equal(zh[SITE_TITLE], `crossbind · ${headline}`);
+    assert.equal(zh[OG_IMAGE_ALT], `crossbind：${headline}`);
+    assert.equal(zh[SITE_DESCRIPTION], HERO_LEDE.map((line) => zh[line]).join(''));
+});
+
 test("a sign-in from a translated playground comes back to it: crossbind cloud knows every language the site has", () => {
     const translated = LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE);
     assert.deepEqual([...PLAYGROUND_LANGUAGES].sort(), translated.sort());
@@ -296,6 +305,24 @@ test("a published extension's line reads in Turkish, its summary included", () =
     const list = extensionBlocks([{ ...extension, version: '1.0.0' }]).find((block) => block.type === 'ul');
     const npm = `https://www.npmjs.com/package/${extension.name}`;
     assert.deepEqual(localizePage('tr', list).items, [`[${extension.name}](${npm}): ${catalogOf('tr').packages[extension.summary]}`]);
+});
+
+test("a list fills its place separated the language's way: by commas, and by 、 in Chinese", () => {
+    const platforms = ['Web', 'Android', 'iOS'];
+    assert.equal(translate('en', '{platforms}', { platforms }), 'Web, Android, iOS');
+    assert.equal(translate('zh-CN', '{platforms}', { platforms }), 'Web、Android、iOS');
+});
+
+// What a demo shows joined from parts takes the language's separators (separatorsOf), never English commas, semicolons
+// or full stops: Chinese lists by 、. Kept as written: SQL's column list (sqlite3) and PROJ's English axes (proj).
+test("the demo apps join what they show by the language's separators", () => {
+    const kept = { 'sqlite3.jsx': 1, 'proj.jsx': 2 };
+    const apps = new URL('../src/apps/', import.meta.url);
+    const joined = readdirSync(apps, { recursive: true })
+        .filter((file) => /\.jsx?$/.test(file))
+        .map((file) => [file, readFileSync(new URL(file, apps), 'utf8').match(/\.join\('[,;] '\)|\}[,.;] \$\{/g)?.length ?? 0])
+        .filter(([file, count]) => count !== (kept[file] ?? 0));
+    assert.deepEqual(joined, []);
 });
 
 test('a translation fills its placeholders, and an English string stays as written', () => {

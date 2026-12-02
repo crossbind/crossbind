@@ -1,0 +1,70 @@
+// The zstd demo apps (src/apps/zstd.jsx) in Chinese (China), keyed by the English.
+export default {
+    file: '文件',
+    directory: '目录',
+    symlink: '符号链接',
+    hardlink: '硬链接',
+    other: '其他',
+    'Per-record compressed sizes': '每条记录的压缩后大小',
+    'The first {count} held-out records: raw size (outline), zstd alone (grey), zstd with the dictionary (green).':
+        '前 {count} 条未参与训练的记录：原始大小（轮廓）、仅用 zstd（灰色）、zstd 加字典（绿色）。',
+    'A single JSON record barely compresses: there is too little of it to learn from. Train a dictionary on a thousand records and every new record compresses about four times further. The training runs here, in this tab; none of the JavaScript zstd packages we checked can train one.':
+        '单条 JSON 记录几乎压缩不了：它的内容太少，没什么可学习的。用一千条记录训练一个字典，每条新记录的压缩效果就能再提高约四倍。训练就在这个标签页中进行；我们检查过的 JavaScript zstd 包都无法训练字典。',
+    'TRAIN ON': '训练数据',
+    DICTIONARY: '字典',
+    LEVEL: '级别',
+    'Drop the content size and dictionary ID from each frame': '从每一帧中去掉内容大小和字典 ID',
+    'Train and compress': '训练并压缩',
+    "The records look like a public API's user objects and are generated in the module, so the numbers are the same on every machine.":
+        '这些记录看起来像公共 API 返回的用户对象，它们在模块中生成，所以在每台机器上得到的数字都相同。',
+    'smaller, with the dictionary': '缩小倍数（使用字典）',
+    'smaller, zstd alone': '缩小倍数（仅用 zstd）',
+    '{count} records, raw': '{count} 条记录，原始大小',
+    'zstd, one frame per record': 'zstd，每条记录一帧',
+    'zstd + the {size}-byte dictionary': 'zstd + {size} 字节的字典',
+    'WHAT THE TRAINER KEPT': '训练器保留的内容',
+    'Download the .zdict': '下载 .zdict',
+    'Works with `zstd -D` and every zstd binding.': '可用于 `zstd -D` 和所有 zstd 绑定。',
+    'dictionary ID {id}': '字典 ID {id}',
+    'trained in {ms} ms': '训练用时 {ms} ms',
+    'every record decoded back byte for byte': '每条记录都逐字节解码还原',
+    'ROUND TRIP FAILED': '往返校验失败',
+    'Train a dictionary to compare zstd with and without it, record by record.': '训练一个字典，逐条记录比较使用和不使用字典时的 zstd。',
+    'Version two of a 1 MB dataset changes a few numbers and adds twenty records. zstd compresses it with version one as its dictionary, and the page wraps the result in RFC 9842 dcz framing: the Compression Dictionary Transport format Chrome decodes natively over HTTP.':
+        '一个 1 MB 数据集的第二版改动了几个数字，并新增了二十条记录。zstd 以第一版作为字典来压缩它，页面再把结果封装成 RFC 9842 的 dcz 帧格式：这就是 Chrome 能通过 HTTP 原生解码的 Compression Dictionary Transport 格式。',
+    '{value} (fast)': '{value}（快速）',
+    '{value} (smallest)': '{value}（最小）',
+    'Long-distance matching': '长距离匹配',
+    'Build the update': '构建更新',
+    'Both versions are generated in the module: v1 is 2,000 records, and v2 raises every fiftieth follower count and appends 20 records.':
+        '两个版本都在模块中生成：v1 有 2,000 条记录，v2 把每第五十条记录的关注者数调高，并追加 20 条记录。',
+    'to ship {size} B of v2': '即可发送 {size} B 的 v2',
+    'smaller than zstd alone': '比仅用 zstd 更小',
+    "v2 with this browser's gzip": '用当前浏览器的 gzip 压缩 v2',
+    'v2 with zstd -{level}': '用 zstd -{level} 压缩 v2',
+    'v2 with zstd -{level}, v1 as the dictionary': '用 zstd -{level} 压缩 v2，以 v1 作为字典',
+    'dcz = 40-byte header (v1 sha-256 {sha}…) + {size}-byte zstd frame':
+        'dcz = 40 字节的头（v1 sha-256 {sha}…）+ {size} 字节的 zstd 帧',
+    'decoded back to v2 byte for byte': '逐字节解码还原为 v2',
+    'VERIFY FAILED': '校验失败',
+    'Build the update to compare gzip, zstd, and zstd with the previous version as its dictionary.':
+        '构建更新，比较 gzip、zstd，以及以上一版本为字典的 zstd。',
+    'Open a Linux package, a backup or a dataset archive and list what is inside. zstd streams the file in 128 KB steps while the tar headers are read as they pass, so nothing is unpacked, and windows up to 1 GiB decode, far past the 32 MB that fzstd, the popular pure-JavaScript decoder, supports.':
+        '打开一个 Linux 软件包、备份或数据集归档，列出其中的内容。zstd 以 128 KB 为一步流式处理文件，同时在 tar 头经过时读取它们，所以不会解包任何内容；窗口最大可达 1 GiB 的文件也能解码，远超流行的纯 JavaScript 解码器 fzstd 所支持的 32 MB。',
+    'Open your own .zst': '打开你自己的 .zst',
+    "The sample is a three-file .tar.zst the module writes itself. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        '示例是模块自己写出的一个包含三个文件的 .tar.zst。你自己的文件只保留在这个标签页中：它会被挂载到模块的内存文件系统中，绝不会上传。',
+    window: '窗口',
+    'not stored': '未存储',
+    'content size': '内容大小',
+    checksum: '校验和',
+    plain: '普通',
+    'files inside': '包含的文件',
+    'not a tar archive': '不是 tar 归档',
+    'Show the first 2 KB': '显示前 2 KB',
+    'FIRST 2 KB OF {name}': '{name} 的前 2 KB',
+    'FIRST 2 KB': '前 2 KB',
+    '{size} B decoded in a stream': '以流的方式解码了 {size} B',
+    'Open the sample, or a .zst or .tar.zst of your own, to see its frame header and what is inside.':
+        '打开示例，或者你自己的 .zst 或 .tar.zst 文件，查看它的帧头和其中的内容。',
+};

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -317,17 +317,17 @@ export function LegacyExporter({ tokens, index, load }) {
                                 tokens={tokens}
                                 accent
                                 value={`${grouped(report.bytes, lang)} B`}
-                                label={[t('in {encoding}', { encoding: result.encoding }), counted(t, lang, report.records, msg('{count} record'), msg('{count} records'))].join(', ')}
+                                label={[t('in {encoding}', { encoding: result.encoding }), counted(t, lang, report.records, msg('{count} record'), msg('{count} records'))].join(separatorsOf(lang).clause)}
                             />
                             <Stat tokens={tokens} value={`${grouped(report.utf8Bytes, lang)} B`} label={t('the same rows in UTF-8')} />
                         </div>
                         {report.problems.length ? (
                             <Note tokens={tokens} warn>
                                 {counted(t, lang, report.problems.length, msg('{count} character with no {encoding} form:'), msg('{count} characters with no {encoding} form:'), { encoding: result.encoding })}
-                                {` ${report.problems
+                                {`${separatorsOf(lang).word}${report.problems
                                     .slice(0, 6)
                                     .map((problem) => t('{character} ({code}) at line {line}, column {column}', problem))
-                                    .join('; ')}. ${t('Approximate or drop them, or edit the rows, to download.')}`}
+                                    .join(separatorsOf(lang).semicolon)}${separatorsOf(lang).stop}${t('Approximate or drop them, or edit the rows, to download.')}`}
                             </Note>
                         ) : null}
                         {report.changed && !report.problems.length ? (
@@ -351,7 +351,7 @@ export function LegacyExporter({ tokens, index, load }) {
                         ) : null}
                         {report.truncated.length ? (
                             <Note tokens={tokens}>
-                                {t('{fields} cut to fit, between characters.', { fields: report.truncated.map((entry) => t('field {field} of line {line}', entry)).join(', ') })}
+                                {t('{fields} cut to fit, between characters.', { fields: report.truncated.map((entry) => t('field {field} of line {line}', entry)).join(separatorsOf(lang).list) })}
                             </Note>
                         ) : null}
                         <div style={{ marginTop: 16 }}>
@@ -491,7 +491,7 @@ export function LegacyDecoder({ tokens, index, load }) {
                                     <div style={{ fontSize: 16, color: tokens.accentDisplay, marginTop: 4, overflowWrap: 'anywhere' }}>{row.iconv}</div>
                                     <div style={{ fontSize: 12.5, color: tokens.textMuted, marginTop: 2 }}>
                                         {row.browser.error
-                                            ? `TextDecoder('${row.label}'): ${row.browser.error}, ${row.mapped ? t('the label maps to "replacement"') : t('no such label')}`
+                                            ? `TextDecoder('${row.label}'): ${row.browser.error}${separatorsOf(lang).clause}${row.mapped ? t('the label maps to "replacement"') : t('no such label')}`
                                             : `TextDecoder('${row.label}'): ${row.browser.text}`}
                                     </div>
                                 </div>

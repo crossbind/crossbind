@@ -1,0 +1,61 @@
+// The guide's "Extensions" page (src/guide/pages/extensions.js) in Chinese (China), keyed by its English.
+export default {
+    Extensions: '扩展',
+    'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
+        'crossbind 应用的扩展是什么，如何添加、替换、去掉或编写扩展，它能访问什么，以及约定承诺了什么。',
+    "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
+        '除了运行你的页面和原生代码之外，crossbind 应用所做的几乎一切都来自 npm 包：对话框、菜单、更新程序、安装程序、商店上传。你的扩展使用同样的约定，所以你可以为应用添加功能、替换某个部分或去掉某个部分。[目录](/extensions/)列出了 crossbind 自己的扩展。',
+    'What an extension is': '什么是扩展',
+    "A package with three parts: a descriptor the build reads, native code the app's host compiles in, and functions your page imports. Below is a whole one, from `examples/app-extension`.":
+        '一个由三部分组成的包：构建时读取的描述文件、应用宿主编译进去的原生代码，以及你的页面导入的函数。下面是一个完整的扩展，来自 `examples/app-extension`。',
+    'The build reads the descriptor with your config and compiles the sources into the app. A call from the page goes by name, `starter.greet`, to the function the extension registered, with JSON values and bytes either way.':
+        '构建会连同你的配置一起读取描述文件，并把源码编译进应用。页面发出的调用按名称（`starter.greet`）到达扩展注册的函数，双向都可以传递 JSON 值和字节。',
+    'Code that is the same everywhere goes in `app.sources`. What one platform needs goes under `app.macos`, `app.ios`, `app.linux`, `app.windows` or `app.android`, in Objective-C, Swift, Java or Kotlin where that is what the platform speaks.':
+        '各平台通用的代码放在 `app.sources` 中。某个平台特有的代码放在 `app.macos`、`app.ios`、`app.linux`、`app.windows` 或 `app.android` 下，可以用该平台使用的语言编写，例如 Objective-C、Swift、Java 或 Kotlin。',
+    Descriptor: '描述文件',
+    'Native code': '原生代码',
+    'Page functions': '页面函数',
+    'Your config': '你的配置',
+    'Your page': '你的页面',
+    'Add one': '添加扩展',
+    '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
+        '`crossbind add` 会用你的包管理器安装该包，并在你的配置中列出它。下一次构建会把它编译进去。',
+    'Replace one': '替换扩展',
+    "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
+        '每个默认扩展都承担若干角色。用 `replaces` 接管某个角色后，默认扩展只会让出这一个角色：在这里，`menu` 仍然负责菜单和通知，而这个扩展负责响应 `tray.set` 和 `tray.remove`，页面的代码保持不变。`page-*` 扩展也是角色：类似浏览器的应用可以接管 `page-navigation`，自行决定页面跳转到哪里。',
+    "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
+        '或者，给扩展起一个与某个默认扩展（`page-*` 除外）相同的名称：它会完全取代该默认扩展，并给出警告。替换商店或安装程序就是用这种方式，例如使用名为 `google-play`、`dmg` 等的扩展。',
+    'Leave one out': '去掉扩展',
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
+        "它的原生代码、命令、商店和安装程序会随之一起去掉。没有任何扩展能够执行的设置会使构建停止：在设置了 `app.updater` 的同时使用 `without: ['updater']` 会报错。若只想运行部分安装程序，请在 `app.installers` 中列出它们。",
+    'Write one': '编写扩展',
+    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        '模板就是上面的扩展，改个名字即可使用；[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) 会带你从命名一直走到发布。发布时请带上 npm 关键字 `crossbind-extension`，以便其他人[找到它](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)。',
+    'What it reaches': '它能访问什么',
+    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
+        '扩展能通过同样的调用访问默认扩展所能访问的一切。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) 详细描述了每一项。',
+    '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
+        '`onOpenUrl`、`onOpenFiles`、`onUserActivity`、`onShortcutItem`，各自需要声明相应的内容，例如 `app.urlSchemes`',
+    '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
+        '`onNavigation`、`onHttpAuthentication`、`onDownload`、`onDrop`、`onPageDialog`、`onPagePermission`、`onFileInput`，各自需要 `replaces`',
+    "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
+        '`installer`、`publisher`、`commands`，各自获得一个 `api`，用来代替 crossbind 自己的模块',
+    'The contract': '约定',
+    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '扩展会写明它所针对的约定版本（`contract: 1`），遇到不支持的版本时构建会停止。约定包括 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不属于约定。',
+    'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
+        '新增内容会提高最新版本号，为旧版本编写的扩展仍能继续构建。破坏性变更还会提高最旧版本号：在 crossbind 2.0.0 之前，它可能出现在任何版本中，并在发布说明中标为破坏性变更；从 2.0.0 起，只会出现在主版本中。',
+    'Good to know': '值得了解',
+    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
+        '**有些扩展只在需要时才加入。**更新程序以及打开应用的扩展（例如 `links` 和 `files`），除非配置中要求，否则不会进入构建。',
+    "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
+        '**留在宿主中的部分。**窗口、应用的文件夹、退出、事件、按名称调用，以及把链接和文件交给它们的处理者：页面通过 `crossbind/app/core` 使用这些功能，所有扩展都建立在它之上。',
+    '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':
+        '**编译进应用，而非运行时加载。**添加或去掉扩展都需要重新构建，运行时不会加载任何东西，因此应用发布的内容就是其配置中列出的内容。',
+    "**Yours to vet.** An extension's native code runs in your app's process with your app's rights. crossbind has not reviewed the ones others publish under [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension): read one as you would any native dependency.":
+        '**需要你自己审查。**扩展的原生代码以你的应用的权限在应用的进程中运行。crossbind 没有审查他人以 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) 发布的扩展：请像对待任何原生依赖一样阅读它的代码。',
+    '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
+        '**去掉扩展是为了控制应用暴露的功能，而不是为了减小体积：**默认扩展增加的体积很小（[实测数据](/guide/performance/#size)）。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript 页面**通过 `/// <reference types="@crossbind/core-app-host/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `crossbind/app` 是由打包工具插件组装起来的。',
+};

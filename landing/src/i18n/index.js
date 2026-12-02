@@ -5,6 +5,7 @@
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
+    { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
 export const DEFAULT_LANGUAGE = 'en';
 
@@ -15,9 +16,16 @@ export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).lo
 // and Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`.
 export const isSingular = (lang, count) => new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
 
+// What a language writes where the code joins what it shows: between a list's items, "Web and Node.js, Android, iOS";
+// between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; after a sentence that
+// another follows; and between two words. Chinese writes 、，；。 and nothing.
+const SEPARATORS = Object.freeze({ 'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', stop: '。', word: '' }) });
+const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', stop: '. ', word: ' ' });
+export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
+
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
-const LOADERS = Object.freeze({ tr: () => import('./tr/index.js') });
+const LOADERS = Object.freeze({ tr: () => import('./tr/index.js'), 'zh-CN': () => import('./zh-CN/index.js') });
 const loaded = new Map();
 
 export async function loadLanguage(lang) {
@@ -75,11 +83,11 @@ export function localizePath(lang, href) {
     return `/${lang}${href}`;
 }
 
-// A list fills its place as items separated by commas: "Web and Node.js, Android, iOS". A value that is a function of
-// the language, as a date is, gives its words in the language of the text it fills.
+// A list fills its place as items separated the language's way (separatorsOf). A value that is a function of the
+// language, as a date is, gives its words in the language of the text it fills.
 const shown = (value, lang) => {
     if (typeof value === 'function') return value(lang);
-    return Array.isArray(value) ? value.join(', ') : String(value);
+    return Array.isArray(value) ? value.join(separatorsOf(lang).list) : String(value);
 };
 const fillIn = (text, values, lang) => text.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? shown(values[name], lang) : whole));
 
