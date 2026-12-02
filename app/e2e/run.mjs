@@ -10,7 +10,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
-import { declaredOf } from '../scripts/declared.mjs';
+import { CAMERA_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
@@ -370,11 +370,15 @@ function declaredWithProjects() {
 }
 function holdDeclared(app) {
     const declared = declaredOf(app);
-    console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}`);
+    const camera = declaredOf(app, CAMERA_KEYS);
+    console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}, and the camera's ${JSON.stringify(camera)}`);
     const expected = HAS_PROJECTS ? declaredWithProjects() : {};
-    if (!isDeepStrictEqual(declared, expected)) {
-        finish([`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`]);
-    }
+    // Both builds declare the camera for Learn's camera step: its usage text, and on macOS its entitlement.
+    const expectedCamera = { NSCameraUsageDescription: config.app.permissions.camera, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
+    const problems = [];
+    if (!isDeepStrictEqual(declared, expected)) problems.push(`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`);
+    if (!isDeepStrictEqual(camera, expectedCamera)) problems.push(`${app} declares the camera's ${JSON.stringify(camera)}, where each build declares ${JSON.stringify(expectedCamera)}`);
+    if (problems.length) finish(problems);
 }
 // A desktop build's id: its bundle's on macOS, its package's identity for an MSIX, else the one its executable carries.
 function desktopIdOf(executable) {
