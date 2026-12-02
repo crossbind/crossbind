@@ -136,8 +136,13 @@ by the run past the page where it can (macOS and Windows; not the iOS Simulator,
 with the Mac's changes under the run) and told to the flow as one of the run's own texts or a digest
 (`e2e/clipboard.mjs`), and showing the dialog, which the run reads
 and presses where it can (Windows, Android); each refusal in the relay's words; the messages it drops; a run ended with
-its question up each way; a question left up past the run's 20 s; and no `learn` in a tutorial step's run or the
-Playground's. The run stands in for crossbind cloud with the projects fixture's
+its question up each way; a question left up past the run's 20 s; the camera's step denied with nothing asked of the
+system, and allowed where the run lets it, every leg but macOS, whose own question for the camera waits for a person:
+the picture's size and bytes, its bright pixels counted and the camera stopped as the answer came (the Simulator's mock
+camera, the emulator's emulated one, WebView2's fake one), "This device has no camera." on Linux, and on Android the
+system's own question, which the run reads and answers, Don’t Allow first, the run going on while it pauses the app;
+and no `learn` in a tutorial step's run or the Playground's. The run stands in for crossbind cloud with the projects
+fixture's
 stand-in (`e2e/app-projects/e2e/cloud.mjs`, one stand-in for both runs), runs `crossbind app preview` of
 `e2e/app-preview` as the dev session, whose page calls each function the app registers (the sweep), and answers the
 flow on `127.0.0.1:27852` with what the stand-in answers next. `e2e/run.mjs` opens the app on this machine, in the

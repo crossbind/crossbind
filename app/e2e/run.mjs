@@ -11,7 +11,7 @@ import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
 import { declaredOf } from '../scripts/declared.mjs';
-import { questionsOn } from '../../e2e/app-projects/e2e/questions.mjs';
+import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
 import { COMPILE_OFF, sectionsOf, stepsOf } from '../src/parts.js';
 import { accountProblems, withoutProblems } from './account-checks.mjs';
@@ -460,6 +460,29 @@ async function dialogOf({ read, press: button }) {
     if (button) await dialogs.press(null, button);
     return { canPress: true };
 }
+// Learn's camera step on this leg: whether the run lets it take a picture, none on macOS, whose own question for the
+// camera comes before the page hears of it and waits for a person; whether the leg has a camera, the Simulator's mock
+// one, the emulator's emulated one, WebView2's fake one, none on a Linux runner; and whether the run answers the
+// system's own question, as Android's asks for the app and the run reads and presses it like the app's dialog.
+const CAMERA = Object.freeze({ canAllow: leg !== 'macos', hasCamera: leg !== 'linux', answersSystem: platform === 'android' });
+const CAMERA_QUESTION_MS = 30000;
+const CAMERA_BUTTONS = { allow: /^while using the app$/i, deny: /^don.t allow$/i };
+// The system's own question for the camera, on Android its permission controller's: its words, once it is up, and the
+// button the flow names pressed.
+async function cameraQuestion({ press: button }) {
+    if (!CAMERA.answersSystem) return { words: null };
+    const until = Date.now() + CAMERA_QUESTION_MS;
+    for (;;) {
+        const own = screenOf(adb).filter((node) => node.package?.includes('permissioncontroller') && node.text);
+        const target = own.find((node) => CAMERA_BUTTONS[button].test(node.text));
+        if (target) {
+            execFileSync(adb, ['shell', 'input', 'tap', ...centerOf(target)]);
+            return { words: own.map((node) => node.text), pressed: target.text };
+        }
+        if (Date.now() > until) throw new Error(`the system's question for the camera did not come in ${CAMERA_QUESTION_MS / 1000} s: ${JSON.stringify(own.map((node) => node.text))}`);
+        await sleep(SETTLE_MS);
+    }
+}
 // A phone's app sent to the background and brought back as its user does: Home or another app, then the app's icon,
 // which brings back the task it started. The run starts an Android app's task by crossbind's intent, which names the
 // activity alone, and brings it back by the same: the icon's would start a second activity in that task where the
@@ -832,9 +855,11 @@ function checks() {
     if (!HAS_PROJECTS) console.log(`APP E2E NOT RUN without Projects on ${leg}: ${account.notRun.join('; ')}`);
     problems.push(...account.problems);
     if (!HAS_PROJECTS) problems.push(...withoutProblems(one('WITHOUT')));
-    console.log(`APP E2E DEVICE on ${leg}: the clipboard ${canReadClipboard ? 'read' : 'not read'} past the page, the dialog ${canPressDialog ? 'pressed' : 'not pressed'}`);
+    console.log(`APP E2E DEVICE on ${leg}: the clipboard ${canReadClipboard ? 'read' : 'not read'} past the page, the dialog ${canPressDialog ? 'pressed' : 'not pressed'}, the camera ${CAMERA.canAllow ? `allowed, ${CAMERA.hasCamera ? 'a picture taken' : 'none to take'}${CAMERA.answersSystem ? ", the system's question answered" : ''}` : "not allowed: the system's own question waits for a person (e2e/device-check.md)"}`);
+    const picture = one('CAMERAALLOWED')?.allowed;
+    if (picture) console.log(`APP E2E CAMERA on ${leg}: ${JSON.stringify(picture)}`);
     problems.push(...deviceProblems({
-        one, isPhone, canReadClipboard, canPressDialog,
+        one, isPhone, canReadClipboard, canPressDialog, camera: CAMERA,
     }));
 
     const hiddenSheets = all('HIDDEN');
@@ -902,6 +927,8 @@ try {
             },
             clipboard: () => clipboardAnswer(clipboardText()),
             dialog: dialogOf,
+            camera: () => CAMERA,
+            cameraQuestion,
             awayAndBack,
             backsToLeave,
         },

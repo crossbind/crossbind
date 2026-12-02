@@ -1,19 +1,40 @@
 // The scripted flow's part of Learn's steps that use the device (e2e/flow.js runs it, in a test build alone): each step's
 // question and its two answers, what the relay refuses in its own words and what it drops unanswered, the ends that take
 // a question with them, and a question left up past the run's 20 s. What only the run reads or presses past the page,
-// the system's clipboard and its dialog, the flow asks of the run.
+// the system's clipboard, its dialog and its question for the camera, the flow asks of the run.
 import {
     RUN_MS, STATUS_BAR, area, control, discardEdits, find, frames, go, learnList, nameOf, openStep, outputOf, press, say, sleep, toRun, type, waitFor,
 } from './page.js';
 
 const DIALOG = '6.1 A dialog';
 const CLIPBOARD = '6.2 The clipboard';
+const CAMERA = '6.3 The camera';
 const DENY = 'Don’t Allow';
 // A question left up past the run's own 20 s, and a moment in which a question that should not come would.
 const PAST_CLOCK_MS = 21000;
 const QUIET_MS = 1500;
 const FROM_PAGE = 'crossbind e2e: from the page';
 const FROM_FRAME = 'crossbind e2e: from another frame';
+
+// Each time the page asks the system for the camera, and the tracks of the stream it got: what reached the system, and
+// whether the camera still runs. Heard on MediaDevices' prototype, which every page's call goes through.
+const cameraCalls = [];
+if (globalThis.MediaDevices?.prototype.getUserMedia) {
+    const ask = MediaDevices.prototype.getUserMedia;
+    MediaDevices.prototype.getUserMedia = async function getUserMedia(constraints) {
+        const call = { tracks: null, error: null };
+        cameraCalls.push(call);
+        try {
+            const stream = await ask.call(this, constraints);
+            call.tracks = stream.getTracks();
+            return stream;
+        } catch (error) {
+            call.error = error.name;
+            throw error;
+        }
+    };
+}
+const camerasSince = (from) => cameraCalls.slice(from).map(({ tracks, error }) => ({ error, tracks: tracks?.map((track) => track.readyState) ?? null }));
 
 const bench = () => area().querySelector('.bench');
 const asked = () => bench()?.querySelector('.tools .ask')?.textContent ?? null;
@@ -58,6 +79,15 @@ function answering(button) {
     return seen;
 }
 const CALLS = 'const call = async (name, options) => { try { await learn.call(name, options); console.log(\'called\', name); } catch (error) { console.log(\'refused:\', error.message); } };';
+const TAKE = "const take = async () => { try { const { width, height, data } = await learn.camera(); console.log('picture', width, height, data.length, data instanceof Uint8Array); } catch (error) { console.log('refused:', error.message); } };";
+// The camera step's own code, with what the picture is printed before its bright pixels are counted.
+const PICTURE = [
+    'const picture = await learn.camera();',
+    "console.log('picture', picture.width, picture.height, picture.data.length, picture.data instanceof Uint8Array);",
+    'const pixels = await allocBuffer(picture.data.length);',
+    'await writeBuffer(pixels, picture.data);',
+    "console.log(await countBright(pixels, picture.data.length, 128), 'bright pixels');",
+].join('\n');
 
 // Run pressed, and the question once it is up, with the tools beside it.
 async function runAsked() {
@@ -131,7 +161,7 @@ async function refusals() {
     await inFront();
     await openStep(CLIPBOARD);
     await discardEdits();
-    await typed(`${CALLS}\nawait call('clipboard.readText', {});\nawait call('dialog.message', { message: 'x' });\nawait call('clipboard.writeText', { text: 'x', type: 'text/html' });\nawait call('clipboard.writeText', { text: 'x'.repeat(10001) });`);
+    await typed(`${CALLS}\nawait call('clipboard.readText', {});\nawait call('dialog.message', { message: 'x' });\nawait call('camera');\nawait call('clipboard.writeText', { text: 'x', type: 'text/html' });\nawait call('clipboard.writeText', { text: 'x'.repeat(10001) });`);
     const words = await runUnasked();
     await typed(`${CALLS}\nfor (const text of ['one', 'two', 'three', 'four']) await call('clipboard.writeText', { text });`);
     const allowing = answering('Allow');
@@ -224,6 +254,78 @@ async function clock() {
     say('CLOCK', { stillAsked, hidden, lines: lines() });
 }
 
+// The camera's step denied: its question's words with its two answers, Don't Allow's words and nothing asked of the
+// system; its calls refused in the relay's words, a field and a name off its list; and four calls of a run after one
+// Don't Allow, the fourth refused by count.
+async function cameraDenied() {
+    await inFront();
+    await openStep(CAMERA);
+    await discardEdits();
+    const from = cameraCalls.length;
+    const question = await runAsked();
+    await press('button', DENY, bench());
+    await ended();
+    const once = { ...question, lines: lines() };
+    await typed(`${CALLS}\nawait call('camera', { facingMode: 'user' });\nawait call('clipboard.writeText', { text: 'x' });`);
+    const words = await runUnasked();
+    await typed(`${TAKE}\nfor (let at = 0; at < 4; at += 1) await take();`);
+    const denying = answering(DENY);
+    await runPressed();
+    await ended();
+    clearInterval(denying.timer);
+    say('CAMERADENIED', {
+        once, words, fourth: { questions: denying.questions, lines: lines() }, cameras: camerasSince(from),
+    });
+    await discardEdits();
+}
+
+// The camera's step allowed, where the run lets it take a picture: the picture's width, height and bytes, its bright
+// pixels counted, and the camera stopped as the answer came, or the words of a leg with none. On Android the system's
+// own question is answered by the run: Don't Allow first, which the step tells in its words, then While using the app,
+// the run going on while it is up as the app goes inactive.
+async function cameraAllowed() {
+    const camera = await toRun('camera');
+    if (!camera.canAllow) {
+        say('CAMERAALLOWED', { camera });
+        return;
+    }
+    await inFront();
+    await openStep(CAMERA);
+    await discardEdits();
+    const report = { camera };
+    if (camera.answersSystem) {
+        await runAsked();
+        await press('button', 'Allow', bench());
+        const system = await toRun('cameraQuestion', { press: 'deny' });
+        await ended();
+        report.systemDenied = { ...system, lines: lines() };
+    }
+    await typed(PICTURE);
+    const from = cameraCalls.length;
+    await runAsked();
+    await press('button', 'Allow', bench());
+    if (camera.answersSystem) report.systemAllowed = await toRun('cameraQuestion', { press: 'allow' });
+    await ended();
+    report.allowed = { lines: lines(), cameras: camerasSince(from) };
+    say('CAMERAALLOWED', report);
+    await discardEdits();
+}
+
+// The camera's step ended with its question up, as the step is left: the question gone, nothing asked of the system.
+async function cameraEnds() {
+    await inFront();
+    await openStep(CAMERA);
+    await discardEdits();
+    const from = cameraCalls.length;
+    const question = await runAsked();
+    await press('button', '‹ Learn');
+    await press('button', CAMERA);
+    await sleep(QUIET_MS);
+    say('CAMERAENDS', {
+        tools: question.tools, asked: asked(), running: isRunning(), run: Boolean(find('button', 'Run', bench())), cameras: camerasSince(from),
+    });
+}
+
 // A tutorial step's run and the Playground's have no learn.
 async function noLearn() {
     await inFront();
@@ -300,5 +402,8 @@ export const DEVICE_FLOW = Object.freeze([
     ['deviceDropped', dropped],
     ['deviceEnds', ends],
     ['deviceClock', clock],
+    ['cameraDenied', cameraDenied],
+    ['cameraAllowed', cameraAllowed],
+    ['cameraEnds', cameraEnds],
     ['noLearn', noLearn],
 ]);

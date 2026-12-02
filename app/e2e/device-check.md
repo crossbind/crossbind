@@ -77,7 +77,7 @@ navigation turned on in its settings.
 
 ## Learn's steps that use the device
 
-1. Learn ends with the part This device: 6.1 A dialog and 6.2 The clipboard.
+1. Learn ends with the part This device: 6.1 A dialog, 6.2 The clipboard and 6.3 The camera.
 2. Open 6.1 A dialog and press Run: where Run and Reset were, the row reads "This step asks to show a dialog." with
    Don’t Allow and Allow. Press Allow: the system's dialog shows a greeting for the hour, as "Good evening, crossbind!";
    close it, and the output reads "The dialog closed:" with the same greeting. Press Run again: the step asks again.
@@ -91,3 +91,16 @@ navigation turned on in its settings.
 6. Press Run, and with the question up press the Playground's tab and come back to Learn: the question is gone, Run is
    back, and nothing was written to the clipboard. The same with the phone's home screen and back to the app; on
    Android, Back with the question up leaves the step, and the run with it.
+7. With the app newly installed, open 6.3 The camera and press Run: the row reads "This step asks to use the camera."
+   with Don’t Allow and Allow. Press Don’t Allow: the output reads "Error: This step was not allowed to use the camera.",
+   and the system asks nothing.
+8. Press Run, then Allow: the system asks once for crossbind, with the text "Learn’s camera step takes one picture, and
+   a project you open in crossbind may use the camera. crossbind asks you first each time." on an iPhone, and "Allow
+   crossbind to take pictures and record video?" on Android; write down its words as they show. While it is up the run
+   waits. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings."
+9. Allow the camera for crossbind (on an iPhone in Settings, crossbind, Camera; on Android at the system's next question,
+   While using the app), press Run, then Allow: the system's camera indicator comes on (an iPhone's green dot, Android's
+   green camera chip) and goes out within a few seconds, and the output reads a count of bright pixels, as "18204 bright
+   pixels". Turned to a lamp, the count is larger.
+10. In 6.3's `main.js`, call `learn.camera()` four times: one question, three pictures, and the fourth ends the run with
+    "Error: This step has called camera 3 times." Reset and Discard.

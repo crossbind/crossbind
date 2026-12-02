@@ -1,3 +1,4 @@
+import { CAMERA_OFF, MOST, NO_CAMERA } from '../src/camera.js';
 import { askedWords, deniedWords } from '../src/relay.js';
 import { WRITTEN } from './clipboard.mjs';
 
@@ -5,14 +6,15 @@ import { WRITTEN } from './clipboard.mjs';
 // tools' row with its two answers alone, each refusal in the relay's own words, nothing called after Don't Allow, after a
 // refusal or after a run's end, a dropped message asking nothing, and the clock stopped while a question is up.
 // `canReadClipboard` and `canPressDialog` say what this leg's run reads and presses past the page; the clipboard is told
-// as which of the run's own texts it holds, else a digest (e2e/clipboard.mjs).
+// as which of the run's own texts it holds, else a digest (e2e/clipboard.mjs). `camera` says whether the run lets the
+// camera's step take a picture, whether the leg has a camera, and whether the run answers the system's own question.
 
 const ANSWERS = ['Don’t Allow', 'Allow'];
 const shown = (value) => JSON.stringify(value);
 const errorOf = (words) => `Error: ${words}`;
 
 export function deviceProblems({
-    one, isPhone, canReadClipboard, canPressDialog,
+    one, isPhone, canReadClipboard, canPressDialog, camera,
 }) {
     const problems = [];
     const check = (isHeld, problem) => {
@@ -44,6 +46,7 @@ export function deviceProblems({
     const words = [
         'refused: This step does not call clipboard.readText.',
         'refused: This step does not call dialog.message.',
+        'refused: This step does not call camera.',
         'refused: clipboard.writeText takes no type.',
         'refused: clipboard.writeText takes a text of 10,000 characters at most.',
     ];
@@ -67,6 +70,40 @@ export function deviceProblems({
     check(clock?.hidden === false, `the app's page stopped showing while the clock's question was up, which ends a device step's run: ${shown(clock)}`);
     check(clock?.stillAsked === askedWords('clipboard.writeText') && clock.lines.includes(`On the clipboard: ${WRITTEN}`) && !clock.lines.some((line) => line.startsWith('Stopped after')),
         `a question left up past the run's 20 s ended it: ${shown(clock)}`);
+
+    const cameraDenied = one('CAMERADENIED');
+    const { once: cameraOnce, words: cameraWords, fourth: cameraFourth } = cameraDenied ?? {};
+    check(cameraOnce?.words === askedWords('camera') && shown(cameraOnce.tools) === shown(ANSWERS), `the camera's question read ${shown(cameraOnce?.words)} with ${shown(cameraOnce?.tools)}`);
+    check(cameraOnce?.lines.includes(errorOf(deniedWords('camera'))), `the camera's Don't Allow printed ${shown(cameraOnce?.lines)}`);
+    check(shown(cameraDenied?.cameras) === shown([]), `the camera's step asked the system for the camera without its user's Allow: ${shown(cameraDenied?.cameras)}`);
+    check(cameraWords?.wasAsked === false && shown(cameraWords.lines) === shown(['refused: camera takes no facingMode.', 'refused: This step does not call clipboard.writeText.']),
+        `the camera's step's refusals read ${shown(cameraWords)}`);
+    check(cameraFourth?.questions === 1 && cameraFourth.lines.filter((line) => line === `refused: ${deniedWords('camera')}`).length === 3
+        && cameraFourth.lines.includes('refused: This step has called camera 3 times.'), `a fourth call of the camera read ${shown(cameraFourth)}`);
+
+    const cameraAllowed = one('CAMERAALLOWED');
+    if (camera.canAllow) {
+        const { lines: allowedLines = [], cameras = [] } = cameraAllowed?.allowed ?? {};
+        if (camera.hasCamera) {
+            const [width, height, length, isBytes] = (allowedLines.find((line) => line.startsWith('picture ')) ?? '').split(' ').slice(1);
+            const isSized = Number(width) > 0 && Number(height) > 0 && Number(width) <= MOST.width && Number(height) <= MOST.height;
+            check(isSized && Number(length) === width * height * 4 && isBytes === 'true', `the camera's picture read ${shown(allowedLines)}`);
+            check(allowedLines.some((line) => /^\d+ bright pixels$/.test(line)), `the camera's picture was not counted: ${shown(allowedLines)}`);
+            check(cameras.length === 1 && cameras[0].tracks?.length > 0 && cameras[0].tracks.every((state) => state === 'ended'), `the camera ran on after its picture: ${shown(cameras)}`);
+        } else {
+            check(allowedLines.includes(errorOf(NO_CAMERA)), `a leg with no camera printed ${shown(allowedLines)}`);
+        }
+        if (camera.answersSystem) {
+            const { systemDenied, systemAllowed } = cameraAllowed ?? {};
+            const isAsked = (system) => system?.words?.some((words) => /^Allow crossbind to take pictures and record video\?$/.test(words));
+            check(isAsked(systemDenied) && systemDenied.lines.includes(errorOf(CAMERA_OFF)), `the system's Don't Allow for the camera read ${shown(systemDenied)}`);
+            check(isAsked(systemAllowed), `the system's question for the camera read ${shown(systemAllowed)}`);
+        }
+    }
+
+    const cameraEnds = one('CAMERAENDS');
+    check(cameraEnds && shown(cameraEnds.tools) === shown(ANSWERS) && cameraEnds.asked === null && !cameraEnds.running && cameraEnds.run && shown(cameraEnds.cameras) === shown([]),
+        `a run of the camera's step ended with its question up left ${shown(cameraEnds)}`);
 
     const noLearn = one('NOLEARN');
     check(shown(noLearn?.step) === shown(['learn is undefined']) && shown(noLearn?.playground) === shown(['learn is undefined']), `learn reached a run that is no device step's: ${shown(noLearn)}`);
