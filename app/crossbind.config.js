@@ -5,12 +5,14 @@ import { HAS_PROJECTS } from './projects-switch.mjs';
 
 // The crossbind app: Learn and the Playground, which run the samples it carries, and the previews of the account it
 // signs in to, against crossbind cloud's production service. It carries the clipboard for the projects it opens and
-// lists the devices they are asked for, with the texts the system shows before the app asks again for each project.
-// A build without Projects (projects-switch.mjs) has the account and its compiles alone, and lists no device.
+// lists the devices they are asked for, and the camera for Learn's camera step, with the texts the system shows before
+// the app asks first. A build without Projects (projects-switch.mjs) has the account and its compiles alone, and lists
+// the camera alone.
 // A test build, for the app's own run, is an app of its own with the run's stand-in for the cloud (e2e/test-build.mjs).
 const isTestBuild = process.env.CROSSBIND_APP_E2E === '1';
+const CAMERA = 'Learn’s camera step takes one picture, and a project you open in crossbind may use the camera. crossbind asks you first each time.';
 const PERMISSIONS = {
-    camera: 'A project you open in crossbind may use the camera. crossbind asks you again for each project.',
+    camera: CAMERA,
     microphone: 'A project you open in crossbind may use the microphone. crossbind asks you again for each project.',
     location: 'A project you open in crossbind may use your location. crossbind asks you again for each project.',
 };
@@ -29,7 +31,7 @@ export default {
         icon: 'icon.png',
         // The page's own background in each theme, behind a phone's system bars and on its launch screen.
         window: { width: 1100, height: 760, backgroundColor: { light: '#ffffff', dark: '#22262e' } },
-        ...(HAS_PROJECTS ? { permissions: PERMISSIONS } : {}),
+        permissions: HAS_PROJECTS ? PERMISSIONS : { camera: CAMERA },
         macos: { sandbox: true },
         // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
         installers: ['deb', 'tar-gz', 'msix'],

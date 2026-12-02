@@ -9,6 +9,7 @@ import { setFile } from '@crossbind/learn/src/project.js';
 import { SAMPLES } from '@crossbind/learn/src/samples.js';
 import { useRunner } from '@crossbind/learn/src/useRunner.js';
 import Bench from './Bench.jsx';
+import { takePicture } from './camera.js';
 import { DEVICE_STEPS, isDeviceStep, namesOf } from './device.js';
 import { useLayer } from './layers.js';
 import {
@@ -35,11 +36,13 @@ const sampleOf = (id) => LEARN_SAMPLES.find((sample) => sample.id === id);
 const STEPS = [...stepsOf(__CROSSBIND_VERSION__), ...DEVICE_STEPS.map((step) => ({ ...step, path: step.sample }))];
 
 // What a device step's run gets of the page, in its own role: a dialog that its call answers once it closed, and the
-// clipboard written; nothing of what the system gave.
-async function perform(name, made) {
+// clipboard written, with nothing of what the system gave; and one picture of the camera (camera.js).
+async function perform(name, made, ended) {
+    if (name === 'camera') return takePicture({ mediaDevices: navigator.mediaDevices, make: (tag) => document.createElement(tag), ended });
     if (name === 'dialog.message') await dialog.message({ message: made.message });
     else if (name === 'clipboard.writeText') await writeText(made.text);
     else throw new Error(`This step does not call ${name}.`);
+    return undefined;
 }
 const SECTIONS = sectionsOf(STEPS);
 const NUMBERS = new Map(SECTIONS.flatMap((section) => section.pages.map((page) => [page.path, page.number])));
@@ -130,7 +133,8 @@ function Step({
         if (isDevice && !isShown) runner.stop();
     }, [isShown]);
     // A device step's run ends as the app goes to the background, which the host tells as `inactive` before a phone
-    // holds the page, but while the run's own dialog is up (relay.js), and as the page stops showing.
+    // holds the page, but while the system's own dialog or question of one of its calls is up (relay.js), and as the
+    // page stops showing.
     useEffect(() => {
         if (!isDevice) return undefined;
         const hidden = () => {

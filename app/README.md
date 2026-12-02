@@ -6,7 +6,7 @@ site's), with Learn and the Playground from `@crossbind/learn` and its samples' 
 
 | Area | What it holds |
 | --- | --- |
-| Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog and write the clipboard once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
+| Learn | The tutorial's steps by part, then the app's own part, This device, whose steps show a dialog, write the clipboard and take one picture of the camera once their user allows it; a step with its lesson, its files, Run and the output, which runs the step's prebuilt module, or compiles an edit of its C++ or Rust with the account signed in. Edits are kept per step on the device until Reset |
 | Playground | Every sample, its files in the editor's tabs, Run and the output, and Packages. An unedited sample, or one whose `main.js` alone changed below its imports, runs its prebuilt module; one whose C++ or Rust changed compiles with the account signed in, and signed out has Run off and says why, with Sign in |
 | Projects | The previews `crossbind app preview` runs on the account signed in, newest first; a tap checks one, then its Open sheet opens it in the app's window |
 | Settings | The account, with its sign-out and its deletion; each project opened on this device, the kinds its user answered with Revoke beside an Allow, and Clear data…; what the app is, the crossbind it was built with and the preview protocol it takes; its open-source licenses; the privacy page |
@@ -16,25 +16,33 @@ Typed code runs as on the site, in a hidden frame of `sandbox="allow-scripts"` w
 page. Its frame gets no device of the app's: each web view refuses a frame of an opaque origin what it asks of one, and
 its `allow` names each `'none'`. It loads no other origin, as the page's own policy lets its frames load the app's
 alone. A peer connection's servers and a preconnect, which no policy of a page closes, stay open to it on the web views
-that have them (`docs/known-issues.md`): what can leave by them is what the code itself wrote. The page reads nothing of
+that have them (`docs/known-issues.md`): what can leave by them is what the code itself wrote, and in the camera's step
+the one picture its user allowed. The page reads nothing of
 its own address, and of Learn and the Playground nothing leaves the device but a compile: no step or sample asks the
 network. Its look follows the system's light or dark appearance, by the variables `[data-theme]` keys.
 
-A step of This device calls a function of the app's through its frame, `learn.call(name, options)`, which a device
-step's run alone has. The page takes a message of that run's own frame alone, in its shape (`id` a number, `name` a
-string, `options` an object or nothing), and drops any other unanswered. The name is one of the step's own list, a
-closed one in the page's source (`src/device.js`, `src/relay.js`): `dialog.message` and `clipboard.writeText`, and any
-other is refused in words. The page makes what it passes on from the fields it knows of that name, each checked (a
-message of 500 characters at most, a text of 10,000), and passes nothing of the frame's object. Before a name's first
-call in a run it asks in the tools' row, "This step asks to show a dialog." with Don’t Allow and Allow, one question at
-a time; the answer holds for that name until the run ends and is kept nowhere, so the next Run asks again. A run calls a
-name three times at most, and its 20 s stop while a call waits. A run that ends, as its step is left, Learn hides, the
-app stops being the active one or its page stops showing, takes its question with it, and nothing is called after.
-While its own dialog is up, from its call until it closed, the app's going inactive does not end it: a Linux desktop's
-host tells the app inactive as the dialog takes the focus from the app's window. The
-page calls the function in its own role and answers that frame alone: a dialog's call once it closed, with nothing of
-what the system gave. The steps' files lie beside the tutorial's samples (`tooling/learn/src/device/`), outside this
-folder, whose every `main.js` the app's build would read as the app's own native imports.
+A step of This device calls a function of the app's through its frame, `learn.call(name, options)`, or asks for a
+picture with `learn.camera()`, which a device step's run alone has. The page takes a message of that run's own frame
+alone, in its shape (`id` a number, `name` a string, `options` an object or nothing), and drops any other unanswered.
+The name is one of the step's own list, a closed one in the page's source (`src/device.js`, `src/relay.js`):
+`dialog.message`, `clipboard.writeText` and `camera`, and any other is refused in words. The page makes what it passes
+on from the fields it knows of that name, each checked (a message of 500 characters at most, a text of 10,000, nothing
+for the camera), and passes nothing of the frame's object. Before a name's first call in a run it asks in the tools'
+row, "This step asks to show a dialog." with Don’t Allow and Allow, one question at a time; the answer holds for that
+name until the run ends and is kept nowhere, so the next Run asks again. A run calls a name three times at most, and
+its 20 s stop while a call waits. A run that ends, as its step is left, Learn hides, the app stops being the active one
+or its page stops showing, takes its question with it, and nothing is called or answered after. While the system's own
+dialog or question of a call is up, until it is answered, the app's going inactive does not end the run: a Linux
+desktop's host tells the app inactive as a dialog takes the focus from the app's window, macOS as its question for the
+camera does, and Android as that question pauses the app. The page calls the function in its own role and answers that
+frame alone: a dialog's call once it closed, with nothing of what the system gave; the camera's with one picture, as
+`src/camera.js` takes it: the camera asked of the system, one frame drawn to a canvas of 640 by 480 at most, its ratio
+kept, the stream's tracks stopped, and `{ width, height, data }` answered, `data` its RGBA bytes. The tracks stop before
+the answer, and wherever anything after the camera came throws or the run ended meanwhile; the page shows, keeps and
+reads nothing of the picture. Where there is no camera, or the system refused it, the call is refused in words: "This
+device has no camera." or "The camera is off for crossbind in the system’s settings." The steps' files lie beside the
+tutorial's samples (`tooling/learn/src/device/`), outside this folder, whose every `main.js` the app's build would read
+as the app's own native imports.
 
 The account, its previews and its compiles are `@crossbind/extension-preview`'s (its README): the page calls its
 functions and shows what they answer, as text. The page knows one account, as the extension gives it as the page starts;
@@ -75,10 +83,10 @@ Such a build has three areas, Learn first, from its first paint, and Settings ne
 device nor names a preview protocol. The account, its sign-in, its deletion and the compiles are as in a build with
 Projects; the page hears of no link, preview or clearing and calls none of Projects' functions. Its config passes
 `projects: false` to the preview extension, which then registers the account's functions alone and holds none of the
-host's roles, so the host's own `page-permissions` and `page-drops` answer the app's page, and lists no device in
-`app.permissions`. So the app declares no URL scheme and no site's link; on macOS and iOS no local network text, no App
-Transport Security exception and no usage text of the camera, the microphone or the location, nor on macOS their
-entitlements; and on Android no plain http beyond the host's own loopback. Projects' code stays in it, unregistered,
+host's roles, so the host's own `page-permissions` and `page-drops` answer the app's page, and lists the camera alone in
+`app.permissions`, for Learn's camera step. So the app declares no URL scheme and no site's link; on macOS and iOS no
+local network text, no App Transport Security exception and no usage text of the microphone or the location, nor on
+macOS their entitlements; and on Android no plain http beyond the host's own loopback. Projects' code stays in it, unregistered,
 undeclared and unshown.
 
 ```bash

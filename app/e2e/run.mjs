@@ -376,16 +376,14 @@ const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentif
 // the reading reads.
 function declaredWithProjects() {
     const own = config.extensions.find(({ name }) => name === 'preview').app;
-    const { camera, microphone, location } = config.app.permissions;
+    const { microphone, location } = config.app.permissions;
     return {
         CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: own.urlSchemes }],
         ...own[leg].plist,
-        NSCameraUsageDescription: camera,
         NSMicrophoneUsageDescription: microphone,
         NSLocationWhenInUseUsageDescription: location,
         ...(leg === 'macos' ? {
             NSLocationUsageDescription: location,
-            'com.apple.security.device.camera': true,
             'com.apple.security.device.audio-input': true,
             'com.apple.security.device.microphone': true,
             'com.apple.security.personal-information.location': true,

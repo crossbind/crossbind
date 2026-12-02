@@ -30,6 +30,17 @@ export const DEVICE_STEPS = Object.freeze([
             tryIt('Make the slug of another title, and paste it.'),
         ],
     },
+    {
+        sample: 'camera',
+        title: 'The camera',
+        names: ['camera'],
+        lede: 'A picture from the camera reaches your C++ as bytes, with no copy through text.',
+        blocks: [
+            { type: 'p', text: '`learn.camera()` takes one picture and gives its `width`, its `height` and its `data`, four bytes a pixel. `writeBuffer` copies the bytes into the module, as in Pointers and buffers, and `countBright` in `native.cpp` walks them.' },
+            { type: 'p', text: 'In your own app the page reads the camera itself. Here the step asks you first, once a run, and hands your code one picture, 640 by 480 at most.' },
+            tryIt('Count the pixels brighter than 200.'),
+        ],
+    },
 ].map((step) => Object.freeze({
     ...step, part: DEVICE_PART, names: Object.freeze(step.names), blocks: Object.freeze(step.blocks),
 })));

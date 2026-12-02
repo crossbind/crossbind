@@ -5,15 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // What a built Apple app declares of what the app without Projects leaves out: a URL scheme, an associated domain, the
-// local network's text, App Transport Security's exceptions, and the camera's, the microphone's and the location's
-// usage texts, with their entitlements on macOS. Read from its Info.plist and its entitlements: its signature's, and
-// those Xcode puts in a Simulator build's executable (__TEXT,__entitlements), whose signature carries none.
+// local network's text, App Transport Security's exceptions, and the microphone's and the location's usage texts, with
+// their entitlements on macOS; the camera's, which Learn's camera step needs, both have. Read from its Info.plist and
+// its entitlements: its signature's, and those Xcode puts in a Simulator build's executable (__TEXT,__entitlements),
+// whose signature carries none.
 // `node scripts/declared.mjs <app>` prints what an .app declares of it and ends non-zero where it declares any: whether
 // the app is one without Projects, whatever it was built as. It installs and opens nothing.
 export const LEFT_OUT = Object.freeze({
-    info: ['CFBundleURLTypes', 'NSLocalNetworkUsageDescription', 'NSAppTransportSecurity', 'NSCameraUsageDescription', 'NSMicrophoneUsageDescription',
+    info: ['CFBundleURLTypes', 'NSLocalNetworkUsageDescription', 'NSAppTransportSecurity', 'NSMicrophoneUsageDescription',
         'NSLocationWhenInUseUsageDescription', 'NSLocationUsageDescription'],
-    entitlements: ['com.apple.developer.associated-domains', 'com.apple.security.device.camera', 'com.apple.security.device.audio-input',
+    entitlements: ['com.apple.developer.associated-domains', 'com.apple.security.device.audio-input',
         'com.apple.security.device.microphone', 'com.apple.security.personal-information.location'],
 });
 
