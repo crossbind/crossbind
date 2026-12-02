@@ -262,6 +262,10 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     // one the system restores is: a link's or a quick action's since, which setIntent() made its own, names neither the
     // dev server nor the console the launch named.
     private Intent launchIntent;
+    // Whether the activity is started, between onStart() and onStop(), and whether its WebView's renderer ended while it
+    // was not, which makes it anew as it next starts.
+    private boolean isStarted = false;
+    private boolean isRendererGone = false;
     // The page dialogs its holder was given that wait for their answer, which go as their origin ends; on the UI thread.
     private final List<Extension.PageDialog> pageDialogs = new ArrayList<>();
     // The served origins whose scripts and objects the WebView has, which it keeps as long as it lives.
@@ -733,6 +737,19 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        isStarted = true;
+        if (isRendererGone) makeAnew();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        isStarted = false;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (token != null) nativeActive(true);
@@ -1042,6 +1059,13 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         super.onDestroy();
     }
 
+    // The activity made anew, with the intent that launched it: Android hands one made anew the intent setIntent() gave it
+    // last.
+    private void makeAnew() {
+        setIntent(launchIntent);
+        recreate();
+    }
+
     // Runs before the page's own scripts in every frame of the app's origins, and in the top frame alone gives the page
     // its token, where the app runs and the port its crossbind.js waits for: the one that comes with the token, which no
     // other frame knows, and with the ask of this page, which a port handed over for the page before cannot carry. The
@@ -1272,18 +1296,29 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
 
         // A WebView whose renderer ended, as the system ends one to reclaim its memory or as one crashes, shows nothing
         // more, and Android ends an app that keeps it: the activity is made anew instead, whose WebView loads the app's
-        // first page. The WebView goes with the activity.
+        // first page. A started activity is made anew at once, its WebView going with it. One that is not, as while its
+        // user is away, destroys its WebView at once, which nothing of the host's touches after, and is made anew as it
+        // next starts, so that no page loads while it is away.
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
             long now = SystemClock.elapsedRealtime();
             boolean isAgain = renewedAt != null && now - renewedAt < RENDERER_AGAIN_MS;
             Log.w(TAG, "crossbind: the WebView's renderer " + (detail.didCrash() ? "crashed" : "ended")
-                    + (isAgain ? " again within " + RENDERER_AGAIN_MS / 1000 + " s, which ends the app" : ": the app's first page starts again"));
+                    + (isAgain ? " again within " + RENDERER_AGAIN_MS / 1000 + " s, which ends the app"
+                            : isStarted ? ": the app's first page starts again" : ": the app's first page starts again as the activity starts"));
             if (isAgain) return false;
             renewedAt = now;
             ((ViewGroup) view.getParent()).removeView(view);
-            setIntent(launchIntent);
-            recreate();
+            if (isStarted) {
+                makeAnew();
+                return true;
+            }
+            view.destroy();
+            webView = null;
+            // Its history went with it, so Back is the system's own until then.
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
+            isBackTaken = false;
+            isRendererGone = true;
             return true;
         }
     }
