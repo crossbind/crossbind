@@ -106,12 +106,17 @@ export async function renderShareImages({ codes, outDir = path.join(LANDING, 'pu
     return written;
 }
 
-async function main(argv) {
+export function argumentsOf(argv) {
     const outAt = argv.indexOf('--out');
-    const outDir = outAt === -1 ? undefined : path.resolve(argv[outAt + 1]);
-    const named = argv.filter((arg, index) => arg !== '--out' && index !== outAt + 1);
-    const codes = named.length ? named : [DEFAULT_LANGUAGE, ...LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE)];
-    for (const file of await renderShareImages({ codes, outDir }))
+    const named = outAt === -1 ? argv : argv.toSpliced(outAt, 2);
+    return {
+        codes: named.length ? named : [DEFAULT_LANGUAGE, ...LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE)],
+        outDir: outAt === -1 ? undefined : path.resolve(argv[outAt + 1]),
+    };
+}
+
+async function main(argv) {
+    for (const file of await renderShareImages(argumentsOf(argv)))
         log(`Drew ${file.startsWith(REPOSITORY_ROOT) ? path.relative(REPOSITORY_ROOT, file) : file}.`);
 }
 

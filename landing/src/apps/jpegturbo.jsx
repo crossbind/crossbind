@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, megabytes, RunButton, useNativeTask } from './AppCard.jsx';
 import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
@@ -302,10 +302,10 @@ export function JpegPrivacy({ tokens, index, load }) {
                                     rows={[
                                         [
                                             t('Removed'),
-                                            [...done.result.removed.map((segment) => moduleWord(t, segment.label)), ...(done.result.trailing ? [t('data after the image')] : [])].join(', ') || t('nothing'),
+                                            [...done.result.removed.map((segment) => moduleWord(t, segment.label)), ...(done.result.trailing ? [t('data after the image')] : [])].join(separatorsOf(lang).list) || t('nothing'),
                                             true,
                                         ],
-                                        [t('Kept in the copy'), done.result.kept.map((segment) => moduleWord(t, segment.label)).join(', ') || t('nothing')],
+                                        [t('Kept in the copy'), done.result.kept.map((segment) => moduleWord(t, segment.label)).join(separatorsOf(lang).list) || t('nothing')],
                                         [t('Metadata removed'), `${grouped(removedBytes, lang)} B`],
                                     ]}
                                 />
@@ -472,7 +472,7 @@ export function JpegEncoderLab({ tokens, index, load }) {
                                     rows={[
                                         [t('Size'), `${grouped(shown.browser.bytes, lang)} B`],
                                         ['PSNR', decibels(shown.browser.psnr, t, lang)],
-                                        [t('Chosen for you'), [moduleWord(t, shown.browser.subsampling), scanOf(t, shown.browser.progressive), qualityOf(t, shown.browser.quality)].join(', ')],
+                                        [t('Chosen for you'), [moduleWord(t, shown.browser.subsampling), scanOf(t, shown.browser.progressive), qualityOf(t, shown.browser.quality)].join(separatorsOf(lang).list)],
                                     ]}
                                 />
                             </div>
@@ -490,7 +490,7 @@ export function JpegEncoderLab({ tokens, index, load }) {
                         </div>
                         <Meta tokens={tokens}>
                             {[
-                                [`${shown.name}, ${info.width}×${info.height}`, ...(info.scale ? [t('decoded at {scale} of {width}×{height}', { scale: info.scale, width: info.originalWidth, height: info.originalHeight })] : [])].join(', '),
+                                [shown.name, `${info.width}×${info.height}`, ...(info.scale ? [t('decoded at {scale} of {width}×{height}', { scale: info.scale, width: info.originalWidth, height: info.originalHeight })] : [])].join(separatorsOf(lang).clause),
                                 t('encoded in {ms} ms', { ms: shown.result.encodeMs }),
                                 ...(info.warnings ? [`libjpeg-turbo: ${info.warning}`] : []),
                             ].join(' · ')}

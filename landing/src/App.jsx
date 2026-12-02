@@ -57,8 +57,8 @@ function Page({ tokens, page }) {
 export default function App({ url }) {
     const [theme, toggleTheme] = useTheme();
     const [searchOpen, setSearchOpen] = useState(false);
-    const tokens = resolveTokens(theme);
     const { lang, path } = splitLanguage(currentPath(url));
+    const tokens = resolveTokens(theme, lang);
     const page = isTranslated(lang, path) ? localizePage(lang, findSitePage(path)) : null;
 
     const openSearch = useCallback(() => setSearchOpen(true), []);

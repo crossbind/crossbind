@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
@@ -154,7 +154,7 @@ function RateCurve({ tokens, points, quality }) {
                 viewBox={`0 0 ${width} ${height}`}
                 width="100%"
                 role="img"
-                aria-label={points.map((point) => t('quality {quality}: {bytes} bytes, {psnr} dB', { quality: point.quality, bytes: point.bytes, psnr: marked(point.psnr, lang) })).join('; ')}
+                aria-label={points.map((point) => t('quality {quality}: {bytes} bytes, {psnr} dB', { quality: point.quality, bytes: point.bytes, psnr: marked(point.psnr, lang) })).join(separatorsOf(lang).semicolon)}
             >
                 <line x1={pad} y1={height - pad} x2={width - pad} y2={height - pad} stroke={tokens.border} />
                 <line x1={pad} y1={pad} x2={pad} y2={height - pad} stroke={tokens.border} />
@@ -351,7 +351,7 @@ export function WebpStudio({ tokens, index, load }) {
                         {sweep.status !== 'failed' && sweep.result?.name === result.image.name ? <RateCurve tokens={tokens} points={sweep.result.points} quality={settings.quality} /> : null}
                         <Meta tokens={tokens}>
                             {[
-                                `${result.image.name}, ${result.image.width}×${result.image.height}${result.image.fileBytes ? ` ${t('(the file: {size})', { size: kilobytes(result.image.fileBytes, lang) })}` : ''}`,
+                                [result.image.name, `${result.image.width}×${result.image.height}${result.image.fileBytes ? `${separatorsOf(lang).word}${t('(the file: {size})', { size: kilobytes(result.image.fileBytes, lang) })}` : ''}`].join(separatorsOf(lang).clause),
                                 t('encoded, decoded and measured in {ms} ms', { ms: state.ms }),
                                 result.settings.mode !== 'lossy'
                                     ? null
@@ -499,7 +499,7 @@ export function StickerMakerApp({ tokens, index, load }) {
                         <Meta tokens={tokens}>
                             {[
                                 t('{name}: art fitted to {width}×{height} on 512×512', { name: result.name, width: report.contentWidth, height: report.contentHeight }),
-                                t('tried {list}', { list: report.attempts.map(([quality, bytes]) => `q${quality} ${grouped(bytes, lang)} B`).join(', ') }),
+                                t('tried {list}', { list: report.attempts.map(([quality, bytes]) => `q${quality} ${grouped(bytes, lang)} B`).join(separatorsOf(lang).list) }),
                             ].join(' · ')}
                         </Meta>
                     </div>
@@ -667,7 +667,7 @@ export function WebpStreamApp({ tokens, index, load }) {
                         {scrubError ? <Failure tokens={tokens} message={scrubError} /> : null}
                         <Meta tokens={tokens}>
                             {[
-                                `${info.name}, ${info.width}×${info.height}`,
+                                [info.name, `${info.width}×${info.height}`].join(separatorsOf(lang).clause),
                                 frame?.complete ? t('complete') : t('{size} B in, waiting for more', { size: grouped(frame?.available ?? 0, lang) }),
                                 t('the header gives the size within 30 bytes; a row appears once everything it depends on has arrived'),
                             ].join(' · ')}

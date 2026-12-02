@@ -1,0 +1,57 @@
+// The guide's "Updates" page (src/guide/pages/updates.js) in Chinese (China), keyed by its English.
+export default {
+    Updates: '更新',
+    'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
+        '能自我更新的桌面应用：密钥对、构建生成的已签名更新，以及检查并安装更新的页面代码。',
+    'A desktop app can update itself from the address in `app.updater`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
+        '桌面应用可以从 `app.updater` 中的地址自我更新，更新由只有你持有的密钥签名。构建会在应用旁生成每个更新，由你的页面决定何时安装。iOS 和 Android 应用通过各自的商店更新，通过 MSIX 包安装的 Windows 应用则通过 Windows 更新：在这些情况下，`updater.check()` 会拒绝。',
+    'The key': '密钥',
+    "`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`, beside the address of the update's manifest:":
+        '`crossbind app key updater` 会生成密钥对。公钥放在 `app.updater.publicKey` 中，与更新清单的地址放在一起：',
+    'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
+        '私钥放在构建应用的环境中的 `CROSSBIND_UPDATER_PRIVATE_KEY` 里，不要放在其他任何地方：任何持有它的人都可以签名应用会安装的更新。',
+    'What the build writes': '构建会生成什么',
+    "With the private key, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:":
+        '有私钥时，`crossbind app build` 会在每个桌面应用旁生成用 Ed25519 签名的更新：',
+    "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
+        '`dist/<name>-<platform>-<arch>.update.json`，即清单：包含 `package.json` 中的版本、更新文件及其签名。',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
+        '更新文件：在 macOS 上是 `dist/<name>-darwin-<arch>.app.zip`，即已签名并公证的应用；在 Linux 上是 `tar-gz` 安装程序生成的 `.tar.gz`；在 Windows 上是 `nsis` 安装程序生成的安装程序。因此 `app.installers` 中必须保留这两项。',
+    'Upload both where `app.updater.url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
+        '把两者都上传到 `app.updater.url` 指向的位置，并让文件与清单放在一起；`{platform}` 为 `darwin`、`linux` 或 `win32`，`{arch}` 为 `x64` 或 `arm64`。GitHub release 可以直接使用：[GitHub Releases](/guide/github-releases/#updates) 会上传它们并给出地址。',
+    'Checking from the page': '从页面检查更新',
+    'The page checks for an update and installs it when it decides to, such as after its user agrees; the app never asks on its own:':
+        '页面会检查更新，并在它决定的时候安装（例如在用户同意之后）；应用从不自行询问：',
+    "`updater.check()` resolves to `{ version }` when the manifest's version is newer than the app's (by semver), else `null`.":
+        '当清单中的版本比应用的版本更新（按 semver 比较）时，`updater.check()` 解析为 `{ version }`，否则为 `null`。',
+    "`updater.install()` downloads the file and installs it only if the signature covers the app's id, platform, architecture, version and the file's SHA-512. The app then quits and opens the new version, so save what you need first; the promise rejects if installing fails.":
+        '`updater.install()` 会下载文件，并且只有在签名涵盖应用的 id、平台、架构、版本以及文件的 SHA-512 时才会安装。随后应用会退出并打开新版本，所以请先保存需要保存的内容；安装失败时，Promise 会被拒绝。',
+    'One check or install runs at a time; another rejects meanwhile. A manifest over 64 KiB or a file over 2 GiB fails.':
+        '同一时间只能运行一次检查或安装；在此期间发起的其他调用会被拒绝。超过 64 KiB 的清单或超过 2 GiB 的文件会导致失败。',
+    'In development, `check()` works but `install()` replaces nothing.':
+        '在开发环境中，`check()` 可以正常工作，但 `install()` 不会替换任何内容。',
+    'The app\'s C++ calls the same by name, with `invoke("updater.check", …)` from `<crossbind/extension.h>`.':
+        '应用的 C++ 可以通过 `<crossbind/extension.h>` 中的 `invoke("updater.check", …)` 按名称调用相同的功能。',
+    'How it installs': '安装方式',
+    "**macOS:** the bundle in the zip takes the app's place, and opens.": '**macOS：**zip 中的 bundle 取代原来的应用并打开。',
+    "**Linux:** the folder in the archive takes the app's place, and its executable opens.":
+        '**Linux：**归档中的文件夹取代原来的应用，并打开其中的可执行文件。',
+    '**Windows:** the setup program waits up to 30 seconds for the app to quit, installs the update and opens it; if the app does not quit, it opens the old one again.':
+        '**Windows：**安装程序最多等待 30 秒让应用退出，然后安装更新并打开它；如果应用没有退出，它会重新打开旧版本。',
+    'On macOS and Linux the swap happens in one step, which local file systems such as APFS and ext4 support; on a network share the update fails and the app stays as it is. An app updates only where its user can change it: a macOS app run from its disk image or download folder updates once moved to Applications, and a Linux app installed from its Debian package updates through the package manager.':
+        '在 macOS 和 Linux 上，替换一步完成，APFS 和 ext4 等本地文件系统支持这种操作；在网络共享上，更新会失败，应用保持原样。应用只能在用户有权修改的位置更新：从磁盘映像或下载文件夹运行的 macOS 应用，移到“应用程序”文件夹后才能更新；通过 Debian 软件包安装的 Linux 应用则通过包管理器更新。',
+    'Who an update comes from': '更新来自谁',
+    'An app signed for its platform accepts updates only from its own signer, so the updater key alone cannot install anything else:':
+        '为其平台签名的应用只接受来自其自身签名者的更新，因此仅凭更新程序密钥无法安装其他任何东西：',
+    "**macOS:** the bundle in the zip must meet the requirement the app's own signature states; for a Developer ID, that names its identifier and team.":
+        '**macOS：**zip 中的 bundle 必须满足应用自身签名中声明的要求；对于 Developer ID，该要求会指明其标识符和团队。',
+    "**Windows:** the setup program must carry an Authenticode signature Windows trusts, whose certificate has the same common name as the app's. A common name is only a name: any authority Windows trusts may certify it for whoever it finds holds it, and Windows checks no revocation for it.":
+        '**Windows：**安装程序必须带有 Windows 信任的 Authenticode 签名，且其证书的通用名称与应用证书的相同。通用名称只是一个名称：任何受 Windows 信任的证书颁发机构，都可以为它认定的持有者签发该名称的证书，而且 Windows 不会为此检查吊销状态。',
+    'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
+        '续期后的证书保留团队和通用名称，因此用它签名的更新可以安装。临时签名或未签名的应用，以及 Linux 应用，会接受该密钥签名的任何更新。使用 Windows 不信任的证书（例如自签名证书）签名的 Windows 应用不会安装任何更新，并会说明原因。',
+    'What the build checks': '构建会检查什么',
+    "`crossbind app build` stops before compiling unless `app.updater.url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        '除非满足以下条件，否则 `crossbind app build` 会在编译前停止：`app.updater.url` 使用 https（在 localhost 上可以是 http）并指向一个清单，公钥有效，`package.json` 中的版本符合 semver，并且私钥与公钥是一对。',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only with `app.updater`. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
+        '以上这些都由 [updater](/extensions/updater/) 扩展完成；只有设置了 `app.updater` 的桌面应用才会包含它。完整参考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)。',
+};

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { isSingular, msg } from '../../i18n/index.js';
+import { isSingular, msg, separatorsOf } from '../../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { download, grouped, Meta, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, Segmented, size } from './shared.jsx';
@@ -211,7 +211,7 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
                             <Stat tokens={tokens} size={20} value={grouped(done.vertices, lang)} label={t('vertices')} />
                         </div>
                         <Meta tokens={tokens}>
-                            {`${t('areas in pixels: {list}', { list: `${done.areas.slice(0, 12).map((area) => grouped(area, lang)).join(', ')}${done.areas.length > 12 ? ', …' : ''}` })} · ${traced.ms} ms`}
+                            {`${t('areas in pixels: {list}', { list: [...done.areas.slice(0, 12).map((area) => grouped(area, lang)), ...(done.areas.length > 12 ? ['…'] : [])].join(separatorsOf(lang).list) })} · ${traced.ms} ms`}
                         </Meta>
                         <div>
                             <Label tokens={tokens}>{t('SAVE AS')}</Label>

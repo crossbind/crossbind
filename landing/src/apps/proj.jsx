@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { localeOf, msg } from '../i18n/index.js';
+import { localeOf, msg, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { decimal, FileButton, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
@@ -375,7 +375,7 @@ function Operations({ tokens, result, target }) {
                                         ? operation.ballpark
                                             ? t('runs, a ballpark shift')
                                             : t('runs')
-                                        : t('needs {grids}', { grids: operation.grids.filter((grid) => !grid.available).map((grid) => grid.name).join(', ') })}
+                                        : t('needs {grids}', { grids: operation.grids.filter((grid) => !grid.available).map((grid) => grid.name).join(separatorsOf(lang).list) })}
                                 </td>
                             </tr>
                         ))}

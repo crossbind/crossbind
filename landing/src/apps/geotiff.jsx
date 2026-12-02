@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
 
@@ -508,7 +508,7 @@ export function GeoreferencerApp({ tokens, index, load }) {
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                             <SecondaryButton tokens={tokens} pressed={!picture} onClick={() => setPicture(null)}>{t('The sample, 384 × 256')}</SecondaryButton>
                             <FileButton tokens={tokens} accept="image/*" onFile={choose}>
-                                {picture ? `${picture.name}, ${picture.width} × ${picture.height}` : t('Choose a picture')}
+                                {picture ? [picture.name, `${picture.width} × ${picture.height}`].join(separatorsOf(lang).clause) : t('Choose a picture')}
                             </FileButton>
                         </div>
                         {picture?.scaled ? <Meta tokens={tokens}>{t('Scaled to {width} × {height}, at most {side} pixels a side.', { width: picture.width, height: picture.height, side: MAX_SIDE })}</Meta> : null}
@@ -568,13 +568,13 @@ export function GeoreferencerApp({ tokens, index, load }) {
                             {`${done.back.corners
                                 .slice(0, 4)
                                 .map((corner) => `${moduleWord(t, corner.name)} ${pair(t, degrees(corner.lonLat?.[0], lang), degrees(corner.lonLat?.[1], lang))}`)
-                                .join(' · ')}. ${t('JPEG is lossy; the others keep every pixel.')}`}
+                                .join(' · ')}${separatorsOf(lang).stop}${t('JPEG is lossy; the others keep every pixel.')}`}
                         </Meta>
                     </div>
                 ) : (
                     <Placeholder tokens={tokens}>
                         {picture
-                            ? t('{picture}: choose where it goes, then write the GeoTIFFs.', { picture: `${picture.name}, ${picture.width} × ${picture.height}` })
+                            ? t('{picture}: choose where it goes, then write the GeoTIFFs.', { picture: [picture.name, `${picture.width} × ${picture.height}`].join(separatorsOf(lang).clause) })
                             : t('Choose a picture, or keep the sample, then write the GeoTIFFs.')}
                     </Placeholder>
                 )
@@ -814,7 +814,7 @@ export function ElevationProbe({ tokens, index, load }) {
                                     t('{width} × {height} grid', { width: info.gridWidth, height: info.gridHeight }),
                                     ...(info.directory ? [t('from overview {number} of {count}', { number: info.directory, count: info.directories - 1 })] : []),
                                     ...(info.factor[0] > 1 ? [t('one sample per {count} pixels', { count: short(info.factor[0].toFixed(2), lang) })] : []),
-                                ].join(', '),
+                                ].join(separatorsOf(lang).clause),
                                 t('{count} values', { count: grouped(info.valid, lang) }),
                                 ...(info.noData !== null ? [t('no-data {value}', { value: short(info.noData, lang) })] : []),
                             ].join(' · ')}

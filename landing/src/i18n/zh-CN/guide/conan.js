@@ -1,0 +1,68 @@
+// The guide's "ConanCenter" page (src/guide/pages/conan.js) in Chinese (China), keyed by its English.
+export default {
+    ConanCenter: 'ConanCenter',
+    'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
+        '用 conan: 前缀导入 ConanCenter 上的 C 或 C++ 库，由 crossbind 从源码构建。',
+    "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
+        '在 `crossbind.config.js` 中声明一个 ConanCenter 包，然后用 `conan:` 前缀导入它的头文件。crossbind 会从源码构建该包、静态链接它，并像绑定 port 的头文件一样绑定它的头文件。',
+    'What you need': '所需环境',
+    'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
+        '使用默认的 Docker 运行器时，Web、Android、Linux 和 Windows 构建无需安装任何东西：镜像中已带有 Conan。无论使用哪种运行器，iOS 和 macOS 的包都在你的 Mac 上用 Xcode 构建，因此需要 `PATH` 中有 Conan 2.19 或更高版本以及 CMake。首次构建某个包时需要联网。',
+    'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
+        '在 `RUNNER=LOCAL` 下，Web 构建需要 `PATH` 中有 Conan 2.19 或更高版本、Emscripten 和 CMake；Android、Linux 和 Windows 的包无法在这种模式下构建。',
+    'Declare the package': '声明包',
+    "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
+        '`packages.conan` 列出 `conan:` 要导入的内容。键是 Conan 包名称；值是一个版本、一个 Conan 版本范围，或 `{ version, options }`，其中配方的选项为字符串、数字或布尔值。',
+    '`shared` cannot be set: every package links statically.': '不能设置 `shared`：每个包都是静态链接的。',
+    'Import a header': '导入头文件',
+    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.":
+        '`conan:<package>/<header>` 指向包的 include 文件夹（含子文件夹）中的某个头文件：`conan:libxml2/libxml/parser.h`。导入 `packages.conan` 中未声明的包会导致构建失败。被其他包依赖的包（例如 libpng 下的 zlib）无论如何都会被构建和链接；若也要导入它，请声明它。',
+    'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
+        '该头文件的绑定方式与任何[库的头文件](/guide/bindings/#imports)相同。不使用打包工具时，Node.js 通过 `crossbind build -e node` 生成的钩子解析 `conan:` 导入（[Node.js](/guide/node/)）。',
+    'Through your own header': '通过你自己的头文件',
+    "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
+        '每个包的头文件都在你的原生 include 路径中，所以你自己的头文件可以使用它们。这也是使用无法直接绑定的内容（例如模板和仅头文件库）的方法：',
+    "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
+        '包内部抛出的异常（例如 libfmt 的 `fmt::format_error`）会到达你的 `catch`。你的源码在编译时会带上配方为其使用者声明的宏定义，例如 Windows 上 libcurl 的 `CURL_STATICLIB`。',
+    'React Native and Node.js': 'React Native 和 Node.js',
+    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.':
+        '同样的导入也适用于 Android 和 iOS 上的 React Native 应用。Android 的包针对 API 级别 33 构建：在 `minSdkVersion` 更低的应用中，调用了较新 libc 函数的包会链接失败。iOS 的包针对 iOS 15.1 构建，包括真机和模拟器；修改 `packages.conan` 后请重新运行 `pod install`。',
+    'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
+        '面向 macOS、Linux 或 Windows 的 [Node.js 插件](/guide/node/#addon)会链接对应目标的包，以及它们的配方所要求的系统库。这些包的符号只留在插件内部，因此永远不会与 Node.js 导出的 zlib 和 OpenSSL 冲突。',
+    'What a build does': '构建时会发生什么',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.':
+        'ConanCenter 没有为这些工具链发布二进制文件，因此首次构建某个包时会从源码编译它。构建好的包保存在所有项目共享的 `~/.crossbind/cache/conan/store` 中（iOS、macOS 和 `RUNNER=LOCAL` 使用 `~/.crossbind/cache/conan-local/store`）。只有当 `packages.conan`、工具链或 `conan.lock` 发生变化时，某个目标才会重新安装。调试构建会链接发布版本的归档文件。',
+    "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
+        '每次安装都会把 Conan 的完整日志写入 `.crossbind/conan/logs/<target>.log`；安装失败时还会输出日志的末尾部分。',
+    'What a recipe can reach': '配方能访问什么',
+    "A recipe is Python that runs the package's own build system, so crossbind fences it in as far as the runner allows:":
+        '配方是运行包自身构建系统的 Python 代码，因此 crossbind 会在运行器允许的范围内对它加以隔离：',
+    'Each `conan install` gets a work directory and a Conan home of its own, deleted when it ends: plugins, hooks, remotes or settings a recipe writes never reach the next install.':
+        '每次 `conan install` 都有自己的工作目录和 Conan 主目录，结束时即被删除：配方写入的插件、钩子、远程仓库或设置都不会影响下一次安装。',
+    'In the default Docker runner the container sees the package store and that work directory, not your project, and every path it reports back is checked before anything is copied. A [remote runner](/guide/remote-builds/) sends back only the built packages.':
+        '在默认的 Docker 运行器中，容器只能看到包存储和该工作目录，看不到你的项目；它报告回来的每个路径都会在复制任何内容之前接受检查。[远程运行器](/guide/remote-builds/)只会传回构建好的包。',
+    'The store is shared and writable, so a recipe built for one project can change what another later takes from it. Delete `~/.crossbind/cache/conan/store` to build every package again.':
+        '包存储是共享且可写的，因此为一个项目构建的配方可能会改变另一个项目之后从中取用的内容。删除 `~/.crossbind/cache/conan/store` 即可重新构建所有包。',
+    'Under `RUNNER=LOCAL`, and for iOS and macOS on any runner, recipes run on your machine with your permissions.':
+        '在 `RUNNER=LOCAL` 下，以及在任何运行器上为 iOS 和 macOS 构建时，配方都以你的权限在你的机器上运行。',
+    'The lockfile': '锁文件',
+    'The first install writes `conan.lock` next to `crossbind.config.js`. It pins the version and recipe revision of every package: commit it. Later installs follow it; delete it to resolve every version again.':
+        '首次安装会在 `crossbind.config.js` 旁写入 `conan.lock`。它固定了每个包的版本和配方修订版：请提交它。之后的安装会遵循它；删除它即可重新解析所有版本。',
+    TypeScript: 'TypeScript',
+    'Each `conan:` import is typed by a declaration in `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes; a tsconfig with its own `include` needs `.crossbind/conan/types/**/*.d.ts` in it. The types list every function of the header, but only the ones you import are compiled in.':
+        '每个 `conan:` 导入的类型由 `.crossbind/conan/types/` 中的声明提供，`@crossbind/typescript-config` 已包含该目录；自行定义 `include` 的 tsconfig 需要在其中加入 `.crossbind/conan/types/**/*.d.ts`。类型中列出了头文件的所有函数，但只有你导入的函数才会被编译进来。',
+    Licenses: '许可证',
+    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
+        '`crossbind licenses` 会列出构建中的每个 Conan 包及其许可证、来源和许可证文本。它读取的是上一次构建所安装的内容，所以在全新检出的代码上请先构建（[CLI](/guide/cli/#licenses)）。',
+    Limits: '限制',
+    'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.':
+        '不支持 WASI：Conan 没有 WASI 目标。只要 `packages.conan` 中声明了包，就请用 `-p` 指定你的平台，让 `crossbind build` 跳过 WASI。',
+    "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.":
+        '无法针对 Emscripten、NDK、iOS、macOS、Linux sysroot 或 llvm-mingw 构建的配方，会以 Conan 自己的错误失败；通常可以用它的选项关闭失败的部分。',
+    "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
+        'Web 和 React Native 构建只链接包自身的归档文件：其配方要求的系统库和 Apple 框架不会被添加。',
+    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        '头文件的绑定程度与 port 的头文件相同：C API 会被绑定，可变参数函数在按名称导入时会被绑定，模板则不会。',
+    'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
+        '包只能来自 ConanCenter；不支持其他远程仓库，也不支持登录远程仓库。',
+};

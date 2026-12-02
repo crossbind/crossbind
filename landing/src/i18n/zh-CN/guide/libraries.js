@@ -1,0 +1,45 @@
+// The guide's "crossbind ports" page (src/guide/pages/libraries.js) in Chinese (China), keyed by its English.
+export default {
+    'crossbind ports': 'crossbind port',
+    'Use a prebuilt C or C++ library from npm: install it per platform, list it, import its headers.':
+        '使用 npm 上预编译的 C 或 C++ 库：按平台安装、在配置中列出、导入其头文件。',
+    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. Install the package for each platform you target, list it in `crossbind.config.js` and import the library's own headers.":
+        '16 个原生库以预编译 npm 包的形式发布：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF 等。为每个目标平台安装对应的包，在 `crossbind.config.js` 中列出它，然后导入该库自己的头文件。',
+    'Install, list, import': '安装、列出、导入',
+    'Install the package for your platform and list its config in `dependencies`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
+        '安装适合你平台的包，并在 `dependencies` 中列出它的配置。你的构建只会编译你所导入头文件的绑定，并链接预编译的库。',
+    "The path after `@crossbind/port-gdal/` is relative to the library's include folder: `@crossbind/port-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
+        '`@crossbind/port-gdal/` 之后的路径相对于该库的 include 文件夹：`@crossbind/port-gdal/gdal.h` 就是 GDAL 自己的 `gdal.h`。只有你导入的内容才会被绑定；参见[库的头文件会绑定什么](/guide/bindings/#imports)。',
+    'Meta package and platform variants': '元包与平台变体',
+    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata and gives the name you import headers by; every platform package depends on it. Install and list the platform packages you build for: each build links the one for its target. A React Native app lists two:':
+        '每个库都是一个包系列。元包 `@crossbind/port-gdal` 包含配方和许可证元数据，并提供你导入头文件时所用的名称；每个平台包都依赖它。安装并列出你要构建的各平台对应的包：每次构建都会链接对应目标的那一个。React Native 应用会列出两个：',
+    'The recipe, the license metadata and the header name. Installed with every variant.': '配方、许可证元数据和头文件名称。随每个变体一起安装。',
+    'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
+        'wasm32 库（`st` 和 `mt`），用于浏览器、Node.js 和边缘运行环境。',
+    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
+        'arm64-v8a 和 x86_64 库，用于 [React Native](/guide/react-native/)。',
+    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
+        '以 xcframework 形式提供的真机和模拟器库，用于 [React Native](/guide/react-native/)。',
+    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'arm64 和 x64 库，用于 [Node.js 插件](/guide/node/#addon)、[Electron](/guide/electron/) 和[原生可执行文件](/guide/executables/#native)。',
+    '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
+        '`wasm32-wasip3` 库，用于 [WASI](/guide/executables/#wasi) 命令和组件。',
+    'Prebuilt Node-API addons: Node.js with nothing to build.': '预编译的 Node-API 插件：在 Node.js 中无需任何构建。',
+    'The upstream command-line tools, as npm commands that run on wasmtime.': '上游的命令行工具，以在 wasmtime 上运行的 npm 命令形式提供。',
+    Licenses: '许可证',
+    "A port's npm `license` field is the wrapped library's license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
+        'port 在 npm 上的 `license` 字段就是被封装库的许可证，每个平台包都以 `LICENSE` 文件附带其许可证文本（GDAL 的包还在 `dist/licenses/` 中附带了它所编译进来的库的许可证）。包中不含许可声明文件或 SBOM：请用 `crossbind licenses --notices --sbom` 为你的构建所链接的内容生成它们，该命令还会标出 copyleft 许可证，例如 GEOS 和 libiconv 的 LGPL（[CLI](/guide/cli/#licenses)）。',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
+        '你自己的库也可以用同样的方式发布：参见[发布包](/guide/publishing/)。',
+    'The catalog': '目录',
+    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[目录](/ports/)列出了每个库及其上游版本和许可证。每个库的页面都有适用于各平台的安装命令；如果有的话，还有在浏览器中运行的实时应用、完整示例和命令行工具。',
+    'Nothing to build': '无需构建',
+    'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
+        '有两类包无需 crossbind 构建。每个 port 都有一个面向 Node.js 的 `-standalone-napi` 包：npm 会为你的机器安装预编译的插件，该包导出公开头文件中的所有函数、类和常量（[Node.js](/guide/node/#addon)）。对于其中 {count} 个 port，`-standalone-wasi` 包会把上游命令行工具发布为在 wasmtime 上运行的 npm 命令（`gdalinfo-wasi`、`ogr2ogr-wasi`、`sqlite3-wasi`）（[可执行文件](/guide/executables/#tools)）。两者都附带 SBOM，以及涵盖所有链接内容的 `license` 字段。',
+    'Rebuilding from source': '从源码重新构建',
+    "To change a port's version, a flag or a patch, add `crossbind.overrides.js` next to your config. crossbind then rebuilds that dependency from source into `.crossbind/deps/` for each platform you build, and links it instead.":
+        '要更改 port 的版本、选项或补丁，请在配置文件旁添加 `crossbind.overrides.js`。之后 crossbind 会为你构建的每个平台，从源码把该依赖重新构建到 `.crossbind/deps/` 中，并改为链接它。',
+    '`crossbind build --rebuild-deps <names>` rebuilds once without the file. iOS picks overrides up at `pod install`, so run it again after you change them.':
+        '`crossbind build --rebuild-deps <names>` 无需该文件即可重新构建一次。iOS 在 `pod install` 时读取覆盖设置，因此修改后请重新运行它。',
+};

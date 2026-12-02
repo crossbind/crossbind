@@ -1,0 +1,137 @@
+// The curl demo apps (src/apps/curl.jsx) in Chinese (China), keyed by the English.
+export default {
+    'No request is made: these are libcurl {version} parsers running in this tab.':
+        '不会发出任何请求：这些是在这个标签页中运行的 libcurl {version} 解析器。',
+    'A backslash before @': '@ 前面的反斜杠',
+    'A port, then a backslash': '先写端口，再写反斜杠',
+    'The same trick on ftp://': '在 ftp:// 上使用同样的技巧',
+    'The allowed host as a user name': '把允许的主机写成用户名',
+    'The allowed host after #': '把允许的主机放在 # 之后',
+    'An @ after ?': '? 之后的 @',
+    'The backslash trick the other way round': '反过来的反斜杠技巧',
+    'A backslash inside the host': '主机中的反斜杠',
+    'No slashes after the scheme': '协议名后没有斜杠',
+    'The check rejects it: this browser cannot parse it': '检查拒绝了它：这个浏览器无法解析它',
+    'The check stops it': '检查拦下了它',
+    'Passes the check; libcurl refuses it: {error}': '通过了检查；libcurl 拒绝了它：{error}',
+    'Passes the check; libcurl goes to {host} too': '通过了检查；libcurl 也前往 {host}',
+    'Passes the check, and libcurl connects to {host}': '通过了检查，而 libcurl 连接的是 {host}',
+    'Enter two host names, such as example.com.': '输入两个主机名，例如 example.com。',
+    'Enter two different host names.': '输入两个不同的主机名。',
+    "A server that checks a URL with JavaScript's URL parser and then fetches it with libcurl runs two parsers. Where they disagree, a URL can pass the check and send libcurl to a host the check never saw. Enter the host your check allows and one it must keep out: each URL below is parsed by libcurl {version}, with the flags curl_easy_perform uses, beside this browser's URL.":
+        '如果服务器先用 JavaScript 的 URL 解析器检查一个 URL，再用 libcurl 获取它，那它运行的就是两个解析器。两者意见不一致时，一个 URL 可能通过检查，却把 libcurl 引向检查从未见过的主机。输入你的检查允许的主机，以及它必须拦住的主机：下面的每个 URL 都会由 libcurl {version} 按 curl_easy_perform 使用的标志解析，并与这个浏览器的 URL 解析结果并排显示。',
+    'THE CHECK ALLOWS': '检查允许的主机',
+    'AND MUST KEEP OUT': '以及必须拦住的主机',
+    'Run both parsers': '运行两个解析器',
+    'The check is the usual one: new URL(input).hostname must equal the allowed host. libcurl parses CURLOPT_URL with CURLU_GUESS_SCHEME and CURLU_NON_SUPPORT_SCHEME, so the host below is the one a transfer would connect to.':
+        '这里的检查是最常见的那种：new URL(input).hostname 必须等于允许的主机。libcurl 用 CURLU_GUESS_SCHEME 和 CURLU_NON_SUPPORT_SCHEME 解析 CURLOPT_URL，所以下面的主机就是一次传输实际会连接的主机。',
+    '{count} of {total}': '{total} 个中的 {count} 个',
+    'pass the check and send libcurl away from {host}': '通过了检查，却把 libcurl 引离 {host}',
+    'stopped by the check': '被检查拦下',
+    'pass the check, refused by libcurl': '通过了检查，但被 libcurl 拒绝',
+    'no URL': '无 URL',
+    refused: '已拒绝',
+    'libcurl ends the host part at the first /, ? or # and reads what comes before its first @ as user information, so a backslash stays inside it. WHATWG URL parsers read a backslash in an http, https or ftp URL as a slash, which ends the host.':
+        'libcurl 在第一个 /、? 或 # 处结束主机部分，并把其中第一个 @ 之前的内容读作用户信息，所以反斜杠会留在用户信息中。WHATWG URL 解析器则把 http、https 或 ftp URL 中的反斜杠读作斜杠，而斜杠会结束主机部分。',
+    'Run both parsers to see which URLs pass the check and where libcurl would go.':
+        '运行两个解析器，看看哪些 URL 能通过检查，以及 libcurl 会前往哪里。',
+    'libcurl reads example.com\\ as a user name and connects to attacker.example. A WHATWG parser reads the backslash as a slash.':
+        'libcurl 把 example.com\\ 读作用户名，并连接到 attacker.example。WHATWG 解析器则把反斜杠读作斜杠。',
+    'Capitals and the default port': '大写字母和默认端口',
+    'libcurl lowercases the scheme but keeps the host as written and keeps :443. A WHATWG parser lowercases the host and drops a default port.':
+        'libcurl 会把协议名转为小写，但主机保持原样，也保留 :443。WHATWG 解析器会把主机转为小写，并去掉默认端口。',
+    'A backslash in the path': '路径中的反斜杠',
+    'libcurl keeps the backslash in the path. A WHATWG parser turns it into a second slash.':
+        'libcurl 会保留路径中的反斜杠。WHATWG 解析器则把它变成又一个斜杠。',
+    'A host name in Japanese': '日文主机名',
+    'This libcurl is built without IDN support, so it keeps the name in UTF-8. Browsers convert it to punycode.':
+        '这个 libcurl 构建时没有启用 IDN 支持，所以它会把名称保留为 UTF-8。浏览器则会把它转换为 punycode。',
+    'An IPv4 address in hex shorthand': '十六进制简写的 IPv4 地址',
+    'Both parsers read 0x7f.1 as 127.0.0.1, a loopback address that a filter on the text 127.0.0.1 would miss.':
+        '两个解析器都把 0x7f.1 读作 127.0.0.1，这是一个回环地址，按文本 127.0.0.1 过滤的规则会漏掉它。',
+    'A host of five numbers': '由五个数字组成的主机',
+    'libcurl takes 1.2.3.4.5 as a host name. The URL standard tries it as an IPv4 address and fails.':
+        'libcurl 把 1.2.3.4.5 当作主机名。URL 标准则尝试把它当作 IPv4 地址解析，结果失败。',
+    'A space in the host': '主机中的空格',
+    'libcurl refuses it, and so does the URL standard; Chromium accepts it as a%20b.com.':
+        'libcurl 拒绝它，URL 标准也是如此；Chromium 则把它接受为 a%20b.com。',
+    'An IPv6 address with a zone id': '带区域 ID 的 IPv6 地址',
+    'libcurl reads the zone id, eth0. WHATWG URLs have no zone ids. This build has IPv6 off, so it parses the address but cannot connect to it.':
+        'libcurl 会读出区域 ID eth0。WHATWG URL 没有区域 ID。这个构建关闭了 IPv6，所以它能解析这个地址，但无法连接。',
+    'Dot segments': '点号路径段',
+    'Both parsers remove them. CURLOPT_PATH_AS_IS keeps them in libcurl.':
+        '两个解析器都会去掉它们。在 libcurl 中，CURLOPT_PATH_AS_IS 可以保留它们。',
+    'No scheme at all': '完全没有协议名',
+    'libcurl guesses a scheme from the host name, as it does for any URL set with CURLOPT_URL: a name starting with ftp. gets ftp://, one without a known prefix gets http://. A browser needs a scheme.':
+        'libcurl 会根据主机名猜测协议名，对用 CURLOPT_URL 设置的任何 URL 都是如此：以 ftp. 开头的名称得到 ftp://，没有已知前缀的名称得到 http://。浏览器则必须有协议名。',
+    'A redirect to ..\\evil': '重定向到 ..\\evil',
+    'Following a Location header, libcurl keeps the backslash in the path. A WHATWG parser reads it as a slash and climbs a directory.':
+        '跟随 Location 标头时，libcurl 会保留路径中的反斜杠。WHATWG 解析器则把它读作斜杠，并因此上移一级目录。',
+    'A reference from RFC 3986': 'RFC 3986 中的相对引用',
+    'The example from RFC 3986, section 5.4.1: both parsers give http://a/g.':
+        'RFC 3986 第 5.4.1 节中的示例：两个解析器都得到 http://a/g。',
+    scheme: '协议名',
+    user: '用户名',
+    password: '密码',
+    host: '主机',
+    port: '端口',
+    'connects to port': '连接的端口',
+    path: '路径',
+    query: '查询',
+    fragment: '片段',
+    'zone id': '区域 ID',
+    'refused: {error}': '已拒绝：{error}',
+    'no such part': '没有这个部分',
+    none: '无',
+    PART: '部分',
+    'THIS BROWSER': '这个浏览器',
+    'Enter a URL.': '请输入 URL。',
+    "Paste a URL, and a Location header to follow if you like, to see every part libcurl reads next to what this browser's URL reads. Parts that differ are marked. The examples are known differences: backslashes, capitals and default ports, host names in other scripts, IPv4 shorthand, zone ids and redirects.":
+        '粘贴一个 URL，如果愿意，再加上一个要跟随的 Location 标头，就能看到 libcurl 读出的每个部分，并与这个浏览器的 URL 读出的内容对照。不同的部分会被标出。示例都是已知的差异：反斜杠、大写字母和默认端口、其他文字的主机名、IPv4 简写、区域 ID 以及重定向。',
+    EXAMPLES: '示例',
+    'LOCATION HEADER TO FOLLOW (OPTIONAL)': '要跟随的 LOCATION 标头（可选）',
+    'Parse with libcurl': '用 libcurl 解析',
+    'libcurl parses the URL with the flags it uses for CURLOPT_URL, CURLU_GUESS_SCHEME and CURLU_NON_SUPPORT_SCHEME, and a Location header with the ones it uses when it follows a redirect, CURLU_URLENCODE and CURLU_ALLOW_SPACE.':
+        'libcurl 用它处理 CURLOPT_URL 时使用的标志（CURLU_GUESS_SCHEME 和 CURLU_NON_SUPPORT_SCHEME）解析 URL，用它跟随重定向时使用的标志（CURLU_URLENCODE 和 CURLU_ALLOW_SPACE）解析 Location 标头。',
+    'LIBCURL FOLLOWS THE REDIRECT TO': 'LIBCURL 跟随重定向前往',
+    'THIS BROWSER RESOLVES IT TO': '这个浏览器将其解析为',
+    'Only one parser accepts this URL.': '只有一个解析器接受这个 URL。',
+    '{count} of {total} parts differ.': '{total} 个部分中有 {count} 个不同。',
+    'Both parsers read every part the same way.': '两个解析器对每个部分的读法都相同。',
+    'Parse a URL to see each part as libcurl and this browser read it.': '解析一个 URL，查看 libcurl 和这个浏览器分别如何读取它的每个部分。',
+    'The format HTTP servers send (RFC 9110)': 'HTTP 服务器发送的格式（RFC 9110）',
+    'The obsolete RFC 850 format, with a two-digit year': '已废弃的 RFC 850 格式，使用两位数年份',
+    "C's asctime format, which has no zone: curl takes GMT": 'C 的 asctime 格式，不含时区：curl 按 GMT 处理',
+    'A date servers send to delete a cookie. curl reads a two-digit 70 as 2070, RFC 6265 as 1970':
+        '服务器为删除 cookie 而发送的日期。curl 把两位数的 70 读作 2070 年，RFC 6265 则读作 1970 年',
+    'A zone written as its name: curl knows CEST, UTC+2': '用名称表示的时区：curl 认识 CEST，即 UTC+2',
+    'An offset after GMT: curl reads the time as plain GMT': 'GMT 后带偏移量：curl 直接把时间当作 GMT 读取',
+    'ISO 8601, which curl_getdate does not read': 'ISO 8601，curl_getdate 不读取这种格式',
+    'A day February does not have: curl rolls it over to 2 March': '二月没有的日期：curl 会把它顺延到 3月2日',
+    '{count} year': '{count} 年',
+    '{count} years': '{count} 年',
+    '{count} day': '{count} 天',
+    '{count} days': '{count} 天',
+    '{count} hour': '{count} 小时',
+    '{count} hours': '{count} 小时',
+    '{count} minute': '{count} 分钟',
+    '{count} minutes': '{count} 分钟',
+    'Neither reads it': '两者都无法读取',
+    'Only this browser reads it': '只有这个浏览器能读取',
+    'Only curl reads it': '只有 curl 能读取',
+    'Same instant': '同一时刻',
+    '{gap} apart': '相差 {gap}',
+    'Enter at least one date.': '请至少输入一个日期。',
+    'Enter at most {count} dates.': '最多输入 {count} 个日期。',
+    'not a date': '不是日期',
+    'an unknown zone': '未知时区',
+    "curl_getdate is how libcurl reads Last-Modified, Expires and cookie dates. Paste dates, one per line, to see what it makes of each next to this browser's Date.parse. They part ways on dates without a zone, on two-digit years such as 70, on zone names Date.parse does not know, and on ISO 8601.":
+        'libcurl 用 curl_getdate 读取 Last-Modified、Expires 和 cookie 中的日期。粘贴日期，每行一个，即可看到它对每个日期的解读，并与这个浏览器的 Date.parse 对照。两者在这些情况下会出现分歧：不带时区的日期、70 这样的两位数年份、Date.parse 不认识的时区名称，以及 ISO 8601。',
+    'DATES, ONE PER LINE': '日期，每行一个',
+    'Read the dates': '读取日期',
+    "read differently by curl_getdate and this browser's Date.parse": 'curl_getdate 与这个浏览器的 Date.parse 读法不同',
+    'Both columns are UTC. Date.parse reads a date without a zone as local time, here {zone}; curl_getdate reads it as GMT.':
+        '两列都是 UTC。Date.parse 把不带时区的日期当作本地时间读取（这里是 {zone}）；curl_getdate 则当作 GMT 读取。',
+    'Read the dates to see each one through curl_getdate and through Date.parse.':
+        '读取日期，查看每个日期分别经 curl_getdate 和 Date.parse 解读的结果。',
+};

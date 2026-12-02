@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { msg } from '../../i18n/index.js';
+import { msg, separatorsOf } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, size } from './shared.jsx';
@@ -256,7 +256,7 @@ export function VectorConverterApp({ tokens, index, load }) {
             return { source: source.path, info, bytes, name, files: result.files, command: commandLine(options, layers, source.name, name.replace(/\.zip$/, '')) };
         }));
     const done = converted.status === 'ready' && converted.result.source === source?.path ? converted.result : null;
-    const registered = source ? source.formats.map((entry) => entry.name).join(', ') : '';
+    const registered = source ? source.formats.map((entry) => entry.name).join(separatorsOf(lang).list) : '';
 
     return (
         <AppCard

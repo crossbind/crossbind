@@ -9,8 +9,13 @@ const LIGHT_BLUE = '#1e6bb8';
 const LIGHT_VIOLET = '#6d28d9';
 
 // "Geist Sans" is the family name @fontsource ships; Google Fonts called the same face "Geist".
-const SANS = '"Geist Sans", "Geist", -apple-system, BlinkMacSystemFont, sans-serif';
-const MONO = '"Geist Mono", ui-monospace, monospace';
+const SANS_FACES = '"Geist Sans", "Geist", -apple-system, BlinkMacSystemFont';
+const MONO_FACES = '"Geist Mono", ui-monospace';
+const SANS = `${SANS_FACES}, sans-serif`;
+const MONO = `${MONO_FACES}, monospace`;
+// Geist has Latin letters alone, so a page in another script names the system's fonts for it before the generic
+// family: Apple's, Windows' and Noto's (Linux, Android). A Chinese, Japanese or Korean font is megabytes to download.
+const SCRIPT_FACES = Object.freeze({ 'zh-CN': '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"' });
 
 function lightTokens() {
     return {
@@ -94,8 +99,10 @@ function darkTokens() {
     };
 }
 
-export function resolveTokens(theme) {
-    return theme === 'light' ? lightTokens() : darkTokens();
+export function resolveTokens(theme, lang) {
+    const tokens = theme === 'light' ? lightTokens() : darkTokens();
+    const faces = SCRIPT_FACES[lang];
+    return faces ? { ...tokens, sans: `${SANS_FACES}, ${faces}, sans-serif`, mono: `${MONO_FACES}, ${faces}, monospace` } : tokens;
 }
 
 function readStoredTheme() {

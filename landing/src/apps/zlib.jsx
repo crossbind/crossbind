@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -329,7 +329,7 @@ async function sameInBrowser(before, after) {
 function filterSummary(t, lang, filters) {
     const used = filters.map((count, type) => [type, count]).filter(([, count]) => count > 0);
     if (used.length === 1) return t('every row {filter}', { filter: FILTER_NAMES[used[0][0]] });
-    return used.map(([type, count]) => `${FILTER_NAMES[type]} ${grouped(count, lang)}`).join(', ');
+    return used.map(([type, count]) => `${FILTER_NAMES[type]} ${grouped(count, lang)}`).join(separatorsOf(lang).list);
 }
 
 export function PngSqueezerApp({ tokens, index, load }) {
@@ -416,7 +416,7 @@ export function PngSqueezerApp({ tokens, index, load }) {
                         <Meta tokens={tokens}>
                             {[
                                 result.name,
-                                `${result.info.width} × ${result.info.height}, ${t('{bits}-bit {format}', { bits: result.info.bitDepth, format: t(COLOURS[result.info.colorType]) })}${result.info.interlaced ? `, ${t('interlaced')}` : ''}`,
+                                [`${result.info.width} × ${result.info.height}`, t('{bits}-bit {format}', { bits: result.info.bitDepth, format: t(COLOURS[result.info.colorType]) }), ...(result.info.interlaced ? [t('interlaced')] : [])].join(separatorsOf(lang).clause),
                                 t('{count} chunks, {idat} of them image data', { count: result.info.chunks.length, idat: result.info.idatChunks }),
                                 t('rows filtered: {summary}', { summary: filterSummary(t, lang, result.info.filters) }),
                                 t('deflated at the {level} level', { level: LEVELS[result.info.zlibLevel] ? t(LEVELS[result.info.zlibLevel]) : t('unknown') }),
@@ -618,7 +618,7 @@ export function ZipInspectorApp({ tokens, index, load }) {
                                           count: grouped(tested.checked, lang),
                                           size: humanBytes(tested.bytes, lang),
                                           failed: tested.failed.length,
-                                          list: tested.failed.map((item) => `${item.name} (${item.reason})`).join('; '),
+                                          list: tested.failed.map((item) => `${item.name} (${item.reason})`).join(separatorsOf(lang).semicolon),
                                       })
                                     : `${t('{count} entries read, {size} inflated, every CRC-32 matches', { count: grouped(tested.checked, lang), size: humanBytes(tested.bytes, lang) })}${
                                           tested.stopped ? ` ${t('(stopped after 4 GiB)')}` : ''
