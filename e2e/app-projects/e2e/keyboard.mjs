@@ -7,7 +7,8 @@
 // takes the keyboard down again. On the app's own page with no taker, by the key, the keyboard up before its page's
 // first entry came and after it. Where no page brings it back, the keyboard is read up before each such Back and down
 // after it, so that none passes with no keyboard. Where the device has keys of its own and shows no keyboard beside
-// them, a preview's first Back takes down the keyboard nobody sees, a known issue. Elsewhere there is no Back.
+// them, a preview's first Back takes down the keyboard nobody sees, a known issue. A failure says the device's keys and
+// whether it shows a keyboard beside them. Elsewhere there is no Back.
 import { indicatorsOn } from './indicator.mjs';
 import { touchesOn } from './touches.mjs';
 
@@ -183,7 +184,7 @@ export async function checkKeyboard(run) {
     // A device with keys of its own, as CI's emulator, shows no keyboard on its screen beside them unless the setting
     // is on: its input method says it shows while the page's viewport never changes. Where it is off, the keyboard
     // nobody sees comes first; then the check turns the setting on for its own time, puts it back after, and reports
-    // the device's keys and the setting as it found them.
+    // the device's keys and the setting as it found them, which a failure says too.
     const keys = /-(nokeys|qwerty|12key)-/.exec(touches.shell('cmd', 'activity', 'get-config').stdout ?? '')?.[1] ?? 'unread';
     const withHard = touches.shell('settings', 'get', 'secure', WITH_HARD).stdout?.trim();
     const device = { keys, [WITH_HARD]: withHard };
@@ -217,6 +218,8 @@ export async function checkKeyboard(run) {
             report[order] = { keyboard, backInEntry, left: await touches.leaves(`once the entry was gone back over, ${order}`) };
         }
         return report;
+    } catch (error) {
+        throw new Error(`${error.message}, on a device ${shown(device)}`, { cause: error });
     } finally {
         if (withHard === 'null') touches.shell('settings', 'delete', 'secure', WITH_HARD);
         else touches.shell('settings', 'put', 'secure', WITH_HARD, withHard);
