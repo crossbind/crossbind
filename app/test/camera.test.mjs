@@ -1,14 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    CAMERA_OFF, MOST, NO_CAMERA, sizeOf, takePicture,
+    CAMERA_OFF, FRAME_MS, MOST, NO_CAMERA, NO_PICTURE, sizeOf, takePicture,
 } from '../src/camera.js';
 import { ENDED } from '../src/relay.js';
 
 // A made-up camera: its stream's tracks, each ended once stopped, and the page's elements it is drawn with, a video of
-// the camera's size and a canvas that gives the bytes of what it was asked for.
+// the camera's size, whose frame comes unless `frame` is false, and a canvas that gives the bytes of what it was asked
+// for.
 function camera({
-    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null,
+    width = 1920, height = 1080, play = () => Promise.resolve(), draw = null, frame = true,
 } = {}) {
     const tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
     const made = [];
@@ -16,7 +17,7 @@ function camera({
         made.push(tag);
         if (tag === 'video') {
             return {
-                videoWidth: width, videoHeight: height, play, pause() {}, requestVideoFrameCallback: (call) => setTimeout(call, 0),
+                videoWidth: width, videoHeight: height, play, pause() {}, requestVideoFrameCallback: (call) => frame && setTimeout(call, 0),
             };
         }
         return {
@@ -103,4 +104,24 @@ test('a run that ends meanwhile gets no picture, and the camera stops: a stream 
     second.abort();
     await assert.rejects(held, { message: ENDED });
     assert.ok(drawing.isStopped(), 'the run ended as its picture was being taken and the camera ran on');
+});
+
+test('a camera that gives no frame in its time is refused in words, its tracks stopped: a play() that never settles, a frame that never comes', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const turn = () => new Promise((done) => { setImmediate(done); });
+    for (const [what, made] of [['play() never settles', camera({ play: () => new Promise(() => {}) })], ['no frame comes', camera({ frame: false })]]) {
+        const taking = takePicture({ mediaDevices: devices(made.stream), make: made.make, ended: live().signal });
+        let isRefused = false;
+        taking.catch(() => { isRefused = true; });
+        await turn();
+        t.mock.timers.tick(FRAME_MS - 1);
+        await turn();
+        assert.equal(isRefused || made.isStopped(), false, `${what}: refused before ${FRAME_MS} ms`);
+        t.mock.timers.tick(1);
+        await turn();
+        assert.ok(isRefused, `${what}: not refused at ${FRAME_MS} ms`);
+        await assert.rejects(taking, { message: NO_PICTURE }, what);
+        assert.ok(made.isStopped(), `${what}: the camera ran on`);
+    }
+    assert.equal(NO_PICTURE, 'The camera gave no picture.');
 });
