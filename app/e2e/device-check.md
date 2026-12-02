@@ -69,6 +69,11 @@ navigation turned on in its settings.
 9. With TalkBack on, in the preview of a project whose page has two text fields: tap one so that the keyboard comes up,
    Back, tap the other, Back, and write down what the second Back did. TalkBack's tap may reach the page as no touch,
    and then the second Back closes the preview where it would have taken the keyboard down.
+10. With a keyboard paired to the phone and the system's setting to show the on-screen keyboard beside it off, in the
+   preview of a project whose page has a text field, tap the field and press Back twice: write down whether a keyboard
+   showed on the screen and what each Back did. Where none showed, the first Back may change nothing on the screen,
+   and the second closes the preview (`docs/known-issues.md`, "Android's first Back takes down a keyboard that is not
+   on the screen").
 
 ## Learn's steps that use the device
 
