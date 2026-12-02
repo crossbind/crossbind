@@ -118,7 +118,7 @@ on macOS allows the camera nothing. With the app opened from the Finder or the D
 2. Press Don’t Allow there: the output reads "Error: The camera is off for crossbind in the system’s settings." Press
    Run and Allow again: the same words, and macOS asks nothing.
 3. Allow the camera for crossbind in System Settings, Privacy & Security, Camera. Press Run, then Allow: the menu bar's
-   camera indicator comes on, the output reads a count of bright pixels, and the indicator goes out within a few
-   seconds.
+   camera indicator comes on for about 2.5 s, the output reads a count of bright pixels, and the indicator goes out as
+   it comes.
 4. Reset the camera's answer again, press Run and Allow, and quit the app while macOS's question is up: the question
    stays on the screen until it is answered, and answering it turns no camera on.
