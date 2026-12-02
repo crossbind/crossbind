@@ -83,6 +83,8 @@ const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zl
 // 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js); without
 // Projects, the fourteen of 6b's that are not Projects' and 6d's Settings signed in.
 const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
+// How long a screenshot's command may take, where one took 8 s on CI's iOS runner.
+const SHOT_MS = 60000;
 // How long the app stays in the background before its user brings it back.
 const AWAY_MS = 2000;
 // How long a Back that leaves the app takes to put another app in front, and how many Backs the run presses at Learn's
@@ -271,12 +273,16 @@ const execAsync = promisify(execFile);
 async function screenshot({ name }) {
     if (!shotsDir) return;
     const file = shotFile(name);
+    // A command that does not end fails the shot by its name, where the page would wait out the run's deadline.
+    const take = (command, args, options) => execAsync(command, args, { ...options, timeout: SHOT_MS }).catch((error) => {
+        throw new Error(error.killed ? `the screenshot ${name} did not end in ${SHOT_MS / 1000} s` : error.message);
+    });
     if (isPhone) {
-        const { stdout } = await execAsync(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
+        const { stdout } = await take(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
         if (platform === 'android') writeFileSync(file, stdout);
     } else if (process.platform === 'darwin') {
-        const window = (await execAsync('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' })).stdout.trim();
-        if (window) await execAsync('screencapture', ['-o', '-x', `-l${window}`, file]);
+        const window = (await take('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' })).stdout.trim();
+        if (window) await take('screencapture', ['-o', '-x', `-l${window}`, file]);
     }
     if (existsSync(file)) shotsTaken.push(name);
 }
