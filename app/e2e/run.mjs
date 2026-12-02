@@ -1,4 +1,6 @@
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import {
+    execFile, execFileSync, spawn, spawnSync,
+} from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
     existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync,
@@ -6,7 +8,7 @@ import {
 import {
     basename, dirname, join, relative, resolve,
 } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
@@ -213,10 +215,12 @@ function finish(problems) {
     if (isFinished) return;
     isFinished = true;
     // A phone's screen as the run failed, kept with the screenshots: what the system showed there, as a question of its
-    // own, no log tells.
-    if (problems.length && isPhone && opened) {
+    // own, no log tells. Taken at once, as the run ends after it.
+    if (problems.length && isPhone && opened && shotsDir) {
         try {
-            screenshot('failure');
+            const file = shotFile('failure');
+            const shown = execFileSync(...phoneShot(file), { maxBuffer: 64 * MB });
+            if (platform === 'android') writeFileSync(file, shown);
         } catch {
             // The device went with the failure.
         }
@@ -251,16 +255,28 @@ const windows = Array.from({ length: $.CFArrayGetCount(list) }, (_, at) => ObjC.
 const found = windows.find((window) => window.kCGWindowOwnerPID === ${pid} && window.kCGWindowLayer === 0 && window.kCGWindowIsOnscreen);
 found ? String(found.kCGWindowNumber) : ''`;
 
-function screenshot(name) {
-    if (!shotsDir) return;
+// Where a screenshot of the name goes, an earlier one removed.
+function shotFile(name) {
     mkdirSync(shotsDir, { recursive: true });
     const file = join(shotsDir, `${leg}-${name}.png`);
     rmSync(file, { force: true });
-    if (platform === 'ios') execFileSync('xcrun', ['simctl', 'io', device, 'screenshot', file]);
-    else if (platform === 'android') writeFileSync(file, execFileSync(adb, ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 }));
-    else if (process.platform === 'darwin') {
-        const window = execFileSync('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' }).trim();
-        if (window) execFileSync('screencapture', ['-o', '-x', `-l${window}`, file]);
+    return file;
+}
+// The command that takes a phone's screen to the file; Android's writes it to its output.
+const phoneShot = (file) => (platform === 'ios' ? ['xcrun', ['simctl', 'io', device, 'screenshot', file]] : [adb, ['exec-out', 'screencap', '-p']]);
+const execAsync = promisify(execFile);
+
+// A screen the flow shows, kept on macOS, in the Simulator and on the emulator, as the flow asks for it and waits for the
+// answer. The commands run beside the run, which goes on answering the app and its stand-in for crossbind cloud.
+async function screenshot({ name }) {
+    if (!shotsDir) return;
+    const file = shotFile(name);
+    if (isPhone) {
+        const { stdout } = await execAsync(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
+        if (platform === 'android') writeFileSync(file, stdout);
+    } else if (process.platform === 'darwin') {
+        const window = (await execAsync('osascript', ['-l', 'JavaScript', '-e', WINDOW_OF(opened.child.pid)], { encoding: 'utf8' })).stdout.trim();
+        if (window) await execAsync('screencapture', ['-o', '-x', `-l${window}`, file]);
     }
     if (existsSync(file)) shotsTaken.push(name);
 }
@@ -650,7 +666,6 @@ function act(what, value) {
     }
     if (what === 'RESTART') relaunch().catch((error) => finish([`the restart: ${error.message}`]));
     if (what === 'THEME' && isPhone) turnTheme(value);
-    if (what === 'SHOT') screenshot(value);
     if (what === 'END') finish(checks());
 }
 
@@ -912,6 +927,7 @@ try {
             dialog: dialogOf,
             awayAndBack,
             backsToLeave,
+            shot: screenshot,
         },
     });
 } catch (error) {

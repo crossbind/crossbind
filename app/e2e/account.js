@@ -35,15 +35,14 @@ const showing = (name) => waitFor(() => area()?.getAttribute('aria-label') === n
 const linesUp = (shown, what) => waitFor(() => shown.querySelector('dl.kv'), SHEET_MS, what);
 
 // A screen beside the drawing, of the pull request that drew it: in the theme shown, then in the other, which the
-// page's own variables key.
+// page's own variables key, each until the run answers that its shot is taken.
 async function shot(name, part = '6b') {
     const root = document.documentElement;
     const theme = root.dataset.theme;
     for (const each of [theme, theme === 'dark' ? 'light' : 'dark']) {
         root.dataset.theme = each;
         await sleep(500);
-        say('SHOT', `${part}-${name}-${each}`);
-        await sleep(1500);
+        await toRun('shot', { name: `${part}-${name}-${each}` });
     }
     root.dataset.theme = theme;
 }
