@@ -299,7 +299,10 @@ async function start(isAndroid) {
     await sleep(QUIET_MS);
     post(page);
     await sleep(ANSWER_MS);
-    throw new Error(`the window did not open ${page}`);
+    // What the host asked page-navigation of the two POSTs, which tells one never asked of from one refused, or from one
+    // let load whose request reached nothing.
+    const asked = (await invoke('page-navigation.asked')).filter(({ url }) => url.startsWith(page));
+    throw new Error(`the window did not open ${page}: page-navigation was asked ${JSON.stringify(asked)}`);
 }
 
 // 5. The app's page once the page of no role came back by its way back, which page-navigation loads, having stayed
