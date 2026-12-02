@@ -12,6 +12,7 @@ import {
 } from './launch.mjs';
 import { UPDATE_PORT, signUpdate } from './updates.mjs';
 import { answerFetch, answerPage } from './endpoint.mjs';
+import { deviceLog } from '../../app-projects/e2e/device-log.mjs';
 
 // Opens the app `pnpm build` made, whose page runs the conformance suite and logs its summary last, and closes it
 // once the summary is in, or a desktop app once it has opened anew, as its page asks then. With
@@ -1069,7 +1070,9 @@ function finish(problem) {
             ? `the app ${process.argv.includes('--msix') ? 'did not hear' : 'heard'} that it runs from its MSIX package` : undefined)
         ?? (trayHost && summary && !(removed >= 0 && removed < summary.index) ? "the tray kept the app's icon after tray.remove()" : undefined);
     if (failure || !summary) {
-        console.error(`FAIL: ${failure ?? 'the app failed the conformance suite'}:\n${out}`);
+        // A phone's own log as the run failed: what its system did with the app, which the app's lines do not tell.
+        const logged = platform ? `\n--- what the device logged lately:\n${deviceLog({ platform, adb, device, name })}` : '';
+        console.error(`FAIL: ${failure ?? 'the app failed the conformance suite'}:\n${out}${logged}`);
         process.exit(1);
     }
     console.log(`ok: ${platform ?? `${process.platform}-${process.arch}`} app: ${summary[0]}`);
