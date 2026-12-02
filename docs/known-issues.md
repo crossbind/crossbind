@@ -18,8 +18,9 @@ measured on WebView2 156 and 157. The origins an extension serves are `http://<n
 OPFS and its sync handle; a development session's page comes from the dev server, which has it too.
 
 - Seen: 2026-11-18
-- Check: the last conformance run on main prints the app's own page's OPFS failing on Windows:
-  `gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --log | grep 'app-windows-run' | grep -m1 'PAGE GETS opfs "error: SecurityError'`
+- Check: the app-windows-run job on Windows x64 of the last conformance run on main that passed prints the app's own
+  page's OPFS failing:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-windows-run (windows-latest, x64)") | .databaseId')/logs" | grep -m1 'PAGE GETS opfs "error: SecurityError'`
   prints a line.
 - Remove when WebView2 gives a custom scheme OPFS, or a Windows app's own page moves to an http or https origin of its
   own; then drop the Windows sentence of `docs/api/extensions.md`'s Limits.
@@ -72,8 +73,9 @@ Worker's `createSyncAccessHandle()` fails ("NotSupportedError: Backend does not 
 crossbind's OPFS backend needs; so nothing is turned on (measured 18 Nov 2026).
 
 - Seen: 2026-11-18
-- Check: the last conformance run on main prints the Linux app's own page's OPFS failing:
-  `gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --log | grep 'app-linux' | grep -m1 'PAGE GETS opfs "error: TypeError'`
+- Check: the app-linux job of the last conformance run on main that passed prints the Linux app's own page's OPFS
+  failing:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-linux") | .databaseId')/logs" | grep -m1 'PAGE GETS opfs "error: TypeError'`
   prints a line.
 - Remove when a WebKitGTK the app runs on gives a Worker the sync access handle with the features on, and the host
   turns them on; then drop the Linux sentence of `docs/api/extensions.md`'s Limits.
@@ -95,8 +97,9 @@ The host's own `page-files` closes the picker it shows, on macOS and Android, as
 pickers that WebKitGTK on Linux and WebView2 on Windows show themselves.
 
 - Seen: 2026-11-26
-- Check: the app-bare-ios job of the last conformance run on main prints the picker left up after a preview's end:
-  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-bare-ios") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN picker-after-end "stays"'`
+- Check: the app-bare-ios job of the last conformance run on main that passed prints the picker left up after a
+  preview's end:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-bare-ios") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN picker-after-end "stays"'`
   prints a line.
 - Remove when the host shows an iOS app's file input itself, through the `runOpenPanelWithParameters` of
   `WKUIDelegate` that iOS 18.4 and later offer, and closes it as its page goes, or WebKit closes its own as the page
@@ -117,8 +120,8 @@ alone, as it has no `RTCPeerConnection`. The frame holds nothing of the device o
 them is what the code itself wrote.
 
 - Seen: 2026-11-29, the app's run 46297102902.
-- Check: the last app run on main prints them open:
-  `gh run view "$(gh run list --workflow test-crossbind-app.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --log | grep -m1 -E 'APP E2E KNOWN a (preconnect|peer connection).* open on'`
+- Check: the jobs of the last app run on main that passed print them open:
+  `for job in $(gh run view "$(gh run list --workflow test-crossbind-app.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[].databaseId'); do gh api "repos/:owner/:repo/actions/jobs/$job/logs"; done | grep -m1 -E 'APP E2E KNOWN a (preconnect|peer connection).* open on'`
   prints a line.
 - Remove when the web views the app runs on close both to a frame, or typed code runs where neither is, as in a worker
   of its frame; then drop `isKnown` from the probe's three ways in `app/e2e/probe.mjs`, so that one open fails the run.
@@ -176,8 +179,8 @@ given a hardware keyboard. CI's emulator has keys and the setting off too (the p
 Back, so that their keyboard is on the screen.
 
 - Seen: 2026-12-02
-- Check: the app-android job of the last conformance run on main prints the line of the projects run's case:
-  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-android") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN keyboard-off-screen'`
+- Check: the app-android job of the last conformance run on main that passed prints the line of the projects run's case:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-android") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN keyboard-off-screen'`
   prints a line.
 - Remove when that case's first Back ends the preview, and the first Back on the app's own page and for a taker is
   Back too; then make `keyboardOffScreen()` in `e2e/app-projects/e2e/keyboard.mjs` expect that end.
