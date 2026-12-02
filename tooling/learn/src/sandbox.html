@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1TieQnAdWw4bt+9BWWHmpbCYNrt+VygV9NTmDI8KuGw=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jKaV+X86DLiY2auQuHoMa8OFPixWGcet3ExaE2WkCVs=' blob: 'unsafe-eval' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
 <title>crossbind playground sandbox</title>
 <script>
 (() => {
@@ -43,7 +43,8 @@
     }
 
     // `learn`, which a run the page relays gets: learn.call(name, options) asks the page for one of the functions it
-    // relays, and the page answers this frame alone, with a value or the words of an error.
+    // relays, and the page answers this frame alone, with a value or the words of an error; learn.camera() asks for one
+    // picture of the camera, { width, height, data }, its data RGBA bytes.
     const answers = new Map();
     let calls = 0;
     const call = (name, options) => new Promise((resolve, reject) => {
@@ -82,7 +83,7 @@
         const urls = [];
         modules.forEach((source) => urls.push(blobUrl(String(source).replace(reference, (match, index) => urls[Number(index)] ?? match))));
         globalThis.console = sandboxConsole;
-        if (relays === true) globalThis.learn = Object.freeze({ call });
+        if (relays === true) globalThis.learn = Object.freeze({ call, camera: () => call('camera') });
         mainUrl = urls[urls.length - 1];
         await import(mainUrl);
     }

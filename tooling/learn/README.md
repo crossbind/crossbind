@@ -20,8 +20,9 @@ What the caller gives, so that neither the site nor the app imports the other's:
   of time is (`{ script, wasm, imports }`, or nothing); `compile(request)` sends a project as a compile takes it and
   resolves to the playground compiler's answer; `canCompile` says whether it can now. The site's are its demos
   (`landing/src/demos.js`) and its session (`landing/src/playground/useSession.js`). `relay()`, which the site does not
-  give, makes each run its own `{ call(name, options), end() }`: that run's frame then has `learn.call(name, options)`,
-  whose messages of the frame's own, in their shape, `call` answers, the run's 20 s stopping while one waits.
+  give, makes each run its own `{ call(name, options), end() }`: that run's frame then has `learn.call(name, options)`
+  and `learn.camera()`, the call of the name `camera`, whose messages of the frame's own, in their shape, `call`
+  answers, the run's 20 s stopping while one waits.
 - `tutorialSteps({ lesson, guide, libraries, playground, createCommand })`: where a lesson's links lead, and the command
   that starts a project.
 - `src/sandbox.html` at `/playground/sandbox.html` (`SANDBOX_URL`), under a policy that names its script's hash, which
