@@ -159,3 +159,25 @@ its date.
 - Seen: 2026-11-02
 - Check: `docker run --rm --entrypoint sh "ghcr.io/crossbind/android-app@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images['android-app'].index")" -c 'ls /opt/gradle/lib; find /opt/gradle-ro-cache -name "guava-*.jar"' | grep -E 'guava-33\.[0-6]\.'` prints a jar.
 - Remove when Gradle, AGP and the Kotlin Gradle plugin that the image pins all take Guava 33.7.2 or later; then delete the entry from `.trivyignore`. Before 2026-12-15, renew its date after a fresh review, or the scans fail.
+
+## Android's first Back takes down a keyboard that is not on the screen
+
+On an Android device with keys of its own, a hardware keyboard or one paired to it, and the system's setting to show
+the on-screen keyboard beside them off, a field that takes focus brings up the keyboard's window with nothing in it:
+the system says the keyboard shows (`dumpsys input_method` reads `mInputShown=true` and `mWindowVisible=true`, with
+`mIsInputViewShown=false`, and the window's insets read the keyboard visible, its inset no taller than the navigation
+bar's), while nothing shows on the screen and the page's viewport stays as tall as with no keyboard. The first Back
+after that takes the keyboard down, which changes nothing its user sees, and the next Back does what Back does. So it
+is in a preview, on the app's own page with an entry behind it or none, and for a taker (`back.take`): where crossbind
+holds Back, it takes the keyboard down first, as the keyboard's own window does where nothing of the app's holds it, in
+any app on that device. Measured on 2 Dec 2026 on the Android 16 emulator (`BE2A.250530.026.D1`, its own keyboard)
+given a hardware keyboard. CI's emulator has keys and the setting off too (the projects run's report:
+`"keys":"qwerty","show_ime_with_hard_keyboard":"0"`), and the projects run turns the setting on for its other checks of
+Back, so that their keyboard is on the screen.
+
+- Seen: 2026-12-02
+- Check: the app-android job of the last conformance run on main prints the line of the projects run's case:
+  `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-android") | .databaseId')/logs" | grep -m1 'PREVIEW KNOWN keyboard-off-screen'`
+  prints a line.
+- Remove when that case's first Back ends the preview, and the first Back on the app's own page and for a taker is
+  Back too; then make `keyboardOffScreen()` in `e2e/app-projects/e2e/keyboard.mjs` expect that end.
