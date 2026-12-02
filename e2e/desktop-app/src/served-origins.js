@@ -39,7 +39,8 @@ const FIRST_ARMED = 'e2e-first-navigation';
 const FIRST_ELSEWHERE = 'https://crossbind-e2e.invalid/first';
 // What the project's origin is labelled with, which its pages' dialogs show: but at the stage again, served without one.
 const PROJECT_LABEL = 'Öffnen e2e project';
-// What the project's page kept of its open call where its window left before the call's cancel reached it.
+// What the project's page kept of its open call, and of its next call, where its window left before their answers
+// reached it.
 const UNHEARD = 'unheard';
 // crossbind/app as a served origin's page imports it, which the host answers from the app's own files.
 const PAGE_API = '/__crossbind/app.js';
@@ -682,7 +683,9 @@ export function checkServedReports(reports, features) {
     const isCancelled = Boolean(waited?.includes('AbortError') && waited.includes('probe.projectWait was cancelled'));
     if (waited !== UNHEARD && !isCancelled) throw new Error(`the project's open call ended as ${waited}, as its origin ended`);
     show('waited', waited);
-    if (!after?.includes(`the origin ${PROJECT} has ended`)) throw new Error(`the project's call after its origin ended got ${after}`);
+    const isRefused = Boolean(after?.includes(`the origin ${PROJECT} has ended`));
+    if (after !== UNHEARD && !isRefused) throw new Error(`the project's call after its origin ended got ${after}`);
+    show('after', after);
     if (reports.again.label !== reports.again.appName) throw new Error(`the project's origin served without a label labels its page ${reports.again.label}, not the app's name`);
     const ratio = reports.projectLoop / features['js-loop'].best;
     show('loop', { project: reports.projectLoop, app: features['js-loop'].best, ratio: Math.round(ratio * 100) / 100 });
@@ -839,9 +842,11 @@ function checkPlainHttp(got) {
 
 // 6. The project's origin ends from a thread of the probe's while its page calls on: the open call is cancelled, the
 // next fails saying it ended, and the window shows the app's first page. The page keeps what it heard for its next load:
-// UNHEARD where the window loaded the app's first page before the cancel reached it, which the host does not order.
+// UNHEARD where the window loaded the app's first page before the cancel, or the refusal, reached it, which the host
+// does not order.
 async function endFromWithin() {
     localStorage.setItem('e2e-waited', UNHEARD);
+    localStorage.setItem('e2e-after', UNHEARD);
     invoke('probe.projectWait').then(() => 'answered', failure).then((text) => localStorage.setItem('e2e-waited', text));
     await invoke('probe.setStage', { stage: 'ended' });
     await invoke('probe.endOrigin', { name: PROJECT, afterMs: END_AFTER_MS });
