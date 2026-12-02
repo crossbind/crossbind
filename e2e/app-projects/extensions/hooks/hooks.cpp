@@ -235,6 +235,8 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
 #endif
 #if defined(__ANDROID__)
     registry.function("e2e-hooks.indicator", PAGES, [](Call call) { crossbind::android::callJava("e2e-hooks", "indicator", call); });
+    // The WebView's renderer ended, as e2e/desktop-app's probe ends it: the page that asks goes with it.
+    registry.function("e2e-hooks.endRenderer", PAGES, [](Call call) { crossbind::android::callJava("e2e-hooks", "endRenderer", call); });
 #else
     registry.function("e2e-hooks.indicator", PAGES, indicatorUp);
     registry.function("e2e-hooks.pressIndicator", PAGES, pressIndicator);

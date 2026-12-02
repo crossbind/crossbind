@@ -16,8 +16,9 @@ import org.json.JSONObject;
 
 // The fixture's hooks on Android: the preview extension's key of the Keystore, put in place by one that opens what it
 // sealed and seals nothing, as a key that no longer seals. An alias that holds no key is not the extension's, which
-// a run that signed in left one under: the hook fails there rather than break nothing. And the preview's pill as its
-// user sees it: the view over the WebView that its words name, and where it is on the screen.
+// a run that signed in left one under: the hook fails there rather than break nothing. The preview's pill as its
+// user sees it: the view over the WebView that its words name, and where it is on the screen. And the end of the
+// WebView's renderer.
 public final class HooksExtension implements Extension {
     private static final String PREVIEW_KEY = "crossbind-preview-token";
 
@@ -39,6 +40,13 @@ public final class HooksExtension implements Extension {
             } catch (Exception error) {
                 call.reject("crossbind e2e: " + error);
             }
+            return;
+        }
+        // By the address Android's own tests end a renderer with, as the system ends one to reclaim its memory: the page
+        // that asked goes with it.
+        if ("endRenderer".equals(function)) {
+            call.resolve(null);
+            host.webView().loadUrl("chrome://kill");
             return;
         }
         if (!"breakKey".equals(function)) {

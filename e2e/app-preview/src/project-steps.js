@@ -404,6 +404,7 @@ export async function runSteps(invoke, api) {
         endSheet: () => invoke('e2e-hooks.endSheet'),
         notified,
         indicator: () => invoke('e2e-hooks.indicator'),
+        endRenderer: () => invoke('e2e-hooks.endRenderer'),
         fullScreen: (step) => fullScreen(step, (body) => ask('/report', body)),
         exitFullScreen,
         paint: (step) => paint(step, (body) => ask('/report', body)),
