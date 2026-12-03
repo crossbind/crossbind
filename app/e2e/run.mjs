@@ -276,9 +276,11 @@ const execAsync = promisify(execFile);
 async function screenshot({ name }) {
     if (!shotsDir) return;
     const file = shotFile(name);
-    // A command that does not end fails the shot by its name, where the page would wait out the run's deadline.
+    const startedAt = Date.now();
+    // A command that does not end fails the shot by its name, where the page would wait out the run's deadline, with
+    // what tells its cause; the shot is not taken again, which would hide it.
     const take = (command, args, options) => execAsync(command, args, { ...options, timeout: SHOT_MS }).catch((error) => {
-        throw new Error(error.killed ? `the screenshot ${name} did not end in ${SHOT_MS / 1000} s` : error.message);
+        throw new Error(error.killed ? `the screenshot ${name} did not end in ${SHOT_MS / 1000} s, ${pastDeadline(name, startedAt)}` : error.message);
     });
     if (isPhone) {
         const { stdout } = await take(...phoneShot(file), { encoding: 'buffer', maxBuffer: 64 * MB });
@@ -288,6 +290,17 @@ async function screenshot({ name }) {
         if (window) await take('screencapture', ['-o', '-x', `-l${window}`, file]);
     }
     if (existsSync(file)) shotsTaken.push(name);
+}
+
+// Said where a shot passed its deadline: how long its step had run, whether the command's process was still there, and
+// on a phone what the device logged since the shot began, the Simulator's whole log.
+function pastDeadline(name, startedAt) {
+    const step = said.findLast((entry) => entry.what === 'STEP');
+    const ran = step ? `${Math.round((Date.now() - step.at) / 1000)} s into the step ${JSON.stringify(step.value)}` : 'before any step';
+    const left = isPhone && platform === 'ios' ? spawnSync('pgrep', ['-fl', `simctl io ${device} screenshot`], { encoding: 'utf8' }).stdout.trim() : '';
+    const command = `its command's process ${left ? `still there: ${left.split('\n').join('; ')}` : 'gone'}`;
+    if (isPhone) console.error(`--- what the device logged since the screenshot ${name} began:\n${deviceLog({ platform, adb, device, since: startedAt / 1000, whole: true })}`);
+    return `${ran}; ${command}`;
 }
 
 // A runner has no camera or microphone, and Chromium looks for a device before it reads the frame's origin and policy:
@@ -704,14 +717,14 @@ async function measure(what, value) {
 function act(what, value) {
     if (isMeasuring) {
         if (what === 'FAIL') finish([`the flow: ${value}`]);
-        said.push({ what, value });
+        said.push({ what, value, at: Date.now() });
         measure(what, value).catch((error) => finish([`the measure: ${error.message}`]));
         return;
     }
     if (what === 'START' && value.step !== 'restarted' && said.some((entry) => entry.what === 'RESTART')) {
         finish(['the page started anew after the restart: what it stored before it went did not reach the disk']);
     }
-    said.push({ what, value });
+    said.push({ what, value, at: Date.now() });
     if (what === 'FAIL') {
         // The step the link was handed in, or for a link at a cold start the step that read it.
         const isAfterLink = platform === 'ios' && linkedAt !== null && said.slice(linkedAt).filter((entry) => entry.what === 'STEP').length <= 1;
