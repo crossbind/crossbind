@@ -859,7 +859,9 @@ async function returnToFront() {
         const { adbPath } = await import('crossbind/src/actions/androidDevice.js');
         execFileSync(adbPath(), ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
         await new Promise((done) => { setTimeout(done, 2000); });
-        execFileSync(adbPath(), ['shell', 'monkey', '-p', applicationIdOf(builtForDevice), '-c', 'android.intent.category.LAUNCHER', '1']);
+        // monkey takes a device with no system keys of its own, as the arm64 twin of CI's image, only with no share of
+        // its events for them.
+        execFileSync(adbPath(), ['shell', 'monkey', '-p', applicationIdOf(builtForDevice), '-c', 'android.intent.category.LAUNCHER', '--pct-syskeys', '0', '1']);
         return true;
     }
     return false;
