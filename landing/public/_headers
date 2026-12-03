@@ -27,3 +27,10 @@
 /.well-known/apple-app-site-association
   Content-Type: application/json
   Cache-Control: public, max-age=3600
+
+# What Android reads to open crossbind.dev's links in an app: the crossbind app, by the certificates that sign it.
+# Android asks for it as JSON over https with no redirect. Pages types a .json file so by itself; the rule says it as
+# the other's does, and keeps it an hour.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Cache-Control: public, max-age=3600
