@@ -22,9 +22,10 @@ const localTime = (seconds) => {
     return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}:${two(at.getSeconds())}`;
 };
 
-// What the device logged since `since` (deviceNow()'s seconds), or lately, its last lines alone.
+// What the device logged since `since` (deviceNow()'s seconds), or lately, its last lines alone; in the Simulator, its
+// whole log where `whole` asks for it.
 export function deviceLog({
-    platform, adb, device = 'booted', name, since,
+    platform, adb, device = 'booted', name, since, whole = false,
 }) {
     let read;
     if (platform === 'android') {
@@ -34,7 +35,7 @@ export function deviceLog({
     } else if (platform === 'ios') {
         const predicate = `subsystem BEGINSWITH "com.apple.WebKit"${name ? ` OR process == "${name}"` : ''}`;
         read = spawnSync('xcrun', ['simctl', 'spawn', device, 'log', 'show', '--style', 'compact', ...(Number.isFinite(since) ? ['--start', localTime(since)] : ['--last', LAST]),
-            '--predicate', predicate], { encoding: 'utf8', timeout: LOOK_MS, maxBuffer: MAX_BUFFER });
+            ...(whole ? [] : ['--predicate', predicate])], { encoding: 'utf8', timeout: LOOK_MS, maxBuffer: MAX_BUFFER });
     } else {
         return '';
     }
