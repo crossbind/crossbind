@@ -25,6 +25,10 @@ export default {
         runtimeEnv: 'app',
     },
     app: {
+        // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's HMAC-SHA256
+        // and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of one, in the host
+        // or a sample.
+        encryption: false,
         id: isTestBuild ? TEST_ID : 'dev.crossbind.app',
         name: 'crossbind',
         category: 'developer-tools',

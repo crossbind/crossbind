@@ -28,8 +28,9 @@ otherwise is written down with what it showed.
 ## The account, Projects and Settings
 
 1. Projects reads "Sign in to open your projects on this device." Press Sign in: the sheet shows a code and the minutes
-   it works for. Copy code and open page opens crossbind.dev's device page in the phone's browser, the code on the
-   clipboard; enter it there, and type in the app the number the page shows: Projects names the account at its top.
+   it works for. Copy code and open page opens crossbind.dev's device page, the code on the clipboard: on an iPhone in
+   a sheet over the app, not in the phone's browser; on Android in a Custom Tab of the system's browser. Enter it
+   there, and type in the app the number the page shows: Projects names the account at its top.
 2. On a computer on the same network, run `crossbind app preview` in a project signed in to the same account, then
    press Refresh: the project is listed with its address. Tap it: the sheet says it checks the address, then reads
    "Open <project>?", Runs as the account, From the address. Open shows the project; the preview's own menu closes it,
