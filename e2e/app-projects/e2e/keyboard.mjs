@@ -55,21 +55,11 @@ export async function checkKeyboard(run) {
             heard, keyboardUp: touches.isKeyboardUp(), inFront, ...(role === 'project' ? { pill: inFront && (await indicators.read(role)).up } : {}),
         };
     }
-    // The page of this role sees the keyboard up, its viewport below its height with none, as it notes each change: the
-    // app's window, whose Back reads the keyboard, hears it shown only then, and the system's input method says so up to
-    // tens of ms before, when a Back is the preview's own.
-    async function keyboardOnPage(role, what) {
-        const latest = () => endpoint.notes.filter((note) => note.role === role && note.event === 'viewport').at(-1);
-        for (const until = Date.now() + SHOWN_MS; !(latest()?.height < latest()?.tall);) {
-            expect(Date.now() < until, `the ${role}'s page did not see the keyboard up before Back ${what}: ${shown(latest())}`);
-            await sleep(POLL_MS);
-        }
-    }
     // A Back while the keyboard shows that does nothing else: the app in front, a preview's pill up and, where no page
-    // brings it back, the keyboard down. Where the keyboard is off the screen, the page never sees it.
-    async function keyboardBack(role, what, how = 'key', isComingBack = false, isOnScreen = true) {
+    // brings it back, the keyboard down.
+    async function keyboardBack(role, what, how = 'key', isComingBack = false) {
         expect(touches.isKeyboardUp(), `the keyboard was not up before Back ${what}`);
-        if (isOnScreen) await keyboardOnPage(role, what);
+        await touches.keyboardOnPage(role, `before Back ${what}`);
         const got = await oneBack(role, how);
         expect(shown(got.heard) === '[]' && (isComingBack || !got.keyboardUp) && got.inFront && got.pill !== false,
             `Back ${what} gave ${shown(got)}, not the keyboard down and nothing else`);
@@ -186,7 +176,7 @@ export async function checkKeyboard(run) {
         await sleep(SETTLED_MS);
         const viewport = await step('project', { do: 'viewport' });
         expect(viewport.height >= viewport.tall, `the keyboard showed on the screen beside the device's keys with ${WITH_HARD} off: the page's viewport ${shown(viewport)}`);
-        const first = await keyboardBack('project', 'over a project\'s field, the keyboard off the screen', 'key', false, false);
+        const first = await keyboardBack('project', 'over a project\'s field, the keyboard off the screen');
         const ended = await ends('the next Back over a project\'s field, the keyboard off the screen');
         console.log(`PREVIEW KNOWN keyboard-off-screen ${shown(first)}`);
         return { viewport, first, ended };
