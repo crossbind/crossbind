@@ -6,6 +6,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'de', name: 'Deutsch', locale: 'de' },
     { code: 'es', name: 'Español', locale: 'es' },
+    { code: 'fr', name: 'Français', locale: 'fr' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
     { code: 'ja', name: '日本語', locale: 'ja-JP' },
@@ -25,14 +26,17 @@ export const isSingular = (lang, count) =>
     !(count === 0 && ZERO_IS_PLURAL.has(lang)) && new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
 
 // What a language writes where the code joins what it shows: between a list's items, "Web and Node.js, Android, iOS";
-// between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; after a sentence that
-// another follows; and between two words. Chinese writes 、，；。 and nothing; Japanese 、 between items and parts, and
-// 。 where English puts a semicolon, which Japanese keeps for English text alone.
+// between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; between a label and its
+// value, "repaired: Polygon"; after a sentence that another follows; and between two words. Chinese writes 、，；：。 and
+// nothing; Japanese 、 between items and parts, 。 where English puts a semicolon, which Japanese keeps for English text
+// alone, and ： after a label. French sets a narrow no-break space (U+202F) before its semicolon and a no-break space
+// (U+00A0) before its colon.
 const SEPARATORS = Object.freeze({
-    ja: Object.freeze({ list: '、', clause: '、', semicolon: '。', stop: '。', word: '' }),
-    'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', stop: '。', word: '' }),
+    fr: Object.freeze({ list: ', ', clause: ', ', semicolon: '\u202f; ', colon: '\u00a0: ', stop: '. ', word: ' ' }),
+    ja: Object.freeze({ list: '、', clause: '、', semicolon: '。', colon: '：', stop: '。', word: '' }),
+    'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', colon: '：', stop: '。', word: '' }),
 });
-const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', stop: '. ', word: ' ' });
+const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', colon: ': ', stop: '. ', word: ' ' });
 export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
@@ -40,6 +44,7 @@ export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 const LOADERS = Object.freeze({
     de: () => import('./de/index.js'),
     es: () => import('./es/index.js'),
+    fr: () => import('./fr/index.js'),
     ja: () => import('./ja/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),
     tr: () => import('./tr/index.js'),

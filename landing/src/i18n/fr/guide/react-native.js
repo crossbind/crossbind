@@ -1,0 +1,62 @@
+// The guide's "React Native" page (src/guide/pages/react-native.js) in French, keyed by its English.
+export default {
+    'React Native': 'React Native',
+    'Call C++ from React Native and Expo apps over JSI: install, Metro, iOS, Android and Expo.':
+        'Appelez du C++ depuis des apps React Native et Expo via JSI\u00a0: installation, Metro, iOS, Android et Expo.',
+    "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
+        'Sur Android et iOS, votre C++ est compilé en bibliothèques natives dans les builds Gradle et Xcode de l’app, et JavaScript les appelle via JSI, sans WebAssembly. Vous importez un fichier d’en-tête depuis un composant, comme sur le Web, et vous l’appelez après `initNative()`.',
+    'Set up': 'Mise en place',
+    'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
+        'Installez les paquets d’exécution comme dépendances, pour que l’autolinking de React Native les prenne en charge, et `crossbind` comme dépendance de développement.',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
+        'Les builds Android ont besoin de Docker ou d’un [runner distant](/guide/remote-builds/)\u202f; les builds iOS s’exécutent sur le Mac. Les deux ont besoin des outils mobiles listés dans [Prérequis](/guide/quick-start/#prerequisites). Ajoutez un fichier `crossbind.config.mjs` à la racine du projet\u202f; un port a besoin de ses paquets `-android` et `-ios`, tous deux installés et déclarés\u00a0:',
+    'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
+        'Votre C++ va dans `src/native`. Importez son fichier d’en-tête depuis un composant et appelez-le une fois la promesse de `initNative()` résolue (`Native` est une classe de `src/native/native.h`)\u00a0:',
+    'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
+        'Pour partir plutôt d’un modèle\u00a0: `{create} -- my-app Mobile "React Native" "Native CLI"`, ou `Expo` comme dernier argument.',
+    Metro: 'Metro',
+    '`crossbind()` turns header, `.i` and `.rs` imports into JavaScript modules and writes the C++ bridge for each header while Metro bundles. Metro has no plugin list, so it wraps the config, as the outermost wrapper:':
+        'La fonction `crossbind()` transforme les imports de fichiers d’en-tête, `.i` et `.rs` en modules JavaScript, et écrit le bridge C++ de chaque fichier d’en-tête pendant l’étape de bundle de Metro. Comme Metro n’a pas de liste de plugins, elle enveloppe sa configuration, dont elle doit être la surcouche la plus externe\u00a0:',
+    'A config of your own merges inside it: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. In a monorepo, also add the workspace root to `watchFolders`, or Metro cannot resolve the workspace packages.':
+        'Votre propre configuration se fusionne à l’intérieur\u00a0: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. Dans un monorepo, ajoutez aussi la racine de l’espace de travail (workspace) à `watchFolders`, sinon Metro ne peut pas résoudre les paquets de l’espace de travail.',
+    iOS: 'iOS',
+    'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
+        'Les bibliothèques iOS se compilent sur le Mac lui-même, avec le Xcode situé dans `/Applications/Xcode.app`, pour iOS 15.1 et versions ultérieures. Installez les pods, puis lancez l’app\u00a0:',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
+        '`pod install` compile votre C++ dans le pod `react-native-crossbind`, et une phase de build `crossbind` recompile ce qui a changé avant chaque build Xcode. Relancez `pod install` quand `packages.conan` change.',
+    'Xcode cannot find Node.js': 'Xcode ne trouve pas Node.js',
+    "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
+        'La phase de build `crossbind` lance `node` par son nom, depuis l’environnement de Xcode et non celui de votre shell. S’il n’y est pas trouvé, créez une fois pour toutes un lien symbolique\u00a0: `ln -s $(which node) /usr/local/bin/node`.',
+    Android: 'Android',
+    'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
+        'Il n’y a pas d’étape séparée\u00a0: `npm run android` compile les bridges et votre C++ dans Gradle.',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
+        'ABI\u00a0: `arm64-v8a` et `x86_64`, restreintes aux `reactNativeArchitectures` de l’app.',
+    "CMake 3.28 or newer, which the extension's CMake script requires.":
+        'CMake 3.28 ou version ultérieure, que requiert le script CMake de l’extension.',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
+        'Votre C++ se compile avec le NDK de l’app, pour son `minSdkVersion` (24 si l’app n’en définit pas). Les bibliothèques des ports arrivent précompilées depuis l’image Android de crossbind, compilées pour le niveau d’API 33.',
+    Expo: 'Expo',
+    "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
+        'Expo Go ne peut pas charger votre C++\u00a0: l’app a donc besoin de ses propres projets natifs, que génère `expo prebuild`. Installez les mêmes paquets que ci-dessus, ajoutez `crossbind` aux plugins de `app.json` et déclarez l’extension React Native dans `crossbind.config.mjs` avant le prebuild\u202f; `crossbind add @crossbind/extension-react-native` l’installe et la déclare en une seule étape.',
+    "During prebuild the extension sets up the iOS project for crossbind: arm64 simulators only, iOS 15.1 at least, and the UIScene lifecycle iOS 27 requires. Wrap Expo's own Metro config the same way:":
+        'Pendant le prebuild, l’extension prépare le projet iOS pour crossbind\u00a0: simulateurs arm64 uniquement, iOS 15.1 au minimum, et le cycle de vie UIScene qu’exige iOS 27. Enveloppez de la même façon la configuration Metro d’Expo\u00a0:',
+    "Expo's web build compiles the same imports to WebAssembly, single-threaded unless `target.runtime` is `'mt'`, which needs COOP/COEP headers from the host. With `react-native-web` installed, Expo's own commands do it all: `crossbind()` stages the web dependencies as Metro starts, and Expo's export carries the compiled module.":
+        "Le build web d’Expo compile les mêmes imports en WebAssembly, en monothread sauf si `target.runtime` vaut `'mt'`, ce qui exige les en-têtes COOP/COEP du serveur. Avec `react-native-web` installé, les commandes d’Expo font tout\u00a0: `crossbind()` prépare les dépendances web au démarrage de Metro, et l’export d’Expo inclut le module compilé.",
+    'Threads and files': 'Threads et fichiers',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
+        'Un build Android ou iOS est toujours multithread, avec les threads de l’appareil lui-même\u00a0: aucun en-tête HTTP n’est nécessaire, et `useWorker` ne s’applique pas. `target.runtime` ne change que le build web d’Expo.',
+    "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
+        'Le C++ ouvre de vrais fichiers dans le bac à sable de l’app\u202f; il n’y a pas de points de montage `/opfs` ni `/memfs`.',
+    'Release builds': 'Builds de production',
+    "The C++ compiles inside the app's own build, so a release build needs no extra step:":
+        'Le C++ se compile dans le build de l’app elle-même, si bien qu’un build de production ne demande aucune étape supplémentaire\u00a0:',
+    Limits: 'Limites',
+    'React Native 0.81 or newer.': 'React Native 0.81 ou version ultérieure.',
+    'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
+        'Les builds pour le simulateur iOS sont uniquement arm64\u00a0: ils exigent donc un Mac avec puce Apple.',
+    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        'Une fonction nouvellement importée depuis le fichier d’en-tête d’un port ne fonctionne qu’après le build natif suivant\u202f; d’ici là, l’appel échoue avec `... is not bound in the native module`.',
+    '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
+        '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) et [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) sont des apps complètes.',
+};

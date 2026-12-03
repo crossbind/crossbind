@@ -1,0 +1,61 @@
+// The guide's "Extensions" page (src/guide/pages/extensions.js) in French, keyed by its English.
+export default {
+    Extensions: 'Extensions',
+    'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
+        'Ce qu’est une extension d’app crossbind, comment en ajouter, en remplacer, en omettre ou en écrire une, ce à quoi elle a accès et ce que promet le contrat.',
+    "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
+        'Presque tout ce que fait une app crossbind, au-delà d’exécuter votre page et votre code natif, vient de paquets npm\u00a0: les boîtes de dialogue, les menus, l’updater, les installateurs, les envois vers les stores. Les vôtres suivent le même contrat\u00a0: vous pouvez donc compléter une app, en remplacer une partie ou en retirer une. [Le catalogue](/extensions/) liste les extensions de crossbind.',
+    'What an extension is': 'Ce qu’est une extension',
+    "A package with three parts: a descriptor the build reads, native code the app's host compiles in, and functions your page imports. Below is a whole one, from `examples/app-extension`.":
+        'Un paquet en trois parties\u00a0: un descripteur que lit le build, du code natif que l’hôte de l’app intègre à la compilation, et des fonctions qu’importe votre page. En voici une complète, tirée de `examples/app-extension`.',
+    'The build reads the descriptor with your config and compiles the sources into the app. A call from the page goes by name, `starter.greet`, to the function the extension registered, with JSON values and bytes either way.':
+        'Le build lit le descripteur avec votre configuration et compile les sources dans l’app. Un appel depuis la page passe par un nom, `starter.greet`, jusqu’à la fonction qu’a enregistrée l’extension, avec des valeurs JSON et des octets dans les deux sens.',
+    'Code that is the same everywhere goes in `app.sources`. What one platform needs goes under `app.macos`, `app.ios`, `app.linux`, `app.windows` or `app.android`, in Objective-C, Swift, Java or Kotlin where that is what the platform speaks.':
+        'Le code identique partout va dans `app.sources`. Ce dont une seule plateforme a besoin va sous `app.macos`, `app.ios`, `app.linux`, `app.windows` ou `app.android`, en Objective-C, Swift, Java ou Kotlin là où c’est la langue de la plateforme.',
+    Descriptor: 'Descripteur',
+    'Native code': 'Code natif',
+    'Page functions': 'Fonctions de la page',
+    'Your config': 'Votre configuration',
+    'Your page': 'Votre page',
+    'Add one': 'En ajouter une',
+    '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
+        '`crossbind add` installe le paquet avec votre gestionnaire de paquets et le déclare dans votre configuration. Le build suivant l’intègre à la compilation.',
+    'Replace one': 'En remplacer une',
+    "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
+        'Chaque extension par défaut remplit des rôles. Prenez un rôle avec `replaces` et l’extension par défaut cède ce seul rôle\u00a0: ici, `menu` garde les menus et les notifications tandis que cette extension répond à `tray.set` et `tray.remove`, et le code de la page ne change pas. Les extensions `page-*` sont aussi des rôles\u00a0: une app de type navigateur prend `page-navigation` pour décider où vont ses pages.',
+    "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
+        'Ou donnez à une extension le nom d’une extension par défaut autre qu’une `page-*`\u00a0: elle prend toute la place de cette extension par défaut, avec un avertissement. Voici comment remplacer un store ou un installateur\u00a0: avec une extension nommée `google-play`, `dmg`, etc.',
+    'Leave one out': 'En omettre une',
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
+        "Son code natif, ses commandes, ses stores et ses installateurs partent avec elle. Un paramètre que rien ne prendrait en compte arrête le build\u00a0: `without: ['updater']` à côté de `app.updater` est une erreur. Pour ne lancer que certains installateurs, listez-les dans `app.installers`.",
+    'Write one': 'En écrire une',
+    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        'Le modèle est l’extension ci-dessus, prête à être renommée\u202f; [le playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) vous accompagne du choix d’un nom jusqu’à la publication. Publiez-la avec le mot-clé npm `crossbind-extension` pour que d’autres puissent [la trouver](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
+    'What it reaches': 'Ce à quoi elle a accès',
+    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
+        'Une extension a accès à ce qu’atteignent les extensions par défaut, par les mêmes appels. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) décrit chacun d’eux en détail.',
+    '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
+        '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, chacun avec ce que l’extension déclare, comme `app.urlSchemes`',
+    '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
+        '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, chacun avec `replaces`',
+    "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
+        '`installer`, `publisher`, `commands`, chacun avec un objet `api` à la place des modules propres à crossbind',
+    'The contract': 'Le contrat',
+    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        'Une extension indique la version du contrat pour laquelle elle est écrite, `contract: 1`, et un build s’arrête sur une version qu’il ne prend pas en charge. Le contrat, c’est [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` et, sur Android, `dev.crossbind.app.Extension` et `ExtensionHost`\u202f; rien d’autre dans crossbind n’en fait partie.',
+    'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
+        'Les ajouts relèvent la version la plus récente, et les extensions écrites pour des versions plus anciennes continuent de se compiler. Un changement incompatible relève aussi la version la plus ancienne\u00a0: jusqu’à crossbind 2.0.0, il peut arriver dans n’importe quelle version, signalé comme incompatible dans les notes de version\u202f; à partir de 2.0.0, uniquement dans une version majeure.',
+    'Good to know': 'Bon à savoir',
+    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
+        '**Certaines n’entrent que sur demande.** L’updater et celles qui ouvrent l’app, comme `links` et `files`, restent hors du build sauf si la configuration les demande.',
+    "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
+        '**Ce qui reste dans l’hôte.** Les fenêtres, les dossiers de l’app, sa fermeture, les événements, les appels par nom et la remise des liens et des fichiers à leurs destinataires\u00a0: `crossbind/app/core` est ce qu’une page en reçoit, et chaque extension s’appuie dessus.',
+    '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':
+        '**Compilées, pas chargées.** En ajouter ou en retirer une demande une recompilation, et rien ne se charge à l’exécution\u00a0: ce qu’une app publie correspond donc à ce que listait sa configuration.',
+    "**Yours to vet.** An extension's native code runs in your app's process with your app's rights. crossbind has not reviewed the ones others publish under [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension): read one as you would any native dependency.":
+        '**À vous de les vérifier.** Le code natif d’une extension s’exécute dans le processus de votre app, avec les droits de votre app. crossbind n’a pas vérifié celles que publient des tiers sous [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)\u00a0: examinez-en une comme vous le feriez pour toute dépendance native.',
+    '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
+        '**Omettez-en une pour ce qu’une app expose, pas pour la taille\u00a0:** les extensions par défaut pèsent peu ([voir les mesures](/guide/performance/#size)).',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**Une page TypeScript** lit les types des extensions par défaut avec `/// <reference types="@crossbind/core-app-host/app" />`, comme elle lit ceux de `vite/client`, car c’est un plugin de bundler qui assemble `crossbind/app`.',
+};

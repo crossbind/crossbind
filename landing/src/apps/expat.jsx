@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -390,7 +390,7 @@ export function AttackLabApp({ tokens, index, load }) {
                                 {result.doctype?.systemId ? (
                                     <div>
                                         <span style={{ fontFamily: tokens.mono, color: tokens.text }}>{result.doctype.systemId}</span>
-                                        {`: ${t('never requested, because parameter entity parsing is off by default.')}`}
+                                        {`${separatorsOf(lang).colon}${t('never requested, because parameter entity parsing is off by default.')}`}
                                     </div>
                                 ) : null}
                             </div>
