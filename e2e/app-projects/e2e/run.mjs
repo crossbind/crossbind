@@ -441,7 +441,9 @@ async function stoppingSessions(address) {
 }
 
 // A page of the project's steps alone, as a second project's and as a snapshot made without a web build.
-const STEPS_PAGE = '<!doctype html><meta charset="utf-8"><title>e2e project</title><script type="module">'
+// An icon of its own, so that no request of the page's follows its load: a request after a stage removed its snapshot
+// would end the preview before the stage's own step.
+const STEPS_PAGE = '<!doctype html><meta charset="utf-8"><title>e2e project</title><link rel="icon" href="data:,"><script type="module">'
     + "const api = await import('/__crossbind/app.js'); const { runSteps } = await import('/project-steps.js'); runSteps(api.invoke, api);</script>";
 const stepsModule = () => readFileSync(join(fixture, 'src', 'project-steps.js'), 'utf8');
 
