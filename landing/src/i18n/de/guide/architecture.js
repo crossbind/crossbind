@@ -1,0 +1,76 @@
+// The guide's "How it works" page (src/guide/pages/architecture.js) in German, keyed by its English.
+export default {
+    'How it works': 'Funktionsweise',
+    'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
+        'Was beim Bauen passiert: Ziele, Bridges, die Grenze der Toolchain und der Cache.',
+    'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
+        'Du rufst den Compiler nie selbst auf, daher hilft es zu wissen, was ein crossbind-Build tut, von `crossbind build` bis zu den Dateien, die dein Bundler aufnimmt.',
+    'The pipeline': 'Die Pipeline',
+    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**Konfiguration.** Die Datei `crossbind.config.js` wird gelesen und mit `crossbind.build.js` (nur bei Paketen) und den lokalen Einstellungen in `~/.crossbind/config.json` zusammengeführt. Abhängigkeiten von Abhängigkeiten kommen mit; nutzt eine davon mehrere Threads, baut das Projekt `mt`.',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
+        '**Ziele.** CLI-Optionen grenzen die Zielmatrix auf die Kombinationen aus `{platform, arch, runtime, runtimeEnv, buildType}` ein, die dieser Rechner bauen kann.',
+    '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
+        '**Bibliothek.** Je Ziel kompiliert dein C++ mit CMake oder configure zu einer statischen Bibliothek: in Docker für wasm, Android und WASI, über Xcode für iOS.',
+    '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
+        '**Bridges.** Jede importierte Header-Datei wird zu einer Bridge-Quelldatei, die ihre Bindings registriert; dadurch erscheinen Klassen und Funktionen in JavaScript.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
+        '**Linken.** Die Archive werden in das wasm-Modul oder den WASI-Befehl gelinkt, das Archiv eines Rust-Crates wird bereitgestellt, und die iOS-Slices werden zu einem xcframework.',
+    '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
+        '**Loader.** Der JavaScript-Loader für die Laufzeitumgebung wird neben die Binärdatei geschrieben.',
+    'Targets are the unit of work': 'Ziele sind die Arbeitseinheit',
+    'Everything after the config is per target, and the target is in every file name: `myapp-wasm-wasm32-st-release.browser.js` is platform, arch, runtime, build type and runtime environment. So `st` and `mt` builds cannot be confused, and mixing them in one bundle fails loudly.':
+        'Alles nach der Konfiguration geschieht je Ziel, und das Ziel steht in jedem Dateinamen: `myapp-wasm-wasm32-st-release.browser.js` sind Plattform, Architektur, Laufzeit, Build-Typ und Laufzeitumgebung. So lassen sich `st`- und `mt`-Builds nicht verwechseln, und wer sie in einem Bundle mischt, bekommt einen deutlichen Fehler.',
+    'The JavaScript runtime layer': 'Die JavaScript-Laufzeitschicht',
+    'The loader is one core with a small adapter per environment: how files are found (URLs in the browser, the filesystem in Node.js and on the edge), OPFS and file mounting in the browser, and the bridge to a worker. So `initNative()` behaves the same everywhere.':
+        'Der Loader besteht aus einem Kern mit einem kleinen Adapter je Umgebung: wie Dateien gefunden werden (URLs im Browser, das Dateisystem in Node.js und in Edge-Laufzeitumgebungen), OPFS und das Einbinden von Dateien im Browser sowie die Bridge zu einem Worker. So verhält sich `initNative()` überall gleich.',
+    'Where the toolchain lives': 'Wo die Toolchain läuft',
+    Target: 'Ziel',
+    'Runs in': 'Läuft in',
+    Needs: 'Braucht',
+    'wasm, Android': 'wasm, Android',
+    'the digest-pinned Docker image': 'dem per Digest festgelegten Docker-Image',
+    Docker: 'Docker',
+    WASI: 'WASI',
+    'Docker, or a local wasi-sdk when configured': 'Docker oder einem lokalen wasi-sdk, wenn konfiguriert',
+    'Docker or wasi-sdk 34+': 'Docker oder wasi-sdk 34+',
+    iOS: 'iOS',
+    'the host': 'dem eigenen Rechner',
+    'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
+    'the cargo toolchain': 'der cargo-Toolchain',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
+        'Docker sieht nichts oberhalb des Projektordners; setze in einem Monorepo `paths.base` ([Konfiguration](/guide/configuration/#paths)).',
+    'Cache and rebuilds': 'Cache und erneute Builds',
+    Path: 'Pfad',
+    'What it holds': 'Inhalt',
+    'Safe to delete': 'Löschbar',
+    'build cache: CMake output, generated bridges, generated types':
+        'Build-Cache: CMake-Ausgabe, generierte Bridges, generierte Typen',
+    'yes; the next build remakes it': 'ja; der nächste Build erzeugt ihn neu',
+    'the static library and headers other packages link against':
+        'die statische Bibliothek und die Header-Dateien, gegen die andere Pakete linken',
+    'yes, but dependents must rebuild': 'ja, aber abhängige Pakete müssen neu gebaut werden',
+    'what your app loads': 'was deine App lädt',
+    yes: 'ja',
+    'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
+        'Ein Build wird übersprungen, wenn seine Ausgabe neuer ist als der Quellcode. Im Entwicklungsmodus bauen die Bundler-Plugins neu, wenn sich eine `.h`- oder `.cpp`-Datei ändert.',
+    'When a change is not picked up': 'Wenn eine Änderung nicht übernommen wird',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
+        'Starte zuerst den Entwicklungsserver neu. Ein veraltetes Artefakt bedeutet fast immer, dass der Quellcode älter ist als die Ausgabe oder `paths.native` nicht dorthin zeigt, wo du denkst.',
+    'The override hierarchy': 'Die Hierarchie der Überschreibungen',
+    'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
+        'Um zu ändern, was der Build tut, nutze die **höchste** Ebene, die funktioniert: Je höher die Ebene, desto weniger vom Build liegt in deiner Verantwortung.',
+    'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
+        'Eingrenzen, welche Ziele gebaut werden: `target.{platform, arch, runtime, buildType}`.',
+    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
+        'Flags und Daten je Ziel, deklarativ: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
+    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
+        'Projektweit: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
+        'Paketerstellung: Hooks in `crossbind.build.js` – Abruf des Quellcodes, Patches, Build-Parameter, zusätzliche Bibliotheken.',
+    'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
+        'Rechnerweit: `~/.crossbind/config.json` (Runner, Xcode-Team, lokales wasi-sdk).',
+    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
+        'Die Ebenen eins bis drei stehen unter [Konfiguration](/guide/configuration/), die vierte unter [Pakete veröffentlichen](/guide/publishing/#build-hooks). Jede Ebene vollständig: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+};

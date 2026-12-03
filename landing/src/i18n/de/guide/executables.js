@@ -1,0 +1,77 @@
+// The guide's "Executables" page (src/guide/pages/executables.js) in German, keyed by its English.
+export default {
+    Executables: 'Ausführbare Dateien',
+    'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.':
+        'Native ausführbare Dateien, WASI-Befehle, vorkompilierte Kommandozeilen-Tools und Port-Archive in deinem eigenen Build.',
+    "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
+        'Für Programme ohne JavaScript-Host linkt crossbind dein `main()` und die Ports, die es nutzt, zu einer nativen ausführbaren Datei für macOS, Linux und Windows oder zu einem WASI-Befehl für wasmtime. Du kannst auch die Kommandozeilen-Tools von {count} Ports direkt von npm ausführen oder die Archive der Ports in einen eigenen Build linken.',
+    'Native executables': 'Native ausführbare Dateien',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
+        '`-e native` linkt das `main(int, char**)` in `src/native` zu einer ausführbaren Datei. Ein Port kommt über seine Desktop-Pakete dazu, eines je Plattform, für die du baust:',
+    'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
+        'Schreibt `dist/<name>.linux-<arch>`. Läuft ab glibc 2.28 und braucht nur libc, libm, libdl, libpthread und libgcc_s.',
+    'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
+        'Schreibt `dist/<name>.linuxmusl-<arch>`, vollständig statisch: Sie läuft auf jedem Linux, mit musl oder glibc.',
+    'Writes `dist/<name>.darwin-<arch>`. Runs on macOS 11 or later.':
+        'Schreibt `dist/<name>.darwin-<arch>`. Läuft ab macOS 11.',
+    'Writes `dist/<name>.win32-<arch>.exe`, with the C++ runtime linked in. Runs on Windows 10 or later.':
+        'Schreibt `dist/<name>.win32-<arch>.exe`, mit eingelinkter C++-Laufzeit. Läuft ab Windows 10.',
+    "`<arch>` is `arm64` or `x64`; a debug build adds `.debug` before the extension. `-p host` builds this machine's platform for both; `-p linux,linuxmusl,darwin,win32` builds all four. Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools.":
+        '`<arch>` ist `arm64` oder `x64`; ein Debug-Build fügt `.debug` vor der Endung ein. `-p host` baut die Plattform dieses Rechners für beide; `-p linux,linuxmusl,darwin,win32` baut alle vier. Ausführbare Dateien für Linux und Windows werden in Docker gebaut, die für macOS nur auf einem Mac mit den Command Line Tools von Xcode.',
+    "Your own archive links whole; a port's archive keeps only what `main` reaches.":
+        'Dein eigenes Archiv wird vollständig gelinkt; vom Archiv eines Ports bleibt nur, was `main` erreicht.',
+    "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
+        'Die Daten eines Ports, etwa `GDAL_DATA` und `proj.db`, werden nach `dist/data` kopiert, aber nichts verweist die ausführbare Datei darauf: Setze `GDAL_DATA` und `PROJ_DATA`, bevor du sie ausführst.',
+    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
+        "`-e node,native` erzeugt das Add-on und die ausführbare Datei aus denselben Archiven. Ein Rust-Paket (`export.type: 'cargo'`) erzeugt keine ausführbare Datei.",
+    "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
+        'Eine ausführbare Datei enthält auch Code der Toolchain: die C++-Laufzeit von LLVM unter Linux und Windows, Teile der mingw-w64-Laufzeit unter Windows und die C-Bibliothek von musl im musl-Build. `npx crossbind licenses --platform <platform> -e native --notices` schreibt ihre Lizenzhinweise zusammen mit denen der Pakete.',
+    'WASI commands': 'WASI-Befehle',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` baut dieselbe Art von Programm zu einem `wasm32-wasip3`-Befehl, ohne JavaScript. Er läuft auf einer WASI-0.3-Laufzeitumgebung mit Ausnahmen aus Wasm 3.0, etwa wasmtime 47 oder neuer. Ports werden aus ihren `-wasi`-Paketen gelinkt; die `-wasm`-Pakete lassen sich hier nicht linken.',
+    "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
+        'Der Befehl und der Ordner `data/` seiner Abhängigkeiten landen in `paths.output`. Das Programm sieht nur die Ordner, die du mit `--dir` vorab öffnest, und die Variablen, die du mit `--env` übergibst; Sockets funktionieren, sobald sie mit `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` freigegeben sind. [Die Seite zu PROJ](/ports/proj/#wasi-program) zeigt das ganze Programm, und jede Bibliotheksseite endet mit einem ähnlichen.',
+    'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
+        'Der Build läuft im Docker-Image `web`, das das wasi-sdk mitbringt. Um stattdessen auf dem eigenen Rechner zu bauen, verweise crossbind auf ein wasi-sdk ab Version 34 mit dem Sysroot `wasm32-wasip3`:',
+    'Single-threaded: the WASI threads ABI is still in flux.':
+        'Nur ein Thread: Die Thread-ABI von WASI ist noch im Fluss.',
+    'No processes and no dynamic loading. What crossbind stubs out, such as the `dlopen` family, fails at run time instead of at instantiation.':
+        'Keine Prozesse und kein dynamisches Laden. Was crossbind durch Platzhalter ersetzt, etwa die `dlopen`-Familie, schlägt zur Laufzeit fehl statt bei der Instanziierung.',
+    'No Rust: there is no `wasm32-wasip3` Rust target yet.': 'Kein Rust: Es gibt noch kein Rust-Ziel `wasm32-wasip3`.',
+    'Prebuilt tools on npm': 'Vorkompilierte Tools auf npm',
+    'Where an upstream project ships command-line tools, a `-standalone-wasi` package carries them prebuilt for `wasm32-wasip3`. Nothing compiles; wasmtime 47 or newer has to be on `PATH`:':
+        'Wo ein Upstream-Projekt Kommandozeilen-Tools mitliefert, enthält ein `-standalone-wasi`-Paket sie vorkompiliert für `wasm32-wasip3`. Nichts wird kompiliert; wasmtime 47 oder neuer muss im `PATH` liegen:',
+    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
+        'Jedes Tool wird als `<tool>-wasi` installiert, sodass es nie ein natives verdeckt. Es sieht nur den aktuellen Ordner, daher müssen Pfade darin liegen. Die Daten, die ein Paket braucht (etwa die Daten von GDAL und PROJ und das CA-Bundle von OpenSSL), und der Netzwerkzugriff sind bereits eingerichtet. Um ein Tool ohne Installation auszuführen: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
+    Library: 'Bibliothek',
+    Package: 'Paket',
+    Commands: 'Befehle',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': '{count} Befehle',
+    "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
+        'Das npm-Feld `license` eines Pakets deckt alles ab, was hineingelinkt ist, und das Paket liefert die Lizenztexte, eine SBOM und einen Herkunftsnachweis seines Builds mit.',
+    'Prebuilt archives in your own build': 'Vorkompilierte Archive in deinem eigenen Build',
+    'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
+        'Jedes Desktop-Paket, `@crossbind/port-<name>-<platform>` für `darwin`, `linux`, `linuxmusl` und `win32`, liefert je Architektur einen Installationsbaum aus, den ein eigener C- oder C++-Build linken kann:',
+    Platform: 'Plattform',
+    'Built with': 'Gebaut mit',
+    'Runs on': 'Läuft auf',
+    'clang 19 and a static libc++ 19, against Debian 10 packages':
+        'clang 19 und einer statischen libc++ 19, gegen Pakete von Debian 10',
+    'glibc 2.28 or later': 'glibc 2.28 oder neuer',
+    'clang 19 and a static libc++ 19, against Alpine packages':
+        'clang 19 und einer statischen libc++ 19, gegen Pakete von Alpine',
+    'musl 1.2.5 or later': 'musl 1.2.5 oder neuer',
+    "Xcode's clang and the system libc++": 'dem clang von Xcode und der libc++ des Systems',
+    'macOS 11 or later': 'macOS 11 oder neuer',
+    'llvm-mingw': 'llvm-mingw',
+    'Windows 10 or later, through the Universal C Runtime': 'Windows 10 oder neuer, über die Universal C Runtime',
+    "**pkg-config and CMake.** The pkg-config files work wherever the tree lands, but a package names its dependencies by library name only (`-lproj`), so put every dependency's `lib/pkgconfig` on `PKG_CONFIG_PATH` too. Where upstream installs CMake configs, point `CMAKE_PREFIX_PATH` at the tree.":
+        '**pkg-config und CMake.** Die pkg-config-Dateien funktionieren, wo auch immer der Baum landet, aber ein Paket nennt seine Abhängigkeiten nur mit dem Bibliotheksnamen (`-lproj`), daher nimm das `lib/pkgconfig` jeder Abhängigkeit ebenfalls in `PKG_CONFIG_PATH` auf. Wo der Upstream CMake-Konfigurationen installiert, richte `CMAKE_PREFIX_PATH` auf den Baum.',
+    '**C++ means libc++.** A package with C++ code, or one that links such a package, needs clang with `-stdlib=libc++`, and libc++ 19 or later on Linux: GEOS, PROJ and Lerc, and what links them, such as libtiff, libgeotiff, SpatiaLite and GDAL. C packages such as zlib, zstd, SQLite and Expat link with any compiler.':
+        '**C++ heißt libc++.** Ein Paket mit C++-Code oder eines, das ein solches Paket linkt, braucht clang mit `-stdlib=libc++` und unter Linux libc++ 19 oder neuer: GEOS, PROJ und Lerc sowie alles, was sie linkt, etwa libtiff, libgeotiff, SpatiaLite und GDAL. C-Pakete wie zlib, zstd, SQLite und Expat lassen sich mit jedem Compiler linken.',
+    '**Data has to be pointed at.** Set `GDAL_DATA` and `PROJ_DATA` to the `share/gdal` and `share/proj` directories of their packages; the path compiled into the archives belongs to the machine that built them.':
+        '**Auf Daten muss verwiesen werden.** Setze `GDAL_DATA` und `PROJ_DATA` auf die Verzeichnisse `share/gdal` und `share/proj` ihrer Pakete; der Pfad, der in die Archive kompiliert ist, gehört zu dem Rechner, der sie gebaut hat.',
+    '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
+        '[examples/native-executable]({repo}/tree/main/examples/native-executable) ist ein vollständiges Programm, ein `main()` mit einer eingelinkten Bibliothek für jede Desktop-Plattform, und `{create} -- my-tool Native Executable` legt es an.',
+};
