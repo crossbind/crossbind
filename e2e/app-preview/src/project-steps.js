@@ -299,7 +299,8 @@ export async function clickFileInput(invoke, note) {
 }
 
 // A field over the whole page, which a tap of its user's focuses, so that the keyboard comes up: its focus noted as it
-// comes. The page's viewport as it is before, with no keyboard, is kept for keepKeyboard().
+// comes, and each change of the viewport's height, by which the run knows the app's window shows the keyboard. The
+// page's viewport as it is before, with no keyboard, is kept for keepKeyboard().
 export function field(note) {
     const input = document.createElement('input');
     input.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; font-size: 24px;';
@@ -307,6 +308,9 @@ export function field(note) {
     document.body.append(input);
     globalThis.e2eField = input;
     globalThis.e2eTall = visualViewport.height;
+    visualViewport.addEventListener('resize', () => {
+        note({ event: 'viewport', height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall) }).catch(() => {});
+    });
     return 'placed';
 }
 
@@ -325,7 +329,7 @@ export function armPush(note) {
 // words if that never comes. Then, once the keyboard looks gone to it, as its viewport grew back or the field a tap
 // focused lost its focus, it asks for the keyboard again as the viewport resizes and from a timer, once each AGAIN_MS at
 // most, in the way named or in each: focus(), blur() then focus(), a click by script, the virtual keyboard's show() on a
-// field whose policy is manual, and a field made anew with autofocus. Each change of the viewport's height is noted.
+// field whose policy is manual, and a field made anew with autofocus.
 export async function keepKeyboard({ way }, note) {
     for (const until = performance.now() + KEYBOARD_MS; visualViewport.height >= globalThis.e2eTall;) {
         if (performance.now() > until) {
@@ -360,10 +364,7 @@ export async function keepKeyboard({ way }, note) {
         askedAt = performance.now();
         asked.forEach((each) => ways[each]());
     };
-    visualViewport.addEventListener('resize', () => {
-        note({ event: 'viewport', height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall) }).catch(() => {});
-        again();
-    });
+    visualViewport.addEventListener('resize', again);
     setInterval(again, AGAIN_MS);
     return {
         asked, virtualKeyboard: typeof navigator.virtualKeyboard?.show, height: Math.round(visualViewport.height), tall: Math.round(globalThis.e2eTall),
