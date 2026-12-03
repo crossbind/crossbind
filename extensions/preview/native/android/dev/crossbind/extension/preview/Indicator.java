@@ -79,13 +79,7 @@ final class Indicator {
     void unmark() {
         ended();
         isClearing = false;
-        if (menu != null) menu.dismiss();
-        menu = null;
-        if (permissions != null) {
-            permissions.setOnDismissListener(null);
-            permissions.dismiss();
-        }
-        permissions = null;
+        dropMenus();
         if (back != null && shownOn != null) shownOn.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
         back = null;
         if (touched != null) touched.setOnTouchListener(null);
@@ -94,6 +88,23 @@ final class Indicator {
         if (pill != null && pill.getParent() instanceof ViewGroup parent) parent.removeView(pill);
         pill = null;
         shownOn = null;
+    }
+
+    // The end of the activity they show over: the menu, Permissions and the clearing's question go with it, none answered,
+    // and the preview's end does the rest.
+    void dropDialogs() {
+        ended();
+        dropMenus();
+    }
+
+    private void dropMenus() {
+        if (menu != null) menu.dismiss();
+        menu = null;
+        if (permissions != null) {
+            permissions.setOnDismissListener(null);
+            permissions.dismiss();
+        }
+        permissions = null;
     }
 
     // Whether the WebView shows a page of the preview's origin: the page its history holds as current, which a load the

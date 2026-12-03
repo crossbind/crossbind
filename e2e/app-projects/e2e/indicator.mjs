@@ -163,6 +163,14 @@ export function indicatorsOn({
                 await sleep(POLL_MS);
             }
         },
+        // On Android, the pill's menu opened and left up.
+        async openMenu() {
+            adbShell('input', 'tap', ...centerOf(androidIndicator().pill));
+            for (const until = Date.now() + SHOWN_MS; !androidIndicator().menu;) {
+                expect(Date.now() < until, 'the pill opened no menu');
+                await sleep(POLL_MS);
+            }
+        },
         async menu(role) {
             if (platform === 'android') {
                 adbShell('input', 'tap', ...centerOf(androidIndicator().pill));
@@ -805,15 +813,18 @@ export async function checkIndicator(run) {
         return out;
     }
 
-    // Android: the WebView's renderer ended with a project's page showing and its consent's question up, as the system
-    // ends one to reclaim its memory, by the fixture's hook. The activity made anew shows the app's first page, whose
-    // start ends the preview: preview.ended held once with no words, the indicator down, the origin refusing a request,
-    // and the question gone, with no window of the activity before left behind.
+    // Android: the WebView's renderer ended with a project's page showing, the preview's menu up and the consent's
+    // question over it, as the system ends one to reclaim its memory, by the fixture's hook. The activity made anew shows
+    // the app's first page, whose start ends the preview: preview.ended held once with no words, the indicator down, the
+    // origin refusing a request, and no dialog up, with no window of the activity before left behind, as the device's log
+    // since says.
     async function checkRendererEnd() {
         await openSession(marked.session, marked.origin);
         const since = deviceNow({ platform, adb: run.adb() });
+        await indicators.openMenu();
         await step('project', { do: 'request', requests: [{ tag: 9101, kinds: ['microphone'], via: 'page' }] });
-        const asked = await until(() => questions.read('project'), (up) => up !== null, 'no question came before the renderer ended');
+        const asked = await until(() => questions.read('project'), (up) => up?.texts?.some((text) => text.includes('to use the microphone')),
+            'no question came over the menu before the renderer ended');
         const back = appLoaded("the app's page after the renderer ended");
         endpoint.step('project', { do: 'endRenderer' }).catch(() => {});
         const home = await back;
