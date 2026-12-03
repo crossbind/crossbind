@@ -67,7 +67,7 @@ export default function CommandChip({ tokens, command, label, primary = false })
                 aria-label={t('Copy: {command}', { command })}
                 style={{
                     border: 0,
-                    borderLeft: `1px solid ${tokens.borderStrong}`,
+                    borderInlineStart: `1px solid ${tokens.borderStrong}`,
                     cursor: 'pointer',
                     flexShrink: 0,
                     ...look,

@@ -16,9 +16,10 @@ export function SideLink({
             style={{
                 fontSize: 13,
                 lineHeight: 1.5,
-                padding: '3px 0 3px 10px',
-                marginLeft: -12,
-                borderLeft: `2px solid ${active ? tokens.accentText : 'transparent'}`,
+                paddingBlock: 3,
+                paddingInline: '10px 0',
+                marginInlineStart: -12,
+                borderInlineStart: `2px solid ${active ? tokens.accentText : 'transparent'}`,
                 color: active ? tokens.text : tokens.textDim,
                 ...style,
             }}

@@ -123,7 +123,7 @@ export default function Guide({ tokens, page }) {
                 }}
             >
                 {t('Guide')}
-                <span style={{ display: 'inline-flex', marginLeft: 8, transition: 'transform 0.15s', transform: menuOpen ? 'rotate(180deg)' : 'none' }}>
+                <span style={{ display: 'inline-flex', marginInlineStart: 8, transition: 'transform 0.15s', transform: menuOpen ? 'rotate(180deg)' : 'none' }}>
                     <Chevron />
                 </span>
             </button>

@@ -103,7 +103,7 @@ function useHoverOpen(root) {
 const menuPanelStyle = (tokens) => ({
     position: 'absolute',
     top: 'calc(100% + 8px)',
-    left: 0,
+    insetInlineStart: 0,
     minWidth: 180,
     padding: 6,
     borderRadius: 12,
@@ -153,7 +153,7 @@ export function NavMenu({ tokens, label, active, items, className = '', style, s
                                     style={menuItemStyle(tokens, item.current)}
                                 >
                                     {item.label}
-                                    {item.external && <span style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted }}>↗</span>}
+                                    {item.external && <span className="flips" style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted }}>↗</span>}
                                 </a>
                             </li>
                         ))}

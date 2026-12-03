@@ -31,7 +31,7 @@ function TextArea({ tokens, label, value, onChange, rows = 3 }) {
     return (
         <label style={{ display: 'block', minWidth: 0 }}>
             <Label tokens={tokens}>{label}</Label>
-            <textarea value={value} rows={rows} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
+            <textarea className="ltr" value={value} rows={rows} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
         </label>
     );
 }
@@ -353,7 +353,7 @@ function Operations({ tokens, result, target }) {
             <div style={{ overflowX: 'auto' }}>
                 <table style={{ borderCollapse: 'collapse', width: '100%', color: tokens.text }}>
                     <thead>
-                        <tr style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 0.8, color: tokens.textMuted, textAlign: 'left' }}>
+                        <tr style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 0.8, color: tokens.textMuted, textAlign: 'start' }}>
                             <th style={{ padding: '4px 8px' }}>{t('OPERATION')}</th>
                             <th style={{ padding: '4px 8px' }}>{t('ACCURACY')}</th>
                             <th style={{ padding: '4px 8px' }}>{t('IN THIS BUILD')}</th>
@@ -451,9 +451,9 @@ function RegistrySearch({ tokens, open, onPick }) {
                             type="button"
                             className="tap-target"
                             onClick={() => onPick(crs.code)}
-                            style={{ textAlign: 'left', background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', color: tokens.text, fontSize: 13, lineHeight: 1.45 }}
+                            style={{ textAlign: 'start', background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', color: tokens.text, fontSize: 13, lineHeight: 1.45 }}
                         >
-                            <span style={{ fontFamily: tokens.mono, color: tokens.accentText, marginRight: 8 }}>{crs.code}</span>
+                            <span style={{ fontFamily: tokens.mono, color: tokens.accentText, marginInlineEnd: 8 }}>{crs.code}</span>
                             {crs.name}
                         </button>
                     ))}

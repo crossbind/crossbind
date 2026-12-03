@@ -3,20 +3,25 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// node scripts/site/check-overflow.mjs <base-url> <out-dir> <path> ...: opens each path of a running site (the landing's
-// preview or dev server) at the widths phones, tablets and desktops have, and fails where the page scrolls sideways or a
-// text runs out of its box. It saves a screenshot of the first screen at each width to <out-dir> and lists how many
-// lines the page's headline takes, so a translation can be held against the English at every width.
+// node scripts/site/check-overflow.mjs [--rtl] <base-url> <out-dir> <path> ...: opens each path of a running site (the
+// landing's preview or dev server) at the widths phones, tablets and desktops have, and fails where the page scrolls
+// sideways or a text runs out of its box. It saves a screenshot of the first screen at each width to <out-dir> and lists
+// how many lines the page's headline takes, so a translation can be held against the English at every width. --rtl
+// lays each page out from the right before its scripts run, as a right-to-left language's pages are, so an English page
+// shows what such a translation needs before one exists.
 
 const WIDTHS = [320, 375, 768, 1024, 1280, 1366, 1440, 1920];
 const heightOf = (width) => (width === 1366 ? 768 : 900);
 
 const log = (message) => process.stderr.write(`${message}\n`);
 
-// How far the page scrolls sideways, the text that runs out of its box (code and anything that scrolls on its own
-// excepted) and the headline's lines.
+export const rightToLeft = (html) => html.replace(/<html lang="([^"]*)">/, '<html lang="$1" dir="rtl">');
+
+// How far the page scrolls sideways, the text that runs out of its box or past the screen's edge, the left one too on a
+// right-to-left page (code and anything that scrolls on its own excepted), and the headline's lines.
 const measure = () => {
     const doc = document.documentElement;
+    const isRtl = getComputedStyle(doc).direction === 'rtl';
     const spills = [];
     for (const element of document.querySelectorAll('body *')) {
         const style = getComputedStyle(element);
@@ -28,7 +33,11 @@ const measure = () => {
         if (scroller) continue;
         const rect = element.getBoundingClientRect();
         if (rect.width === 0) continue;
-        const spill = Math.max(element.scrollWidth - element.clientWidth, Math.round(rect.right - doc.clientWidth));
+        const spill = Math.max(
+            element.scrollWidth - element.clientWidth,
+            Math.round(rect.right - doc.clientWidth),
+            isRtl ? Math.round(-rect.left) : 0,
+        );
         if (spill > 1) spills.push(`${element.tagName.toLowerCase()} "${element.textContent.trim().slice(0, 50)}" by ${spill}px`);
     }
     const h1 = document.querySelector('h1');
@@ -41,7 +50,7 @@ const measure = () => {
     return { sideways: doc.scrollWidth - doc.clientWidth, spills: spills.slice(0, 8), lines };
 };
 
-export async function checkOverflow({ baseUrl, outDir, paths }) {
+export async function checkOverflow({ baseUrl, outDir, paths, rtl = false }) {
     const { chromium } = createRequire(import.meta.url)('@playwright/test');
     fs.mkdirSync(outDir, { recursive: true });
     const browser = await chromium.launch();
@@ -52,7 +61,17 @@ export async function checkOverflow({ baseUrl, outDir, paths }) {
                 const page = await browser.newPage({ viewport: { width, height: heightOf(width) } });
                 const errors = [];
                 page.on('pageerror', (error) => errors.push(error.message));
-                await page.goto(new URL(target, baseUrl).href, { waitUntil: 'networkidle' });
+                const url = new URL(target, baseUrl).href;
+                if (rtl) {
+                    await page.route(
+                        (candidate) => candidate.href === url,
+                        async (route) => {
+                            const response = await route.fetch();
+                            await route.fulfill({ response, body: rightToLeft(await response.text()) });
+                        },
+                    );
+                }
+                await page.goto(url, { waitUntil: 'networkidle' });
                 await page.evaluate(() => document.fonts.ready);
                 const result = await page.evaluate(measure);
                 await page.screenshot({ path: path.join(outDir, `${target.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home'}-${width}.png`) });
@@ -66,9 +85,16 @@ export async function checkOverflow({ baseUrl, outDir, paths }) {
     return results;
 }
 
-async function main([baseUrl, outDir, ...paths]) {
-    if (!baseUrl || !outDir || !paths.length) throw new Error('usage: node scripts/site/check-overflow.mjs <base-url> <out-dir> <path> ...');
-    const results = await checkOverflow({ baseUrl, outDir: path.resolve(outDir), paths });
+async function main(argv) {
+    const rtl = argv.includes('--rtl');
+    const [baseUrl, outDir, ...paths] = argv.filter((arg) => arg !== '--rtl');
+    if (!baseUrl || !outDir || !paths.length) throw new Error('usage: node scripts/site/check-overflow.mjs [--rtl] <base-url> <out-dir> <path> ...');
+    const results = await checkOverflow({
+        baseUrl,
+        outDir: path.resolve(outDir),
+        paths,
+        rtl,
+    });
     const failed = results.filter(({ sideways, spills, errors }) => sideways > 0 || spills.length || errors.length);
     for (const { target, width, sideways, spills, lines, errors } of results) {
         const problems = [
@@ -79,7 +105,7 @@ async function main([baseUrl, outDir, ...paths]) {
         log(`${target} @${width}: ${problems.filter(Boolean).join('; ') || 'fits'}${lines === null ? '' : `, headline in ${lines} lines`}`);
     }
     if (failed.length) throw new Error(`${failed.length} of ${results.length} views do not fit; screenshots in ${outDir}.`);
-    log(`All ${results.length} views fit; screenshots in ${outDir}.`);
+    log(`All ${results.length} views fit${rtl ? ' right to left' : ''}; screenshots in ${outDir}.`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

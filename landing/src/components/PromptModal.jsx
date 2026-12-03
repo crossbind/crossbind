@@ -35,8 +35,8 @@ export default function PromptModal({ tokens, open, onClose }) {
                 boxShadow: tokens.raisedShadow,
                 color: tokens.text,
                 overflow: 'hidden',
-                // The hero centres its text; a prompt has to read left-aligned.
-                textAlign: 'left',
+                // The hero centres its text; a prompt has to read from the line's start.
+                textAlign: 'start',
             }}
         >
             <div style={{ display: 'flex', flexDirection: 'column', maxHeight: 'inherit' }}>

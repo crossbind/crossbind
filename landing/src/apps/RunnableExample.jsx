@@ -109,7 +109,7 @@ function ModeSwitch({ tokens, id, mode, onChange, impossible }) {
                     >
                         {t(item.label)}
                         {/* .tap-target is a flex box, which drops a leading space, so the gap is a margin. */}
-                        {item.key === 'js' && impossible ? <span style={{ color: tokens.textMuted, marginLeft: 5 }}>{`· ${t('not possible')}`}</span> : null}
+                        {item.key === 'js' && impossible ? <span style={{ color: tokens.textMuted, marginInlineStart: 5 }}>{`· ${t('not possible')}`}</span> : null}
                     </button>
                 );
             })}
@@ -129,7 +129,7 @@ function Impossible({ tokens, reason }) {
                 padding: '14px 18px',
                 background: tokens.panel,
                 border: `1px solid ${tokens.border}`,
-                borderLeft: `3px solid ${tokens.warn}`,
+                borderInlineStart: `3px solid ${tokens.warn}`,
                 borderRadius: 8,
                 fontSize: 14,
                 lineHeight: 1.65,

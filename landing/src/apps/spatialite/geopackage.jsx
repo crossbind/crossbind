@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { msg } from '../../i18n/index.js';
+import { plural } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { counted, download, grouped, marked, Meta, pair, Placeholder, SecondaryButton, Stat, Toggle } from '../controls.jsx';
 import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
@@ -8,9 +8,9 @@ import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRES
 const idText = (value) => String.fromCharCode((value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255);
 const coordinate = (value) => Math.round(value * 1e5) / 1e5;
 // A layer's features counted by its geometry type; other types keep the module's own word.
-const NOUNS = { POINT: [msg('{count} point'), msg('{count} points')], POLYGON: [msg('{count} polygon'), msg('{count} polygons')] };
-const featuresOf = (t, lang, layer) =>
-    NOUNS[layer.type] ? counted(t, lang, layer.features, ...NOUNS[layer.type]) : `${grouped(layer.features, lang)} ${layer.type.toLowerCase()}${layer.features === 1 ? '' : 's'}`;
+const NOUNS = { POINT: plural('{count} point', '{count} points'), POLYGON: plural('{count} polygon', '{count} polygons') };
+const featuresOf = (lang, layer) =>
+    NOUNS[layer.type] ? counted(lang, layer.features, NOUNS[layer.type]) : `${grouped(layer.features, lang)} ${layer.type.toLowerCase()}${layer.features === 1 ? '' : 's'}`;
 
 const GEOPACKAGE_WRAPPER = `// src/native/geopackage_builder.h (excerpt)
 spatial::Connection connection(path);   // a new file in /memfs
@@ -84,7 +84,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                             {t('hexbins: 53 hexagons with the number of points in each')}
                         </Toggle>
                         <div style={{ fontSize: 13.5, lineHeight: 1.45, color: tokens.textDim }}>
-                            {pins.length ? counted(t, lang, pins.length, msg('pins: {count} pin from the map'), msg('pins: {count} pins from the map')) : t('pins: click the map to drop some')}
+                            {pins.length ? counted(lang, pins.length, plural('pins: {count} pin from the map', 'pins: {count} pins from the map')) : t('pins: click the map to drop some')}
                         </div>
                     </div>
                     <label style={{ display: 'block', minWidth: 0 }}>
@@ -137,7 +137,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                                 <Stat
                                     tokens={tokens}
                                     size={24}
-                                    value={counted(t, lang, done.report.layers.length, msg('{count} layer'), msg('{count} layers'))}
+                                    value={counted(lang, done.report.layers.length, plural('{count} layer', '{count} layers'))}
                                     label={t('{count} features', { count: grouped(done.report.layers.reduce((sum, layer) => sum + layer.features, 0), lang) })}
                                 />
                                 <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('written and reopened')} />
@@ -147,7 +147,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                                     <div key={layer.name} style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.text, overflowWrap: 'anywhere' }}>
                                         {[
                                             layer.name,
-                                            featuresOf(t, lang, layer),
+                                            featuresOf(lang, layer),
                                             layer.crs.toUpperCase(),
                                             layer.validGeometries === layer.features ? t('every geometry a valid GeoPackage binary') : t('{count} valid', { count: layer.validGeometries }),
                                         ].join(' · ')}

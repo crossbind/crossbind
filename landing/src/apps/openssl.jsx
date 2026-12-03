@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
@@ -66,8 +66,8 @@ function expiry(t, lang, notAfter) {
     const days = Math.round((Date.parse(notAfter.replace(' ', 'T')) - Date.now()) / 86400000);
     if (!Number.isFinite(days)) return '';
     return days >= 0
-        ? counted(t, lang, days, msg('expires in {count} day'), msg('expires in {count} days'))
-        : counted(t, lang, -days, msg('expired {count} day ago'), msg('expired {count} days ago'));
+        ? counted(lang, days, plural('expires in {count} day', 'expires in {count} days'))
+        : counted(lang, -days, plural('expired {count} day ago', 'expired {count} days ago'));
 }
 
 function Field({ tokens, label, value, onChange, type = 'text', rows = 0 }) {
@@ -75,9 +75,9 @@ function Field({ tokens, label, value, onChange, type = 'text', rows = 0 }) {
         <label style={{ display: 'block', minWidth: 0 }}>
             <Label tokens={tokens}>{label}</Label>
             {rows ? (
-                <textarea value={value} rows={rows} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 11.5 }} />
+                <textarea className="ltr" value={value} rows={rows} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 11.5 }} />
             ) : (
-                <input type={type} value={value} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={fieldStyle(tokens)} />
+                <input className="ltr" type={type} value={value} spellCheck={false} onInput={(event) => onChange(event.target.value)} style={fieldStyle(tokens)} />
             )}
         </label>
     );
@@ -349,7 +349,7 @@ function Ladder({ tokens, messages, tls12 }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 40px minmax(0, 1fr)', gap: '6px 8px', alignItems: 'center' }}>
             <Label tokens={tokens}>{t('CLIENT')}</Label>
             <span />
-            <div style={{ textAlign: 'right' }}>
+            <div style={{ textAlign: 'end' }}>
                 <Label tokens={tokens}>{t('SERVER')}</Label>
             </div>
             {messages.map((message, position) => {
@@ -358,14 +358,14 @@ function Ladder({ tokens, messages, tls12 }) {
                 const alert = message.type.startsWith('Alert');
                 const detail = ` · ${message.encrypted ? t('encrypted') : quiet ? (tls12 ? t('turns encryption on') : t('for old middleboxes')) : t('readable on the wire')}`;
                 const text = (
-                    <div style={{ ...cell, textAlign: fromClient ? 'left' : 'right', color: alert ? tokens.warn : quiet ? tokens.textMuted : tokens.text }}>
+                    <div style={{ ...cell, textAlign: fromClient ? 'start' : 'end', color: alert ? tokens.warn : quiet ? tokens.textMuted : tokens.text }}>
                         <div>{message.type}</div>
                         <div style={{ fontSize: 11, color: message.encrypted ? tokens.accentText : tokens.textMuted }}>{`${grouped(message.bytes, lang)} B${detail}`}</div>
                     </div>
                 );
                 return [
                     <div key={`a${position}`}>{fromClient ? text : null}</div>,
-                    <div key={`b${position}`} aria-hidden="true" style={{ textAlign: 'center', fontSize: 16, color: message.encrypted ? tokens.accent : tokens.textMuted }}>{fromClient ? '→' : '←'}</div>,
+                    <div key={`b${position}`} aria-hidden="true" className="flips" style={{ textAlign: 'center', fontSize: 16, color: message.encrypted ? tokens.accent : tokens.textMuted }}>{fromClient ? '→' : '←'}</div>,
                     <div key={`c${position}`}>{fromClient ? null : text}</div>,
                 ];
             })}
@@ -478,7 +478,7 @@ export function TlsLabApp({ tokens, index, load }) {
                                 </div>
                                 <div>{t('server name in clear text: {names}', { names: done.serverNames.join(separatorsOf(lang).list) || t('none') })}</div>
                                 <div style={{ color: done.secretNameOnWire ? tokens.textMuted : tokens.accentText }}>
-                                    {counted(t, lang, done.secretNameOnWire, msg('"secret.example" appears {count} time in the bytes sent'), msg('"secret.example" appears {count} times in the bytes sent'))}
+                                    {counted(lang, done.secretNameOnWire, plural('"secret.example" appears {count} time in the bytes sent', '"secret.example" appears {count} times in the bytes sent'))}
                                 </div>
                                 {done.ok ? (
                                     <div>

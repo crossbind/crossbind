@@ -21,8 +21,8 @@ function LibraryRow({ tokens, library }) {
             <a href={href(library.href)} className="lib-row" style={{ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 }}>
                 <span className="lib-name" style={{ color: tokens.text, fontWeight: 600, fontSize: 15 }}>{library.name}</span>
                 <span className="lib-summary">{library.summary}</span>
-                <span className="lib-version" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{library.version}</span>
-                <span className="lib-license" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>{license(library.license)}</span>
+                <span className="lib-version" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}><span className="ltr">{library.version}</span></span>
+                <span className="lib-license" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}><span className="ltr">{license(library.license)}</span></span>
             </a>
         </li>
     );

@@ -316,9 +316,9 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                     <div style={{ overflowX: 'auto' }}>
                                         <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12.5 }}>
                                             <thead>
-                                                <tr style={{ color: tokens.textMuted, textAlign: 'left' }}>
+                                                <tr style={{ color: tokens.textMuted, textAlign: 'start' }}>
                                                     {[msg('CORNER'), msg('MAP X, Y'), msg('LONGITUDE, LATITUDE')].map((head) => (
-                                                        <th key={head} style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1, fontWeight: 500, padding: '0 10px 6px 0' }}>
+                                                        <th key={head} style={{ fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1, fontWeight: 500, paddingBlock: '0 6px', paddingInline: '0 10px' }}>
                                                             {t(head)}
                                                         </th>
                                                     ))}
@@ -327,8 +327,8 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                             <tbody>
                                                 {info.corners.map((corner) => (
                                                     <tr key={corner.name} style={{ borderTop: `1px solid ${tokens.border}` }}>
-                                                        <td style={{ padding: '6px 10px 6px 0', color: tokens.textDim, whiteSpace: 'nowrap' }}>{moduleWord(t, corner.name)}</td>
-                                                        <td style={{ padding: '6px 10px 6px 0', fontFamily: tokens.mono, color: tokens.text, whiteSpace: 'nowrap' }}>
+                                                        <td style={{ paddingBlock: 6, paddingInline: '0 10px', color: tokens.textDim, whiteSpace: 'nowrap' }}>{moduleWord(t, corner.name)}</td>
+                                                        <td style={{ paddingBlock: 6, paddingInline: '0 10px', fontFamily: tokens.mono, color: tokens.text, whiteSpace: 'nowrap' }}>
                                                             {pair(t, short(corner.map[0], lang), short(corner.map[1], lang))}
                                                         </td>
                                                         <td style={{ padding: '6px 0', fontFamily: tokens.mono, color: tokens.accentText, whiteSpace: 'nowrap' }}>

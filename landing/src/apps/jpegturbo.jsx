@@ -78,7 +78,7 @@ function Rows({ tokens, rows }) {
             {rows.map(([name, value, highlight], position) => (
                 <div key={name} style={{ display: 'flex', justifyContent: 'space-between', gap: 14, padding: '7px 11px', borderTop: position ? `1px solid ${tokens.border}` : 'none', fontSize: 13 }}>
                     <span style={{ color: tokens.textMuted, whiteSpace: 'nowrap' }}>{name}</span>
-                    <span style={{ fontFamily: tokens.mono, fontSize: 12.5, color: highlight ? tokens.accentText : tokens.text, textAlign: 'right', overflowWrap: 'anywhere' }}>{value}</span>
+                    <span style={{ fontFamily: tokens.mono, fontSize: 12.5, color: highlight ? tokens.accentText : tokens.text, textAlign: 'end', overflowWrap: 'anywhere' }}>{value}</span>
                 </div>
             ))}
         </div>

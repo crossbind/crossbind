@@ -23,6 +23,40 @@
     align-items: center;
 }
 
+/* A right-to-left page (<html dir="rtl">, a language with dir: 'rtl') lays out from the right, as the styles say start
+   and end, not left and right. What reads left to right in every language stays so, each a run of its own: code, a
+   command, a file's name, an address and a control drawn to a picture's sides (.ltr). A chart or a map keeps its
+   picture's sides, each label's words in their own script's order. An arrow along the line turns round (.flips); one
+   in a translated string is the translation's to write. The rules follow the page's dir, not :dir(rtl), which the build
+   lowers to a list of :lang()s for the browsers the site serves: a page's language, not its direction. */
+[dir='rtl'] :is(pre, code, .ltr) {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+[dir='rtl'] svg {
+    direction: ltr;
+}
+
+[dir='rtl'] svg text {
+    unicode-bidi: plaintext;
+}
+
+[dir='rtl'] .flips {
+    display: inline-block;
+    scale: -1 1;
+}
+
+/* Arabic's letters rise above and hang below where Latin's stop, so its headlines open the site's tight 1.02-1.1 to
+   1.2, and no heading of it is tracked: the site's tracking is drawn for Latin. */
+h1:lang(ar) {
+    line-height: 1.2 !important;
+}
+
+:is(h1, h2, h3):lang(ar) {
+    letter-spacing: 0 !important;
+}
+
 /* The link row needs ~961px before it stops wrapping the header onto a second line, and a classic
    scrollbar takes another 17px of that. Up to 1100px it folds into a menu the header button opens,
    as a full-width column under the controls. */
@@ -224,14 +258,14 @@
     top: calc(var(--nav-h) + 28px);
 }
 
-/* The current step's bar sits left of the links, inside the list's own scroll box. */
+/* The current step's bar sits before the links, inside the list's own scroll box. */
 .tutorial-rail {
     grid-column: 1;
     display: flex;
     flex-direction: column;
     max-height: var(--tutorial-pane);
-    margin-left: -12px;
-    padding-left: 12px;
+    margin-inline-start: -12px;
+    padding-inline-start: 12px;
     overflow-y: auto;
 }
 
@@ -294,7 +328,7 @@
 }
 
 /* The contents inside the step menu: side by side where there is room, one scrolling list on a phone, its links
-   flush left as in the guide's menu. */
+   flush at the line's start as in the guide's menu. */
 .tutorial-contents {
     display: grid;
     grid-template-columns: repeat(var(--columns), 232px);
@@ -663,13 +697,13 @@ li > .map-link:hover {
         flex-direction: column;
         align-items: stretch !important;
         order: 10;
-        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
         padding: 6px 0 2px;
     }
 
     .nav-links[data-open='true'] a {
         justify-content: flex-start !important;
-        margin-left: 0 !important;
+        margin-inline-start: 0 !important;
     }
 
     .version-menu {
@@ -752,6 +786,7 @@ body {
     padding: 0;
     font-family:
         'Geist',
+        'Readex Pro Variable',
         -apple-system,
         BlinkMacSystemFont,
         sans-serif;
@@ -795,7 +830,7 @@ button {
     }
 
     .prompt-dialog .command-chip > button {
-        border-left: 0 !important;
+        border-inline-start: 0 !important;
     }
 
     .command-chip-address {
@@ -806,7 +841,7 @@ button {
 /* Off-screen until focused, so keyboard users can jump past the nav. */
 .skip-link {
     position: absolute;
-    left: 12px;
+    inset-inline-start: 12px;
     top: -60px;
     z-index: 20;
     padding: 10px 16px;
@@ -970,7 +1005,7 @@ button {
     }
 
     /* The mobile .tap-target rule centres a target's content, which is right for a button and
-       wrong for a menu: these links stay flush left, and keep the 44px height. */
+       wrong for a menu: these links stay flush at the line's start, and keep the 44px height. */
     .doc-side a {
         justify-content: flex-start !important;
     }
@@ -1015,7 +1050,7 @@ button {
 }
 
 .lib-row.package-row.is-nested {
-    padding-left: 26px;
+    padding-inline-start: 26px;
 }
 
 .lib-row.package-row.is-static:hover {

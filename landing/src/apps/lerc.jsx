@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -142,7 +142,7 @@ function Bar({ tokens, label, bytes, largest, highlight, note, onClick, selected
             className="tap-target"
             onClick={onClick}
             aria-pressed={selected}
-            style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
+            style={{ display: 'block', width: '100%', textAlign: 'start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
         >
             {body}
         </button>
@@ -388,7 +388,7 @@ export function LercInspectorApp({ tokens, index, load }) {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
                             <Stat tokens={tokens} size={26} accent value={info.codec} label={t('codec')} />
                             <Stat tokens={tokens} size={26} value={`${info.width} × ${info.height}`} label={info.depth > 1 ? t('{count} values per pixel', { count: info.depth }) : t('pixels')} />
-                            <Stat tokens={tokens} size={26} value={info.type} label={counted(t, lang, info.bands, msg('{count} band'), msg('{count} bands'))} />
+                            <Stat tokens={tokens} size={26} value={info.type} label={counted(lang, info.bands, plural('{count} band', '{count} bands'))} />
                             <Stat tokens={tokens} size={26} value={percent(info.validPixels / (info.width * info.height), lang)} label={t('of pixels hold a value')} />
                             <Stat tokens={tokens} size={26} value={storedWith(t, lang, info)} label={t('error it was stored with')} />
                         </div>
@@ -407,7 +407,7 @@ export function LercInspectorApp({ tokens, index, load }) {
                         <Meta tokens={tokens}>
                             {[
                                 t('header: values {low} to {high}', { low: short(info.zMin, lang), high: short(info.zMax, lang) }),
-                                info.masks === 0 ? t('no mask') : counted(t, lang, info.masks, msg('one validity mask'), msg('{count} validity masks')),
+                                info.masks === 0 ? t('no mask') : counted(lang, info.masks, plural('one validity mask', '{count} validity masks')),
                                 t('blob {size} B', { size: grouped(info.blobSize, lang) }),
                                 ...(shown ? [t('band {band} decoded in {ms} ms, {count} values', { band: shown.band + 1, ms: Math.round(shown.stats.ms), count: grouped(shown.stats.valid, lang) })] : []),
                             ].join(' · ')}

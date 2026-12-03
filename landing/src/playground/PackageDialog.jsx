@@ -75,7 +75,7 @@ function turboLook(tokens) {
         muted: TURBO.black,
         link: TURBO.black,
         tab: () => ({
-            background: 'none', border: 'none', borderRadius: 0, padding: '0 12px 0 0', color: TURBO.black,
+            background: 'none', border: 'none', borderRadius: 0, padding: 0, paddingInlineEnd: 12, color: TURBO.black,
         }),
         tabLabel: (label, count, selected) => `${selected ? '(•)' : '( )'} ${label} ${count}`,
         add: (added) => ({ label: added ? '[X]' : '[ ]', style: { border: 'none', borderRadius: 0, color: TURBO.black } }),
@@ -101,7 +101,7 @@ function Usage({ look, pkg }) {
                     {copied ? t('Copied') : t('Copy')}
                 </button>
             </div>
-            <div style={{
+            <div className="ltr" style={{
                 fontFamily: look.code.mono, fontSize: 12.5, padding: '9px 12px', whiteSpace: 'pre', overflowX: 'auto', ...look.usage,
             }}
             >
@@ -251,7 +251,7 @@ export default function PackageDialog({
                 {/* Turbo Vision's close box, last so the dialog still opens with the search focused. */}
                 {turbo && (
                     <button type="button" onClick={onClose} aria-label={t('Close')} className="turbo-close" style={{
-                        position: 'absolute', left: 8, top: -14, padding: '0 4px', border: 'none', color: TURBO.white, font: 'inherit', lineHeight: 'inherit', whiteSpace: 'pre', cursor: 'pointer',
+                        position: 'absolute', insetInlineStart: 8, top: -14, padding: '0 4px', border: 'none', color: TURBO.white, font: 'inherit', lineHeight: 'inherit', whiteSpace: 'pre', cursor: 'pointer',
                     }}
                     >
                         [<span>■</span>]

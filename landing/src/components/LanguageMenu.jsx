@@ -33,7 +33,7 @@ export default function LanguageMenu({ tokens, path }) {
                 </>
             )}
             className="language-menu"
-            panelStyle={{ left: 'auto', right: 0 }}
+            panelStyle={{ insetInlineStart: 'auto', insetInlineEnd: 0 }}
         >
             <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                 {LANGUAGES.map(({ code, name }) => (

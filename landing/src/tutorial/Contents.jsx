@@ -10,7 +10,7 @@ import { contentsColumns } from '../../../tooling/learn/src/sections.js';
 
 const HEADING = { margin: '10px 0 3px' };
 const FIRST_HEADING = { margin: '0 0 3px' };
-const LINK = { padding: '2px 0 2px 10px' };
+const LINK = { paddingBlock: 2, paddingInline: '10px 0' };
 const CURRENT = { ...LINK, fontWeight: 600 };
 
 function Sections({ tokens, sections, path }) {

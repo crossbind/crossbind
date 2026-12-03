@@ -8,9 +8,10 @@ const LIGHT_ACCENT = '#166534';
 const LIGHT_BLUE = '#1e6bb8';
 const LIGHT_VIOLET = '#6d28d9';
 
-// "Geist Sans" is the family name @fontsource ships; Google Fonts called the same face "Geist".
-const SANS_FACES = '"Geist Sans", "Geist", -apple-system, BlinkMacSystemFont';
-const MONO_FACES = '"Geist Mono", ui-monospace';
+// "Geist Sans" is the family name @fontsource ships; Google Fonts called the same face "Geist". Arabic's letters come
+// from Readex Pro, whose face (fonts.css) holds them alone, so it follows Geist on every page.
+const SANS_FACES = '"Geist Sans", "Geist", "Readex Pro Variable", -apple-system, BlinkMacSystemFont';
+const MONO_FACES = '"Geist Mono", "Readex Pro Variable", ui-monospace';
 const SANS = `${SANS_FACES}, sans-serif`;
 const MONO = `${MONO_FACES}, monospace`;
 // Geist has Latin letters alone, so a page in another script names the system's fonts for it before the generic

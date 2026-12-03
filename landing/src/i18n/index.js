@@ -1,7 +1,8 @@
 // The site's languages. English pages sit at the root and every other language under /<code>/. A page joins a
 // language only once all of it is translated, and a language joins the site only once every page is in it, so a reader
 // never lands on a half-translated page nor follows a link out of their language (test/i18n.test.mjs). `locale` writes
-// a date the language's way. Must stay importable from Node with no JSX: vite.config.js reads it.
+// a date the language's way; `dir: 'rtl'` lays out from the right a language whose script runs from the right. Must stay
+// importable from Node with no JSX: vite.config.js reads it.
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'de', name: 'Deutsch', locale: 'de' },
@@ -16,6 +17,7 @@ export const DEFAULT_LANGUAGE = 'en';
 
 // How a language writes numbers and dates: 1,234 in English, 1.234 in Turkish.
 export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).locale;
+export const directionOf = (lang) => LANGUAGES.find(({ code }) => code === lang)?.dir;
 
 // Whether a count takes a noun's singular, by the language's own rule: 1 alone in English and Turkish, 0 and 1 in French,
 // 1 and 1,5 in Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`. CLDR files
@@ -24,6 +26,34 @@ export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).lo
 const ZERO_IS_PLURAL = new Set(['pt-BR']);
 export const isSingular = (lang, count) =>
     !(count === 0 && ZERO_IS_PLURAL.has(lang)) && new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
+
+// A language whose count's noun takes a form for each of its CLDR plural categories, where a singular and a plural are
+// too few: Arabic's zero, one, two, few, many and other. Its catalog holds a count's forms under the English plural.
+// A language opts in here before its first string, so scripts/site/i18n.mjs asks for the forms. French, Spanish and
+// Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two.
+const PLURAL_FORMS = new Set();
+export const hasPluralForms = (lang) => PLURAL_FORMS.has(lang);
+export const pluralCategoriesOf = (locale) => new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
+
+// A count's noun as a page marks it, its English singular and plural: plural('{count} file', '{count} files').
+// test/i18n.test.mjs and scripts/site/i18n.mjs find the pair by this call.
+export const plural = (one, other) => Object.freeze({ one, other });
+
+// A count's form in a language that writes its plural forms: its category's, never another's, so a missing one throws.
+export function formOf(forms, locale, count) {
+    const category = new Intl.PluralRules(locale).select(count);
+    if (typeof forms?.[category] !== 'string') throw new Error(`${JSON.stringify(forms)} has no "${category}" form, which ${count} takes.`);
+    return forms[category];
+}
+
+// The words a count takes, filled with `values` as translate's are: its singular's translation or its plural's, by the
+// language's rule, or in a language that writes its plural forms, the form of the count's category. Every count picks
+// its form here; counted (apps/controls.jsx) fills in the count in the language's digits.
+export function translateCount(lang, count, { one, other }, values) {
+    if (!PLURAL_FORMS.has(lang)) return translate(lang, isSingular(lang, count) ? one : other, values);
+    const form = formOf(catalogOf(lang).messages[other], localeOf(lang), count);
+    return values ? fillIn(form, values, lang) : form;
+}
 
 // What a language writes where the code joins what it shows: between a list's items, "Web and Node.js, Android, iOS";
 // between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; between a label and its
@@ -113,7 +143,21 @@ const shown = (value, lang) => {
     if (typeof value === 'function') return value(lang);
     return Array.isArray(value) ? value.join(separatorsOf(lang).list) : String(value);
 };
-const fillIn = (text, values, lang) => text.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? shown(values[name], lang) : whole));
+// On a right-to-left page a filled-in value, and each item of a list, is a run of its own between U+2068 and U+2069, so
+// a number, a name or an English word keeps its order and leaves the sentence's alone. In inline code or a link's
+// address it stays bare: a copied command or a followed link carries no marks.
+const [FSI, PDI] = ['\u2068', '\u2069'];
+const KEPT_OR_PLACEHOLDER = /(`[^`]*`|\]\([^)\s]*\))|\{(\w+)\}/g;
+export function fillIn(text, values, lang, direction = directionOf(lang)) {
+    const bare = (part) => part.replace(/\{(\w+)\}/g, (whole, name) => (name in values ? shown(values[name], lang) : whole));
+    if (direction !== 'rtl') return bare(text);
+    const isolated = (value) => `${FSI}${shown(value, lang)}${PDI}`;
+    return text.replace(KEPT_OR_PLACEHOLDER, (whole, kept, name) => {
+        if (kept) return bare(kept);
+        if (!(name in values)) return whole;
+        return Array.isArray(values[name]) ? values[name].map(isolated).join(separatorsOf(lang).list) : isolated(values[name]);
+    });
+}
 
 export function translate(lang, text, values) {
     const own = (lang === DEFAULT_LANGUAGE ? undefined : catalogOf(lang).messages[text]) ?? text;

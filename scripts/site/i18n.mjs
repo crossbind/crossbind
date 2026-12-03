@@ -10,8 +10,10 @@ import { CHANGELOG_FILE, NOTES_DIRECTORY, sectionHash, splitChangelog } from '..
 // (releases/crossbind/<code>/<version>.md). docs/playbooks/adding-a-site-language.md walks through it.
 //
 //   status <code>                   what the language still lacks: strings, notes and the wiring
-//   keys <code> <catalog>           the English a catalog of the language lacks, a JSON array in the reference's order
-//   write <code> <catalog> <json>   writes that array's translations (null keeps a string as written) into the catalog
+//   keys <code> <catalog>           the English a catalog of the language lacks, a JSON array in the reference's order;
+//                                   in a language that writes its plural forms, a count's plural as { key, forms }
+//   write <code> <catalog> <json>   writes that array's translations (null keeps a string as written, an object of
+//                                   forms stands for a { key, forms }) into the catalog
 //   notes <code> <dir>              writes each changelog section the language lacks, in English, to <dir>/<version>.md
 //   note <code> <file or dir>       writes translated sections, "summary: ..." then the body, as the language's notes
 //   scaffold <code>                 starts a language: its index modules, GLOSSARY.md and 404 page
@@ -49,6 +51,69 @@ export function problemOf(english, translation) {
     return actual === expected ? null : `keeps "${actual}" of "${expected}"`;
 }
 
+// A literal's body as the string it writes, its escapes read as JSON reads them: an escaped single quote is a single
+// quote, and a double quote it holds bare, as a single-quoted literal may, is escaped.
+export const unquote = (body) =>
+    JSON.parse(
+        `"${body.replace(/\\(.)|"/g, (whole, escaped) => {
+            if (escaped === undefined) return '\\"';
+            return escaped === "'" ? "'" : whole;
+        })}"`,
+    );
+
+// A count's noun as a page marks it, plural('{count} file', '{count} files') (landing/src/i18n/index.js): its English
+// singular and plural.
+const PLURAL = /\bplural\(\s*(['"])((?:\\.|(?!\1).)*)\1\s*,\s*(['"])((?:\\.|(?!\3).)*)\3\s*,?\s*\)/g;
+export const pluralsIn = (source) => [...source.matchAll(PLURAL)].map((match) => ({ one: unquote(match[2]), other: unquote(match[4]) }));
+
+// The site's sources and @crossbind/learn's (the playground's and the tutorial's words): every .js and .jsx file but the
+// catalogs themselves and the samples, which are code. landing/test/i18n.test.mjs reads what they mark.
+export function siteSources() {
+    const sourcesIn = (dir) =>
+        fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+            if (entry.isDirectory()) return ['i18n', 'samples'].includes(entry.name) ? [] : sourcesIn(path.join(dir, entry.name));
+            return /\.jsx?$/.test(entry.name) ? [fs.readFileSync(path.join(dir, entry.name), 'utf8')] : [];
+        });
+    return [path.join(LANDING, 'src'), path.join(REPOSITORY_ROOT, 'tooling', 'learn', 'src')].flatMap(sourcesIn);
+}
+
+// Why an entry cannot stand for a count's English plural in a language that writes its plural forms, or null when it
+// can: an object with a form for each of the language's CLDR plural categories and no other, each keeping the
+// English's placeholders, inline code and link targets.
+export function formsProblemOf(english, forms, categories) {
+    if (!forms || typeof forms !== 'object' || Array.isArray(forms)) return `is not an object of its forms: ${categories.join(', ')}`;
+    const lacking = categories.filter((category) => !Object.hasOwn(forms, category));
+    if (lacking.length) return `lacks its ${lacking.join(', ')} form${lacking.length > 1 ? 's' : ''}`;
+    const extra = Object.keys(forms).filter((category) => !categories.includes(category));
+    if (extra.length) return `has a ${extra.join(', ')} form, which the language lacks`;
+    for (const category of categories) {
+        const problem = problemOf(english, forms[category]);
+        if (problem) return `its ${category} form ${problem}`;
+    }
+    return null;
+}
+
+// The keys a language's catalog holds, in the reference's order: every key of the reference's, but where the language
+// writes its plural forms (`categories`), a count's English singular, as the entry of its plural holds every form.
+export function neededKeysOf(referenceKeys, { plurals = [], categories } = {}) {
+    if (!categories) return referenceKeys;
+    const singulars = new Set(plurals.map(({ one }) => one));
+    return referenceKeys.filter((key) => !singulars.has(key));
+}
+
+// What a language's catalog lacks of the keys it holds: a key with no entry, and where the language writes its plural
+// forms, a count's English plural whose entry is not every form, as { key, forms }.
+export function lackingOf(referenceKeys, own, forms = {}) {
+    const others = new Set(forms.categories ? forms.plurals.map(({ other }) => other) : []);
+    return neededKeysOf(referenceKeys, forms).flatMap((key) => {
+        if (!others.has(key)) return Object.hasOwn(own, key) ? [] : [key];
+        return formsProblemOf(key, own[key], forms.categories) ? [{ key, forms: forms.categories }] : [];
+    });
+}
+
+// The strings a lacking list asks for: a key's, or one for each form a count's noun takes.
+const textsOf = (lacking) => lacking.flatMap((item) => (typeof item === 'string' ? [item] : item.forms.map(() => item.key)));
+
 // A character a reader cannot tell from a space, or cannot see at all (a no-break space, a soft hyphen, a direction
 // mark), is written as its escape, so the catalog shows it.
 const INVISIBLE = /(?! )[\p{Zs}\p{Zl}\p{Zp}\p{Cf}]/gu;
@@ -66,13 +131,18 @@ export function literal(text) {
 }
 
 const propertyOf = (key) => (/^[A-Za-z_$][\w$]*$/.test(key) ? key : literal(key));
-const entryOf = ([key, value]) => {
-    const line = `    ${propertyOf(key)}: ${literal(value)},`;
-    return line.length <= WIDTH ? line : `    ${propertyOf(key)}:\n        ${literal(value)},`;
+// A count's forms are an object under its key, one level in.
+const entryOf = ([key, value], indent = '    ') => {
+    if (typeof value === 'object') {
+        return [`${indent}${propertyOf(key)}: {`, ...Object.entries(value).map((form) => entryOf(form, `${indent}    `)), `${indent}},`].join('\n');
+    }
+    const line = `${indent}${propertyOf(key)}: ${literal(value)},`;
+    return line.length <= WIDTH ? line : `${indent}${propertyOf(key)}:\n${indent}    ${literal(value)},`;
 };
 
-// A catalog module: its comment, then its strings keyed by the English.
-export const renderCatalog = (header, entries) => `${header ? `${header}\n` : ''}export default {\n${entries.map(entryOf).join('\n')}\n};\n`;
+// A catalog module: its comment, then its strings, and a count's forms, keyed by the English.
+export const renderCatalog = (header, entries) =>
+    `${header ? `${header}\n` : ''}export default {\n${entries.map((entry) => entryOf(entry)).join('\n')}\n};\n`;
 
 const commentOf = (source) => /^(?:\/\/.*\n)+/.exec(source)?.[0].trimEnd() ?? '';
 
@@ -110,49 +180,76 @@ const modulesOf = (code) => {
 export const catalogsOf = (code) => modulesOf(code).filter((name) => path.posix.basename(name) !== 'index.js');
 const indexModulesOf = (code) => modulesOf(code).filter((name) => path.posix.basename(name) === 'index.js');
 
+// A catalog's entry: a string, or a count's forms.
+const isEntry = (value) =>
+    typeof value === 'string' || (value && typeof value === 'object' && Object.values(value).every((form) => typeof form === 'string'));
+
 async function readCatalog(code, catalog) {
     const file = path.join(I18N, code, catalog);
     if (!fs.existsSync(file)) return null;
     const { default: strings } = await import(pathToFileURL(file).href);
-    if (!strings || typeof strings !== 'object' || Object.values(strings).some((value) => typeof value !== 'string')) {
-        throw new Error(`${relative(file)} is not a catalog: its default export is not an object of strings.`);
+    if (!strings || typeof strings !== 'object' || !Object.values(strings).every(isEntry)) {
+        throw new Error(`${relative(file)} is not a catalog: its default export is not an object of strings and counts' forms.`);
     }
     return strings;
 }
 
+// Where the language writes its plural forms (PLURAL_FORMS in landing/src/i18n/index.js), its CLDR plural categories
+// and the counts' nouns the site marks; else nothing, and a count's noun is a string for its singular and one for its
+// plural.
+async function formsOf(code) {
+    const { hasPluralForms, pluralCategoriesOf } = await import(pathToFileURL(path.join(I18N, 'index.js')).href);
+    return hasPluralForms(code) ? { categories: pluralCategoriesOf(code), plurals: pluralsIn(siteSources().join('\n')) } : {};
+}
+
 // The keys a catalog of the language lacks, in the reference's order.
-async function lackingKeys(code, catalog) {
+async function lackingKeys(code, catalog, forms) {
     if (!catalogsOf(REFERENCE).includes(catalog)) throw new Error(`${catalog} is not one of ${REFERENCE}'s catalogs; status lists them.`);
     const reference = await readCatalog(REFERENCE, catalog);
     const own = (await readCatalog(code, catalog)) ?? {};
-    return { reference, own, lacking: Object.keys(reference).filter((key) => !Object.hasOwn(own, key)) };
+    return { reference, own, lacking: lackingOf(Object.keys(reference), own, forms) };
 }
 
 async function keys(code, catalog) {
     assertCode(code);
-    const { reference, lacking } = await lackingKeys(code, catalog);
+    const { reference, lacking } = await lackingKeys(code, catalog, await formsOf(code));
     process.stdout.write(`${JSON.stringify(lacking, null, 1)}\n`);
     const asWritten = lacking.flatMap((key, index) => (reference[key] === key ? [index] : []));
-    log(`${lacking.length} strings, ${wordsIn(lacking)} words, to translate in ${catalog}.`);
+    log(`${textsOf(lacking).length} strings, ${wordsIn(textsOf(lacking))} words, to translate in ${catalog}.`);
     if (asWritten.length) log(`${REFERENCE} keeps these as written (names, commands): ${asWritten.join(', ')}. null keeps one as written.`);
+    if (lacking.some((item) => typeof item !== 'string')) {
+        log("A { key, forms } takes an object with a form for each category, each keeping the English's placeholders.");
+    }
 }
 
 async function write(code, catalog, file) {
     assertCode(code);
-    const { reference, own, lacking } = await lackingKeys(code, catalog);
+    const forms = await formsOf(code);
+    const { reference, own, lacking } = await lackingKeys(code, catalog, forms);
     const values = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!Array.isArray(values) || values.length !== lacking.length) {
         throw new Error(
             `${catalog} lacks ${lacking.length} strings, and ${file} holds ${Array.isArray(values) ? values.length : 'no array of'} translations.`,
         );
     }
-    const translations = Object.fromEntries(lacking.map((key, index) => [key, values[index] ?? key]));
-    const problems = lacking.flatMap((key, index) => {
-        const problem = problemOf(key, translations[key]);
-        return problem ? [`  ${index}: ${key}\n     ${problem}`] : [];
+    const keyOf = (item) => (typeof item === 'string' ? item : item.key);
+    const problems = lacking.flatMap((item, index) => {
+        const problem = typeof item === 'string' ? problemOf(item, values[index] ?? item) : formsProblemOf(item.key, values[index], item.forms);
+        return problem ? [`  ${index}: ${keyOf(item)}\n     ${problem}`] : [];
     });
-    if (problems.length) throw new Error(`${problems.length} translations lose their English's placeholders, code or links:\n${problems.join('\n')}`);
-    const { entries, dropped } = mergeCatalog(Object.keys(reference), own, translations);
+    if (problems.length) {
+        throw new Error(`${problems.length} translations lose their English's placeholders, code or links, or a form:\n${problems.join('\n')}`);
+    }
+    // A count's forms are written in the order of the language's categories.
+    const translations = Object.fromEntries(
+        lacking.map((item, index) => [
+            keyOf(item),
+            typeof item === 'string'
+                ? (values[index] ?? item)
+                : Object.fromEntries(item.forms.map((category) => [category, values[index][category]])),
+        ]),
+    );
+    const { entries, dropped } = mergeCatalog(neededKeysOf(Object.keys(reference), forms), own, translations);
     const target = path.join(I18N, code, catalog);
     const header = fs.existsSync(target)
         ? commentOf(fs.readFileSync(target, 'utf8'))
@@ -301,6 +398,13 @@ export function glossaryOf(referenceGlossary, code) {
     ].join('\n');
 }
 
+// The English not-found page in a new language, for its translator to put in its words: its language, its link home, and
+// its direction where its script runs from the right, as LANGUAGES' `dir` will be.
+export function notFoundPageOf(english, code) {
+    const direction = new Intl.Locale(code).getTextInfo().direction === 'rtl' ? ' dir="rtl"' : '';
+    return english.replace('<html lang="en">', `<html lang="${code}"${direction}>`).replace('<a href="/">', `<a href="/${code}/">`);
+}
+
 function scaffold(code) {
     assertCode(code);
     const folder = path.join(I18N, code);
@@ -315,20 +419,22 @@ function scaffold(code) {
     const notFound = path.join(LANDING, 'public', code, '404.html');
     fs.mkdirSync(path.dirname(notFound), { recursive: true });
     const english = fs.readFileSync(path.join(LANDING, 'public', '404.html'), 'utf8');
-    fs.writeFileSync(notFound, english.replace('<html lang="en">', `<html lang="${code}">`).replace('<a href="/">', `<a href="/${code}/">`));
+    fs.writeFileSync(notFound, notFoundPageOf(english, code));
     log(`Started ${code}: ${relative(folder)}'s index modules and GLOSSARY.md, and ${relative(notFound)} in English to translate.`);
     log(`Next: status ${code}.`);
 }
 
 async function status(code) {
     assertCode(code);
+    const forms = await formsOf(code);
     const catalogs = await Promise.all(
         catalogsOf(REFERENCE).map(async (catalog) => {
-            const { reference, own, lacking } = await lackingKeys(code, catalog);
-            return { catalog, lacking, unused: Object.keys(own).filter((key) => !Object.hasOwn(reference, key)) };
+            const { reference, own, lacking } = await lackingKeys(code, catalog, forms);
+            const needed = new Set(neededKeysOf(Object.keys(reference), forms));
+            return { catalog, lacking, unused: Object.keys(own).filter((key) => !needed.has(key)) };
         }),
     );
-    const strings = catalogs.flatMap(({ lacking }) => lacking);
+    const strings = catalogs.flatMap(({ lacking }) => textsOf(lacking));
     const complete = catalogs.filter(({ lacking, unused }) => !lacking.length && !unused.length).length;
     const sections = sectionsToTranslate(code);
     const { LANGUAGES } = await import(pathToFileURL(path.join(I18N, 'index.js')).href);
@@ -351,7 +457,7 @@ async function status(code) {
         `catalogs: ${complete} of ${catalogs.length} complete; ${strings.length} strings, ${wordsIn(strings)} words, to translate`,
         ...catalogs
             .filter(({ lacking }) => lacking.length)
-            .map(({ catalog, lacking }) => `  ${catalog}: ${lacking.length} strings, ${wordsIn(lacking)} words`),
+            .map(({ catalog, lacking }) => `  ${catalog}: ${textsOf(lacking).length} strings, ${wordsIn(textsOf(lacking))} words`),
         ...catalogs
             .filter(({ unused }) => unused.length)
             .map(({ catalog, unused }) => `  ${catalog}: ${unused.length} no longer used, which write drops`),

@@ -46,7 +46,7 @@ function RowLink({ row, style, children, ...events }) {
     return <a href={localize(href)} className="map-link" style={style} {...events}>{children}</a>;
 }
 
-function FlowNode({ tokens, row, lead, active, onHover, left, width, centre }) {
+function FlowNode({ tokens, row, lead, active, onHover, start, width, centre }) {
     const { t } = useI18n();
 
     return (
@@ -56,7 +56,7 @@ function FlowNode({ tokens, row, lead, active, onHover, left, width, centre }) {
             onMouseLeave={() => onHover(false)}
             style={{
                 position: 'absolute',
-                left,
+                insetInlineStart: start,
                 width,
                 top: centre - NODE_HEIGHT / 2,
                 height: NODE_HEIGHT,
@@ -99,7 +99,7 @@ function PlatformFlow({ tokens }) {
 
     return (
         <div className="platform-flow" style={{ height: FLOW_HEIGHT }}>
-            <svg viewBox={`0 0 1000 ${FLOW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
+            <svg className="flips" viewBox={`0 0 1000 ${FLOW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
                 {sourceCentres.map((y, index) => (
                     <path key={`in-${index}`} d={inPath(y, index, sources.rows.length)} fill="none" vectorEffect="non-scaling-stroke" style={pathStyle(`in-${index}`)} />
                 ))}
@@ -113,7 +113,7 @@ function PlatformFlow({ tokens }) {
                     key={row.title}
                     tokens={tokens}
                     row={row}
-                    left={0}
+                    start={0}
                     width={percent(EDGES.sourceEnd)}
                     centre={sourceCentres[index]}
                     active={active === `in-${index}`}
@@ -140,7 +140,7 @@ function PlatformFlow({ tokens }) {
 
             <div style={{
                 position: 'absolute',
-                left: percent(EDGES.hubStart),
+                insetInlineStart: percent(EDGES.hubStart),
                 width: percent(EDGES.hubEnd - EDGES.hubStart),
                 top: '50%',
                 transform: 'translateY(-50%)',
@@ -171,7 +171,7 @@ function PlatformFlow({ tokens }) {
                     key={row.title}
                     tokens={tokens}
                     row={row}
-                    left={percent(EDGES.outputStart)}
+                    start={percent(EDGES.outputStart)}
                     width={percent(1000 - EDGES.outputStart)}
                     centre={outputCentres[index]}
                     active={active === `out-${index}`}
@@ -189,7 +189,7 @@ function PlatformFlow({ tokens }) {
 
 function Arrow({ tokens }) {
     return (
-        <svg className="platform-map-arrow" width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true" style={{ color: tokens.textMuted }}>
+        <svg className="platform-map-arrow flips" width="40" height="16" viewBox="0 0 40 16" fill="none" aria-hidden="true" style={{ color: tokens.textMuted }}>
             <path d="M2 8h34M30 2l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeOpacity="0.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
     );

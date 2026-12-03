@@ -52,12 +52,12 @@ function Row({
                     justifyContent: 'space-between',
                     gap: 8,
                     padding: tokens.rowPadding ?? '6px 10px',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     color: active ? (tokens.rowActiveText ?? tokens.text) : tokens.textDim,
                     cursor: onSelect ? 'pointer' : 'default',
                 }}
             >
-                <span style={{ fontFamily: tokens.mono, fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+                <span className="ltr" style={{ fontFamily: tokens.mono, fontSize: 12.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
                 <span style={{ fontSize: 11.5, color: active ? (tokens.rowActiveText ?? tokens.textMuted) : tokens.textMuted, whiteSpace: 'nowrap' }}>{note}</span>
             </Item>
             {onRemove && (
@@ -89,7 +89,7 @@ function NewFile({
     };
     return (
         <form onSubmit={submit} style={{ padding: '4px 10px 8px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: tokens.mono, fontSize: 12.5, color: tokens.textMuted }}>
+            <label className="ltr" style={{ display: 'flex', alignItems: 'center', gap: 4, fontFamily: tokens.mono, fontSize: 12.5, color: tokens.textMuted }}>
                 native/
                 <input
                     ref={input}

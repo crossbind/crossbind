@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { msg } from '../../i18n/index.js';
+import { plural } from '../../i18n/index.js';
 import AppCard, { Failure, RunButton, useNativeTask } from '../AppCard.jsx';
 import { counted, marked, Meta, Placeholder, SecondaryButton, Stat } from '../controls.jsx';
 import { LicenseNote, once, Stats, withPlainErrors } from './shared.jsx';
@@ -179,7 +179,7 @@ export function SqlRouting({ tokens, index, load }) {
                         </RunButton>
                         {closed.size ? (
                             <SecondaryButton tokens={tokens} disabled={busy} onClick={reopen}>
-                                {counted(t, lang, closed.size, msg('Reopen {count} street'), msg('Reopen {count} streets'))}
+                                {counted(lang, closed.size, plural('Reopen {count} street', 'Reopen {count} streets'))}
                             </SecondaryButton>
                         ) : null}
                     </div>
@@ -210,12 +210,12 @@ export function SqlRouting({ tokens, index, load }) {
                                     size={24}
                                     accent
                                     value={`${marked(done.fastest.cost, lang)} min`}
-                                    label={counted(t, lang, done.fastest.ids.length, msg('fastest, {count} street'), msg('fastest, {count} streets'))}
+                                    label={counted(lang, done.fastest.ids.length, plural('fastest, {count} street', 'fastest, {count} streets'))}
                                 />
                                 <Stat
                                     tokens={tokens}
                                     size={24}
-                                    value={counted(t, lang, done.fewest.ids.length, msg('{count} street'), msg('{count} streets'))}
+                                    value={counted(lang, done.fewest.ids.length, plural('{count} street', '{count} streets'))}
                                     label={t('fewest, {minutes} min', { minutes: marked(done.fewest.minutes, lang) })}
                                 />
                                 <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('both routes')} />

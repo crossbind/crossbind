@@ -42,7 +42,7 @@ function Heading({ tokens, id, level, text }) {
 function List({ tokens, ordered, items }) {
     const Tag = ordered ? 'ol' : 'ul';
     return (
-        <Tag style={{ paddingLeft: 22, margin: '0 0 18px', color: tokens.textDim, fontSize: 14.5, lineHeight: 1.7 }}>
+        <Tag style={{ paddingInlineStart: 22, margin: '0 0 18px', color: tokens.textDim, fontSize: 14.5, lineHeight: 1.7 }}>
             {items.map((item, i) => (
                 <li key={`${i}-${item}`} style={{ marginBottom: 6 }}>{inline(item, tokens)}</li>
             ))}
@@ -61,7 +61,7 @@ function Callout({
             padding: '14px 18px',
             background: tokens.panel,
             border: `1px solid ${tokens.border}`,
-            borderLeft: `3px solid ${accent}`,
+            borderInlineStart: `3px solid ${accent}`,
             borderRadius: 8,
             fontSize: 14,
             lineHeight: 1.65,
@@ -89,7 +89,7 @@ function Table({ tokens, head, rows }) {
                             <th
                                 key={cell}
                                 style={{
-                                    textAlign: 'left',
+                                    textAlign: 'start',
                                     fontFamily: tokens.mono,
                                     fontSize: 11,
                                     fontWeight: 500,
@@ -98,7 +98,8 @@ function Table({ tokens, head, rows }) {
                                     // `/opfs/`) whose casing is the meaning.
                                     color: tokens.textMuted,
                                     borderBottom: `1px solid ${tokens.borderStrong}`,
-                                    padding: '8px 14px 8px 0',
+                                    paddingBlock: 8,
+                                    paddingInline: '0 14px',
                                     whiteSpace: 'nowrap',
                                 }}
                             >
@@ -114,7 +115,8 @@ function Table({ tokens, head, rows }) {
                                 <td
                                     key={`${j}-${cell}`}
                                     style={{
-                                        padding: '9px 14px 9px 0',
+                                        paddingBlock: 9,
+                                        paddingInline: '0 14px',
                                         borderBottom: `1px solid ${tokens.border}`,
                                         color: tokens.textDim,
                                         verticalAlign: 'top',
@@ -146,7 +148,7 @@ function Entries({ tokens, items }) {
                     <dt style={{ marginBottom: 5, fontSize: 14.5, fontWeight: 600, lineHeight: 1.55, color: tokens.text }}>
                         {inline(item.name, tokens, NAME_CODE)}
                         {item.type && (
-                            <span style={{ marginLeft: 10, fontFamily: tokens.mono, fontSize: 12.5, fontWeight: 400, color: tokens.textMuted }}>
+                            <span style={{ marginInlineStart: 10, fontFamily: tokens.mono, fontSize: 12.5, fontWeight: 400, color: tokens.textMuted }}>
                                 {item.type}
                             </span>
                         )}
@@ -154,7 +156,7 @@ function Entries({ tokens, items }) {
                     <dd style={{ margin: 0, fontSize: 14.5, lineHeight: 1.7, color: tokens.textDim }}>{inline(item.text, tokens)}</dd>
                     {item.default && (
                         <dd style={{ margin: '3px 0 0', fontSize: 13.5, lineHeight: 1.6, color: tokens.textDim }}>
-                            <span style={{ marginRight: 8, fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.3, color: tokens.textMuted }}>
+                            <span style={{ marginInlineEnd: 8, fontFamily: tokens.mono, fontSize: 11.5, letterSpacing: 0.3, color: tokens.textMuted }}>
                                 {t('Default')}
                             </span>
                             {inline(item.default, tokens)}

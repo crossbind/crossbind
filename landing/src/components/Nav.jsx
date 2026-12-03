@@ -140,13 +140,13 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                 {BRAND}
             </a>
 
-            {/* Up to 1100px this row folds into the menu the button at the right opens, the version menu included. */}
+            {/* Up to 1100px this row folds into the menu the button at its end opens, the version menu included. */}
             <nav
                 id="site-nav"
                 className="nav-links"
                 aria-label="Site"
                 data-open={menuOpen ? 'true' : 'false'}
-                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, flexGrow: 1, marginLeft: 'var(--nav-gap)' }}
+                style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4, flexGrow: 1, marginInlineStart: 'var(--nav-gap)' }}
             >
                 <DocsMenu tokens={tokens} path={path} active={DOCS_PREFIXES.some((prefix) => isUnder(path, prefix))} />
                 <EcosystemMenu tokens={tokens} path={path} active={ECOSYSTEM_PREFIXES.some((prefix) => isUnder(path, prefix))} />
@@ -170,7 +170,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                 <LanguageMenu tokens={tokens} path={path} />
             </nav>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginInlineStart: 'auto' }}>
                 <button
                     type="button"
                     className="tap-target nav-button"

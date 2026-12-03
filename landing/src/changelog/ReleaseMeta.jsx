@@ -13,8 +13,10 @@ function MetaLink({
             className="tap-target"
             style={{ color: tokens.accentText, textDecoration: 'underline', textUnderlineOffset: 3 }}
         >
-            {children}
-            {external ? ' ↗' : ''}
+            <span>
+                {children}
+                {external ? <> <span className="flips">↗</span></> : null}
+            </span>
         </a>
     );
 }

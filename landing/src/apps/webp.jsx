@@ -106,7 +106,7 @@ function Compare({ tokens, originalUrl, webpUrl, width, height }) {
     const size = zoom === 'fit' ? { width: '100%' } : { width: width * Number(zoom), maxWidth: 'none' };
     const rendering = zoom === 'fit' ? 'auto' : 'pixelated';
     return (
-        <div>
+        <div className="ltr">
             <div style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, overflow: 'auto', maxHeight: 460, ...checkerboard(tokens) }}>
                 <div style={{ position: 'relative', ...size, aspectRatio: `${width} / ${height}` }}>
                     <img src={webpUrl} alt={t('The decoded WebP')} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', imageRendering: rendering }} />
