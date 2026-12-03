@@ -7,6 +7,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'es', name: 'Español', locale: 'es' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
+    { code: 'ja', name: '日本語', locale: 'ja-JP' },
     { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
 export const DEFAULT_LANGUAGE = 'en';
@@ -24,8 +25,12 @@ export const isSingular = (lang, count) =>
 
 // What a language writes where the code joins what it shows: between a list's items, "Web and Node.js, Android, iOS";
 // between the parts of one description, "photo.jpg, 640×480"; where English puts a semicolon; after a sentence that
-// another follows; and between two words. Chinese writes 、，；。 and nothing.
-const SEPARATORS = Object.freeze({ 'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', stop: '。', word: '' }) });
+// another follows; and between two words. Chinese writes 、，；。 and nothing; Japanese 、 between items and parts, and
+// 。 where English puts a semicolon, which Japanese keeps for English text alone.
+const SEPARATORS = Object.freeze({
+    ja: Object.freeze({ list: '、', clause: '、', semicolon: '。', stop: '。', word: '' }),
+    'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', stop: '。', word: '' }),
+});
 const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', stop: '. ', word: ' ' });
 export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 
@@ -33,6 +38,7 @@ export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
 const LOADERS = Object.freeze({
     es: () => import('./es/index.js'),
+    ja: () => import('./ja/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),
     tr: () => import('./tr/index.js'),
     'zh-CN': () => import('./zh-CN/index.js'),

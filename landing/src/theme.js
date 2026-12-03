@@ -15,7 +15,12 @@ const SANS = `${SANS_FACES}, sans-serif`;
 const MONO = `${MONO_FACES}, monospace`;
 // Geist has Latin letters alone, so a page in another script names the system's fonts for it before the generic
 // family: Apple's, Windows' and Noto's (Linux, Android). A Chinese, Japanese or Korean font is megabytes to download.
-const SCRIPT_FACES = Object.freeze({ 'zh-CN': '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"' });
+// Japanese takes Noto Sans JP, which Windows 10 and 11 carry since 2025, before Meiryo, and leaves out Yu Gothic, which
+// Windows draws in its thin Regular face at weight 400, and every Chinese font, which would draw kanji in its forms.
+const SCRIPT_FACES = Object.freeze({
+    ja: '"Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo',
+    'zh-CN': '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"',
+});
 
 function lightTokens() {
     return {

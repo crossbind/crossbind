@@ -59,7 +59,8 @@ each with an example:
 - which variety of the language the site writes, where it has several, and the locale that writes its numbers: Spanish
   writes one Spanish that every country uses, with `es` (1234 and 12.345,6), not Spain's `es-ES` or Latin America's
   `es-419` (1,234 and 12,345.6) alone;
-- how the site addresses the reader, buttons included, and how a control that acts in a tool is labelled;
+- how the site addresses the reader, buttons included, how a control that acts in a tool is labelled, and how prose
+  names one: Japanese quotes it in 「」, as in もう一度「実行」を押してください;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
@@ -68,12 +69,28 @@ each with an example:
   an established developer documentation glossary in the language where there is one;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone;
-- numbers, dates and quotation marks the language's way;
+- whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
+  Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
+  (crossbind で構築, 3 件), and none beside its full-width punctuation;
+- spellings the language's own guides disagree on, decided once with the source named: Japanese keeps Microsoft's long
+  vowels (ユーザー, ライブラリ) and writes katakana compounds solid, as the React and Vue Japanese docs do (ヘッダーファイル),
+  where Microsoft's guide spaces them;
+- numbers, dates, punctuation and quotation marks the language's way, and what stands in for English's semicolon and
+  dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it;
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
   with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
   as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular;
+- the counter a counted noun takes, where the language counts with counters: Japanese writes 3 件 for results, 12 行
+  for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
 - the headline: worded to take as many lines as the English, its last two words held together with a no-break space
-  where the language puts spaces between words;
+  where the language puts spaces between words. Where it puts none, a part never breaks, and a part wider than a 320px
+  phone's line caps the headline's size for the language (`HEADLINE_SIZE` in `landing/src/sections/Hero.jsx`: 10.4vw
+  for Japanese);
+- where a line may break in the hero's lede, for a language without spaces: a browser breaks Japanese between almost
+  any two characters, inside a word too (モ|バイル), which body text accepts and a short display line does not. The
+  Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
+  (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
+  marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks;
 - upper case through the page's language (`toLocaleUpperCase(lang)`);
 - Privacy, Terms and License: translated for information, the English being binding, which the page says.
 
@@ -96,7 +113,8 @@ nothing. It writes a no-break space or another character a reader cannot see as 
 - A line break in a string (`\n`) is one the layout uses, as the hero's headline does: put it where the language's
   word order breaks the line.
 - A tight spot is written to its space, not word for word: buttons, menu items, the playground's Samples menu (21
-  characters at most, which a test holds).
+  characters at most, which a test holds; a full-width character takes the room of two, which the test does not count,
+  so check the menu open in a screenshot), and the hero lede's first line, which the share image draws on one line.
 
 ## 4. Translate the release notes
 

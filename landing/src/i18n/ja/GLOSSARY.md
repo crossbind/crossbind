@@ -1,0 +1,319 @@
+# Japanese glossary
+
+How the site speaks Japanese (ja). Every Japanese string follows it, and a new term is added here before a page uses
+it. Microsoft's Japanese Localization Style Guide (Microsoft Learn, Localization Style Guides: jpn-jpn-StyleGuide.pdf)
+sets the long vowels, the address and the spacing between Japanese and Latin text; Microsoft's terminology and the
+Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base for terms where they overlap.
+
+## Voice
+
+- Prose is です・ます. The reader is never あなた: the subject is left out, as Japanese docs leave it out, and where
+  one is needed it is a role or お使いの: 「アプリをビルドします」, 「お使いのエージェント」. A button or link that invites the
+  reader is a verb phrase in its plain form, as an app's are: 始める, ガイドを読む, 試してみる.
+- A control that acts in a tool is short, a noun where the app's own buttons use one: 実行, コピー, リセット, 閉じる,
+  サインイン. Prose names a control in 「」 as it reads: もう一度「実行」を押してください。
+- Code is never translated, its comments and strings included. Commands, file names, package names, API names and
+  config keys stay as they are, and so does the hero's terminal.
+- A half-width space stands between Japanese and a Latin word, a number, inline code or a placeholder, as Microsoft's
+  guide and the React, Vue and Vite Japanese docs write: crossbind で構築, 3 件, `crossbind.config.js` に追加,
+  {name} の. None stands beside full-width punctuation or brackets: 「crossbind」, バンドラー（bundler）, 、Android. A link
+  follows the same rule by its visible text: [Runtime API](/guide/runtime-api/) を参照, [スレッドとワーカー](/guide/threading/)
+  を参照, never a space inside the brackets.
+- Katakana compounds are written solid, as the React and Vue Japanese docs write them: ヘッダーファイル, 開発サーバー,
+  ユーザーインターフェイス (Microsoft's guide spaces them; the site does not).
+- Long vowels follow Microsoft's guide: a word from an English -er, -or or -ar keeps its ー (ユーザー, サーバー,
+  コンパイラー, エディター, コンストラクター), and any other word keeps it only below four characters (キュー, メニュー) and
+  drops it from four up (ライブラリ, メモリ, ディレクトリ, プロパティ, エントリ).
+- Japanese attaches no inflection to a name or a placeholder: a particle follows it after the space, so a sentence
+  reads the same whatever the value: {name} を開きます, {count} 件の結果.
+- Japanese has one plural form: a counted noun's English singular and plural ({count} day, {count} days) both read
+  {count} 日. ja's plural rule has no `one`, so the site shows the plural entry, and the singular mirrors it.
+- A counted noun takes a counter after its number, chosen by the noun: 件 for results, records, entries, issues and
+  errors; 行 for lines and rows; 日, 時間, 分, 秒 for time; 回 for times something happens; 文字 for characters;
+  バイト for bytes; 枚 for images and tiles; 個 for files, packages, libraries and other things. A number that names a
+  unit keeps the unit after a space: 1.2 MB, 32 B, 4 スレッド.
+- A sentence with release data in it (a version, a count, the npm tag, a row only a published package brings) is a
+  template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
+  every placeholder, and translate the sentence a stable release shows as well as the beta one.
+- Numbers keep half-width digits and the ja-JP grouping, as Intl writes them: 1,234, 12,345.6, 65%, 1.2 MB. Dates read
+  2026年11月30日, as Intl writes them, with no space, and 10月27日 without a year. Punctuation is full-width:
+  、。：？！（）. Quotation marks are 「」 with 『』 inside. A list's items are separated by 、 (Web、Android、iOS). An
+  English semicolon becomes 。, as the guide keeps the semicolon for English text alone. A dash becomes 、 or （）, or
+  ： between a name and what it says of it: [クイックスタート](/guide/quick-start/)：同じセットアップを手作業で行う方法。
+  An ellipsis is ….
+- The headline: Japanese puts no space between words, so it carries no no-break space, and its two parts meet with no
+  space (Hero.jsx); the `\n` sits where the accent starts, by Japanese word order: エージェント時代の\nアプリ基盤. Its
+  first part is nine full-width characters, wider than a 320px phone's line at the hero's 36px type, so the Japanese
+  headline's size is capped at 10.4vw (Hero.jsx): 33px there, and the hero's own size from 347px up. It takes as many
+  lines as the English at 320, 375 and from 768 up but 1280, where it fits on one line and the English takes two.
+- The hero's first lede line is the share image's too (og.png), drawn on one line, and
+  scripts/site/render-share-image.mjs fails when it spills: it is worded to that width,
+  「JavaScript アプリを作り、Web、モバイル、デスクトップにリリースできます。」 The fuller
+  「Web、モバイル、デスクトップ向けの JavaScript アプリを開発して、リリースできます。」 took two lines.
+- The lede breaks only between phrases, in every browser: ui.js marks the phrase boundaries of its two sentences with
+  `\n`, as BudouX's default Japanese parser (github.com/google/budoux) splits them, and the hero prints each mark as
+  `<wbr>` under `word-break: keep-all` (Hero.jsx). ja/index.js hands the hero the phrases and every other reader, the
+  page's description and the share image among them, the whole sentences. A changed sentence runs BudouX again, on
+  its final wording and outside the project (`npx budoux '<sentence>'` prints its phrases one per line; BudouX is not
+  a dependency), and keeps its marks: without them a line breaks at 、。 and spaces alone, which test/i18n.test.mjs
+  refuses. Only this short display text is marked; body text keeps the browser's breaks.
+- An extension's or a package's one-line summary stays a noun phrase, as its English is:
+  「戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン」.
+- Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Kana and kanji have no case: a Latin word
+  inside an upper-case label is upper-cased with it.
+- A link to a guide page names the page as its Japanese title does: [スレッドとワーカー](/guide/threading/).
+- Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
+- Privacy, Terms and License are translated for information: each says この翻訳は参考情報です。効力を持つのは英語の原文です。
+  (DocumentPage, from the page's `bindingInEnglish`), and its dates and periods are translated as written. The MIT
+  License has no official Japanese translation; its copyright line keeps the notice and the names as written and says
+  the rest as the footer does: Copyright (c) 2026 Buğra Sarı および crossbind のコントリビューター.
+- Geist has no kana or kanji, and a Japanese web font is several megabytes: a ja page names system fonts for them
+  (`SCRIPT_FACES` in theme.js: Hiragino Sans, Noto Sans JP, Noto Sans CJK JP, Meiryo), and its `lang` picks the
+  Japanese forms of the kanji Chinese shares. No Chinese font is in the stack, which would draw them in its forms, and
+  no Yu Gothic, which Windows draws in its thin Regular face at weight 400.
+
+## Terms
+
+On first use the English stays in full-width parentheses when a reader may know only it: 予測子（predictor）. The
+parentheses go in the first body sentence of a page that uses the term, never in a heading, a table cell or the
+page's description. A term React's or Vue's Japanese docs keep in English stays English: Promise, props.
+
+| English | Japanese |
+|---|---|
+| addon (Node-API) | アドオン：Node-API アドオン |
+| agent (coding) | コーディングエージェント；エージェント |
+| agent era | エージェント時代：「エージェント時代のアプリ基盤」 |
+| amplification (XML entities) | 増幅：増幅の上限 |
+| app | アプリ；app platform: アプリ基盤 |
+| App Review, Data safety, required reason API (the stores' own names) | as written: 「Data safety」の CSV |
+| area of use (a CRS's) | 適用範囲 |
+| as is (a license's) | 「現状のまま」：「本ソフトウェアは『現状のまま』で提供され」 |
+| attack names (billion laughs, quadratic blowup) | as written: 「billion laughs 攻撃」 |
+| attribute (Rust; a GIS feature's; XML) | 属性；属性（attribute） on first use for Rust |
+| Back (Android's) | 戻るボタン：「Android の戻るボタン」；a page takes it: 確保する, and lets it go: 手放す |
+| band (a raster's) | バンド |
+| bind, bound (a C++ or Rust name) | JavaScript にバインドする：「public メンバーは JavaScript にバインドされます」 |
+| binding | バインディング：「生成されたバインディング」 |
+| blob | blob |
+| bridge (generated) | ブリッジ：生成されたブリッジ |
+| budget (an error budget) | 許容誤差 |
+| buffer (memory) | バッファー；in a title, メモリ：「ポインターとメモリ」 |
+| build (verb) | ビルドする |
+| build (noun) | ビルド；what it writes: ビルド成果物 |
+| bundle (a bundler's output), bundle id (Apple) | バンドル、Bundle ID：「バンドルの手順」 |
+| bundler | バンドラー |
+| cache | キャッシュ |
+| callback | コールバック |
+| Changelog | 変更履歴 |
+| certificate, certificate signing request (CSR) | 証明書、証明書署名要求（CSR） |
+| checksum | チェックサム |
+| chroma subsampling | クロマサブサンプリング |
+| client component (React) | クライアントコンポーネント |
+| compile (noun), compiler | コンパイル、コンパイラー |
+| config (a tool's) | 設定：「ツールの設定」 |
+| conformal, equal-area (projections) | 正角、正積 |
+| console | コンソール |
+| constructor | コンストラクター |
+| container | コンテナー |
+| contour lines | 等高線 |
+| contract (an extension's) | 契約：「拡張機能の契約は 7 です」 |
+| copyright notice, permission notice | 著作権表示、許諾表示 |
+| coverage (GEOS, polygons that share borders) | カバレッジ；（coverage） on first use |
+| crate | クレート |
+| data files (assets) | データファイル |
+| debug build, release build, dev build | デバッグビルド、リリースビルド、開発ビルド |
+| decompress | 展開する：「圧縮して展開する」 |
+| designated requirement (code signing) | 指定要件；（designated requirement） on first use |
+| destructor | デストラクター |
+| dev server | 開発サーバー |
+| Developer Mode (iOS) | デベロッパモード, as Apple writes it |
+| device page (crossbind cloud's) | デバイスページ |
+| digest (a hash function's output) | ダイジェスト；the function by its name: ダイジェストアルゴリズム |
+| dictionary (compression) | 辞書 |
+| Docs | ドキュメント |
+| effect (React) | エフェクト |
+| element (XML) | 要素 |
+| encoding (text), code page | エンコーディング、コードページ |
+| entity (XML) | エンティティ：外部エンティティ、パラメーターエンティティ |
+| enum | 列挙型：「`GEOSBufCapStyles` 列挙型」 |
+| escape hatch | 避難ハッチ：「SWIG の避難ハッチのページ」 |
+| exception | 例外 |
+| executable | 実行可能ファイル |
+| execution alias (a Windows app's) | 実行エイリアス |
+| export compliance (App Store Connect) | 輸出コンプライアンス |
+| extension | 拡張機能 |
+| fail closed | 安全側に倒れて失敗する |
+| feature (a GIS vector record) | 地物 |
+| flag (compiler) | フラグ：コンパイラーフラグ |
+| fluent (a method that returns `*this`) | メソッドチェーン：「メソッドチェーンの `*this`」 |
+| frame (zstd) | フレーム |
+| framework | フレームワーク |
+| free (a license's: "free under the MIT license") | 無償かつ自由, both, as the MIT license grants both: 「MIT ライセンスのもとで無償かつ自由に使えます」; beside "open source", 無料 alone: 「無料のオープンソース」 |
+| free (a price: a Free plan, a free Personal Team) | 無料 |
+| free (memory) | 解放する |
+| full trust (a Windows app's) | 完全信頼：「完全信頼のアプリ」 |
+| garbage collector | ガベージコレクター |
+| geodesic, rhumb line | 測地線、航程線 |
+| glue code | グルーコード |
+| graticule | 経緯線 |
+| Guide | ガイド |
+| handle (a native object's) | ハンドル |
+| handler (a parser's callback) | ハンドラー：開始ハンドラー |
+| handshake (TLS) | ハンドシェイク |
+| hash | ハッシュ |
+| header (a file format's: JPEG, gzip, a blob's) | ヘッダー：「JPEG のヘッダー」 |
+| header (C, C++) | ヘッダーファイル |
+| header (HTTP) | ヘッダー：COOP/COEP ヘッダー |
+| heap (memory) | ヒープ；the stack is スタック |
+| hillshade | 陰影起伏 |
+| hook | フック；a React Hook too, as React's Japanese docs write |
+| idempotent | 冪等 |
+| image (a container's) | イメージ：ツールチェーンイメージ |
+| host (the app's native side) | ホスト |
+| host (a server that serves the site) | サーバー |
+| host (a URL's part) | ホスト |
+| hot reload | ホットリロード |
+| import (verb) | インポートする |
+| installer | インストーラー；a setup program too |
+| issue (GitHub) | Issue：「Issue を作成する」 |
+| keychain | キーチェーン |
+| layer (GIS) | レイヤー |
+| legacy provider (OpenSSL) | legacy プロバイダー, as OpenSSL names it |
+| lesson, step (the tutorial's) | レッスン、ステップ |
+| liability, liable | 責任、責任を負う |
+| library | ライブラリ |
+| link (native code), linker | リンク、リンカー |
+| listing (a store's) | ストアの掲載情報 |
+| loader (JavaScript) | ローダー：JavaScript ローダー |
+| log (what a program writes) | ログ；a log callback: ログコールバック |
+| macro | マクロ |
+| metadata | メタデータ |
+| mount | マウント |
+| multithreaded, single-threaded | マルチスレッド、シングルスレッド |
+| namespace (XML) | 名前空間 |
+| native | ネイティブ |
+| notarize (Apple) | 公証 |
+| notices (the license texts an app carries) | ライセンス表示 |
+| optional (`std::optional`) | optional：「エラーと optional」 |
+| optional peer (dependency) | 省略可能なピア依存関係 |
+| out-parameter | 出力引数 |
+| output (a run's) | 出力 |
+| overlay (GEOS: intersection, union, difference) | オーバーレイ |
+| overload | オーバーロード |
+| overview (a raster's) | オーバービュー |
+| package | パッケージ |
+| page thread | ページスレッド |
+| parse, parser | 解析する、パーサー |
+| plain Rust | 通常の Rust |
+| playground | プレイグラウンド, the page's name too; its address stays /ja/playground/ |
+| playbook (docs/playbooks) | playbook |
+| plugin | プラグイン |
+| pointer | ポインター；a Git LFS pointer file: Git LFS のポインターファイル |
+| port (a crossbind port) | ポート |
+| post-quantum | 耐量子 |
+| prebuilt | ビルド済み |
+| predictor (compression) | 予測子；（predictor） on first use |
+| prerelease | プレリリース |
+| private key, public key | 秘密鍵、公開鍵 |
+| production | 本番環境 |
+| progressive, baseline (JPEG) | プログレッシブ、ベースライン |
+| projection, projected CRS | 投影、投影座標系 |
+| promise | Promise |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a polite request with no pronoun: 「{url} の手順を読んで、このプロジェクトに crossbind を追加してください。」 |
+| provenance (npm) | 来歴 |
+| publish (to an app store) | 公開する：「アプリストアで公開する」；npm too |
+| public (a package's headers or API) | 公開：「公開ヘッダー」；public and private stay as C++ keywords for members |
+| recipe | レシピ |
+| registry (npm, crates.io, container images) | レジストリ；a container image registry: コンテナーレジストリ |
+| release (a version) | バージョン |
+| release (putting one out), GitHub release | リリース；GitHub Release |
+| release train | リリーストレイン |
+| relief, shaded relief | 起伏、陰影起伏 |
+| repository | リポジトリ |
+| reproject, reprojection | 再投影 |
+| roaming folder (Windows) | ローミングのフォルダー |
+| rollout, staged rollout | ロールアウト、段階的公開 |
+| round trip (to the worker) | 往復 |
+| runner | ランナー |
+| runtime (where code runs: a browser, Node.js) | 実行環境 |
+| runtime (the layer, run time) | ランタイム |
+| Runtime API (the page) | Runtime API |
+| sample (the playground's) | サンプル; the Samples menu reads サンプル |
+| sandbox | サンドボックス；App Sandbox as Apple names it |
+| secret (CI) | シークレット |
+| second (a run's time) | 秒：「1.2 秒」 |
+| self-signed | 自己署名 |
+| service account | サービスアカウント |
+| ship | リリースする；同梱する for files a package carries |
+| sign in, sign out | サインイン、サインアウト |
+| sign-in (a way to sign in: GitHub, Apple) | サインイン方法 |
+| skill | スキル |
+| slice (Rust) | スライス |
+| sliver (a thin gap or overlap) | スリバー；（細長い隙間や重なり） on first use |
+| slot (a pointer's, a module's) | スロット：ポインタースロット |
+| snapshot (a preview's web build) | スナップショット |
+| spatial index, spatial filter | 空間インデックス、空間フィルター |
+| specifier (an import's) | モジュール指定子 (MDN) |
+| stack (memory) | スタック |
+| static export (Next.js) | 静的エクスポート |
+| stream (data) | ストリーム：「ストリームとして」 |
+| streaming compile (wasm) | ストリーミングコンパイル |
+| string | 文字列 |
+| strip (a binary's symbols) | ストリップする |
+| struct (C, C++) | 構造体：「C の構造体」；a class is クラス |
+| sublicense | サブライセンス |
+| submission (a store's) | 審査への提出 |
+| tarball | tarball |
+| target | ターゲット |
+| template (C++) | テンプレート |
+| template (create-crossbind) | テンプレート：「テンプレートから始める」 |
+| tester | テスター |
+| third-party | サードパーティ |
+| thread, main thread | スレッド、メインスレッド |
+| tiepoint (GeoTIFF) | タイポイント |
+| tile (an image's, a map's) | タイル |
+| token | トークン |
+| tool (a project's: Vite, Rsbuild, webpack…) | ツール：「プロジェクトのツール」 |
+| toolchain | ツールチェーン |
+| track (Google Play) | トラック：テストトラック、内部テスト、製品版トラック |
+| track (GPS, GPX) | トラック；a route is ルート, a waypoint ウェイポイント |
+| transliterate | 翻字する |
+| Try it (the tutorial's) | 試してみる |
+| Tutorial | チュートリアル |
+| umbrella package | アンブレラパッケージ |
+| union (C) | 共用体：「`PJ_COORD` 共用体」 |
+| upload, upload key | アップロード、アップロード鍵 |
+| updater | アップデーター |
+| upstream | アップストリーム |
+| variadic | 可変長引数 |
+| variant (a port's) | バリアント |
+| viewshed | 可視領域 |
+| warranty | 保証 |
+| watch (files, a dev server's) | 監視する |
+| well-formed (XML) | 整形式 |
+| worker, worker mode | ワーカー、ワーカーモード; `useWorker` and Web Worker as written |
+| workflow, job (GitHub Actions) | ワークフロー、ジョブ |
+| workspace (npm, pnpm) | ワークスペース |
+
+## Release notes
+
+A translated note, releases/crossbind/ja/<version>.md, keeps its English block for block: the same headings,
+paragraphs, list items and code blocks, and each inline code span and link target as written (test/changelog.test.mjs
+checks). A bold lead-in is translated with its sentence. The headings read:
+
+| English | Japanese |
+|---|---|
+| Highlights | ハイライト |
+| Breaking changes | 破壊的変更 |
+| Migration notes | 移行メモ |
+| Fixes | 修正 |
+| Known limitations | 既知の制限 |
+| None. / None known. | なし。/ 既知の制限はありません。 |
+| What is in it, Upgrading (entries before the notes) | 内容、アップグレード |
+| Patch changes | パッチの変更 |
+| Note on versions | バージョンについての注記 |
+| For extension authors | 拡張機能の作者向け |
+| Reference: (a lead-in) | リファレンス： |
+
+A subheading reads as its term does: ポート, イメージ, アプリ, バインディング. A sentence several notes carry, as a known
+limitation does from release to release, reads the same in each.

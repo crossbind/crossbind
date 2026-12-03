@@ -2,7 +2,7 @@
 // `device`, the device page, or one of crossbind.dev's playgrounds: `playground`, the English one, and
 // `playground-<code>`, its translation under /<code>/ (landing/src/i18n/index.js lists the site's languages). Never an
 // address a request gives.
-export const PLAYGROUND_LANGUAGES = Object.freeze(['es', 'pt-BR', 'tr', 'zh-CN']);
+export const PLAYGROUND_LANGUAGES = Object.freeze(['es', 'ja', 'pt-BR', 'tr', 'zh-CN']);
 
 const RETURNS = new Set(['account', 'device', 'playground', ...PLAYGROUND_LANGUAGES.map((code) => `playground-${code}`)]);
 

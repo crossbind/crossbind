@@ -1,0 +1,20 @@
+// The playground's page (src/pages/playground.js) in Japanese, keyed by its English; its controls are in ui.js.
+export default {
+    Playground: 'プレイグラウンド',
+    'Write C++ and Rust, add packages and import them from JavaScript: crossbind compiles the project to WebAssembly, and the module runs in your browser.':
+        'C++ と Rust を書き、パッケージを追加して、JavaScript からインポートできます。crossbind がプロジェクトを WebAssembly にコンパイルし、モジュールはブラウザーで動きます。',
+    'A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind ports, crates and ConanCenter libraries. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.':
+        'プロジェクトは、`main.js` と `native/` 以下の C、C++、Rust のファイル、そしてパッケージ（crossbind のポート、クレート、ConanCenter のライブラリ）でできています。`main.js` はヘッダーや Rust ファイルが宣言するものをインポートします。バインディングは crossbind が生成するので、ほかに書くものはありません。初めての場合は、[チュートリアル](/tutorial/)でサンプルを 1 ステップずつ進められます。',
+    'An unedited sample runs at once, from a module built with this site. Change its C++, Rust, packages or imports and Run compiles the project in a sandbox without network access: 45 seconds and 2 GB of memory at most, a few compiles a day per network, more once you sign in.':
+        '編集していないサンプルは、このサイトと一緒にビルドされたモジュールですぐに動きます。C++、Rust、パッケージ、インポートを変更すると、「実行」はネットワークに接続できないサンドボックスでプロジェクトをコンパイルします。上限は 45 秒とメモリ 2 GB で、コンパイルはネットワークごとに 1 日数回、サインインすると増えます。',
+    'Your sources are deleted after the build.': 'ソースはビルド後に削除されます。',
+    '[Tutorial](/tutorial/) · [Privacy](/privacy/)': '[チュートリアル](/tutorial/) · [プライバシー](/privacy/)',
+    '**How it works.** Every sample comes with a module built along with this site, so Run starts at once while its native files, packages and imports stay as they are. Once one of them changes, Run sends the project to the playground compiler, which builds it with `crossbind build --bind-imports` for the browser. Either way the module runs in a sandboxed frame on this page, where the imports in `main.js` resolve to it.':
+        '**仕組み。**どのサンプルにも、このサイトと一緒にビルドされたモジュールが付いています。そのため、ネイティブのファイル、パッケージ、インポートが元のままなら、「実行」はすぐに始まります。どれかが変わると、「実行」はプロジェクトをプレイグラウンドのコンパイラーに送り、コンパイラーが `crossbind build --bind-imports` でブラウザー向けにビルドします。どちらの場合も、モジュールはこのページのサンドボックス化されたフレームで動き、`main.js` のインポートはそのモジュールに解決されます。',
+    '**Packages.** A compile has no network, so packages come from a list the compiler carries already built. **+ Add** picks them: one that `main.js` imports gets its import written at the top of `main.js`, and one your C++ includes shows the `#include` to add. The generated `crossbind.config.js` declares them as a project of your own would.':
+        '**パッケージ。**コンパイルではネットワークを使えないため、パッケージはコンパイラーがビルド済みで持っているリストから選びます。**+ 追加** で選ぶと、`main.js` がインポートするパッケージは `main.js` の先頭に import 文が書き込まれ、C++ がインクルードするパッケージは追加すべき `#include` が表示されます。生成される `crossbind.config.js` は、通常のプロジェクトと同じようにそれらを宣言します。',
+    '**Limits.** Each network gets a few compiles a day; signing in, with GitHub or Apple, raises your own limit. An unedited sample needs no compile at all, and code that compiled before comes back from the cache without counting. A compile stops after 45 seconds and 2 GB of memory.':
+        '**上限。**コンパイルはネットワークごとに 1 日数回までです。GitHub か Apple でサインインすると、自分の上限が上がります。編集していないサンプルはコンパイル不要で、以前にコンパイルしたコードは回数に数えられずにキャッシュから返ります。コンパイルは 45 秒経つか、メモリが 2 GB に達すると停止します。',
+    "**What happens to your code.** Your sources are compiled in a sandbox without network access and deleted afterwards. The result, with the build log, is cached for up to a week under a hash of the sources, so the same code compiles once. Signing in stores your GitHub user id and name, or Apple's id for you, and how much you compile; no email. [Privacy](/privacy/) has the details and how to delete your account.":
+        '**コードの扱い。**ソースはネットワークに接続できないサンドボックスでコンパイルされ、その後削除されます。結果はビルドログと一緒に、ソースのハッシュをキーとして最大 1 週間キャッシュされるので、同じコードのコンパイルは 1 回で済みます。サインインすると、GitHub のユーザー ID と名前、または Apple が発行する ID と、コンパイルした量が保存されます。メールアドレスは保存しません。詳細とアカウントの削除方法は[プライバシー](/privacy/)にあります。',
+};
