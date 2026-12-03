@@ -5,6 +5,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { deviceNow } from './device-log.mjs';
 import { STEP_MS } from './endpoint.mjs';
 import { questionsOn, storeOn } from './questions.mjs';
 
@@ -807,9 +808,10 @@ export async function checkIndicator(run) {
     // Android: the WebView's renderer ended with a project's page showing and its consent's question up, as the system
     // ends one to reclaim its memory, by the fixture's hook. The activity made anew shows the app's first page, whose
     // start ends the preview: preview.ended held once with no words, the indicator down, the origin refusing a request,
-    // and the question gone.
+    // and the question gone, with no window of the activity before left behind.
     async function checkRendererEnd() {
         await openSession(marked.session, marked.origin);
+        const since = deviceNow({ platform, adb: run.adb() });
         await step('project', { do: 'request', requests: [{ tag: 9101, kinds: ['microphone'], via: 'page' }] });
         const asked = await until(() => questions.read('project'), (up) => up !== null, 'no question came before the renderer ended');
         const back = appLoaded("the app's page after the renderer ended");
@@ -824,6 +826,9 @@ export async function checkIndicator(run) {
         expect(refused !== '200', `a request of the origin after the renderer ended answered ${refused}`);
         const left = await questions.read('app');
         expect(left === null, `the question ${JSON.stringify(asked.texts)} was up after the renderer ended: ${JSON.stringify(left)}`);
+        const logged = spawnSync(run.adb(), ['logcat', '-d', '-b', 'all', '-T', `${since}.000`, '-s', 'WindowManager:E'], { encoding: 'utf8', timeout: TOOL_MS }).stdout ?? '';
+        const leaked = logged.split('\n').find((line) => line.includes('has leaked window'));
+        expect(!leaked, `the activity before the renderer's end left a window behind: ${leaked}`);
         return { page: 'the first, of a WebView of its own', ended: 'once, no words', indicator: 'down', origin: refused, question: 'gone' };
     }
 

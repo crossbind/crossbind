@@ -71,12 +71,18 @@ final class Consents {
         url = null;
         name = null;
         project = null;
-        AlertDialog shown = question;
-        question = null;
-        if (shown != null) shown.dismiss();
+        dropQuestion();
         List<PagePermission> ending = new ArrayList<>(waiting);
         waiting.clear();
         for (PagePermission request : ending) request.deny();
+    }
+
+    // The question closed unanswered, as at the end of the activity it shows over, which the host makes anew after its
+    // WebView's renderer ended: what waits for it is denied at the preview's end.
+    void dropQuestion() {
+        AlertDialog shown = question;
+        question = null;
+        if (shown != null) shown.dismiss();
     }
 
     // The kinds its user answered, kept or held for the run, in the order camera, microphone, location, each with
