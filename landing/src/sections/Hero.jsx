@@ -16,7 +16,11 @@ import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?ra
 import heroMath from '../../../tooling/learn/src/samples/hero/native/math.rs?raw';
 import { guideHref } from '../guide/nav.js';
 import { useI18n } from '../i18n/context.jsx';
-import { separatorsOf } from '../i18n/index.js';
+import { catalogOf, separatorsOf } from '../i18n/index.js';
+
+// A headline part never breaks in a language without spaces, and the Japanese first part, エージェント時代の, is nine
+// full-width characters: wider than a 320px phone's line at the hero's 36px. Below 347px its type shrinks to fit.
+const HEADLINE_SIZE = Object.freeze({ ja: 'min(var(--hero-title), 10.4vw)' });
 
 // The band under the hero; the detail of each target is its tooltip.
 function RunsOn({ tokens }) {
@@ -172,6 +176,7 @@ export default function Hero({ tokens }) {
     // alone.
     const [headline, accent] = t(HERO_HEADLINE).split('\n');
     const isUnspaced = separatorsOf(lang).word === '';
+    const ledePhrases = lang === 'ja' ? catalogOf(lang).heroLedePhrases : undefined;
 
     return (
         <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>
@@ -179,7 +184,7 @@ export default function Hero({ tokens }) {
                 <div>
                     <h1 style={{
                         fontFamily: tokens.sans,
-                        fontSize: 'var(--hero-title)',
+                        fontSize: HEADLINE_SIZE[lang] ?? 'var(--hero-title)',
                         fontWeight: 600,
                         lineHeight: 1.04,
                         letterSpacing: '-0.04em',
@@ -196,10 +201,16 @@ export default function Hero({ tokens }) {
                     {/* Each line is a paragraph of its own, set apart so the two read as two thoughts. */}
                     <div style={{
                         maxWidth: 640, margin: '0 0 36px', fontSize: 17, lineHeight: 1.55, color: tokens.textDim, textWrap: 'pretty',
+                        ...(ledePhrases && { wordBreak: 'keep-all', overflowWrap: 'anywhere' }),
                     }}
                     >
-                        <p style={{ margin: '0 0 10px' }}>{keepHyphenated(t(HERO_LEDE[0]))}</p>
-                        <p style={{ margin: 0 }}>{keepHyphenated(t(HERO_LEDE[1]))}</p>
+                        {HERO_LEDE.map((line, index) => (
+                            <p key={line} style={{ margin: index === 0 ? '0 0 10px' : 0 }}>
+                                {ledePhrases
+                                    ? ledePhrases[index].flatMap((phrase, i) => (i ? [<wbr key={i} />, phrase] : [phrase]))
+                                    : keepHyphenated(t(line))}
+                            </p>
+                        ))}
                     </div>
 
                     <CreateCommand tokens={tokens} />

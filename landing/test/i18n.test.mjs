@@ -229,13 +229,24 @@ for (const [code, language] of [['es', 'Spanish'], ['pt-BR', 'Brazilian Portugue
     });
 }
 
-// Chinese puts no space between its words, so the headline's two lines join with none.
-test('the Chinese headline, page title, description and share image text say the same thing', () => {
-    const zh = catalogOf('zh-CN').messages;
-    const headline = zh[HERO_HEADLINE].replace(/\s/g, '');
-    assert.equal(zh[SITE_TITLE], `crossbind · ${headline}`);
-    assert.equal(zh[OG_IMAGE_ALT], `crossbind：${headline}`);
-    assert.equal(zh[SITE_DESCRIPTION], HERO_LEDE.map((line) => zh[line]).join(''));
+// Chinese and Japanese put no space between their words, so the headline's two lines join with none.
+for (const [code, language] of [['zh-CN', 'Chinese'], ['ja', 'Japanese']]) {
+    test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
+        const messages = catalogOf(code).messages;
+        const headline = messages[HERO_HEADLINE].replace(/\s/g, '');
+        assert.equal(messages[SITE_TITLE], `crossbind · ${headline}`);
+        assert.equal(messages[OG_IMAGE_ALT], `crossbind：${headline}`);
+        assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(''));
+    });
+}
+
+// The Japanese lede breaks only between its phrases: ui.js marks them with \n, as BudouX splits them, and the hero
+// prints each mark as <wbr> under keep-all. A lede that lost its marks would break at 、。 and spaces alone.
+test('the Japanese lede keeps its phrase marks', () => {
+    for (const phrases of catalogOf('ja').heroLedePhrases) {
+        assert.ok(phrases.length > 1, `"${phrases.join('')}" has lost its phrase marks (\\n) in ja/ui.js`);
+        assert.ok(phrases.every((phrase) => phrase.trim()), `"${phrases.join('')}" has an empty phrase in ja/ui.js`);
+    }
 });
 
 test("a sign-in from a translated playground comes back to it: crossbind cloud knows every language the site has", () => {
@@ -317,10 +328,11 @@ test("a published extension's line reads in Turkish, its summary included", () =
     assert.deepEqual(localizePage('tr', list).items, [`[${extension.name}](${npm}): ${catalogOf('tr').packages[extension.summary]}`]);
 });
 
-test("a list fills its place separated the language's way: by commas, and by 、 in Chinese", () => {
+test("a list fills its place separated the language's way: by commas, and by 、 in Chinese and Japanese", () => {
     const platforms = ['Web', 'Android', 'iOS'];
     assert.equal(translate('en', '{platforms}', { platforms }), 'Web, Android, iOS');
     assert.equal(translate('zh-CN', '{platforms}', { platforms }), 'Web、Android、iOS');
+    assert.equal(translate('ja', '{platforms}', { platforms }), 'Web、Android、iOS');
 });
 
 // What a demo shows joined from parts takes the language's separators (separatorsOf), never English commas, semicolons
@@ -344,6 +356,7 @@ test("a count takes its noun's singular by the language's own rule", () => {
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('en', count)), [false, true, false, false]);
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('tr', count)), [false, true, false, false]);
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('pt-BR', count)), [false, true, false, true]);
+    assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('ja', count)), [false, false, false, false]);
 });
 
 // French says "0 jour" and Brazilian Portuguese "1,5 hora": a count's noun goes through isSingular, never `=== 1`.

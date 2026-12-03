@@ -1,0 +1,61 @@
+// The guide's "Extensions" page (src/guide/pages/extensions.js) in Japanese, keyed by its English.
+export default {
+    Extensions: '拡張機能',
+    'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
+        'crossbind のアプリの拡張機能とは何か、その追加、置き換え、除外、作成の方法、拡張機能が到達できるもの、契約が約束すること。',
+    "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
+        'crossbind のアプリが、ページとネイティブコードの実行以外に行うことのほとんどは、npm パッケージから来ています：ダイアログ、メニュー、アップデーター、インストーラー、ストアへのアップロード。独自の拡張機能も同じ契約を使うので、アプリに機能を加えたり、一部を置き換えたり、取り除いたりできます。crossbind 自身の拡張機能は[カタログ](/extensions/)にあります。',
+    'What an extension is': '拡張機能とは',
+    "A package with three parts: a descriptor the build reads, native code the app's host compiles in, and functions your page imports. Below is a whole one, from `examples/app-extension`.":
+        '3 つの部分を持つパッケージです：ビルドが読む記述子、アプリのホストが組み込んでコンパイルするネイティブコード、ページがインポートする関数。以下は `examples/app-extension` にある完全な拡張機能です。',
+    'The build reads the descriptor with your config and compiles the sources into the app. A call from the page goes by name, `starter.greet`, to the function the extension registered, with JSON values and bytes either way.':
+        'ビルドは設定とともに記述子を読み、ソースをアプリに組み込んでコンパイルします。ページからの呼び出しは、`starter.greet` という名前で、拡張機能が登録した関数に届き、JSON の値とバイト列をやり取りします。',
+    'Code that is the same everywhere goes in `app.sources`. What one platform needs goes under `app.macos`, `app.ios`, `app.linux`, `app.windows` or `app.android`, in Objective-C, Swift, Java or Kotlin where that is what the platform speaks.':
+        'どこでも同じコードは `app.sources` に置きます。1 つのプラットフォームが必要とするものは、`app.macos`、`app.ios`、`app.linux`、`app.windows`、`app.android` の下に、そのプラットフォームの言語である Objective-C、Swift、Java、Kotlin で書きます。',
+    Descriptor: '記述子',
+    'Native code': 'ネイティブコード',
+    'Page functions': 'ページの関数',
+    'Your config': 'アプリの設定',
+    'Your page': 'アプリのページ',
+    'Add one': '追加する',
+    '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
+        '`crossbind add` は、パッケージマネージャーでパッケージをインストールし、設定に登録します。次のビルドでそれが組み込まれます。',
+    'Replace one': '置き換える',
+    "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
+        '各既定の拡張機能は役割を持ちます。`replaces` で役割を引き受けると、既定の拡張機能はその役割だけを手放します。ここでは `menu` がメニューと通知を担い続け、この拡張機能が `tray.set` と `tray.remove` に応え、ページのコードはそのままです。`page-*` の拡張機能も役割です。ブラウザーのようなアプリは、ページの行き先を決めるために `page-navigation` を引き受けます。',
+    "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
+        'あるいは、`page-*` 以外の既定の拡張機能の名前を拡張機能に付けると、警告とともにその既定の拡張機能の場所全体を引き継ぎます。ストアやインストーラーを置き換えるには、この方法で `google-play`、`dmg` などの名前の拡張機能を使います。',
+    'Leave one out': '除外する',
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
+        "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app.updater` と並ぶ `without: ['updater']` はエラーです。一部のインストーラーだけを実行するには、`app.installers` に挙げます。",
+    'Write one': '作成する',
+    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        'テンプレートは上の拡張機能で、名前を変えればすぐ使えます。[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) は、名前を付けるところから公開までを案内します。ほかの人が[見つけられる](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)ように、npm のキーワード `crossbind-extension` を付けて公開してください。',
+    'What it reaches': '到達できるもの',
+    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
+        '拡張機能は、既定の拡張機能と同じ呼び出しを通して、同じものに到達します。それぞれの詳細は [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) にあります。',
+    '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
+        '`onOpenUrl`、`onOpenFiles`、`onUserActivity`、`onShortcutItem`。それぞれ `app.urlSchemes` のように宣言したものとともに',
+    '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
+        '`onNavigation`、`onHttpAuthentication`、`onDownload`、`onDrop`、`onPageDialog`、`onPagePermission`、`onFileInput`。それぞれ `replaces` とともに',
+    "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
+        '`installer`、`publisher`、`commands`。それぞれ crossbind 自身のモジュールの代わりに `api` とともに',
+    'The contract': '契約',
+    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '拡張機能は、対象とする契約のバージョンを `contract: 1` のように示し、ビルドは対応しないバージョンでは止まります。契約とは、[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`、Android の `dev.crossbind.app.Extension` と `ExtensionHost` のことで、crossbind のほかの部分は含まれません。',
+    'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
+        '追加は最新のバージョンを上げ、古いバージョン向けに書かれた拡張機能は引き続きビルドできます。破壊的変更は最も古いバージョンも上げます。crossbind 2.0.0 までは、リリースノートで破壊的変更と明記したうえで、どのリリースでも入る可能性があります。2.0.0 以降はメジャーバージョンでのみ入ります。',
+    'Good to know': '知っておくと便利なこと',
+    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
+        '**一部は求められたときだけ入る。** アップデーターと、`links` や `files` のようにアプリを開くものは、設定が求めない限りビルドに入りません。',
+    "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
+        '**ホストに残るもの。** ウィンドウ、アプリのフォルダー、終了、イベント、名前による呼び出し、リンクとファイルの所有者への引き渡し。ページが受け取るのは `crossbind/app/core` で、どの拡張機能もその上に構築されます。',
+    '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':
+        '**読み込むのではなく、組み込んでコンパイルする。** 追加や削除には再ビルドが必要で、実行時に読み込まれるものはないので、アプリがリリースするものは設定に挙げたものと同じです。',
+    "**Yours to vet.** An extension's native code runs in your app's process with your app's rights. crossbind has not reviewed the ones others publish under [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension): read one as you would any native dependency.":
+        '**審査は自分で。** 拡張機能のネイティブコードは、アプリのプロセスでアプリの権限で動きます。ほかの人が [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) で公開するものを crossbind はレビューしていません。ほかのネイティブの依存関係と同じように読んで確かめてください。',
+    '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
+        '**除外はアプリが公開するものを減らすためで、サイズのためではない：** 既定の拡張機能が加えるサイズはわずかです（[計測結果](/guide/performance/#size)）。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript のページ**は、`vite/client` の型と同じように、`/// <reference types="@crossbind/core-app-host/app" />` で既定の拡張機能の型を読みます。バンドラープラグインが `crossbind/app` を組み立てるからです。',
+};

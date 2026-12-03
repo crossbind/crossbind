@@ -1,0 +1,81 @@
+// The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: '拡張機能',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'crossbind アプリがページ以外に必要とするものすべて：メニュー、ダイアログ、インストーラー、アップデート、ストアへのアップロード。どれでも置き換えられ、独自に作ることもできます。',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'crossbind アプリがページ以外に必要とするものすべて：メニュー、ダイアログ、インストーラー、アップデート、ストアへのアップロード。ほとんどはすべてのアプリに含まれ、残りは必要に応じて追加します。',
+    Publishing: '公開',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロード',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Android のバンドルを、下書きまたは段階的公開として Google Play のトラックに送信',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Windows アプリの MSIX パッケージと掲載情報を、パートナーセンターの申請 API で Microsoft Store に送信',
+    "Puts a desktop app's installers and update on a GitHub release": 'デスクトップアプリのインストーラーとアップデートを GitHub Release に配置',
+    'Installers and updates': 'インストーラーとアップデート',
+    'A macOS disk image, which is also what Apple notarizes': 'Apple の公証の対象にもなる、macOS のディスクイメージ',
+    'A Windows setup program, which a Windows app updates itself from': 'Windows アプリが自身のアップデートに使う、Windows のセットアッププログラム',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK': '依存関係で WebKitGTK も入る、Linux 向けの Debian パッケージ',
+    'A Linux archive, which a Linux app updates itself from': 'Linux アプリが自身のアップデートに使う、Linux のアーカイブ',
+    'A Windows zip, for those who take no setup program': 'セットアッププログラムを使わない人のための、Windows の zip',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Microsoft Store 向け、または署名して配布するための、Windows アプリの MSIX パッケージ',
+    "A desktop app's own updates, each checked against its Ed25519 signature": 'Ed25519 署名で毎回検証される、デスクトップアプリ自身のアップデート',
+    System: 'システム',
+    'Open and message dialogs everywhere, save dialogs on the desktop': 'どこでも使える「開く」ダイアログとメッセージダイアログ、デスクトップでは保存ダイアログも',
+    "The app's menus and context menus, the tray icon and system notifications": 'アプリのメニューとコンテキストメニュー、トレイアイコン、システム通知',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'アドレスやファイルをアプリの外で開き、ファイルマネージャーで表示し、ゴミ箱に移動',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'システムのクリップボードのテキストを、システムがアプリに許可するときに読み書き',
+    '{summary}. Add it with `crossbind add`': '{summary}。`crossbind add` で追加します',
+    'Tells a desktop page when the system sleeps and wakes': 'システムのスリープと復帰をデスクトップのページに通知',
+    "Android's Back, which a page takes while it shows what Back closes":
+        '戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン',
+    'Links and launches': 'リンクと起動',
+    'URL schemes and, on a phone, the https links of your sites': 'URL スキームと、スマートフォンでは自分のサイトの https リンク',
+    'The files the system opens the app with': 'システムがアプリで開くファイル',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'デスクトップアプリのインスタンスを 1 つに保ち、後からの起動は実行中のインスタンスに渡す',
+    "The quick actions of a phone app's icon": 'スマートフォンアプリのアイコンのクイックアクション',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'ページが設定して引き継ぐユーザーアクティビティのための、iOS と macOS の Handoff',
+    'Page behavior': 'ページの動作',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'アプリのページと、アプリが挙げるオリジンを読み込み、ユーザーがたどるそのほかのリンクはブラウザーで開く',
+    'What a page may use, such as the camera and the microphone': 'カメラやマイクなど、ページが使えるもの',
+    "The system's picker for a page's file input, on macOS and Android": 'macOS と Android での、ページのファイル入力に使うシステムのピッカー',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'ページのダウンロードの保存先（macOS、iOS、Android では尋ね、Linux ではダウンロードフォルダーに保存）',
+    "A page's alert, confirm and prompt, as the system's dialogs": 'ページの alert、confirm、prompt を、システムのダイアログとして表示',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'デスクトップのページにドロップされたファイルのパス（Web ページでは決して得られないもの）',
+    "A page that behaves as an app's own view, not as a web page": 'Web ページではなく、アプリ自身のビューとして振る舞うページ',
+    'Navigator.geolocation on macOS, which WKWebView leaves out': 'WKWebView が省いている、macOS の Navigator.geolocation',
+    'Package sources': 'パッケージの取得元',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'リンク先のターゲットのツールチェーンでそれぞれビルドされる、ConanCenter の C と C++ のパッケージ',
+    Languages: '言語',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'crossbind がバインドする形の Rust：.rs ファイル、cargo: インポート、packages.cargo、cargo のパッケージ',
+    Integrations: 'インテグレーション',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'Web ビルド、アプリのビルド、プレビューのために Vite のプラグインリストに入れる crossbind()',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'Rollup と Rolldown のプラグインリストに入れる crossbind()',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'webpack と Rspack のプラグインリストに入れる crossbind()（ローダーと開発サーバーのミドルウェアを含む）',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'Rsbuild のプラグインリストに入れる crossbind()（開発サーバーのミドルウェアとヘッダーを含む）',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'Web ビルドのために esbuild と Bun のプラグインリストに入れる crossbind()',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'React Native と Expo のために Metro の設定を包む crossbind(config)（Web のエクスポートを含む）',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'Turbopack でも webpack でも、Next.js の設定を包む crossbind(nextConfig)',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'React Native と Expo のアプリ：ネイティブモジュール、ビルド、Expo の設定の "plugins": ["crossbind"]',
+    '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'これらはどれでも置き換えたり、外したり、独自に作ったりできます。方法は[ガイド](/guide/extensions/)で説明しています。ここにあるものも含め、すべての拡張機能には npm のキーワード [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) が付いています。ほかの人が公開する拡張機能を crossbind がレビューすることはありません。',
+};

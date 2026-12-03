@@ -1,0 +1,33 @@
+// The GDAL library's page (src/ports/pages.js, its examples from generated/library-examples.js) in Japanese,
+// keyed by its English; the frame it shares with every library's page is in frame.js.
+export default {
+    GDAL: 'GDAL',
+    'Convert GeoJSON to GeoPackage and Shapefile, reprojected': 'GeoJSON を再投影して GeoPackage と Shapefile に変換する',
+    'Format conversion is what GDAL is used for most, as the ogr2ogr tool: GDALVectorTranslate takes the same arguments, here -f for the format and -t_srs for the coordinate system. The input is text handed over through /vsimem/, and a zipped Shapefile is one file.':
+        'GDAL の用途で最も多いのは、ogr2ogr ツールによる形式の変換です。GDALVectorTranslate は同じ引数を受け取ります。ここでは、形式に -f、座標系に -t_srs を使います。入力は /vsimem/ を通して渡すテキストで、zip にした Shapefile は 1 つのファイルになります。',
+    'The same `GDALVectorTranslate` and `GDALVectorInfo` calls the C++ makes. Their arguments are NULL-terminated string lists, which JavaScript builds with `allocPointer` and `cstring`, and flag macros such as `GDAL_OF_VECTOR` are imported as numbers. Like the C++ version, it registers only the drivers it uses, each through its own function in `gdal_frmts.h` or `ogrsf_frmts.h`: `GDALAllRegister` would link every driver GDAL was built with.':
+        'C++ と同じ `GDALVectorTranslate` と `GDALVectorInfo` の呼び出しです。引数は NULL で終わる文字列のリストで、JavaScript が `allocPointer` と `cstring` で組み立てます。`GDAL_OF_VECTOR` などのフラグのマクロは数値としてインポートされます。C++ 版と同じく、使うドライバーだけを、`gdal_frmts.h` または `ogrsf_frmts.h` にあるそれぞれの関数で登録します。`GDALAllRegister` を使うと、GDAL のビルドに含まれるすべてのドライバーがリンクされてしまいます。',
+    'Write a GeoTIFF and read its georeferencing back': 'GeoTIFF を書き出し、ジオリファレンスを読み戻す',
+    'GDALCreate writes a raster with GDALSetGeoTransform and a CRS from OSRImportFromEPSG; GDALOpenEx opens it again as it opens any of the formats GDAL reads, and the size, band type, geotransform and CRS come back from the dataset. GDALInfo returns the report the gdalinfo tool prints.':
+        'GDALCreate は、GDALSetGeoTransform と、OSRImportFromEPSG で得た CRS を使ってラスターを書き出します。GDALOpenEx は、GDAL が読めるほかの形式と同じようにそれを開き直し、サイズ、バンドの型、ジオトランスフォーム、CRS がデータセットから戻ってきます。GDALInfo は gdalinfo ツールが出力するレポートを返します。',
+    'JavaScript writes the pixels and the six geotransform numbers into `allocBuffer` memory and reads the transform and the value range back the same way. `GDALSetProjection` takes `EPSG:32635` as text.':
+        'JavaScript はピクセルと 6 つのジオトランスフォームの数値を `allocBuffer` のメモリに書き込み、変換と値の範囲を同じ方法で読み戻します。`GDALSetProjection` は `EPSG:32635` をテキストとして受け取ります。',
+    'Reproject a raster and write a Cloud-Optimized GeoTIFF': 'ラスターを再投影し、Cloud-Optimized GeoTIFF を書き出す',
+    'GDALWarp reprojects as the gdalwarp tool does, here into a virtual raster that is computed while it is read; GDALTranslate with -of COG then writes it tiled, compressed and with overviews, the layout web maps read with HTTP range requests.':
+        'GDALWarp は gdalwarp ツールと同じように再投影します。ここでは、読み込みながら計算される仮想ラスターに出力します。続いて -of COG を付けた GDALTranslate が、タイル化して圧縮し、オーバービューを付けて書き出します。これは Web 地図が HTTP の Range リクエストで読む構成です。',
+    '`GDALWarp` and `GDALTranslate` take their arguments as NULL-terminated string lists that JavaScript builds with `allocPointer` and `cstring`; the block size comes back through two 4-byte out-parameters. The COG driver calls zstd even when it writes Deflate, so zstd has to stay in the link (see the configuration above).':
+        '`GDALWarp` と `GDALTranslate` は、JavaScript が `allocPointer` と `cstring` で組み立てる、NULL で終わる文字列のリストを引数に取ります。ブロックサイズは 2 つの 4 バイトの出力引数で戻ってきます。COG ドライバーは Deflate で書き出すときも zstd を呼ぶので、zstd はリンクに残す必要があります（上の設定を参照）。',
+    'Hillshade, slope and contour lines from an elevation model': '標高モデルから陰影起伏、傾斜、等高線を作る',
+    'GDALDEMProcessing is the gdaldem tool: hillshade, slope, aspect, roughness, TRI and TPI by name. GDALContourGenerateEx draws the contour lines gdal_contour draws, into any vector layer; here an in-memory one, measured with OGR_G_Length.':
+        'GDALDEMProcessing は gdaldem ツールそのもので、陰影起伏、傾斜、斜面方位、粗さ、TRI、TPI を名前で指定します。GDALContourGenerateEx は gdal_contour と同じ等高線を任意のベクターレイヤーに描きます。ここではメモリ上のレイヤーに描き、OGR_G_Length で長さを測ります。',
+    '`GDALDEMProcessing` and `GDALContourGenerateEx` are called as in C++. The options are string lists built with `allocPointer` and `cstring`, the statistics come back through four 8-byte out-parameters, and the `CPLErr` that `GDALContourGenerateEx` returns is compared with the member `CE_None`.':
+        '`GDALDEMProcessing` と `GDALContourGenerateEx` は C++ と同じように呼び出します。オプションは `allocPointer` と `cstring` で組み立てる文字列のリストで、統計値は 4 つの 8 バイトの出力引数で戻ってきます。`GDALContourGenerateEx` が返す `CPLErr` は、メンバー `CE_None` と比較します。',
+    'Read features and filter them by attribute and area': '地物を読み、属性と範囲で絞り込む',
+    'OGR reads every vector format through one API: the schema from OGR_L_GetLayerDefn, then OGR_L_GetNextFeature over the features that pass OGR_L_SetAttributeFilter, a SQL WHERE clause, and OGR_L_SetSpatialFilterRect. Open options turn the lon and lat columns of a CSV into points.':
+        'OGR はすべてのベクター形式を 1 つの API で読みます。OGR_L_GetLayerDefn でスキーマを得て、OGR_L_SetAttributeFilter（SQL の WHERE 句）と OGR_L_SetSpatialFilterRect を通過した地物を OGR_L_GetNextFeature でたどります。オープンオプションで、CSV の lon と lat の列を点にします。',
+    'The same OGR calls the C++ makes. The CSV goes into `/vsimem` with `VSIFileFromMemBuffer` over an `allocBuffer` block that JavaScript keeps until the file is unlinked, `OGR_L_GetFeatureCount` returns a `GIntBig` that arrives as a BigInt, and `OGR_G_ExportToWkt` writes its `char *` into an `allocPointer` slot, read with `readCString` and freed with `VSIFree`, which `CPLFree` names. The spatial filter builds a GEOS prepared geometry, so this module links GEOS (see the configuration above).':
+        'C++ と同じ OGR の呼び出しです。CSV は、`VSIFileFromMemBuffer` で `allocBuffer` のブロックの上に置いて `/vsimem` に入れ、JavaScript はファイルが unlink されるまでそのブロックを保持します。`OGR_L_GetFeatureCount` は `GIntBig` を返し、BigInt として届きます。`OGR_G_ExportToWkt` は `allocPointer` のスロットに `char *` を書き込み、それを `readCString` で読み、`CPLFree` という名前でも呼ばれる `VSIFree` で解放します。空間フィルターは GEOS の準備済みジオメトリを作るので、このモジュールは GEOS をリンクします（上の設定を参照）。',
+    'A GDAL command-line tool': 'GDAL のコマンドラインツール',
+    "WASI has no JavaScript bindings: the program is a main() that links the library, built into one .wasm and run with wasmtime. This one is a small ogrinfo and ogr2ogr. The build copies GDAL's and PROJ's data files to dist/data, and the GDAL_DATA and PROJ_DATA variables tell GDAL and PROJ where they are; PROJ reads its coordinate systems from proj.db there.":
+        'WASI には JavaScript のバインディングはありません。プログラムはライブラリをリンクする main() で、1 つの .wasm にビルドして wasmtime で実行します。これは小さな ogrinfo と ogr2ogr です。ビルドは GDAL と PROJ のデータファイルを dist/data にコピーし、GDAL_DATA と PROJ_DATA の変数で GDAL と PROJ にその場所を伝えます。PROJ は座標系をそこにある proj.db から読みます。',
+};

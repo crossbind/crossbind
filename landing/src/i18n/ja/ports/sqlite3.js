@@ -1,0 +1,32 @@
+// The SQLite library's page (src/ports/pages.js, its examples from generated/library-examples.js) in Japanese,
+// keyed by its English; the frame it shares with every library's page is in frame.js.
+export default {
+    'Insert and query with prepared statements': 'プリペアドステートメントで挿入と検索を行う',
+    'The calls behind most SQLite code: `sqlite3_prepare_v2`, `sqlite3_bind_text`, `sqlite3_step` and `sqlite3_column_*`. Values go in as bound parameters, so the apostrophe in "parser\'s" is data, not SQL.':
+        "SQLite を使うコードの多くの裏にある呼び出し：`sqlite3_prepare_v2`、`sqlite3_bind_text`、`sqlite3_step`、`sqlite3_column_*`。値はバインドされたパラメーターとして渡るので、「parser's」のアポストロフィは SQL ではなくデータとして扱われます。",
+    'The same calls on `sqlite3.h` as SQLite ships it. The result codes are imported by name and read once with `await`; `SQLITE_TRANSIENT`, `((sqlite3_destructor_type)-1)`, is a macro whose value is a pointer, so it has no binding and is read from a slot holding -1. `null` (`SQLITE_STATIC`) is no stand-in: the binding frees its copy of a JavaScript string when the call returns, and a test that allocated before `sqlite3_step` stored other text. Text columns come back as handles for `readCString`, and every statement is finalized by hand.':
+        'SQLite が同梱するままの `sqlite3.h` に対する同じ呼び出しです。結果コードは名前でインポートし、`await` で一度だけ読みます。`SQLITE_TRANSIENT`（`((sqlite3_destructor_type)-1)`）は値がポインターのマクロなので、バインディングがなく、-1 を入れたスロットから読みます。`null`（`SQLITE_STATIC`）は代わりになりません。バインディングは呼び出しが戻ると JavaScript の文字列のコピーを解放するので、`sqlite3_step` の前にメモリを確保したテストでは別のテキストが保存されました。テキストの列は `readCString` で読むハンドルとして戻り、ステートメントはすべて手動でファイナライズします。',
+    'Apply a batch in one transaction': '一括処理を 1 つのトランザクションで適用する',
+    '`BEGIN`, one prepared upsert (`ON CONFLICT DO UPDATE`) reset and re-bound for every row, then `COMMIT`. A row that breaks a `CHECK` constraint makes the wrapper `ROLLBACK`, which undoes the rows before it as well.':
+        '`BEGIN` の後、upsert（`ON CONFLICT DO UPDATE`）のプリペアドステートメント 1 つを行ごとにリセットして再バインドし、最後に `COMMIT` します。`CHECK` 制約に違反する行があるとラッパーは `ROLLBACK` し、それより前の行も取り消されます。',
+    'The same `BEGIN`, reset-and-rebind loop and `COMMIT`; the failing row now makes the code finalize and `ROLLBACK` by hand, and the rows stay JavaScript arrays instead of one "account,amount" string. `sqlite3_column_int64` returns a BigInt. Each call is its own round trip to the worker, so the 10000 rows take about 40000 of them (0.85 s in headless Chromium when this was checked) where the C++ version crossed once.':
+        '同じ `BEGIN`、リセットと再バインドのループ、`COMMIT` です。失敗する行では、コードが手動でファイナライズして `ROLLBACK` します。行は 1 つの「account,amount」文字列ではなく、JavaScript の配列のままです。`sqlite3_column_int64` は BigInt を返します。呼び出しのたびにワーカーとの往復が 1 回発生するので、C++ 版では 1 回で済む 10000 行に、約 40000 回の往復がかかります（確認した時点のヘッドレス Chromium で 0.85 秒）。',
+    'Query JSON documents with SQL': 'JSON ドキュメントを SQL で検索する',
+    'Keep JSON as it arrives and ask questions in SQL: `->>` reads a field, `json_each` turns an array into rows, and `json_group_object` and `json_group_array` build JSON answers.':
+        'JSON を届いたままの形で保存し、SQL で問い合わせます。`->>` はフィールドを読み、`json_each` は配列を行に変え、`json_group_object` と `json_group_array` は JSON の答えを組み立てます。',
+    'The SQL does all the JSON work, so nothing changes but the plumbing: each query is prepared, bound, stepped once and finalized by hand, and its one text column is read with `readCString` before `sqlite3_finalize` frees it.':
+        'JSON の処理はすべて SQL が行うので、変わるのは周りの配管だけです。各クエリを手動で準備、バインド、1 回のステップ実行、ファイナライズし、1 つのテキスト列は `sqlite3_finalize` が解放する前に `readCString` で読みます。',
+    'Search text with FTS4': 'FTS4 でテキストを検索する',
+    'A full-text index with `CREATE VIRTUAL TABLE … USING fts4`, queried with `MATCH` and cut into `snippet()`s. Stemming, phrases, prefixes, `NOT` and `NEAR` come with it. This build has FTS3 and FTS4 but not FTS5.':
+        '`CREATE VIRTUAL TABLE … USING fts4` で作る全文検索インデックスを `MATCH` で検索し、`snippet()` で抜粋を切り出します。語幹処理、フレーズ、前方一致、`NOT`、`NEAR` も使えます。このビルドには FTS3 と FTS4 がありますが、FTS5 はありません。',
+    'FTS4, `MATCH` and `snippet()` are SQL, so the search is the same; JavaScript binds the query, steps through the matches and reads each snippet with `readCString`. Errors come back as codes: a malformed query ends the loop, `sqlite3_finalize` returns 1 and `sqlite3_errmsg` says "malformed MATCH expression", which the code throws itself where the C++ wrapper threw.':
+        'FTS4、`MATCH`、`snippet()` は SQL なので、検索は同じです。JavaScript はクエリをバインドし、一致した行をステップ実行でたどり、各抜粋を `readCString` で読みます。エラーはコードとして返ります。不正なクエリでループが終わり、`sqlite3_finalize` は 1 を返し、`sqlite3_errmsg` は「malformed MATCH expression」を返します。C++ のラッパーが例外を投げていた箇所では、コードがそれを自分で投げます。',
+    'Save a database to bytes and open it again': 'データベースをバイト列に保存し、開き直す',
+    '`sqlite3_serialize` copies a database out as the bytes of its file, and `sqlite3_deserialize` opens such bytes as a database: the way to download, upload or cache a whole database. The copy is then listed with `sqlite_schema` and `pragma_table_info`.':
+        '`sqlite3_serialize` はデータベースをそのファイルのバイト列としてコピーし、`sqlite3_deserialize` はそうしたバイト列をデータベースとして開きます。データベース全体をダウンロード、アップロード、キャッシュする方法です。コピーの内容は、続いて `sqlite_schema` と `pragma_table_info` で一覧にします。',
+    'The memory handling the C++ wrapper hid is written out: `sqlite3_serialize` returns a handle to memory that JavaScript copies with `readBytes` and frees with `sqlite3_free`, and writes the size through a `sqlite3_int64 *`, here an 8-byte `allocBuffer` read as `int64`. `sqlite3_deserialize` takes its bytes in memory from `sqlite3_malloc64`, which SQLite frees with the connection, and its `SQLITE_DESERIALIZE_*` flags are imported by name like the result codes.':
+        'C++ のラッパーが隠していたメモリの扱いを、ここではすべて書きます。`sqlite3_serialize` はメモリへのハンドルを返し、JavaScript はそれを `readBytes` でコピーして `sqlite3_free` で解放します。サイズは `sqlite3_int64 *` を通して書き込まれます。ここでは `int64` として読む 8 バイトの `allocBuffer` です。`sqlite3_deserialize` は `sqlite3_malloc64` で確保したメモリにあるバイト列を受け取り、SQLite はそれを接続とともに解放します。その `SQLITE_DESERIALIZE_*` フラグは、結果コードと同じく名前でインポートします。',
+    'A SQL command-line tool': 'SQL のコマンドラインツール',
+    'WASI has no JavaScript bindings: the program is a main() that links SQLite, built into one .wasm and run with wasmtime. This one runs SQL against a database file in the current directory and prints rows the way the sqlite3 shell does, so the file it writes opens in any SQLite tool.':
+        'WASI には JavaScript のバインディングはありません。プログラムは SQLite をリンクする main() で、1 つの .wasm にビルドして wasmtime で実行します。これはカレントディレクトリにあるデータベースファイルに対して SQL を実行し、sqlite3 シェルと同じ形で行を出力するので、書き出したファイルはどの SQLite ツールでも開けます。',
+};
