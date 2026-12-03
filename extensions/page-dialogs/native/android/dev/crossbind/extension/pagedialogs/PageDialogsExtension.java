@@ -11,8 +11,10 @@ import dev.crossbind.app.ExtensionHost;
 
 // The host's page-dialogs on Android: the page's alert(), confirm() and prompt() as the system's dialog in the activity,
 // titled with its page's label, the app's name for the app's own pages. A dialog its user dismisses answers as cancelled,
-// and one whose page goes first closes.
+// and one whose page goes first closes, as does one whose activity ends.
 public final class PageDialogsExtension implements Extension {
+    private AlertDialog shown;
+
     @Override
     public void call(ExtensionHost host, String function, JSONObject options, Call call) {
         call.reject("crossbind: page-dialogs has no function " + function);
@@ -38,6 +40,16 @@ public final class PageDialogsExtension implements Extension {
                 .setOnCancelListener((shown) -> dialog.cancel());
         if (field != null) builder.setView(field);
         if (dialog.kind() != PageDialog.Kind.ALERT) builder.setNegativeButton(android.R.string.cancel, (shown, which) -> dialog.cancel());
-        dialog.onCancel(builder.show()::dismiss);
+        AlertDialog up = builder.show();
+        shown = up;
+        up.setOnDismissListener((gone) -> {
+            if (shown == up) shown = null;
+        });
+        dialog.onCancel(up::dismiss);
+    }
+
+    @Override
+    public void onDestroy(ExtensionHost host) {
+        if (shown != null) shown.dismiss();
     }
 }

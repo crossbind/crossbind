@@ -50,10 +50,12 @@ public final class PreviewExtension implements Extension {
     private final Consents consents = new Consents(PreviewExtension::grant);
     private final Indicator indicator = new Indicator(consents);
 
-    // The consent's question goes with the activity it shows over rather than outlive its window.
+    // The consent's question and the indicator's dialogs go with the activity they show over rather than outlive its
+    // window.
     @Override
     public void onDestroy(ExtensionHost host) {
         consents.dropQuestion();
+        indicator.dropDialogs();
     }
 
     // The app's own page gets the devices the manifest asks for, as the host's page-permissions does; a project's page
