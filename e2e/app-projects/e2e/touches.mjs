@@ -53,6 +53,22 @@ export function touchesOn({
             await sleep(POLL_MS);
         }
     }
+    // Until the page of this role that shows sees the keyboard up, its viewport below its height with none, as it notes
+    // each change: the app's window, whose Back reads the keyboard, hears it shown only then, and the system's input
+    // method says so up to tens of ms before. The notes since that page loaded alone count, as a page before may have
+    // gone with its keyboard up. A keyboard beside the device's own keys, with the setting that shows it there off, is on
+    // no screen, and no page sees it.
+    async function keyboardOnPage(role, what) {
+        const isOffScreen = /-qwerty-/.test(shell('cmd', 'activity', 'get-config').stdout ?? '')
+            && shell('settings', 'get', 'secure', 'show_ime_with_hard_keyboard').stdout?.trim() !== '1';
+        if (isOffScreen) return;
+        const loaded = endpoint.notes.findLastIndex((note) => note.role === role && note.loaded);
+        const latest = () => endpoint.notes.slice(loaded + 1).filter((note) => note.role === role && note.event === 'viewport').at(-1);
+        for (const until = Date.now() + KEYBOARD_MS; !(latest()?.height < latest()?.tall);) {
+            expect(Date.now() < until, `the ${role}'s page did not see the keyboard up ${what}: ${JSON.stringify(latest())}`);
+            await sleep(POLL_MS);
+        }
+    }
     // Whether the system shows the keyboard, as its input method service tells, or the keyboard's own window.
     const isKeyboardUp = () => /\b(mInputShown|mWindowVisible)=true\b/.test(shell('dumpsys', 'input_method').stdout ?? '');
     return {
@@ -63,6 +79,7 @@ export function touchesOn({
         tapped,
         isKeyboardUp,
         keyboardShown,
+        keyboardOnPage,
         // The history's length once an entry the page pushes at a tap came, the tap at a height above the keyboard.
         async pushed(role, height) {
             await step(role, { do: 'armPush' });

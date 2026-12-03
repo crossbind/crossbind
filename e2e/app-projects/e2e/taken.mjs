@@ -124,6 +124,7 @@ export async function checkTaken(run) {
     const typist = await take();
     await typing();
     const typed = await history();
+    await touches.keyboardOnPage('app', 'before Back over its field, with a taker');
     report.keyboard = { ...(await oneBack()), keyboardUp: isKeyboardUp() };
     expect(shown(report.keyboard.heard) === '[]' && report.keyboard.inFront && !report.keyboard.keyboardUp, `a taker with the keyboard up: Back gave ${shown(report.keyboard)}, not the keyboard down, no listener called and the app in front`);
     const kept = await history();
