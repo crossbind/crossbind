@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import TEMPLATE_MANIFEST from '../../tooling/create-app/src/manifest.json' with { type: 'json' };
 import { APP_LIST } from '../src/apps/appList.js';
 import EXAMPLES_PAGE, { APP_GROUPS, DEFAULT_TEMPLATE, groupApps, TEMPLATE_GROUPS } from '../src/pages/examples.js';
@@ -31,6 +32,13 @@ test('each command picks its template the way create-crossbind reads its argumen
 test('every library app is in exactly one category', () => {
     const grouped = groupApps(APP_LIST).flatMap((group) => group.apps.map((app) => app.id));
     assert.deepEqual([...grouped].sort(), APP_LIST.map((app) => app.id).sort());
+});
+
+// A card shows only where its library's demo was built, which CI's site has none of, so check-site-links.mjs never
+// sees its link there: /es/examples/ has to lead to /es/ports/curl/#curl-url-lab, not to the English page.
+test("an app card links to its app in the page's language", () => {
+    const page = readFileSync(new URL('../src/pages/ExamplesPage.jsx', import.meta.url), 'utf8');
+    assert.match(page, /<a href=\{href\(app\.href\)\} className="example-card">/);
 });
 
 test('a template is named once outside its tab, even where its group has no other', () => {

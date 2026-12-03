@@ -70,9 +70,9 @@ function StartProject({ tokens }) {
 // The picture matches the theme; a site built without the captured pictures leaves the frame empty rather than
 // showing a broken image.
 function AppTile({ tokens, app }) {
-    const { t } = useI18n();
+    const { t, href } = useI18n();
     return (
-        <a href={app.href} className="example-card">
+        <a href={href(app.href)} className="example-card">
             <span className="example-card-picture" style={{ background: tokens.codeBg }}>
                 <img
                     src={previewOf(app.id, tokens.isLight ? 'light' : 'dark')}
