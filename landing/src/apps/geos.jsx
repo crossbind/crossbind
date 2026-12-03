@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, grouped, Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
@@ -400,7 +400,7 @@ function RepairPanel({ tokens, title, input, repaired }) {
             <Label tokens={tokens}>{title}</Label>
             <Drawing
                 tokens={tokens}
-                label={`${title.toLocaleLowerCase(lang)}: ${repaired.type}`}
+                label={`${title.toLocaleLowerCase(lang)}${separatorsOf(lang).colon}${repaired.type}`}
                 frame={[input.geojson, repaired.geojson]}
                 maxHeight={200}
                 layers={[
@@ -541,7 +541,7 @@ function CoveragePanel({ tokens, title, side }) {
             <Label tokens={tokens}>{title}</Label>
             <Drawing
                 tokens={tokens}
-                label={`${title.toLocaleLowerCase(lang)}: ${slivers}`}
+                label={`${title.toLocaleLowerCase(lang)}${separatorsOf(lang).colon}${slivers}`}
                 frame={side.regionsGeojson}
                 maxHeight={300}
                 layers={[

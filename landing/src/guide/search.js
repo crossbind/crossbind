@@ -65,13 +65,17 @@ function pageEntries(page, lang) {
     ];
 }
 
+// Lower case goes by the language, so Turkish İ and I fold as Turkish does, and ’ reads as ': a page writes one (French
+// ’, English ') and a reader types either, as their keyboard gives it.
+const fold = (text, lang) => text.toLocaleLowerCase(lang).replaceAll('’', "'");
+
 // One index per language, built the first time it is searched: a page translated into it in its words and under its
-// address, every other page in English. Lower case goes by the language, so Turkish İ and I fold as Turkish does.
+// address, every other page in English.
 const INDEXES = new Map();
 
 function indexFor(lang) {
     if (!INDEXES.has(lang)) {
-        const lower = (text) => text.toLocaleLowerCase(lang);
+        const lower = (text) => fold(text, lang);
         const pages = SITE_PAGES.map((page) => (isTranslated(lang, page.href) ? localizePage(lang, page) : page));
         INDEXES.set(lang, pages.flatMap((page) => pageEntries(page, lang)).map((entry) => ({
             ...entry,
@@ -110,7 +114,7 @@ function scoreEntry(entry, terms) {
 }
 
 export function searchGuide(query, lang = DEFAULT_LANGUAGE) {
-    const terms = query.toLocaleLowerCase(lang).trim().split(/\s+/).filter(Boolean);
+    const terms = fold(query, lang).trim().split(/\s+/).filter(Boolean);
     if (terms.length === 0) return [];
 
     return indexFor(lang)

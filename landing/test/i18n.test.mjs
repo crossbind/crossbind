@@ -10,7 +10,7 @@ import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
     catalogOf, DEFAULT_LANGUAGE, fill, isSingular, isTranslated, LANGUAGES, loadLanguages, localizePage, localizePath, pathIn,
-    splitLanguage, translate, translatedRoutes,
+    separatorsOf, splitLanguage, translate, translatedRoutes,
 } from '../src/i18n/index.js';
 import { RELEASE } from '../src/release.js';
 import { searchGuide } from '../src/guide/search.js';
@@ -218,13 +218,13 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish']]) {
+for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
         const sentence = `${headline.charAt(0).toLocaleLowerCase(code)}${headline.slice(1)}`;
         assert.equal(messages[SITE_TITLE], `crossbind · ${sentence}`);
-        assert.equal(messages[OG_IMAGE_ALT], `crossbind: ${sentence}`);
+        assert.equal(messages[OG_IMAGE_ALT], `crossbind${code === 'fr' ? '\u00a0' : ''}: ${sentence}`);
         assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(' '));
     });
 }
@@ -285,6 +285,16 @@ test("a page's address in a language ends in the slash every page's address has"
     assert.equal(pathIn('en', '/'), '/');
 });
 
+// A reader types ' or ’ as their keyboard gives it (a phone's keyboard gives ’), and a page writes either: French ’,
+// English '. The guide's search reads them alike.
+test("the guide's search reads ' and ’ alike", () => {
+    const hrefs = (query, lang) => searchGuide(query, lang).map(({ href }) => href);
+    for (const [lang, typed, written] of [['fr', "d'exécution", 'd’exécution'], ['en', 'app’s', "app's"]]) {
+        assert.ok(hrefs(written, lang).length > 0, written);
+        assert.deepEqual(hrefs(typed, lang), hrefs(written, lang), typed);
+    }
+});
+
 test('a language prefix splits off the path, and an English path has none', () => {
     assert.deepEqual(splitLanguage('/tr/'), { lang: 'tr', path: '/' });
     assert.deepEqual(splitLanguage('/tr'), { lang: 'tr', path: '/' });
@@ -335,14 +345,18 @@ test("a list fills its place separated the language's way: by commas, and by 、
     assert.equal(translate('ja', '{platforms}', { platforms }), 'Web、Android、iOS');
 });
 
-// What a demo shows joined from parts takes the language's separators (separatorsOf), never English commas, semicolons
-// or full stops: Chinese lists by 、. Kept as written: SQL's column list (sqlite3) and PROJ's English axes (proj).
+test("a label and its value join the language's way: French's colon after a no-break space, ： in Chinese and Japanese", () => {
+    assert.deepEqual(['en', 'de', 'fr', 'ja', 'zh-CN'].map((lang) => separatorsOf(lang).colon), [': ', ': ', '\u00a0: ', '：', '：']);
+});
+
+// What a demo shows joined from parts takes the language's separators (separatorsOf), never English commas, semicolons,
+// colons or full stops: Chinese lists by 、. Kept as written: SQL's column list (sqlite3) and PROJ's English axes (proj).
 test("the demo apps join what they show by the language's separators", () => {
     const kept = { 'sqlite3.jsx': 1, 'proj.jsx': 2 };
     const apps = new URL('../src/apps/', import.meta.url);
     const joined = readdirSync(apps, { recursive: true })
         .filter((file) => /\.jsx?$/.test(file))
-        .map((file) => [file, readFileSync(new URL(file, apps), 'utf8').match(/\.join\('[,;] '\)|\}[,.;] \$\{/g)?.length ?? 0])
+        .map((file) => [file, readFileSync(new URL(file, apps), 'utf8').match(/\.join\('[,;] '\)|\}[,.;:] \$\{|`: \$\{/g)?.length ?? 0])
         .filter(([file, count]) => count !== (kept[file] ?? 0));
     assert.deepEqual(joined, []);
 });

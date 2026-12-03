@@ -1,0 +1,98 @@
+// The /extensions/ page (src/pages/extensions.js) in French, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: 'Extensions',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'Tout ce dont une app crossbind a besoin au-delà de sa page\u00a0: menus, boîtes de dialogue, installateurs, mises à jour, envois vers les stores. Remplacez n’importe quelle extension ou écrivez la vôtre.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'Tout ce dont une app crossbind a besoin au-delà de sa page\u00a0: menus, boîtes de dialogue, installateurs, mises à jour, envois vers les stores. La plupart des extensions sont fournies avec chaque app\u202f; ajoutez les autres selon vos besoins.',
+    Publishing: 'Publication',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'Envoie une app iOS ou macOS vers App Store Connect, pour TestFlight et App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Envoie un bundle Android sur un canal Google Play, en brouillon ou en déploiement progressif',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Envoie les paquets MSIX et la fiche d’une app Windows au Microsoft Store via l’API de soumission de l’Espace partenaires',
+    "Puts a desktop app's installers and update on a GitHub release":
+        'Place les installateurs et la mise à jour d’une app de bureau sur une release GitHub',
+    'Installers and updates': 'Installateurs et mises à jour',
+    'A macOS disk image, which is also what Apple notarizes':
+        'Une image disque macOS, qui est aussi ce qu’Apple notarise',
+    'A Windows setup program, which a Windows app updates itself from':
+        'Un programme d’installation Windows, à partir duquel une app Windows se met à jour',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK':
+        'Un paquet Debian pour Linux, dont les dépendances apportent WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from':
+        'Une archive Linux, à partir de laquelle une app Linux se met à jour',
+    'A Windows zip, for those who take no setup program':
+        'Un zip Windows, pour qui se passe de programme d’installation',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Le paquet MSIX d’une app Windows, pour le Microsoft Store ou distribué directement, signé',
+    "A desktop app's own updates, each checked against its Ed25519 signature":
+        'Les propres mises à jour d’une app de bureau, chacune vérifiée par sa signature Ed25519',
+    System: 'Système',
+    'Open and message dialogs everywhere, save dialogs on the desktop':
+        'Boîtes de dialogue d’ouverture et de message partout, d’enregistrement sur les plateformes de bureau',
+    "The app's menus and context menus, the tray icon and system notifications":
+        'Les menus et menus contextuels de l’app, l’icône de la zone de notification et les notifications système',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'Ouvre des adresses et des fichiers hors de l’app, les montre dans le gestionnaire de fichiers, les met à la corbeille',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'Le texte du presse-papiers du système, lu et écrit dès que le système le permet à une app',
+    '{summary}. Add it with `crossbind add`': '{summary}. Ajoutez-la avec `crossbind add`',
+    'Tells a desktop page when the system sleeps and wakes':
+        'Indique à la page d’une app de bureau quand le système se met en veille et se réveille',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'Le bouton Retour d’Android, qu’une page prend en charge tant qu’elle affiche ce que Retour ferme',
+    'Links and launches': 'Liens et lancements',
+    'URL schemes and, on a phone, the https links of your sites':
+        'Schémas d’URL et, sur un téléphone, liens https de vos sites',
+    'The files the system opens the app with': 'Les fichiers avec lesquels le système ouvre l’app',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'Limite une app de bureau à une seule instance, en transmettant les lancements suivants à celle qui s’exécute',
+    "The quick actions of a phone app's icon": 'Les actions rapides de l’icône d’une app mobile',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'Handoff sur iOS et macOS, pour les activités utilisateur que la page définit et reprend',
+    'Page behavior': 'Comportement de la page',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'Charge les pages de l’app et les origines qu’elle liste, et ouvre dans le navigateur les autres liens suivis',
+    'What a page may use, such as the camera and the microphone':
+        'Ce qu’une page peut utiliser, comme la caméra et le micro',
+    "The system's picker for a page's file input, on macOS and Android":
+        'Le sélecteur du système pour le champ de fichier d’une page, sur macOS et Android',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'Où vont les téléchargements d’une page, en demandant sur macOS, iOS et Android, et en enregistrant dans Téléchargements sur Linux',
+    "A page's alert, confirm and prompt, as the system's dialogs":
+        'Les fonctions alert, confirm et prompt d’une page, sous forme de boîtes de dialogue du système',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'Les chemins des fichiers déposés sur la page d’une app de bureau, qu’une page web ne reçoit jamais',
+    "A page that behaves as an app's own view, not as a web page":
+        'Une page qui se comporte comme une vue propre à l’app, pas comme une page web',
+    'Navigator.geolocation on macOS, which WKWebView leaves out':
+        'Navigator.geolocation sur macOS, que WKWebView ne fournit pas',
+    'Package sources': 'Sources de paquets',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'Paquets C et C++ de ConanCenter, chacun compilé avec la toolchain de la cible dans laquelle il est lié',
+    Languages: 'Langages',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'Rust, tel que crossbind l’expose à JavaScript\u00a0: fichiers .rs, imports cargo:, packages.cargo et paquets cargo',
+    Integrations: 'Intégrations',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'crossbind() dans la liste des plugins de Vite, pour un build web, celui d’une app et un aperçu',
+    "crossbind() in Rollup's and Rolldown's plugin lists":
+        'crossbind() dans les listes de plugins de Rollup et de Rolldown',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'crossbind() dans les listes de plugins de webpack et de Rspack, avec son loader et le middleware de son serveur de développement',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'crossbind() dans la liste des plugins de Rsbuild, avec le middleware et les en-têtes HTTP de son serveur de développement',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'crossbind() dans les listes de plugins d’esbuild et de Bun, pour un build web',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'crossbind(config) autour de la configuration de Metro, pour React Native et Expo, export web compris',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'crossbind(nextConfig) autour d’une configuration Next.js, avec Turbopack ou webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'Apps React Native et Expo\u00a0: leur module natif, leurs builds et "plugins": ["crossbind"] dans la configuration d’Expo',
+    '[{name}]({href}): {shown}': '[{name}]({href})\u00a0: {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Vous pouvez remplacer n’importe laquelle de ces extensions, en omettre une ou écrire la vôtre\u00a0: [le guide](/guide/extensions/) montre comment procéder. Chaque extension porte le mot-clé npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), celles-ci comprises\u202f; crossbind n’examine pas celles que d’autres publient.',
+};

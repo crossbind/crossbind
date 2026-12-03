@@ -32,9 +32,11 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   points.
 - **Separators.** What the code writes between the parts it joins comes from `SEPARATORS` in
   `landing/src/i18n/index.js`: between a list's items, between the parts of one description, where English puts a
-  semicolon, after a sentence that another follows, and between two words. A language whose marks differ from
-  English's gives its own there: Chinese writes 、，；。 and no space, so its hero headline's two lines join with none.
-  A demo joins what it shows by `separatorsOf(lang)`, never by a written `', '`; a landing test fails on one.
+  semicolon, between a label and its value, after a sentence that another follows, and between two words. A language
+  whose marks differ from English's gives its own there: Chinese writes 、，；：。 and no space, so its hero headline's
+  two lines join with none, and French puts a narrow no-break space (U+202F) before its semicolon and a no-break space
+  (U+00A0) before its colon. A demo joins what it shows by `separatorsOf(lang)`, never by a written `', '` or `': '`;
+  a landing test fails on one.
 - **Direction.** The site has no right-to-left layout yet. Arabic, Hebrew or Persian first needs `dir="rtl"` on its
   pages, logical CSS properties in place of left and right, and inline code and filled-in values isolated from the
   text around them; that is a change of its own, made and reviewed before the translation.
@@ -58,12 +60,15 @@ each with an example:
 
 - which variety of the language the site writes, where it has several, and the locale that writes its numbers: Spanish
   writes one Spanish that every country uses, with `es` (1234 and 12.345,6), not Spain's `es-ES` or Latin America's
-  `es-419` (1,234 and 12,345.6) alone;
+  `es-419` (1,234 and 12,345.6) alone; French writes France's, with `fr` (1 234 grouped by U+202F, 65 %), as Belgium
+  does, not Canada's `fr-CA` (grouped by U+00A0) or Switzerland's `fr-CH` (65%);
 - how the site addresses the reader, buttons included, how a control that acts in a tool is labelled, and how prose
   names one: Japanese quotes it in 「」, as in もう一度「実行」を押してください; German says du, as de.react.dev and Astro's
-  German docs do, and labels every button in the infinitive (Ausführen, Loslegen);
+  German docs do, and labels every button in the infinitive (Ausführen, Loslegen); French says vous, as fr.react.dev,
+  fr.vuejs.org and MDN's French pages do, and names a control in « »: Cliquez à nouveau sur « Exécuter »;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
-  where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere;
+  where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
+  does the same and writes no point médian ("les personnes qui testent l’app");
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
   product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
   „Accounts“;
@@ -71,7 +76,8 @@ each with an example:
   an established developer documentation glossary in the language where there is one;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
-  article and plural, given in the glossary: German's das Binding, die Bindings and die README;
+  article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
+  le before a vowel, so a placeholder takes neither: "la bibliothèque {name}", never "de {name}";
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
@@ -80,7 +86,10 @@ each with an example:
   where Microsoft's guide spaces them; German hyphenates a compound through all its parts (React-Native-App,
   Node-API-Add-on), as its official rules of 2024 do, where Microsoft's guide keeps a product name whole;
 - numbers, dates, punctuation and quotation marks the language's way, and what stands in for English's semicolon and
-  dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it;
+  dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it; French puts a
+  no-break space (U+00A0) before a colon and inside « », and a narrow one (U+202F) before ; ! ?;
+- the apostrophe, where the language writes one and its guides differ, straight or typographic, decided once: French
+  writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
   with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
   as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular;
@@ -95,7 +104,8 @@ each with an example:
   Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
   (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
   marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks;
-- upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN);
+- upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN), and French
+  keeps its accents (ÉTAPE, À CÔTÉ);
 - place names in sample data: the language's own name where it has one, every other as written: German writes Peking
   and Tokio, and Mumbai as it is;
 - Privacy, Terms and License: translated for information, the English being binding, which the page says.
@@ -140,7 +150,7 @@ commit (`releasing-crossbind.md`).
 
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`), where a
   landing test shows: English first, then the others by their own names as `Intl.Collator('und')` sorts them, the
-  order of the language menu (English · Deutsch · Español · Português (Brasil) · Türkçe · 日本語 · 简体中文). And in
+  order of the language menu (English · Deutsch · Español · Français · Português (Brasil) · Türkçe · 日本語 · 简体中文). And in
   `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
@@ -150,7 +160,8 @@ commit (`releasing-crossbind.md`).
   not fit.
 - `landing/test/i18n.test.mjs` holds each language's headline, page title, description and share image text to one
   sentence: add the language to the Spanish and Turkish test where its headline turns into the sentence by its first
-  letter in lower case, or give it a test of its own, as Chinese has.
+  letter in lower case, as French is, with its no-break space before the share image text's colon, or give it a test
+  of its own, as Chinese has.
 - `node scripts/site/i18n.mjs status <code>`: every box ticked.
 
 ## 6. Check
