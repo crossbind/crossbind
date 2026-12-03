@@ -1086,6 +1086,9 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
             if (location.href !== `${location.origin}/` || history.length !== 1) {
                 throw new Error(`the page after its renderer ended is ${location.href}, with ${history.length} entries of history, not the app's first page in a WebView of its own`);
             }
+            // Launched with what launched it, the activity opens nothing it was handed since, as the probe's link, the
+            // last: the probe got the suite's links, each once.
+            await checkProbed([PHONE_LINKS.probe, PROBE_URLS.phone]);
             console.log(kept);
             document.getElementById('conf').textContent = kept;
             return;
