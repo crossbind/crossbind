@@ -816,11 +816,12 @@ export async function checkIndicator(run) {
     // Android: the WebView's renderer ended with a project's page showing, the preview's menu up and the consent's
     // question over it, as the system ends one to reclaim its memory, by the fixture's hook. The activity made anew shows
     // the app's first page, whose start ends the preview: preview.ended held once with no words, the indicator down, the
-    // origin refusing a request, and no dialog up, with no window of the activity before left behind, as the device's log
-    // since says.
+    // origin refusing a request, and no dialog up, with no window of the activity before left behind: the device's log
+    // since says so, or the stage ends with why it could not be read.
     async function checkRendererEnd() {
         await openSession(marked.session, marked.origin);
         const since = deviceNow({ platform, adb: run.adb() });
+        expect(Number.isFinite(since), `the device's time, from which its log is read, could not be read: ${since}`);
         await indicators.openMenu();
         await step('project', { do: 'request', requests: [{ tag: 9101, kinds: ['microphone'], via: 'page' }] });
         const asked = await until(() => questions.read('project'), (up) => up?.texts?.some((text) => text.includes('to use the microphone')),
@@ -837,8 +838,9 @@ export async function checkIndicator(run) {
         expect(refused !== '200', `a request of the origin after the renderer ended answered ${refused}`);
         const left = await questions.read('app');
         expect(left === null, `the question ${JSON.stringify(asked.texts)} was up after the renderer ended: ${JSON.stringify(left)}`);
-        const logged = spawnSync(run.adb(), ['logcat', '-d', '-b', 'all', '-T', `${since}.000`, '-s', 'WindowManager:E'], { encoding: 'utf8', timeout: TOOL_MS }).stdout ?? '';
-        const leaked = logged.split('\n').find((line) => line.includes('has leaked window'));
+        const logged = spawnSync(run.adb(), ['logcat', '-d', '-b', 'all', '-T', `${since}.000`, '-s', 'WindowManager:E'], { encoding: 'utf8', timeout: TOOL_MS });
+        expect(logged.status === 0, `the device's log since the renderer's end could not be read: ${logged.error?.message ?? logged.stderr?.trim()}`);
+        const leaked = logged.stdout.split('\n').find((line) => line.includes('has leaked window'));
         expect(!leaked, `the activity before the renderer's end left a window behind: ${leaked}`);
         return { page: 'the first, of a WebView of its own', ended: 'once, no words', indicator: 'down', origin: refused, question: 'gone' };
     }
