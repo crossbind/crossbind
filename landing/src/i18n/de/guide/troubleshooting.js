@@ -1,0 +1,87 @@
+// The guide's "Troubleshooting" page (src/guide/pages/troubleshooting.js) in German, keyed by its English.
+export default {
+    Troubleshooting: 'Fehlerbehebung',
+    'The errors people actually hit, and the standard fix for each.':
+        'Die Fehler, die tatsächlich auftreten, und die übliche Lösung für jeden.',
+    'Most failures have a standard fix that does not touch generated files. Read the error, find its layer (build, link, binding, runtime or hosting) and apply the smallest fix that layer offers.':
+        'Die meisten Fehler haben eine übliche Lösung, die keine generierten Dateien anfasst. Lies den Fehler, finde seine Ebene (Build, Linken, Binding, Laufzeit oder Hosting) und wende die kleinste Lösung an, die diese Ebene bietet.',
+    'Build errors': 'Build-Fehler',
+    'ENOENT: no such file or directory … /dist/…': 'ENOENT: no such file or directory … /dist/…',
+    'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
+        'Eine Abhängigkeit ist noch nicht gebaut. Baue den ganzen Graphen (`npm install && npm run build`) oder zuerst diese Abhängigkeit: Ein gefilterter Build eines Pakets überspringt seine Abhängigkeiten.',
+    'undefined symbol: <name>': 'undefined symbol: <name>',
+    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
+        '**Eine fehlende Abhängigkeit.** Das Paket, das das Symbol bereitstellt, steht nicht in `dependencies`: Füge es sowohl in `crossbind.config.js` als auch in `package.json` hinzu.',
+    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
+        '**Ein Symbolkonflikt.** Zwei Bibliotheken exportieren denselben Namen (klassisch `iconv`). Benenne eine Gruppe mit einem `replaceList`-Eintrag in `crossbind.build.js` um oder lass das doppelte Archiv mit `targetSpecs[].specs.ignoreLibName` weg.',
+    'cannot find -l<libname>': 'cannot find -l<libname>',
+    'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
+        'Die Abhängigkeit wurde gebaut, hat aber einen anderen `.a`-Namen als erwartet erzeugt. Prüfe `export.libName` in diesem Paket und vergewissere dich, dass die Datei unter seinem `dist/.../lib/` existiert.',
+    'CPU intrinsics that will not compile': 'CPU-Intrinsics, die sich nicht kompilieren lassen',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
+        'Upstream-Code mit `__asm__`, `CPL_CPUID` oder `<immintrin.h>` hat keine Entsprechung in wasm. Kapsele ihn über einen `replaceList`-Eintrag mit `#ifdef __wasm__`:',
+    'shared-memory is disallowed … not compiled with atomics':
+        'shared-memory is disallowed … not compiled with atomics',
+    "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
+        'Ein Link mit mehreren Threads hat ein Rust-Archiv eingebunden, das ohne Atomics gebaut wurde, fast immer eine alte vorkompilierte Bibliothek eines Rust-Pakets. Baue die wasm-Ausgabe dieses Pakets neu (nach `rustup toolchain install nightly --component rust-src`) oder aktualisiere auf eine Version, deren vorkompilierte `mt`-Bibliothek sie hat.',
+    'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds während des Builds',
+    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten selbst ist beim Linken der Speicher ausgegangen. Erhöhe ihn mit `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    'Binding errors': 'Binding-Fehler',
+    'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
+        'Die Funktion wird verfügbar, aber ihre Signatur nennt einen Typ, den die Bridge nicht kennt, daher wirft der Aufruf einen Fehler. Die [Regeln für Bindings](/guide/bindings/#rules) enthalten die Details:',
+    'A template instantiation such as `Buffer<int>`: put a plain class over it.':
+        'Eine Template-Instanziierung wie `Buffer<int>`: Lege eine einfache Klasse darüber.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
+        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` oder `std::variant`: Gib ein Struct zurück oder einen der [Vektoren und Maps](/guide/bindings/#containers), die verfügbar werden.',
+    'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
+        'Ein Vektor einer Klasse als Wert: Gib `std::vector<std::shared_ptr<MyClass>>` zurück.',
+    '… is not a function': '… is not a function',
+    'The name is missing from the object or from the module:': 'Der Name fehlt im Objekt oder im Modul:',
+    'A method of a second base class: a class binds with its first base only.':
+        'Eine Methode einer zweiten Basisklasse: Eine Klasse wird nur mit ihrer ersten Basisklasse verfügbar.',
+    'A template, or a method inherited from one.': 'Ein Template oder eine davon geerbte Methode.',
+    'A private member or an operator.': 'Ein privates Member oder ein Operator.',
+    'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
+        'Eine Funktion oder Klasse, die nur in der `.cpp`-Datei oder in einem anonymen Namespace deklariert ist: Die öffentliche Schnittstelle muss in der Header-Datei stehen.',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
+        'Eine Funktion aus der Header-Datei einer Bibliothek, die die App nicht über ihren Namen importiert: siehe [was die Header-Datei einer Bibliothek verfügbar macht](/guide/bindings/#imports).',
+    'An overload answers with an argument error': 'Eine Überladung antwortet mit einem Argumentfehler',
+    'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
+        'Überladungen werden an der Zahl ihrer Argumente unterschieden, daher wird von zweien mit derselben Zahl nur die zuerst deklarierte verfügbar, und ein Aufruf, der der anderen gilt, wirft einen `TypeError` wie `int takes a number, got "…"`. Der Build nennt jede Überladung, die er ausgelassen hat: Gib ihr einen anderen Namen.',
+    'Runtime errors': 'Laufzeitfehler',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
+        'Ein Build mit mehreren Threads auf einem Server, der die Isolierungs-Header nicht sendet. Füge COOP/COEP hinzu; siehe [Threads und Worker](/guide/threading/#coop-coep).',
+    'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
+        'Das Einbinden von `/opfs/...` im Thread der Seite. Nutze `initNative({ useWorker: true })`.',
+    'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
+        'OPFS ist ausgeschaltet: der Standard in `st`-Builds oder `fs: { opfs: false }`. Schalte es mit `fs: { opfs: true }` ein oder schreibe unter `/memfs/...`.',
+    'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
+        'Der wasm-Heap hat seine Obergrenze erreicht. Erhöhe `-sINITIAL_MEMORY` oder `-sMAXIMUM_MEMORY` oder streame die Eingabe, statt sie ganz zu halten. Speicher wächst standardmäßig, daher bedeutet das meist, dass der Entwurf zu viel auf einmal hält.',
+    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'Eine [Binding-Regel](/guide/bindings/#rules) ist verletzt, oder der Aufruf kam, bevor `initNative()` aufgelöst war. Prüfe zuerst die Regeln, dann die Reihenfolge.',
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
+        "Im Worker-Modus hat die Konstruktion ein Promise zurückgegeben. Schreibe `const c = await new X(...)` und setze `dts: 'promise'`.",
+    'Calls hang forever with useWorker: true': 'Aufrufe hängen dauerhaft mit useWorker: true',
+    'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
+        'Entweder ist der Worker nie gestartet (prüfe im Tab „Network“, ob das Worker-Skript geladen wurde), oder das C++ darin steckt in einer Schleife fest (der Tab „Sources“ zeigt den Worker).',
+    'Cross-cutting symptoms': 'Übergreifende Symptome',
+    '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
+        '**Die Streaming-Kompilierung schlägt fehl.** `wasm streaming compile failed` bedeutet entweder, dass der Server `.wasm` als `application/octet-stream` statt als `application/wasm` ausliefert, oder dass `mt`- und `st`-Builds gemischt wurden: Räume nach dem Wechsel auf und baue neu.',
+    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
+        '**Der Build gelingt, erzeugt aber nichts.** Suche im Log nach `Skipping target: ...`: Eine Überschreibung von `functions.isEnabled` oder ein Filter `target.platform` schließt alles aus.',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
+        '**Hot Reload ignoriert eine Änderung am C++.** Starte den Entwicklungsserver neu und prüfe dann, worauf `paths.native` verweist: Die Plugins überwachen genau diese Dateien.',
+    'When nothing above matches': 'Wenn nichts davon passt',
+    'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
+        'Prüfe die [Voraussetzungen](/guide/quick-start/#prerequisites): Die meisten seltsamen Build-Fehler gehen auf ein fehlendes Tool zurück.',
+    'Rerun the `crossbind` command with `DEBUG=1`: a failure prints its full error, stack and cause chain, which usually names the failing step.':
+        'Führe den `crossbind`-Befehl erneut mit `DEBUG=1` aus: Ein Fehler gibt dann seine vollständige Meldung, seinen Stack und seine Ursachenkette aus, die meist den fehlschlagenden Schritt nennt.',
+    'Reduce to the smallest reproducer: a fresh project with only the failing dependency.':
+        'Reduziere auf das kleinste reproduzierbare Beispiel: ein frisches Projekt nur mit der fehlschlagenden Abhängigkeit.',
+    'Search the error text in the source - error messages are unique enough to find where they are thrown.':
+        'Suche den Fehlertext im Quellcode – Fehlermeldungen sind eindeutig genug, um zu finden, wo sie geworfen werden.',
+    'File an issue when the error comes from the toolchain itself rather than from your configuration or the upstream library.':
+        'Erstelle ein Issue, wenn der Fehler aus der Toolchain selbst kommt und nicht aus deiner Konfiguration oder der Upstream-Bibliothek.',
+};

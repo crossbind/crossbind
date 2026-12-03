@@ -60,21 +60,25 @@ each with an example:
   writes one Spanish that every country uses, with `es` (1234 and 12.345,6), not Spain's `es-ES` or Latin America's
   `es-419` (1,234 and 12,345.6) alone;
 - how the site addresses the reader, buttons included, how a control that acts in a tool is labelled, and how prose
-  names one: Japanese quotes it in 「」, as in もう一度「実行」を押してください;
+  names one: Japanese quotes it in 「」, as in もう一度「実行」を押してください; German says du, as de.react.dev and Astro's
+  German docs do, and labels every button in the infinitive (Ausführen, Loslegen);
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
-  product's own labels as the product shows them;
+  product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
+  „Accounts“;
 - which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
   an established developer documentation glossary in the language where there is one;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
-  sentence so `{count}` or `{name}` stands alone;
+  sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
+  article and plural, given in the glossary: German's das Binding, die Bindings and die README;
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
 - spellings the language's own guides disagree on, decided once with the source named: Japanese keeps Microsoft's long
   vowels (ユーザー, ライブラリ) and writes katakana compounds solid, as the React and Vue Japanese docs do (ヘッダーファイル),
-  where Microsoft's guide spaces them;
+  where Microsoft's guide spaces them; German hyphenates a compound through all its parts (React-Native-App,
+  Node-API-Add-on), as its official rules of 2024 do, where Microsoft's guide keeps a product name whole;
 - numbers, dates, punctuation and quotation marks the language's way, and what stands in for English's semicolon and
   dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it;
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
@@ -91,7 +95,9 @@ each with an example:
   Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
   (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
   marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks;
-- upper case through the page's language (`toLocaleUpperCase(lang)`);
+- upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN);
+- place names in sample data: the language's own name where it has one, every other as written: German writes Peking
+  and Tokio, and Mumbai as it is;
 - Privacy, Terms and License: translated for information, the English being binding, which the page says.
 
 ## 3. Translate the catalogs
@@ -134,8 +140,8 @@ commit (`releasing-crossbind.md`).
 
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`), where a
   landing test shows: English first, then the others by their own names as `Intl.Collator('und')` sorts them, the
-  order of the language menu (English · Español · Türkçe · 简体中文). And in `LOADERS`, quoted where the code has a
-  region: `'zh-CN': () => import('./zh-CN/index.js')`.
+  order of the language menu (English · Deutsch · Español · Português (Brasil) · Türkçe · 日本語 · 简体中文). And in
+  `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
 - `landing/public/<code>/404.html`: its title, sentence and link in the language.
