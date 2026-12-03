@@ -36,7 +36,10 @@ otherwise is written down with what it showed.
    and Projects shows again.
 3. On an iPhone, a link `https://crossbind.dev/open/?s=<session>` from Messages or Notes opens the app with no question,
    on that session's Open sheet. A link `dev.crossbind.app://open?s=<session>` asks "Open in “crossbind”?" first, and
-   Open opens the same sheet.
+   Open opens the same sheet. On the Android phone, `adb shell pm get-app-links dev.crossbind.app` reads `verified` for
+   crossbind.dev first; then the same `https` link from a message opens the app with no question, on that session's
+   Open sheet. The QR code `crossbind app preview` prints in the terminal, scanned by the iPhone's Camera and by the
+   Android phone's camera, does the same.
 4. In the Playground, change a line of `native.cpp` and press Run: "Compiling…", then the output, and under Run how many
    compiles are left today. In airplane mode the output reads "Compiling needs the network. The samples run as they
    are."
