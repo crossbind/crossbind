@@ -81,6 +81,10 @@ test('the app is dev.crossbind.app, sandboxed on macOS, with no updater, and pri
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
 });
 
+test("the app tells App Store Connect it uses the system's encryption alone, so that no upload asks again", () => {
+    assert.equal(configIn({}).app.encryption, false);
+});
+
 test("the run's test build is an app of its own beside the app: its package, its data and its token's item are its own", () => {
     for (const env of [{ CROSSBIND_APP_E2E: '1' }, { CROSSBIND_APP_E2E: '1', CROSSBIND_APP_PLATFORM: 'ios' }]) {
         assert.equal(configIn(env).app.id, TEST_ID, JSON.stringify(env));
