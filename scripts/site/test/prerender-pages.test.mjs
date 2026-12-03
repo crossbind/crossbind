@@ -62,6 +62,15 @@ test("a page's language replaces the template's, and a page that gives none keep
     assert.throws(() => renderPage(TEMPLATE.replace('<html lang="en">', '<html>'), turkish), /page template/);
 });
 
+test("a right-to-left page's direction stands beside its language, and a page that gives none writes none", () => {
+    const arabic = renderPage(TEMPLATE, { html: '', head: { ...headOf('Guide', 'About'), lang: 'ar', dir: 'rtl' } });
+
+    assert.ok(arabic.startsWith('<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n'));
+    assert.ok(
+        renderPage(TEMPLATE, { html: '', head: { ...headOf('Rehber', 'Hakkında'), lang: 'tr' } }).startsWith('<!doctype html>\n<html lang="tr">\n'),
+    );
+});
+
 test('a page in a language whose catalog is a chunk of its own preloads that chunk, and a page in another does not', () => {
     const preloads = { tr: '/assets/index-tr.js' };
     const turkish = renderPage(TEMPLATE, { html: '', head: { ...headOf('Rehber', 'Hakkında'), lang: 'tr' } }, preloads);

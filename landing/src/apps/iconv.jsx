@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -317,13 +317,13 @@ export function LegacyExporter({ tokens, index, load }) {
                                 tokens={tokens}
                                 accent
                                 value={`${grouped(report.bytes, lang)} B`}
-                                label={[t('in {encoding}', { encoding: result.encoding }), counted(t, lang, report.records, msg('{count} record'), msg('{count} records'))].join(separatorsOf(lang).clause)}
+                                label={[t('in {encoding}', { encoding: result.encoding }), counted(lang, report.records, plural('{count} record', '{count} records'))].join(separatorsOf(lang).clause)}
                             />
                             <Stat tokens={tokens} value={`${grouped(report.utf8Bytes, lang)} B`} label={t('the same rows in UTF-8')} />
                         </div>
                         {report.problems.length ? (
                             <Note tokens={tokens} warn>
-                                {counted(t, lang, report.problems.length, msg('{count} character with no {encoding} form:'), msg('{count} characters with no {encoding} form:'), { encoding: result.encoding })}
+                                {counted(lang, report.problems.length, plural('{count} character with no {encoding} form:', '{count} characters with no {encoding} form:'), { encoding: result.encoding })}
                                 {`${separatorsOf(lang).word}${report.problems
                                     .slice(0, 6)
                                     .map((problem) => t('{character} ({code}) at line {line}, column {column}', problem))
@@ -333,18 +333,19 @@ export function LegacyExporter({ tokens, index, load }) {
                         {report.changed && !report.problems.length ? (
                             <Note tokens={tokens}>
                                 {result.policy === 'IGNORE'
-                                    ? counted(t, lang, report.changed, msg('{count} character dropped.'), msg('{count} characters dropped.'))
-                                    : counted(t, lang, report.changed, msg('{count} character approximated.'), msg('{count} characters approximated.'))}
+                                    ? counted(lang, report.changed, plural('{count} character dropped.', '{count} characters dropped.'))
+                                    : counted(lang, report.changed, plural('{count} character approximated.', '{count} characters approximated.'))}
                             </Note>
                         ) : null}
                         {report.backslashes.length ? (
                             <Note tokens={tokens}>
                                 {counted(
-                                    t,
                                     lang,
                                     report.backslashes.length,
-                                    msg('{characters} ends in byte 5C, the backslash: code that escapes or splits on "\\" breaks it.'),
-                                    msg('{characters} end in byte 5C, the backslash: code that escapes or splits on "\\" breaks them.'),
+                                    plural(
+                                        '{characters} ends in byte 5C, the backslash: code that escapes or splits on "\\" breaks it.',
+                                        '{characters} end in byte 5C, the backslash: code that escapes or splits on "\\" breaks them.',
+                                    ),
                                     { characters: report.backslashes.map((entry) => entry.character).join(' ') },
                                 )}
                             </Note>

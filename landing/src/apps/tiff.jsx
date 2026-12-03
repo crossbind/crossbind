@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
@@ -201,7 +201,7 @@ export function TiffViewerApp({ tokens, index, load }) {
                     {file ? (
                         <div>
                             <Label tokens={tokens}>
-                                {`${counted(t, lang, file.pages.length, msg('{count} PAGE'), msg('{count} PAGES'))}${file.pages.length > THUMBNAILS ? `, ${t('FIRST {count} SHOWN', { count: THUMBNAILS })}` : ''}`}
+                                {`${counted(lang, file.pages.length, plural('{count} PAGE', '{count} PAGES'))}${file.pages.length > THUMBNAILS ? `, ${t('FIRST {count} SHOWN', { count: THUMBNAILS })}` : ''}`}
                             </Label>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 10 }}>
                                 {file.thumbnails.map((thumbnail, at) => (
@@ -213,7 +213,7 @@ export function TiffViewerApp({ tokens, index, load }) {
                                         style={{ padding: 4, borderRadius: 10, border: `1px solid ${at === selected ? tokens.accent : tokens.border}`, background: 'none', cursor: 'pointer', minWidth: 0 }}
                                     >
                                         {thumbnail.error ? (
-                                            <div style={{ fontSize: 11, color: tokens.warn, padding: 6, textAlign: 'left' }}>{t('Page {number} cannot be drawn', { number: at + 1 })}</div>
+                                            <div style={{ fontSize: 11, color: tokens.warn, padding: 6, textAlign: 'start' }}>{t('Page {number} cannot be drawn', { number: at + 1 })}</div>
                                         ) : (
                                             <Picture tokens={tokens} view={thumbnail} label={t('Page {number}', { number: at + 1 })} style={{ margin: '0 auto', maxHeight: 110 }} />
                                         )}
@@ -416,7 +416,7 @@ export function ScanArchiveApp({ tokens, index, load }) {
                                 tokens={tokens}
                                 accent
                                 value={size(result.tiff.length, lang)}
-                                label={counted(t, lang, result.pages.length, msg('{count} page, CCITT Group 4'), msg('{count} pages, CCITT Group 4'))}
+                                label={counted(lang, result.pages.length, plural('{count} page, CCITT Group 4', '{count} pages, CCITT Group 4'))}
                             />
                             <Stat tokens={tokens} value={times(bitBytes, result.tiff.length, lang)} label={t('smaller than the same pages uncompressed')} />
                             {result.photoBytes ? <Stat tokens={tokens} value={times(result.photoBytes, result.tiff.length, lang)} label={t('smaller than your photo files')} /> : null}

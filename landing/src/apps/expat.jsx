@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
@@ -222,7 +222,7 @@ export function FirehoseApp({ tokens, index, load }) {
                         ) : null}
                         <Meta tokens={tokens}>
                             {[
-                                counted(t, lang, shown.attributes, msg('{count} attribute'), msg('{count} attributes')),
+                                counted(lang, shown.attributes, plural('{count} attribute', '{count} attributes')),
                                 t('{size} of text', { size: size(shown.textBytes, lang) }),
                                 t('nested {depth} deep', { depth: shown.maxDepth }),
                                 t('line {line}', { line: grouped(shown.line, lang) }),
@@ -403,8 +403,8 @@ export function AttackLabApp({ tokens, index, load }) {
                         </pre>
                         <Meta tokens={tokens}>
                             {[
-                                counted(t, lang, result.entityCount, msg('{count} entity declared'), msg('{count} entities declared')),
-                                counted(t, lang, result.elements, msg('{count} element'), msg('{count} elements')),
+                                counted(lang, result.entityCount, plural('{count} entity declared', '{count} entities declared')),
+                                counted(lang, result.elements, plural('{count} element', '{count} elements')),
                                 `${Math.round(done.ms)} ms`,
                             ].join(' · ')}
                         </Meta>
@@ -545,7 +545,7 @@ export function GpxApp({ tokens, index, load }) {
                         <div style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.textDim, marginBottom: 10, overflowWrap: 'anywhere' }}>{`${track.name || result.name} · ${size(track.bytes, lang)}`}</div>
                         {track.points ? <TrackMap tokens={tokens} line={track.line} /> : <Placeholder tokens={tokens}>{t('This file holds no track points.')}</Placeholder>}
                         <Stats pairs>
-                            <Stat tokens={tokens} accent value={`${decimal(track.lengthKm, 1, lang)} km`} label={t('{count} points', { count: grouped(track.points, lang) })} />
+                            <Stat tokens={tokens} accent value={`${decimal(track.lengthKm, 1, lang)} km`} label={counted(lang, track.points, plural('{count} point', '{count} points'))} />
                             <Stat tokens={tokens} value={`${Math.round(track.gain)} m`} label={t('climbed')} />
                             <Stat
                                 tokens={tokens}
@@ -571,9 +571,9 @@ export function GpxApp({ tokens, index, load }) {
                         </div>
                         <Meta tokens={tokens}>
                             {[
-                                counted(t, lang, track.tracks, msg('{count} track'), msg('{count} tracks')),
-                                counted(t, lang, track.segments, msg('{count} segment'), msg('{count} segments')),
-                                counted(t, lang, track.heartRates, msg('{count} heart rate'), msg('{count} heart rates')),
+                                counted(lang, track.tracks, plural('{count} track', '{count} tracks')),
+                                counted(lang, track.segments, plural('{count} segment', '{count} segments')),
+                                counted(lang, track.heartRates, plural('{count} heart rate', '{count} heart rates')),
                                 t('descent {meters} m', { meters: Math.round(track.loss) }),
                                 t('read in {ms} ms', { ms: state.ms }),
                             ].join(' · ')}

@@ -12,7 +12,7 @@ function Version({ tokens, version }) {
     const { t } = useI18n();
     return (
         <span className="lib-version" style={{ fontFamily: tokens.mono, fontSize: 12.5 }}>
-            {version ?? t(NOT_PUBLISHED)}
+            {version ? <span className="ltr">{version}</span> : t(NOT_PUBLISHED)}
         </span>
     );
 }
@@ -26,21 +26,21 @@ function PackageRow({ tokens, item, isNested = false }) {
             <div className={className} style={rowStyle(tokens)}>
                 {item.href ? (
                     <a href={href(item.href)} className="lib-name package-link" style={nameStyle}>
-                        {item.name}
+                        <span className="ltr">{item.name}</span>
                     </a>
                 ) : (
                     <span className="lib-name" style={nameStyle}>
-                        {item.name}
+                        <span className="ltr">{item.name}</span>
                     </span>
                 )}
                 <Version tokens={tokens} version={item.version} />
                 {item.npm ? (
                     <span className="package-links" style={{ color: tokens.textDim, fontSize: 12.5 }}>
                         <a href={item.npm} target="_blank" rel="noreferrer" aria-label={t('{name} on npm', { name: item.name })}>
-                            npm ↗
+                            npm <span className="flips">↗</span>
                         </a>
                         <a href={item.github} target="_blank" rel="noreferrer" aria-label={t('{name} on GitHub', { name: item.name })}>
-                            GitHub ↗
+                            GitHub <span className="flips">↗</span>
                         </a>
                     </span>
                 ) : null}

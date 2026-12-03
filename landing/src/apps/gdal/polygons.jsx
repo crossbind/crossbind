@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { isSingular, msg, separatorsOf } from '../../i18n/index.js';
+import { msg, plural, separatorsOf } from '../../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from '../AppCard.jsx';
-import { download, grouped, Meta, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
+import { counted, download, grouped, Meta, Placeholder, SecondaryButton, Select, Stat } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, Segmented, size } from './shared.jsx';
 
 const CANVAS_SIZE = 128;
@@ -206,8 +206,8 @@ export function PixelsToPolygonsApp({ tokens, index, load }) {
                             ))}
                         </svg>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 14 }}>
-                            <Stat tokens={tokens} size={20} accent value={grouped(done.polygons, lang)} label={isSingular(lang, done.polygons) ? t('polygon') : t('polygons')} />
-                            <Stat tokens={tokens} size={20} value={grouped(done.holes, lang)} label={isSingular(lang, done.holes) ? t('hole') : t('holes')} />
+                            <Stat tokens={tokens} size={20} accent value={grouped(done.polygons, lang)} label={counted(lang, done.polygons, plural('polygon', 'polygons'))} />
+                            <Stat tokens={tokens} size={20} value={grouped(done.holes, lang)} label={counted(lang, done.holes, plural('hole', 'holes'))} />
                             <Stat tokens={tokens} size={20} value={grouped(done.vertices, lang)} label={t('vertices')} />
                         </div>
                         <Meta tokens={tokens}>

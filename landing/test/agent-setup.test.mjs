@@ -38,7 +38,7 @@ test('the window\'s line keeps its address whole where it fits, else wraps it af
     assert.match(read('../src/components/CommandChip.jsx'), /<div\s+className="command-chip"[\s\S]*<code[^>]*>\s*\{withAddresses\(command\)\}\s*<\/code>/);
     const css = read('../src/styles.css');
     assert.match(css, /\n\.command-chip-address \{\s*display: inline-block;\s*\}/);
-    assert.match(css, /@media \(max-width: 520px\) \{\s*\.prompt-dialog \.command-chip \{\s*flex-direction: column;\s*\}\s*\.prompt-dialog \.command-chip > button \{\s*border-left: 0 !important;\s*\}\s*\.command-chip-address \{\s*display: inline;\s*\}/);
+    assert.match(css, /@media \(max-width: 520px\) \{\s*\.prompt-dialog \.command-chip \{\s*flex-direction: column;\s*\}\s*\.prompt-dialog \.command-chip > button \{\s*border-inline-start: 0 !important;\s*\}\s*\.command-chip-address \{\s*display: inline;\s*\}/);
 });
 
 test('the instructions install the skill, carry on from llms.txt without it, and verify a call', () => {

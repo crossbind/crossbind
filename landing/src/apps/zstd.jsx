@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { Bars, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The zstd apps on /ports/zstd/. Each one drives landing/demos/lib-zstd, whose index.html checks the
 // same calls against numbers computed with CPython and libzstd 1.5.7 on the same generated records.
@@ -121,7 +121,7 @@ export function DictionaryTrainer({ tokens, index, load }) {
                             label={t('TRAIN ON')}
                             value={records}
                             onChange={setRecords}
-                            options={[500, 1000, 2000].map((count) => [count, t('{count} records', { count: grouped(count, lang) })])}
+                            options={[500, 1000, 2000].map((count) => [count, counted(lang, count, plural('{count} record', '{count} records'))])}
                         />
                         <Select tokens={tokens} label={t('DICTIONARY')} value={capacity} onChange={setCapacity} options={[[2048, '2 KB'], [4096, '4 KB'], [8192, '8 KB'], [16384, '16 KB']]} />
                         <Select tokens={tokens} label={t('LEVEL')} value={level} onChange={setLevel} options={[[1, '1'], [3, t('{value} (default)', { value: 3 })], [9, '9'], [19, '19']]} />
@@ -389,13 +389,13 @@ export function ZstOpenerApp({ tokens, index, load }) {
                                             <tr key={entry.name}>
                                                 <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, overflowWrap: 'anywhere' }}>
                                                     {entry.type === 'file' ? (
-                                                        <button type="button" onClick={() => show(entry.name)} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'left' }}>{entry.name}</button>
+                                                        <button type="button" className="ltr" onClick={() => show(entry.name)} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'start' }}>{entry.name}</button>
                                                     ) : (
-                                                        <span style={{ color: tokens.textDim }}>{entry.name}</span>
+                                                        <span className="ltr" style={{ color: tokens.textDim }}>{entry.name}</span>
                                                     )}
                                                 </td>
                                                 <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, color: tokens.textMuted, whiteSpace: 'nowrap' }}>{typeOf(t, entry.type)}</td>
-                                                <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'end', whiteSpace: 'nowrap' }}>
                                                     {grouped(entry.size, lang)}
                                                 </td>
                                             </tr>

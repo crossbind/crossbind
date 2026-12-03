@@ -31,15 +31,15 @@ export default function PrevNext({ tokens, label, prev, next, style }) {
         >
             {prev ? (
                 <a href={prev.href} className="tap-target" style={{ color: tokens.textDim, display: 'block', flexDirection: 'column', alignItems: 'flex-start' }}>
-                    <span style={caption}>{`← ${t('Prev').toLocaleUpperCase(lang)}`}</span>
+                    <span style={caption}><span className="flips">←</span>{` ${t('Prev').toLocaleUpperCase(lang)}`}</span>
                     {prev.title}
                 </a>
             ) : (
                 <span />
             )}
             {next ? (
-                <a href={next.href} className="tap-target" style={{ color: tokens.accentText, display: 'block', textAlign: 'right', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <span style={caption}>{`${t('Next').toLocaleUpperCase(lang)} →`}</span>
+                <a href={next.href} className="tap-target" style={{ color: tokens.accentText, display: 'block', textAlign: 'end', flexDirection: 'column', alignItems: 'flex-end' }}>
+                    <span style={caption}>{`${t('Next').toLocaleUpperCase(lang)} `}<span className="flips">→</span></span>
                     {next.title}
                 </a>
             ) : (

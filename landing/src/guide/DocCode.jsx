@@ -71,7 +71,7 @@ export default function DocCode({ tokens, file, code, maxHeight }) {
                 </button>
             </div>
             {/* The highlighter emits one div per line, so the indentation only survives with `pre`. */}
-            <div style={{
+            <div className="ltr" style={{
                 padding: '16px 18px',
                 fontFamily: tokens.mono,
                 fontSize: 12.5,

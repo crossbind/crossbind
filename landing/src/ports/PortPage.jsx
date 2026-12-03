@@ -16,7 +16,7 @@ export function Fact({ tokens, label, value, href }) {
             {href ? (
                 <a href={href} target="_blank" rel="noreferrer" className="tap-target" style={{ gap: 4, color: tokens.accentText }}>
                     {shown}
-                    ↗
+                    <span className="flips">↗</span>
                 </a>
             ) : shown}
         </span>
@@ -31,7 +31,7 @@ export function DetailPage({ tokens, page, back, facts, children }) {
             <section style={{ padding: '40px var(--content-x) 80px' }}>
                 <div style={{ maxWidth: 1040 }}>
                     <a href={back.href} className="tap-target" style={{ fontSize: 13.5, color: tokens.textDim }}>
-                        {`← ${back.label}`}
+                        <span><span className="flips">←</span>{` ${back.label}`}</span>
                     </a>
                     <h1
                         style={{
@@ -45,7 +45,7 @@ export function DetailPage({ tokens, page, back, facts, children }) {
                             overflowWrap: 'anywhere',
                         }}
                     >
-                        {page.title}
+                        <span className="ltr">{page.title}</span>
                     </h1>
                     {page.lede ? (
                         <p style={{ fontSize: 17, lineHeight: 1.65, color: tokens.textDim, margin: '0 0 14px', maxWidth: 760 }}>{inline(page.lede, tokens)}</p>
@@ -54,7 +54,7 @@ export function DetailPage({ tokens, page, back, facts, children }) {
                         {facts}
                         {page.links.map((link) => (
                             <a key={link.href} href={link.href} target="_blank" rel="noreferrer" className="tap-target" style={{ color: tokens.accentText }}>
-                                {`${link.label} ↗`}
+                                <span>{`${link.label} `}<span className="flips">↗</span></span>
                             </a>
                         ))}
                     </div>

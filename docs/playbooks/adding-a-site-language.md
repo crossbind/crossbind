@@ -29,7 +29,12 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
 - **Script.** The site's font, Geist, has Latin and Latin Extended letters alone. A language in another script names
   system fonts for it in `SCRIPT_FACES` in `landing/src/theme.js` (a font for Chinese, Japanese or Korean is several
   megabytes to download). The page's `lang`, which the site sets, picks the right glyphs where scripts share code
-  points.
+  points. Arabic has a web font instead, Readex Pro, self-hosted from `@fontsource-variable/readex-pro` as Geist is:
+  `landing/src/fonts.css` gives its Arabic letters alone a face, whose `unicode-range` has a page download it only
+  where the page shows Arabic, and the font stacks in `landing/src/theme.js` name it after Geist. Arabic's letters rise
+  above and hang below Latin's, so its headlines take a line-height of 1.2 and none of its headings the site's tracking
+  (`:lang(ar)` in `landing/src/styles.css`). Its locale decides its digits, `ar` writing 12,345.6 and `ar-EG`
+  ١٢٬٣٤٥٫٦, and its comma and semicolon, ، and ؛, go in `SEPARATORS`.
 - **Separators.** What the code writes between the parts it joins comes from `SEPARATORS` in
   `landing/src/i18n/index.js`: between a list's items, between the parts of one description, where English puts a
   semicolon, between a label and its value, after a sentence that another follows, and between two words. A language
@@ -37,12 +42,28 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   two lines join with none, and French puts a narrow no-break space (U+202F) before its semicolon and a no-break space
   (U+00A0) before its colon. A demo joins what it shows by `separatorsOf(lang)`, never by a written `', '` or `': '`;
   a landing test fails on one.
-- **Direction.** The site has no right-to-left layout yet. Arabic, Hebrew or Persian first needs `dir="rtl"` on its
-  pages, logical CSS properties in place of left and right, and inline code and filled-in values isolated from the
-  text around them; that is a change of its own, made and reviewed before the translation.
-- **Plurals.** A count's noun takes its form by the language's rule (`isSingular` in `landing/src/i18n/index.js`), from
-  two catalog entries: the English singular and plural. A language with more forms (Arabic, Russian, Polish) first
-  needs catalogs that hold a form for each of its plural categories.
+- **Direction.** A language whose script runs from the right, as Arabic, Hebrew and Persian do, takes `dir: 'rtl'` in
+  `LANGUAGES`: its pages carry `dir="rtl"`, as the 404 page `scaffold` writes does, and lay out from the right, as the
+  site's styles say start and end, never left and right (`margin-inline-start`, `inset-inline-end`,
+  `text-align: start`); a style added later does the same. What reads left to right in every language stays so, each
+  a run of its own: code, commands, file and package names, versions and addresses (`pre`, `code` and the `.ltr`
+  class), and a chart keeps its picture's sides. An arrow the code draws along the line turns round (`.flips`); one in
+  a catalog string is the translation's to write, ← where the English has →. On such a page a filled-in value and an
+  inline code span are runs of their own (between U+2068 and U+2069), so a name, a number or a list keeps its order in
+  the sentence. A term the translation leaves in Latin letters and that ends in a sign, as `C++` and `Node.js 26+` do,
+  shows the sign at its left (++C) unless a left-to-right mark (U+200E) follows it, which the translation writes there
+  and `write` keeps as its escape. Before the translation exists, `check-overflow.mjs --rtl` (step 6) lays the English
+  pages out from the right, to show what the layout still lacks.
+- **Plurals.** A page marks a count's noun with its English singular and plural, `plural('{count} file', '{count}
+  files')`, and the count takes one of their translations by the language's rule (`isSingular` in
+  `landing/src/i18n/index.js`). A language with more forms (Arabic, Russian, Polish) is named in `PLURAL_FORMS` there
+  before its first string. Its catalog then holds each count's forms under the English plural, one for each of the
+  language's CLDR plural categories (Arabic's zero, one, two, few, many and other), each keeping `{count}`: `keys` asks
+  for them, `write` refuses a form that is missing or loses a placeholder, and the site picks the count's own form by
+  `Intl.PluralRules`, never another in its place. Spanish, French and Brazilian Portuguese keep their two: their CLDR
+  `many` is for round millions alone. A count a page does not mark, as `{count} vertices` or `and {count} more`, is one
+  string in every language; where the language's words agree with the number, mark it with `plural()` before
+  translating it.
 
 ## 2. Start the language and decide its words
 
@@ -92,7 +113,8 @@ each with an example:
   writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
   with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
-  as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular;
+  as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular. A language that writes its plural
+  forms (step 1) gives an example of each, every one with its number: Polish 1 plik, 2 pliki, 5 plików and 1,5 pliku;
 - the counter a counted noun takes, where the language counts with counters: Japanese writes 3 件 for results, 12 行
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
 - the headline: worded to take as many lines as the English, its last two words held together with a no-break space
@@ -148,8 +170,9 @@ commit (`releasing-crossbind.md`).
 
 ## 5. Wire it up
 
-- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`), where a
-  landing test shows: English first, then the others by their own names as `Intl.Collator('und')` sorts them, the
+- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
+  `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
+  their own names as `Intl.Collator('und')` sorts them, the
   order of the language menu (English · Deutsch · Español · Français · Português (Brasil) · Türkçe · 日本語 · 简体中文). And in
   `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
@@ -192,7 +215,8 @@ node scripts/site/check-overflow.mjs http://localhost:4173 overflow-<code> /<cod
 
 which fails where a page scrolls sideways or a text runs out of its box, at eight widths from a phone's to a large
 desktop's, and saves a screenshot of each. Read the home page, the navbar with its menus open, a guide page, the
-playground and a library's page in the screenshots at 320 and 1366 pixels wide, beside the English.
+playground and a library's page in the screenshots at 320 and 1366 pixels wide, beside the English. A right-to-left
+page is held to its left edge as well.
 
 ## 7. Ship
 

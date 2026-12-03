@@ -36,7 +36,7 @@ export function Source({ tokens, file, code }) {
         <div style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, overflow: 'hidden', background: tokens.codeBg, minWidth: 0 }}>
             <div style={{ padding: '8px 12px', borderBottom: `1px solid ${tokens.border}`, background: tokens.codeSurface, fontFamily: tokens.mono, fontSize: 11.5, color: tokens.codeMuted }}>{file}</div>
             {/* The highlighter emits one div per line, so the indentation only survives with `pre`. */}
-            <div style={{ padding: 14, fontFamily: tokens.mono, fontSize: 12, lineHeight: 1.65, color: tokens.codeText, overflowX: 'auto', whiteSpace: 'pre' }}>{highlight(code, tokens)}</div>
+            <div className="ltr" style={{ padding: 14, fontFamily: tokens.mono, fontSize: 12, lineHeight: 1.65, color: tokens.codeText, overflowX: 'auto', whiteSpace: 'pre' }}>{highlight(code, tokens)}</div>
         </div>
     );
 }

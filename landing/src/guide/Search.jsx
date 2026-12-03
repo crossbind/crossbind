@@ -72,7 +72,7 @@ export default function Search({
                 boxShadow: tokens.raisedShadow,
                 color: tokens.text,
                 overflow: 'hidden',
-                textAlign: 'left',
+                textAlign: 'start',
             }}
         >
             <input
@@ -103,12 +103,13 @@ export default function Search({
                         onMouseEnter={() => setCursor(i)}
                         style={{
                             display: 'block',
-                            padding: '12px 20px 12px 18px',
+                            paddingBlock: 12,
+                            paddingInline: '18px 20px',
                             borderBottom: `1px solid ${tokens.border}`,
                             // pillBg rather than a panel tone: the dialog already sits on the
                             // raised surface, so a flat panel colour reads as darker, not selected.
                             background: i === cursor ? tokens.pillBg : 'transparent',
-                            borderLeft: `2px solid ${i === cursor ? tokens.accentText : 'transparent'}`,
+                            borderInlineStart: `2px solid ${i === cursor ? tokens.accentText : 'transparent'}`,
                         }}
                     >
                         <div style={{ fontSize: 14, fontWeight: 600, color: tokens.text }}>{result.title}</div>

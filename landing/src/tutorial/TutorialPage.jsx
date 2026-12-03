@@ -152,10 +152,10 @@ export default function TutorialPage({ tokens, page }) {
                     tokens={tokens}
                     className="tutorial-menu"
                     label={t('Tutorial · {section} {step} of {steps}', { section: t(position.section), step: position.step, steps: position.steps }).toLocaleUpperCase(lang)}
-                    style={{ width: 'fit-content', margin: '-4px 0 10px -8px' }}
+                    style={{ width: 'fit-content', marginBlock: '-4px 10px', marginInline: '-8px 0' }}
                     summaryStyle={{ padding: '4px 8px', fontFamily: tokens.mono, fontSize: 11, letterSpacing: 1.2, color: tokens.textMuted }}
                     // Under the sticky header (z-index 5), so a page scrolled with the list open slides it beneath.
-                    panelStyle={{ padding: '16px 20px 16px 26px', zIndex: 4 }}
+                    panelStyle={{ paddingBlock: 16, paddingInline: '26px 20px', zIndex: 4 }}
                 >
                     <nav aria-label={t('Tutorial contents')}>
                         <Contents tokens={tokens} sections={TUTORIAL_SECTIONS} path={page.path} columns={MENU_COLUMNS} />
@@ -171,7 +171,7 @@ export default function TutorialPage({ tokens, page }) {
             <section aria-label={t('Code')} className="tutorial-desk" onKeyDown={onKeyDown} style={{ ...desk, background: TURBO.blue, color: TURBO.yellow }}>
                 <TurboMenu tokens={tokens} label={t('Files')} tabs={tabs} panelId="tutorial-file" active={file} onSelect={setOpenFile}>
                     {edited && (
-                        <button type="button" onClick={reset} disabled={runner.phase !== 'idle'} className="tap-target turbo-action" style={{ marginLeft: 'auto', padding: '0 8px', border: 'none', font: 'inherit', color: TURBO.black, cursor: 'pointer' }}>
+                        <button type="button" onClick={reset} disabled={runner.phase !== 'idle'} className="tap-target turbo-action" style={{ marginInlineStart: 'auto', padding: '0 8px', border: 'none', font: 'inherit', color: TURBO.black, cursor: 'pointer' }}>
                             {t('Reset')}
                         </button>
                     )}
@@ -181,7 +181,7 @@ export default function TutorialPage({ tokens, page }) {
                         onAuxClick={(event) => { if (event.button === 1) openInPlayground(event); }}
                         label={t('Open in playground')}
                         short={t('Open')}
-                        style={edited ? { marginLeft: 0 } : undefined}
+                        style={edited ? { marginInlineStart: 0 } : undefined}
                     />
                 </TurboMenu>
                 <div className="tutorial-windows">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, grouped, Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
@@ -113,7 +113,7 @@ function WktField({ tokens, label, value, onChange, rows = 3 }) {
     return (
         <label style={{ display: 'block', minWidth: 0 }}>
             <Label tokens={tokens}>{label}</Label>
-            <textarea value={value} rows={rows} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
+            <textarea className="ltr" value={value} rows={rows} onInput={(event) => onChange(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
         </label>
     );
 }
@@ -337,7 +337,7 @@ export function GeometryLab({ tokens, index, load }) {
                                 size={26}
                                 accent
                                 value={done.result.type}
-                                label={done.result.empty ? t('empty') : counted(t, lang, done.result.parts, msg('{count} part'), msg('{count} parts'))}
+                                label={done.result.empty ? t('empty') : counted(lang, done.result.parts, plural('{count} part', '{count} parts'))}
                             />
                             <Stat tokens={tokens} size={26} value={grouped(done.result.area, lang)} label={t('area')} />
                             <Stat tokens={tokens} size={26} value={grouped(done.result.length, lang)} label={inscribed ? t('radius') : t('length')} />
@@ -411,7 +411,7 @@ function RepairPanel({ tokens, title, input, repaired }) {
             <Meta tokens={tokens}>
                 {[
                     repaired.type,
-                    counted(t, lang, repaired.parts, msg('{count} part'), msg('{count} parts')),
+                    counted(lang, repaired.parts, plural('{count} part', '{count} parts')),
                     t('area {area}', { area: grouped(repaired.area, lang) }),
                     repaired.valid ? t('valid') : t('still invalid'),
                 ].join(' · ')}
@@ -535,7 +535,7 @@ const result = JSON.parse(await lab.simplify(2));
 
 function CoveragePanel({ tokens, title, side }) {
     const { lang, t } = useI18n();
-    const slivers = counted(t, lang, side.slivers, msg('{count} sliver'), msg('{count} slivers'));
+    const slivers = counted(lang, side.slivers, plural('{count} sliver', '{count} slivers'));
     return (
         <div style={{ minWidth: 0 }}>
             <Label tokens={tokens}>{title}</Label>
@@ -586,7 +586,7 @@ export function CoverageSimplifier({ tokens, index, load }) {
                     <Select tokens={tokens} label={t('TOLERANCE')} value={tolerance} onChange={setTolerance}>
                         {['1', '2', '3', '4'].map((value) => (
                             <option key={value} value={value}>
-                                {`${counted(t, lang, Number(value), msg('{count} unit'), msg('{count} units'))}${value === '2' ? ` ${t('(default)')}` : ''}`}
+                                {`${counted(lang, Number(value), plural('{count} unit', '{count} units'))}${value === '2' ? ` ${t('(default)')}` : ''}`}
                             </option>
                         ))}
                     </Select>

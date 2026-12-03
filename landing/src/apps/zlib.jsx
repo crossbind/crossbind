@@ -578,9 +578,9 @@ export function ZipInspectorApp({ tokens, index, load }) {
                                         <tr key={`${i}:${item.name}`}>
                                             <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, overflowWrap: 'anywhere' }}>
                                                 {item.folder ? (
-                                                    <span style={{ color: tokens.textDim }}>{item.name}</span>
+                                                    <span className="ltr" style={{ color: tokens.textDim }}>{item.name}</span>
                                                 ) : (
-                                                    <button type="button" onClick={() => show(item.name)} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'left' }}>
+                                                    <button type="button" className="ltr" onClick={() => show(item.name)} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'start' }}>
                                                         {item.name}
                                                     </button>
                                                 )}
@@ -588,7 +588,7 @@ export function ZipInspectorApp({ tokens, index, load }) {
                                             <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, color: tokens.textMuted, whiteSpace: 'nowrap' }}>
                                                 {item.encrypted ? t('encrypted') : METHODS[item.method] ? t(METHODS[item.method]) : t('method {number}', { number: item.method })}
                                             </td>
-                                            <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                            <td style={{ padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, fontFamily: tokens.mono, color: tokens.textDim, textAlign: 'end', whiteSpace: 'nowrap' }}>
                                                 {grouped(item.size, lang)}
                                             </td>
                                         </tr>

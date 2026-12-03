@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { isSingular, msg } from '../../i18n/index.js';
+import { plural } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
 import { counted, grouped, Meta, Placeholder, Stat } from '../controls.jsx';
 import { BACKDROP, boundsOf, GeoMap, LicenseNote, makeView, MAX_ROWS, once, PRESETS, Stats, withPlainErrors } from './shared.jsx';
@@ -48,9 +48,9 @@ function cellText(value, lang) {
 function ResultTable({ tokens, result }) {
     const { lang, t } = useI18n();
     if (!result.columns.length) {
-        return <Meta tokens={tokens} flush>{counted(t, lang, result.statements, msg('{count} statement ran; none returned rows.'), msg('{count} statements ran; none returned rows.'))}</Meta>;
+        return <Meta tokens={tokens} flush>{counted(lang, result.statements, plural('{count} statement ran; none returned rows.', '{count} statements ran; none returned rows.'))}</Meta>;
     }
-    const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'left' };
+    const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'start' };
     return (
         <div style={{ maxHeight: 280, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
@@ -67,7 +67,7 @@ function ResultTable({ tokens, result }) {
                     {result.rows.slice(0, TABLE_ROWS).map((row, rowIndex) => (
                         <tr key={rowIndex}>
                             {row.map((value, position) => (
-                                <td key={position} style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'right' : 'left', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}>
+                                <td key={position} style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'end' : 'start', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}>
                                     {cellText(value, lang)}
                                 </td>
                             ))}
@@ -184,6 +184,7 @@ export function SqlPlayground({ tokens, index, load }) {
                     <label style={{ display: 'block', minWidth: 0 }}>
                         <Label tokens={tokens}>SQL</Label>
                         <textarea
+                            className="ltr"
                             value={sql}
                             rows={8}
                             spellCheck={false}
@@ -215,7 +216,7 @@ export function SqlPlayground({ tokens, index, load }) {
                                     tokens={tokens}
                                     view={done.drawing.view}
                                     layers={done.drawing.layers}
-                                    label={counted(t, lang, done.drawing.count, msg('{count} geometry from the query'), msg('{count} geometries from the query'))}
+                                    label={counted(lang, done.drawing.count, plural('{count} geometry from the query', '{count} geometries from the query'))}
                                 />
                                 <Meta tokens={tokens} flush>
                                     {`${done.drawing.geographic ? t('Longitude and latitude; the grey dots are the 2,000 points.') : t('Projected coordinates, in metres.')}${
@@ -227,7 +228,7 @@ export function SqlPlayground({ tokens, index, load }) {
                             <Meta tokens={tokens} flush>{t('The result has no geometry to draw.')}</Meta>
                         )}
                         <Stats>
-                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total, lang)} label={isSingular(lang, done.result.total) ? t('row') : t('rows')} />
+                            <Stat tokens={tokens} size={24} accent value={grouped(done.result.total, lang)} label={counted(lang, done.result.total, plural('row', 'rows'))} />
                             <Stat tokens={tokens} size={24} value={grouped(done.drawing?.count ?? 0, lang)} label={t('geometries drawn')} />
                             <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('query in this tab')} />
                         </Stats>

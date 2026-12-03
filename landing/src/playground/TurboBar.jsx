@@ -9,7 +9,7 @@ import { Account, statusText, visuallyHidden } from './parts.jsx';
 // new file; ≡ is only drawn, as in the hero. A menu is a button that shows a list of buttons; the background is left
 // to styles.css, so hovering an item lights it.
 
-// The room a menu that opens leftwards keeps from the screen's left edge, as the bar does.
+// The room a menu that opens towards the line's start keeps from the screen's edge there, as the bar does.
 const EDGE = 4;
 
 const item = (mono) => ({
@@ -17,29 +17,32 @@ const item = (mono) => ({
 });
 
 // Turbo C++ drew each menu's first letter in red. The letter's own span splits the name a screen reader computes, so
-// each of these buttons carries its word as aria-label.
+// each of these buttons carries its word as aria-label. The word is one element, so a right-to-left page's button,
+// a flex row, keeps its letters in order.
 const Hotkey = ({ children }) => (
-    <>
+    <span>
         <span style={{ color: TURBO.red }}>{children[0]}</span>
         {children.slice(1)}
-    </>
+    </span>
 );
 
 // Picking an item gives focus back to the menu's button before the item acts, so an item that moves focus itself
 // (New file…) still can. The list closes once focus leaves it.
 function Menu({
-    id, mono, label, title, items, alignRight = false,
+    id, mono, label, title, items, alignEnd = false,
 }) {
     const [open, setOpen] = useState(false);
-    // How far a menu that opens leftwards moves right to stay on the screen: a word shorter than the English one
-    // leaves its button nearer the left edge.
+    // How far a menu that opens towards the line's start moves back to stay on the screen: a word shorter than the
+    // English one leaves its button nearer that edge, the left one or, on a right-to-left page, the right one.
     const [nudge, setNudge] = useState(0);
     const ref = useRef(null);
     const trigger = useRef(null);
     const list = useRef(null);
     useLayoutEffect(() => {
-        if (!open || !alignRight) return;
-        setNudge(Math.max(0, EDGE - (ref.current.getBoundingClientRect().right - list.current.offsetWidth)));
+        if (!open || !alignEnd) return;
+        const button = ref.current.getBoundingClientRect();
+        const room = getComputedStyle(ref.current).direction === 'rtl' ? document.documentElement.clientWidth - button.left : button.right;
+        setNudge(Math.max(0, EDGE - (room - list.current.offsetWidth)));
     }, [open]);
     useEffect(() => {
         if (!open) return undefined;
@@ -68,7 +71,7 @@ function Menu({
             </button>
             {open && (
                 <ul ref={list} style={{
-                    position: 'absolute', top: '100%', ...(alignRight ? { right: -nudge } : { left: 0 }), zIndex: 30, minWidth: 220, margin: 0, padding: '4px 0', listStyle: 'none', background: TURBO.gray, border: `1px solid ${TURBO.black}`, boxShadow: `6px 6px 0 ${TURBO.black}`,
+                    position: 'absolute', top: '100%', ...(alignEnd ? { insetInlineEnd: -nudge } : { insetInlineStart: 0 }), zIndex: 30, minWidth: 220, margin: 0, padding: '4px 0', listStyle: 'none', background: TURBO.gray, border: `1px solid ${TURBO.black}`, boxShadow: `6px 6px 0 ${TURBO.black}`,
                 }}
                 >
                     {items.map((entry) => (
@@ -83,7 +86,7 @@ function Menu({
                                     entry.onSelect();
                                 }}
                                 style={{
-                                    ...item(mono), display: 'block', width: '100%', textAlign: 'left', padding: '0 12px', opacity: entry.disabled ? 0.55 : 1, cursor: entry.disabled ? 'default' : 'pointer',
+                                    ...item(mono), display: 'block', width: '100%', textAlign: 'start', padding: '0 12px', opacity: entry.disabled ? 0.55 : 1, cursor: entry.disabled ? 'default' : 'pointer',
                                 }}
                             >
                                 {`${entry.current ? '√' : ' '} ${entry.label}`}
@@ -132,7 +135,7 @@ export default function TurboBar({
                 mono={mono}
                 label={<Hotkey>{t('Samples')}</Hotkey>}
                 title={t('Samples')}
-                alignRight
+                alignEnd
                 items={samples.map((sample) => ({
                     label: t(sample.title), current: sample.id === sampleId, disabled: busy, onSelect: () => onSelectSample(sample.id),
                 }))}

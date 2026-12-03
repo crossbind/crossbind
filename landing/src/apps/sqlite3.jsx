@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { inline } from '../../../tooling/learn/src/inline.jsx';
 import { useI18n } from '../i18n/context.jsx';
-import { isSingular, msg } from '../i18n/index.js';
+import { msg, plural } from '../i18n/index.js';
 import { SITE_PAGES } from '../site-pages.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
@@ -19,7 +19,7 @@ const MAX_ROWS = 200;
 const milliseconds = (value, lang) => `${decimal(value, value < 1 ? 3 : 1, lang)} ms`;
 // One run, timed with a clock browsers coarsen to about a tenth of a millisecond.
 const once = (value, lang) => (value < 0.1 ? `< ${marked('0.1', lang)} ms` : `${decimal(value, 1, lang)} ms`);
-const rowsOf = (t, lang, count) => counted(t, lang, count, msg('{count} row'), msg('{count} rows'));
+const rowsOf = (lang, count) => counted(lang, count, plural('{count} row', '{count} rows'));
 // A wasm build puts the C++ type in front of an exception's message and keeps the text in cppMessage.
 const messageOf = (error) => error?.cppMessage ?? error?.message ?? String(error);
 const withPlainErrors = (task) => async (m) => {
@@ -538,7 +538,7 @@ function cellText(value, lang) {
 function ResultTable({ tokens, result }) {
     const { lang, t } = useI18n();
     if (!result.columns.length) return <Meta tokens={tokens}>{t('The statement ran and returned no columns.')}</Meta>;
-    const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'left' };
+    const cell = { padding: '6px 10px', borderBottom: `1px solid ${tokens.border}`, whiteSpace: 'nowrap', textAlign: 'start' };
     return (
         <div style={{ maxHeight: 320, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
@@ -558,7 +558,7 @@ function ResultTable({ tokens, result }) {
                                 <td
                                     key={position}
                                     title={typeof value === 'string' && value.length > 160 ? value : undefined}
-                                    style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'right' : 'left', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}
+                                    style={{ ...cell, fontFamily: tokens.mono, textAlign: typeof value === 'number' ? 'end' : 'start', color: value === null || typeof value === 'object' ? tokens.textMuted : tokens.text }}
                                 >
                                     {cellText(value, lang)}
                                 </td>
@@ -581,7 +581,7 @@ function SchemaList({ tokens, tables, onPick }) {
             <div style={{ maxHeight: 220, overflow: 'auto', border: `1px solid ${tokens.border}`, borderRadius: 10 }}>
                 {readable.map((entry) => (
                     <div key={entry.name} style={{ padding: '7px 10px', borderBottom: `1px solid ${tokens.border}`, fontSize: 12.5 }}>
-                        <button type="button" onClick={() => onPick(tableQuery(entry.name))} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'left' }}>
+                        <button type="button" onClick={() => onPick(tableQuery(entry.name))} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'start' }}>
                             {entry.name}
                         </button>
                         <span style={{ color: tokens.textMuted }}>{entry.rows === null || entry.rows === undefined ? ` · ${entry.type}` : ` · ${rowsOf(t, lang, entry.rows)}`}</span>
@@ -716,7 +716,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
                             <SchemaList tokens={tokens} tables={opened.tables} onPick={query} />
                             <label style={{ display: 'block' }}>
                                 <Label tokens={tokens}>SQL</Label>
-                                <textarea value={sql} rows={6} spellCheck={false} onChange={(event) => setSql(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical' }} />
+                                <textarea className="ltr" value={sql} rows={6} spellCheck={false} onChange={(event) => setSql(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical' }} />
                             </label>
                             <Chips tokens={tokens} items={(opened.sample ? SAMPLE_PRESETS : [[msg('schema'), SCHEMA]]).map(([label, text]) => [t(label), text])} onPick={query} />
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -742,7 +742,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
                             {`${opened.name} · ${grouped(info.bytes, lang)} B · ${info.kind === 'SQLite database' ? t('SQLite database') : info.kind}`}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
-                            <Stat tokens={tokens} accent value={grouped(tableCount, lang)} label={isSingular(lang, tableCount) ? t('table') : t('tables')} />
+                            <Stat tokens={tokens} accent value={grouped(tableCount, lang)} label={counted(lang, tableCount, plural('table', 'tables'))} />
                             <Stat tokens={tokens} value={info.journal} label={t('journal mode')} />
                             <Stat tokens={tokens} value={grouped(info.pages, lang)} label={t('pages of {size} B', { size: grouped(info.pageSize, lang) })} />
                         </div>
@@ -751,7 +751,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
                         {answer?.result ? (
                             <Meta tokens={tokens}>
                                 {[
-                                    `${rowsOf(t, lang, answer.result.rows.length)}${answer.result.truncated ? ` ${t('(the first {count})', { count: MAX_ROWS })}` : ''}`,
+                                    `${rowsOf(lang, answer.result.rows.length)}${answer.result.truncated ? ` ${t('(the first {count})', { count: MAX_ROWS })}` : ''}`,
                                     t('{time} in SQLite', { time: once(answer.result.ms, lang) }),
                                 ].join(' · ')}
                             </Meta>

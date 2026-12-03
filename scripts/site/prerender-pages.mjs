@@ -23,9 +23,11 @@ export function renderPage(template, { html, head }, preloads = {}) {
     if (head.lang && !LANGUAGE.test(template)) {
         throw new Error('The page template has no <html lang="…"> for a prerendered page to give its language.');
     }
-    // Replaced through functions: a page's markup can hold `$&` or `$1`. A page in another language (/tr/…) gives its own.
+    // Replaced through functions: a page's markup can hold `$&` or `$1`. A page in another language (/tr/…) gives its own,
+    // and a right-to-left one its direction.
+    const direction = head.dir ? ` dir="${escapeHtml(head.dir)}"` : '';
     return template
-        .replace(LANGUAGE, (tag) => (head.lang ? `<html lang="${escapeHtml(head.lang)}">` : tag))
+        .replace(LANGUAGE, (tag) => (head.lang ? `<html lang="${escapeHtml(head.lang)}"${direction}>` : tag))
         .replace(TITLE, () => `<title>${escapeHtml(head.title)}</title>`)
         .replace('</head>', () => `${[...head.elements, ...preloadOf(preloads[head.lang])].map(tagOf).join('\n')}</head>`)
         .replace(ROOT, () => `<div id="root">${html}</div>`);

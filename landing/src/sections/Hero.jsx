@@ -35,7 +35,7 @@ function RunsOn({ tokens }) {
                     </span>
                     <span style={{ fontSize: 15, fontWeight: 600, color: tokens.text }}>{t(runtime.title)}</span>
                     <span style={{ maxWidth: 190, fontSize: 13, color: tokens.textMuted, textAlign: 'center', textWrap: 'balance' }}>
-                        {runtime.names}
+                        <span className="ltr">{runtime.names}</span>
                         {runtime.via && (
                             <>
                                 <br />
@@ -103,12 +103,13 @@ function UniversalCode({ tokens }) {
             </TurboMenu>
             <div style={{ padding: '14px 6px 6px' }}>
                 <div style={{ position: 'relative', border: `3px double ${TURBO.white}` }}>
-                    <TitlePart style={{ left: 8 }}>[<span style={{ color: TURBO.lime }}>■</span>]</TitlePart>
+                    <TitlePart style={{ insetInlineStart: 8 }}>[<span style={{ color: TURBO.lime }}>■</span>]</TitlePart>
                     <TitlePart style={{ left: '50%', transform: 'translateX(-50%)' }}>{active}</TitlePart>
-                    <TitlePart style={{ right: 8 }}>1</TitlePart>
+                    <TitlePart style={{ insetInlineEnd: 8 }}>1</TitlePart>
                     <div
                         role="tabpanel"
                         id="hero-file"
+                        className="ltr"
                         aria-labelledby={`hero-file-${active}`}
                         style={{ display: 'grid', overflowX: 'auto', padding: '10px 14px', whiteSpace: 'pre' }}
                     >
@@ -134,7 +135,7 @@ function AppTerminal({ tokens }) {
         >
             <TurboWindow title="Terminal" background={TURBO.black}>
                 {/* A long command scrolls inside the frame, as the code window's do, so a phone never scrolls the page sideways. */}
-                <div style={{ overflowX: 'auto', padding: '10px 14px', color: TURBO.white, whiteSpace: 'pre' }}>
+                <div className="ltr" style={{ overflowX: 'auto', padding: '10px 14px', color: TURBO.white, whiteSpace: 'pre' }}>
                     {HERO_TERMINAL.map(({ comment, command }, index) => (
                         <div key={command} style={{ marginTop: index ? 20 : 0 }}>
                             <div style={{ color: TURBO.gray }}>{`# ${comment}`}</div>

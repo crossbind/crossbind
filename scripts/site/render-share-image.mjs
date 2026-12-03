@@ -7,15 +7,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // node scripts/site/render-share-image.mjs [<code> ...] [--out <dir>]: draws each language's share image, 1200 by 630
 // as index.html states, landing/public/og.png for English and landing/public/<code>/og.png for another language (every
 // language when none is named). It shows the hero's headline, the first sentences of its lede and the create command,
-// in the site's fonts and light colours, and fails on a language whose words do not fit, naming what spills. It needs
-// the site prepared (generated/, written by the landing's dev or build), whose release the create command names: draw
-// the images again when the site's channel changes, as the command's @beta goes with it.
+// in the site's fonts and light colours, from the right for a right-to-left language, and fails on a language whose
+// words do not fit, naming what spills. It needs the site prepared (generated/, written by the landing's dev or build),
+// whose release the create command names: draw the images again when the site's channel changes, as the command's
+// @beta goes with it.
 
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const SIZE = { width: 1200, height: 630 };
 const PADDING = { x: 78, y: 64 };
-const FONTS = ['geist/600.css', 'geist/400.css', 'geist-mono/400.css'].map((file) => path.join(LANDING, 'node_modules', '@fontsource', file));
+const FONTS = [
+    '@fontsource/geist/600.css',
+    '@fontsource/geist/400.css',
+    '@fontsource/geist-mono/400.css',
+    '@fontsource-variable/readex-pro/wght.css',
+].map((file) => path.join(LANDING, 'node_modules', file));
 // The logo as Logo.jsx draws it on a light page.
 const LOGO =
     '<svg width="40" height="40" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="g" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#1e6bb8"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M20.4 3.6 L14.3 9.7 M9.7 14.3 L3.6 20.4" stroke="url(#g)" stroke-width="3.8" stroke-linecap="round"/><path d="M3.6 3.6 L20.4 20.4" stroke="#166534" stroke-width="3.8" stroke-linecap="round"/></svg>';
@@ -23,7 +29,7 @@ const LOGO =
 const log = (message) => process.stderr.write(`${message}\n`);
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-const { DEFAULT_LANGUAGE, LANGUAGES, loadLanguage, localeOf, translate } = await import(
+const { DEFAULT_LANGUAGE, directionOf, LANGUAGES, loadLanguage, localeOf, translate } = await import(
     pathToFileURL(path.join(LANDING, 'src', 'i18n', 'index.js')).href
 );
 const { CREATE_COMMAND, HERO_HEADLINE, HERO_LEDE, ogImagePath } = await import(pathToFileURL(path.join(LANDING, 'src', 'data.js')).href);
@@ -37,17 +43,19 @@ export function shareCopy(lang) {
     return { lead, accent, lede: [first, sentence.segment.trim()], command: CREATE_COMMAND };
 }
 
-export function shareImageHtml(lang, { lead, accent, lede, command }) {
+export function shareImageHtml(lang, { lead, accent, lede, command }, dir = directionOf(lang)) {
     const fonts = FONTS.map((file) => `<link rel="stylesheet" href="${pathToFileURL(file).href}">`).join('');
-    return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">${fonts}<style>
+    return `<!doctype html><html lang="${lang}"${dir ? ` dir="${dir}"` : ''}><head><meta charset="utf-8">${fonts}<style>
 * { box-sizing: border-box; margin: 0; }
-body { width: ${SIZE.width}px; height: ${SIZE.height}px; background: #fff; color: #0a0a0a; font-family: 'Geist', sans-serif; padding: ${PADDING.y}px ${PADDING.x}px; display: flex; flex-direction: column; }
+body { width: ${SIZE.width}px; height: ${SIZE.height}px; background: #fff; color: #0a0a0a; font-family: 'Geist', 'Readex Pro Variable', sans-serif; padding: ${PADDING.y}px ${PADDING.x}px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 33px; letter-spacing: -0.02em; }
 h1 { font-weight: 600; font-size: 80px; line-height: 1.04; letter-spacing: -0.04em; margin-top: 64px; }
 h1 span { color: #166534; }
+/* Arabic's two lines take the site's 1.2 (styles.css), and the headline starts higher by the 26px that adds. */
+h1:lang(ar) { line-height: 1.2; letter-spacing: 0; margin-top: 38px; }
 .lede { margin-top: 26px; font-size: 29px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
 .lede p + p { margin-top: 6px; }
-.command { align-self: flex-start; margin-top: 40px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; }
+.command { align-self: flex-start; margin-top: 40px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; direction: ltr; unicode-bidi: isolate; }
 </style></head><body>
 <div class="brand">${LOGO}<span>crossbind</span></div>
 <h1>${escapeHtml(lead)}<br><span>${escapeHtml(accent)}</span></h1>
@@ -56,7 +64,7 @@ h1 span { color: #166534; }
 </body></html>`;
 }
 
-// Where a drawn image breaks its frame: a line that wraps or runs past the right margin, or a bottom below the margin.
+// Where a drawn image breaks its frame: a line that wraps or runs past a side's margin, or a bottom below the margin.
 const measure = ({ width, height, x, y }) => {
     const problems = [];
     const linesOf = (element) => {
@@ -67,6 +75,7 @@ const measure = ({ width, height, x, y }) => {
     for (const element of document.querySelectorAll('h1, .lede p, .command')) {
         const rect = element.getBoundingClientRect();
         if (rect.right > width - x + 1) problems.push(`"${element.textContent}" runs ${Math.round(rect.right - (width - x))}px past the margin`);
+        if (rect.left < x - 1) problems.push(`"${element.textContent}" runs ${Math.round(x - rect.left)}px past the left margin`);
     }
     if (linesOf(document.querySelector('h1')) > 2) problems.push('the headline takes more than two lines');
     for (const line of document.querySelectorAll('.lede p')) if (linesOf(line) > 1) problems.push(`"${line.textContent}" takes more than one line`);

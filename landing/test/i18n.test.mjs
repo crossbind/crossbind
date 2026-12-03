@@ -9,8 +9,8 @@ import { GUIDE_SECTIONS } from '../src/guide/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
-    catalogOf, DEFAULT_LANGUAGE, fill, isSingular, isTranslated, LANGUAGES, loadLanguages, localizePage, localizePath, pathIn,
-    separatorsOf, splitLanguage, translate, translatedRoutes,
+    catalogOf, DEFAULT_LANGUAGE, directionOf, fill, fillIn, formOf, hasPluralForms, isSingular, isTranslated, LANGUAGES, loadLanguages, localeOf,
+    localizePage, localizePath, pathIn, plural, pluralCategoriesOf, separatorsOf, splitLanguage, translate, translateCount, translatedRoutes,
 } from '../src/i18n/index.js';
 import { RELEASE } from '../src/release.js';
 import { searchGuide } from '../src/guide/search.js';
@@ -21,8 +21,8 @@ import { APP_LIST } from '../src/apps/appList.js';
 import portsCatalog from '../generated/ports-catalog.js';
 import { PLAYGROUND_LANGUAGES } from '../../tooling/cloud/worker/returns.js';
 // What a translation has to carry over unchanged, as scripts/site/i18n.mjs checks before it writes one: placeholders,
-// inline code and link targets.
-import { keptParts } from '../../scripts/site/i18n.mjs';
+// inline code and link targets. And the counts' nouns the site marks, and a literal's string, as the tool reads them.
+import { keptParts, pluralsIn, siteSources, unquote } from '../../scripts/site/i18n.mjs';
 
 await loadLanguages();
 
@@ -30,15 +30,8 @@ await loadLanguages();
 // (tooling/learn/src/sampleList.js), in every language.
 const SAMPLE_TITLE_MAX = 21;
 
-// Every source file but the catalogs themselves, the site's and @crossbind/learn's (the playground's and the tutorial's
-// words), but for the samples, which are code.
-function sources(dir) {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-        if (entry.isDirectory()) return ['i18n', 'samples'].includes(entry.name) ? [] : sources(new URL(`${entry.name}/`, dir));
-        return /\.jsx?$/.test(entry.name) ? [readFileSync(new URL(entry.name, dir), 'utf8')] : [];
-    });
-}
-const SOURCES = [new URL('../src/', import.meta.url), new URL('../../tooling/learn/src/', import.meta.url)].flatMap(sources);
+// Every source file but the catalogs themselves, the site's and @crossbind/learn's, but for the samples, which are code.
+const SOURCES = siteSources();
 
 // What the playground service can answer the page with, as written: the single-quoted message an `error:` gives in
 // its API (a one-line template literal names a number, and stays English) and what its compiler says of a project it
@@ -54,18 +47,20 @@ const SERVICE_MESSAGES = [...new Set([
 // the head's strings are built from constants, so they come in by name. A marked string holds whether or not this
 // release shows it: the sentence a stable release says, or a row only a published package brings.
 const MARKED = /\b(?:t|msg|fill)\(\s*(['"])((?:\\.|(?!\1).)*)\1|\btranslate\([^,()]+,\s*(['"])((?:\\.|(?!\3).)*)\3/g;
-// A literal's body as the string it writes, its escapes read as JSON reads them: an escaped single quote is a single
-// quote, and a double quote it holds bare, as a single-quoted literal may, is escaped.
-const unquote = (body) => JSON.parse(`"${body.replace(/\\(.)|"/g, (whole, escaped) => {
-    if (escaped === undefined) return '\\"';
-    return escaped === "'" ? "'" : whole;
-})}"`);
+const PLAIN = new Set([...SOURCES.join('\n').matchAll(MARKED)].map((m) => unquote(m[2] ?? m[4])));
+// A count's noun, plural('{count} file', '{count} files'): its English singular and plural.
+const PLURALS = pluralsIn(SOURCES.join('\n'));
+const SINGULARS = new Set(PLURALS.map(({ one }) => one));
 const marked = new Set([
-    ...[...SOURCES.join('\n').matchAll(MARKED)].map((m) => unquote(m[2] ?? m[4])),
+    ...PLAIN,
+    ...PLURALS.flatMap(({ one, other }) => [one, other]),
     SITE_TITLE,
     SITE_DESCRIPTION,
     OG_IMAGE_ALT,
 ]);
+// What a language's catalogs hold: every marked string, but a count's English singular in a language that writes its
+// plural forms, as the entry of the count's English plural holds every form.
+const neededIn = (code) => (hasPluralForms(code) ? new Set([...marked].filter((text) => !SINGULARS.has(text))) : marked);
 
 // The site's pages a language's entry stands for: the page, or for an entry ending in /*, it and every page under it.
 const pagesOf = (entry) => (entry.endsWith('/*') ? SITE_ROUTES.filter((route) => route.startsWith(entry.slice(0, -1))) : [entry]);
@@ -81,21 +76,42 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
         ...Object.entries(pageCatalogs),
     ];
 
+    const needed = neededIn(code);
+
     test(`every string the site marks for translation has its ${code} translation`, () => {
-        assert.deepEqual([...marked].filter((text) => !Object.hasOwn(messages, text)), []);
+        assert.deepEqual([...needed].filter((text) => !Object.hasOwn(messages, text)), []);
     });
 
     test(`the ${code} frame catalog holds no string the site no longer marks`, () => {
-        assert.deepEqual(Object.keys(ui).filter((text) => !marked.has(text)), []);
+        assert.deepEqual(Object.keys(ui).filter((text) => !needed.has(text)), []);
     });
 
     test(`the ${code} demo apps' catalogs hold no string the apps no longer mark`, () => {
-        assert.deepEqual(Object.keys(appUi).filter((text) => !marked.has(text)), []);
+        assert.deepEqual(Object.keys(appUi).filter((text) => !needed.has(text)), []);
+    });
+
+    // A language that writes its plural forms holds a count's under its English plural, one for each of the language's
+    // CLDR plural categories: { zero, one, two, few, many, other } in Arabic. Every other language holds a string for
+    // the English singular and one for the plural.
+    test(`each count's noun in ${code} has ${hasPluralForms(code) ? 'a form for each plural category' : 'its singular and plural'}`, () => {
+        const categories = [...pluralCategoriesOf(localeOf(code))].sort();
+        for (const { one, other } of PLURALS) {
+            if (!hasPluralForms(code)) {
+                assert.deepEqual([typeof messages[one], typeof messages[other]], ['string', 'string'], other);
+                continue;
+            }
+            const forms = messages[other];
+            assert.ok(forms && typeof forms === 'object', `"${other}" holds no forms`);
+            assert.deepEqual(Object.keys(forms).sort(), categories, other);
+            assert.ok(Object.values(forms).every((form) => typeof form === 'string' && form.trim()), other);
+        }
     });
 
     test(`each ${code} translation keeps the placeholders, inline code and link targets of its English`, () => {
         for (const [, catalog] of catalogs) {
-            for (const [english, own] of Object.entries(catalog)) assert.deepEqual(keptParts(own), keptParts(english), english);
+            for (const [english, own] of Object.entries(catalog)) {
+                for (const form of typeof own === 'string' ? [own] : Object.values(own)) assert.deepEqual(keptParts(form), keptParts(english), english);
+            }
         }
     });
 
@@ -104,16 +120,16 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
         for (const [name, catalog] of catalogs) {
             for (const [english, own] of Object.entries(catalog)) {
                 const [where, first] = seen.get(english) ?? [name, own];
-                assert.equal(own, first, `"${english}" in ${name} and ${where}`);
+                assert.deepEqual(own, first, `"${english}" in ${name} and ${where}`);
                 seen.set(english, [where, first]);
             }
         }
     });
 
     // Cloudflare Pages answers a missing path with the nearest 404.html up its tree, so /<code>/… finds the language's.
-    test(`${code} has its own not-found page, which leads back to its home`, () => {
+    test(`${code} has its own not-found page, in its direction, which leads back to its home`, () => {
         const html = readFileSync(new URL(`../public/${code}/404.html`, import.meta.url), 'utf8');
-        assert.match(html, new RegExp(`<html lang="${code}">`));
+        assert.match(html, new RegExp(`<html lang="${code}"${directionOf(code) ? ` dir="${directionOf(code)}"` : ''}>`));
         assert.match(html, /<title>[^<]+ · crossbind<\/title>/);
         assert.doesNotMatch(html, /<title>Not found · crossbind<\/title>/);
         assert.match(html, new RegExp(`<a href="/${code}/">`));
@@ -152,7 +168,7 @@ for (const { code } of LANGUAGES.filter((language) => language.code !== DEFAULT_
             }
             assert.deepEqual([...missing], []);
             assert.deepEqual([...unknown], []);
-            assert.deepEqual(Object.keys(catalog).filter((english) => !used.has(english) && !marked.has(english)), []);
+            assert.deepEqual(Object.keys(catalog).filter((english) => !used.has(english) && !needed.has(english)), []);
         });
     }
 
@@ -208,6 +224,15 @@ test('the language menu lists English first, then the other languages by their o
     const [first, ...rest] = LANGUAGES.map(({ name }) => name);
     assert.equal(first, 'English');
     assert.deepEqual(rest, [...rest].sort(new Intl.Collator('und').compare));
+});
+
+// A language whose script runs from the right lays its pages out from the right: `dir: 'rtl'` in LANGUAGES, which the
+// prerenderer writes beside <html lang>. A left-to-right language names no direction.
+test('a language is right-to-left exactly where its script is, and a left-to-right one names no direction', () => {
+    for (const { code, locale } of LANGUAGES) {
+        const script = new Intl.Locale(locale).getTextInfo().direction;
+        assert.equal(directionOf(code), script === 'rtl' ? 'rtl' : undefined, code);
+    }
 });
 
 // A language's pages show the share image in its words (main.jsx), at the size index.html states.
@@ -366,6 +391,17 @@ test('a translation fills its placeholders, and an English string stays as writt
     assert.equal(translate('en', '{count} prebuilt libraries', { count: 16 }), '16 prebuilt libraries');
 });
 
+// The marks around a value filled into a sentence on a right-to-left page: U+2068 and U+2069.
+const [FSI, PDI] = ['\u2068', '\u2069'];
+
+test("on a right-to-left page a filled-in value is a run of its own, a list's items each; in inline code or an address it stays bare", () => {
+    const text = 'Run `npm i @crossbind/port-{name}` from [{name}](/ports/{name}/) on {platforms}';
+    const values = { name: 'curl', platforms: ['Web', 'iOS'] };
+
+    assert.equal(fillIn(text, values, 'ar', 'rtl'), `Run \`npm i @crossbind/port-curl\` from [${FSI}curl${PDI}](/ports/curl/) on ${FSI}Web${PDI}, ${FSI}iOS${PDI}`);
+    assert.equal(fillIn(text, values, 'en'), 'Run `npm i @crossbind/port-curl` from [curl](/ports/curl/) on Web, iOS');
+});
+
 test("a count takes its noun's singular by the language's own rule", () => {
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('en', count)), [false, true, false, false]);
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('tr', count)), [false, true, false, false]);
@@ -373,9 +409,47 @@ test("a count takes its noun's singular by the language's own rule", () => {
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('ja', count)), [false, false, false, false]);
 });
 
-// French says "0 jour" and Brazilian Portuguese "1,5 hora": a count's noun goes through isSingular, never `=== 1`.
+// French says "0 jour" and Brazilian Portuguese "1,5 hora": a count's noun goes through translateCount, never `=== 1`.
 test("no page picks a count's noun by comparing the count with 1", () => {
     assert.deepEqual(SOURCES.flatMap((source) => source.match(/===\s*1\s*\?\s*(?:t\(|one\b)/g) ?? []), []);
+});
+
+// Every count picks its noun's form in one place: a page marks the noun with plural() and shows it through counted()
+// (apps/controls.jsx) or translateCount, never by isSingular itself.
+test('every count picks its form through translateCount: no page calls isSingular', () => {
+    assert.ok(PLURALS.length > 30, `${PLURALS.length} counts' nouns`);
+    assert.deepEqual(SOURCES.flatMap((source) => source.match(/^.*\bisSingular\(.*$/gm) ?? []), []);
+});
+
+// A language that writes its plural forms holds them under the English plural, an object a page cannot show as a
+// string, so neither English string of a count's noun is one a page shows on its own.
+test("a count's singular and plural are marked by plural() alone", () => {
+    assert.deepEqual(PLURALS.flatMap(({ one, other }) => [one, other]).filter((text) => PLAIN.has(text)), []);
+});
+
+test("a count's noun takes its singular or plural through translateCount, by the language's own rule", () => {
+    const days = plural('{count} day', '{count} days');
+    assert.deepEqual(['en', 'fr', 'pt-BR', 'ja'].map((lang) => translateCount(lang, 0, days, { count: 0 })), ['0 days', '0 jour', '0 dias', '0 日']);
+    assert.equal(translateCount('pt-BR', 1.5, days, { count: '1,5' }), '1,5 dia');
+    assert.equal(translateCount('en', 1, days, { count: 1 }), '1 day');
+});
+
+// French, Spanish and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two forms.
+test('a language writes its plural forms only where it opts in: French keeps two, though CLDR gives it a "many"', () => {
+    assert.ok(pluralCategoriesOf(localeOf('fr')).includes('many'));
+    assert.deepEqual(['de', 'es', 'fr', 'pt-BR', 'tr', 'ja', 'zh-CN'].filter(hasPluralForms), []);
+});
+
+// A fixture with Arabic's six categories, as CLDR gives them: no catalog.
+test("a language that writes its plural forms takes the form of the count's category, and never another's", () => {
+    const categories = ['zero', 'one', 'two', 'few', 'many', 'other'];
+    const forms = Object.fromEntries(categories.map((category) => [category, `${category} {count}`]));
+    assert.deepEqual(
+        [0, 1, 2, 3, 11, 100].map((count) => formOf(forms, 'ar', count)),
+        categories.map((category) => `${category} {count}`),
+    );
+    assert.equal(formOf(forms, 'ar', 1.5), 'other {count}');
+    assert.throws(() => formOf({ one: '{count}', other: '{count}' }, 'ar', 2), /"two"/);
 });
 
 test('a value that is a function of the language fills in words of the language it fills: a date', () => {

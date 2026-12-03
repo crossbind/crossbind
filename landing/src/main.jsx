@@ -8,7 +8,7 @@ import {
     BRAND, OG_IMAGE_ALT, ogImagePath, SITE, SITE_DESCRIPTION, SITE_TITLE,
 } from './data.js';
 import {
-    isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath, splitLanguage, translate,
+    directionOf, isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath, splitLanguage, translate,
 } from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
 import './styles.css';
@@ -34,6 +34,7 @@ if (typeof document !== 'undefined') {
             const head = headFor(location.pathname);
             document.title = head.title;
             document.documentElement.lang = head.lang;
+            if (head.dir) document.documentElement.dir = head.dir;
             render(tree(), root);
         });
     }
@@ -60,6 +61,7 @@ function headFor(url) {
 
     return {
         lang,
+        dir: directionOf(lang),
         title,
         elements: new Set([
             { type: 'meta', props: { name: 'description', content: description } },

@@ -35,7 +35,7 @@ export default function Editor({
         highlighted.current.scrollLeft = event.target.scrollLeft;
     };
     return (
-        <div style={{
+        <div className="ltr" style={{
             position: 'relative', ...(fill ? { height: '100%' } : { minHeight }), background: tokens.codeBg, outline: focused ? `2px solid ${tokens.accent}` : 'none', outlineOffset: -2,
         }}
         >

@@ -32,7 +32,7 @@ export default function ModernWorkspace({
         <>
             <ViewSwitch view={view} onView={onView} buttonStyle={viewButton} style={{ gap: 4, padding: '8px var(--playground-x)', borderBottom: `1px solid ${tokens.border}` }} />
             <div className="playground-body">
-                <aside className="playground-pane" data-shown={view === 'files'} style={{ background: tokens.panelAlt, borderRight: `1px solid ${tokens.border}`, overflowY: 'auto' }}>
+                <aside className="playground-pane" data-shown={view === 'files'} style={{ background: tokens.panelAlt, borderInlineEnd: `1px solid ${tokens.border}`, overflowY: 'auto' }}>
                     <ProjectPanel
                         tokens={tokens}
                         project={project}
@@ -64,7 +64,7 @@ export default function ModernWorkspace({
                         <OpenFile tokens={tokens} project={project} sampleId={sampleId} shown={shown} onEdit={onEdit} />
                     </div>
                 </div>
-                <div className="playground-pane" data-shown={view === 'console'} style={{ background: tokens.panel, borderLeft: `1px solid ${tokens.border}` }}>
+                <div className="playground-pane" data-shown={view === 'console'} style={{ background: tokens.panel, borderInlineStart: `1px solid ${tokens.border}` }}>
                     <div style={{
                         display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 16px', fontSize: 12.5, color: tokens.textMuted, borderBottom: `1px solid ${tokens.border}`,
                     }}

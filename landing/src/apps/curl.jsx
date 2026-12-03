@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg } from '../i18n/index.js';
+import { msg, plural } from '../i18n/index.js';
 import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, Hint, Meta, Placeholder, Select, Stat } from './controls.jsx';
@@ -158,7 +158,7 @@ export function FilterCheck({ tokens, index, load }) {
                                     style={{
                                         padding: '10px 12px',
                                         borderTop: position ? `1px solid ${tokens.border}` : 'none',
-                                        borderLeft: `3px solid ${row.verdict.kind === 'bypass' ? tokens.warn : 'transparent'}`,
+                                        borderInlineStart: `3px solid ${row.verdict.kind === 'bypass' ? tokens.warn : 'transparent'}`,
                                     }}
                                 >
                                     <div style={{ fontSize: 12.5, color: tokens.textDim }}>{t(row.label)}</div>
@@ -287,7 +287,7 @@ function PartsTable({ tokens, curl, browser }) {
             <thead>
                 <tr>
                     {[msg('PART'), 'LIBCURL', msg('THIS BROWSER')].map((head, column) => (
-                        <th key={head} style={{ textAlign: 'left', padding: '0 8px 6px', fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, fontWeight: 400, color: tokens.textMuted, width: column ? '36%' : '28%' }}>
+                        <th key={head} style={{ textAlign: 'start', padding: '0 8px 6px', fontFamily: tokens.mono, fontSize: 10.5, letterSpacing: 1.2, fontWeight: 400, color: tokens.textMuted, width: column ? '36%' : '28%' }}>
                             {t(head)}
                         </th>
                     ))}
@@ -405,10 +405,10 @@ const isoOf = (milliseconds) => new Date(milliseconds).toISOString().replace('.0
 
 function gapOf(milliseconds, t, lang) {
     const size = Math.abs(milliseconds);
-    if (size >= 365 * DAY) return counted(t, lang, Math.round(size / (365.2425 * DAY)), msg('{count} year'), msg('{count} years'));
-    if (size >= DAY) return counted(t, lang, Math.round(size / DAY), msg('{count} day'), msg('{count} days'));
-    if (size >= 3600000) return counted(t, lang, Math.round((size / 3600000) * 10) / 10, msg('{count} hour'), msg('{count} hours'));
-    return counted(t, lang, Math.round(size / 60000), msg('{count} minute'), msg('{count} minutes'));
+    if (size >= 365 * DAY) return counted(lang, Math.round(size / (365.2425 * DAY)), plural('{count} year', '{count} years'));
+    if (size >= DAY) return counted(lang, Math.round(size / DAY), plural('{count} day', '{count} days'));
+    if (size >= 3600000) return counted(lang, Math.round((size / 3600000) * 10) / 10, plural('{count} hour', '{count} hours'));
+    return counted(lang, Math.round(size / 60000), plural('{count} minute', '{count} minutes'));
 }
 
 function compare(curlSeconds, browserMilliseconds, t, lang) {
@@ -473,7 +473,7 @@ export function DateLab({ tokens, index, load }) {
                 <div style={{ display: 'grid', gap: 14 }}>
                     <label style={{ display: 'block', minWidth: 0 }}>
                         <Label tokens={tokens}>{t('DATES, ONE PER LINE')}</Label>
-                        <textarea value={text} rows={8} spellCheck={false} onInput={(event) => setText(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
+                        <textarea className="ltr" value={text} rows={8} spellCheck={false} onInput={(event) => setText(event.target.value)} style={{ ...fieldStyle(tokens), resize: 'vertical', fontSize: 12 }} />
                     </label>
                     <div>
                         <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Read the dates')}</RunButton>
@@ -491,7 +491,7 @@ export function DateLab({ tokens, index, load }) {
                                 <div
                                     key={`${position}-${row.line}`}
                                     data-same={row.same ? 'true' : 'false'}
-                                    style={{ padding: '10px 12px', borderTop: position ? `1px solid ${tokens.border}` : 'none', borderLeft: `3px solid ${row.same ? 'transparent' : tokens.accent}` }}
+                                    style={{ padding: '10px 12px', borderTop: position ? `1px solid ${tokens.border}` : 'none', borderInlineStart: `3px solid ${row.same ? 'transparent' : tokens.accent}` }}
                                 >
                                     <div style={{ fontFamily: tokens.mono, fontSize: 12, color: tokens.text, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.line}</div>
                                     {row.note ? <div style={{ fontSize: 12.5, lineHeight: 1.5, color: tokens.textMuted, marginTop: 3 }}>{t(row.note)}</div> : null}

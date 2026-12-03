@@ -8,11 +8,16 @@ import { parseReleaseNotes } from '../../release/release-lib.mjs';
 import {
     catalogsOf,
     englishNote,
+    formsProblemOf,
     glossaryOf,
     headerOf,
     keptParts,
+    lackingOf,
     literal,
     mergeCatalog,
+    neededKeysOf,
+    notFoundPageOf,
+    pluralsIn,
     problemOf,
     REFERENCE,
     renderCatalog,
@@ -91,6 +96,67 @@ test("a catalog keeps the reference's order, its own translations and the new on
     assert.throws(() => mergeCatalog(['a', 'b'], {}, { a: 'A' }), /1 strings have no translation, the first: b/);
 });
 
+// A fixture language that writes four plural forms, as Polish does, and a count's noun of the site: no real catalog.
+const FORMS = { categories: ['one', 'few', 'many', 'other'], plurals: [{ one: '{count} file', other: '{count} files' }] };
+const COMPLETE = { one: '{count} plik', few: '{count} pliki', many: '{count} plików', other: '{count} pliku' };
+
+test("the site marks a count's noun with plural(), its English singular and plural, on one line or several", () => {
+    const source = [
+        "counted(lang, n, plural('{count} file', '{count} files'));",
+        'counted(lang, n, plural(',
+        "    'it\\'s {count} row',",
+        '    "{count} \\"rows\\"",',
+        '));',
+    ].join('\n');
+    assert.deepEqual(pluralsIn(source), [
+        { one: '{count} file', other: '{count} files' },
+        { one: "it's {count} row", other: '{count} "rows"' },
+    ]);
+});
+
+test("a language that writes its plural forms lacks every form of a count's plural, and nothing of its singular", () => {
+    const reference = ['Open', '{count} file', '{count} files'];
+    const lacking = { key: '{count} files', forms: FORMS.categories };
+    assert.deepEqual(neededKeysOf(reference, FORMS), ['Open', '{count} files']);
+    assert.deepEqual(lackingOf(reference, {}, FORMS), ['Open', lacking]);
+    const { many, ...withoutMany } = COMPLETE;
+    assert.deepEqual(lackingOf(reference, { Open: 'Otwórz', '{count} files': withoutMany }, FORMS), [lacking]);
+    assert.deepEqual(lackingOf(reference, { Open: 'Otwórz', '{count} files': { ...COMPLETE, few: 'kilka plików' } }, FORMS), [lacking]);
+    assert.deepEqual(lackingOf(reference, { Open: 'Otwórz', '{count} files': COMPLETE }, FORMS), []);
+    assert.deepEqual(lackingOf(reference, { Open: 'Otwórz' }), ['{count} file', '{count} files']);
+});
+
+test("a count's forms stand for its English plural with every category and no other, each keeping its placeholders", () => {
+    const { many, ...withoutMany } = COMPLETE;
+    assert.equal(formsProblemOf('{count} files', COMPLETE, FORMS.categories), null);
+    assert.equal(formsProblemOf('{count} files', withoutMany, FORMS.categories), 'lacks its many form');
+    assert.equal(
+        formsProblemOf('{count} files', { ...COMPLETE, two: '{count} pliki' }, FORMS.categories),
+        'has a two form, which the language lacks',
+    );
+    assert.equal(formsProblemOf('{count} files', { ...COMPLETE, few: 'kilka plików' }, FORMS.categories), 'its few form keeps "" of "{count}"');
+    assert.equal(formsProblemOf('{count} files', '{count} pliki', FORMS.categories), 'is not an object of its forms: one, few, many, other');
+    assert.equal(formsProblemOf('{count} files', null, FORMS.categories), 'is not an object of its forms: one, few, many, other');
+});
+
+test("a count's forms are written into the catalog as an object, and read back the same", async () => {
+    const entries = [
+        ['Open', 'Otwórz'],
+        ['{count} files', COMPLETE],
+    ];
+    const source = renderCatalog('// A fixture.', entries);
+    assert.match(source, /^ {4}'\{count\} files': \{\n {8}one: '\{count\} plik',$/m);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-forms-'));
+    try {
+        const file = path.join(dir, 'catalog.js');
+        fs.writeFileSync(file, source);
+        const { default: again } = await import(pathToFileURL(file).href);
+        assert.deepEqual(again, Object.fromEntries(entries));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
 test("a new language's catalog says what it is in that language's name, and points at its own notes", () => {
     const source = "// The changelog's frame in Turkish. The notes are releases/crossbind/tr/<version>.md.\nexport default {};\n";
     assert.equal(headerOf(source, 'zh-CN'), "// The changelog's frame in Chinese (China). The notes are releases/crossbind/zh-CN/<version>.md.");
@@ -131,4 +197,11 @@ test("a new language's glossary asks every term and release-note heading the ref
     assert.equal(rows(glossary).length, rows(reference).length);
     assert.ok(rows(glossary).every((row) => row.endsWith('| |')));
     assert.match(glossary, /^# Chinese \(China\) glossary$/m);
+});
+
+test("a new language's not-found page names its language and its home, and its direction where its script runs from the right", () => {
+    const english = '<html lang="en">\n<a href="/">Home</a>';
+
+    assert.equal(notFoundPageOf(english, 'ar'), '<html lang="ar" dir="rtl">\n<a href="/ar/">Home</a>');
+    assert.equal(notFoundPageOf(english, 'pl'), '<html lang="pl">\n<a href="/pl/">Home</a>');
 });

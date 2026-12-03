@@ -133,7 +133,7 @@ function VectorPreview({ tokens, layers, geographic }) {
 
 function LayerTable({ tokens, layers }) {
     const { lang, t } = useI18n();
-    const cell = { padding: '6px 8px', borderBottom: `1px solid ${tokens.border}`, textAlign: 'left', fontSize: 12.5, whiteSpace: 'nowrap' };
+    const cell = { padding: '6px 8px', borderBottom: `1px solid ${tokens.border}`, textAlign: 'start', fontSize: 12.5, whiteSpace: 'nowrap' };
     return (
         <div style={{ overflowX: 'auto' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', fontFamily: tokens.mono, color: tokens.textDim }}>

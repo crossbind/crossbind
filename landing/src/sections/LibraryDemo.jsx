@@ -4,7 +4,7 @@ import { primaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { PLAYGROUND_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { isSingular } from '../i18n/index.js';
+import { plural, translateCount } from '../i18n/index.js';
 import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
 import {
     createStatement, DEFAULT_QUERY, insertStatement, MAIN_AFTER, MAIN_BEFORE, toTable, withoutCommentLines,
@@ -27,7 +27,7 @@ function statusText(state, bytes, t, lang) {
     if (!state.db) return t('The first run downloads {size} of WebAssembly.', { size: `${decimal(bytes / 1024 / 1024, lang, 1)} MB` });
     if (!state.table) return `SQLite ${state.version}`;
     const values = { version: state.version, count: state.table.rows.length, ms: decimal(state.ms, lang, 2) };
-    return isSingular(lang, values.count) ? t('SQLite {version} · {count} row in {ms} ms', values) : t('SQLite {version} · {count} rows in {ms} ms', values);
+    return translateCount(lang, values.count, plural('SQLite {version} · {count} row in {ms} ms', 'SQLite {version} · {count} rows in {ms} ms'), values);
 }
 
 // A line too long for its window wraps under its own indent plus four, as an editor's soft wrap does, so the code
@@ -36,7 +36,7 @@ function WrappedCode({ code, syntax }) {
     return code.split('\n').map((line, index) => {
         const hang = `${line.length - line.trimStart().length + 4}ch`;
         return (
-            <div key={`${index}-${line}`} style={{ paddingLeft: hang, textIndent: `-${hang}`, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+            <div key={`${index}-${line}`} className="ltr" style={{ paddingInlineStart: hang, textIndent: `-${hang}`, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 {highlight(line, syntax)}
             </div>
         );
@@ -57,14 +57,15 @@ function Results({ tokens, state }) {
                             <th
                                 key={column}
                                 style={{
-                                    textAlign: 'left',
+                                    textAlign: 'start',
                                     fontFamily: tokens.mono,
                                     fontSize: 11,
                                     fontWeight: 500,
                                     letterSpacing: 0.6,
                                     color: tokens.textMuted,
                                     borderBottom: `1px solid ${tokens.borderStrong}`,
-                                    padding: '7px 14px 7px 0',
+                                    paddingBlock: 7,
+                                    paddingInline: '0 14px',
                                     whiteSpace: 'nowrap',
                                 }}
                             >
@@ -80,7 +81,8 @@ function Results({ tokens, state }) {
                                 <td
                                     key={`${index}-${cell}`}
                                     style={{
-                                        padding: '7px 14px 7px 0',
+                                        paddingBlock: 7,
+                                        paddingInline: '0 14px',
                                         borderBottom: `1px solid ${tokens.border}`,
                                         color: tokens.textDim,
                                         verticalAlign: 'top',
@@ -163,7 +165,7 @@ export default function LibraryDemo({ tokens }) {
                     <WrappedCode code={MAIN_BEFORE} syntax={syntax} />
                     {/* Turbo's input colours mark the one part to edit. */}
                     <textarea
-                        className="demo-query"
+                        className="demo-query ltr"
                         value={sql}
                         onChange={(event) => setSql(event.target.value)}
                         spellCheck="false"
@@ -191,7 +193,7 @@ export default function LibraryDemo({ tokens }) {
                 <span aria-live="polite" style={{ fontSize: 13, color: tokens.textDim }}>
                     {statusText(state, demo.bytes ?? 0, t, lang)}
                 </span>
-                <a href={href(PLAYGROUND_SAMPLE)} className="tap-target demo-try" style={{ marginLeft: 'auto', color: tokens.accentText, fontSize: 14 }}>
+                <a href={href(PLAYGROUND_SAMPLE)} className="tap-target demo-try" style={{ marginInlineStart: 'auto', color: tokens.accentText, fontSize: 14 }}>
                     {t('Try in Playground →')}
                 </a>
             </div>

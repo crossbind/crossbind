@@ -15,7 +15,7 @@ const ITEMS = [
 
 const trimSlash = (value) => value.replace(/\/+$/, '');
 
-// It ends the link row at the right, so its panel hangs from the trigger's right edge.
+// It ends the link row, so its panel hangs from the trigger's end.
 export default function VersionMenu({ tokens, path }) {
     const { t, href } = useI18n();
     const here = trimSlash(path);
@@ -29,8 +29,8 @@ export default function VersionMenu({ tokens, path }) {
             active={isReleasePage}
             items={items}
             className="version-menu"
-            style={{ marginLeft: 'auto', marginRight: 8 }}
-            panelStyle={{ left: 'auto', right: 0 }}
+            style={{ marginInlineStart: 'auto', marginInlineEnd: 8 }}
+            panelStyle={{ insetInlineStart: 'auto', insetInlineEnd: 0 }}
         />
     );
 }
