@@ -75,7 +75,9 @@ export default function createLib(target, fileType, options = {}) {
     const appApi = compilesAsApp(target) ? [getFilesFingerprint([appApiHeader()]), ...appCompileOptions(target)] : null;
     // An Android library built while it linked libc++ in links again against the shared runtime.
     const androidRuntime = target.platform === 'android' ? ANDROID_STL : null;
-    const extraKeys = [httpHeader, appArchives, appApi, androidRuntime].filter(Boolean);
+    // The library is named after the project, so the same folder built under another name misses this cache too.
+    const projectName = state.config.general?.name ?? null;
+    const extraKeys = [httpHeader, appArchives, appApi, androidRuntime, projectName].filter(Boolean);
     const flagsFingerprint = getContentHash(JSON.stringify(extraKeys.length ? [keyInputs, ...extraKeys] : keyInputs));
     const flagsChanged = !fs.existsSync(flagsFingerprintFile)
         || fs.readFileSync(flagsFingerprintFile, { encoding: 'utf8' }) !== flagsFingerprint;
