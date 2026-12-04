@@ -464,6 +464,13 @@ describe('selectSwigMacros', () => {
         expect(select(header, library)).toEqual([]);
     });
 
+    // A Windows checkout gives a header CRLF line endings; a guard predefined there hid the whole header from SWIG.
+    test('reads a header with Windows line endings as it reads one with Unix line endings', () => {
+        const header = '#ifndef _NATIVE_H\r\n#define _NATIVE_H\r\n\r\nclass Native {\r\npublic:\r\n  static int sample();\r\n};\r\n\r\n#endif\r\n';
+
+        expect(select(header, '#define _NATIVE_H \n')).toEqual([]);
+    });
+
     test('ignores macro names that appear only in comments, so a self-contained header needs nothing', () => {
         const header = '/* GEOS_DLL is empty outside Windows */\n// CPL_DLL too\nint add(int a, int b);\n';
         expect(select(header, '#define GEOS_DLL \n#define CPL_DLL \n')).toEqual([]);

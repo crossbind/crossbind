@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execCommandSync } from '../../../scripts/lib/command.mjs';
 import { PACKAGES } from '../compiler/packages.js';
 
 // The node_modules a playground project builds with. The compiler image and the site's prebuilt samples both build on
@@ -93,7 +94,7 @@ export function deployCli(target, platforms = []) {
         fs.cpSync(CLI_DIR, cli, { recursive: true, filter: (source) => path.basename(source) !== 'node_modules' });
         withoutBridgeTools(workspace, cli);
         withoutOwnExtensions(workspace, cli, extensions);
-        execFileSync('pnpm', [
+        execCommandSync('pnpm', [
             '--silent', '--filter', 'crossbind', 'deploy', '--prod', '--frozen-lockfile', '--ignore-scripts',
             '--config.inject-workspace-packages=true', '--config.node-linker=hoisted', ...platforms, target,
         ], { cwd: cli, stdio: 'inherit' });
@@ -121,7 +122,7 @@ export function deployCli(target, platforms = []) {
 // bundler needs for Rust.
 export function packModules(target, packages = PACKAGES) {
     const packs = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-packs-'));
-    const pack = (args, cwd) => JSON.parse(execFileSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
+    const pack = (args, cwd) => JSON.parse(execCommandSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
     const unpack = (tarball, name) => {
         const dir = path.join(target, name);
         fs.mkdirSync(dir, { recursive: true });

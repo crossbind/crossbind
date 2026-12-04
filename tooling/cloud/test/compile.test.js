@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { compile, OUTPUT_NAME } from '../compiler/compile.js';
+import { LINUX_SERVER } from './support/linux-server.mjs';
 
 let root;
 let paths;
@@ -41,7 +42,7 @@ const writeOutputs = (imports = IMPORTS) => {
     fs.writeFileSync(importsFile(), typeof imports === 'string' ? imports : JSON.stringify(imports));
 };
 
-test('builds the sources in a fresh copy of the template and returns the loader, the wasm and what it binds', async () => {
+test('builds the sources in a fresh copy of the template and returns the loader, the wasm and what it binds', { skip: LINUX_SERVER }, async () => {
     let seen;
 
     const result = await compile(request, {
@@ -59,7 +60,7 @@ test('builds the sources in a fresh copy of the template and returns the loader,
     });
 });
 
-test('writes the project the build reads: its sources, main.js and a config for its packages', async () => {
+test('writes the project the build reads: its sources, main.js and a config for its packages', { skip: LINUX_SERVER }, async () => {
     fs.writeFileSync(`${paths.template}/src/main.js`, '// the template\'s own');
     let seen;
 
@@ -90,7 +91,7 @@ test('writes the project the build reads: its sources, main.js and a config for 
     assert.ok(seen.argv.includes('--bind-imports'));
 });
 
-test('leaves main.js out when the project has none', async () => {
+test('leaves main.js out when the project has none', { skip: LINUX_SERVER }, async () => {
     fs.writeFileSync(`${paths.template}/src/main.js`, '// the template\'s own');
     let hasMain;
 
@@ -99,7 +100,7 @@ test('leaves main.js out when the project has none', async () => {
     assert.equal(hasMain, false);
 });
 
-test('lays the package store over the build\'s caches, writable for this compile only', async () => {
+test('lays the package store over the build\'s caches, writable for this compile only', { skip: LINUX_SERVER }, async () => {
     let argv;
 
     await compile(request, { paths, run: fakeRun((seen) => { argv = seen; writeOutputs(); }) });
@@ -112,7 +113,7 @@ test('lays the package store over the build\'s caches, writable for this compile
     assert.ok(cargo > tmp && conan > tmp, JSON.stringify({ tmp, cargo, conan }));
 });
 
-test('refuses a list of imports the build did not write in its own shape', async () => {
+test('refuses a list of imports the build did not write in its own shape', { skip: LINUX_SERVER }, async () => {
     const missing = await compile(request, { paths, run: fakeRun(() => { writeOutputs(); fs.rmSync(importsFile()); }) });
     const broken = await compile(request, { paths, run: fakeRun(() => writeOutputs('{"natives": 1}')) });
     const notJson = await compile(request, { paths, run: fakeRun(() => writeOutputs('<')) });
@@ -120,7 +121,7 @@ test('refuses a list of imports the build did not write in its own shape', async
     assert.deepEqual([missing.reason, broken.reason, notJson.reason], ['output', 'output', 'output']);
 });
 
-test('refuses names that are not identifiers, and paths or specifiers a page could not take as they are', async () => {
+test('refuses names that are not identifiers, and paths or specifiers a page could not take as they are', { skip: LINUX_SERVER }, async () => {
     const native = (fields) => ({ natives: [{ ...IMPORTS.natives[0], ...fields }] });
     const refused = [
         native({ names: [null] }),
@@ -141,7 +142,7 @@ test('refuses names that are not identifiers, and paths or specifiers a page cou
     assert.deepEqual(reasons, refused.map(() => 'output'));
 });
 
-test('passes on only the fields of the list it knows', async () => {
+test('passes on only the fields of the list it knows', { skip: LINUX_SERVER }, async () => {
     const imports = '{"natives": [{"file": "src/native/native.h", "specifiers": ["cargo:uuid"], "extra": 1,'
         + ' "names": [{"local": "Uuid", "wire": "uuid_Uuid", "__proto__": {"polluted": true}, "extra": 1}]}], "extra": 1}';
 
@@ -150,14 +151,14 @@ test('passes on only the fields of the list it knows', async () => {
     assert.deepEqual(result.imports, { natives: [{ file: 'src/native/native.h', specifiers: ['cargo:uuid'], names: [{ local: 'Uuid', wire: 'uuid_Uuid' }] }] });
 });
 
-test('removes the workspace afterwards, so no one\'s sources outlive their compile', async () => {
+test('removes the workspace afterwards, so no one\'s sources outlive their compile', { skip: LINUX_SERVER }, async () => {
     await compile(request,{ paths, run: fakeRun(writeOutputs) });
 
     assert.equal(fs.existsSync(paths.work), false);
     assert.equal(fs.readFileSync(`${paths.template}/src/native/native.h`, 'utf8'), '// sample');
 });
 
-test('reports a failed build with its log, workspace paths shortened to the file names', async () => {
+test('reports a failed build with its log, workspace paths shortened to the file names', { skip: LINUX_SERVER }, async () => {
     const result = await compile(request,{
         paths,
         run: fakeRun(() => {}, { code: 1, output: `${paths.work}/src/native/native.cpp:1:5: error: expected ';'\n` }),
@@ -166,7 +167,7 @@ test('reports a failed build with its log, workspace paths shortened to the file
     assert.deepEqual(result, { ok: false, reason: 'compile', log: "native.cpp:1:5: error: expected ';'" });
 });
 
-test('keeps the separator where CMake names an object file after its source path', async () => {
+test('keeps the separator where CMake names an object file after its source path', { skip: LINUX_SERVER }, async () => {
     const result = await compile(request,{
         paths,
         run: fakeRun(() => {}, {
@@ -178,13 +179,13 @@ test('keeps the separator where CMake names an object file after its source path
     assert.equal(result.log, 'Building CXX object CMakeFiles/playground.dir/native.cpp.o\nBuilding CXX object CMakeFiles/playground.dir/crossbind/src/empty.cpp.o');
 });
 
-test('reports a build that ran out of time', async () => {
+test('reports a build that ran out of time', { skip: LINUX_SERVER }, async () => {
     const result = await compile(request,{ paths, run: fakeRun(() => {}, { code: null, signal: 'SIGKILL', timedOut: true }) });
 
     assert.equal(result.reason, 'timeout');
 });
 
-test('never reads through a link the build left at an output path', async () => {
+test('never reads through a link the build left at an output path', { skip: LINUX_SERVER }, async () => {
     const result = await compile(request,{
         paths,
         run: fakeRun(() => {
@@ -198,7 +199,7 @@ test('never reads through a link the build left at an output path', async () => 
     assert.doesNotMatch(JSON.stringify(result), /server secret/);
 });
 
-test('never reads through a build folder swapped for a link out of the workspace', async () => {
+test('never reads through a build folder swapped for a link out of the workspace', { skip: LINUX_SERVER }, async () => {
     const elsewhere = `${root}/elsewhere`;
 
     const result = await compile(request,{
@@ -216,7 +217,7 @@ test('never reads through a build folder swapped for a link out of the workspace
     assert.doesNotMatch(JSON.stringify(result), /server secret/);
 });
 
-test('does not hang on a FIFO at an output path, and refuses outputs over their size limit', async () => {
+test('does not hang on a FIFO at an output path, and refuses outputs over their size limit', { skip: LINUX_SERVER }, async () => {
     const fifo = await compile(request,{
         paths,
         run: fakeRun(() => {
@@ -231,7 +232,7 @@ test('does not hang on a FIFO at an output path, and refuses outputs over their 
     assert.equal(large.reason, 'output');
 });
 
-test('clears a tree deeper than a path can name, with a folder it may not enter at the bottom', async () => {
+test('clears a tree deeper than a path can name, with a folder it may not enter at the bottom', { skip: LINUX_SERVER }, async () => {
     await compile(request,{
         paths,
         run: fakeRun(() => {
@@ -243,14 +244,14 @@ test('clears a tree deeper than a path can name, with a folder it may not enter 
     assert.equal(fs.existsSync(paths.work), false);
 });
 
-test('reports a build stopped for flooding its output or for the machine running low on memory', async () => {
+test('reports a build stopped for flooding its output or for the machine running low on memory', { skip: LINUX_SERVER }, async () => {
     const flooded = await compile(request,{ paths, run: fakeRun(() => {}, { code: null, signal: 'SIGKILL', flooded: true }) });
     const outOfMemory = await compile(request,{ paths, run: fakeRun(() => {}, { code: null, signal: 'SIGKILL', outOfMemory: true }) });
 
     assert.deepEqual([flooded.reason, outOfMemory.reason], ['output', 'memory']);
 });
 
-test('clears a workspace the build left with folders it may not enter', async () => {
+test('clears a workspace the build left with folders it may not enter', { skip: LINUX_SERVER }, async () => {
     await compile(request,{
         paths,
         run: fakeRun(() => {

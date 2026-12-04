@@ -28,4 +28,19 @@ describe('replaceBasePathForDocker', () => {
         expect(replaceBasePathForDocker(42, BASE)).toBe(42);
         expect(replaceBasePathForDocker(undefined, BASE)).toBeUndefined();
     });
+
+    // node:path writes a Windows path with backslashes, upath with forward slashes; the include root of embind-jsi reached
+    // CMake in the container as C:\\Users\\...\\core\\embind-jsi/cpp/src.
+    test('maps a Windows path written with either separator, and turns the rest of it to forward slashes', () => {
+        const base = 'C:/Users/dev/project';
+
+        expect(replaceBasePathForDocker('-DROOT=C:\\Users\\dev\\project\\core\\embind-jsi/cpp/src', base))
+            .toBe('-DROOT=/tmp/crossbind/live/core/embind-jsi/cpp/src');
+        expect(replaceBasePathForDocker('C:\\Users\\dev\\project\\a;c:/Users/dev/project/b', base))
+            .toBe('/tmp/crossbind/live/a;/tmp/crossbind/live/b');
+    });
+
+    test('leaves a backslash in a POSIX path as it is', () => {
+        expect(replaceBasePathForDocker(`${BASE}/a\\b`, BASE)).toBe('/tmp/crossbind/live/a\\b');
+    });
 });

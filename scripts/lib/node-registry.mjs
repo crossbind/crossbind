@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { parseCommand } from './command.mjs';
 
 const TAR_BLOCK = 512;
 const INSTALL_TIMEOUT_MS = 600000;
@@ -89,7 +90,8 @@ export function hostAddonTarget(report, platform, arch) {
 // The registry answers from this process, so its clients run without blocking it.
 export function run(command, args, options = {}) {
     return new Promise((resolve, reject) => {
-        execFile(command, args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT, timeout: INSTALL_TIMEOUT_MS, ...options }, (error, stdout, stderr) => {
+        const parsed = parseCommand(command, args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT, timeout: INSTALL_TIMEOUT_MS, ...options });
+        execFile(parsed.command, parsed.args, parsed.options, (error, stdout, stderr) => {
             process.stdout.write(stdout);
             process.stderr.write(stderr);
             if (error) reject(error);

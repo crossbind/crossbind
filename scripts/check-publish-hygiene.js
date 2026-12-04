@@ -17,13 +17,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execCommand } from './lib/command.mjs';
 import { portsRoot } from './lib/ports.js';
 import { DOCKER_BASE } from '../core/crossbind/src/utils/replaceBasePathForDocker.js';
 
-const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGES_DIR = portsRoot(ROOT);
 const BUILD_METADATA = /^dist\/prebuilt\/.+(\.pc|\.cmake|\.la|\/bin\/[^/]+-config)$/;
@@ -51,7 +49,7 @@ await Promise.all(
         while (next < packages.length) {
             const { pkgDir } = packages[next++];
             // npm runs prepack even for a dry run, and a standalone Node-API package's prepack refuses a fresh checkout.
-            const pack = execFileAsync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+            const pack = execCommand('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
                 cwd: pkgDir,
                 encoding: 'utf8',
                 maxBuffer: 64 * 1024 * 1024,

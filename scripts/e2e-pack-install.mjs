@@ -7,7 +7,7 @@
 //
 // Names the platforms to build for as well, with pnpm; --keep leaves the projects to look at, as a failure does.
 
-import { spawnSync } from 'node:child_process';
+import { spawnCommandSync } from './lib/command.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,7 +35,7 @@ const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'crossbind-p
 const failures = [];
 
 function run(command, args, cwd) {
-    const { status, stdout, stderr } = spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 30 });
+    const { status, stdout, stderr } = spawnCommandSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 1 << 30 });
     return { isOk: status === 0, text: `${stdout}${stderr}` };
 }
 

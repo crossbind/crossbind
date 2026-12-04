@@ -15,7 +15,7 @@ crossbind/
 │   ├── api/                          ← runtime + build API reference (init, crossbind.config.js, fs, threading)
 │   └── playbooks/                    ← per-persona / per-framework workflows
 ├── .github/                          ← CI workflows and repository metadata
-├── scripts/                          ← repo-level Node CLIs (check-*, doctor.sh, …)
+├── scripts/                          ← repo-level Node CLIs (check-*, doctor.mjs, …)
 ├── package.json                      ← root scripts: build, clear, ci:*, e2e, publish, check
 ├── pnpm-workspace.yaml               ← workspace globs
 ├── core/                             ← what ships into a consumer's build
@@ -346,7 +346,7 @@ To add a new `ports/<X>`: see `docs/playbooks/new-port.md` (uses `ports/zlib` as
 | `build-agent-context.mjs` | Generate repository instruction files from `agents/contributor-context.md` |
 | `build-agent-skill.mjs` | Generate the installed skill's reference and port-catalog bundle |
 | `check-agent-surface.mjs` | Reject stale generated content and obsolete agent integration surfaces |
-| `doctor.sh` | Toolchain readiness (Node, pnpm, Docker, emscripten, NDK, Xcode) |
+| `doctor.mjs` | Toolchain readiness (Node, pnpm, git, Docker, NDK, Xcode) |
 | `scaffold-port.mjs` | Generate a new in-repository `ports/<name>` skeleton |
 | `help.js` | `pnpm run help` — grouped, annotated script listing |
 

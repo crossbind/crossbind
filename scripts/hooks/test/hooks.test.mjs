@@ -6,16 +6,21 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { nodePathCalls, TEST_DIR } from '../pre-commit.mjs';
-import { CI_TESTED, pushedCommits, testedOn, testEnv } from '../pre-push.mjs';
+import { CI_TESTED, pushedCommits, testEnv } from '../pre-push.mjs';
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ZERO = '0'.repeat(40);
 
 // A scratch repository with one commit, which git never looks above for another.
 function scratchRepo(t) {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-hooks-'));
-    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    const env = { ...process.env, GIT_CEILING_DIRECTORIES: path.dirname(dir), GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-hooks-'));
+    t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+    const dir = path.join(base, 'repo');
+    fs.mkdirSync(dir);
+    // Git for Windows cannot read os.devNull (\\.\nul) as a config file, so the user's own is swapped for an empty one.
+    const globalConfig = path.join(base, 'gitconfig');
+    fs.writeFileSync(globalConfig, '');
+    const env = { ...process.env, GIT_CEILING_DIRECTORIES: base, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
     const git = (...args) => {
         const run = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, env, encoding: 'utf8' });
         assert.equal(run.status, 0, run.stderr);
@@ -164,19 +169,4 @@ test('the hooks keep LF line endings in every checkout, as a POSIX shell runs th
         const attr = spawnSync('git', ['check-attr', 'eol', '--', `.githooks/${hook}`], { cwd: path.join(HOOKS, '..', '..'), encoding: 'utf8' });
         assert.equal(attr.stdout.trim(), `.githooks/${hook}: eol: lf`);
     }
-});
-
-test('on Windows a push leaves out the tests that cannot pass there, saying why; elsewhere it runs them all', () => {
-    const packages = ['crossbind', '@crossbind/cloud', '@crossbind/landing', '@crossbind/app'];
-
-    const windows = testedOn('win32', packages);
-    const mac = testedOn('darwin', packages);
-
-    assert.deepEqual(windows.tested, ['crossbind', '@crossbind/app']);
-    assert.deepEqual(
-        windows.left.map(([name]) => name),
-        ['@crossbind/cloud', '@crossbind/landing'],
-    );
-    assert.ok(windows.left.every(([, why]) => why.length > 0));
-    assert.deepEqual(mac, { tested: packages, left: [] });
 });

@@ -32,7 +32,7 @@ import {
 } from '../utils/bridgeTools.js';
 
 // Part of every interface hash, so interfaces cached by an older generator are rebuilt.
-const INTERFACE_FORMAT = 'swig-macros-5';
+const INTERFACE_FORMAT = 'swig-macros-6';
 // Part of every bridge hash: each bridge carries the SWIG fork's runtime and all bridges of a module must share it, so
 // bridges from a fork that did not bind the constructors %extend adds are rebuilt.
 const BRIDGE_FORMAT = 'swig-extras-4';

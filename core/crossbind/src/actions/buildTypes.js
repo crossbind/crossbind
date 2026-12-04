@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import path from 'node:path';
+import upath from 'upath';
 import state from '../state/index.js';
 import findFiles from '../utils/findFiles.js';
 import writeIfChanged from '../utils/writeIfChanged.js';
@@ -16,6 +16,11 @@ export function withPackageTypes(manifest, relative) {
     return { ...manifest, types: relative, typesVersions: { ...versions, '*': { ...versions['*'], '*.h': [relative] } } };
 }
 
+// package.json paths take forward slashes on every platform.
+export function packageTypesPath(projectDir, dtsFile) {
+    return `./${upath.relative(projectDir, dtsFile)}`;
+}
+
 export default function buildTypes() {
     if (state.config.types !== true) return;
     const exts = state.config.ext.header.join(',');
@@ -30,7 +35,7 @@ export default function buildTypes() {
 
     const manifestFile = `${state.config.paths.project}/package.json`;
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-    const relative = `./${path.relative(state.config.paths.project, dtsFile)}`;
+    const relative = packageTypesPath(state.config.paths.project, dtsFile);
     const next = withPackageTypes(manifest, relative);
     if (JSON.stringify({ t: next.types, v: next.typesVersions }) !== JSON.stringify({ t: manifest.types, v: manifest.typesVersions })) {
         fs.writeFileSync(manifestFile, `${JSON.stringify(next, null, 4)}\n`);

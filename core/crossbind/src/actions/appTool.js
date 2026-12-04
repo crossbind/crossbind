@@ -78,7 +78,7 @@ function startTool({ integration, context }, action, args, env) {
     return { child, exited };
 }
 
-const accepts = (port, host) => new Promise((resolve) => {
+const connects = (port, host) => new Promise((resolve) => {
     const socket = net.connect({ port, host });
     socket.once('connect', () => {
         socket.destroy();
@@ -86,6 +86,16 @@ const accepts = (port, host) => new Promise((resolve) => {
     });
     socket.once('error', () => resolve(false));
 });
+
+// A tool's server on localhost may listen on ::1 alone, where Node, connecting to localhost on a machine with no IPv6
+// address of its own, tries 127.0.0.1 alone: both loopbacks are asked.
+const LOOPBACKS = Object.freeze(['127.0.0.1', '::1']);
+const accepts = async (port, host) => {
+    for (const address of host === 'localhost' ? LOOPBACKS : [host]) {
+        if (await connects(port, address)) return true;
+    }
+    return false;
+};
 
 // True once the dev server's port accepts, false once the tool has ended first.
 async function listened(port, host, child) {

@@ -4,9 +4,7 @@
     "@crossbind/typescript-config"
   ],
   "compilerOptions": {
-    "types": [
-      "jest"
-    ]
+    "types": []
   },
   "include": [
     "**/*.ts",

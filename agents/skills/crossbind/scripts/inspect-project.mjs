@@ -245,7 +245,7 @@ function findNativeSources(root, maxDepth = 4) {
                 containsNativeSource = true;
             }
         }
-        if (containsNativeSource) found.add(path.relative(root, directory) || '.');
+        if (containsNativeSource) found.add(path.relative(root, directory).split(path.sep).join('/') || '.');
         for (const entry of entries) {
             if (!entry.isDirectory()) continue;
             const child = path.join(directory, entry.name);

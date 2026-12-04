@@ -109,7 +109,7 @@ export function loadReleaseNotes(root, version, explicitSource) {
     const duplicates = fs
         .readdirSync(directory, { withFileTypes: true })
         .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'TEMPLATE.md')
-        .map((entry) => path.join(RELEASE_NOTES_DIRECTORY, entry.name))
+        .map((entry) => path.posix.join(RELEASE_NOTES_DIRECTORY, entry.name))
         .filter((candidate) => candidate !== source)
         .filter((candidate) => {
             try {

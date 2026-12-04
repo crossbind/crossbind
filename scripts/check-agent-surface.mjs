@@ -83,7 +83,7 @@ function textFiles(target) {
         const absolute = path.join(target, entry.name);
         if (entry.isDirectory()) {
             if (excludedDirectoryNames.has(entry.name)) continue;
-            if (excludedDirectories.has(path.relative(ROOT, absolute))) continue;
+            if (excludedDirectories.has(path.relative(ROOT, absolute).split(path.sep).join('/'))) continue;
             files.push(...textFiles(absolute));
         }
         else if (entry.isFile() && /\.(?:js|jsx|json|md|mjs|toml|yaml|yml)$/.test(entry.name)) files.push(absolute);

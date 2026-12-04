@@ -232,6 +232,16 @@ describe('pullDockerImage', () => {
         expect(execFileSync.mock.calls.filter(([, args]) => args[1] === 'inspect')).toHaveLength(2);
     });
 
+    test('says how to get Docker when the machine has none', async () => {
+        const { mod, execFileSync } = await importFresh();
+        vi.spyOn(console, 'log').mockImplementation(() => {});
+        execFileSync.mockImplementation(() => {
+            throw Object.assign(new Error('spawnSync docker ENOENT'), { code: 'ENOENT' });
+        });
+
+        expect(() => mod.default()).toThrow(/runs in Docker, which is not on the PATH: install Docker Desktop \(https:\/\/docs\.docker\.com\/get-started\/get-docker\/\)/);
+    });
+
     test('checks availability only once per process', async () => {
         const { mod, execFileSync } = await importFresh();
         execFileSync.mockReturnValue('');

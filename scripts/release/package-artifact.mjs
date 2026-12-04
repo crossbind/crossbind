@@ -2,13 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execCommandSync } from '../lib/command.mjs';
 
 export function sha512Integrity(file) {
     return `sha512-${crypto.createHash('sha512').update(fs.readFileSync(file)).digest('base64')}`;
 }
 
-export function inspectWorkspaceTarball({ tarball, expectedName, expectedVersion, run = execFileSync }) {
+export function inspectWorkspaceTarball({ tarball, expectedName, expectedVersion, run = execCommandSync }) {
     const absolute = path.resolve(tarball);
     if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) throw new Error(`Workspace release tarball does not exist: ${absolute}`);
     let manifest;
@@ -34,7 +34,7 @@ export function inspectWorkspaceTarball({ tarball, expectedName, expectedVersion
     return { tarball: absolute, integrity: sha512Integrity(absolute), manifest };
 }
 
-export function packWorkspacePackage({ root, packagePath, expectedName, expectedVersion, artifactDirectory, run = execFileSync }) {
+export function packWorkspacePackage({ root, packagePath, expectedName, expectedVersion, artifactDirectory, run = execCommandSync }) {
     fs.mkdirSync(artifactDirectory, { recursive: true });
     const packageDirectory = path.resolve(root, packagePath);
     const packed = JSON.parse(
@@ -69,7 +69,7 @@ function npmCacheEnvironment() {
 // As every workspace package: pnpm pack writes crossbind's workspace:* pins as the exact versions. A package of the
 // workspace crossbind depends on is packed beside it: a train publishes the two together, so until then the registry
 // has none of that version for the smoke test to install.
-export function packCrossbind({ root, artifactDirectory, workspace, run = execFileSync }) {
+export function packCrossbind({ root, artifactDirectory, workspace, run = execCommandSync }) {
     const packagePath = path.join('core', 'crossbind');
     const { version, dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
     for (const name of Object.keys(dependencies).filter((dependency) => String(dependencies[dependency]).startsWith('workspace:'))) {
@@ -98,7 +98,7 @@ function publicInstallEnvironment(directory) {
     return environment;
 }
 
-export function smokeTestCrossbindTarball({ tarball, expectedVersion, temporaryRoot, run = execFileSync }) {
+export function smokeTestCrossbindTarball({ tarball, expectedVersion, temporaryRoot, run = execCommandSync }) {
     const artifact = inspectCrossbindTarball(tarball);
     const ownsTemporaryRoot = !temporaryRoot;
     const directory = temporaryRoot ?? fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-tarball-smoke-'));

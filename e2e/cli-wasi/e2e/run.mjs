@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { execCommandSync } from '../../../scripts/lib/command.mjs';
 
 // Runs the built command under wasmtime (47+: Wasm 3.0 exceptions are on by default), then packs the package, installs
 // the tarball and runs the npm command its config's bin map makes of the command, with the licenses of what it links.
@@ -41,7 +42,7 @@ expectRun('wasi command ran under wasmtime', 'wasmtime', ['run', '--dir=.', WASM
 
 const prefix = mkdtempSync(join(tmpdir(), 'crossbind-wasi-npm-'));
 try {
-    const npm = (args, cwd) => execFileSync('npm', args, { cwd, encoding: 'utf8' });
+    const npm = (args, cwd) => execCommandSync('npm', args, { cwd, encoding: 'utf8' });
     const [pack] = JSON.parse(npm(['pack', '--json', '--ignore-scripts', '--pack-destination', prefix], ROOT));
     const dist = pack.files.map((file) => file.path).filter((file) => file.startsWith('dist/')).sort();
     if (dist.join() !== PACKED_DIST.toSorted().join()) {

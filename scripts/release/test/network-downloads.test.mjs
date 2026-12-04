@@ -14,6 +14,8 @@ const DOWNLOAD = path.join(ROOT, 'tooling/docker/download.sh');
 const RETRY = path.join(ROOT, 'tooling/docker/retry-network.sh');
 const exec = promisify(execFile);
 const hasWget = spawnSync('wget', ['--version']).status === 0;
+// The scripts run in the toolchain's Linux images; Windows has no POSIX shell to run them in.
+const LINUX_SCRIPTS = process.platform === 'win32' && 'tooling/docker scripts run in Linux images, not on Windows';
 
 async function run(command, args, options = {}) {
     try {
@@ -156,7 +158,7 @@ function commandFixture(t, message, failures) {
     };
 }
 
-test('Gradle-style HTTP 504 failures recover with bounded increasing waits', async (t) => {
+test('Gradle-style HTTP 504 failures recover with bounded increasing waits', { skip: LINUX_SCRIPTS }, async (t) => {
     const fixture = commandFixture(t, 'Received status code 504 from server: Gateway Time-out', 2);
     const result = await run('bash', [RETRY, 'sh', fixture.command], { env: fixture.env });
     assert.equal(result.code, 0, result.stderr);
@@ -165,7 +167,7 @@ test('Gradle-style HTTP 504 failures recover with bounded increasing waits', asy
     assert.equal(fs.readFileSync(fixture.delays, 'utf8'), '5\n10\n');
 });
 
-test('persistent connection failures return the command failure after three attempts', async (t) => {
+test('persistent connection failures return the command failure after three attempts', { skip: LINUX_SCRIPTS }, async (t) => {
     const fixture = commandFixture(t, 'Connection reset by peer', 20);
     const result = await run('bash', [RETRY, 'sh', fixture.command], { env: fixture.env });
     assert.equal(result.code, 17);
@@ -178,7 +180,7 @@ for (const [label, message] of [
     ['missing dependency', 'Received status code 404 from server: Not Found'],
     ['verification error alongside a network message', 'HTTP 504\nDependency verification failed: checksum mismatch'],
 ]) {
-    test(`${label} is never retried`, async (t) => {
+    test(`${label} is never retried`, { skip: LINUX_SCRIPTS }, async (t) => {
         const fixture = commandFixture(t, message, 20);
         const result = await run('bash', [RETRY, 'sh', fixture.command], { env: fixture.env });
         assert.equal(result.code, 17);

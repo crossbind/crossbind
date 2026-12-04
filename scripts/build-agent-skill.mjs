@@ -99,7 +99,7 @@ function existingFiles(directory) {
         for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
             const absolute = path.join(current, entry.name);
             if (entry.isDirectory()) visit(absolute);
-            else if (entry.isFile()) files.push(path.relative(directory, absolute));
+            else if (entry.isFile()) files.push(path.relative(directory, absolute).split(path.sep).join('/'));
         }
     }
     visit(directory);

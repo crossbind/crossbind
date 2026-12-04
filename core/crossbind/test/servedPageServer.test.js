@@ -60,6 +60,12 @@ describe("crossbind's own dev server", () => {
         expect((await get('/')).status).toBe(503);
     });
 
+    // Node listens on localhost's first address, ::1 on macOS and on a Linux whose hosts file maps localhost to it, where
+    // a client that resolves localhost only to the IPv4 loopback, as Node's own fetch does there, finds no server.
+    test('answers on the IPv4 loopback, which every client of localhost tries', async () => {
+        expect((await fetch(`http://127.0.0.1:${server.port}/`)).status).toBe(503);
+    });
+
     test("serves the pair it is told: the page's files, its HTML with crossbind's reload script, and the runtime", async () => {
         server.serve(pair('one'));
 
@@ -92,8 +98,8 @@ describe("crossbind's own dev server", () => {
         expect((await get('/alias.js')).text).toBe("console.log('one');");
     });
 
-    // Windows reads a file whose mode is 000.
-    test.skipIf(process.platform === 'win32')('answers a file it cannot read with 404, and goes on serving', async () => {
+    // Windows reads a file whose mode is 000, and so does root, as in a container.
+    test.skipIf(process.platform === 'win32' || process.getuid() === 0)('answers a file it cannot read with 404, and goes on serving', async () => {
         const one = pair('one');
         fs.chmodSync(upath.join(one.dir, 'assets', 'main.js'), 0o000);
         await server.serve(one);

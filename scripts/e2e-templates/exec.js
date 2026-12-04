@@ -7,7 +7,8 @@
  * on `ok` instead of wrapping every call in try/catch.
  */
 
-const { spawn, spawnSync } = require('node:child_process');
+// npm and the other package managers are .cmd shims on Windows: cross-spawn runs them there.
+const { spawnCommand: spawn, spawnCommandSync: spawnSync } = require('../lib/command.mjs');
 
 const MINUTE = 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 25 * MINUTE;

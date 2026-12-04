@@ -141,6 +141,8 @@ async function main() {
     const swig = swigPin(read(path.join(REPO, 'tooling/docker/base.Dockerfile')));
     const { pcre2 } = JSON.parse(read(path.join(ROOT, 'sources.json')));
     const image = webImage();
+    // Windows has no user ids: Docker Desktop hands the container's files in a mount to the user who runs it.
+    const [uid, gid] = process.platform === 'win32' ? [0, 0] : [process.getuid(), process.getgid()];
 
     await fetchPinned(swigArchive(swig.rev), swig.sha256, path.join(DOWNLOADS, 'swig.zip'));
     await fetchPinned(pcre2.url, pcre2.sha256, path.join(DOWNLOADS, 'pcre2.tar.gz'));
@@ -160,9 +162,9 @@ async function main() {
             '-e',
             `PCRE2_VERSION=${pcre2.version}`,
             '-e',
-            `HOST_UID=${process.getuid()}`,
+            `HOST_UID=${uid}`,
             '-e',
-            `HOST_GID=${process.getgid()}`,
+            `HOST_GID=${gid}`,
             image,
             'bash',
             '/work/scripts/build-in-image.sh',

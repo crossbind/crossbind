@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawnCommand } from '../lib/command.mjs';
 import { fileURLToPath } from 'node:url';
 import { WORKSPACE_RELEASE_WORKFLOW, WORKSPACE_REPOSITORY, discoverPublishablePackages } from './workspace-release.mjs';
 import { askLine, hasTerminal } from '../../core/crossbind/src/utils/ask.js';
@@ -216,7 +216,7 @@ export function approve(challenge, { wait = waitForApproval } = {}) {
 
 function spawnCaptured(command, args, env = process.env) {
     return new Promise((resolve) => {
-        const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'], env });
+        const child = spawnCommand(command, args, { stdio: ['ignore', 'pipe', 'pipe'], env });
         let stdout = '';
         let stderr = '';
         child.stdout.on('data', (chunk) => {

@@ -5,11 +5,11 @@
 // does from npmjs.org. Addons for machines nothing here runs are checked for the machine they target.
 // Runs in the directory of the package after its build.
 
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { execCommandSync } from './lib/command.mjs';
 import { run, serveRegistry, tarballEntry } from './lib/node-registry.mjs';
 import { FORMAT_OF_OS, binaryIdentity } from './release/node-packages.mjs';
 
@@ -34,7 +34,7 @@ function fail(message) {
 function pack(dir, destination) {
     const before = new Set(fs.readdirSync(destination));
     // stderr carries the reason the prepack guard refuses a package.
-    execFileSync('pnpm', ['pack', '--pack-destination', destination], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
+    execCommandSync('pnpm', ['pack', '--pack-destination', destination], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
     return tarballEntry(path.join(destination, fs.readdirSync(destination).find((entry) => !before.has(entry))));
 }
 
