@@ -91,7 +91,8 @@ each with an example:
   fr.vuejs.org and MDN's French pages do, and names a control in « »: Cliquez à nouveau sur « Exécuter »; Arabic
   addresses nobody with a gendered verb, as Microsoft's Arabic style guide asks, writing يمكنك with a verbal noun or
   the passive (يمكنك إضافة C++ و Rust، يُضاف), labels a button with a verbal noun (تشغيل) and names it in « »:
-  يمكنك النقر على «تشغيل»;
+  يمكنك النقر على «تشغيل»; Indonesian says Anda, as id.react.dev's glossary and Microsoft's Indonesian style guide do,
+  labels a button with the imperative (Jalankan, Salin) and names it in “ ”: Tekan “Jalankan” lagi;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
@@ -100,14 +101,16 @@ each with an example:
   product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
   „Accounts“ and Arabic «Settings» › «Accounts»;
 - which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
-  an established developer documentation glossary in the language where there is one;
+  an established developer documentation glossary in the language where there is one, and a glossary's entry for its
+  own sense alone: Indonesian takes Microsoft's pustaka and kerangka kerja, but keeps thread, as Microsoft's alur is a
+  flow;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
   le before a vowel, so a placeholder takes neither: "la bibliothèque {name}", never "de {name}". Arabic joins no prefix
   (ال، و، ب، ل) to a Latin word, inline code or a placeholder: و stands apart (Vite و Rollup), ب and ل take an Arabic
   word between (باستخدام Vite، لمكتبة {name}), and ال gives way to a noun that says what the name is (الدالة
-  `initNative`);
+  `initNative`). Indonesian hangs no affix and no -nya on one: "pustaka {name}", never "{name}-nya";
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
@@ -185,8 +188,8 @@ commit (`releasing-crossbind.md`).
 
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
   `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
-  their own names as `Intl.Collator('und')` sorts them, the
-  order of the language menu (English · Deutsch · Español · Français · Português (Brasil) · Türkçe · 日本語 · 简体中文). And in
+  their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
+  Deutsch · Español · Français · Português (Brasil) · Türkçe · العربية · 日本語 · 简体中文). And in
   `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.

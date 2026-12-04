@@ -1,0 +1,76 @@
+// The guide's "How it works" page (src/guide/pages/architecture.js) in Indonesian, keyed by its English.
+export default {
+    'How it works': 'Cara kerja',
+    'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
+        'Apa yang berjalan saat Anda membangun: target, bridge, batas toolchain, dan cache.',
+    'You never call the compiler yourself, so it helps to know what a crossbind build does, from `crossbind build` to the files your bundler picks up.':
+        'Anda tidak pernah memanggil kompiler sendiri, jadi ada baiknya mengetahui apa yang dilakukan build crossbind, dari `crossbind build` sampai file yang diambil bundler Anda.',
+    'The pipeline': 'Alur build',
+    '**Config.** `crossbind.config.js` is read and merged with `crossbind.build.js` (packages only) and the machine settings in `~/.crossbind/config.json`. Dependencies of dependencies come along; if any is multithreaded, the project builds `mt`.':
+        '**Konfigurasi.** `crossbind.config.js` dibaca, lalu digabungkan dengan pengaturan mesin di `~/.crossbind/config.json` dan, khusus untuk paket (package), dengan `crossbind.build.js`. Dependensi dari dependensi ikut terbawa; jika salah satunya multithread, proyek dibangun sebagai `mt`.',
+    '**Targets.** CLI options narrow the target matrix to the `{platform, arch, runtime, runtimeEnv, buildType}` combinations this machine can build.':
+        '**Target.** Opsi CLI mempersempit matriks target menjadi kombinasi `{platform, arch, runtime, runtimeEnv, buildType}` yang dapat dibangun mesin ini.',
+    '**Library.** Per target, your C++ compiles to a static library with CMake or configure: in Docker for wasm, Android and WASI, through Xcode for iOS.':
+        '**Pustaka.** Untuk setiap target, C++ Anda dikompilasi menjadi pustaka statis (static library) dengan CMake atau configure: di Docker untuk wasm, Android, dan WASI, serta melalui Xcode untuk iOS.',
+    '**Bridges.** Each imported header becomes a bridge source that registers its bindings; that is what makes classes and functions appear in JavaScript.':
+        '**Bridge.** Setiap file header yang diimpor menjadi sumber bridge yang mendaftarkan binding untuk file header tersebut; itulah yang membuat kelas dan fungsi muncul di JavaScript.',
+    "**Link.** The archives link into the wasm module or the WASI command, a Rust crate's archive is staged, and the iOS slices become an xcframework.":
+        '**Penautan.** Arsip ditautkan ke dalam modul wasm atau perintah WASI, arsip crate Rust disiapkan, dan slice iOS menjadi xcframework.',
+    '**Loader.** The JavaScript loader for the runtime environment is written next to the binary.':
+        '**Pemuat.** Pemuat (loader) JavaScript untuk lingkungan runtime ditulis di samping biner.',
+    'Targets are the unit of work': 'Target adalah unit kerja',
+    'Everything after the config is per target, and the target is in every file name: `myapp-wasm-wasm32-st-release.browser.js` is platform, arch, runtime, build type and runtime environment. So `st` and `mt` builds cannot be confused, and mixing them in one bundle fails loudly.':
+        'Semua tahap setelah konfigurasi berlaku per target, dan target tercantum di setiap nama file: `myapp-wasm-wasm32-st-release.browser.js` berisi platform, arsitektur, runtime, tipe build, dan lingkungan runtime. Jadi build `st` dan `mt` tidak mungkin tertukar, dan mencampur keduanya dalam satu bundel akan gagal secara terang-terangan.',
+    'The JavaScript runtime layer': 'Lapisan runtime JavaScript',
+    'The loader is one core with a small adapter per environment: how files are found (URLs in the browser, the filesystem in Node.js and on the edge), OPFS and file mounting in the browser, and the bridge to a worker. So `initNative()` behaves the same everywhere.':
+        'Pemuat terdiri dari satu inti dengan adaptor kecil per lingkungan: cara file ditemukan (URL di browser, sistem file di Node.js dan di edge), OPFS dan pemasangan file di browser, dan bridge ke worker. Karena itu, `initNative()` berperilaku sama di mana pun.',
+    'Where the toolchain lives': 'Tempat toolchain berada',
+    Target: 'Target',
+    'Runs in': 'Berjalan di',
+    Needs: 'Kebutuhan',
+    'wasm, Android': 'wasm, Android',
+    'the digest-pinned Docker image': 'image Docker yang dikunci dengan digest',
+    Docker: 'Docker',
+    WASI: 'WASI',
+    'Docker, or a local wasi-sdk when configured': 'Docker, atau wasi-sdk lokal jika dikonfigurasi',
+    'Docker or wasi-sdk 34+': 'Docker atau wasi-sdk 34+',
+    iOS: 'iOS',
+    'the host': 'mesin host',
+    'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
+    'the cargo toolchain': 'toolchain cargo',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
+        'Docker tidak melihat apa pun di atas folder proyek; di monorepo, atur `paths.base` ([Konfigurasi](/guide/configuration/#paths)).',
+    'Cache and rebuilds': 'Cache dan build ulang',
+    Path: 'Jalur',
+    'What it holds': 'Isi',
+    'Safe to delete': 'Aman dihapus',
+    'build cache: CMake output, generated bridges, generated types':
+        'cache build: keluaran CMake, bridge yang dihasilkan, tipe yang dihasilkan',
+    'yes; the next build remakes it': 'ya; build berikutnya membuatnya ulang',
+    'the static library and headers other packages link against':
+        'pustaka statis dan file header yang ditautkan oleh paket lain',
+    'yes, but dependents must rebuild': 'ya, tetapi paket yang bergantung padanya harus dibangun ulang',
+    'what your app loads': 'yang dimuat aplikasi Anda',
+    yes: 'ya',
+    'A build is skipped when its output is newer than the sources. In dev, the bundler plugins rebuild when a `.h` or `.cpp` changes.':
+        'Build dilewati jika keluarannya lebih baru daripada sumbernya. Saat pengembangan, plugin bundler membangun ulang ketika file `.h` atau `.cpp` berubah.',
+    'When a change is not picked up': 'Jika perubahan tidak terdeteksi',
+    'Restart the dev server first. A stale artifact almost always means the source is older than the output, or `paths.native` does not point where you think it does.':
+        'Mulai ulang server pengembangan terlebih dahulu. Artefak yang usang hampir selalu berarti sumbernya lebih lama daripada keluarannya, atau `paths.native` tidak mengarah ke tempat yang Anda kira.',
+    'The override hierarchy': 'Hierarki override',
+    'To change what the build does, use the **highest** layer that works: the higher the layer, the less of the build you own.':
+        'Untuk mengubah apa yang dilakukan build, gunakan lapisan **tertinggi** yang berhasil: makin tinggi lapisannya, makin sedikit bagian build yang menjadi tanggung jawab Anda.',
+    'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.':
+        'Persempit target yang dibangun: `target.{platform, arch, runtime, buildType}`.',
+    'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
+        'Flag dan data per target, secara deklaratif: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
+    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
+        'Untuk seluruh proyek: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
+        'Pembuatan paket: hook `crossbind.build.js` (pengambilan sumber, patch, parameter build, pustaka tambahan).',
+    'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
+        'Untuk seluruh mesin: `~/.crossbind/config.json` (runner, tim Xcode, wasi-sdk lokal).',
+    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
+        'Lapisan pertama sampai ketiga ada di [Konfigurasi](/guide/configuration/), lapisan keempat di [Menerbitkan paket](/guide/publishing/#build-hooks). Semua lapisan selengkapnya: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+};

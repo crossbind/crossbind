@@ -1,0 +1,16 @@
+// The /license/ page (src/pages/license.js) in Indonesian, keyed by its English. The MIT License has no official Indonesian translation: the English text is the binding one.
+export default {
+    License: 'Lisensi',
+    'crossbind is free under the {name}; each prebuilt library package keeps the license of the library it wraps.':
+        'crossbind dapat digunakan secara gratis dan bebas di bawah {name}; setiap paket pustaka siap pakai mempertahankan lisensi pustaka yang dibungkusnya.',
+    'MIT License': 'Lisensi MIT',
+    'crossbind is free under the {name} below. Each prebuilt library package keeps the license of the library it wraps, which its page under [Libraries]({libraries}) names.':
+        'crossbind dapat digunakan secara gratis dan bebas di bawah {name} berikut. Setiap paket (package) pustaka (library) siap pakai mempertahankan lisensi pustaka yang dibungkusnya, sebagaimana disebutkan di halaman pustaka tersebut di bawah [Pustaka]({libraries}).',
+    '{notice} and crossbind contributors': '{notice} dan kontributor crossbind',
+    'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:':
+        'Dengan ini izin diberikan, secara gratis, kepada siapa pun yang memperoleh salinan perangkat lunak ini dan file dokumentasi terkait (“Perangkat Lunak”), untuk memperlakukan Perangkat Lunak tanpa batasan, termasuk, tanpa terbatas pada, hak untuk menggunakan, menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan, memberikan sublisensi, dan/atau menjual salinan Perangkat Lunak, serta mengizinkan orang yang menerima Perangkat Lunak untuk melakukan hal yang sama, dengan tunduk pada syarat berikut:',
+    'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.':
+        'Pemberitahuan hak cipta di atas dan pemberitahuan izin ini harus disertakan dalam semua salinan atau bagian substansial dari Perangkat Lunak.',
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.':
+        'PERANGKAT LUNAK INI DISEDIAKAN “APA ADANYA”, TANPA JAMINAN APA PUN, BAIK SECARA TEGAS MAUPUN SECARA TERSIRAT, TERMASUK, TANPA TERBATAS PADA, JAMINAN ATAS JUAL BELI, KECOCOKAN UNTUK TUJUAN TERTENTU, DAN TIDAK ADANYA PELANGGARAN. DALAM KEADAAN APA PUN, PENULIS ATAU PEMEGANG HAK CIPTA TIDAK BERTANGGUNG JAWAB ATAS KLAIM, GANTI RUGI, ATAU TANGGUNG JAWAB LAINNYA, BAIK DALAM TINDAKAN HUKUM BERDASARKAN KONTRAK, PERBUATAN MELAWAN HUKUM, MAUPUN LAINNYA, YANG TIMBUL DARI, AKIBAT, ATAU SEHUBUNGAN DENGAN PERANGKAT LUNAK ATAU PENGGUNAAN ATAU URUSAN LAIN DALAM PERANGKAT LUNAK.',
+};

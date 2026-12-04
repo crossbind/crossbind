@@ -5,6 +5,7 @@
 // importable from Node with no JSX: vite.config.js reads it.
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'id', name: 'Bahasa Indonesia', locale: 'id' },
     { code: 'de', name: 'Deutsch', locale: 'de' },
     { code: 'es', name: 'Español', locale: 'es' },
     { code: 'fr', name: 'Français', locale: 'fr' },
@@ -78,6 +79,7 @@ const LOADERS = Object.freeze({
     de: () => import('./de/index.js'),
     es: () => import('./es/index.js'),
     fr: () => import('./fr/index.js'),
+    id: () => import('./id/index.js'),
     ja: () => import('./ja/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),
     tr: () => import('./tr/index.js'),

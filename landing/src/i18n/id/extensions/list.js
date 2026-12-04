@@ -1,0 +1,94 @@
+// The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: 'Ekstensi',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'Semua yang dibutuhkan aplikasi crossbind di luar halamannya: menu, dialog, penginstal, pembaruan, unggahan ke toko aplikasi. Ganti ekstensi mana pun, atau tulis ekstensi Anda sendiri.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'Semua yang dibutuhkan aplikasi crossbind di luar halamannya: menu, dialog, penginstal, pembaruan, unggahan ke toko aplikasi. Sebagian besar sudah disertakan di setiap aplikasi; tambahkan sisanya sesuai kebutuhan.',
+    Publishing: 'Penerbitan',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'Mengunggah aplikasi iOS atau macOS ke App Store Connect, untuk TestFlight dan App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Mengirim bundel Android ke jalur Google Play, sebagai draf atau peluncuran bertahap',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Mengirim paket MSIX dan listingan aplikasi Windows ke Microsoft Store melalui API pengiriman Partner Center',
+    "Puts a desktop app's installers and update on a GitHub release":
+        'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release',
+    'Installers and updates': 'Penginstal dan pembaruan',
+    'A macOS disk image, which is also what Apple notarizes': 'Image disk macOS, yang juga dinotarisasi oleh Apple',
+    'A Windows setup program, which a Windows app updates itself from':
+        'Program penyiapan Windows, yang dipakai aplikasi Windows untuk memperbarui dirinya',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK':
+        'Paket Debian untuk Linux, yang dependensinya membawa WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from':
+        'Arsip Linux, yang dipakai aplikasi Linux untuk memperbarui dirinya',
+    'A Windows zip, for those who take no setup program': 'Zip Windows, bagi yang tidak memakai program penyiapan',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Paket MSIX aplikasi Windows, untuk Microsoft Store, atau dibagikan langsung setelah ditandatangani',
+    "A desktop app's own updates, each checked against its Ed25519 signature":
+        'Pembaruan mandiri aplikasi desktop, masing-masing diperiksa dengan tanda tangan Ed25519',
+    System: 'Sistem',
+    'Open and message dialogs everywhere, save dialogs on the desktop':
+        'Dialog buka dan dialog pesan di semua platform, dialog simpan di desktop',
+    "The app's menus and context menus, the tray icon and system notifications":
+        'Menu dan menu konteks aplikasi, ikon baki sistem, dan pemberitahuan sistem',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'Membuka alamat dan file di luar aplikasi, menampilkannya di manajer file, memindahkannya ke keranjang sampah',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'Teks di clipboard sistem, dibaca dan ditulis kapan pun sistem mengizinkan aplikasi',
+    '{summary}. Add it with `crossbind add`': '{summary}. Tambahkan dengan `crossbind add`',
+    'Tells a desktop page when the system sleeps and wakes':
+        'Memberi tahu halaman desktop saat sistem tidur dan bangun',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'Tombol Kembali Android, yang ditangani halaman selama halaman menampilkan sesuatu yang ditutup tombol Kembali',
+    'Links and launches': 'Tautan dan peluncuran',
+    'URL schemes and, on a phone, the https links of your sites': 'Skema URL dan, di ponsel, tautan https situs Anda',
+    'The files the system opens the app with': 'File yang dibuka sistem dengan aplikasi ini',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'Membatasi aplikasi desktop pada satu instans, dan meneruskan peluncuran berikutnya ke instans yang sedang berjalan',
+    "The quick actions of a phone app's icon": 'Tindakan cepat pada ikon aplikasi ponsel',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'Handoff di iOS dan macOS, untuk aktivitas pengguna yang diatur dan dilanjutkan halaman',
+    'Page behavior': 'Perilaku halaman',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'Memuat halaman aplikasi dan origin yang dicantumkannya, serta membuka di browser tautan lain yang diikuti pengguna',
+    'What a page may use, such as the camera and the microphone':
+        'Apa yang boleh digunakan halaman, seperti kamera dan mikrofon',
+    "The system's picker for a page's file input, on macOS and Android":
+        'Pemilih sistem untuk input file halaman, di macOS dan Android',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'Tujuan unduhan halaman: bertanya di macOS, iOS, dan Android, serta menyimpan ke folder unduhan di Linux',
+    "A page's alert, confirm and prompt, as the system's dialogs":
+        'Fungsi alert, confirm, dan prompt halaman, sebagai dialog sistem',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'Jalur file yang diseret dan dilepaskan ke halaman desktop, yang tidak pernah didapat halaman web',
+    "A page that behaves as an app's own view, not as a web page":
+        'Halaman yang berperilaku sebagai tampilan aplikasi itu sendiri, bukan sebagai halaman web',
+    'Navigator.geolocation on macOS, which WKWebView leaves out':
+        'Navigator.geolocation di macOS, yang tidak disediakan WKWebView',
+    'Package sources': 'Sumber paket',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'Paket C dan C++ dari ConanCenter, masing-masing dibangun dengan toolchain target tempat paket itu ditautkan',
+    Languages: 'Bahasa',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'Rust, sebagaimana crossbind menyediakannya di JavaScript: file .rs, impor cargo:, packages.cargo, dan paket cargo',
+    Integrations: 'Integrasi',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'crossbind() di daftar plugin Vite, untuk build web, build aplikasi, dan pratinjau',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'crossbind() di daftar plugin Rollup dan Rolldown',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'crossbind() di daftar plugin webpack dan Rspack, termasuk pemuat dan middleware server pengembangannya',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'crossbind() di daftar plugin Rsbuild, termasuk middleware dan header server pengembangannya',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'crossbind() di daftar plugin esbuild dan Bun, untuk build web',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'crossbind(config) yang membungkus konfigurasi Metro, untuk React Native dan Expo, termasuk ekspor web',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'crossbind(nextConfig) yang membungkus konfigurasi Next.js, dengan Turbopack atau webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'Aplikasi React Native dan Expo: modul native, build, dan "plugins": ["crossbind"] di konfigurasi Expo',
+    '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Anda dapat mengganti ekstensi mana pun di atas, mengecualikan salah satunya, atau menulis ekstensi sendiri: [panduan](/guide/extensions/) menunjukkan caranya. Setiap ekstensi membawa kata kunci npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), termasuk ekstensi di halaman ini; crossbind tidak meninjau ekstensi yang diterbitkan pihak lain.',
+};

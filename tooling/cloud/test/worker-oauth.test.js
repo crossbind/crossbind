@@ -154,12 +154,13 @@ test('sends a sign-in back to the playground it started from, in its language, a
     const back = async (next, query) => (await finish(callback({ state: 's1', next, query }))).headers.get('location');
 
     assert.deepEqual(await Promise.all([
-        back('playground-ar'), back('playground-de'), back('playground-es'), back('playground-fr'), back('playground-ja'), back('playground-pt-BR'), back('playground-tr'), back('playground-zh-CN'), back('playground-xx'), back('playground-tr', { error: 'access_denied' }),
+        back('playground-ar'), back('playground-de'), back('playground-es'), back('playground-fr'), back('playground-id'), back('playground-ja'), back('playground-pt-BR'), back('playground-tr'), back('playground-zh-CN'), back('playground-xx'), back('playground-tr', { error: 'access_denied' }),
     ]), [
         'https://crossbind.dev/ar/playground/#login=ok',
         'https://crossbind.dev/de/playground/#login=ok',
         'https://crossbind.dev/es/playground/#login=ok',
         'https://crossbind.dev/fr/playground/#login=ok',
+        'https://crossbind.dev/id/playground/#login=ok',
         'https://crossbind.dev/ja/playground/#login=ok',
         'https://crossbind.dev/pt-BR/playground/#login=ok',
         'https://crossbind.dev/tr/playground/#login=ok',
