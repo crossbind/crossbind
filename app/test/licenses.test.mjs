@@ -12,14 +12,16 @@ const upstreamOf = (port) => JSON.parse(readFileSync(new URL(`../../ports/${port
 const namesOf = (pkg) => (pkg.source === 'port' ? [upstreamOf(pkg.name), pkg.name] : [pkg.name]);
 
 // The samples as `pnpm --filter @crossbind/app samples` built them, which a build of the app stops without; on a tree
-// without them, a test that reads them says so in the words the build stops with.
+// without them, a test that reads them says so in the words the build stops with. A push's hook, which sets
+// CROSSBIND_APP_SAMPLES=optional, skips it there instead, as building them takes Docker; CI builds them first.
 const problem = samplesProblem();
+const skip = problem && process.env.CROSSBIND_APP_SAMPLES === 'optional' ? problem : false;
 const sampleList = () => {
     if (problem) assert.fail(problem);
     return withSampleLicenses([], sampleLicenses());
 };
 
-test('Licenses lists every package a sample names, by the name crossbind licenses gives it, with its version and its text', () => {
+test('Licenses lists every package a sample names, by the name crossbind licenses gives it, with its version and its text', { skip }, () => {
     const listed = sampleList();
     const ids = [...new Set(SAMPLE_LIST.flatMap(({ packages }) => packages))];
     assert.deepEqual(ids.sort(), ['conan:zlib', 'crate:semver', 'port:sqlite3', 'port:zstd']);
@@ -31,7 +33,7 @@ test('Licenses lists every package a sample names, by the name crossbind license
     }
 });
 
-test("Licenses lists what the samples' modules link beside them: the toolchains' runtimes, Rust's own library, crossbind's", () => {
+test("Licenses lists what the samples' modules link beside them: the toolchains' runtimes, Rust's own library, crossbind's", { skip }, () => {
     const listed = sampleList();
     ['emscripten', 'llvm-runtimes', 'rust-std', 'crossbind'].forEach((name) => {
         const row = listed.find((entry) => entry.name === name);
