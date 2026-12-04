@@ -584,7 +584,7 @@ function SchemaList({ tokens, tables, onPick }) {
                         <button type="button" onClick={() => onPick(tableQuery(entry.name))} style={{ background: 'none', border: 'none', padding: 0, color: tokens.accentText, fontFamily: tokens.mono, fontSize: 12.5, cursor: 'pointer', textAlign: 'start' }}>
                             {entry.name}
                         </button>
-                        <span style={{ color: tokens.textMuted }}>{entry.rows === null || entry.rows === undefined ? ` · ${entry.type}` : ` · ${rowsOf(t, lang, entry.rows)}`}</span>
+                        <span style={{ color: tokens.textMuted }}>{entry.rows === null || entry.rows === undefined ? ` · ${entry.type}` : ` · ${rowsOf(lang, entry.rows)}`}</span>
                         <div style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted, marginTop: 2, overflowWrap: 'anywhere' }}>
                             {entry.error ?? entry.columns.map((column) => `${column.name}${column.type ? ` ${column.type}` : ''}${column.pk ? ' PK' : ''}`).join(', ')}
                         </div>
