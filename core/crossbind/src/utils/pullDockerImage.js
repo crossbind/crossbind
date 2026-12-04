@@ -107,6 +107,9 @@ export function pullImage(ref) {
         try {
             execFileSync('docker', ['pull', ref], { stdio: 'inherit' });
         } catch (error) {
+            if (error.code === 'ENOENT') {
+                throw new Error('crossbind: this build runs in Docker, which is not on the PATH: install Docker Desktop (https://docs.docker.com/get-started/get-docker/), start it and build again.', { cause: error });
+            }
             // Docker Desktop's Resource Saver stops the engine after a few idle minutes and answers
             // `image inspect` from a cache with "No such image" meanwhile; the pull attempt has started
             // the engine, so only a second lookup tells whether the image is really missing. A local-only

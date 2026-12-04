@@ -32,6 +32,8 @@ import opensslConfig from '../../../ports/openssl/base/mergeConfig.mjs';
 import sqliteBuild from '../../../ports/sqlite3/base/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+// A folder's path from root with forward slashes, as the expectations write it on every platform.
+const relativeTo = (root, directory) => path.relative(root, directory).split(path.sep).join('/');
 const workflowJob = (workflow, name) => workflow.split(/\n(?= {4}[a-z][a-z-]*:\n)/).find((block) => block.startsWith(`    ${name}:\n`)) ?? '';
 
 test('native validation builds the workspace dependency closure in topological order', () => {
@@ -73,7 +75,7 @@ test('a target group builds each native package once, dependencies first, and pa
         },
     });
     const steps = (families, targets) =>
-        nativeValidationSteps(families, targets, root).map((step) => `${step.type} ${path.relative(root, step.directory)}`);
+        nativeValidationSteps(families, targets, root).map((step) => `${step.type} ${relativeTo(root, step.directory)}`);
     try {
         assert.deepEqual(steps(['curl', 'gdal', 'zlib'], ['wasm']), [
             'build ports/zlib/wasm',
@@ -120,7 +122,7 @@ test("the win32 group builds a port's Windows addons with their build script, af
     try {
         const steps = nativeValidationSteps(['zlib'], TARGET_GROUPS.linux.win32, root);
         assert.deepEqual(
-            steps.map((step) => [step.type, step.script, path.relative(root, step.directory)].filter(Boolean).join(' ')),
+            steps.map((step) => [step.type, step.script, relativeTo(root, step.directory)].filter(Boolean).join(' ')),
             [
                 'build prepublishOnly ports/zlib/win32',
                 'pack ports/zlib/win32',
@@ -160,13 +162,22 @@ function nativeFixture() {
     fs.writeFileSync(path.join(root, 'ports/README.md'), '');
     fs.mkdirSync(path.join(root, 'ports/empty'));
     fs.writeFileSync(path.join(root, 'ports/empty/README.md'), '');
+    // A pnpm that logs the folder it runs in and its first argument, and fails in PNPM_FAIL_IN: a script with a launcher
+    // for each platform, as pnpm itself is a .cmd on Windows.
     const bin = path.join(root, 'bin');
     fs.mkdirSync(bin);
     fs.writeFileSync(
-        path.join(bin, 'pnpm'),
-        '#!/bin/sh\ndir=$(pwd -P)\ndir=${dir#"$FIXTURE_ROOT"/}\necho "$dir $1" >> "$PNPM_LOG"\n[ "$dir" != "$PNPM_FAIL_IN" ]\n',
-        { mode: 0o755 },
+        path.join(bin, 'pnpm.mjs'),
+        [
+            "import fs from 'node:fs';",
+            "import path from 'node:path';",
+            "const dir = path.relative(process.env.FIXTURE_ROOT, fs.realpathSync(process.cwd())).split(path.sep).join('/');",
+            'fs.appendFileSync(process.env.PNPM_LOG, `${dir} ${process.argv[2]}\\n`);',
+            'process.exitCode = dir === process.env.PNPM_FAIL_IN ? 1 : 0;',
+        ].join('\n'),
     );
+    fs.writeFileSync(path.join(bin, 'pnpm'), '#!/bin/sh\nexec node "$(dirname "$0")/pnpm.mjs" "$@"\n', { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'pnpm.cmd'), '@node "%~dp0pnpm.mjs" %*\r\n');
     const log = path.join(root, 'pnpm.log');
     return {
         root,

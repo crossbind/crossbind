@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execCommandSync } from '../lib/command.mjs';
 import { fileURLToPath } from 'node:url';
 import { packWorkspacePackage, smokeTestCrossbindTarball } from './package-artifact.mjs';
 import { MULTI_PLATFORM_BUILDS, RUNNERS, findBuildManifests, multiPlatformBuildArgs, validateWorkspaceReleasePlan } from './workspace-release.mjs';
@@ -57,7 +57,7 @@ for (const name of buildOrder) {
     if (!candidate) throw new Error(`Release plan refers to unknown workspace package ${name}.`);
     if (candidate.prepublishOnly) {
         process.stdout.write(`[${runner}] build ${name}@${candidate.version}: ${candidate.prepublishOnly}\n`);
-        execFileSync('pnpm', ['--dir', path.join(root, candidate.path), 'run', 'prepublishOnly'], { cwd: root, stdio: 'inherit' });
+        execCommandSync('pnpm', ['--dir', path.join(root, candidate.path), 'run', 'prepublishOnly'], { cwd: root, stdio: 'inherit' });
     }
 }
 
@@ -66,7 +66,7 @@ for (const name of plan.multiPlatform) {
     const platforms = MULTI_PLATFORM_BUILDS[runner] ?? [];
     for (const platform of platforms) {
         process.stdout.write(`[${runner}] build ${name}@${candidate.version} for ${platform}\n`);
-        execFileSync('pnpm', ['--dir', path.join(root, candidate.path), 'exec', 'crossbind', ...multiPlatformBuildArgs(platform)], {
+        execCommandSync('pnpm', ['--dir', path.join(root, candidate.path), 'exec', 'crossbind', ...multiPlatformBuildArgs(platform)], {
             cwd: root,
             stdio: 'inherit',
         });
@@ -104,7 +104,7 @@ if (nodeBuild) {
     const handedOver = valueOf('--bridges') ? bridgeStateDigest(root, bridgePaths) : null;
     const run = (dir, args) => {
         process.stdout.write(`[${runner}] ${path.relative(root, dir)}: ${args.join(' ')}\n`);
-        execFileSync('pnpm', ['--dir', dir, ...args], { cwd: root, stdio: 'inherit' });
+        execCommandSync('pnpm', ['--dir', dir, ...args], { cwd: root, stdio: 'inherit' });
     };
     for (const packagePath of packagePaths) run(path.join(root, packagePath), ['run', 'build']);
     for (const packagePath of bridgeOnlyPaths) {

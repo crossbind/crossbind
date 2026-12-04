@@ -3,15 +3,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { execCommandSync } from '../lib/command.mjs';
 import { assertSafeId } from './dependency-lib.mjs';
 
 const ROOT = path.resolve(process.env.CROSSBIND_DEPENDENCY_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 
 function run(command, args, cwd) {
     process.stdout.write(`$ ${command} ${args.join(' ')}\n`);
-    execFileSync(command, args, { cwd, stdio: 'inherit', env: process.env });
+    execCommandSync(command, args, { cwd, stdio: 'inherit', env: process.env });
 }
 
 function packageHasScript(directory, script) {
@@ -130,7 +130,7 @@ export function validateNativeTargets(families, targets, root = ROOT) {
     const skipped = [];
     let packed = 0;
     for (const step of nativeValidationSteps(families, targets, root)) {
-        const label = `${step.type} ${step.name} (${path.relative(root, step.directory)})`;
+        const label = `${step.type} ${step.name} (${path.relative(root, step.directory).split(path.sep).join('/')})`;
         const blocker = step.requires.find((name) => broken.has(name));
         if (blocker) {
             process.stdout.write(`\n== skip ${label}: ${blocker} did not build\n`);

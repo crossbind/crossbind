@@ -99,7 +99,7 @@
         "check:agents": "node scripts/build-agent-context.mjs --check && node scripts/build-agent-skill.mjs --check && node scripts/check-agent-surface.mjs && pnpm run test:agents",
         "check": "pnpm run lint && pnpm run check:agents && pnpm run check:dependency-automation && pnpm run check:wiring:strict && pnpm run check:sources:strict && pnpm run check:publish && pnpm run check:package-licenses",
         "help": "node scripts/help.js",
-        "doctor": "bash scripts/doctor.sh",
+        "doctor": "node scripts/doctor.mjs",
         "scaffold:port": "node scripts/scaffold-port.mjs",
         "test": "pnpm --filter crossbind test",
         "test:watch": "pnpm --filter crossbind test:watch",
@@ -111,6 +111,7 @@
         "prepare": "node scripts/hooks/install.mjs"
     },
     "devDependencies": {
+        "cross-spawn": "^7.1.0",
         "crossbind": "workspace:^",
         "prettier": "^3.9.6",
         "@eslint/js": "^10.0.1",

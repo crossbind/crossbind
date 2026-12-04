@@ -1,4 +1,3 @@
-import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +23,7 @@ import { buildPackagesCatalog, renderPackagesModule } from './build-packages-cat
 import { DEMOS_ROOT, MANIFEST_NAME } from './build-example-demos.mjs';
 import { buildLibraryExamples, renderLibraryExamplesModule } from './build-library-examples.mjs';
 import { siteNativeVersions } from './native-versions.mjs';
+import { spawnCommand } from '../lib/command.mjs';
 import { parseReleaseNotes, RELEASE_NOTES_DIRECTORY } from '../release/release-lib.mjs';
 import { releaseNotesBlocks } from '../release/release-notes-blocks.mjs';
 import {
@@ -187,7 +187,7 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
 
 function runWithToken(command, token) {
     return new Promise((resolve, reject) => {
-        const child = spawn(command[0], command.slice(1), {
+        const child = spawnCommand(command[0], command.slice(1), {
             stdio: 'inherit',
             env: { ...process.env, [BUILD_TOKEN_ENVIRONMENT_VARIABLE]: token },
         });

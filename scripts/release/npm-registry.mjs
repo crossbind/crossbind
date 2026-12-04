@@ -1,8 +1,7 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
+import { execCommand } from '../lib/command.mjs';
 import { PACKAGE_NAME } from './release-lib.mjs';
 
 // The beta 58 train saw npm hold two publishes past ten minutes and leave one in its staged
@@ -17,8 +16,6 @@ export const REGISTRY_MAX_BACKOFF_MS = 30 * 1000;
 export const PROVENANCE_PREDICATE = 'https://slsa.dev/provenance/v1';
 export const PROVENANCE_REPOSITORY = 'https://github.com/crossbind/crossbind';
 export const PROVENANCE_WORKFLOW = '.github/workflows/release-crossbind.yml';
-
-const execFileAsync = promisify(execFile);
 
 // npm prints a screenful of `npm notice` lines before the one line that says what went wrong, and
 // a truncated tail of that hides the reason (E409 staged version, ENEEDAUTH, ...). Lift npm's own
@@ -81,7 +78,7 @@ export class NpmCliRegistry {
 
     async run(args, { allowMissing = false, environment = process.env } = {}) {
         try {
-            const result = await execFileAsync('npm', [...args, '--registry', this.registry], {
+            const result = await execCommand('npm', [...args, '--registry', this.registry], {
                 cwd: this.cwd,
                 encoding: 'utf8',
                 env: environment,

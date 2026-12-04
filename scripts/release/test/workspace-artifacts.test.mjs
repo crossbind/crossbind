@@ -245,7 +245,8 @@ test('multi-platform assembly merges exact outputs and regenerates one determini
         'set(MY_LIST "android-arm64-v8a-mt-release;darwin-arm64-mt-release;ios-iphoneos-mt-release;linux-x64-mt-release;' +
             'linuxmusl-x64-mt-release;wasi-wasm32-st-release;wasm-wasm32-st-release;win32-x64-mt-release")',
     );
-    const packed = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split('\n');
+    // Windows' tar ends each line of its list with CRLF.
+    const packed = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' }).split(/\r?\n/);
     for (const file of ['dist/m.darwin-arm64.node', 'dist/m.linux-x64.node', 'dist/m.native.cjs', 'dist/node/napi.mjs']) {
         assert.ok(packed.includes(`package/${file}`), `${file} is in the assembled package`);
     }
@@ -265,7 +266,9 @@ test('the ready-made Node packages built in a job per platform assemble into one
         { directory: 'node-macos', runner: 'node-macos', files: ['m.darwin-arm64.node'] },
     ]);
     const manifest = JSON.parse(fs.readFileSync(path.join(assembled, 'workspace-release-artifacts.json'), 'utf8'));
-    const packed = execFileSync('tar', ['-tzf', path.join(assembled, 'tarballs', manifest.artifacts[0].filename)], { encoding: 'utf8' }).split('\n');
+    const packed = execFileSync('tar', ['-tzf', path.join(assembled, 'tarballs', manifest.artifacts[0].filename)], { encoding: 'utf8' }).split(
+        /\r?\n/,
+    );
     for (const file of [
         'dist/m.linux-x64.node',
         'dist/m.linuxmusl-x64.node',

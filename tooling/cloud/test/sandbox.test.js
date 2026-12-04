@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sandboxArgv, runSandboxed, LIMITS } from '../compiler/sandbox.js';
+import { LINUX_SERVER } from './support/linux-server.mjs';
 
 const spec = {
     workDir: '/srv/playground/work',
@@ -69,7 +70,7 @@ test('lays a writable store over a path under /tmp, after /tmp is mounted', () =
     assert.ok(at > argv.indexOf('--tmpfs'), 'mounted after /tmp, which would cover it');
 });
 
-test('returns the exit code and the output of both streams', async () => {
+test('returns the exit code and the output of both streams', { skip: LINUX_SERVER }, async () => {
     const run = await runSandboxed(['sh', '-c', 'echo out; echo err >&2; exit 3'], options);
 
     assert.equal(run.code, 3);
@@ -78,7 +79,7 @@ test('returns the exit code and the output of both streams', async () => {
     assert.match(run.output, /err/);
 });
 
-test('kills the whole process group once the wall-clock limit passes', async () => {
+test('kills the whole process group once the wall-clock limit passes', { skip: LINUX_SERVER }, async () => {
     const started = Date.now();
 
     const run = await runSandboxed(['sh', '-c', 'sleep 30 & sleep 30'], { ...options, wallMs: 300 });
@@ -87,13 +88,13 @@ test('kills the whole process group once the wall-clock limit passes', async () 
     assert.ok(Date.now() - started < 5000);
 });
 
-test('keeps only the first bytes of a long log and says so', async () => {
+test('keeps only the first bytes of a long log and says so', { skip: LINUX_SERVER }, async () => {
     const run = await runSandboxed(['sh', '-c', 'yes compile-error | head -c 100000'], { ...options, logBytes: 64 });
 
     assert.equal(run.output, `${'compile-error\n'.repeat(5).slice(0, 64)}\n[log truncated]\n`);
 });
 
-test('kills a build that floods its output, without holding the flood in memory', async () => {
+test('kills a build that floods its output, without holding the flood in memory', { skip: LINUX_SERVER }, async () => {
     const before = process.memoryUsage().rss;
 
     const run = await runSandboxed(['sh', '-c', 'yes flood'], { ...options, outputBytes: 4 * 1024 * 1024 });
@@ -102,7 +103,7 @@ test('kills a build that floods its output, without holding the flood in memory'
     assert.ok(process.memoryUsage().rss - before < 64 * 1024 * 1024, 'the server kept the flood');
 });
 
-test('kills a build once the machine runs low on memory', async () => {
+test('kills a build once the machine runs low on memory', { skip: LINUX_SERVER }, async () => {
     let checks = 0;
 
     const run = await runSandboxed(['sh', '-c', 'sleep 30'], { ...options, memoryAvailable: () => (checks++ < 2 ? 2e9 : 1e8) });
@@ -111,13 +112,13 @@ test('kills a build once the machine runs low on memory', async () => {
     assert.ok(run.ms < 5000);
 });
 
-test('hands the seccomp program to the sandbox on descriptor 3', async () => {
+test('hands the seccomp program to the sandbox on descriptor 3', { skip: LINUX_SERVER }, async () => {
     const run = await runSandboxed(['sh', '-c', 'wc -c <&3'], { ...options, seccomp: Buffer.alloc(24) });
 
     assert.equal(run.output.trim(), '24');
 });
 
-test('reports a sandbox that dies before it reads its seccomp program instead of failing with the pipe', async () => {
+test('reports a sandbox that dies before it reads its seccomp program instead of failing with the pipe', { skip: LINUX_SERVER }, async () => {
     const run = await runSandboxed(['sh', '-c', 'exit 7'], { ...options, seccomp: Buffer.alloc(8 * 1024 * 1024) });
 
     assert.equal(run.code, 7);

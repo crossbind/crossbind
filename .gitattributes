@@ -1,3 +1,6 @@
+# .editorconfig and Prettier want LF, and the build reads sources byte for byte, so a Windows checkout keeps LF too
+# rather than Git for Windows' default CRLF. A file committed with CRLF, such as gradlew.bat, stays as it is.
+* text=auto eol=lf
 core/crossbind/src/assets/wasi-runtime/http/bindings/** linguist-generated
 core/crossbind/src/assets/wasi-runtime/http/wit/deps/** linguist-generated
 **/crossbind.cargo.lock linguist-generated

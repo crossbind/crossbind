@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { execCommandSync } from '../lib/command.mjs';
 import { decodeProposal } from './dependency-lib.mjs';
 import { validateNativeFamily } from './validate-native-family.mjs';
 
@@ -16,7 +17,7 @@ function option(name, fallback = null) {
 
 function run(command, args, options = {}) {
     process.stdout.write(`$ ${command} ${args.join(' ')}\n`);
-    execFileSync(command, args, { cwd: options.cwd ?? ROOT, stdio: 'inherit', env: { ...process.env, ...options.environment } });
+    execCommandSync(command, args, { cwd: options.cwd ?? ROOT, stdio: 'inherit', env: { ...process.env, ...options.environment } });
 }
 
 function changedFiles() {

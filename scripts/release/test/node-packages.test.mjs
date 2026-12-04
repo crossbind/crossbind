@@ -20,7 +20,10 @@ import {
     variantTarballs,
 } from '../node-packages.mjs';
 
-test('the bridges the node runner generated reach the macOS runner under its own checkout path', () => {
+// The release moves bridges from its Linux runner to its macOS runner: a Windows root never appears in their paths.
+const RELEASE_RUNNERS = process.platform === 'win32' && 'the release runners are Linux and macOS';
+
+test('the bridges the node runner generated reach the macOS runner under its own checkout path', { skip: RELEASE_RUNNERS }, () => {
     // crossbind records physical paths, as process.cwd() reports them.
     const linuxRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-linux-checkout-')));
     const macRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-mac-checkout-')));

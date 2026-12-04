@@ -203,7 +203,7 @@ function headerReferences(headerText) {
     const declarations = new Set();
     const conditions = new Set();
     const defined = new Set();
-    for (const line of stripComments(headerText).split('\n')) {
+    for (const line of stripComments(headerText).split(/\r?\n/)) {
         const directive = line.match(/^\s*#\s*(\w+)(.*)$/);
         if (!directive) {
             identifiers(line).forEach((name) => declarations.add(name));

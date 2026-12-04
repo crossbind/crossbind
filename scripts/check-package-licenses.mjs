@@ -9,16 +9,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { execCommand } from './lib/command.mjs';
 
-const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LICENSE_FILE = /^(LICEN[CS]E|COPYING)(\..+)?$/i;
 const OUTPUT_LIMIT = 64 * 1024 * 1024;
 
-const pnpm = async (args, cwd) => (await execFileAsync('pnpm', args, { cwd, encoding: 'utf8', maxBuffer: OUTPUT_LIMIT })).stdout;
+const pnpm = async (args, cwd) => (await execCommand('pnpm', args, { cwd, encoding: 'utf8', maxBuffer: OUTPUT_LIMIT })).stdout;
 
 const projects = JSON.parse(await pnpm(['ls', '--recursive', '--depth', '-1', '--json'], ROOT));
 const packages = projects.filter((project) => {

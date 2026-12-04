@@ -109,4 +109,6 @@ parentPort.on('message', (message) => {
 
 const server = http.createServer(handle);
 server.once('error', (error) => parentPort.postMessage({ type: 'error', error: error.message }));
-server.listen(workerData.port, workerData.host ?? 'localhost', () => parentPort.postMessage({ type: 'listening' }));
+// localhost's first address is ::1 on macOS and on many Linux machines, which a client resolving localhost to the IPv4
+// loopback alone misses; every client of localhost tries 127.0.0.1.
+server.listen(workerData.port, workerData.host ?? '127.0.0.1', () => parentPort.postMessage({ type: 'listening' }));

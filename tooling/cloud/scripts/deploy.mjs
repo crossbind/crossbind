@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execCommandSync } from '../../../scripts/lib/command.mjs';
 import { imageOverrides } from './image-overrides.mjs';
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,7 @@ if (!isDev) {
 
 execFileSync(process.execPath, [path.join(SCRIPTS_DIR, 'build-image.mjs'), ...(isDev ? [] : ['--amd64']), '--context-only'], { stdio: 'inherit' });
 const version = fs.readFileSync(path.join(PACKAGE_DIR, '.build', 'version'), 'utf8').trim();
-const wrangler = (args) => execFileSync('pnpm', ['exec', 'wrangler', ...args], { cwd: PACKAGE_DIR, stdio: 'inherit' });
+const wrangler = (args) => execCommandSync('pnpm', ['exec', 'wrangler', ...args], { cwd: PACKAGE_DIR, stdio: 'inherit' });
 const location = isDev ? '--local' : '--remote';
 if (isDev) wrangler(['d1', 'migrations', 'apply', 'DB', location, ...envArgs]);
 wrangler([isDev ? 'dev' : 'deploy', '--var', `COMPILER_VERSION:${version}`, ...envArgs]);

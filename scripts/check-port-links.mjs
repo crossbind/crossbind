@@ -3,7 +3,7 @@
 // bump that changes the C++ exception ABI, or a header declaring what the library never defines,
 // breaks the link only when a project references port symbols - which no fixture in CI does.
 // Usage: node scripts/check-port-links.mjs [--tag beta]
-import { execFileSync } from 'node:child_process';
+import { execCommandSync } from './lib/command.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ if (wrong.length) {
 
 function run(command, args, cwd) {
     console.log(`$ ${command} ${args.join(' ')}`);
-    execFileSync(command, args, { cwd, stdio: 'inherit' });
+    execCommandSync(command, args, { cwd, stdio: 'inherit' });
 }
 
 fs.rmSync(PROJECT, { recursive: true, force: true });

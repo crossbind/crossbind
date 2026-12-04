@@ -64,7 +64,10 @@ afterEach(() => {
 
 const read = (file) => fs.readFileSync(`${work}/${file}`, 'utf8');
 
-describe('crossbind() on the tools it speaks to', () => {
+// Each runs a real bundler: webpack's first compile on a cold Windows machine took longer than vitest's 5 s.
+const BUNDLER_TIMEOUT_MS = 30_000;
+
+describe('crossbind() on the tools it speaks to', { timeout: BUNDLER_TIMEOUT_MS }, () => {
     test("plain Rollup bundles the header's module and emits the glue beside the page", async () => {
         const { rollup } = await import('rollup');
         const bundle = await rollup({ input: `${work}/src/main.js`, plugins: [crossbind()] });

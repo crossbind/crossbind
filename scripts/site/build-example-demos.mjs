@@ -1,9 +1,8 @@
-import { execFile, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scriptsOf } from '../../tooling/learn/src/project.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
@@ -11,6 +10,7 @@ import { SANDBOX_URL } from '../../tooling/learn/src/sandbox.js';
 import { configSource, packagesFor } from '../../tooling/cloud/compiler/packages.js';
 import { deployCli, packModules } from '../../tooling/cloud/scripts/node-modules.mjs';
 import { channelDistTag, distTagSuffix } from '../release/resolve-site-release.mjs';
+import { execCommand } from '../lib/command.mjs';
 import { readNativeVersions } from './native-versions.mjs';
 
 // Builds the live demos the Examples page links to: each web example is scaffolded with the same
@@ -20,7 +20,6 @@ import { readNativeVersions } from './native-versions.mjs';
 // changed is kept as it is. Needs the network, Docker (the toolchain image) and the workspace's
 // Playwright. The output directory is generated, not committed.
 
-const execFileAsync = promisify(execFile);
 export const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const DEMOS_ROOT = path.join(REPOSITORY_ROOT, 'landing', 'public', 'examples');
 export const MANIFEST_NAME = 'demos.json';
@@ -112,7 +111,7 @@ const log = (message) => process.stderr.write(`${message}\n`);
 
 async function run(command, args, cwd) {
     try {
-        return await execFileAsync(command, args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, env: { ...process.env, CI: '1' } });
+        return await execCommand(command, args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, env: { ...process.env, CI: '1' } });
     } catch (error) {
         throw new Error(`${command} ${args.join(' ')} failed in ${cwd}:\n${(error.stderr || error.stdout || error.message).slice(-2000)}`, {
             cause: error,

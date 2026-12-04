@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { withPackageTypes } from '../src/actions/buildTypes.js';
+import { packageTypesPath, withPackageTypes } from '../src/actions/buildTypes.js';
 
 const dts = './dist/types/index.d.ts';
 
@@ -13,5 +13,13 @@ describe('withPackageTypes', () => {
         const manifest = { typesVersions: { '*': { 'node/napi': ['./node/napi.d.ts'], '*.h': ['./old.d.ts'] } } };
 
         expect(withPackageTypes(manifest, dts).typesVersions).toEqual({ '*': { 'node/napi': ['./node/napi.d.ts'], '*.h': [dts] } });
+    });
+});
+
+describe('packageTypesPath', () => {
+    // package.json paths are URLs relative to the package; a Windows build wrote ./dist\\types\\index.d.ts.
+    test('names the declarations with forward slashes, whichever separators the project path has', () => {
+        expect(packageTypesPath('C:\\work\\matrix', 'C:/work/matrix/dist/types/index.d.ts')).toBe(dts);
+        expect(packageTypesPath('/work/matrix', '/work/matrix/dist/types/index.d.ts')).toBe(dts);
     });
 });
