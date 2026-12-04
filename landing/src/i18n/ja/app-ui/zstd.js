@@ -19,6 +19,7 @@ export default {
         'レコードは公開 API のユーザーオブジェクトに似せたもので、モジュールの中で生成するので、数値はどのマシンでも同じです。',
     'smaller, with the dictionary': '小さく（辞書付き）',
     'smaller, zstd alone': '小さく（zstd のみ）',
+    '{count} record, raw': '{count} 件のレコード（未圧縮）',
     '{count} records, raw': '{count} 件のレコード（未圧縮）',
     'zstd, one frame per record': 'zstd、レコードごとに 1 フレーム',
     'zstd + the {size}-byte dictionary': 'zstd + {size} バイトの辞書',

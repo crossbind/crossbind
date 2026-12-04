@@ -41,6 +41,7 @@ export default {
         'Das Beispiel schreibt das Modul: das Tiefland aus der ersten App als Insel, das Meer unter 56 m über die Gültigkeitsmaske von LERC ausgelassen. Deine eigene Datei bleibt in diesem Tab: Sie wird in das Dateisystem im Speicher des Moduls eingehängt, nie hochgeladen.',
     BAND: 'BAND',
     codec: 'Codec',
+    '{count} value per pixel': '{count} Wert pro Pixel',
     '{count} values per pixel': '{count} Werte pro Pixel',
     pixels: 'Pixel',
     '{count} band': '{count} Band',
@@ -54,6 +55,7 @@ export default {
     'one validity mask': 'eine Gültigkeitsmaske',
     '{count} validity masks': '{count} Gültigkeitsmasken',
     'blob {size} B': 'Blob {size} B',
+    'band {band} decoded in {ms} ms, {count} value': 'Band {band} in {ms} ms dekodiert, {count} Wert',
     'band {band} decoded in {ms} ms, {count} values': 'Band {band} in {ms} ms dekodiert, {count} Werte',
     'Open the sample, or a .lerc tile of your own, to read its header and draw a band.':
         'Öffne das Beispiel oder eine eigene .lerc-Kachel, um den Header zu lesen und ein Band zu zeichnen.',

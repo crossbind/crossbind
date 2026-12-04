@@ -41,6 +41,7 @@ export default {
         'El ejemplo lo escribe el módulo: la llanura de la primera app como una isla, con el mar por debajo de 56 m excluido mediante la máscara de validez de LERC. Tu propio archivo se queda en esta pestaña: se monta en el sistema de archivos en memoria del módulo y nunca se sube.',
     BAND: 'BANDA',
     codec: 'códec',
+    '{count} value per pixel': '{count} valor por píxel',
     '{count} values per pixel': '{count} valores por píxel',
     pixels: 'píxeles',
     '{count} band': '{count} banda',
@@ -54,6 +55,7 @@ export default {
     'one validity mask': 'una máscara de validez',
     '{count} validity masks': '{count} máscaras de validez',
     'blob {size} B': 'blob {size} B',
+    'band {band} decoded in {ms} ms, {count} value': 'banda {band} decodificada en {ms} ms, {count} valor',
     'band {band} decoded in {ms} ms, {count} values': 'banda {band} decodificada en {ms} ms, {count} valores',
     'Open the sample, or a .lerc tile of your own, to read its header and draw a band.':
         'Abre el ejemplo, o una tesela .lerc propia, para leer su encabezado y dibujar una banda.',

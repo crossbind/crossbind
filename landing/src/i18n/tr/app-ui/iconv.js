@@ -11,6 +11,7 @@ export default {
     'Korean saved as EUC-KR, opened as Windows-1252': 'EUC-KR olarak kaydedilip Windows-1252 olarak açılmış Korece',
     '{saved} bytes opened as {opened}': '{opened} olarak açılmış {saved} baytları',
     '{reading}, twice': '{reading}, iki kez',
+    '{reading}, {count} time': '{reading}, {count} kez',
     '{reading}, {count} times': '{reading}, {count} kez',
     'Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.': "Ã©tÃ©, UTF-8 baytları Windows-1252 olarak okunmuş bir été'dir. Doktor bozuk metni geldiği baytlara geri çevirir; bunun için tarayıcılarda olmayan eski bir kodlayıcı gerekir. Ardından bu baytları olası her kodlamada okur ve çıkanları sıralar. UTF-8 üzerinden yapılan onarımlar neredeyse kesindir; eski kod sayfaları için en olası üç okumayı gösterir.",
     'GARBLED TEXT': 'BOZUK METİN',

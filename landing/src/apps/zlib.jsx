@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { Bars, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
+import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
 // The zlib apps on /ports/zlib/. Each one drives landing/demos/lib-zlib, whose index.html checks the
 // same calls against values computed without the port: stock zlib 1.3.2 built natively, CPython's
@@ -120,11 +120,15 @@ function AccessPoints({ tokens, source, read }) {
                 ))}
             </svg>
             <figcaption style={{ fontSize: 12, color: tokens.textMuted, marginTop: 6 }}>
-                {t('The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.', {
-                    size: humanBytes(source.compressed, lang),
-                    count: source.points.length,
-                    point: read.point + 1,
-                })}
+                {counted(
+                    lang,
+                    source.points.length,
+                    plural(
+                        'The {size} file with its {count} access point. The read started at point {point} and decompressed only inside the shaded stretch.',
+                        'The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.',
+                    ),
+                    { size: humanBytes(source.compressed, lang), point: read.point + 1 },
+                )}
             </figcaption>
         </figure>
     );
@@ -234,10 +238,10 @@ export function SeekableGzipApp({ tokens, index, load }) {
                                 source.name,
                                 source.format,
                                 t('{size} of data in {compressed}', { size: humanBytes(source.size, lang), compressed: humanBytes(source.compressed, lang) }),
-                                t('{count} access points, up to 32 KB each', { count: source.points.length }),
+                                counted(lang, source.points.length, plural('{count} access point, up to 32 KB', '{count} access points, up to 32 KB each')),
                                 ...(source.writeMs ? [t('written in {time}', { time: milliseconds(source.writeMs, lang) })] : []),
                                 t('indexed in {time}', { time: milliseconds(source.indexMs, lang) }),
-                                ...(source.trailing > 0 ? [t('{count} bytes after the gzip data ignored, as gunzip does', { count: grouped(source.trailing, lang) })] : []),
+                                ...(source.trailing > 0 ? [counted(lang, source.trailing, plural('{count} byte after the gzip data ignored, as gunzip does', '{count} bytes after the gzip data ignored, as gunzip does'))] : []),
                             ].join(' · ')}
                         </Meta>
                     </div>
@@ -417,7 +421,7 @@ export function PngSqueezerApp({ tokens, index, load }) {
                             {[
                                 result.name,
                                 [`${result.info.width} × ${result.info.height}`, t('{bits}-bit {format}', { bits: result.info.bitDepth, format: t(COLOURS[result.info.colorType]) }), ...(result.info.interlaced ? [t('interlaced')] : [])].join(separatorsOf(lang).clause),
-                                t('{count} chunks, {idat} of them image data', { count: result.info.chunks.length, idat: result.info.idatChunks }),
+                                counted(lang, result.info.chunks.length, plural('{count} chunk, {idat} of them image data', '{count} chunks, {idat} of them image data'), { idat: result.info.idatChunks }),
                                 t('rows filtered: {summary}', { summary: filterSummary(t, lang, result.info.filters) }),
                                 t('deflated at the {level} level', { level: LEVELS[result.info.zlibLevel] ? t(LEVELS[result.info.zlibLevel]) : t('unknown') }),
                                 milliseconds(result.ms, lang),
@@ -614,13 +618,12 @@ export function ZipInspectorApp({ tokens, index, load }) {
                         {tested ? (
                             <Meta tokens={tokens}>
                                 {tested.failed.length
-                                    ? t('{count} entries read, {size}; {failed} did not pass: {list}', {
-                                          count: grouped(tested.checked, lang),
+                                    ? counted(lang, tested.checked, plural('{count} entry read, {size}; {failed} did not pass: {list}', '{count} entries read, {size}; {failed} did not pass: {list}'), {
                                           size: humanBytes(tested.bytes, lang),
                                           failed: tested.failed.length,
                                           list: tested.failed.map((item) => `${item.name} (${item.reason})`).join(separatorsOf(lang).semicolon),
                                       })
-                                    : `${t('{count} entries read, {size} inflated, every CRC-32 matches', { count: grouped(tested.checked, lang), size: humanBytes(tested.bytes, lang) })}${
+                                    : `${counted(lang, tested.checked, plural('{count} entry read, {size} inflated, its CRC-32 matches', '{count} entries read, {size} inflated, every CRC-32 matches'), { size: humanBytes(tested.bytes, lang) })}${
                                           tested.stopped ? ` ${t('(stopped after 4 GiB)')}` : ''
                                       }`}
                             </Meta>

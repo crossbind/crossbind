@@ -20,6 +20,7 @@ export default {
         'Les enregistrements ressemblent aux objets utilisateur d’une API publique et sont générés dans le module, si bien que les chiffres sont les mêmes sur toutes les machines.',
     'smaller, with the dictionary': 'plus petit, avec le dictionnaire',
     'smaller, zstd alone': 'plus petit, zstd seul',
+    '{count} record, raw': '{count} enregistrement, brut',
     '{count} records, raw': '{count} enregistrements, bruts',
     'zstd, one frame per record': 'zstd, une trame par enregistrement',
     'zstd + the {size}-byte dictionary': 'zstd + le dictionnaire de {size} octets',

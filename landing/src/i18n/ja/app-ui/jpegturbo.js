@@ -68,8 +68,10 @@ export default {
     Encode: 'エンコード',
     'Use the sample': 'サンプルを使う',
     'Use your photo': '手元の写真を使う',
-    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {side} pixels a side and stays in this tab. After the first run, every change re-encodes.':
-        'サンプルは、モジュールの中で描いた {width}×{height} の風景です。手元の写真は 1 辺が最大 {side} ピクセルになるよう直接デコードされ、このタブの中にとどまります。最初の実行の後は、変更のたびに再エンコードします。',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixel a side and stays in this tab. After the first run, every change re-encodes.':
+        'サンプルは、モジュールの中で描いた {width}×{height} の風景です。手元の写真は 1 辺が最大 {count} ピクセルになるよう直接デコードされ、このタブの中にとどまります。最初の実行の後は、変更のたびに再エンコードします。',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.':
+        'サンプルは、モジュールの中で描いた {width}×{height} の風景です。手元の写真は 1 辺が最大 {count} ピクセルになるよう直接デコードされ、このタブの中にとどまります。最初の実行の後は、変更のたびに再エンコードします。',
     '{bytes} B, {bits} bits a pixel': '{bytes} B、1 ピクセルあたり {bits} ビット',
     'PSNR against the original': '元の画像に対する PSNR',
     'The encoded picture, decoded by libjpeg-turbo': 'エンコードした画像を libjpeg-turbo でデコードしたもの',

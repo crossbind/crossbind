@@ -83,6 +83,7 @@ export default {
     'Pick a broken shape, or paste one, to see what is wrong and both repairs.': '选择一个损坏的形状，或者粘贴一个，看看问题出在哪里，以及两种修复结果。',
     '{count} sliver': '{count} 处狭长碎片',
     '{count} slivers': '{count} 处狭长碎片',
+    '{count} vertex': '{count} 个顶点',
     '{count} vertices': '{count} 个顶点',
     'gaps {area}': '缝隙 {area}',
     'overlaps {area}': '重叠 {area}',

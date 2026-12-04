@@ -129,6 +129,7 @@ export default {
     'Same instant': 'Même instant',
     '{gap} apart': '{gap} d’écart',
     'Enter at least one date.': 'Saisissez au moins une date.',
+    'Enter at most {count} date.': 'Saisissez au plus {count} date.',
     'Enter at most {count} dates.': 'Saisissez au plus {count} dates.',
     'not a date': 'pas une date',
     'an unknown zone': 'un fuseau inconnu',

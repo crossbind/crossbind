@@ -78,6 +78,7 @@ export default {
         'Haz clic en el mapa para soltar un marcador y después vuelve a crear el archivo.',
     '{count} layer': '{count} capa',
     '{count} layers': '{count} capas',
+    '{count} feature': '{count} objeto espacial',
     '{count} features': '{count} objetos espaciales',
     'written and reopened': 'escrito y reabierto',
     'every geometry a valid GeoPackage binary': 'cada geometría es un binario GeoPackage válido',

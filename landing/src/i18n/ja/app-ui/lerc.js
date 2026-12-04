@@ -40,6 +40,7 @@ export default {
         'サンプルはモジュールが書き出したもので、最初のアプリの低地を島にし、56 m より低い海を LERC の有効マスクで除外しています。手元のファイルはこのタブの中にとどまります。モジュールのメモリ上のファイルシステムにマウントされ、アップロードされることはありません。',
     BAND: 'バンド',
     codec: 'コーデック',
+    '{count} value per pixel': '1 ピクセルあたり {count} 個の値',
     '{count} values per pixel': '1 ピクセルあたり {count} 個の値',
     pixels: 'ピクセル',
     '{count} band': '{count} 個のバンド',
@@ -53,6 +54,7 @@ export default {
     'one validity mask': '1 個の有効マスク',
     '{count} validity masks': '{count} 個の有効マスク',
     'blob {size} B': 'blob {size} B',
+    'band {band} decoded in {ms} ms, {count} value': 'バンド {band} を {ms} ms でデコード、{count} 個の値',
     'band {band} decoded in {ms} ms, {count} values': 'バンド {band} を {ms} ms でデコード、{count} 個の値',
     'Open the sample, or a .lerc tile of your own, to read its header and draw a band.':
         'サンプルか手元の .lerc タイルを開くと、ヘッダーを読んでバンドを描きます。',

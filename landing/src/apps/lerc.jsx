@@ -387,7 +387,7 @@ export function LercInspectorApp({ tokens, index, load }) {
                         <div style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text, marginBottom: 12, overflowWrap: 'anywhere' }}>{`${result.name} · ${grouped(result.size, lang)} B`}</div>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 14, marginBottom: 16 }}>
                             <Stat tokens={tokens} size={26} accent value={info.codec} label={t('codec')} />
-                            <Stat tokens={tokens} size={26} value={`${info.width} × ${info.height}`} label={info.depth > 1 ? t('{count} values per pixel', { count: info.depth }) : t('pixels')} />
+                            <Stat tokens={tokens} size={26} value={`${info.width} × ${info.height}`} label={info.depth > 1 ? counted(lang, info.depth, plural('{count} value per pixel', '{count} values per pixel')) : t('pixels')} />
                             <Stat tokens={tokens} size={26} value={info.type} label={counted(lang, info.bands, plural('{count} band', '{count} bands'))} />
                             <Stat tokens={tokens} size={26} value={percent(info.validPixels / (info.width * info.height), lang)} label={t('of pixels hold a value')} />
                             <Stat tokens={tokens} size={26} value={storedWith(t, lang, info)} label={t('error it was stored with')} />
@@ -409,7 +409,7 @@ export function LercInspectorApp({ tokens, index, load }) {
                                 t('header: values {low} to {high}', { low: short(info.zMin, lang), high: short(info.zMax, lang) }),
                                 info.masks === 0 ? t('no mask') : counted(lang, info.masks, plural('one validity mask', '{count} validity masks')),
                                 t('blob {size} B', { size: grouped(info.blobSize, lang) }),
-                                ...(shown ? [t('band {band} decoded in {ms} ms, {count} values', { band: shown.band + 1, ms: Math.round(shown.stats.ms), count: grouped(shown.stats.valid, lang) })] : []),
+                                ...(shown ? [counted(lang, shown.stats.valid, plural('band {band} decoded in {ms} ms, {count} value', 'band {band} decoded in {ms} ms, {count} values'), { band: shown.band + 1, ms: Math.round(shown.stats.ms) })] : []),
                             ].join(' · ')}
                         </Meta>
                     </div>

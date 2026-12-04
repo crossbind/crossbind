@@ -11,6 +11,7 @@ export default {
     'Korean saved as EUC-KR, opened as Windows-1252': '韩语，以 EUC-KR 保存，以 Windows-1252 打开',
     '{saved} bytes opened as {opened}': '以 {opened} 打开的 {saved} 字节',
     '{reading}, twice': '{reading}，两次',
+    '{reading}, {count} time': '{reading}，{count} 次',
     '{reading}, {count} times': '{reading}，{count} 次',
     'Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.':
         'Ã©tÃ© 就是 été 的 UTF-8 字节被当作 Windows-1252 读取后的结果。这个工具会把乱码还原为它原来的字节（这需要浏览器所没有的旧式编码器），然后用每种可能的编码读取这些字节，并对结果进行排序。经由 UTF-8 的修复几乎可以确定无误；对于较旧的代码页，它会给出三种最可能的读法。',

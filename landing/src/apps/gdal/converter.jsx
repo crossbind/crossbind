@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n/context.jsx';
-import { msg, separatorsOf } from '../../i18n/index.js';
+import { msg, plural, separatorsOf } from '../../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from '../AppCard.jsx';
-import { download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select } from '../controls.jsx';
+import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select } from '../controls.jsx';
 import { freshFolder, LicenseNote, plainly, size } from './shared.jsx';
 
 const PREVIEW_LIMIT = 2000;
@@ -335,7 +335,7 @@ export function VectorConverterApp({ tokens, index, load }) {
                                 <div data-converted="" style={{ border: `1px solid ${tokens.border}`, borderRadius: 10, padding: 12, display: 'grid', gap: 10 }}>
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
                                         <span style={{ fontFamily: tokens.mono, fontSize: 12.5, color: tokens.text }}>
-                                            {[done.name, size(done.bytes.length, lang), ...(done.files.length > 1 ? [t('{count} files zipped', { count: done.files.length })] : [])].join(' · ')}
+                                            {[done.name, size(done.bytes.length, lang), ...(done.files.length > 1 ? [counted(lang, done.files.length, plural('{count} file zipped', '{count} files zipped'))] : [])].join(' · ')}
                                         </span>
                                         <SecondaryButton tokens={tokens} onClick={() => download(done.bytes, done.name)}>{t('Download')}</SecondaryButton>
                                     </div>
@@ -356,10 +356,15 @@ export function VectorConverterApp({ tokens, index, load }) {
                         <VectorPreview tokens={tokens} layers={source.previews} geographic={source.geographic} />
                         <LayerTable tokens={tokens} layers={source.info.layers} />
                         <Meta tokens={tokens}>
-                            {t("Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.", {
-                                count: grouped(PREVIEW_LIMIT, lang),
-                                formats: registered,
-                            })}
+                            {counted(
+                                lang,
+                                PREVIEW_LIMIT,
+                                plural(
+                                    "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} feature a layer. Formats this page registered: {formats}.",
+                                    "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.",
+                                ),
+                                { formats: registered },
+                            )}
                         </Meta>
                     </div>
                 ) : (

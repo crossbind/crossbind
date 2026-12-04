@@ -62,6 +62,7 @@ export default {
     'Click the map to drop a pin, then build again.': 'Bir işaret bırakmak için haritaya tıklayın, ardından yeniden oluşturun.',
     '{count} layer': '{count} katman',
     '{count} layers': '{count} katman',
+    '{count} feature': '{count} nesne',
     '{count} features': '{count} nesne',
     'written and reopened': 'yazıldı ve yeniden açıldı',
     'every geometry a valid GeoPackage binary': 'her geometri geçerli bir GeoPackage ikilisi',

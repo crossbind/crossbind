@@ -19,18 +19,22 @@ export default {
     corner: '隅',
     center: '中央',
     'wide strip': '横長の帯',
+    '{count} generated point; drag to query a box': '生成した {count} 個の点。ドラッグすると矩形の範囲を検索します',
     '{count} generated points; drag to query a box': '生成した {count} 個の点。ドラッグすると矩形の範囲を検索します',
     "Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.":
         '点の上をドラッグして矩形を描いてください。SQLite の R*Tree が空間インデックスを使って点を見つけます。続いて同じクエリを、x の B-tree インデックスに対して、さらにインデックスのないテーブルに対して実行し、それぞれの時間をこのタブで測って、SQLite が選んだ実行計画と並べて表示します。',
     'or try': 'または',
     'A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.':
         'B-tree インデックスは x だけで検索を絞り込むので、x 方向に広い矩形では全行を読むより遅くなることがあります。R*Tree は両方で絞り込みます。',
+    'Load {count} point': '{count} 個の点を読み込む',
     'Load {count} points': '{count} 個の点を読み込む',
     'The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.':
         'モジュールは生成した同じ点で 3 つのテーブルを埋めます。ページも同じ xorshift32 の数列から点を描くので、やり取りするのは答えだけです。',
     'points in x {x0}–{x1}, y {y0}–{y1}': 'x {x0}～{x1}、y {y0}～{y1} の点',
     'faster than reading every row': '全行を読むより高速',
     'Release to time the three queries.': 'ドラッグを終えると、3 つのクエリの時間を測ります。',
+    '{count} point in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
+        '3 つのテーブルに {count} 個の点、{ms} ms で生成 · 各時間はモジュール内で繰り返した実行の平均です',
     '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
         '3 つのテーブルに {count} 個の点、{ms} ms で生成 · 各時間はモジュール内で繰り返した実行の平均です',
     'Load the points, then drag a box over them.': '点を読み込んでから、その上をドラッグして矩形を描いてください。',
@@ -40,7 +44,9 @@ export default {
     schema: 'スキーマ',
     'The statement ran and returned no columns.': '文は実行されましたが、列を返しませんでした。',
     'TABLES AND VIEWS': 'テーブルとビュー',
+    '{count} index or trigger': '{count} 個のインデックスとトリガー',
     '{count} indexes and triggers': '{count} 個のインデックスとトリガー',
+    'CSV of the last statement: {count} row': '最後の文の CSV：{count} 行',
     'CSV of the last statement: {count} rows': '最後の文の CSV：{count} 行',
     'VACUUM INTO wrote a compacted copy: {size} B, from {original} B':
         'VACUUM INTO が圧縮したコピーを書き出しました：{original} B → {size} B',

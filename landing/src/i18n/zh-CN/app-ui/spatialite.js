@@ -70,6 +70,7 @@ export default {
     'Click the map to drop a pin, then build again.': '点击地图放置标记，然后重新构建。',
     '{count} layer': '{count} 个图层',
     '{count} layers': '{count} 个图层',
+    '{count} feature': '{count} 个要素',
     '{count} features': '{count} 个要素',
     'written and reopened': '写入并重新打开的用时',
     'every geometry a valid GeoPackage binary': '每个几何对象都是有效的 GeoPackage 二进制数据',

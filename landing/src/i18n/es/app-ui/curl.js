@@ -127,6 +127,7 @@ export default {
     'Same instant': 'Mismo instante',
     '{gap} apart': '{gap} de diferencia',
     'Enter at least one date.': 'Escribe al menos una fecha.',
+    'Enter at most {count} date.': 'Escribe como máximo {count} fecha.',
     'Enter at most {count} dates.': 'Escribe como máximo {count} fechas.',
     'not a date': 'no es una fecha',
     'an unknown zone': 'una zona desconocida',

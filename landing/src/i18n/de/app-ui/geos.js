@@ -87,6 +87,7 @@ export default {
         'Wähle eine fehlerhafte Form oder füge eine ein, um zu sehen, was falsch ist, und beide Reparaturen.',
     '{count} sliver': '{count} Splitterpolygon',
     '{count} slivers': '{count} Splitterpolygone',
+    '{count} vertex': '{count} Stützpunkt',
     '{count} vertices': '{count} Stützpunkte',
     'gaps {area}': 'Lücken {area}',
     'overlaps {area}': 'Überlappungen {area}',

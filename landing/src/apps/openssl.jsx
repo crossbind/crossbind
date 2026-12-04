@@ -465,10 +465,9 @@ export function TlsLabApp({ tokens, index, load }) {
                             <Label tokens={tokens}>{t('WHAT THE WIRE SHOWED')}</Label>
                             <Meta tokens={tokens}>
                                 <div>
-                                    {t('{sent} B to the server, {received} B back, in {count} records', {
+                                    {counted(lang, done.records.length, plural('{sent} B to the server, {received} B back, in {count} record', '{sent} B to the server, {received} B back, in {count} records'), {
                                         sent: grouped(done.bytesToServer, lang),
                                         received: grouped(done.bytesToClient, lang),
-                                        count: done.records.length,
                                     })}
                                 </div>
                                 <div>
@@ -482,7 +481,12 @@ export function TlsLabApp({ tokens, index, load }) {
                                 </div>
                                 {done.ok ? (
                                     <div>
-                                        {t('the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"', { count: done.requestOnWire, answer: done.response.split('\r\n').pop() })}
+                                        {counted(
+                                            lang,
+                                            done.requestOnWire,
+                                            plural('the request "GET /inbox" appears {count} time; the server read it and answered "{answer}"', 'the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"'),
+                                            { answer: done.response.split('\r\n').pop() },
+                                        )}
                                     </div>
                                 ) : null}
                             </Meta>

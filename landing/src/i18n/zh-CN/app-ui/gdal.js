@@ -33,8 +33,11 @@ export default {
     'The condition applies to every layer written, so each needs the fields it names; pick one layer otherwise.':
         '条件会应用到写出的每个图层，所以每个图层都必须包含条件中用到的字段；否则请只选择一个图层。',
     Convert: '转换',
+    '{count} file zipped': '已把 {count} 个文件打包为 zip',
     '{count} files zipped': '已把 {count} 个文件打包为 zip',
     Download: '下载',
+    "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} feature a layer. Formats this page registered: {formats}.":
+        '根据 GDAL 自己输出的 GeoJSON 以 WGS 84 绘制，每个图层最多 {count} 个要素。本页注册的格式：{formats}。',
     "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.":
         '根据 GDAL 自己输出的 GeoJSON 以 WGS 84 绘制，每个图层最多 {count} 个要素。本页注册的格式：{formats}。',
     'Open the sample or a file of your own to see its layers, then convert it.': '打开示例或你自己的文件，查看它的图层，然后进行转换。',

@@ -70,6 +70,7 @@ export default {
     'Click the map to drop a pin, then build again.': '地図をクリックしてピンを置き、作り直してください。',
     '{count} layer': '{count} 個のレイヤー',
     '{count} layers': '{count} 個のレイヤー',
+    '{count} feature': '{count} 個の地物',
     '{count} features': '{count} 個の地物',
     'written and reopened': '書き出しと再読み込み',
     'every geometry a valid GeoPackage binary': 'すべてのジオメトリが有効な GeoPackage バイナリ',

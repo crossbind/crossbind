@@ -3,6 +3,8 @@ export default {
     'Enter a line number.': '行番号を入力してください。',
     'Enter a byte offset.': 'バイトオフセットを入力してください。',
     'Access points along the compressed file': '圧縮ファイル上のアクセスポイント',
+    'The {size} file with its {count} access point. The read started at point {point} and decompressed only inside the shaded stretch.':
+        '{size} のファイルと、その {count} 個のアクセスポイント。読み込みはポイント {point} から始まり、網掛けの範囲だけを展開しました。',
     'The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.':
         '{size} のファイルと、その {count} 個のアクセスポイント。読み込みはポイント {point} から始まり、網掛けの範囲だけを展開しました。',
     "gzip has no index, so every reader, the browser's DecompressionStream included, decompresses from the first byte to reach the middle. zlib can start at any deflate block if it gets the block's position, down to the bit, and the 32 KB of text before it. One pass records that about every megabyte, and after it any line is a few milliseconds away. It is the technique of zran.c, an example that ships with zlib; pako, the JavaScript port of zlib, leaves out inflatePrime, the call it rests on.":
@@ -25,9 +27,11 @@ export default {
     'decompressed from the start': '先頭から展開',
     'decompressed from the nearest access point': '最も近いアクセスポイントから展開',
     '{size} of data in {compressed}': '{compressed} に {size} のデータ',
+    '{count} access point, up to 32 KB': '{count} 個のアクセスポイント（最大 32 KB）',
     '{count} access points, up to 32 KB each': '{count} 個のアクセスポイント（各最大 32 KB）',
     'written in {time}': '{time} で書き出し',
     'indexed in {time}': '{time} でインデックス化',
+    '{count} byte after the gzip data ignored, as gunzip does': 'gzip データの後の {count} バイトは、gunzip と同様に無視しました',
     '{count} bytes after the gzip data ignored, as gunzip does': 'gzip データの後の {count} バイトは、gunzip と同様に無視しました',
     'Generate a log, or index a .gz of your own, then read any line or offset in it.':
         'ログを生成するか手元の .gz をインデックス化すると、任意の行やオフセットを読めます。',
@@ -55,6 +59,7 @@ export default {
     '(same rows as the file)': '（ファイルと同じ行）',
     'Download the smaller PNG': '小さくした PNG をダウンロード',
     interlaced: 'インターレース',
+    '{count} chunk, {idat} of them image data': '{count} 個のチャンク、そのうち {idat} 個が画像データ',
     '{count} chunks, {idat} of them image data': '{count} 個のチャンク、そのうち {idat} 個が画像データ',
     'rows filtered: {summary}': '行のフィルター：{summary}',
     'deflated at the {level} level': 'deflate のレベル：{level}',
@@ -89,8 +94,12 @@ export default {
     'DOES NOT MATCH': '不一致',
     'Checking…': '確認中…',
     'Check every CRC-32': 'すべての CRC-32 を確認',
+    '{count} entry read, {size}; {failed} did not pass: {list}':
+        '{count} 個のエントリ、{size} を読みました。{failed} 個が不合格でした：{list}',
     '{count} entries read, {size}; {failed} did not pass: {list}':
         '{count} 個のエントリ、{size} を読みました。{failed} 個が不合格でした：{list}',
+    '{count} entry read, {size} inflated, its CRC-32 matches':
+        '{count} 個のエントリを読み、{size} を展開しました。CRC-32 が一致します',
     '{count} entries read, {size} inflated, every CRC-32 matches':
         '{count} 個のエントリを読み、{size} を展開しました。すべての CRC-32 が一致します',
     '(stopped after 4 GiB)': '（4 GiB で停止）',

@@ -102,6 +102,7 @@ export default {
     'Same instant': 'Aynı an',
     '{gap} apart': 'Aradaki fark {gap}',
     'Enter at least one date.': 'En az bir tarih girin.',
+    'Enter at most {count} date.': 'En fazla {count} tarih girin.',
     'Enter at most {count} dates.': 'En fazla {count} tarih girin.',
     'not a date': 'tarih değil',
     'an unknown zone': 'bilinmeyen bir saat dilimi',

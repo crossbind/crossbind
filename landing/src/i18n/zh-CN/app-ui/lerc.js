@@ -39,6 +39,7 @@ export default {
         '示例由模块写出：把第一个应用中的低地作为一座岛屿，低于 56 m 的海面通过 LERC 的有效性掩码排除在外。你自己的文件只保留在这个标签页中：它会被挂载到模块的内存文件系统中，绝不会上传。',
     BAND: '波段',
     codec: '编解码器',
+    '{count} value per pixel': '每个像素 {count} 个值',
     '{count} values per pixel': '每个像素 {count} 个值',
     pixels: '像素',
     '{count} band': '{count} 个波段',
@@ -52,6 +53,7 @@ export default {
     'one validity mask': '1 个有效性掩码',
     '{count} validity masks': '{count} 个有效性掩码',
     'blob {size} B': 'blob {size} B',
+    'band {band} decoded in {ms} ms, {count} value': '波段 {band} 解码用时 {ms} ms，共 {count} 个值',
     'band {band} decoded in {ms} ms, {count} values': '波段 {band} 解码用时 {ms} ms，共 {count} 个值',
     'Open the sample, or a .lerc tile of your own, to read its header and draw a band.':
         '打开示例，或者你自己的 .lerc 瓦片，读取它的头并绘制一个波段。',

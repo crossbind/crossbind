@@ -19,6 +19,8 @@ export default {
     corner: 'coin',
     center: 'centre',
     'wide strip': 'bande large',
+    '{count} generated point; drag to query a box':
+        '{count} point généré\u202f; faites glisser pour interroger un rectangle',
     '{count} generated points; drag to query a box':
         '{count} points générés\u202f; faites glisser pour interroger un rectangle',
     "Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.":
@@ -26,12 +28,15 @@ export default {
     'or try': 'ou essayez',
     'A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.':
         'Un index en arbre B ne restreint la recherche que selon x\u00a0: un rectangle large en x peut le rendre plus lent qu’une lecture de toutes les lignes. Le R*Tree restreint selon les deux.',
+    'Load {count} point': 'Charger {count} point',
     'Load {count} points': 'Charger {count} points',
     'The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.':
         'Le module remplit trois tables avec les mêmes points générés\u202f; la page les dessine à partir de la même suite xorshift32, si bien que seules les réponses transitent entre les deux.',
     'points in x {x0}–{x1}, y {y0}–{y1}': 'points pour x {x0}–{x1}, y {y0}–{y1}',
     'faster than reading every row': 'plus rapide que de lire toutes les lignes',
     'Release to time the three queries.': 'Relâchez pour chronométrer les trois requêtes.',
+    '{count} point in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
+        '{count} point dans trois tables, généré en {ms}\u00a0ms · chaque temps est la moyenne de plusieurs exécutions dans le module',
     '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
         '{count} points dans trois tables, générés en {ms}\u00a0ms · chaque temps est la moyenne de plusieurs exécutions dans le module',
     'Load the points, then drag a box over them.': 'Chargez les points, puis tracez un rectangle dessus.',
@@ -41,7 +46,9 @@ export default {
     schema: 'schéma',
     'The statement ran and returned no columns.': 'L’instruction s’est exécutée et n’a renvoyé aucune colonne.',
     'TABLES AND VIEWS': 'TABLES ET VUES',
+    '{count} index or trigger': '{count} index ou déclencheur',
     '{count} indexes and triggers': '{count} index et déclencheurs',
+    'CSV of the last statement: {count} row': 'CSV de la dernière instruction\u00a0: {count} ligne',
     'CSV of the last statement: {count} rows': 'CSV de la dernière instruction\u00a0: {count} lignes',
     'VACUUM INTO wrote a compacted copy: {size} B, from {original} B':
         'VACUUM INTO a écrit une copie compactée\u00a0: {size}\u00a0B, contre {original}\u00a0B',

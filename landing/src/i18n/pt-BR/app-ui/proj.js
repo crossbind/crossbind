@@ -59,6 +59,8 @@ export default {
     runs: 'roda',
     'needs {grids}': 'precisa de {grids}',
     'and {count} more': 'e mais {count}',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        'Em {place}, o proj_trans roda: {name}. {count} caminho pode rodar nesta compilação.',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
         'Em {place}, o proj_trans roda: {name}. {count} caminhos podem rodar nesta compilação.',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':

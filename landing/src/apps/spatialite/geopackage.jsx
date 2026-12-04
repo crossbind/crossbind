@@ -138,7 +138,7 @@ export function GeoPackageExport({ tokens, index, load }) {
                                     tokens={tokens}
                                     size={24}
                                     value={counted(lang, done.report.layers.length, plural('{count} layer', '{count} layers'))}
-                                    label={t('{count} features', { count: grouped(done.report.layers.reduce((sum, layer) => sum + layer.features, 0), lang) })}
+                                    label={counted(lang, done.report.layers.reduce((sum, layer) => sum + layer.features, 0), plural('{count} feature', '{count} features'))}
                                 />
                                 <Stat tokens={tokens} size={24} value={once(done.ms, lang)} label={t('written and reopened')} />
                             </Stats>

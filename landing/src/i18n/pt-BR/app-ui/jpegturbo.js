@@ -68,8 +68,10 @@ export default {
     Encode: 'Codificar',
     'Use the sample': 'Usar o exemplo',
     'Use your photo': 'Usar sua foto',
-    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {side} pixels a side and stays in this tab. After the first run, every change re-encodes.':
-        'O exemplo é uma cena de {width}×{height} desenhada no módulo. Uma foto sua é decodificada direto para no máximo {side} pixels de lado e fica nesta aba. Depois da primeira execução, cada mudança recodifica.',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixel a side and stays in this tab. After the first run, every change re-encodes.':
+        'O exemplo é uma cena de {width}×{height} desenhada no módulo. Uma foto sua é decodificada direto para no máximo {count} pixel de lado e fica nesta aba. Depois da primeira execução, cada mudança recodifica.',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.':
+        'O exemplo é uma cena de {width}×{height} desenhada no módulo. Uma foto sua é decodificada direto para no máximo {count} pixels de lado e fica nesta aba. Depois da primeira execução, cada mudança recodifica.',
     '{bytes} B, {bits} bits a pixel': '{bytes} B, {bits} bits por pixel',
     'PSNR against the original': 'PSNR em relação ao original',
     'The encoded picture, decoded by libjpeg-turbo': 'A imagem codificada, decodificada pela libjpeg-turbo',

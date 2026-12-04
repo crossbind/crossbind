@@ -11,6 +11,7 @@ export default {
     'Korean saved as EUC-KR, opened as Windows-1252': 'Coréen enregistré en EUC-KR, ouvert en Windows-1252',
     '{saved} bytes opened as {opened}': 'Octets {saved} ouverts en {opened}',
     '{reading}, twice': '{reading}, deux fois',
+    '{reading}, {count} time': '{reading}, {count} fois',
     '{reading}, {count} times': '{reading}, {count} fois',
     'Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.':
         'Ã©tÃ©, c’est le mot «\u00a0été\u00a0» dont on a lu les octets UTF-8 en Windows-1252. L’outil retrouve les octets d’où vient le texte illisible, ce que les navigateurs ne savent pas faire faute d’encodeur pour les encodages historiques, puis lit ces octets dans chaque encodage probable et classe ce qui en sort. Les réparations qui passent par UTF-8 sont quasi certaines\u202f; pour les pages de code plus anciennes, il montre les trois lectures les plus probables.',

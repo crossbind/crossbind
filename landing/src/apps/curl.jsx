@@ -444,7 +444,7 @@ export function DateLab({ tokens, index, load }) {
                 .map((line) => line.trim())
                 .filter(Boolean);
             if (!lines.length) throw new Error(t('Enter at least one date.'));
-            if (lines.length > MAX_LINES) throw new Error(t('Enter at most {count} dates.', { count: MAX_LINES }));
+            if (lines.length > MAX_LINES) throw new Error(counted(lang, MAX_LINES, plural('Enter at most {count} date.', 'Enter at most {count} dates.')));
             const rows = [];
             for (const line of lines) {
                 const seconds = await m.HttpDates.seconds(line);

@@ -3,6 +3,8 @@ export default {
     'Enter a line number.': 'Escribe un número de línea.',
     'Enter a byte offset.': 'Escribe una posición en bytes.',
     'Access points along the compressed file': 'Puntos de acceso a lo largo del archivo comprimido',
+    'The {size} file with its {count} access point. The read started at point {point} and decompressed only inside the shaded stretch.':
+        'El archivo de {size} con su {count} punto de acceso. La lectura empezó en el punto {point} y solo descomprimió dentro del tramo sombreado.',
     'The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.':
         'El archivo de {size} con sus {count} puntos de acceso. La lectura empezó en el punto {point} y solo descomprimió dentro del tramo sombreado.',
     "gzip has no index, so every reader, the browser's DecompressionStream included, decompresses from the first byte to reach the middle. zlib can start at any deflate block if it gets the block's position, down to the bit, and the 32 KB of text before it. One pass records that about every megabyte, and after it any line is a few milliseconds away. It is the technique of zran.c, an example that ships with zlib; pako, the JavaScript port of zlib, leaves out inflatePrime, the call it rests on.":
@@ -25,9 +27,12 @@ export default {
     'decompressed from the start': 'descomprimido desde el principio',
     'decompressed from the nearest access point': 'descomprimido desde el punto de acceso más cercano',
     '{size} of data in {compressed}': '{size} de datos en {compressed}',
+    '{count} access point, up to 32 KB': '{count} punto de acceso, de hasta 32 KB',
     '{count} access points, up to 32 KB each': '{count} puntos de acceso, de hasta 32 KB cada uno',
     'written in {time}': 'escrito en {time}',
     'indexed in {time}': 'indexado en {time}',
+    '{count} byte after the gzip data ignored, as gunzip does':
+        'se ignoró {count} byte tras los datos gzip, como hace gunzip',
     '{count} bytes after the gzip data ignored, as gunzip does':
         'se ignoraron {count} bytes tras los datos gzip, como hace gunzip',
     'Generate a log, or index a .gz of your own, then read any line or offset in it.':
@@ -56,6 +61,7 @@ export default {
     '(same rows as the file)': '(las mismas filas que el archivo)',
     'Download the smaller PNG': 'Descargar el PNG más pequeño',
     interlaced: 'entrelazado',
+    '{count} chunk, {idat} of them image data': '{count} chunk, {idat} de ellos con datos de imagen',
     '{count} chunks, {idat} of them image data': '{count} chunks, {idat} de ellos con datos de imagen',
     'rows filtered: {summary}': 'filtros de las filas: {summary}',
     'deflated at the {level} level': 'comprimido con deflate en el nivel {level}',
@@ -90,8 +96,12 @@ export default {
     'DOES NOT MATCH': 'NO COINCIDE',
     'Checking…': 'Comprobando…',
     'Check every CRC-32': 'Comprobar cada CRC-32',
+    '{count} entry read, {size}; {failed} did not pass: {list}':
+        '{count} entrada leída, {size}; {failed} no pasaron: {list}',
     '{count} entries read, {size}; {failed} did not pass: {list}':
         '{count} entradas leídas, {size}; {failed} no pasaron: {list}',
+    '{count} entry read, {size} inflated, its CRC-32 matches':
+        '{count} entrada leída, {size} descomprimidos, su CRC-32 coincide',
     '{count} entries read, {size} inflated, every CRC-32 matches':
         '{count} entradas leídas, {size} descomprimidos, todos los CRC-32 coinciden',
     '(stopped after 4 GiB)': '(detenido tras 4 GiB)',

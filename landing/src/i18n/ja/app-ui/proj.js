@@ -57,6 +57,8 @@ export default {
     runs: '実行可',
     'needs {grids}': '{grids} が必要',
     'and {count} more': 'ほか {count} 個',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        '{place} では、proj_trans は次の経路を実行します：{name}。このビルドで実行できる経路は {count} 個です。',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
         '{place} では、proj_trans は次の経路を実行します：{name}。このビルドで実行できる経路は {count} 個です。',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':

@@ -66,8 +66,10 @@ export default {
     Encode: '编码',
     'Use the sample': '使用示例',
     'Use your photo': '使用你的照片',
-    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {side} pixels a side and stays in this tab. After the first run, every change re-encodes.':
-        '示例是模块绘制的一个 {width}×{height} 的场景。你的照片会被直接解码为每边最多 {side} 像素，并且只保留在这个标签页中。首次运行之后，每次更改都会重新编码。',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixel a side and stays in this tab. After the first run, every change re-encodes.':
+        '示例是模块绘制的一个 {width}×{height} 的场景。你的照片会被直接解码为每边最多 {count} 像素，并且只保留在这个标签页中。首次运行之后，每次更改都会重新编码。',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.':
+        '示例是模块绘制的一个 {width}×{height} 的场景。你的照片会被直接解码为每边最多 {count} 像素，并且只保留在这个标签页中。首次运行之后，每次更改都会重新编码。',
     '{bytes} B, {bits} bits a pixel': '{bytes} B，每像素 {bits} 位',
     'PSNR against the original': '相对于原图的 PSNR',
     'The encoded picture, decoded by libjpeg-turbo': '编码后的图片，由 libjpeg-turbo 解码',

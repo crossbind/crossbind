@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
+import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
 
 // The libgeotiff apps on /ports/geotiff/. Each one drives landing/demos/lib-geotiff, whose index.html
 // checks the same calls against the host's own listgeo, GDAL and PROJ, the Krueger series for
@@ -19,9 +19,9 @@ const MODULE_WORDS = new Set([
     msg('transformation matrix'), msg('tiepoint and pixel scale'),
 ]);
 const moduleWord = (t, word) => (MODULE_WORDS.has(word) ? t(word) : word);
-const placedBy = (t, transform) => {
+const placedBy = (t, lang, transform) => {
     const points = /^(\d+) ground control points$/.exec(transform);
-    return points ? t('{count} ground control points', { count: points[1] }) : moduleWord(t, transform);
+    return points ? counted(lang, Number(points[1]), plural('{count} ground control point', '{count} ground control points')) : moduleWord(t, transform);
 };
 
 // Fetches a file the module wrote and hands it to the browser as a download.
@@ -278,7 +278,7 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                 `${info.file.width} × ${info.file.height} px`,
                                 t('{bands} × {bits}-bit {format}', { bands: info.file.bands, bits: info.file.bits, format: moduleWord(t, info.file.format) }),
                                 moduleWord(t, info.file.compression),
-                                ...(info.file.directories > 1 ? [t('{count} directories', { count: info.file.directories })] : []),
+                                ...(info.file.directories > 1 ? [counted(lang, info.file.directories, plural('{count} directory', '{count} directories'))] : []),
                             ].join(' · ')}
                         </div>
                         {info.keys === 0 ? (
@@ -297,7 +297,7 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                         tokens={tokens}
                                         size={22}
                                         value={info.pixelSize ? `${short(info.pixelSize[0], lang)}${unitOf(info)}` : '–'}
-                                        label={info.transform ? t('pixel size, from the {transform}', { transform: placedBy(t, info.transform) }) : t('nothing places the pixels')}
+                                        label={info.transform ? t('pixel size, from the {transform}', { transform: placedBy(t, lang, info.transform) }) : t('nothing places the pixels')}
                                     />
                                 </div>
                                 {placed ? (
@@ -308,7 +308,7 @@ export function GeoTiffInspectorApp({ tokens, index, load }) {
                                 ) : (
                                     <Placeholder tokens={tokens}>
                                         {info.transform
-                                            ? t('This file is placed by {transform}, which GTIFImageToPCS does not turn into corners.', { transform: placedBy(t, info.transform) })
+                                            ? t('This file is placed by {transform}, which GTIFImageToPCS does not turn into corners.', { transform: placedBy(t, lang, info.transform) })
                                             : t('This file has GeoKeys but no tiepoint, pixel scale or matrix to place its pixels.')}
                                     </Placeholder>
                                 )}
@@ -511,7 +511,7 @@ export function GeoreferencerApp({ tokens, index, load }) {
                                 {picture ? [picture.name, `${picture.width} × ${picture.height}`].join(separatorsOf(lang).clause) : t('Choose a picture')}
                             </FileButton>
                         </div>
-                        {picture?.scaled ? <Meta tokens={tokens}>{t('Scaled to {width} × {height}, at most {side} pixels a side.', { width: picture.width, height: picture.height, side: MAX_SIDE })}</Meta> : null}
+                        {picture?.scaled ? <Meta tokens={tokens}>{counted(lang, MAX_SIDE, plural('Scaled to {width} × {height}, at most {count} pixel a side.', 'Scaled to {width} × {height}, at most {count} pixels a side.'), { width: picture.width, height: picture.height })}</Meta> : null}
                         {problem ? <Failure tokens={tokens} message={problem} /> : null}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -815,7 +815,7 @@ export function ElevationProbe({ tokens, index, load }) {
                                     ...(info.directory ? [t('from overview {number} of {count}', { number: info.directory, count: info.directories - 1 })] : []),
                                     ...(info.factor[0] > 1 ? [t('one sample per {count} pixels', { count: short(info.factor[0].toFixed(2), lang) })] : []),
                                 ].join(separatorsOf(lang).clause),
-                                t('{count} values', { count: grouped(info.valid, lang) }),
+                                counted(lang, info.valid, plural('{count} value', '{count} values')),
                                 ...(info.noData !== null ? [t('no-data {value}', { value: short(info.noData, lang) })] : []),
                             ].join(' · ')}
                         </Meta>

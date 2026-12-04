@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
-import { msg, separatorsOf } from '../i18n/index.js';
+import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, megabytes, RunButton, useNativeTask } from './AppCard.jsx';
-import { decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
+import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
 // The libjpeg-turbo apps on /ports/jpegturbo/. Each one drives landing/demos/lib-jpegturbo, whose
 // index.html checks the same calls against files and numbers native libjpeg-turbo 3.2.0 (cjpeg,
@@ -433,11 +433,15 @@ export function JpegEncoderLab({ tokens, index, load }) {
                         <FileButton tokens={tokens} accept={JPEG_ACCEPT} onFile={choose}>{t('Use your photo')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        {t('The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {side} pixels a side and stays in this tab. After the first run, every change re-encodes.', {
-                            width: SAMPLE_WIDTH,
-                            height: SAMPLE_HEIGHT,
-                            side: LAB_MAX_SIDE,
-                        })}
+                        {counted(
+                            lang,
+                            LAB_MAX_SIDE,
+                            plural(
+                                'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixel a side and stays in this tab. After the first run, every change re-encodes.',
+                                'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.',
+                            ),
+                            { width: SAMPLE_WIDTH, height: SAMPLE_HEIGHT },
+                        )}
                     </Hint>
                 </div>
             }

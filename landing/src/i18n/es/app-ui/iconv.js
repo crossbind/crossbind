@@ -12,6 +12,7 @@ export default {
     'Korean saved as EUC-KR, opened as Windows-1252': 'Coreano guardado como EUC-KR, abierto como Windows-1252',
     '{saved} bytes opened as {opened}': 'bytes {saved} abiertos como {opened}',
     '{reading}, twice': '{reading}, dos veces',
+    '{reading}, {count} time': '{reading}, {count} vez',
     '{reading}, {count} times': '{reading}, {count} veces',
     'Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.':
         'Ã©tÃ© es été con sus bytes UTF-8 leídos como Windows-1252. La app convierte el texto corrupto de nuevo en los bytes de los que vino, lo que requiere un codificador heredado que los navegadores no tienen, después lee esos bytes en cada codificación probable y ordena lo que sale. Las reparaciones a través de UTF-8 son casi seguras; para páginas de códigos más antiguas muestra las tres lecturas más probables.',

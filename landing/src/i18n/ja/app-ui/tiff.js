@@ -33,8 +33,10 @@ export default {
     'RESOLUTION TAG': '解像度タグ',
     'Archive the sample pages': 'サンプルのページをアーカイブ',
     'Use your photos': '手元の写真を使う',
-    'Your photos are decoded by this browser, scaled to at most {side} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
-        '写真はこのブラウザーでデコードし、長辺が最大 {side} ピクセルになるよう縮小します。アップロードされることはありません。平らで均一に照らされたページが最適です。遠近の補正は行いません。',
+    'Your photos are decoded by this browser, scaled to at most {count} pixel on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        '写真はこのブラウザーでデコードし、長辺が最大 {count} ピクセルになるよう縮小します。アップロードされることはありません。平らで均一に照らされたページが最適です。遠近の補正は行いません。',
+    'Your photos are decoded by this browser, scaled to at most {count} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        '写真はこのブラウザーでデコードし、長辺が最大 {count} ピクセルになるよう縮小します。アップロードされることはありません。平らで均一に照らされたページが最適です。遠近の補正は行いません。',
     '{count} page, CCITT Group 4': '{count} ページ、CCITT Group 4',
     '{count} pages, CCITT Group 4': '{count} ページ、CCITT Group 4',
     'smaller than the same pages uncompressed': '非圧縮の同じページより小さい',

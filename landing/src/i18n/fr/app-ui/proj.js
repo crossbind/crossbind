@@ -62,6 +62,8 @@ export default {
     runs: 'fonctionne',
     'needs {grids}': 'nécessite {grids}',
     'and {count} more': 'et {count} autres',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        'Au point {place}, proj_trans exécute\u00a0: {name}. {count} chemin est exécutable dans ce build.',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
         'Au point {place}, proj_trans exécute\u00a0: {name}. {count} chemins sont exécutables dans ce build.',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':
