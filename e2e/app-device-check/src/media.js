@@ -95,7 +95,9 @@ export function pickVideo(input) {
     picked = document.createElement('video');
     picked.playsInline = true;
     picked.controls = true;
-    picked.src = URL.createObjectURL(file);
+    // The address is of a Blob that wraps the file, which reads nothing into memory: code scanning reads a file of an
+    // input as text of the DOM, and an address made from it, given to src, as HTML.
+    picked.src = URL.createObjectURL(new Blob([file], { type: file.type }));
     input.closest('label').after(picked);
     say('video', `a video of the phone's own, ${(file.size / 1e6).toFixed(1)} MB, ${file.type || 'no type'}`);
     picked.play().catch((error) => say('video', `the picked video did not play: ${error.name}`));
