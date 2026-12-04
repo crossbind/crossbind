@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>crossbind device check</title>
+</head>
+<body>
+    <header>
+        <h1 id="project">device-check</h1>
+        <p id="origin"></p>
+        <p id="native">The project's C++ has not answered yet.</p>
+    </header>
+
+    <section id="storage">
+        <h2>1. Storage</h2>
+        <p>Keeps a note in this project's storage. A second project sees none of it; Clear this project's data empties it.</p>
+        <button data-do="save">Save a note</button>
+        <button data-do="read">Read</button>
+        <p class="said"></p>
+    </section>
+
+    <section id="camera">
+        <h2>2. Camera</h2>
+        <p>Asks for the camera and shows it small. Turned off in the preview's Permissions, its stream ends.</p>
+        <button data-do="on">Camera on</button>
+        <button data-do="off">Camera off</button>
+        <video class="small" playsinline muted hidden></video>
+        <p class="said"></p>
+    </section>
+
+    <section id="location">
+        <h2>3. Location</h2>
+        <p>Asks for one position, and says that it came and how accurate it is, never where.</p>
+        <button data-do="where">Where am I</button>
+        <p class="said"></p>
+    </section>
+
+    <section id="over">
+        <h2>4. Over the page</h2>
+        <p>The Preview label at the top of the screen stays above each, and its menu opens there.</p>
+        <button data-do="cover">Cover the screen</button>
+        <button data-do="full">Full screen</button>
+        <p class="said"></p>
+    </section>
+
+    <section id="video">
+        <h2>5. Video</h2>
+        <p>The project's own video: first in the page, then without playsinline, which an iPhone plays full screen.</p>
+        <video class="project" src="/device-check.mp4" playsinline controls preload="metadata"></video>
+        <video class="project" src="/device-check.mp4" controls preload="metadata"></video>
+        <button data-do="middle">Seek to the middle</button>
+        <label>Pick a video <input type="file" accept="video/*" data-pick="video"></label>
+        <video class="picked" playsinline controls hidden></video>
+        <p class="said"></p>
+    </section>
+
+    <section id="ranges">
+        <h2>6. Ranges</h2>
+        <p>Reads the video's file as a player does, in parts, and says what came and how long it took.</p>
+        <button data-do="part">Read 64 KB from the middle</button>
+        <button data-do="whole">Read it whole</button>
+        <p class="said"></p>
+    </section>
+
+    <section id="dialogs">
+        <h2>7. Dialogs</h2>
+        <p>Each stays up until it is answered: close the preview, or press Back, with one up.</p>
+        <button data-do="alert">alert()</button>
+        <button data-do="confirm">confirm()</button>
+        <button data-do="prompt">prompt()</button>
+        <button data-do="message">A message dialog</button>
+        <p class="said"></p>
+    </section>
+
+    <section id="files">
+        <h2>8. Files</h2>
+        <p>Each opens the system's picker: end the preview, or reload it, with one up.</p>
+        <label>Any file <input type="file" data-pick="file"></label>
+        <label>An image <input type="file" accept="image/*" data-pick="file"></label>
+        <p class="said"></p>
+    </section>
+
+    <section id="field">
+        <h2>9. A field</h2>
+        <p>Tap one so that the keyboard comes up.</p>
+        <input type="text" placeholder="A text field">
+        <textarea rows="3" placeholder="A text area"></textarea>
+        <p class="said"></p>
+    </section>
+
+    <section id="log">
+        <h2>Log</h2>
+        <p>Every line above, with its time. Select it and copy it to send.</p>
+        <button data-do="select">Select the log</button>
+        <textarea class="lines" rows="14" readonly></textarea>
+    </section>
+
+    <div id="cover" hidden>
+        <p>This covers the whole page, above everything of its own.</p>
+        <button data-do="close">Close</button>
+    </div>
+    <div id="full" hidden>
+        <p>This element is full screen.</p>
+        <button data-do="exit">Close</button>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
