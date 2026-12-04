@@ -85,17 +85,24 @@ const centerOf = (node) => {
 // raw from screencap.
 function pixelsOf(platform, adb, file) {
     if (platform === 'android') {
-        // A raw screen whole, its header the 12 or 16 bytes before its pixels; one adb cut short is taken again.
+        // A raw screen whole, its header the 12 or 16 bytes before its pixels; one adb cut short is taken again, and
+        // what each try gave is in the error once none gave one.
+        const gave = [];
         for (let tries = 0; tries < DUMP_TRIES; tries += 1) {
-            const raw = spawnSync(adb, ['exec-out', 'screencap'], { timeout: TOOL_MS, maxBuffer: 256 * 1024 * 1024 }).stdout;
+            const capture = spawnSync(adb, ['exec-out', 'screencap'], { timeout: TOOL_MS, maxBuffer: 256 * 1024 * 1024 });
+            const raw = capture.stdout;
             const width = raw?.length >= 16 ? raw.readUInt32LE(0) : 0;
             const height = raw?.length >= 16 ? raw.readUInt32LE(4) : 0;
             const header = (raw?.length ?? 0) - width * height * 4;
-            if (width === 0 || header < 12 || header > 16) continue;
+            if (width === 0 || header < 12 || header > 16) {
+                const stderr = String(capture.stderr ?? '').trim().slice(0, 200);
+                gave.push(`${raw?.length ?? 0} bytes from ${raw?.subarray(0, 16).toString('hex') || 'none'}, exit ${capture.status ?? capture.signal ?? capture.error?.code}${stderr ? `, ${stderr}` : ''}`);
+                continue;
+            }
             writeFileSync(file, spawnSync(adb, ['exec-out', 'screencap', '-p'], { timeout: TOOL_MS, maxBuffer: 256 * 1024 * 1024 }).stdout);
             return { width, height, at: (x, y) => [...raw.subarray(header + (y * width + x) * 4, header + (y * width + x) * 4 + 3)] };
         }
-        throw new Error('screencap gave no whole screen');
+        throw new Error(`screencap gave no whole screen: ${gave.join('; ')}`);
     }
     const shot = join(tmpdir(), `crossbind-e2e-pill-${process.pid}.bmp`);
     spawnSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', '--type=bmp', shot], { timeout: TOOL_MS });
