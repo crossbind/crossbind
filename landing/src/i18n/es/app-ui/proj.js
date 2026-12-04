@@ -60,6 +60,8 @@ export default {
     runs: 'se ejecuta',
     'needs {grids}': 'necesita {grids}',
     'and {count} more': 'y {count} más',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        'En {place}, proj_trans ejecuta: {name}. En esta compilación se puede ejecutar {count} ruta.',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
         'En {place}, proj_trans ejecuta: {name}. En esta compilación se pueden ejecutar {count} rutas.',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':

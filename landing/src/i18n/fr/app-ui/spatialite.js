@@ -80,6 +80,7 @@ export default {
         'Cliquez sur la carte pour déposer une épingle, puis régénérez le fichier.',
     '{count} layer': '{count} couche',
     '{count} layers': '{count} couches',
+    '{count} feature': '{count} entité',
     '{count} features': '{count} entités',
     'written and reopened': 'écrit et rouvert',
     'every geometry a valid GeoPackage binary': 'chaque géométrie est un binaire GeoPackage valide',

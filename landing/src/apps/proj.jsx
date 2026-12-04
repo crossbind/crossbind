@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
-import { localeOf, msg, separatorsOf } from '../i18n/index.js';
+import { localeOf, msg, plural, separatorsOf } from '../i18n/index.js';
 import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
-import { decimal, FileButton, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
+import { counted, decimal, FileButton, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
 // The PROJ apps on /ports/proj/. Each one drives landing/demos/lib-proj, whose index.html checks the
 // same calls against cs2cs, projinfo and proj of a host PROJ reading the same proj.db, against
@@ -385,7 +385,7 @@ function Operations({ tokens, result, target }) {
             {known.length > 12 ? <Meta tokens={tokens}>{t('and {count} more', { count: known.length - 12 })}</Meta> : null}
             {chosen ? (
                 <Meta tokens={tokens}>
-                    {t('At {place}, proj_trans runs: {name}. {count} paths can run in this build.', { place: placeOf(chosen.at[0], chosen.at[1], t, lang), name: chosen.name, count: runnable.length })}
+                    {counted(lang, runnable.length, plural('At {place}, proj_trans runs: {name}. {count} path can run in this build.', 'At {place}, proj_trans runs: {name}. {count} paths can run in this build.'), { place: placeOf(chosen.at[0], chosen.at[1], t, lang), name: chosen.name })}
                 </Meta>
             ) : null}
             {blocked ? (

@@ -84,6 +84,7 @@ export default {
         '壊れた図形を選ぶか貼り付けると、問題点と 2 通りの修復結果を表示します。',
     '{count} sliver': '{count} 個のスリバー',
     '{count} slivers': '{count} 個のスリバー',
+    '{count} vertex': '{count} 個の頂点',
     '{count} vertices': '{count} 個の頂点',
     'gaps {area}': '隙間 {area}',
     'overlaps {area}': '重なり {area}',

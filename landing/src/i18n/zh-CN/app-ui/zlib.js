@@ -3,6 +3,8 @@ export default {
     'Enter a line number.': '请输入行号。',
     'Enter a byte offset.': '请输入字节偏移量。',
     'Access points along the compressed file': '压缩文件中的访问点分布',
+    'The {size} file with its {count} access point. The read started at point {point} and decompressed only inside the shaded stretch.':
+        '{size} 的文件及其 {count} 个访问点。这次读取从第 {point} 个访问点开始，只解压了阴影区域内的数据。',
     'The {size} file with its {count} access points. The read started at point {point} and decompressed only inside the shaded stretch.':
         '{size} 的文件及其 {count} 个访问点。这次读取从第 {point} 个访问点开始，只解压了阴影区域内的数据。',
     "gzip has no index, so every reader, the browser's DecompressionStream included, decompresses from the first byte to reach the middle. zlib can start at any deflate block if it gets the block's position, down to the bit, and the 32 KB of text before it. One pass records that about every megabyte, and after it any line is a few milliseconds away. It is the technique of zran.c, an example that ships with zlib; pako, the JavaScript port of zlib, leaves out inflatePrime, the call it rests on.":
@@ -25,9 +27,11 @@ export default {
     'decompressed from the start': '从头解压',
     'decompressed from the nearest access point': '从最近的访问点开始解压',
     '{size} of data in {compressed}': '{size} 的数据压缩为 {compressed}',
+    '{count} access point, up to 32 KB': '{count} 个访问点，最多 32 KB',
     '{count} access points, up to 32 KB each': '{count} 个访问点，每个最多 32 KB',
     'written in {time}': '写入用时 {time}',
     'indexed in {time}': '索引用时 {time}',
+    '{count} byte after the gzip data ignored, as gunzip does': '像 gunzip 一样忽略了 gzip 数据之后的 {count} 个字节',
     '{count} bytes after the gzip data ignored, as gunzip does': '像 gunzip 一样忽略了 gzip 数据之后的 {count} 个字节',
     'Generate a log, or index a .gz of your own, then read any line or offset in it.':
         '生成一份日志，或者为你自己的 .gz 建立索引，然后读取其中的任意行或偏移量。',
@@ -55,6 +59,7 @@ export default {
     '(same rows as the file)': '（与文件中的行相同）',
     'Download the smaller PNG': '下载更小的 PNG',
     interlaced: '隔行扫描',
+    '{count} chunk, {idat} of them image data': '{count} 个数据块，其中 {idat} 个是图像数据',
     '{count} chunks, {idat} of them image data': '{count} 个数据块，其中 {idat} 个是图像数据',
     'rows filtered: {summary}': '各行的过滤器：{summary}',
     'deflated at the {level} level': '以{level}级别进行 deflate 压缩',
@@ -89,7 +94,9 @@ export default {
     'DOES NOT MATCH': '不匹配',
     'Checking…': '检查中…',
     'Check every CRC-32': '检查每个 CRC-32',
+    '{count} entry read, {size}; {failed} did not pass: {list}': '已读取 {count} 个条目，共 {size}；{failed} 个未通过：{list}',
     '{count} entries read, {size}; {failed} did not pass: {list}': '已读取 {count} 个条目，共 {size}；{failed} 个未通过：{list}',
+    '{count} entry read, {size} inflated, its CRC-32 matches': '已读取 {count} 个条目，解压出 {size}，CRC-32 匹配',
     '{count} entries read, {size} inflated, every CRC-32 matches': '已读取 {count} 个条目，解压出 {size}，每个 CRC-32 都匹配',
     '(stopped after 4 GiB)': '（在 4 GiB 后停止）',
     'archive comment: {comment}': '归档注释：{comment}',

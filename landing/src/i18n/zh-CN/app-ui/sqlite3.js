@@ -19,18 +19,22 @@ export default {
     corner: '角落',
     center: '中心',
     'wide strip': '宽条带',
+    '{count} generated point; drag to query a box': '{count} 个生成的点；拖动即可框选查询',
     '{count} generated points; drag to query a box': '{count} 个生成的点；拖动即可框选查询',
     "Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.":
         '在这些点上拖出一个框。SQLite 的 R*Tree 通过它的空间索引找到这些点；随后同样的查询还会分别在 x 上的 B 树索引和完全没有索引的表上运行，每次都在你的标签页中计时，并与 SQLite 为它选择的查询计划并排显示。',
     'or try': '或者试试',
     'A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.':
         'B 树索引只按 x 缩小搜索范围，所以一个在 x 方向很宽的框，可能会让它比逐行读取还慢。R*Tree 则同时按两个方向缩小范围。',
+    'Load {count} point': '加载 {count} 个点',
     'Load {count} points': '加载 {count} 个点',
     'The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.':
         '模块用同样的生成点填充三个表；页面用同一个 xorshift32 序列绘制这些点，所以只有查询结果需要跨越边界传递。',
     'points in x {x0}–{x1}, y {y0}–{y1}': 'x {x0}–{x1}、y {y0}–{y1} 范围内的点',
     'faster than reading every row': '比逐行读取更快',
     'Release to time the three queries.': '松开即可为三个查询计时。',
+    '{count} point in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
+        '三个表中的 {count} 个点，生成用时 {ms} ms · 每个时间都是在模块内重复运行的平均值',
     '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
         '三个表中的 {count} 个点，生成用时 {ms} ms · 每个时间都是在模块内重复运行的平均值',
     'Load the points, then drag a box over them.': '先加载这些点，然后在它们上面拖出一个框。',
@@ -40,7 +44,9 @@ export default {
     schema: '表结构',
     'The statement ran and returned no columns.': '语句已执行，但没有返回任何列。',
     'TABLES AND VIEWS': '表和视图',
+    '{count} index or trigger': '{count} 个索引和触发器',
     '{count} indexes and triggers': '{count} 个索引和触发器',
+    'CSV of the last statement: {count} row': '上一条语句的 CSV：{count} 行',
     'CSV of the last statement: {count} rows': '上一条语句的 CSV：{count} 行',
     'VACUUM INTO wrote a compacted copy: {size} B, from {original} B':
         'VACUUM INTO 写出了一个压缩后的副本：{size} B，原为 {original} B',

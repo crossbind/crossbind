@@ -19,6 +19,7 @@ export default {
         '这些记录看起来像公共 API 返回的用户对象，它们在模块中生成，所以在每台机器上得到的数字都相同。',
     'smaller, with the dictionary': '缩小倍数（使用字典）',
     'smaller, zstd alone': '缩小倍数（仅用 zstd）',
+    '{count} record, raw': '{count} 条记录，原始大小',
     '{count} records, raw': '{count} 条记录，原始大小',
     'zstd, one frame per record': 'zstd，每条记录一帧',
     'zstd + the {size}-byte dictionary': 'zstd + {size} 字节的字典',

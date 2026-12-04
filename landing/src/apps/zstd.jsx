@@ -147,7 +147,7 @@ export function DictionaryTrainer({ tokens, index, load }) {
                         <Bars
                             tokens={tokens}
                             rows={[
-                                { label: t('{count} records, raw', { count: grouped(evaluation.records, lang) }), bytes: evaluation.raw },
+                                { label: counted(lang, evaluation.records, plural('{count} record, raw', '{count} records, raw')), bytes: evaluation.raw },
                                 { label: t('zstd, one frame per record'), bytes: evaluation.plain },
                                 { label: t('zstd + the {size}-byte dictionary', { size: grouped(result.size, lang) }), bytes: evaluation.withDictionary, highlight: true },
                             ]}

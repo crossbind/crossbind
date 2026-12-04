@@ -80,6 +80,7 @@ export default {
     'Pick a broken shape, or paste one, to see what is wrong and both repairs.': 'Neyin bozuk olduğunu ve iki onarımı da görmek için bozuk bir şekil seçin ya da yapıştırın.',
     '{count} sliver': '{count} ince şerit',
     '{count} slivers': '{count} ince şerit',
+    '{count} vertex': '{count} köşe',
     '{count} vertices': '{count} köşe',
     'gaps {area}': 'boşluklar {area}',
     'overlaps {area}': 'örtüşmeler {area}',

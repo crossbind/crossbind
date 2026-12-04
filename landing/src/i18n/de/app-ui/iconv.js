@@ -13,6 +13,7 @@ export default {
     'Korean saved as EUC-KR, opened as Windows-1252': 'Koreanisch, als EUC-KR gespeichert, als Windows-1252 geöffnet',
     '{saved} bytes opened as {opened}': 'Bytes in {saved}, als {opened} geöffnet',
     '{reading}, twice': '{reading}, zweimal',
+    '{reading}, {count} time': '{reading}, {count}-mal',
     '{reading}, {count} times': '{reading}, {count}-mal',
     'Ã©tÃ© is été whose UTF-8 bytes were read as Windows-1252. The doctor turns garbled text back into the bytes it came from, which takes a legacy encoder browsers do not have, then reads those bytes in every likely encoding and ranks what comes out. Repairs through UTF-8 are close to certain; for older code pages it shows the three likeliest readings.':
         'Ã©tÃ© ist été, dessen UTF-8-Bytes als Windows-1252 gelesen wurden. Der Doktor verwandelt Zeichensalat zurück in die Bytes, aus denen er stammt, wofür es einen Legacy-Encoder braucht, den Browser nicht haben, liest diese Bytes dann in jeder wahrscheinlichen Kodierung und ordnet, was herauskommt. Reparaturen über UTF-8 sind nahezu sicher; bei älteren Codepages zeigt er die drei wahrscheinlichsten Lesarten.',

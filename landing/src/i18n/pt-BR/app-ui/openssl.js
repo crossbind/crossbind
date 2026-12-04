@@ -79,6 +79,8 @@ export default {
     waiting: 'aguardando',
     'Changed on the wire: {change}.': 'Alterado na rede: {change}.',
     'WHAT THE WIRE SHOWED': 'O QUE A REDE MOSTROU',
+    '{sent} B to the server, {received} B back, in {count} record':
+        '{sent} B para o servidor, {received} B de volta, em {count} registro',
     '{sent} B to the server, {received} B back, in {count} records':
         '{sent} B para o servidor, {received} B de volta, em {count} registros',
     'key shares offered: {list}': 'key shares oferecidos: {list}',
@@ -88,6 +90,8 @@ export default {
         '“secret.example” aparece {count} vez nos bytes enviados',
     '"secret.example" appears {count} times in the bytes sent':
         '“secret.example” aparece {count} vezes nos bytes enviados',
+    'the request "GET /inbox" appears {count} time; the server read it and answered "{answer}"':
+        'a requisição “GET /inbox” aparece {count} vez; o servidor a leu e respondeu “{answer}”',
     'the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"':
         'a requisição “GET /inbox” aparece {count} vezes; o servidor a leu e respondeu “{answer}”',
     'status {status}: outer name {outer}, inner name {inner}':

@@ -76,6 +76,7 @@ export default {
     'Click the map to drop a pin, then build again.': 'Clique no mapa para colocar um marcador e depois gere de novo.',
     '{count} layer': '{count} camada',
     '{count} layers': '{count} camadas',
+    '{count} feature': '{count} feição',
     '{count} features': '{count} feições',
     'written and reopened': 'escrito e reaberto',
     'every geometry a valid GeoPackage binary': 'cada geometria é um binário GeoPackage válido',

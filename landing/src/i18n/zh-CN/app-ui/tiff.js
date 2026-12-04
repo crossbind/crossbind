@@ -33,8 +33,10 @@ export default {
     'RESOLUTION TAG': '分辨率标签',
     'Archive the sample pages': '归档示例页面',
     'Use your photos': '使用你的照片',
-    'Your photos are decoded by this browser, scaled to at most {side} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
-        '你的照片由这个浏览器解码，长边最多缩放到 {side} 像素，绝不会上传。平整、光照均匀的页面效果最好：这里不做透视校正。',
+    'Your photos are decoded by this browser, scaled to at most {count} pixel on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        '你的照片由这个浏览器解码，长边最多缩放到 {count} 像素，绝不会上传。平整、光照均匀的页面效果最好：这里不做透视校正。',
+    'Your photos are decoded by this browser, scaled to at most {count} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        '你的照片由这个浏览器解码，长边最多缩放到 {count} 像素，绝不会上传。平整、光照均匀的页面效果最好：这里不做透视校正。',
     '{count} page, CCITT Group 4': '{count} 页，CCITT Group 4',
     '{count} pages, CCITT Group 4': '{count} 页，CCITT Group 4',
     'smaller than the same pages uncompressed': '比未压缩的相同页面更小',

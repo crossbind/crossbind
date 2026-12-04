@@ -20,6 +20,7 @@ export default {
         'Los registros se parecen a los objetos de usuario de una API pública y se generan en el módulo, así que las cifras son las mismas en cualquier equipo.',
     'smaller, with the dictionary': 'más pequeño, con el diccionario',
     'smaller, zstd alone': 'más pequeño, zstd solo',
+    '{count} record, raw': '{count} registro, sin comprimir',
     '{count} records, raw': '{count} registros, sin comprimir',
     'zstd, one frame per record': 'zstd, una trama por registro',
     'zstd + the {size}-byte dictionary': 'zstd + el diccionario de {size} bytes',

@@ -81,6 +81,8 @@ export default {
     waiting: 'en attente',
     'Changed on the wire: {change}.': 'Modifié sur le réseau\u00a0: {change}.',
     'WHAT THE WIRE SHOWED': 'CE QUE LE RÉSEAU A MONTRÉ',
+    '{sent} B to the server, {received} B back, in {count} record':
+        '{sent}\u00a0B vers le serveur, {received}\u00a0B en retour, en {count} enregistrement',
     '{sent} B to the server, {received} B back, in {count} records':
         '{sent}\u00a0B vers le serveur, {received}\u00a0B en retour, en {count} enregistrements',
     'key shares offered: {list}': 'parts de clé proposées\u00a0: {list}',
@@ -90,6 +92,8 @@ export default {
         '«\u00a0secret.example\u00a0» apparaît {count} fois dans les octets envoyés',
     '"secret.example" appears {count} times in the bytes sent':
         '«\u00a0secret.example\u00a0» apparaît {count} fois dans les octets envoyés',
+    'the request "GET /inbox" appears {count} time; the server read it and answered "{answer}"':
+        'la requête «\u00a0GET /inbox\u00a0» apparaît {count} fois\u202f; le serveur l’a lue et a répondu «\u00a0{answer}\u00a0»',
     'the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"':
         'la requête «\u00a0GET /inbox\u00a0» apparaît {count} fois\u202f; le serveur l’a lue et a répondu «\u00a0{answer}\u00a0»',
     'status {status}: outer name {outer}, inner name {inner}':

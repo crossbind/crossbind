@@ -20,6 +20,7 @@ export default {
         'Die Datensätze sehen aus wie die Benutzerobjekte einer öffentlichen API und werden im Modul generiert, daher sind die Zahlen auf jedem Rechner gleich.',
     'smaller, with the dictionary': 'kleiner, mit dem Wörterbuch',
     'smaller, zstd alone': 'kleiner, zstd allein',
+    '{count} record, raw': '{count} Datensatz, roh',
     '{count} records, raw': '{count} Datensätze, roh',
     'zstd, one frame per record': 'zstd, ein Frame pro Datensatz',
     'zstd + the {size}-byte dictionary': 'zstd + das Wörterbuch mit {size} Bytes',

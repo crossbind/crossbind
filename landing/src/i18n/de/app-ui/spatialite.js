@@ -78,6 +78,7 @@ export default {
         'Klicke auf die Karte, um einen Pin zu setzen, und baue dann erneut.',
     '{count} layer': '{count} Layer',
     '{count} layers': '{count} Layer',
+    '{count} feature': '{count} Objekt',
     '{count} features': '{count} Objekte',
     'written and reopened': 'geschrieben und wieder geöffnet',
     'every geometry a valid GeoPackage binary': 'jede Geometrie im gültigen GeoPackage-Binärformat',

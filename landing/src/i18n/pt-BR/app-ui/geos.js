@@ -88,6 +88,7 @@ export default {
         'Escolha uma forma quebrada, ou cole uma, para ver o que está errado e os dois reparos.',
     '{count} sliver': '{count} lasca',
     '{count} slivers': '{count} lascas',
+    '{count} vertex': '{count} vértice',
     '{count} vertices': '{count} vértices',
     'gaps {area}': 'lacunas {area}',
     'overlaps {area}': 'sobreposições {area}',

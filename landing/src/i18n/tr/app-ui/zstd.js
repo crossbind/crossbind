@@ -16,6 +16,7 @@ export default {
     "The records look like a public API's user objects and are generated in the module, so the numbers are the same on every machine.": "Kayıtlar herkese açık bir API'nin kullanıcı nesnelerine benzer ve modülde üretilir; bu yüzden sayılar her makinede aynıdır.",
     'smaller, with the dictionary': 'daha küçük, sözlükle',
     'smaller, zstd alone': 'daha küçük, yalnız zstd',
+    '{count} record, raw': '{count} kayıt, ham',
     '{count} records, raw': '{count} kayıt, ham',
     'zstd, one frame per record': 'zstd, kayıt başına bir çerçeve',
     'zstd + the {size}-byte dictionary': 'zstd + {size} baytlık sözlük',

@@ -36,8 +36,10 @@ export default {
     'RESOLUTION TAG': 'AUFLÖSUNGS-TAG',
     'Archive the sample pages': 'Beispielseiten archivieren',
     'Use your photos': 'Eigene Fotos verwenden',
-    'Your photos are decoded by this browser, scaled to at most {side} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
-        'Deine Fotos werden von diesem Browser dekodiert, auf höchstens {side} Pixel an der längeren Seite skaliert und nie hochgeladen. Flache, gleichmäßig beleuchtete Seiten funktionieren am besten: Es gibt keine Perspektivkorrektur.',
+    'Your photos are decoded by this browser, scaled to at most {count} pixel on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        'Deine Fotos werden von diesem Browser dekodiert, auf höchstens {count} Pixel an der längeren Seite skaliert und nie hochgeladen. Flache, gleichmäßig beleuchtete Seiten funktionieren am besten: Es gibt keine Perspektivkorrektur.',
+    'Your photos are decoded by this browser, scaled to at most {count} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        'Deine Fotos werden von diesem Browser dekodiert, auf höchstens {count} Pixel an der längeren Seite skaliert und nie hochgeladen. Flache, gleichmäßig beleuchtete Seiten funktionieren am besten: Es gibt keine Perspektivkorrektur.',
     '{count} page, CCITT Group 4': '{count} Seite, CCITT Group 4',
     '{count} pages, CCITT Group 4': '{count} Seiten, CCITT Group 4',
     'smaller than the same pages uncompressed': 'kleiner als dieselben Seiten unkomprimiert',

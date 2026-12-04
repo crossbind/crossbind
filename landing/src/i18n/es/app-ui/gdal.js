@@ -34,8 +34,11 @@ export default {
     'The condition applies to every layer written, so each needs the fields it names; pick one layer otherwise.':
         'La condición se aplica a cada capa que se escribe, así que cada una necesita los campos que nombra; si no, elige una sola capa.',
     Convert: 'Convertir',
+    '{count} file zipped': '{count} archivo en un zip',
     '{count} files zipped': '{count} archivos en un zip',
     Download: 'Descargar',
+    "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} feature a layer. Formats this page registered: {formats}.":
+        'Dibujado en WGS 84 a partir de la propia salida GeoJSON de GDAL, con un máximo de {count} objeto espacial por capa. Formatos que registró esta página: {formats}.',
     "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.":
         'Dibujado en WGS 84 a partir de la propia salida GeoJSON de GDAL, con un máximo de {count} objetos espaciales por capa. Formatos que registró esta página: {formats}.',
     'Open the sample or a file of your own to see its layers, then convert it.':

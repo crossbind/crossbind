@@ -88,6 +88,7 @@ export default {
         'Elige una forma rota, o pega una, para ver qué está mal y las dos reparaciones.',
     '{count} sliver': '{count} astilla',
     '{count} slivers': '{count} astillas',
+    '{count} vertex': '{count} vértice',
     '{count} vertices': '{count} vértices',
     'gaps {area}': 'huecos {area}',
     'overlaps {area}': 'superposiciones {area}',

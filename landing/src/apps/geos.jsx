@@ -552,7 +552,7 @@ function CoveragePanel({ tokens, title, side }) {
             />
             <Meta tokens={tokens}>
                 {[
-                    t('{count} vertices', { count: grouped(side.vertices, lang) }),
+                    counted(lang, side.vertices, plural('{count} vertex', '{count} vertices')),
                     t('gaps {area}', { area: grouped(side.gapArea, lang) }),
                     t('overlaps {area}', { area: grouped(side.overlapArea, lang) }),
                     side.coverageValid ? t('borders still shared') : slivers,

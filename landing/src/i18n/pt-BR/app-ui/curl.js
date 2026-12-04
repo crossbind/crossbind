@@ -128,6 +128,7 @@ export default {
     'Same instant': 'Mesmo instante',
     '{gap} apart': '{gap} de diferença',
     'Enter at least one date.': 'Digite pelo menos uma data.',
+    'Enter at most {count} date.': 'Digite no máximo {count} data.',
     'Enter at most {count} dates.': 'Digite no máximo {count} datas.',
     'not a date': 'não é uma data',
     'an unknown zone': 'um fuso desconhecido',

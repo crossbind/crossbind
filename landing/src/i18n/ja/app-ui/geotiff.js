@@ -15,6 +15,7 @@ export default {
     unknown: '不明',
     'transformation matrix': '変換行列',
     'tiepoint and pixel scale': 'タイポイントとピクセルスケール',
+    '{count} ground control point': '{count} 個の地上基準点',
     '{count} ground control points': '{count} 個の地上基準点',
     London: 'ロンドン',
     Moscow: 'モスクワ',
@@ -44,6 +45,7 @@ export default {
     "The samples are written by the module: blank pixels, real placements. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, and libtiff reads its directories and tags, not its pixels. Degrees are on the file's own datum, OSGB36 for the London sample. For drawing GeoTIFF pixels on a web map, geotiff.js is the lighter choice.":
         'サンプルはモジュールが書き出したもので、ピクセルは空ですが、配置は実際のものです。手元のファイルはこのタブの中にとどまります。モジュールのメモリ上のファイルシステムにマウントされ、libtiff はピクセルではなく、ディレクトリとタグを読みます。度はファイル自身の測地系によるもので、ロンドンのサンプルでは OSGB36 です。GeoTIFF のピクセルを Web 地図に描くなら、geotiff.js のほうが軽量です。',
     '{bands} × {bits}-bit {format}': '{bands} × {bits} ビットの {format}',
+    '{count} directory': '{count} 個のディレクトリ',
     '{count} directories': '{count} 個のディレクトリ',
     'This TIFF has no GeoKeys, so nothing in it says where it is.': 'この TIFF には GeoKey がないので、位置を示す情報がありません。',
     'no EPSG code': 'EPSG コードなし',
@@ -75,7 +77,8 @@ export default {
     PICTURE: '画像',
     'The sample, 384 × 256': 'サンプル（384 × 256）',
     'Choose a picture': '画像を選ぶ',
-    'Scaled to {width} × {height}, at most {side} pixels a side.': '{width} × {height} に縮小しました（1 辺は最大 {side} ピクセル）。',
+    'Scaled to {width} × {height}, at most {count} pixel a side.': '{width} × {height} に縮小しました（1 辺は最大 {count} ピクセル）。',
+    'Scaled to {width} × {height}, at most {count} pixels a side.': '{width} × {height} に縮小しました（1 辺は最大 {count} ピクセル）。',
     'Longitude, latitude box': '緯度経度の範囲',
     'Projected, by EPSG code': '投影座標系（EPSG コードで指定）',
     'WEST, DEGREES': '西（度）',
@@ -129,6 +132,7 @@ export default {
     '{width} × {height} grid': '{width} × {height} のグリッド',
     'from overview {number} of {count}': '{count} 個中 {number} 番目のオーバービューから',
     'one sample per {count} pixels': '{count} ピクセルごとに 1 サンプル',
+    '{count} value': '{count} 個の値',
     '{count} values': '{count} 個の値',
     'no-data {value}': 'NoData {value}',
     'Open the sample, or an elevation GeoTIFF of your own, then move over it.':

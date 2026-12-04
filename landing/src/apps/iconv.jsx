@@ -64,10 +64,10 @@ const MOJIBAKE = [
     ['ÇÑ±¹¾î', msg('Korean saved as EUC-KR, opened as Windows-1252')],
 ];
 
-const describe = (t, steps) => {
+const describe = (t, lang, steps) => {
     const reading = t('{saved} bytes opened as {opened}', { saved: named(steps[0].saved), opened: named(steps[0].opened) });
     if (steps.length === 1) return reading;
-    return steps.length === 2 ? t('{reading}, twice', { reading }) : t('{reading}, {count} times', { reading, count: steps.length });
+    return steps.length === 2 ? t('{reading}, twice', { reading }) : counted(lang, steps.length, plural('{reading}, {count} time', '{reading}, {count} times'), { reading });
 };
 
 const DOCTOR_WRAPPER = `// src/native/mojibake_doctor.h (excerpt)
@@ -155,7 +155,7 @@ export function MojibakeDoctorApp({ tokens, index, load }) {
                     <div>
                         <Label tokens={tokens}>{t('REPAIRED')}</Label>
                         <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: -0.4, color: tokens.accentDisplay, lineHeight: 1.3, overflowWrap: 'anywhere' }}>{best.text}</div>
-                        <div style={{ fontSize: 13.5, color: tokens.textDim, marginTop: 6 }}>{describe(t, best.steps)}</div>
+                        <div style={{ fontSize: 13.5, color: tokens.textDim, marginTop: 6 }}>{describe(t, lang, best.steps)}</div>
                         {result.bytes ? <Meta tokens={tokens}>{t('the bytes behind it: {bytes}', { bytes: `${result.bytes}${result.bytes.length >= 36 * 3 - 1 ? ' …' : ''}` })}</Meta> : null}
                         {result.repairs.length > 1 ? (
                             <div style={{ marginTop: 16 }}>
@@ -163,7 +163,7 @@ export function MojibakeDoctorApp({ tokens, index, load }) {
                                 {result.repairs.slice(1).map((other) => (
                                     <div key={other.text} style={{ borderTop: `1px solid ${tokens.border}`, padding: '8px 0' }}>
                                         <div style={{ fontSize: 15, color: tokens.text, overflowWrap: 'anywhere' }}>{other.text}</div>
-                                        <div style={{ fontSize: 12.5, color: tokens.textMuted }}>{describe(t, other.steps)}</div>
+                                        <div style={{ fontSize: 12.5, color: tokens.textMuted }}>{describe(t, lang, other.steps)}</div>
                                     </div>
                                 ))}
                             </div>

@@ -57,6 +57,8 @@ export default {
     runs: '可运行',
     'needs {grids}': '需要 {grids}',
     'and {count} more': '还有 {count} 条',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        '在 {place}，proj_trans 运行的是：{name}。这个构建中有 {count} 条路径可以运行。',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
         '在 {place}，proj_trans 运行的是：{name}。这个构建中有 {count} 条路径可以运行。',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':

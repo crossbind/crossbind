@@ -19,18 +19,22 @@ export default {
     corner: 'Ecke',
     center: 'Mitte',
     'wide strip': 'breiter Streifen',
+    '{count} generated point; drag to query a box': '{count} generierter Punkt; ziehe, um einen Rahmen abzufragen',
     '{count} generated points; drag to query a box': '{count} generierte Punkte; ziehe, um einen Rahmen abzufragen',
     "Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.":
         'Ziehe einen Rahmen über die Punkte. Der R*Tree von SQLite findet sie über seinen räumlichen Index; dieselbe Abfrage läuft dann gegen einen B-Baum-Index auf x und gegen eine Tabelle ganz ohne Index, jede hier in deinem Tab gemessen, neben dem Plan, den SQLite dafür gewählt hat.',
     'or try': 'oder probiere',
     'A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.':
         'Ein B-Baum-Index grenzt die Suche nur über x ein, daher kann ein in x breiter Rahmen sie langsamer machen, als jede Zeile zu lesen. Der R*Tree grenzt über beide ein.',
+    'Load {count} point': '{count} Punkt laden',
     'Load {count} points': '{count} Punkte laden',
     'The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.':
         'Das Modul füllt drei Tabellen mit denselben generierten Punkten; die Seite zeichnet sie aus derselben xorshift32-Folge, daher gelangen nur die Antworten herüber.',
     'points in x {x0}–{x1}, y {y0}–{y1}': 'Punkte in x {x0}–{x1}, y {y0}–{y1}',
     'faster than reading every row': 'schneller, als jede Zeile zu lesen',
     'Release to time the three queries.': 'Loslassen, um die drei Abfragen zu messen.',
+    '{count} point in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
+        '{count} Punkt in drei Tabellen, in {ms} ms generiert · jede Zeit ist der Mittelwert wiederholter Läufe im Modul',
     '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module':
         '{count} Punkte in drei Tabellen, in {ms} ms generiert · jede Zeit ist der Mittelwert wiederholter Läufe im Modul',
     'Load the points, then drag a box over them.': 'Lade die Punkte und ziehe dann einen Rahmen darüber.',
@@ -40,7 +44,9 @@ export default {
     schema: 'Schema',
     'The statement ran and returned no columns.': 'Die Anweisung lief und lieferte keine Spalten.',
     'TABLES AND VIEWS': 'TABELLEN UND SICHTEN',
+    '{count} index or trigger': '{count} Index oder Trigger',
     '{count} indexes and triggers': '{count} Indizes und Trigger',
+    'CSV of the last statement: {count} row': 'CSV der letzten Anweisung: {count} Zeile',
     'CSV of the last statement: {count} rows': 'CSV der letzten Anweisung: {count} Zeilen',
     'VACUUM INTO wrote a compacted copy: {size} B, from {original} B':
         'VACUUM INTO hat eine verdichtete Kopie geschrieben: {size} B, vorher {original} B',

@@ -400,9 +400,14 @@ export function ScanArchiveApp({ tokens, index, load }) {
                         <FileButton tokens={tokens} accept="image/*" multiple busy={state.status === 'running'} onFiles={build}>{t('Use your photos')}</FileButton>
                     </div>
                     <Hint tokens={tokens}>
-                        {t('Your photos are decoded by this browser, scaled to at most {side} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.', {
-                            side: grouped(SCAN_SIDE, lang),
-                        })}
+                        {counted(
+                            lang,
+                            SCAN_SIDE,
+                            plural(
+                                'Your photos are decoded by this browser, scaled to at most {count} pixel on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.',
+                                'Your photos are decoded by this browser, scaled to at most {count} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.',
+                            ),
+                        )}
                     </Hint>
                 </div>
             }

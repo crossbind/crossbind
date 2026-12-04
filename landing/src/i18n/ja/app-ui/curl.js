@@ -123,6 +123,7 @@ export default {
     'Same instant': '同じ時刻',
     '{gap} apart': '{gap} の差',
     'Enter at least one date.': '日付を 1 つ以上入力してください。',
+    'Enter at most {count} date.': '日付は {count} 件まで入力できます。',
     'Enter at most {count} dates.': '日付は {count} 件まで入力できます。',
     'not a date': '日付ではありません',
     'an unknown zone': '不明なタイムゾーン',

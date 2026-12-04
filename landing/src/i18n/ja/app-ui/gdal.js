@@ -33,8 +33,11 @@ export default {
     'The condition applies to every layer written, so each needs the fields it names; pick one layer otherwise.':
         '条件は書き出すすべてのレイヤーに適用されるので、各レイヤーに条件で指定したフィールドが必要です。そうでない場合は、レイヤーを 1 つ選んでください。',
     Convert: '変換',
+    '{count} file zipped': '{count} 個のファイルを zip に圧縮',
     '{count} files zipped': '{count} 個のファイルを zip に圧縮',
     Download: 'ダウンロード',
+    "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} feature a layer. Formats this page registered: {formats}.":
+        'GDAL 自身の GeoJSON 出力から WGS 84 で描いています（レイヤーごとに最大 {count} 個の地物）。このページが登録した形式：{formats}。',
     "Drawn in WGS 84 from GDAL's own GeoJSON output, at most {count} features a layer. Formats this page registered: {formats}.":
         'GDAL 自身の GeoJSON 出力から WGS 84 で描いています（レイヤーごとに最大 {count} 個の地物）。このページが登録した形式：{formats}。',
     'Open the sample or a file of your own to see its layers, then convert it.': 'サンプルか手元のファイルを開くとレイヤーが表示され、それを変換できます。',

@@ -15,6 +15,7 @@ export default {
     unknown: 'unbekannt',
     'transformation matrix': 'Transformationsmatrix',
     'tiepoint and pixel scale': 'Passpunkt und Pixelgröße',
+    '{count} ground control point': '{count} Passpunkt',
     '{count} ground control points': '{count} Passpunkte',
     London: 'London',
     Moscow: 'Moskau',
@@ -45,6 +46,7 @@ export default {
     "The samples are written by the module: blank pixels, real placements. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, and libtiff reads its directories and tags, not its pixels. Degrees are on the file's own datum, OSGB36 for the London sample. For drawing GeoTIFF pixels on a web map, geotiff.js is the lighter choice.":
         'Die Beispiele schreibt das Modul: leere Pixel, echte Platzierungen. Deine eigene Datei bleibt in diesem Tab: Sie wird in das Dateisystem im Speicher des Moduls eingehängt, und libtiff liest ihre Verzeichnisse und Tags, nicht ihre Pixel. Die Grad beziehen sich auf das eigene Datum der Datei, OSGB36 beim Beispiel London. Um GeoTIFF-Pixel auf einer Webkarte zu zeichnen, ist geotiff.js die leichtere Wahl.',
     '{bands} × {bits}-bit {format}': '{bands} × {bits} Bit, {format}',
+    '{count} directory': '{count} Verzeichnis',
     '{count} directories': '{count} Verzeichnisse',
     'This TIFF has no GeoKeys, so nothing in it says where it is.':
         'Dieses TIFF hat keine GeoKeys, daher sagt nichts darin, wo es liegt.',
@@ -80,8 +82,10 @@ export default {
     PICTURE: 'BILD',
     'The sample, 384 × 256': 'Das Beispiel, 384 × 256',
     'Choose a picture': 'Bild auswählen',
-    'Scaled to {width} × {height}, at most {side} pixels a side.':
-        'Skaliert auf {width} × {height}, höchstens {side} Pixel pro Seite.',
+    'Scaled to {width} × {height}, at most {count} pixel a side.':
+        'Skaliert auf {width} × {height}, höchstens {count} Pixel pro Seite.',
+    'Scaled to {width} × {height}, at most {count} pixels a side.':
+        'Skaliert auf {width} × {height}, höchstens {count} Pixel pro Seite.',
     'Longitude, latitude box': 'Rahmen aus Länge und Breite',
     'Projected, by EPSG code': 'Projiziert, per EPSG-Code',
     'WEST, DEGREES': 'WEST, GRAD',
@@ -138,6 +142,7 @@ export default {
     '{width} × {height} grid': 'Raster von {width} × {height}',
     'from overview {number} of {count}': 'aus Übersicht {number} von {count}',
     'one sample per {count} pixels': 'eine Stichprobe pro {count} Pixel',
+    '{count} value': '{count} Wert',
     '{count} values': '{count} Werte',
     'no-data {value}': 'NoData-Wert {value}',
     'Open the sample, or an elevation GeoTIFF of your own, then move over it.':

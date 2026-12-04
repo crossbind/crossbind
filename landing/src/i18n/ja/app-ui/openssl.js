@@ -76,12 +76,15 @@ export default {
     waiting: '待機中',
     'Changed on the wire: {change}.': '通信路上で変更：{change}。',
     'WHAT THE WIRE SHOWED': '通信路上で見えたもの',
+    '{sent} B to the server, {received} B back, in {count} record': 'サーバーへ {sent} B、戻り {received} B、{count} 個のレコード',
     '{sent} B to the server, {received} B back, in {count} records': 'サーバーへ {sent} B、戻り {received} B、{count} 個のレコード',
     'key shares offered: {list}': '提示した鍵共有：{list}',
     'chosen: {group} {bytes} B': '選択：{group} {bytes} B',
     'server name in clear text: {names}': '平文のサーバー名：{names}',
     '"secret.example" appears {count} time in the bytes sent': '送信したバイト列に「secret.example」が {count} 回現れます',
     '"secret.example" appears {count} times in the bytes sent': '送信したバイト列に「secret.example」が {count} 回現れます',
+    'the request "GET /inbox" appears {count} time; the server read it and answered "{answer}"':
+        'リクエスト「GET /inbox」は {count} 回現れます。サーバーはそれを読み、「{answer}」と応答しました',
     'the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"':
         'リクエスト「GET /inbox」は {count} 回現れます。サーバーはそれを読み、「{answer}」と応答しました',
     'status {status}: outer name {outer}, inner name {inner}': 'ステータス {status}：外側の名前 {outer}、内側の名前 {inner}',

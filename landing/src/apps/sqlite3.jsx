@@ -319,7 +319,7 @@ function PointField({ tokens, points, hits, box, onBox }) {
             width={CANVAS}
             height={CANVAS}
             role="img"
-            aria-label={t('{count} generated points; drag to query a box', { count: grouped(points.length / 2, lang) })}
+            aria-label={counted(lang, points.length / 2, plural('{count} generated point; drag to query a box', '{count} generated points; drag to query a box'))}
             onPointerDown={(event) => {
                 event.currentTarget.setPointerCapture(event.pointerId);
                 dragRef.current = at(event);
@@ -464,7 +464,7 @@ export function BoxQuery({ tokens, index, load }) {
                     ) : (
                         <>
                             <div>
-                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{t('Load {count} points', { count: grouped(POINTS, lang) })}</RunButton>
+                                <RunButton tokens={tokens} busy={state.status === 'running'} onClick={start}>{counted(lang, POINTS, plural('Load {count} point', 'Load {count} points'))}</RunButton>
                             </div>
                             <Hint tokens={tokens}>{t('The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.')}</Hint>
                         </>
@@ -484,10 +484,15 @@ export function BoxQuery({ tokens, index, load }) {
                         </div>
                         {timings ? <MethodRows tokens={tokens} timings={timings} plans={loaded.plans} /> : <Meta tokens={tokens}>{t('Release to time the three queries.')}</Meta>}
                         <Meta tokens={tokens}>
-                            {t('{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module', {
-                                count: grouped(POINTS, lang),
-                                ms: Math.round(loaded.generatedIn),
-                            })}
+                            {counted(
+                                lang,
+                                POINTS,
+                                plural(
+                                    '{count} point in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module',
+                                    '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module',
+                                ),
+                                { ms: Math.round(loaded.generatedIn) },
+                            )}
                         </Meta>
                     </div>
                 ) : (
@@ -591,7 +596,7 @@ function SchemaList({ tokens, tables, onPick }) {
                     </div>
                 ))}
             </div>
-            <Meta tokens={tokens}>{t('{count} indexes and triggers', { count: grouped(others, lang) })}</Meta>
+            <Meta tokens={tokens}>{counted(lang, others, plural('{count} index or trigger', '{count} indexes and triggers'))}</Meta>
         </div>
     );
 }
@@ -679,7 +684,7 @@ export function DatabaseExplorer({ tokens, index, load }) {
         act('csv', async () => {
             const text = await opened.db.csv(sql);
             download(new Blob([text], { type: 'text/csv' }), `${baseName(opened.name)}.csv`);
-            setNote({ text: t('CSV of the last statement: {count} rows', { count: grouped(text.split('\r\n').length - 2, lang) }) });
+            setNote({ text: counted(lang, text.split('\r\n').length - 2, plural('CSV of the last statement: {count} row', 'CSV of the last statement: {count} rows')) });
         });
     const saveCopy = () =>
         act('copy', async () => {

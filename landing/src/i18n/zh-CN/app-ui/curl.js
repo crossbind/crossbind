@@ -122,6 +122,7 @@ export default {
     'Same instant': '同一时刻',
     '{gap} apart': '相差 {gap}',
     'Enter at least one date.': '请至少输入一个日期。',
+    'Enter at most {count} date.': '最多输入 {count} 个日期。',
     'Enter at most {count} dates.': '最多输入 {count} 个日期。',
     'not a date': '不是日期',
     'an unknown zone': '未知时区',

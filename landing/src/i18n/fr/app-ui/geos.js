@@ -88,6 +88,7 @@ export default {
         'Choisissez une forme invalide, ou collez-en une, pour voir ce qui ne va pas et les deux réparations.',
     '{count} sliver': '{count} polygone résiduel',
     '{count} slivers': '{count} polygones résiduels',
+    '{count} vertex': '{count} sommet',
     '{count} vertices': '{count} sommets',
     'gaps {area}': 'vides {area}',
     'overlaps {area}': 'chevauchements {area}',

@@ -54,6 +54,7 @@ export default {
     runs: 'çalışır',
     'needs {grids}': 'gerekli: {grids}',
     'and {count} more': 've {count} tane daha',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.': '{place} konumunda proj_trans şunu çalıştırır: {name}. Bu derlemede {count} yol çalışabilir.',
     'At {place}, proj_trans runs: {name}. {count} paths can run in this build.': '{place} konumunda proj_trans şunu çalıştırır: {name}. Bu derlemede {count} yol çalışabilir.',
     '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.': '{total} yoldan {count} tanesi bir ızgara dosyası gerektirir. Bu derleme hiçbirini içermez ve indiremez; bu yüzden PROJ bunun yerine, çoğu zaman WGS 84 üzerinden, daha düşük doğrulukla çalıştırabildiği en iyi yolu çalıştırır.',
     'OR SEARCH THE REGISTRY BY NAME OR CODE': 'YA DA KAYIT DEPOSUNDA AD VEYA KODLA ARAYIN',

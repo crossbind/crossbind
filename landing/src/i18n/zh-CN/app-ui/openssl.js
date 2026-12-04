@@ -76,12 +76,15 @@ export default {
     waiting: '等待中',
     'Changed on the wire: {change}.': '线路上被改动的内容：{change}。',
     'WHAT THE WIRE SHOWED': '线路上可见的内容',
+    '{sent} B to the server, {received} B back, in {count} record': '发送到服务器 {sent} B，返回 {received} B，共 {count} 条记录',
     '{sent} B to the server, {received} B back, in {count} records': '发送到服务器 {sent} B，返回 {received} B，共 {count} 条记录',
     'key shares offered: {list}': '提供的密钥共享：{list}',
     'chosen: {group} {bytes} B': '选中：{group} {bytes} B',
     'server name in clear text: {names}': '明文中的服务器名称：{names}',
     '"secret.example" appears {count} time in the bytes sent': '“secret.example”在发送的字节中出现了 {count} 次',
     '"secret.example" appears {count} times in the bytes sent': '“secret.example”在发送的字节中出现了 {count} 次',
+    'the request "GET /inbox" appears {count} time; the server read it and answered "{answer}"':
+        '请求“GET /inbox”出现了 {count} 次；服务器读取了它并回答“{answer}”',
     'the request "GET /inbox" appears {count} times; the server read it and answered "{answer}"':
         '请求“GET /inbox”出现了 {count} 次；服务器读取了它并回答“{answer}”',
     'status {status}: outer name {outer}, inner name {inner}': '状态 {status}：外层名称 {outer}，内层名称 {inner}',
