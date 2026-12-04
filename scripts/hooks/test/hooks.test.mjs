@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { nodePathCalls, TEST_DIR } from '../pre-commit.mjs';
-import { CI_TESTED, pushedCommits } from '../pre-push.mjs';
+import { CI_TESTED, pushedCommits, testedOn } from '../pre-push.mjs';
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ZERO = '0'.repeat(40);
@@ -148,4 +148,19 @@ test('the hooks keep LF line endings in every checkout, as a POSIX shell runs th
         const attr = spawnSync('git', ['check-attr', 'eol', '--', `.githooks/${hook}`], { cwd: path.join(HOOKS, '..', '..'), encoding: 'utf8' });
         assert.equal(attr.stdout.trim(), `.githooks/${hook}: eol: lf`);
     }
+});
+
+test('on Windows a push leaves out the tests that cannot pass there, saying why; elsewhere it runs them all', () => {
+    const packages = ['crossbind', '@crossbind/cloud', '@crossbind/landing', '@crossbind/app'];
+
+    const windows = testedOn('win32', packages);
+    const mac = testedOn('darwin', packages);
+
+    assert.deepEqual(windows.tested, ['crossbind', '@crossbind/app']);
+    assert.deepEqual(
+        windows.left.map(([name]) => name),
+        ['@crossbind/cloud', '@crossbind/landing'],
+    );
+    assert.ok(windows.left.every(([, why]) => why.length > 0));
+    assert.deepEqual(mac, { tested: packages, left: [] });
 });

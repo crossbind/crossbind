@@ -6,10 +6,21 @@ import { runAsScript } from '../ci/github-api.mjs';
 export const MAIN = 'refs/remotes/origin/main';
 // The packages whose `test` a workflow runs; the others' are not kept to pass.
 export const CI_TESTED = Object.freeze(['crossbind', '@crossbind/app', '@crossbind/cloud', '@crossbind/learn', '@crossbind/landing']);
+// Those whose tests cannot pass on Windows, left out there with why: CI tests them on ubuntu.
+export const NOT_ON_WINDOWS = Object.freeze({
+    '@crossbind/cloud': "its build sandbox is Linux's",
+    '@crossbind/landing': "the site's prepare fails on a Windows checkout",
+});
 const LANDING = '@crossbind/landing';
 const SITE_FIXTURE = 'scripts/release/test/fixtures/site-release/beta.json';
 const NO_COMMIT = /^0+$/;
 const shell = process.platform === 'win32';
+
+// Of the packages to test, those this platform tests, and those it leaves out with why.
+export function testedOn(platform, packages) {
+    const skipped = platform === 'win32' ? NOT_ON_WINDOWS : {};
+    return { tested: packages.filter((name) => !skipped[name]), left: packages.filter((name) => skipped[name]).map((name) => [name, skipped[name]]) };
+}
 
 // The commits a push sends, from the lines git gives the hook: a branch it deletes and a tag are none to test.
 export function pushedCommits(lines) {
@@ -51,7 +62,8 @@ runAsScript(import.meta.url, async () => {
     for await (const chunk of process.stdin) lines += chunk;
     const pushed = pushedCommits(lines);
     if (pushed.length === 0) return;
-    const packages = packagesToTest(pushBase(pushed));
+    const { tested: packages, left } = testedOn(process.platform, packagesToTest(pushBase(pushed)));
+    for (const [name, why] of left) process.stderr.write(`pre-push: ${name} is not tested on Windows, as ${why}; CI tests it.\n`);
     if (packages.length === 0) return;
     if (git('status', '--porcelain', '--untracked-files=no')) {
         process.stderr.write('pre-push: the work tree has changes no commit holds, and the tests run on them as well.\n');
