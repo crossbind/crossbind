@@ -3,6 +3,8 @@
 // behind another's is not, so the run reads the keys its buttons take and sends Escape's key through the app itself.
 #include "crossbind/extension.h"
 
+#include <cmath>
+
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
 
@@ -301,5 +303,44 @@ void dismissPicker(Call call) {
     crossbind::onMainThread([call] {
         for (NSOpenPanel *panel in panelsUp()) [panel cancel:nil];
         call.resolve();
+    });
+}
+
+// The app's appearance, dark or light, as its user's choice in System Settings gives it to every page, or the system's
+// own again.
+void setAppearance(Call call) {
+    const Value name = call.options()["appearance"];
+    crossbind::onMainThread([call, name] {
+        NSApp.appearance = name.isString() ? [NSAppearance appearanceNamed:name.asString() == "dark" ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] : nil;
+        call.resolve();
+    });
+}
+
+// What its user sees at a point of the page, in its CSS pixels: the web view's pixel there as WebKit draws it, over the
+// window's background, which shows where WebKit draws nothing.
+void behind(Call call) {
+    const double x = call.options()["x"].asNumber();
+    const double y = call.options()["y"].asNumber();
+    crossbind::onMainThread([call, x, y] {
+        NSWindow *window = (__bridge NSWindow *)crossbind::appWindow();
+        WKWebView *web = (__bridge WKWebView *)crossbind::appWebView();
+        NSColor *under = [window.backgroundColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+        const CGFloat width = web.bounds.size.width;
+        [web takeSnapshotWithConfiguration:nil completionHandler:^(NSImage *image, NSError *error) {
+            CGImageRef pixels = [image CGImageForProposedRect:nil context:nil hints:nil];
+            if (!pixels || !under) {
+                call.reject("crossbind e2e: the web view gave no snapshot: " + textOf(error.localizedDescription));
+                return;
+            }
+            NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithCGImage:pixels];
+            const CGFloat scale = bitmap.pixelsWide / width;
+            NSColor *drawn = [[bitmap colorAtX:static_cast<NSInteger>(x * scale) y:static_cast<NSInteger>(y * scale)] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+            const CGFloat alpha = drawn.alphaComponent;
+            const auto over = [alpha](CGFloat top, CGFloat bottom) { return std::round((top * alpha + bottom * (1 - alpha)) * 255); };
+            call.resolve(Value::Object{
+                {"seen", Value::Array{over(drawn.redComponent, under.redComponent), over(drawn.greenComponent, under.greenComponent), over(drawn.blueComponent, under.blueComponent)}},
+                {"drawn", Value::Array{std::round(drawn.redComponent * 255), std::round(drawn.greenComponent * 255), std::round(drawn.blueComponent * 255), alpha}},
+                {"window", Value::Array{std::round(under.redComponent * 255), std::round(under.greenComponent * 255), std::round(under.blueComponent * 255)}}});
+        }];
     });
 }

@@ -291,6 +291,8 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
     // A served origin ended: once the app's own page is the one the WebView shows, its history holds that page alone,
     // back and forward, so that Back leaves the app as before, however the origin's page went.
     private boolean forgetsHistory;
+    // Whether an extension asked for the WebView's own background behind the page.
+    private boolean isOwnBackground;
     // The downloads the page started, in turn: page-downloads hears of each once the page has handed it over, and the
     // save picker, which shows one at a time, takes those ask() saves. Their ids are the process's, as the host keeps
     // each one's owner by its id.
@@ -784,9 +786,17 @@ public class CrossbindActivity extends Activity implements ExtensionHost {
         int background = getColor(R.color.crossbind_background);
         if (Color.alpha(background) != 0) {
             getWindow().setBackgroundDrawable(new ColorDrawable(background));
-            if (webView != null) webView.setBackgroundColor(background);
+            if (webView != null && !isOwnBackground) webView.setBackgroundColor(background);
         }
         matchSystemBars();
+    }
+
+    @Override
+    public void setOwnBackground(boolean isOwn) {
+        isOwnBackground = isOwn;
+        if (webView == null) return;
+        int background = getColor(R.color.crossbind_background);
+        webView.setBackgroundColor(isOwn || Color.alpha(background) == 0 ? Color.WHITE : background);
     }
 
     // The system bars lie over the window, so their icons are dark in the light theme and light in the dark one, or on

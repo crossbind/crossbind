@@ -185,3 +185,36 @@ void pressIndicator(Call call) {
         else call.reject("crossbind e2e: the preview's bar has no item " + words + " to press");
     });
 }
+
+// The app's appearance, dark or light, as GTK's preference for its dark theme gives it to every page, or light again.
+void setAppearance(Call call) {
+    const Value name = call.options()["appearance"];
+    crossbind::onMainThread([call, name] {
+        const gboolean isDark = name.isString() && name.asString() == "dark";
+        g_object_set(gtk_settings_get_default(), "gtk-application-prefer-dark-theme", isDark, nullptr);
+        call.resolve();
+    });
+}
+
+// What its user sees at a point of the page, in its CSS pixels: the screen's pixel there, read from the app's window as
+// X shows it, through the pixbuf's properties alone, which the host's libraries give.
+void behind(Call call) {
+    const double x = call.options()["x"].asNumber();
+    const double y = call.options()["y"].asNumber();
+    crossbind::onMainThread([call, x, y] {
+        GtkWidget *web = GTK_WIDGET(crossbind::appWebView());
+        GtkWidget *top = gtk_widget_get_toplevel(web);
+        int atX = 0, atY = 0;
+        gtk_widget_translate_coordinates(web, top, static_cast<int>(x), static_cast<int>(y), &atX, &atY);
+        GdkPixbuf *shot = gdk_pixbuf_get_from_window(gtk_widget_get_window(top), atX, atY, 1, 1);
+        if (!shot) {
+            call.reject("crossbind e2e: the app's window gave no pixel");
+            return;
+        }
+        guchar *pixels = nullptr;
+        g_object_get(shot, "pixels", &pixels, nullptr);
+        const Value::Array seen{static_cast<double>(pixels[0]), static_cast<double>(pixels[1]), static_cast<double>(pixels[2])};
+        g_object_unref(shot);
+        call.resolve(Value::Object{{"seen", seen}, {"drawn", Value::Array{seen[0], seen[1], seen[2], 1.0}}, {"window", Value()}});
+    });
+}

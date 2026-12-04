@@ -27,6 +27,12 @@ const TOUCH_TRIES = 3;
 const DASH = '–';
 const DOT = '·';
 const PAINT = [255, 0, 255];
+// WCAG's least contrast of a page's text with what shows behind it.
+const READABLE = 4.5;
+// The app's color while the system is dark, as crossbind.config.mjs gives it, and how far a screen's pixel strays.
+const APP_DARK = [34, 38, 46];
+const APP_LIGHT = [255, 255, 255];
+const PIXEL_SLACK = 3;
 // A listed name with each mark the cloud lets one hold: a space, a dot, an underscore, an at, a slash and a dash.
 export const MARKED_NAME = 'e2e name.with_marks@a/b-c';
 const SNAPSHOT_NAME = 'e2e snapshot project';
@@ -111,6 +117,19 @@ function pixelsOf(platform, adb, file) {
         },
     };
 }
+
+// A colour's relative luminance, as WCAG reckons it, and the contrast of two colours.
+const luminanceOf = (rgb) => {
+    const [red, green, blue] = rgb.map((value) => {
+        const share = value / 255;
+        return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+const contrastOf = (one, other) => {
+    const [light, dark] = [luminanceOf(one), luminanceOf(other)].sort((a, b) => b - a);
+    return (light + 0.05) / (dark + 0.05);
+};
 
 const isPaint = ([red, green, blue]) => Math.abs(red - PAINT[0]) < 24 && Math.abs(green - PAINT[1]) < 24 && Math.abs(blue - PAINT[2]) < 24;
 
@@ -210,6 +229,22 @@ export function indicatorsOn({
         },
         tap: (x, y) => adbShell('input', 'tap', String(x), String(y)),
     };
+}
+
+// A phone's appearance as its user's setting gives it, kept to put back; none on a desktop, where the hooks set the
+// app's.
+function appearanceOn(platform, adb) {
+    if (platform === 'ios') {
+        const was = spawnSync('xcrun', ['simctl', 'ui', 'booted', 'appearance'], { encoding: 'utf8', timeout: TOOL_MS }).stdout.trim();
+        const set = (name) => spawnSync('xcrun', ['simctl', 'ui', 'booted', 'appearance', name], { timeout: TOOL_MS });
+        return { set: async (name) => set(name), restore: async () => set(['light', 'dark'].includes(was) ? was : 'light') };
+    }
+    if (platform === 'android') {
+        const was = /yes/.test(spawnSync(adb(), ['shell', 'cmd', 'uimode', 'night'], { encoding: 'utf8', timeout: TOOL_MS }).stdout) ? 'yes' : 'no';
+        const set = (night) => spawnSync(adb(), ['shell', 'cmd', 'uimode', 'night', night], { timeout: TOOL_MS });
+        return { set: async (name) => set(name === 'dark' ? 'yes' : 'no'), restore: async () => set(was) };
+    }
+    return null;
 }
 
 // The project's name over the menu's line, and the items, as each platform draws them: two lines of one item on macOS
@@ -339,6 +374,7 @@ export async function checkIndicator(run) {
     report.dialogs = await checkDialogs();
     if (isDesktop) report.fullScreen = await checkFullScreen();
     if (!isDesktop) report.phone = await checkPhone();
+    report.background = await checkBackground();
     report.pastFirst = await checkPastFirst();
     report.readings = await checkReadings();
     report.together = await checkTogether();
@@ -643,6 +679,85 @@ export async function checkIndicator(run) {
             await ended('Close preview after the paint', () => indicators.press('project', 'Close preview'));
         }
         return out;
+    }
+
+    // A project's page on the background a browser gives it, with the system dark: a page of both schemes on a dark one
+    // and a page of the light scheme alone on a light one, its text readable on what shows behind it either way,
+    // whatever the app's own background. A phone's appearance is the device's, which the run sets and puts back; what
+    // shows behind the page is a screenshot's pixel on a phone, and on a desktop the web view's own over its window's.
+    async function checkBackground() {
+        const out = {};
+        let shows = 'project';
+        const appearance = appearanceOn(platform, run.adb) ?? {
+            set: (name) => step(shows, { do: 'appearance', appearance: name }),
+            restore: () => step(shows, { do: 'appearance', appearance: null }),
+        };
+        await openSession(marked.session, marked.origin);
+        await appearance.set('dark');
+        try {
+            for (const scheme of ['light dark', 'light']) {
+                await sleep(SETTLED_MS);
+                const page = await step('project', { do: 'scheme', scheme });
+                await sleep(SETTLED_MS / 3);
+                const text = page.text.match(/\d+/g).slice(0, 3).map(Number);
+                let seen;
+                let detail = {};
+                if (isDesktop) {
+                    ({ seen, ...detail } = await step('project', { do: 'behind', x: page.x, y: page.y }));
+                } else {
+                    const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
+                    mkdirSync(folder, { recursive: true });
+                    const shot = join(folder, `background-${platform}-${scheme.replace(' ', '-')}.png`);
+                    const pixels = pixelsOf(platform, run.adb(), shot);
+                    seen = pixels.at(Math.round(pixels.width / 2), Math.round(pixels.height * 0.75));
+                    detail = { shot };
+                    if (platform === 'ios') {
+                        // The status bar over the page: its text white for light content, black for dark, and the
+                        // system's default the appearance's own.
+                        const bar = await step('project', { do: 'statusBar' });
+                        const top = pixels.at(4, 4);
+                        const words = bar.style === 'default' ? (bar.dark ? [255, 255, 255] : [0, 0, 0]) : (bar.style === 'light' ? [255, 255, 255] : [0, 0, 0]);
+                        const barContrast = Math.round(contrastOf(words, top) * 10) / 10;
+                        out[`${scheme}, the status bar`] = { ...bar, top, contrast: barContrast };
+                        expect(barContrast >= READABLE, `the status bar over a project's page of color-scheme ${scheme}, the system dark, is ${bar.style} on ${top} (${JSON.stringify(bar)})`);
+                    }
+                }
+                const contrast = Math.round(contrastOf(text, seen) * 10) / 10;
+                out[scheme] = { text, seen, contrast };
+                expect(contrast >= READABLE, `a project's page of color-scheme ${scheme}, the system dark, has its text ${text} on ${seen} behind it (${JSON.stringify(detail)})`);
+            }
+            await ended('Close preview after the background', () => indicators.press('project', 'Close preview'));
+            shows = 'app';
+            await sleep(SETTLED_MS);
+            out.app = await appBackground();
+        } finally {
+            await appearance.restore().catch(() => {});
+        }
+        return out;
+    }
+
+    // The app's own page, which paints no background, on the app's color again once the preview ended: on macOS the web
+    // view draws none of its own, on Linux and Windows it draws the app's color, a desktop's light one, and on a phone the
+    // app's dark color shows, under iOS's light status bar.
+    async function appBackground() {
+        if (isDesktop) {
+            const behind = await step('app', { do: 'behind' });
+            const isAppColor = platform !== 'macos'
+                ? behind.drawn[3] === 1 && APP_LIGHT.every((channel, at) => Math.abs(channel - behind.drawn[at]) <= PIXEL_SLACK)
+                : behind.drawn[3] === 0;
+            expect(isAppColor, `the app's page after a preview has a background the web view drew, ${behind.drawn}, over the window's ${behind.window}`);
+            return behind;
+        }
+        const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
+        const shot = join(folder, `background-${platform}-app.png`);
+        const pixels = pixelsOf(platform, run.adb(), shot);
+        const seen = pixels.at(Math.round(pixels.width / 2), Math.round(pixels.height * 0.75));
+        const isAppColor = seen.every((channel, at) => Math.abs(channel - APP_DARK[at]) <= PIXEL_SLACK);
+        expect(isAppColor, `the app's page after a preview shows on ${seen}, not the app's dark color ${APP_DARK} (${shot})`);
+        if (platform !== 'ios') return { seen };
+        const bar = await step('app', { do: 'statusBar' });
+        expect(bar.style === 'light', `the status bar over the app's page after a preview, on its dark color, is ${bar.style}`);
+        return { seen, bar };
     }
 
     // A project's page that goes back past its first entry: the app's page shows with the preview ended, or the host

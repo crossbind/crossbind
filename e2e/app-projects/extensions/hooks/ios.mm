@@ -6,6 +6,8 @@
 // through UIAlertAction's handler key, which the fixture alone reads.
 #include "crossbind/extension.h"
 
+#include <cmath>
+
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 
@@ -431,5 +433,19 @@ void dismissPicker(Call call) {
     crossbind::onMainThread([call] {
         UIViewController *top = topOf((__bridge UIWindow *)crossbind::appWindow());
         [top.presentingViewController dismissViewControllerAnimated:NO completion:^{ call.resolve(); }];
+    });
+}
+
+// The status bar's style as the system draws it now, over the page, and the web view's color under its page.
+void statusBar(Call call) {
+    crossbind::onMainThread([call] {
+        UIWindow *app = (__bridge UIWindow *)crossbind::appWindow();
+        WKWebView *web = (__bridge WKWebView *)crossbind::appWebView();
+        const UIStatusBarStyle style = app.windowScene.statusBarManager.statusBarStyle;
+        CGFloat red = 0, green = 0, blue = 0, alpha = 0;
+        [[web.underPageBackgroundColor resolvedColorWithTraitCollection:web.traitCollection] getRed:&red green:&green blue:&blue alpha:&alpha];
+        const char *words = style == UIStatusBarStyleLightContent ? "light" : style == UIStatusBarStyleDarkContent ? "dark" : "default";
+        call.resolve(Value::Object{{"style", words}, {"dark", app.traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark},
+            {"under", Value::Array{std::round(red * 255), std::round(green * 255), std::round(blue * 255), alpha}}});
     });
 }

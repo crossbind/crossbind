@@ -5,6 +5,7 @@
 // the menu bar on macOS.
 #include "preview.h"
 
+#include <cmath>
 #include <cstdlib>
 #include <map>
 #include <memory>
@@ -103,9 +104,15 @@
 
 @end
 
-// Its controller, which leaves the status bar and the screen's turns to the app's window below.
+// Its controller, which leaves the screen's turns to the app's window below. While it shows, the web view below is opaque,
+// so that it draws the background of the page's own color-scheme, at its edges as well, as the system's browser does,
+// where the host's app color shows through it otherwise; and the status bar's style is kept to that background.
 @interface CBPreviewPillController : UIViewController
 @property(nonatomic, weak) UIWindow *below;
+@property(nonatomic, strong) WKWebView *web;
+@property(nonatomic) BOOL isBackgroundTaken;
+- (void)follow:(WKWebView *)web;
+- (void)letGo;
 @end
 
 @implementation CBPreviewPillWindow
@@ -157,14 +164,60 @@
 
 @end
 
+// Where black and white text have the same contrast with a color, by its relative luminance.
+constexpr CGFloat EVEN_CONTRAST = 0.179;
+static char underPageContext;
+
 @implementation CBPreviewPillController
 
 - (UIViewController *)shown {
     return self.below.rootViewController;
 }
 
+- (void)follow:(WKWebView *)web {
+    self.web = web;
+    if (!web.opaque) {
+        self.isBackgroundTaken = YES;
+        web.opaque = YES;
+        // The host's color set on the scroll view holds WebKit's own of the page off its edges.
+        web.scrollView.backgroundColor = nil;
+    }
+    [web addObserver:self forKeyPath:@"underPageBackgroundColor" options:0 context:&underPageContext];
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
+// The web view as the host made it, once the pill goes.
+- (void)letGo {
+    WKWebView *web = self.web;
+    if (!web) return;
+    [web removeObserver:self forKeyPath:@"underPageBackgroundColor" context:&underPageContext];
+    if (self.isBackgroundTaken) {
+        web.opaque = NO;
+        web.scrollView.backgroundColor = web.backgroundColor;
+    }
+    self.web = nil;
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if (context != &underPageContext) {
+        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+        return;
+    }
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    [self setNeedsStatusBarAppearanceUpdate];
+}
+
 - (UIStatusBarStyle)preferredStatusBarStyle {
-    return self.shown ? self.shown.preferredStatusBarStyle : UIStatusBarStyleDefault;
+    CGFloat red = 0, green = 0, blue = 0, alpha = 0;
+    UIColor *under = [self.web.underPageBackgroundColor resolvedColorWithTraitCollection:self.traitCollection];
+    if (!under || ![under getRed:&red green:&green blue:&blue alpha:&alpha]) return self.shown ? self.shown.preferredStatusBarStyle : UIStatusBarStyleDefault;
+    const auto linear = [](CGFloat value) { return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4); };
+    const CGFloat luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+    return luminance < EVEN_CONTRAST ? UIStatusBarStyleLightContent : UIStatusBarStyleDarkContent;
 }
 
 - (BOOL)prefersStatusBarHidden {
@@ -442,6 +495,7 @@ void showIndicator(uint64_t window, const Shown &shown, std::function<void()> do
             pill.pill = button;
             pill.hidden = NO;
             [pills setObject:pill forKey:@(window)];
+            [controller follow:(__bridge WKWebView *)open->webView()];
         }
         pill.project = stringOf(shown.project);
         pill.line = stringOf(shown.line);
@@ -465,6 +519,7 @@ void hideIndicator(uint64_t window) {
         CBPreviewPillWindow *pill = pillOf(window);
         if (!pill) return;
         [pills removeObjectForKey:@(window)];
+        [(CBPreviewPillController *)pill.rootViewController letGo];
         [pill.rootViewController dismissViewControllerAnimated:NO completion:nil];
         pill.hidden = YES;
     });
@@ -546,11 +601,12 @@ std::function<void()> showClearQuestion(uint64_t window, const std::string &mess
 namespace {
 
 // What a window the indicator is up on had before it, which it gets back once it comes down: its title, its full
-// screen, and its web view's, on the main thread.
+// screen, its web view's, and whether its web view drew a background of its own, on the main thread.
 struct Marked {
     NSString *title;
     NSWindowCollectionBehavior behavior;
     BOOL isWebFullScreen;
+    BOOL isDrawingBackground;
 };
 std::map<uint64_t, Marked> marked;
 CBPreviewMenuTarget *menuTarget;
@@ -568,6 +624,9 @@ void setWebFullScreen(WKWebView *web, BOOL isOn) {
     if (@available(macOS 12.3, *)) web.configuration.preferences.elementFullscreenEnabled = isOn;
     else [web.configuration.preferences setValue:@(isOn) forKey:@"fullScreenEnabled"];
 }
+
+// Whether the web view has WebKit's own setter of its background, which the host turns off for the app's color to show.
+bool canDrawBackground(WKWebView *web) { return [web respondsToSelector:NSSelectorFromString(@"_setDrawsBackground:")]; }
 
 // The project's name over its line, drawn as text.
 NSAttributedString *nameOverLine(const Shown &shown) {
@@ -628,7 +687,9 @@ NSString *titleOf(const Shown &shown) {
 
 // The window's title says it shows a preview, the Preview menu is in the menu bar, and neither the page nor the window's
 // user takes the window full screen, which would hide the title: the web view's own full screen is off, the green button
-// zooms, and a window that fills the screen leaves it before the preview's page loads.
+// zooms, and a window that fills the screen leaves it before the preview's page loads. The web view draws its own
+// background, as a browser's does, so that a page without one shows on the background of its own color-scheme, never on
+// the app's.
 void showIndicator(uint64_t window, const Shown &shown, std::function<void()> done) {
     crossbind::onMainThread([window, shown, done] {
         showMenu(shown);
@@ -640,10 +701,14 @@ void showIndicator(uint64_t window, const Shown &shown, std::function<void()> do
         }
         const bool isNew = !marked.count(window);
         WKWebView *web = (__bridge WKWebView *)open->webView();
-        if (isNew) marked[window] = Marked{native.title, native.collectionBehavior, webFullScreenOf(web)};
+        if (isNew) {
+            const BOOL isDrawing = canDrawBackground(web) ? [[web valueForKey:@"drawsBackground"] boolValue] : YES;
+            marked[window] = Marked{native.title, native.collectionBehavior, webFullScreenOf(web), isDrawing};
+        }
         native.title = titleOf(shown);
         // Off before the project's page loads, so that its document has no full screen to ask for.
         setWebFullScreen(web, NO);
+        if (canDrawBackground(web)) [web setValue:@YES forKey:@"drawsBackground"];
         if (!isNew) {
             done();
             return;
@@ -684,6 +749,8 @@ void hideIndicator(uint64_t window) {
                 NSWindow *native = (__bridge NSWindow *)open->native();
                 native.title = found->second.title;
                 native.collectionBehavior = found->second.behavior;
+                WKWebView *web = (__bridge WKWebView *)open->webView();
+                if (canDrawBackground(web)) [web setValue:@(found->second.isDrawingBackground) forKey:@"drawsBackground"];
             }
             marked.erase(found);
         }
