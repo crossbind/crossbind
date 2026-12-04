@@ -57,6 +57,13 @@ h1:lang(ar) {
     letter-spacing: 0 !important;
 }
 
+/* A browser breaks Korean between any two syllables, inside a word too (데스|크톱). Korean breaks a line between words,
+   at its spaces, as Apple's Korean site sets on every page; a word wider than its box still breaks. */
+:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
 /* The link row needs ~961px before it stops wrapping the header onto a second line, and a classic
    scrollbar takes another 17px of that. Up to 1100px it folds into a menu the header button opens,
    as a full-width column under the controls. */

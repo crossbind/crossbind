@@ -1,0 +1,81 @@
+// The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: '확장',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        '메뉴, 대화 상자, 설치 프로그램, 업데이트, 스토어 업로드처럼 페이지 외에 crossbind 앱에 필요한 모든 것입니다. 무엇이든 대체하거나 직접 작성할 수 있습니다.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        '메뉴, 대화 상자, 설치 프로그램, 업데이트, 스토어 업로드처럼 페이지 외에 crossbind 앱에 필요한 모든 것입니다. 대부분은 모든 앱에 함께 들어 있으며, 나머지는 필요할 때 추가하세요.',
+    Publishing: '게시',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Android 번들을 초안이나 단계적 출시로 Google Play 트랙에 보냅니다',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Partner Center의 제출 API로 Windows 앱의 MSIX 패키지와 스토어 등록정보를 Microsoft Store에 보냅니다',
+    "Puts a desktop app's installers and update on a GitHub release": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다',
+    'Installers and updates': '설치 프로그램과 업데이트',
+    'A macOS disk image, which is also what Apple notarizes': 'Apple이 공증하는 대상이기도 한 macOS 디스크 이미지',
+    'A Windows setup program, which a Windows app updates itself from': 'Windows 앱이 스스로 업데이트할 때 쓰는 Windows 설치 프로그램',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK': '의존성이 WebKitGTK를 가져오는 Linux용 Debian 패키지',
+    'A Linux archive, which a Linux app updates itself from': 'Linux 앱이 스스로 업데이트할 때 쓰는 Linux 아카이브',
+    'A Windows zip, for those who take no setup program': '설치 프로그램을 쓰지 않는 사람을 위한 Windows zip',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Microsoft Store용이거나 서명해 배포하는 Windows 앱의 MSIX 패키지',
+    "A desktop app's own updates, each checked against its Ed25519 signature": '각각 Ed25519 서명으로 확인하는 데스크톱 앱 자체의 업데이트',
+    System: '시스템',
+    'Open and message dialogs everywhere, save dialogs on the desktop': '열기 대화 상자와 메시지 대화 상자는 모든 곳에서, 저장 대화 상자는 데스크톱에서',
+    "The app's menus and context menus, the tray icon and system notifications": '앱의 메뉴와 상황에 맞는 메뉴, 트레이 아이콘, 시스템 알림',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        '주소와 파일을 앱 밖에서 열고, 파일 관리자에서 보여 주고, 휴지통으로 옮깁니다',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        '시스템이 앱에 허락할 때마다 읽고 쓰는 시스템 클립보드의 텍스트',
+    '{summary}. Add it with `crossbind add`': '{summary}. `crossbind add`로 추가하세요',
+    'Tells a desktop page when the system sleeps and wakes': '시스템이 잠자기 상태가 되거나 깨어날 때 데스크톱 페이지에 알립니다',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'Android의 뒤로 버튼. 페이지는 뒤로 버튼이 닫을 것을 보여 주는 동안 이 버튼을 가져갑니다',
+    'Links and launches': '링크와 실행',
+    'URL schemes and, on a phone, the https links of your sites': 'URL 스킴, 그리고 휴대폰에서는 내 사이트의 https 링크',
+    'The files the system opens the app with': '시스템이 앱을 열 때 넘기는 파일',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        '데스크톱 앱을 인스턴스 하나로 유지하고, 나중에 실행한 것은 실행 중인 인스턴스에 넘깁니다',
+    "The quick actions of a phone app's icon": '휴대폰 앱 아이콘의 빠른 동작',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        '페이지가 설정하고 이어 가는 사용자 활동을 위한 iOS와 macOS의 Handoff',
+    'Page behavior': '페이지 동작',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        '앱의 페이지와 앱이 나열한 출처를 불러오고, 사용자가 따라가는 다른 링크는 브라우저에서 엽니다',
+    'What a page may use, such as the camera and the microphone': '카메라와 마이크처럼 페이지가 사용할 수 있는 것',
+    "The system's picker for a page's file input, on macOS and Android": 'macOS와 Android에서 페이지의 파일 입력이 여는 시스템 선택기',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        '페이지의 다운로드가 저장되는 곳. macOS, iOS, Android에서는 묻고, Linux에서는 다운로드 폴더에 저장합니다',
+    "A page's alert, confirm and prompt, as the system's dialogs": '시스템 대화 상자로 표시되는 페이지의 alert, confirm, prompt',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        '데스크톱 페이지에 놓은 파일의 경로. 웹 페이지는 절대 받을 수 없는 정보입니다',
+    "A page that behaves as an app's own view, not as a web page": '웹 페이지가 아니라 앱 자체의 화면처럼 동작하는 페이지',
+    'Navigator.geolocation on macOS, which WKWebView leaves out': 'WKWebView가 빼놓은 macOS의 navigator.geolocation',
+    'Package sources': '패키지 소스',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        '링크되는 타깃의 툴체인으로 각각 빌드하는 ConanCenter의 C와 C++ 패키지',
+    Languages: '언어',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'crossbind가 바인딩하는 Rust. .rs 파일, cargo: import, packages.cargo, cargo 패키지',
+    Integrations: '통합',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        '웹 빌드, 앱 빌드, 미리 보기를 위해 Vite의 플러그인 목록에 넣는 crossbind()',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'Rollup과 Rolldown의 플러그인 목록에 넣는 crossbind()',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        '로더와 개발 서버 미들웨어를 포함해 webpack과 Rspack의 플러그인 목록에 넣는 crossbind()',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        '개발 서버 미들웨어와 헤더를 포함해 Rsbuild의 플러그인 목록에 넣는 crossbind()',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        '웹 빌드를 위해 esbuild와 Bun의 플러그인 목록에 넣는 crossbind()',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        '웹 내보내기를 포함해 React Native와 Expo를 위해 Metro 설정을 감싸는 crossbind(config)',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'Turbopack 또는 webpack에서 Next.js 설정을 감싸는 crossbind(nextConfig)',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'React Native 앱과 Expo 앱을 위한 것. 네이티브 모듈, 빌드, 그리고 Expo 설정의 "plugins": ["crossbind"]',
+    '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '이 중 무엇이든 대체하거나, 빼거나, 직접 작성할 수 있습니다. 방법은 [가이드](/guide/extensions/)에 있습니다. 여기 있는 것을 포함해 모든 확장에는 npm 키워드 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)이 붙어 있으며, crossbind는 다른 사람이 게시한 확장을 검토하지 않습니다.',
+};

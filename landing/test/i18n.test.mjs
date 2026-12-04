@@ -243,7 +243,7 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian'], ['ru', 'Russian']]) {
+for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian'], ['ru', 'Russian'], ['ko', 'Korean']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
@@ -444,7 +444,7 @@ test("a count's noun takes its singular or plural through translateCount, by the
 // French, Spanish and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two forms.
 test('a language writes its plural forms only where it opts in: French keeps two, though CLDR gives it a "many"', () => {
     assert.ok(pluralCategoriesOf(localeOf('fr')).includes('many'));
-    assert.deepEqual(['de', 'es', 'fr', 'id', 'pt-BR', 'tr', 'ja', 'zh-CN'].filter(hasPluralForms), []);
+    assert.deepEqual(['de', 'es', 'fr', 'id', 'pt-BR', 'tr', 'ja', 'ko', 'zh-CN'].filter(hasPluralForms), []);
 });
 
 // A fixture with Arabic's six categories, as CLDR gives them: no catalog.
