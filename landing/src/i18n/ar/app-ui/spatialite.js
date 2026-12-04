@@ -1,0 +1,146 @@
+// The spatialite demo apps (src/apps/spatialite.jsx, src/apps/spatialite/shared.jsx, src/apps/spatialite/playground.jsx, src/apps/spatialite/routing.jsx, src/apps/spatialite/geopackage.jsx) in Arabic, keyed by the English.
+export default {
+    'Runs SpatiaLite, licensed MPL-1.1, GPL-2.0+ or LGPL-2.1+ at your choice, with GEOS and GNU libiconv under the LGPL:':
+        'يشغّل التطبيق SpatiaLite، المرخّصة بموجب MPL-1.1 أو GPL-2.0+\u200e أو LGPL-2.1+\u200e حسب الاختيار، مع GEOS و GNU libiconv بموجب LGPL:',
+    'Points per hexagon': 'النقاط في كل مسدس',
+    'Five nearest to Ankara': 'أقرب خمس نقاط إلى أنقرة',
+    'Within 25 km of Istanbul': 'ضمن 25\u00a0كم من إسطنبول',
+    "Izmir's parks, 5 km around": 'حدائق إزمير، ونطاق 5\u00a0كم حولها',
+    "Ankara's schools, Voronoi": 'مدارس أنقرة، مخطط فورونوي',
+    'Bursa in UTM zone 35N': 'بورصة في منطقة UTM \u200e35N',
+    '{count} statements ran; none returned rows.': {
+        zero: 'نُفذت {count} عبارة؛ ولم تُعِد أي منها صفوفًا.',
+        one: 'نُفذت عبارة واحدة ({count})؛ ولم تُعِد أي صفوف.',
+        two: 'نُفذت عبارتان ({count})؛ ولم تُعِد أي منهما صفوفًا.',
+        few: 'نُفذت {count} عبارات؛ ولم تُعِد أي منها صفوفًا.',
+        many: 'نُفذت {count} عبارة؛ ولم تُعِد أي منها صفوفًا.',
+        other: 'نُفذت {count} عبارة؛ ولم تُعِد أي منها صفوفًا.',
+    },
+    'PostGIS-style SQL in a SpatiaLite database inside this tab, over 2,000 points of interest generated around twelve Turkish cities. Pick a query or write your own: a spatial join through the R*Tree index, nearest neighbours with KNN2, buffers merged with ST_Union, Voronoi cells, a transform to UTM. Every geometry the query returns is drawn above its rows.':
+        'استعلامات SQL بأسلوب PostGIS في قاعدة بيانات SpatiaLite داخل علامة التبويب هذه، على 2,000 نقطة اهتمام مولَّدة حول اثنتي عشرة مدينة تركية. ويمكن اختيار استعلام أو كتابة استعلام خاص بك: ربط مكاني عبر فهرس R*Tree، وأقرب الجيران باستخدام KNN2، ونطاقات محيطة (buffers) مدمجة باستخدام ST_Union، وخلايا فورونوي، وتحويل إلى UTM. وتُرسم كل هندسة يعيدها الاستعلام فوق صفوفها.',
+    QUERIES: 'الاستعلامات',
+    'Run the query': 'تشغيل الاستعلام',
+    'Tables: pois (id, kind, city, geom), hexagons (id, geom) and cities (id, name, geom), all in EPSG:4326, with spatial indexes on pois and hexagons.':
+        'الجداول: pois (id, kind, city, geom)\u200e، و hexagons (id, geom)\u200e، و cities (id, name, geom)\u200e، كلها بنظام EPSG:4326، مع فهارس مكانية على pois و hexagons.',
+    '{count} geometries from the query': {
+        zero: '{count} هندسة من الاستعلام',
+        one: 'هندسة واحدة ({count}) من الاستعلام',
+        two: 'هندستان ({count}) من الاستعلام',
+        few: '{count} هندسات من الاستعلام',
+        many: '{count} هندسة من الاستعلام',
+        other: '{count} هندسة من الاستعلام',
+    },
+    'Longitude and latitude; the grey dots are the 2,000 points.':
+        'خطوط الطول والعرض؛ والنقاط الرمادية هي النقاط المولَّدة، وعددها 2,000.',
+    'Projected coordinates, in metres.': 'إحداثيات مُسقَطة، بالمتر.',
+    'Shaded by {column}.': 'مظللة حسب {column}.',
+    'The result has no geometry to draw.': 'لا تحتوي النتيجة على هندسة لرسمها.',
+    rows: {
+        zero: 'صف',
+        one: 'صف',
+        two: 'صفان',
+        few: 'صفوف',
+        many: 'صفًا',
+        other: 'صف',
+    },
+    'geometries drawn': 'الهندسات المرسومة',
+    'query in this tab': 'الاستعلام في علامة التبويب هذه',
+    'The table shows the first {count} of {total} rows.': 'يعرض الجدول الصفوف الأولى فقط: {count} من أصل {total}.',
+    'Run a query to see its rows and draw its geometries.': 'يمكن تشغيل استعلام لرؤية صفوفه ورسم هندساته.',
+    'The street grid with the fastest route and the route through the fewest streets':
+        'شبكة الشوارع مع أسرع طريق والطريق الذي يمر بأقل عدد من الشوارع',
+    'Street {id}, {minutes} min': 'الشارع {id}، {minutes}\u00a0د',
+    closed: 'مغلق',
+    'CreateRouting turns a table of streets into a routing network, and a SELECT on it returns the shortest path. This grid has 400 intersections and 718 two-way streets that take 1 to 2 minutes each; the darker a street, the slower. Click two intersections to route between them, click a street to close it: SpatiaLite rebuilds the network and the query runs again, all inside SQLite in this tab.':
+        'تحوّل CreateRouting جدولًا من الشوارع إلى شبكة توجيه، ويعيد استعلام SELECT عليها أقصر مسار. وفي هذه الشبكة 400 تقاطع و 718 شارعًا باتجاهين يستغرق كل منها دقيقة إلى دقيقتين؛ وكلما كان الشارع أدكن كان أبطأ. ويمكن النقر على تقاطعين لحساب الطريق بينهما، أو النقر على شارع لإغلاقه: فتعيد SpatiaLite بناء الشبكة ويُشغَّل الاستعلام من جديد، وكل ذلك داخل SQLite في علامة التبويب هذه.',
+    'A is intersection {a}, B is {b}. The next intersection you click moves {end}.':
+        'A هو التقاطع {a}، و B هو {b}. والتقاطع التالي الذي يُنقر عليه ينقل {end}.',
+    'The first route runs from the bottom-left corner to the top-right one.':
+        'يمتد الطريق الأول من الزاوية السفلية اليسرى إلى العلوية اليمنى.',
+    Route: 'حساب الطريق',
+    'Reopen {count} streets': {
+        zero: 'إعادة فتح {count} شارع',
+        one: 'إعادة فتح شارع واحد ({count})',
+        two: 'إعادة فتح شارعين ({count})',
+        few: 'إعادة فتح {count} شوارع',
+        many: 'إعادة فتح {count} شارعًا',
+        other: 'إعادة فتح {count} شارع',
+    },
+    'The solid line is the fastest route, by travel time; the dashed one passes the fewest streets. Closed streets are dashed and thin.':
+        'الخط المتصل هو أسرع طريق، حسب زمن السفر؛ والمتقطع يمر بأقل عدد من الشوارع. والشوارع المغلقة متقطعة ورفيعة.',
+    'fastest, {count} streets': {
+        zero: 'الأسرع، {count} شارع',
+        one: 'الأسرع، شارع واحد ({count})',
+        two: 'الأسرع، شارعان ({count})',
+        few: 'الأسرع، {count} شوارع',
+        many: 'الأسرع، {count} شارعًا',
+        other: 'الأسرع، {count} شارع',
+    },
+    '{count} streets': {
+        zero: '{count} شارع',
+        one: 'شارع واحد ({count})',
+        two: 'شارعان ({count})',
+        few: '{count} شوارع',
+        many: '{count} شارعًا',
+        other: '{count} شارع',
+    },
+    'fewest, {minutes} min': 'الأقل شوارع، {minutes}\u00a0د',
+    'both routes': 'الطريقان كلاهما',
+    'CreateRouting, twice': 'CreateRouting، مرتين',
+    'No route from A to B: SpatiaLite answers "{reason}". Reopen a street next to B.':
+        'لا يوجد طريق من A إلى B: تجيب SpatiaLite «{reason}». يُرجى إعادة فتح شارع بجوار B.',
+    'Route to draw the street grid; then click intersections and streets.':
+        'يمكن حساب الطريق لرسم شبكة الشوارع؛ ثم النقر على التقاطعات والشوارع.',
+    '{count} polygons': {
+        zero: '{count} مضلع',
+        one: 'مضلع واحد ({count})',
+        two: 'مضلعان ({count})',
+        few: '{count} مضلعات',
+        many: '{count} مضلعًا',
+        other: '{count} مضلع',
+    },
+    'Pin {number}': 'الدبوس {number}',
+    "GeoPackage is the OGC's one-file format for vector data, which GDAL and QGIS open as it is. This writes one with SpatiaLite's gpkg functions, from the generated points, their count per hexagon and the pins you drop on the map, then opens the file again to check it. GDAL's validate_gpkg.py passes the files it writes. Nothing leaves the tab until you download.":
+        'GeoPackage هي صيغة OGC ذات الملف الواحد للبيانات المتجهية، التي تفتحها GDAL و QGIS كما هي. وهنا يُكتب ملف منها باستخدام دوال gpkg في SpatiaLite، من النقاط المولَّدة، وعددها في كل مسدس، والدبابيس الموضوعة على الخريطة، ثم يُفتح الملف من جديد للتحقق منه. ويجتاز ما يكتبه فحص validate_gpkg.py من GDAL. ولا يغادر شيء علامة التبويب حتى التنزيل.',
+    'pois: the 2,000 generated points': 'pois: النقاط المولَّدة، وعددها 2,000',
+    'hexbins: 53 hexagons with the number of points in each': 'hexbins: 53 مسدسًا مع عدد النقاط في كل منها',
+    'pins: {count} pins from the map': {
+        zero: 'pins: {count} دبوس من الخريطة',
+        one: 'pins: دبوس واحد ({count}) من الخريطة',
+        two: 'pins: دبوسان ({count}) من الخريطة',
+        few: 'pins: {count} دبابيس من الخريطة',
+        many: 'pins: {count} دبوسًا من الخريطة',
+        other: 'pins: {count} دبوس من الخريطة',
+    },
+    'pins: click the map to drop some': 'pins: يمكن النقر على الخريطة لوضع بعضها',
+    "NEXT PIN'S NAME": 'اسم الدبوس التالي',
+    remove: 'إزالة',
+    'Build field.gpkg again': 'بناء field.gpkg من جديد',
+    'Build field.gpkg': 'بناء field.gpkg',
+    'The hexagons and points, with your pins; click to drop a pin':
+        'المسدسات والنقاط، مع دبابيسك؛ يمكن النقر لوضع دبوس',
+    'Click the map to drop a pin, then build again.': 'يمكن النقر على الخريطة لوضع دبوس، ثم البناء من جديد.',
+    '{count} layers': {
+        zero: '{count} طبقة',
+        one: 'طبقة واحدة ({count})',
+        two: 'طبقتان ({count})',
+        few: '{count} طبقات',
+        many: '{count} طبقة',
+        other: '{count} طبقة',
+    },
+    '{count} features': {
+        zero: '{count} معلم',
+        one: 'معلم واحد ({count})',
+        two: 'معلمان ({count})',
+        few: '{count} معالم',
+        many: '{count} معلمًا',
+        other: '{count} معلم',
+    },
+    'written and reopened': 'كُتب وأُعيد فتحه',
+    'every geometry a valid GeoPackage binary': 'كل هندسة بصيغة GeoPackage الثنائية صالحة',
+    '{count} valid': 'الصالحة: {count}',
+    'CheckGeoPackageMetaData() returned {result}. The header says {id}, the GeoPackage version SpatiaLite writes: GDAL reads it, and QGIS through GDAL.':
+        'أعادت CheckGeoPackageMetaData()\u200e القيمة {result}. وتقول الترويسة {id}، وهو إصدار GeoPackage الذي تكتبه SpatiaLite: تقرؤه GDAL، و QGIS عبر GDAL.',
+    'Build the file to see the map, then drop pins on it and build again.':
+        'يمكن بناء الملف لرؤية الخريطة، ثم وضع دبابيس عليها والبناء من جديد.',
+};

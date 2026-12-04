@@ -1,0 +1,122 @@
+// The jpegturbo demo apps (src/apps/jpegturbo.jsx) in Arabic, keyed by the English.
+export default {
+    lossless: 'دون فقدان',
+    comment: 'تعليق',
+    'JFIF thumbnail': 'صورة مصغّرة JFIF',
+    'XMP extension': 'امتداد XMP',
+    'ICC profile': 'ملف تعريف ICC',
+    greyscale: 'تدرج رمادي',
+    progressive: 'تدريجي',
+    baseline: 'أساسي',
+    'quality {value}': 'الجودة {value}',
+    S: 'ج',
+    N: 'ش',
+    W: 'غ',
+    E: 'ق',
+    Location: 'الموقع',
+    Taken: 'تاريخ الالتقاط',
+    Camera: 'الكاميرا',
+    Lens: 'العدسة',
+    'Serial number': 'الرقم التسلسلي',
+    Owner: 'المالك',
+    Software: 'البرنامج',
+    'Preview image': 'صورة المعاينة',
+    Orientation: 'الاتجاه',
+    '{value} (stored rotated)': '{value} (مخزّنة مُدارة)',
+    "A phone photo can carry where it was taken, the camera's serial number and a preview image of its own. This reads every segment and shows what they reveal, then writes a copy without them. The image data is copied coefficient by coefficient, not re-encoded, so every pixel of the copy is the same, and the page proves it by decoding both.":
+        'قد تحمل صورة الهاتف مكان التقاطها، والرقم التسلسلي للكاميرا، وصورة معاينة خاصة بها. وهنا يُقرأ كل مقطع ويُعرض ما يكشفه، ثم تُكتب نسخة من دونها. وتُنسخ بيانات الصورة معاملًا بمعامل، دون إعادة ترميز، لذا يبقى كل بكسل في النسخة كما هو، وتثبت الصفحة ذلك بفك ترميز الاثنتين.',
+    'Open your photo': 'فتح صورتك',
+    'Keep the colour profile (ICC)': 'الإبقاء على ملف تعريف الألوان (ICC)',
+    'Keep the orientation, so the photo stays upright': 'الإبقاء على الاتجاه، لتبقى الصورة معتدلة',
+    'Optimise the Huffman tables': 'تحسين جداول Huffman',
+    Progressive: 'تدريجي',
+    'Write the clean copy': 'كتابة النسخة النظيفة',
+    "The sample is generated in the module with a made-up camera and the coordinates of a public landmark. Your own photo stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        'يُولَّد المثال داخل الوحدة بكاميرا مختلَقة وإحداثيات معلم عام. وتبقى صورتك في علامة التبويب هذه: إذ تُركَّب في نظام الملفات في ذاكرة الوحدة، ولا تُرفع أبدًا.',
+    'WHAT THE FILE SAYS': 'ما يقوله الملف',
+    'No EXIF block: nothing about place, time or camera.': 'لا توجد كتلة EXIF: فلا شيء عن المكان أو الوقت أو الكاميرا.',
+    'The photo': 'الصورة',
+    'The preview inside its EXIF: made before the photo was cropped, it still shows the banner.':
+        'المعاينة داخل كتلة EXIF الخاصة بها: صُنعت قبل اقتصاص الصورة، فما زالت تُظهر اللافتة.',
+    'The preview inside its EXIF, written by the camera or the last editor.':
+        'المعاينة داخل كتلة EXIF الخاصة بها، كتبتها الكاميرا أو آخر برنامج تحرير.',
+    'The preview stored in the EXIF block': 'المعاينة المخزّنة في كتلة EXIF',
+    'segments: {list}': 'المقاطع: {list}',
+    '{size} B after the end of the image': '{size}\u00a0B بعد نهاية الصورة',
+    'smaller: {before} B to {after} B': 'أصغر: من {before}\u00a0B إلى {after}\u00a0B',
+    'decoded samples that differ': 'العينات المختلفة بعد فك الترميز',
+    Removed: 'المحذوف',
+    'data after the image': 'بيانات بعد الصورة',
+    nothing: 'لا شيء',
+    'Kept in the copy': 'المحتفظ به في النسخة',
+    'Metadata removed': 'بيانات التعريف المحذوفة',
+    'The original is damaged ({warning}); the copy keeps what libjpeg-turbo could read, so the two decode differently.':
+        'الأصل تالف ({warning})؛ وتحتفظ النسخة بما استطاعت libjpeg-turbo قراءته، لذا يختلف فك ترميز الاثنتين.',
+    'Download the clean copy': 'تنزيل النسخة النظيفة',
+    'Open the sample, or a JPEG from your phone, to see what its metadata says.':
+        'يمكن فتح المثال، أو ملف JPEG من هاتفك، لرؤية ما تقوله بيانات التعريف فيه.',
+    'The sample': 'المثال',
+    "canvas.toBlob('image/jpeg', quality) takes one number, and each browser maps it to its own encoder. Here the same pixels go through libjpeg-turbo with every setting yours: quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding. Each result is measured in bytes and PSNR, next to what this browser's toBlob makes at the same quality.":
+        "يأخذ canvas.toBlob('image/jpeg', quality)\u200e رقمًا واحدًا، ويربطه كل متصفح بأداة الترميز الخاصة به. أما هنا فتمر البكسلات نفسها عبر libjpeg-turbo مع إتاحة كل الإعدادات للتعديل: الجودة، والاختزال اللوني (chroma subsampling)، والمسوحات التدريجية، وجداول Huffman المحسّنة، والترميز الحسابي. وتُقاس كل نتيجة بالبايتات وبمقياس PSNR، بجوار ما يصنعه toBlob في هذا المتصفح بالجودة نفسها.",
+    'QUALITY {value}': 'الجودة {value}',
+    'CHROMA SUBSAMPLING': 'الاختزال اللوني',
+    '4:4:4, full colour detail': '4:4:4، تفاصيل الألوان كاملة',
+    '4:2:2, half horizontally': '4:2:2، النصف أفقيًا',
+    '4:2:0, a quarter (the default)': '4:2:0، الربع (الافتراضي)',
+    'Optimised Huffman tables': 'جداول Huffman محسّنة',
+    'Arithmetic coding (not every viewer opens it)': 'الترميز الحسابي (لا تفتحه كل برامج العرض)',
+    Encode: 'الترميز',
+    'Use the sample': 'استخدام المثال',
+    'Use your photo': 'استخدام صورتك',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.': {
+        zero:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى {count} بكسل لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+        one:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى بكسل واحد ({count}) لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+        two:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى بكسلين ({count}) لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+        few:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى {count} بكسلات لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+        many:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى {count} بكسلًا لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+        other:
+            'المثال مشهد بحجم \u200e{width}×{height}\u200e مرسوم داخل الوحدة. أما صورتك فيُفك ترميزها مباشرة إلى {count} بكسل لكل ضلع بحد أقصى، وتبقى في علامة التبويب هذه. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+    },
+    '{bytes} B, {bits} bits a pixel': '{bytes}\u00a0B، {bits} بت لكل بكسل',
+    'PSNR against the original': 'PSNR مقارنةً بالأصل',
+    'The encoded picture, decoded by libjpeg-turbo': 'الصورة المرمّزة، بعد أن فكت libjpeg-turbo ترميزها',
+    'Original, {zoom}× zoom': 'الأصل، تكبير \u200e{zoom}×\u200e',
+    'Original, enlarged': 'الأصل، مكبَّرًا',
+    'libjpeg-turbo, {zoom}× zoom': 'libjpeg-turbo، تكبير \u200e{zoom}×\u200e',
+    'Encoded, enlarged': 'بعد الترميز، مكبَّرًا',
+    "THIS BROWSER'S canvas.toBlob AT {quality}": 'canvas.toBlob في هذا المتصفح بجودة {quality}',
+    'Chosen for you': 'اختير تلقائيًا',
+    'This browser with the arithmetic-coded file: <img> {img}, createImageBitmap {bitmap}. libjpeg-turbo decoded the picture above.':
+        'هذا المتصفح مع الملف ذي الترميز الحسابي: <img> {img}، و createImageBitmap {bitmap}. وقد فكت libjpeg-turbo ترميز الصورة أعلاه.',
+    'shows it': 'يعرضه',
+    'cannot show it': 'لا يستطيع عرضه',
+    'decodes it': 'يفك ترميزه',
+    'rejects it': 'يرفضه',
+    'Download this JPEG': 'تنزيل ملف JPEG هذا',
+    'decoded at {scale} of {width}×{height}': 'فُك ترميزه بنسبة {scale} من \u200e{width}×{height}\u200e',
+    'encoded in {ms} ms': 'رُمّز خلال {ms}\u00a0ms',
+    'Encode the sample, or a photo of yours, to see bytes, PSNR and a zoomed crop for every setting.':
+        'يمكن ترميز المثال، أو صورة خاصة بك، لرؤية البايتات وقيمة PSNR وجزء مكبَّر من الصورة لكل إعداد.',
+    'the 12 MP sample': 'المثال بدقة 12\u00a0MP',
+    'Set scale_denom before decoding and libjpeg-turbo runs a smaller inverse DCT on every 8×8 block, so a 1/8 thumbnail is decoded at its own size instead of shrunk from a full decode. Every number here is measured in this tab: the same file at 1/1, 1/2, 1/4 and 1/8. Entropy decoding costs the same at every scale, so how much a thumbnail saves depends on the file.':
+        'عند تعيين scale_denom قبل فك الترميز، تُجري libjpeg-turbo تحويل DCT عكسيًا أصغر على كل كتلة \u200e8×8، فيُفك ترميز الصورة المصغّرة بنسبة 1/8 بحجمها الخاص بدلًا من تصغيرها بعد فك ترميز كامل. وكل رقم هنا مقيس في علامة التبويب هذه: الملف نفسه بنسب 1/1 و 1/2 و 1/4 و 1/8. وتكلّف مرحلة فك الترميز الإنتروبي (entropy decoding) الشيء نفسه بكل نسبة، لذا يعتمد مقدار ما توفره الصورة المصغّرة على الملف.',
+    'Decode the 12 MP sample': 'فك ترميز المثال بدقة 12\u00a0MP',
+    'Decode your photo': 'فك ترميز صورتك',
+    'The sample is a 4032×3024 scene, the size a 12 MP phone camera writes, encoded in the module at quality 85. Each scale is decoded three times and the fastest run counts.':
+        'المثال مشهد بحجم \u200e4032×3024، وهو الحجم الذي تكتبه كاميرا هاتف بدقة 12\u00a0MP، مرمّز داخل الوحدة بجودة 85. ويُفك ترميز كل نسبة ثلاث مرات ويُحتسب أسرع تشغيل.',
+    'faster at 1/8: {eighth} ms instead of {full} ms': 'أسرع بنسبة 1/8: {eighth}\u00a0ms بدلًا من {full}\u00a0ms',
+    'less pixel memory: {eighth} instead of {full}': 'ذاكرة بكسلات أقل: {eighth} بدلًا من {full}',
+    'The 1/8 decode of {name}: {width}×{height}.': 'فك الترميز بنسبة 1/8 للملف {name}: \u200e{width}×{height}\u200e.',
+    'The thumbnail decoded at 1/8': 'الصورة المصغّرة بعد فك ترميزها بنسبة 1/8',
+    '{size} B file': 'ملف حجمه {size}\u00a0B',
+    "libjpeg-turbo's own buffers: {full} at 1/1, {eighth} at 1/8":
+        'المخازن المؤقتة الخاصة بمكتبة libjpeg-turbo: {full} بنسبة 1/1، و {eighth} بنسبة 1/8',
+    'progressive: every coefficient stays in memory at any scale': 'تدريجي: يبقى كل معامل في الذاكرة بأي نسبة',
+    'Decode the sample, or a photo of yours, to time each scale.':
+        'يمكن فك ترميز المثال، أو صورة خاصة بك، لقياس زمن كل نسبة.',
+};

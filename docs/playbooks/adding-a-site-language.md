@@ -82,23 +82,32 @@ each with an example:
 - which variety of the language the site writes, where it has several, and the locale that writes its numbers: Spanish
   writes one Spanish that every country uses, with `es` (1234 and 12.345,6), not Spain's `es-ES` or Latin America's
   `es-419` (1,234 and 12,345.6) alone; French writes France's, with `fr` (1 234 grouped by U+202F, 65 %), as Belgium
-  does, not Canada's `fr-CA` (grouped by U+00A0) or Switzerland's `fr-CH` (65%);
+  does, not Canada's `fr-CA` (grouped by U+00A0) or Switzerland's `fr-CH` (65%); Arabic writes Modern Standard Arabic,
+  which every Arabic-reading country reads, with `ar` (Latin digits, 12,345.6), not Egypt's `ar-EG` or Saudi Arabia's
+  `ar-SA` (١٢٬٣٤٥٫٦);
 - how the site addresses the reader, buttons included, how a control that acts in a tool is labelled, and how prose
   names one: Japanese quotes it in 「」, as in もう一度「実行」を押してください; German says du, as de.react.dev and Astro's
   German docs do, and labels every button in the infinitive (Ausführen, Loslegen); French says vous, as fr.react.dev,
-  fr.vuejs.org and MDN's French pages do, and names a control in « »: Cliquez à nouveau sur « Exécuter »;
+  fr.vuejs.org and MDN's French pages do, and names a control in « »: Cliquez à nouveau sur « Exécuter »; Arabic
+  addresses nobody with a gendered verb, as Microsoft's Arabic style guide asks, writing يمكنك with a verbal noun or
+  the passive (يمكنك إضافة C++ و Rust، يُضاف), labels a button with a verbal noun (تشغيل) and names it in « »:
+  يمكنك النقر على «تشغيل»;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
-  does the same and writes no point médian ("les personnes qui testent l’app");
+  does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
+  (المطورون) or by what they do (من يختبرون التطبيق), never with a slash;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
   product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
-  „Accounts“;
+  „Accounts“ and Arabic «Settings» › «Accounts»;
 - which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
   an established developer documentation glossary in the language where there is one;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
-  le before a vowel, so a placeholder takes neither: "la bibliothèque {name}", never "de {name}";
+  le before a vowel, so a placeholder takes neither: "la bibliothèque {name}", never "de {name}". Arabic joins no prefix
+  (ال، و، ب، ل) to a Latin word, inline code or a placeholder: و stands apart (Vite و Rollup), ب and ل take an Arabic
+  word between (باستخدام Vite، لمكتبة {name}), and ال gives way to a noun that says what the name is (الدالة
+  `initNative`);
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
@@ -108,13 +117,16 @@ each with an example:
   Node-API-Add-on), as its official rules of 2024 do, where Microsoft's guide keeps a product name whole;
 - numbers, dates, punctuation and quotation marks the language's way, and what stands in for English's semicolon and
   dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it; French puts a
-  no-break space (U+00A0) before a colon and inside « », and a narrow one (U+202F) before ; ! ?;
+  no-break space (U+00A0) before a colon and inside « », and a narrow one (U+202F) before ; ! ?; Arabic writes ، ؛ ؟
+  and « », and a dash between clauses becomes ، or a colon;
 - the apostrophe, where the language writes one and its guides differ, straight or typographic, decided once: French
   writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
   with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
   as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular. A language that writes its plural
   forms (step 1) gives an example of each, every one with its number: Polish 1 plik, 2 pliki, 5 plików and 1,5 pliku;
+  Arabic writes one and two in words, keeping the number in parentheses as Android's own strings do: 0 ملف، ملف واحد
+  (1)، ملفان (2)، 3 ملفات، 11 ملفًا، 100 ملف;
 - the counter a counted noun takes, where the language counts with counters: Japanese writes 3 件 for results, 12 行
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
 - the headline: worded to take as many lines as the English, its last two words held together with a no-break space
@@ -127,9 +139,10 @@ each with an example:
   (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
   marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks;
 - upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN), and French
-  keeps its accents (ÉTAPE, À CÔTÉ);
+  keeps its accents (ÉTAPE, À CÔTÉ). Arabic has no letter case, so an English label in capitals is plain Arabic
+  (المستند for THE DOCUMENT);
 - place names in sample data: the language's own name where it has one, every other as written: German writes Peking
-  and Tokio, and Mumbai as it is;
+  and Tokio, and Mumbai as it is, and Arabic بكين and طوكيو;
 - Privacy, Terms and License: translated for information, the English being binding, which the page says.
 
 ## 3. Translate the catalogs
