@@ -1,0 +1,100 @@
+// The webp demo apps (src/apps/webp.jsx) in Vietnamese, keyed by the English.
+export default {
+    lossy: 'có mất dữ liệu',
+    mixed: 'hỗn hợp',
+    '{name} is not an image this browser can open.': '{name} không phải là ảnh mà trình duyệt này mở được.',
+    'The decoded WebP': 'Ảnh WebP đã giải mã',
+    'The original': 'Ảnh gốc',
+    ORIGINAL: 'ẢNH GỐC',
+    'Move the divider between the original and the WebP': 'Di chuyển thanh chia giữa ảnh gốc và ảnh WebP',
+    Zoom: 'Phóng to',
+    Fit: 'Vừa khung',
+    'quality {quality}: {bytes} bytes, {psnr} dB': 'chất lượng {quality}: {bytes} byte, {psnr} dB',
+    'bytes, {low} to {high}': 'byte, {low} đến {high}',
+    'PSNR, {low} to {high} dB': 'PSNR, {low} đến {high} dB',
+    'Every point is a lossy encode of this image with the same preset and method. Where the curve flattens, more bytes buy little PSNR.':
+        'Mỗi điểm là một lần mã hóa có mất dữ liệu của ảnh này với cùng preset và method. Ở nơi đường cong phẳng ra, thêm byte cũng chẳng mua thêm được bao nhiêu PSNR.',
+    Photo: 'Ảnh chụp',
+    Picture: 'Hình ảnh',
+    Drawing: 'Bản vẽ',
+    Icon: 'Biểu tượng',
+    'the test card': 'thẻ kiểm tra',
+    'Encode the test card or your own image with libwebp {version}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all ([caniuse]({url})). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.':
+        'Mã hóa thẻ kiểm tra hoặc ảnh của bạn bằng libwebp {version}, rồi so sánh kết quả với ảnh gốc cùng kích thước, PSNR và SSIM của nó. Canvas chỉ nhận một kiểu và một mức chất lượng, còn Safari hoàn toàn không mã hóa được WebP từ canvas ([caniuse]({url})). Ở đây bạn còn có không mất dữ liệu, gần như không mất dữ liệu, preset theo nội dung, effort và sharp YUV.',
+    'Encode the test card': 'Mã hóa thẻ kiểm tra',
+    'Open your own image': 'Mở ảnh của bạn',
+    MODE: 'CHẾ ĐỘ',
+    Lossy: 'Có mất dữ liệu',
+    Lossless: 'Không mất dữ liệu',
+    'Near-lossless': 'Gần như không mất dữ liệu',
+    PRESET: 'PRESET',
+    METHOD: 'METHOD',
+    '{value} (default)': '{value} (mặc định)',
+    '{value} (slowest)': '{value} (chậm nhất)',
+    QUALITY: 'CHẤT LƯỢNG',
+    EFFORT: 'EFFORT',
+    'Higher keeps more detail and costs more bytes.': 'Cao hơn thì giữ nhiều chi tiết hơn và tốn nhiều byte hơn.',
+    'Higher searches longer for a smaller file; the pixels stay the same.':
+        'Cao hơn thì tìm lâu hơn để có file nhỏ hơn; các pixel vẫn giữ nguyên.',
+    'NEAR-LOSSLESS': 'GẦN NHƯ KHÔNG MẤT DỮ LIỆU',
+    '0 lets libwebp adjust pixel values the most before the lossless pass; 100 is plain lossless.':
+        '0 cho phép libwebp điều chỉnh giá trị pixel nhiều nhất trước bước không mất dữ liệu; 100 là không mất dữ liệu thuần túy.',
+    'Sharp YUV: slower colour conversion, crisper colour edges':
+        'Sharp YUV: chuyển đổi màu chậm hơn, cạnh màu sắc nét hơn',
+    'The test card is generated in the module, so its numbers are the same in every browser. Your own image stays in this tab; one longer than {side} px on a side is scaled down first. After the first run, every change encodes again.':
+        'Thẻ kiểm tra được tạo trong module, nên các con số của nó như nhau trên mọi trình duyệt. Ảnh của riêng bạn ở lại trong tab này; ảnh có cạnh dài hơn {side} px được thu nhỏ trước. Sau lần chạy đầu tiên, mọi thay đổi đều mã hóa lại.',
+    "smaller than this browser's PNG ({size})": 'nhỏ hơn PNG của trình duyệt này ({size})',
+    identical: 'giống hệt',
+    'Download the .webp': 'Tải file .webp về',
+    'Sweeping…': 'Đang quét…',
+    'Sweep lossy quality 0 to 100': 'Quét chất lượng có mất dữ liệu từ 0 đến 100',
+    '(the file: {size})': '(file: {size})',
+    'encoded, decoded and measured in {ms} ms': 'mã hóa, giải mã và đo trong {ms} ms',
+    'this browser cannot encode WebP from a canvas': 'trình duyệt này không mã hóa được WebP từ canvas',
+    "this browser's canvas.toBlob at quality {quality}: {size} B":
+        'canvas.toBlob của trình duyệt này ở chất lượng {quality}: {size} B',
+    'Encode the test card or open an image to compare it with its WebP, side by side.':
+        'Mã hóa thẻ kiểm tra hoặc mở một ảnh để so sánh nó với bản WebP, đặt cạnh nhau.',
+    'The sticker {place}': 'Sticker {place}',
+    'the sample': 'mẫu',
+    'WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.':
+        'WhatsApp yêu cầu sticker ở dạng WebP, đúng 512 × 512 và tối đa 100 KB, và khuyên nên có viền trắng 8 px ([hướng dẫn sticker của họ]({url})). libwebp cắt phần viền trống, đặt phần còn lại vừa trong hình vuông, giữ độ trong suốt chính xác và tìm mức chất lượng cao nhất vẫn nằm dưới giới hạn.',
+    'Make the sample sticker': 'Tạo sticker mẫu',
+    'Use your own picture': 'Dùng ảnh của bạn',
+    BUDGET: 'GIỚI HẠN',
+    'White outline, 8 px': 'Viền trắng, 8 px',
+    'The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.':
+        'Mẫu là một mặt cười được vẽ trong module trên nền trong suốt. Một ảnh PNG có độ trong suốt tạo ra sticker đẹp nhất; một bức ảnh chụp sẽ thành một hình vuông có khung. Không có gì được tải lên.',
+    'ON LIGHT': 'TRÊN NỀN SÁNG',
+    'ON DARK': 'TRÊN NỀN TỐI',
+    'fits {size}': 'vừa {size}',
+    'over {size}, even at quality 0': 'vượt {size}, kể cả ở chất lượng 0',
+    'highest quality that fits': 'chất lượng cao nhất còn vừa',
+    'the same 512 × 512 as PNG': 'cùng ảnh 512 × 512 dạng PNG',
+    '{name}: art fitted to {width}×{height} on 512×512': '{name}: hình được đặt vừa {width}×{height} trên 512×512',
+    'tried {list}': 'đã thử {list}',
+    'Make the sample sticker, or bring a PNG with transparency, to see it on light and dark chats.':
+        'Tạo sticker mẫu, hoặc mang tới một ảnh PNG có độ trong suốt, để xem nó trên khung chat sáng và tối.',
+    '{name} does not start like a WebP file.': '{name} không bắt đầu giống một file WebP.',
+    '{name} is {width}×{height}; pick one under 4 megapixels, since every step copies the whole frame.':
+        '{name} có kích thước {width}×{height}; hãy chọn ảnh dưới 4 megapixel, vì mỗi bước đều sao chép toàn bộ khung hình.',
+    'the test card at quality 75': 'thẻ kiểm tra ở chất lượng 75',
+    "On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte.":
+        'Trên kết nối chậm, một ảnh hiện dần từ trên xuống. Bộ giải mã tăng dần của libwebp làm điều này cho WebP: đưa cho nó các byte đã đến và nó trả về mọi hàng mà nó đã có thể hoàn tất. Hãy phát lại quá trình tải về, hoặc kéo qua file từng byte một.',
+    'Stream the test card': 'Stream thẻ kiểm tra',
+    'Stream your own .webp': 'Stream file .webp của bạn',
+    'BYTES RECEIVED': 'BYTE ĐÃ NHẬN',
+    'Play again': 'Phát lại',
+    'The sample is the WebP Studio test card at quality 75. Your own file is mounted in memory and stays in this tab. Animated files are not decoded incrementally.':
+        'Mẫu là thẻ kiểm tra WebP Studio ở chất lượng 75. File của riêng bạn được mount trong bộ nhớ và ở lại trong tab này. File động không được giải mã tăng dần.',
+    'The rows decoded so far': 'Các hàng đã giải mã đến giờ',
+    'rows on screen': 'hàng trên màn hình',
+    'of {size} B received': 'trên {size} B đã nhận',
+    'before the first row': 'trước hàng đầu tiên',
+    complete: 'hoàn tất',
+    '{size} B in, waiting for more': 'đã nhận {size} B, đang chờ thêm',
+    'the header gives the size within 30 bytes; a row appears once everything it depends on has arrived':
+        'header cho biết kích thước trong vòng 30 byte đầu; một hàng xuất hiện khi mọi thứ nó phụ thuộc vào đã đến',
+    'Stream the test card, or open a .webp of your own, to watch it decode as the bytes arrive.':
+        'Stream thẻ kiểm tra, hoặc mở một file .webp của bạn, để xem nó được giải mã ngay khi các byte đến.',
+};

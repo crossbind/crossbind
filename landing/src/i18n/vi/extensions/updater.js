@@ -1,0 +1,26 @@
+// The updater extension's page, its README (extensions/updater/README.md), in Vietnamese, keyed by its English.
+export default {
+    updater: 'updater',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Cơ chế tự cập nhật của ứng dụng desktop, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519.',
+    npm: 'npm',
+    Source: 'Mã nguồn',
+    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    Use: 'Cách dùng',
+    '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
+        '`updater.install` tải về phiên bản mà `updater.check` tìm thấy, cài đặt nó khi chữ ký hợp lệ, rồi thoát ứng dụng và mở phiên bản mới.',
+    Options: 'Tùy chọn',
+    "`app.updater` turns it on: `{ url, publicKey }`, the address of the manifest an update is listed in and the Ed25519 public key that checks it. `npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`app.updater` bật nó lên: `{ url, publicKey }`, địa chỉ của manifest liệt kê bản cập nhật và khóa công khai Ed25519 dùng để kiểm tra nó. `npx crossbind app key updater` tạo cặp khóa; một bản build có khóa riêng tư trong `CROSSBIND_UPDATER_PRIVATE_KEY` ghi bản cập nhật của từng nền tảng và manifest đã ký của nó bên cạnh ứng dụng.',
+    Platforms: 'Nền tảng',
+    'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
+        'macOS, Linux và Windows. Ứng dụng Linux tự cập nhật từ những gì `tar-gz` tạo ra, và ứng dụng Windows từ những gì `nsis` tạo ra. Ứng dụng iOS hoặc Android cập nhật qua cửa hàng của nó, và ứng dụng Windows cài từ package MSIX cập nhật qua Windows: `updater.check()` reject ở đó.',
+    'Replace or leave out': 'Thay thế hoặc bỏ đi',
+    "It holds the role `updater`. An extension with `replaces: 'updater'` takes it; `app: { without: ['updater'] }` in `crossbind.config.js` leaves it out. Its update goes with it. Leaving it out while `app.updater` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "Extension này giữ vai trò `updater`. Một extension có `replaces: 'updater'` sẽ nhận vai trò đó; `app: { without: ['updater'] }` trong `crossbind.config.js` bỏ nó đi. Bản cập nhật của nó cũng bị bỏ theo. Bỏ nó đi trong khi `app.updater` được đặt sẽ làm bản build dừng lại. [Hướng dẫn](/guide/extensions/#replace) chỉ cách làm, và [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) nêu những gì một extension thay thế phải đáp ứng.",
+    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
+        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) có manifest và nơi đặt nó.',
+    'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
+        'Extension mang theo Monocypher 4.0.3 (BSD-2-Clause hoặc CC0-1.0), thư viện có Ed25519 và SHA-512 dùng để kiểm tra bản cập nhật, trong `native/monocypher/`; nguồn gốc có trong README của thư mục đó.',
+};

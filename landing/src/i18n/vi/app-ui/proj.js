@@ -1,0 +1,118 @@
+// The proj demo apps (src/apps/proj.jsx) in Vietnamese, keyed by the English.
+export default {
+    'one every {step}': 'cứ mỗi {step} một vòng',
+    'every {lat} of latitude and {lon} of longitude': 'cứ mỗi {lat} vĩ độ và {lon} kinh độ',
+    '{scale} everywhere': '{scale} ở mọi nơi',
+    'Runs PROJ {version}, which is MIT-licensed:': 'Chạy PROJ {version}, dùng giấy phép MIT:',
+    'Goode homolosine, interrupted': 'Goode homolosine, ngắt quãng',
+    'Web Mercator, the web map default': 'Web Mercator, mặc định của bản đồ web',
+    'Orthographic, a globe': 'Phép chiếu trực giao, một quả địa cầu',
+    'A region, over its area of use': 'Một vùng, trên phạm vi sử dụng của nó',
+    'Europe, Lambert azimuthal equal area': 'Châu Âu, phương vị đồng diện tích Lambert',
+    'Europe, Lambert conformal conic': 'Châu Âu, hình nón đồng góc Lambert',
+    'Switzerland, LV95': 'Thụy Sĩ, LV95',
+    'UTM zone 35N': 'Múi UTM 35N',
+    'Arctic polar stereographic': 'Phép chiếu nổi cực Bắc Cực',
+    'Not measured': 'Chưa đo',
+    'PROJ could not measure this projection': 'PROJ không đo được phép chiếu này',
+    'Equal-area': 'Đồng diện tích',
+    'every region keeps its true size; shapes stretch': 'mọi vùng giữ đúng diện tích thật; hình dạng bị kéo giãn',
+    Conformal: 'Đồng góc',
+    'small shapes keep their shape; sizes change': 'hình nhỏ giữ nguyên hình dạng; diện tích thay đổi',
+    'Nearly conformal': 'Gần đồng góc',
+    'angles are off by {angle}° at most': 'góc lệch tối đa {angle}°',
+    Neither: 'Không thuộc loại nào',
+    'sizes and shapes both change, traded against each other':
+        'cả diện tích lẫn hình dạng đều thay đổi, đánh đổi lẫn nhau',
+    'Your projection': 'Phép chiếu của bạn',
+    'Pick a world map, or any projected CRS by its EPSG or ESRI code, WKT or PROJ string. PROJ draws its graticule and a grid of circles that are all the same size on the ground, over the area the CRS is defined for, so the shapes the circles take show what the projection stretches. Click the map to measure the distortion at that point.':
+        'Chọn một bản đồ thế giới, hoặc bất kỳ CRS phẳng nào theo mã EPSG hoặc ESRI, WKT hoặc chuỗi PROJ. PROJ vẽ lưới kinh vĩ tuyến của nó và một lưới các vòng tròn có cùng kích thước trên mặt đất, trên vùng mà CRS được định nghĩa, nên hình dạng mà các vòng tròn mang cho thấy phép chiếu kéo giãn những gì. Nhấp vào bản đồ để đo độ biến dạng tại điểm đó.',
+    PROJECTION: 'PHÉP CHIẾU',
+    'Your own': 'Của riêng bạn',
+    'OR ANY PROJECTED CRS: A CODE, WKT OR PROJ STRING': 'HOẶC BẤT KỲ CRS PHẲNG NÀO: MỘT MÃ, WKT HOẶC CHUỖI PROJ',
+    'Draw with PROJ': 'Vẽ bằng PROJ',
+    "The circles are geodesic circles, every point the same distance from the centre on the ellipsoid, from PROJ's geodesic.h. A code brings its area of use from the EPSG or ESRI registry; a PROJ string carries none, so the whole world is drawn.":
+        'Các vòng tròn là vòng tròn trắc địa, mọi điểm cách tâm cùng một khoảng trên ellipsoid, từ geodesic.h của PROJ. Một mã mang theo phạm vi sử dụng của nó từ sổ đăng ký EPSG hoặc ESRI; một chuỗi PROJ không mang theo gì, nên cả thế giới được vẽ.',
+    "{name} with Tissot's circles": '{name} với các vòng tròn Tissot',
+    'No reading there: {error}': 'Không đọc được ở đó: {error}',
+    'At {place}: areas {areal}, angles off by up to {angle}°, north-south {meridian}, east-west {parallel}':
+        'Tại {place}: diện tích {areal}, góc lệch tới {angle}°, bắc–nam {meridian}, đông–tây {parallel}',
+    'Click the map to measure the distortion at that point.': 'Nhấp vào bản đồ để đo độ biến dạng tại điểm đó.',
+    'area scale at the circle centres': 'tỉ lệ diện tích tại tâm các vòng tròn',
+    'circle diameter on the ground, {spacing}': 'đường kính vòng tròn trên mặt đất, {spacing}',
+    'Drawn over its area of use: {name}': 'Vẽ trên phạm vi sử dụng của nó: {name}',
+    'A PROJ string carries no area of use, so the whole world is drawn.':
+        'Một chuỗi PROJ không mang theo phạm vi sử dụng, nên cả thế giới được vẽ.',
+    'Draw a projection to see its graticule and circles.':
+        'Vẽ một phép chiếu để xem lưới kinh vĩ tuyến và các vòng tròn của nó.',
+    "A shapefile's .prj, UTM zone 35N": 'File .prj của một shapefile, múi UTM 35N',
+    'EPSG:27700, the British National Grid': 'EPSG:27700, British National Grid',
+    'NAD27, the old North American datum': 'NAD27, datum Bắc Mỹ cũ',
+    "EPSG:2180, Poland's grid, northing first": 'EPSG:2180, lưới tọa độ của Ba Lan, tọa độ bắc trước',
+    'A PROJ string, which carries no names': 'Một chuỗi PROJ, không mang theo tên nào',
+    'ESRI WKT, as in a .prj': 'ESRI WKT, như trong một file .prj',
+    'PROJ string': 'Chuỗi PROJ',
+    'Area of use on a world frame': 'Phạm vi sử dụng trên khung thế giới',
+    'EVERY PATH PROJ KNOWS TO {target}': 'MỌI ĐƯỜNG CHUYỂN ĐỔI PROJ BIẾT TỚI {target}',
+    ACCURACY: 'ĐỘ CHÍNH XÁC',
+    'IN THIS BUILD': 'TRONG BẢN BUILD NÀY',
+    'runs, a ballpark shift': 'chạy được, dịch chuyển ước chừng',
+    runs: 'chạy được',
+    'needs {grids}': 'cần {grids}',
+    'and {count} more': 'và {count} file khác',
+    'At {place}, proj_trans runs: {name}. {count} path can run in this build.':
+        'Tại {place}, proj_trans chạy: {name}. {count} đường chuyển đổi chạy được trong bản build này.',
+    'At {place}, proj_trans runs: {name}. {count} paths can run in this build.':
+        'Tại {place}, proj_trans chạy: {name}. {count} đường chuyển đổi chạy được trong bản build này.',
+    '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':
+        '{count} trên {total} cần một file lưới. Bản build này không mang theo file nào và không tải chúng về được, nên PROJ chạy đường chuyển đổi tốt nhất mà nó có thể thay thế, thường là qua WGS 84, với độ chính xác thấp hơn.',
+    'OR SEARCH THE REGISTRY BY NAME OR CODE': 'HOẶC TÌM TRONG SỔ ĐĂNG KÝ THEO TÊN HOẶC MÃ',
+    'Nothing in the registry matches.': 'Không có gì trong sổ đăng ký khớp.',
+    'No match': 'Không khớp',
+    '{name}, {share} match': '{name}, khớp {share}',
+    '{name}: nothing in the registry matches': '{name}: không có gì trong sổ đăng ký khớp',
+    'no datum': 'không có datum',
+    'ellipsoid {name}': 'ellipsoid {name}',
+    'WHERE IT APPLIES, FROM {source}': 'NƠI ÁP DỤNG, TỪ {source}',
+    'WHERE IT APPLIES': 'NƠI ÁP DỤNG',
+    '{west} to {east}, {south} to {north}.': '{west} đến {east}, {south} đến {north}.',
+    'No area of use: the definition carries none and no registry entry matches it well enough.':
+        'Không có phạm vi sử dụng: định nghĩa không mang theo phạm vi nào và không mục nào trong sổ đăng ký khớp đủ tốt.',
+    'AXES, IN ORDER': 'CÁC TRỤC, THEO THỨ TỰ',
+    'North comes first, as EPSG defines this CRS. Software that assumes x, y swaps the two; proj_normalize_for_visualization puts east first for maps.':
+        'Bắc đứng trước, như EPSG định nghĩa CRS này. Phần mềm mặc định x, y sẽ hoán đổi hai trục; proj_normalize_for_visualization đặt đông trước cho bản đồ.',
+    "A shapefile's .prj names no EPSG code. Paste one, or any WKT, PROJJSON, PROJ string or code, and PROJ matches it against its copy of the EPSG registry: the code, where the CRS applies, its axis order, the same CRS in four formats, and every transformation path to a second CRS with its accuracy. proj4js, the JavaScript port, knows only the CRSs you define with proj4.defs() and the few it predefines, so it has no registry to match a .prj against.":
+        'File .prj của một shapefile không nêu mã EPSG nào. Hãy dán một file, hoặc bất kỳ WKT, PROJJSON, chuỗi PROJ hay mã nào, và PROJ đối chiếu nó với bản sao sổ đăng ký EPSG của mình: mã, nơi CRS áp dụng, thứ tự trục của nó, cùng CRS đó ở bốn định dạng, và mọi đường chuyển đổi sang một CRS thứ hai cùng độ chính xác. proj4js, bản port JavaScript, chỉ biết các CRS bạn định nghĩa bằng proj4.defs() và vài CRS nó định nghĩa sẵn, nên nó không có sổ đăng ký nào để đối chiếu một file .prj.',
+    'A .PRJ, WKT, PROJJSON, PROJ STRING OR CODE': 'MỘT FILE .PRJ, WKT, PROJJSON, CHUỖI PROJ HOẶC MÃ',
+    'Open a .prj file': 'Mở một file .prj',
+    'TRANSFORM TO': 'CHUYỂN ĐỔI SANG',
+    'Identify with PROJ': 'Nhận diện bằng PROJ',
+    'THE SAME CRS AS': 'CÙNG CRS ĐÓ DẠNG',
+    'PROJ cannot write this CRS in that format.': 'PROJ không ghi được CRS này ở định dạng đó.',
+    'No path to {target}: {error}': 'Không có đường chuyển đổi tới {target}: {error}',
+    'PROJ {proj}, EPSG registry {epsg} of {date}: {count} EPSG CRSs and {others} from ESRI, IAU, IGNF and others in proj.db.':
+        'PROJ {proj}, sổ đăng ký EPSG {epsg} ngày {date}: {count} CRS EPSG và {others} từ ESRI, IAU, IGNF cùng các nguồn khác trong proj.db.',
+    'Identify a CRS to see its code, where it applies, its axes and every path to another CRS.':
+        'Nhận diện một CRS để xem mã của nó, nơi nó áp dụng, các trục và mọi đường chuyển đổi sang CRS khác.',
+    'London (Heathrow)': 'London (Heathrow)',
+    'Singapore (Changi)': 'Singapore (Changi)',
+    'Sydney (SYD)': 'Sydney (SYD)',
+    'pick two different places': 'chọn hai nơi khác nhau',
+    'The shortest route between two cities is a geodesic on the ellipsoid. On Mercator it bends toward the pole, while the straight line there is the route that keeps one compass heading, and that one is longer. Pick two cities: PROJ measures both routes on the WGS 84 ellipsoid and draws them on three maps.':
+        'Đường ngắn nhất giữa hai thành phố là một đường trắc địa trên ellipsoid. Trên Mercator nó cong về phía cực, còn đường thẳng ở đó là đường giữ nguyên một hướng la bàn, và đường đó dài hơn. Hãy chọn hai thành phố: PROJ đo cả hai đường trên ellipsoid WGS 84 và vẽ chúng trên ba bản đồ.',
+    FROM: 'TỪ',
+    TO: 'ĐẾN',
+    'Draw both routes': 'Vẽ cả hai đường',
+    "The shortest route comes from geod_inverse, Charles Karney's algorithm, which PROJ carries as geodesic.h. The constant heading, a rhumb line, is the straight line between the two cities on ellipsoidal Mercator, which PROJ unprojects point by point.":
+        'Đường ngắn nhất đến từ geod_inverse, thuật toán của Charles Karney, mà PROJ mang theo dưới dạng geodesic.h. Hướng không đổi, một đường tà hành, là đường thẳng giữa hai thành phố trên Mercator ellipsoid, mà PROJ chiếu ngược từng điểm một.',
+    'shortest, leaving on {departure} and arriving on {arrival}':
+        'ngắn nhất, khởi hành theo hướng {departure} và đến theo hướng {arrival}',
+    'at one heading, {heading} all the way': 'theo một hướng, {heading} suốt chặng đường',
+    '{share} longer at one heading': 'dài hơn {share} khi đi theo một hướng',
+    'CENTRED ON {place}': 'LẤY {place} LÀM TÂM',
+    'A GLOBE OVER THE MIDPOINT': 'QUẢ ĐỊA CẦU TRÊN ĐIỂM GIỮA',
+    'The solid line is the shortest route and the dashed one keeps a single heading. On Mercator the dashed line is straight; centred on {place}, an azimuthal equidistant map, the solid one is. The shortest route reaches {latitude} at its farthest from the equator.':
+        'Đường liền là đường ngắn nhất và đường nét đứt giữ một hướng duy nhất. Trên Mercator, đường nét đứt là đường thẳng; trên bản đồ phương vị đẳng cự lấy {place} làm tâm, đường liền là đường thẳng. Đường ngắn nhất đạt tới {latitude} ở điểm xa xích đạo nhất.',
+    'Pick two cities to draw the shortest route and the constant heading.':
+        'Chọn hai thành phố để vẽ đường ngắn nhất và đường giữ hướng không đổi.',
+};

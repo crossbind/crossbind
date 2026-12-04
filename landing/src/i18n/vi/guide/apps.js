@@ -1,0 +1,109 @@
+// The guide's "Apps" page (src/guide/pages/apps.js) in Vietnamese, keyed by its English.
+export default {
+    Apps: 'Ứng dụng',
+    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
+        'Build một trang cùng code C++ hoặc Rust mà nó import thành một ứng dụng cho macOS, Linux, Windows, iOS và Android, không có Node.js và không có engine trình duyệt bên trong.',
+    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind build một trang và code native mà nó import thành một ứng dụng cho macOS, Linux, Windows, iOS và Android. Trang chạy trong webview của hệ thống; code C++ và Rust chạy native trong chính process của ứng dụng, không có Node.js và không có engine trình duyệt riêng.',
+    Setup: 'Thiết lập',
+    'Start from the template:': 'Bắt đầu từ template:',
+    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
+        'Hoặc, trong một dự án có sẵn, cài app host và đặt môi trường runtime thành `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'Cấu hình của công cụ có [`crossbind()`](/guide/bundler-plugins/), như với trình duyệt, và `crossbind app` chạy công cụ đó: Vite, Rsbuild, Rspack, webpack, Next.js (bản export tĩnh của nó), Rollup hoặc Rolldown. Một script esbuild hoặc Bun, vốn không có file cấu hình nào cho thấy, chạy theo cách mà `app.build` trong `crossbind.config.js` nêu. Code C++ nằm trong `src/native`, và trang import các file header của nó như một trang web:',
+    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
+        'Mọi lời gọi, `new` và lần đọc property đều trả về promise, như trong một [worker](/guide/threading/) trên trình duyệt. Một object nằm trong process của ứng dụng chừng nào trang còn giữ handle của nó, và một lỗi giữ nguyên các trường riêng của nó, như `code`.',
+    'Develop and build': 'Phát triển và build',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'Mở ứng dụng của máy này trên dev server của công cụ, hoặc trên dev server riêng của crossbind với Rollup, Rolldown và một lệnh `app.build`, vốn không có dev server. Sửa trang sẽ tải lại nó; sửa code native sẽ build lại ứng dụng và mở lại nó. Console của trang hiển thị trong terminal.',
+    'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
+        'Ghi ứng dụng và những gì cài đặt nó: `dist/<name>.app` và file `.dmg` của nó trên macOS; một thư mục, file `.tar.gz` và file `.deb` của nó trên Linux.',
+    'The Linux app for x64 and arm64, from a Mac too.': 'Ứng dụng Linux cho x64 và arm64, kể cả từ máy Mac.',
+    'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.':
+        'Ứng dụng Windows cho x64 và arm64, mỗi bản kèm file `.zip` và `-setup.exe`, kể cả từ máy Mac hoặc Linux.',
+    'Opens the app in the iOS Simulator on the dev server.': 'Mở ứng dụng trong iOS Simulator trên dev server.',
+    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.":
+        'Mở ứng dụng trên iPhone hoặc iPad đang kết nối, được Xcode ký cho team của ứng dụng (một Personal Team miễn phí cũng được). Điện thoại truy cập dev server qua cáp.',
+    "Writes the app's Xcode project, `dist/<name>-ios/`.": 'Ghi dự án Xcode của ứng dụng, `dist/<name>-ios/`.',
+    'Installs the app on the attached Android device or emulator and opens it on the dev server.':
+        'Cài ứng dụng lên thiết bị hoặc emulator Android đang kết nối và mở nó trên dev server.',
+    "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key.":
+        'Ghi dự án Gradle của ứng dụng và file `.apk` release của nó, và một file `.aab` khi có khóa tải lên.',
+    "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
+        'Template có một script npm cho mỗi lệnh: `npm run dev`, `npm run build:windows`, `npm run dev:android` và tương tự. Ứng dụng macOS được build bằng công cụ dòng lệnh của Xcode, ứng dụng iOS bằng Xcode. Ứng dụng Linux, Windows và Android được build trong các image Docker của crossbind trên máy này, dưới runner mặc định hoặc `RUNNER=DOCKER_EXEC`; một runner [từ xa](/guide/remote-builds/) hoặc runner cục bộ không build được chúng.',
+    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code.":
+        'Một dự án cũng có thể là một trang web. Hãy bỏ `target.runtimeEnv` khỏi `crossbind.config.js` và khai báo một bản build WebAssembly của mỗi dependency: khi đó `crossbind app build` tạo ứng dụng, còn bản build riêng của công cụ, như `vite build`, tạo trang web. `process.env.CROSSBIND_APP_PLATFORM` phân biệt chúng: nó là undefined trên web, nên bản build web bỏ qua code của các ứng dụng.',
+    'What the app does for the page': 'Ứng dụng làm gì cho trang',
+    "The page imports the app's own functions from `crossbind/app`, and the app's C++ reaches them by name with `invoke()` from `<crossbind/extension.h>`:":
+        'Trang import các hàm riêng của ứng dụng từ `crossbind/app`, và code C++ của ứng dụng gọi chúng theo tên bằng `invoke()` từ `<crossbind/extension.h>`:',
+    "**Files:** open and message dialogs everywhere, save dialogs on the desktop, and the app's own data, cache and log folders.":
+        '**File:** hộp thoại mở file và thông báo ở mọi nơi, hộp thoại lưu file trên desktop, và các thư mục dữ liệu, cache và log riêng của ứng dụng.',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
+        '**Nơi nó chạy:** `device` cho trang biết nền tảng, kiến trúc, thiết bị là điện thoại, máy tính bảng hay desktop, và phiên bản của hệ thống, ngay khi trang khởi động.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
+        '**Shell:** mở một liên kết trong trình duyệt mặc định, mở một file trong ứng dụng mặc định của nó ở nơi `app.openPath` cho phép, hiện một file trong thư mục của nó, chuyển một file vào thùng rác.',
+    "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
+        '**Menu, biểu tượng khay hệ thống và thông báo** trên desktop. Các cú nhấp của chúng đến trang dưới dạng sự kiện, và các sự kiện mà code C++ của ứng dụng phát ra cũng vậy.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
+        '**Liên kết và một instance:** `app.urlSchemes` mở ứng dụng từ các liên kết riêng của nó, và `app.singleInstance` chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
+        '**Thiết bị:** camera, micro và vị trí đến được trang qua chính các API của web, khi `app.permissions` nêu lý do cho từng thứ.',
+    'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
+        '[Tài liệu tham khảo](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) liệt kê nền tảng nào có hàm nào.',
+    Extensions: 'Extension',
+    "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.":
+        'Một extension là một package cung cấp cho trang thêm các hàm của ứng dụng. `crossbind add <package>` cài một extension và khai báo nó trong `crossbind.config.js`; host của ứng dụng build code native của nó vào.',
+    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
+        '[{name}](https://www.npmjs.com/package/{name}): {summary}',
+    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
+        'Mọi extension đều mang từ khóa npm [crossbind-extension]({search}), kể cả các extension của crossbind, và crossbind chưa xét duyệt các extension do người khác phát hành. `{create} -- my-extension Extension` khởi tạo một extension của riêng bạn. [Extension](/guide/extensions/) chỉ cách dùng và viết một extension, và [danh mục]({catalog}) liệt kê các extension của crossbind.',
+    Configuration: 'Cấu hình',
+    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
+        'Key `app` của `crossbind.config.js` mô tả ứng dụng. Mọi key đều là tùy chọn:',
+    "The name the app shows: its window's title, its menus, the label under its icon.":
+        'Tên mà ứng dụng hiển thị: tiêu đề cửa sổ, các menu, nhãn bên dưới biểu tượng của nó.',
+    'The bundle id on Apple platforms, the application id on Android.':
+        'Bundle id trên các nền tảng Apple, application id trên Android.',
+    "A square PNG, best at 1024 × 1024, made into each platform's icon.":
+        'Một ảnh PNG vuông, tốt nhất là 1024 × 1024, được chuyển thành biểu tượng của từng nền tảng.',
+    "The first desktop window's size and limits, `resizable`, `fullscreen` and `titleBar` (which lays a macOS page under the title bar's buttons), and every window's `backgroundColor`.":
+        'Kích thước và giới hạn của cửa sổ desktop đầu tiên, `resizable`, `fullscreen` và `titleBar` (đặt trang macOS bên dưới các nút của thanh tiêu đề), và `backgroundColor` của mọi cửa sổ.',
+    'The category macOS and Linux menus list the app under, and the line its About panel shows.':
+        'Danh mục mà menu của macOS và Linux xếp ứng dụng vào, và dòng mà bảng About của nó hiển thị.',
+    'The schemes whose links open the app.': 'Các scheme có liên kết mở ứng dụng.',
+    'Hands a second launch to the app that runs.': 'Chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
+    'The reason the app gives for the camera, the microphone and the location.':
+        'Lý do mà ứng dụng đưa ra cho camera, micro và vị trí.',
+    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
+        'Những nơi mà `shell.openPath` của trang được mở file: `data`, `cache` và `logs` (các thư mục của ứng dụng), và `picked` (những gì một hộp thoại đã chọn).',
+    nowhere: 'không ở đâu cả',
+    'Where a desktop app finds its updates, and the public key that checks them.':
+        'Nơi ứng dụng desktop tìm các bản cập nhật, và khóa công khai dùng để kiểm tra chúng.',
+    'The Apple team that signs an iOS app.': 'Team Apple ký ứng dụng iOS.',
+    Distribute: 'Phân phối',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
+        '`crossbind app build` ghi những gì cài đặt một ứng dụng desktop bên cạnh nó, và `crossbind app upload <store>` build ứng dụng và gửi nó tới người kiểm thử của một cửa hàng: `app-store` tới App Store Connect và TestFlight, `google-play` tới một kênh thử nghiệm của Google Play, và `github` gửi trình cài đặt và bản cập nhật của ứng dụng desktop tới một bản phát hành nháp trên GitHub; sau đó `crossbind app release <store>` đưa nó tới mọi người. Mỗi cửa hàng có trang riêng:',
+    '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
+        '[Trình cài đặt và ký số](/guide/installers/): ảnh đĩa, package Debian và chương trình cài đặt, và các khóa ký ứng dụng macOS hoặc Windows.',
+    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
+        '[Cập nhật](/guide/updates/): một ứng dụng desktop tự cập nhật, với các bản cập nhật chỉ do khóa của bạn ký.',
+    '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
+        '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) và [GitHub Releases](/guide/github-releases/): mỗi nơi một lệnh, từ máy của bạn hoặc từ CI.',
+    '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
+        '[winget và Microsoft Store](/guide/winget-microsoft-store/): cả hai đều lấy chương trình cài đặt Windows từ một bản phát hành trên GitHub.',
+    "Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind's.":
+        'Mỗi cửa hàng là một publisher do một [extension](/guide/extensions/) thêm vào; một extension của bạn có cùng tên sẽ thay thế extension của crossbind.',
+    Size: 'Kích thước',
+    "No browser engine ships inside, so an app stays small: see [the sample app's sizes](/guide/performance/#size).":
+        'Không có engine trình duyệt nào bên trong, nên ứng dụng vẫn nhỏ: xem [kích thước của ứng dụng mẫu](/guide/performance/#size).',
+    Limits: 'Giới hạn',
+    '**Vite** for the page.': '**Vite** cho trang.',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
+        '**macOS 11, iOS 15.1 và Android 13** trở lên: iOS chỉ trên arm64, Android trên arm64-v8a và x86_64 với Android System WebView 116 trở lên.',
+    '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
+        '**Linux** cần một hệ thống glibc có WebKitGTK 4.1, bản phát hành 2.40 trở lên. **Windows** cần WebView2 Runtime, thứ có sẵn trong Windows 11.',
+    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) lists what is still unchecked on each platform.':
+        '**Chưa phải mọi thứ đều đã được kiểm tra ở mọi nơi:** ký bằng một Developer ID thật và notarize, ký trên Windows bằng dịch vụ khóa trên cloud, build trên máy Windows và một số hàm desktop trên Linux và Windows. [Tài liệu tham khảo](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) liệt kê những gì vẫn chưa được kiểm tra trên từng nền tảng.',
+    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).':
+        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) là template: một trang, code C++ và một thư viện build sẵn, với một script cho mọi nền tảng. Tài liệu tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).',
+};
