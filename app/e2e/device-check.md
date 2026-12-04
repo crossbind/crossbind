@@ -48,6 +48,65 @@ otherwise is written down with what it showed.
    lists the project opened in 2; once the project asked for the camera and its user allowed it, Camera reads Allowed
    with Revoke. Clear data… asks before it clears.
 
+## A preview, with the device-check project
+
+`e2e/app-device-check` is a project for these steps: a block of controls for each check with a line under it that says
+what happened, and at the bottom a log of every line with its time, which Select the log selects to copy and send. In a
+preview from a dev server the same lines show in the terminal that runs it. On a computer on the phone's network, in
+the repository, signed in with `crossbind login` to the account the phone is signed in to:
+
+```sh
+pnpm install
+pnpm --filter @crossbind/e2e-app-device-check run video   # its 60 s video, once; it needs ffmpeg
+cd e2e/app-device-check
+pnpm exec crossbind app preview                           # device-check, from a dev server
+DEVICE_CHECK_PROJECT=2 pnpm exec crossbind app preview    # device-check-2, in a second terminal, for 10 and 11
+pnpm exec crossbind app preview --cloud                   # a snapshot of device-check, for 12
+```
+
+1. In Projects, open device-check: the page shows device-check, its origin, and "6 * 7 = 42, from the project's C++",
+   its native code's answer. The Preview label at the top of the screen stays above everything in the steps below.
+2. Storage: press Save a note, then Read: localStorage, IndexedDB and OPFS each hold the note.
+3. Camera: press Camera on: the app asks "Allow “device-check” to use the camera?" with Don't Allow and Allow. Allow it,
+   and the phone's own question the first time: the camera shows small. Camera off stops it.
+4. Location: press Where am I: the app asks "Allow “device-check” to use your location?", then the phone's own question
+   the first time, and the line reads "a position came, accurate to" a number of metres.
+5. Over the page: press Cover the screen: the page turns blue and the Preview label stays above it. Tap the label: its
+   menu opens there, with the project's name, the account and where it runs, then Reload, Permissions…, Clear this
+   project's data… and Close preview. Leave the menu, by Cancel on Android and by a tap outside it on an iPhone, and
+   press Close. Press Full screen: a phone's web view has no full screen for an element, which the line says, on
+   Android as "no full screen: TypeError".
+6. Video: play the first video and press Seek to the middle: the line reads "seeked, in the page: at 30.0 s of 60.0 s",
+   with what is buffered and seekable. Play the second, which has no playsinline: on an iPhone it plays full screen,
+   with the Preview label above the player. Pick a video plays one of the phone's own.
+7. Ranges: Read 64 KB from the middle reads 206, 65536 bytes, the Content-Range and the time; Read it whole, 200 and
+   the file's size.
+8. Dialogs: alert(), confirm(), prompt() and A message dialog each show, and the line says what each answered. Press
+   alert() again and leave it up: on an iPhone, tap the Preview label above it and press Close preview; on Android,
+   Back closes the dialog first, and the next Back the preview. Then Learn's 6.1 A dialog shows its own dialog at Run.
+9. Files: Any file and An image each open the system's picker; with a file chosen the line names it and its size, and
+   closed with none it reads "the picker closed with no file". On Android, with a picker up, save `index.html` in the
+   project, which reloads the page from its dev server: the app comes back to the front with the picker gone, and a
+   file chosen on the page that came is named in its line.
+10. A second project: open device-check-2. Read: each store holds nothing. Camera on: the app asks again, for
+    device-check-2. In the label's menu, Permissions… shows the project's name with Camera on; turn it off and close
+    Permissions, by Done on Android: the page loads again, its camera off.
+11. Clear: in device-check-2's menu, Clear this project's data… asks "Remove what “device-check-2” keeps on this device:
+    its storage and its permissions?", with Cancel and Clear. Clear: the preview closes on Settings, whose Project data
+    lists device-check and no longer device-check-2. Open each and Read: device-check-2 holds nothing, device-check its
+    note.
+12. A snapshot, away from the computer's network: open device-check's snapshot. The first video plays and seeks, Ranges
+    reads as in 7, and the phone's count of mobile data rises by about the video's size, 8 MB, not a gigabyte.
+
+On a Mac, with the Mac App Store build:
+
+13. The project's question is a sheet of the preview's window, where Return presses Don't Allow. Clear's question:
+    Return and Escape press Cancel.
+14. The Preview menu in the menu bar: Permissions lists each kind answered, with its check mark; one turned the other
+    way, the page loads again.
+15. Files: with Any file's panel up, press Close preview in the Preview menu, then open the project again and with the
+    panel up press Reload: the panel goes with the page each time.
+
 ## Android's Back
 
 Each step twice: by the gesture, a swipe in from the screen's side, and by the button, with the system's three-button
@@ -65,7 +124,8 @@ navigation turned on in its settings.
 6. In the Playground, add `location.assign('/');` at the end of `main.js` and press Run, then Reset and Discard. At
    Learn's root, write down how many Backs leave the app: the emulator's run left at the first, with the page's history
    holding the entries of its frame's navigations, which no touch of its user's made.
-7. Open the preview of a project whose page has a text field, and tap the field so that the keyboard comes up: the
+7. Open the preview of a project whose page has a text field, as device-check's A field (the part above), and tap the
+   field so that the keyboard comes up: the
    first Back takes the keyboard down, and the project's page and the pill stay; the next Back closes the preview, or
    goes back to the project's page before where it has one. Tap the field between the two, and the second Back takes
    the keyboard down again.
