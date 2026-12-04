@@ -1,0 +1,95 @@
+// The /extensions/ page (src/pages/extensions.js) in Russian, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: 'Расширения',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'Всё, что нужно приложению crossbind помимо его страницы: меню, диалоги, установщики, обновления, загрузка в магазины. Замените любое из них или напишите своё.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'Всё, что нужно приложению crossbind помимо его страницы: меню, диалоги, установщики, обновления, загрузка в магазины. Большинство идёт с каждым приложением; остальные добавляйте по мере надобности.',
+    Publishing: 'Публикация',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'Загружает приложение для iOS или macOS в App Store Connect для TestFlight и App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Отправляет Android-бандл в трек Google Play как черновик или поэтапное развёртывание',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Отправляет MSIX-пакеты и страницу приложения для Windows в Microsoft Store через API отправки Partner Center',
+    "Puts a desktop app's installers and update on a GitHub release":
+        'Размещает установщики и обновление десктопного приложения в релизе на GitHub',
+    'Installers and updates': 'Установщики и обновления',
+    'A macOS disk image, which is also what Apple notarizes': 'Образ диска macOS, который Apple также нотаризует',
+    'A Windows setup program, which a Windows app updates itself from':
+        'Программа установки Windows, из которой приложение для Windows обновляет само себя',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK':
+        'Пакет Debian для Linux, чьи зависимости приносят WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from':
+        'Архив для Linux, из которого приложение для Linux обновляет само себя',
+    'A Windows zip, for those who take no setup program':
+        'Zip-архив для Windows\u00a0— для тех, кто не берёт программу установки',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'MSIX-пакет приложения для Windows\u00a0— для Microsoft Store или для раздачи с подписью',
+    "A desktop app's own updates, each checked against its Ed25519 signature":
+        'Собственные обновления десктопного приложения, каждое с проверкой подписи Ed25519',
+    System: 'Система',
+    'Open and message dialogs everywhere, save dialogs on the desktop':
+        'Диалоги открытия и сообщений везде, диалоги сохранения на десктопе',
+    "The app's menus and context menus, the tray icon and system notifications":
+        'Меню и контекстные меню приложения, значок в трее и системные уведомления',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'Открывает адреса и файлы вне приложения, показывает их в файловом менеджере, перемещает в корзину',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'Текст системного буфера обмена: чтение и запись, когда система разрешает это приложению',
+    '{summary}. Add it with `crossbind add`': '{summary}. Добавьте его командой `crossbind add`',
+    'Tells a desktop page when the system sleeps and wakes':
+        'Сообщает десктопной странице, когда система засыпает и просыпается',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'Кнопка «Назад» в Android, которую страница перехватывает, пока показывает то, что «Назад» закрывает',
+    'Links and launches': 'Ссылки и запуск',
+    'URL schemes and, on a phone, the https links of your sites': 'URL-схемы и, на телефоне, https-ссылки ваших сайтов',
+    'The files the system opens the app with': 'Файлы, с которыми система открывает приложение',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'Оставляет десктопное приложение в одном экземпляре и передаёт последующие запуски уже работающему',
+    "The quick actions of a phone app's icon": 'Быстрые действия значка приложения на телефоне',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'Handoff в iOS и macOS для пользовательских действий, которые страница задаёт и продолжает',
+    'Page behavior': 'Поведение страницы',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'Загружает страницы приложения и указанные в нём источники и открывает в браузере другие ссылки, по которым переходит пользователь',
+    'What a page may use, such as the camera and the microphone':
+        'Что может использовать страница, например камеру и микрофон',
+    "The system's picker for a page's file input, on macOS and Android":
+        'Системный выбор файлов для поля выбора файла на странице, в macOS и Android',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'Куда попадают загрузки страницы: с вопросом в macOS, iOS и Android и с сохранением в «Загрузки» в Linux',
+    "A page's alert, confirm and prompt, as the system's dialogs":
+        'alert, confirm и prompt страницы в виде системных диалогов',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'Пути файлов, перетащенных на десктопную страницу, которые веб-страница никогда не получает',
+    "A page that behaves as an app's own view, not as a web page":
+        'Страница, которая ведёт себя как собственное представление приложения, а не как веб-страница',
+    'Navigator.geolocation on macOS, which WKWebView leaves out':
+        'Navigator.geolocation в macOS, которого нет в WKWebView',
+    'Package sources': 'Источники пакетов',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'Пакеты C и C++ из ConanCenter, каждый собирается тулчейном той целевой платформы, с которой он линкуется',
+    Languages: 'Языки',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'Rust так, как его делает доступным crossbind: файлы .rs, импорты cargo:, packages.cargo и пакеты cargo',
+    Integrations: 'Интеграции',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'crossbind() в списке плагинов Vite: для веб-сборки, сборки приложения и предпросмотра',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'crossbind() в списках плагинов Rollup и Rolldown',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'crossbind() в списках плагинов webpack и Rspack, включая его загрузчик и middleware dev-сервера',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'crossbind() в списке плагинов Rsbuild, включая middleware и заголовки dev-сервера',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'crossbind() в списках плагинов esbuild и Bun, для веб-сборки',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'crossbind(config) вокруг конфигурации Metro для React Native и Expo, включая экспорт для веба',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'crossbind(nextConfig) вокруг конфигурации Next.js, под Turbopack или webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'Приложения React Native и Expo: их нативный модуль, их сборки и "plugins": ["crossbind"] в конфигурации Expo',
+    '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Вы можете заменить любое из них, обойтись без какого-то или написать своё: [руководство](/guide/extensions/) показывает как. Каждое расширение, включая эти, несёт ключевое слово npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension); crossbind не проверяет расширения, которые публикуют другие.',
+};

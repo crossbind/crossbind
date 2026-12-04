@@ -1,0 +1,74 @@
+// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Russian, keyed by its English.
+export default {
+    'Threads and workers': 'Потоки и worker',
+    'st versus mt, useWorker, and the COOP/COEP headers production needs.':
+        'st и mt, useWorker и заголовки COOP/COEP, которые нужны в продакшене.',
+    "Two independent switches: `runtime: 'st' | 'mt'` is a build-time choice of threads inside the wasm module, and `useWorker` a runtime choice of the JavaScript thread the module runs on. Use either, both or neither.":
+        "Два независимых переключателя: `runtime: 'st' | 'mt'`\u00a0— это выбор во время сборки, есть ли потоки внутри wasm-модуля, а `useWorker`\u00a0— выбор во время выполнения, в каком потоке JavaScript работает модуль. Используйте любой из них, оба или ни одного.",
+    'The two axes': 'Две оси',
+    "runtime: 'st'": "runtime: 'st'",
+    "runtime: 'mt'": "runtime: 'mt'",
+    '`useWorker: true`, the browser default': '`useWorker: true`, по умолчанию в браузере',
+    'wasm in one Web Worker, main thread stays free': 'wasm в одном Web Worker, главный поток остаётся свободным',
+    'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':
+        'wasm в worker, pthreads запускаются оттуда: нужны COOP/COEP; OPFS включена по умолчанию',
+    'wasm on the main thread, synchronous calls': 'wasm в главном потоке, синхронные вызовы',
+    'pthreads through `SharedArrayBuffer` on the main thread: needs COOP/COEP':
+        'pthreads через `SharedArrayBuffer` в главном потоке: нужны COOP/COEP',
+    'You want': 'Вам нужно',
+    Pick: 'Выбирайте',
+    'The quickest path to C++ in the browser': 'Самый быстрый путь к C++ в браузере',
+    '`st`, the defaults': '`st`, значения по умолчанию',
+    'Synchronous calls from the page': 'Синхронные вызовы со страницы',
+    'Persistent storage in the browser (OPFS)': 'Постоянное хранилище в браузере (OPFS)',
+    '`mt`, with the default worker': '`mt` с worker по умолчанию',
+    'CPU-bound parallelism (image, geo, crypto)':
+        'Параллельные вычисления на процессоре (изображения, геоданные, криптография)',
+    'Cloudflare Workers, Deno Deploy, Vercel Edge': 'Cloudflare Workers, Deno Deploy, Vercel Edge',
+    '`st` only, with no worker': 'только `st`, без worker',
+    'React Native': 'React Native',
+    'always `mt`; no host configuration needed': 'всегда `mt`; настройка хостинга не нужна',
+    'Turning on multithreading': 'Включение многопоточности',
+    'If any dependency is `mt`, your project becomes `mt` too: a multithreaded library cannot be used single-threaded.':
+        'Если какая-то зависимость `mt`, ваш проект тоже становится `mt`: многопоточную библиотеку нельзя использовать в однопоточном режиме.',
+    'The COOP/COEP requirement': 'Требование COOP/COEP',
+    'Multithreaded wasm needs `SharedArrayBuffer`, which browsers gate behind cross-origin isolation. Your host has to send two response headers:':
+        'Многопоточному wasm нужен `SharedArrayBuffer`, который браузеры открывают только при изоляции между источниками. Ваш хостинг должен отправлять два заголовка ответа:',
+    'Without them `SharedArrayBuffer` is undefined and init fails quietly. Check it from the console on the deployed page:':
+        'Без них `SharedArrayBuffer` не определён, и инициализация молча завершается неудачей. Проверьте это в консоли развёрнутой страницы:',
+    Host: 'Хостинг',
+    'Where the headers go': 'Куда идут заголовки',
+    'Vite dev server and preview': 'Dev-сервер и preview Vite',
+    'sent by `crossbind()`': 'отправляет `crossbind()`',
+    'Webpack and Rspack dev servers': 'Dev-серверы Webpack и Rspack',
+    'Rsbuild dev server and preview': 'Dev-сервер и preview Rsbuild',
+    '`next dev` and `next start`': '`next dev` and `next start`',
+    'sent by `crossbind(nextConfig)`': 'отправляет `crossbind(nextConfig)`',
+    Vercel: 'Vercel',
+    'the `headers` array in `vercel.json`': 'массив `headers` в `vercel.json`',
+    'Netlify, Cloudflare Pages': 'Netlify, Cloudflare Pages',
+    'a `_headers` file': 'файл `_headers`',
+    nginx: 'nginx',
+    '`add_header Cross-Origin-Opener-Policy same-origin;` and the COEP twin':
+        '`add_header Cross-Origin-Opener-Policy same-origin;` и такой же для COEP',
+    'Express or your own server': 'Express или ваш собственный сервер',
+    'middleware that sets both on every response': 'middleware, которое задаёт оба заголовка в каждом ответе',
+    'require-corp blocks third-party assets': 'require-corp блокирует сторонние ресурсы',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
+        'Изображения, шрифты и скрипты с других источников перестают загружаться, если они не отправляют `Cross-Origin-Resource-Policy: cross-origin`. Либо перейдите на `Cross-Origin-Embedder-Policy: credentialless`, либо проксируйте эти ресурсы через собственный источник.',
+    'What changes with useWorker': 'Что меняет useWorker',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
+        'Модуль работает в собственном Web Worker, а страница общается с ним через прокси: тот же API, но каждый вызов возвращает промис. Это включено по умолчанию в любом браузере; передайте `useWorker: false`, чтобы оставить модуль в потоке страницы. Всё, что меняется, перечислено в разделе [Режим worker](/guide/runtime-api/#worker).',
+    'Where it does not apply': 'Где это не действует',
+    '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
+        '**Среды edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) не имеют конструктора Worker и `SharedArrayBuffer`: только `st`, а `m.FS`\u00a0— в памяти.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
+        'Сборки **React Native** всегда `mt`, с собственными потоками устройства: заголовки не нужны, а `useWorker` не действует.',
+    '**Node.js** runs `mt` without any host configuration.':
+        '**Node.js** запускает `mt` без какой-либо настройки хостинга.',
+    Pitfalls: 'Подводные камни',
+    '**Works in dev, fails in production.** An `mt` build needs the headers the dev server sends and your host may not. Check `crossOriginIsolated`.':
+        '**Работает при разработке, ломается в продакшене.** Сборке `mt` нужны заголовки, которые отправляет dev-сервер, а ваш хостинг может не отправлять. Проверьте `crossOriginIsolated`.',
+    '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
+        '**Смешанные сборки.** Смешение сборок `mt` и `st` в одном бандле приводит к ошибке потоковой компиляции. После переключения пересоберите с нуля.',
+};

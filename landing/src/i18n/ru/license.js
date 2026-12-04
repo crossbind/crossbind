@@ -1,0 +1,16 @@
+// The /license/ page (src/pages/license.js) in Russian, keyed by its English. The MIT License has no official Russian translation: the English text is the binding one.
+export default {
+    License: 'Лицензия',
+    'crossbind is free under the {name}; each prebuilt library package keeps the license of the library it wraps.':
+        '{name} позволяет бесплатно и свободно использовать crossbind; каждый пакет готовой библиотеки сохраняет лицензию библиотеки, которую он оборачивает.',
+    'MIT License': 'Лицензия MIT',
+    'crossbind is free under the {name} below. Each prebuilt library package keeps the license of the library it wraps, which its page under [Libraries]({libraries}) names.':
+        '{name}, приведённая ниже, позволяет бесплатно и свободно использовать crossbind. Каждый пакет готовой библиотеки сохраняет лицензию библиотеки, которую он оборачивает; её называет страница пакета в разделе [Библиотеки]({libraries}).',
+    '{notice} and crossbind contributors': '{notice} и участники проекта crossbind',
+    'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:':
+        'Данная лицензия разрешает лицам, получившим копию данного программного обеспечения и сопутствующей документации (далее\u00a0— «Программное обеспечение»), безвозмездно использовать Программное обеспечение без ограничений, включая неограниченное право на использование, копирование, изменение, слияние, публикацию, распространение, сублицензирование и/или продажу копий Программного обеспечения, а также лицам, которым предоставляется данное Программное обеспечение, при соблюдении следующих условий:',
+    'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.':
+        'Указанное выше уведомление об авторских правах и данные условия должны быть включены во все копии или значимые части данного Программного обеспечения.',
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.':
+        'ДАННОЕ ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ЯВНО ВЫРАЖЕННЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ ГАРАНТИИ ТОВАРНОЙ ПРИГОДНОСТИ, СООТВЕТСТВИЯ ПО ЕГО КОНКРЕТНОМУ НАЗНАЧЕНИЮ И ОТСУТСТВИЯ НАРУШЕНИЙ, НО НЕ ОГРАНИЧИВАЯСЬ ИМИ. НИ В КАКОМ СЛУЧАЕ АВТОРЫ ИЛИ ПРАВООБЛАДАТЕЛИ НЕ НЕСУТ ОТВЕТСТВЕННОСТИ ПО КАКИМ-ЛИБО ИСКАМ, ЗА УЩЕРБ ИЛИ ПО ИНЫМ ТРЕБОВАНИЯМ, В ТОМ ЧИСЛЕ ПРИ ДЕЙСТВИИ КОНТРАКТА, ДЕЛИКТЕ ИЛИ ИНОЙ СИТУАЦИИ, ВОЗНИКШИМ ИЗ-ЗА ИСПОЛЬЗОВАНИЯ ПРОГРАММНОГО ОБЕСПЕЧЕНИЯ ИЛИ ИНЫХ ДЕЙСТВИЙ С ПРОГРАММНЫМ ОБЕСПЕЧЕНИЕМ.',
+};
