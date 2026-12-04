@@ -402,6 +402,13 @@ test("on a right-to-left page a filled-in value is a run of its own, a list's it
     assert.equal(fillIn(text, values, 'en'), 'Run `npm i @crossbind/port-curl` from [curl](/ports/curl/) on Web, iOS');
 });
 
+// A code block's file name (.github/workflows/winget.yml, C++) is never translated: on a right-to-left page it reads left
+// to right, as the code under it does, or its leading point and trailing signs move to its other end.
+test('on a right-to-left page a code block names its file left to right', () => {
+    const docCode = readFileSync(new URL('../src/guide/DocCode.jsx', import.meta.url), 'utf8');
+    assert.match(docCode, /<span className="ltr" style=\{\{[^}]*\}\}\s*>\s*\{file\}/);
+});
+
 test("a count takes its noun's singular by the language's own rule", () => {
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('en', count)), [false, true, false, false]);
     assert.deepEqual([0, 1, 2, 1.5].map((count) => isSingular('tr', count)), [false, true, false, false]);
