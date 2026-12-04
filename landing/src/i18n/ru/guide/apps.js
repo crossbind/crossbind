@@ -1,0 +1,109 @@
+// The guide's "Apps" page (src/guide/pages/apps.js) in Russian, keyed by its English.
+export default {
+    Apps: 'Приложения',
+    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
+        'Соберите страницу и импортируемый ею C++ или Rust в приложение для macOS, Linux, Windows, iOS и Android\u00a0— без Node.js и без браузерного движка внутри.',
+    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind собирает страницу и импортируемый ею нативный код в приложение для macOS, Linux, Windows, iOS и Android. Страница работает в системном webview, а C++ и Rust выполняются нативно в собственном процессе приложения, без Node.js и без собственного браузерного движка.',
+    Setup: 'Настройка',
+    'Start from the template:': 'Начните с шаблона:',
+    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
+        'Или в существующем проекте установите хост приложения и задайте среду выполнения `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'В конфигурации инструмента есть [`crossbind()`](/guide/bundler-plugins/), как для браузера, а `crossbind app` запускает этот инструмент: Vite, Rsbuild, Rspack, webpack, Next.js (его статический экспорт), Rollup или Rolldown. Скрипт esbuild или Bun, которого не видно ни в одном файле конфигурации, запускается так, как его называет `app.build` в `crossbind.config.js`. C++ лежит в `src/native`, и страница импортирует его заголовочные файлы так же, как веб-страница:',
+    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
+        'Каждый вызов, `new` и чтение свойства возвращают промис, как в браузерном [worker](/guide/threading/). Объект живёт в процессе приложения, пока страница держит его дескриптор, а ошибка сохраняет собственные поля, например `code`.',
+    'Develop and build': 'Разработка и сборка',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'Открывает приложение этой машины на dev-сервере инструмента или на собственном сервере crossbind для Rollup, Rolldown и команды `app.build`, у которых его нет. Правка страницы перезагружает её; правка нативного кода пересобирает приложение и снова его открывает. Консоль страницы выводится в терминал.',
+    'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
+        'Записывает приложение и то, что его устанавливает: `dist/<name>.app` и его `.dmg` на macOS; папку, её `.tar.gz` и `.deb` на Linux.',
+    'The Linux app for x64 and arm64, from a Mac too.': 'Приложение для Linux на x64 и arm64, в том числе с Mac.',
+    'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.':
+        'Приложение для Windows на x64 и arm64, каждое со своим `.zip` и `-setup.exe`, в том числе с Mac или Linux.',
+    'Opens the app in the iOS Simulator on the dev server.': 'Открывает приложение в симуляторе iOS на dev-сервере.',
+    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.":
+        'Открывает приложение на подключённом iPhone или iPad, подписанное Xcode для команды приложения (подходит и бесплатная Personal Team). Телефон обращается к dev-серверу через кабель.',
+    "Writes the app's Xcode project, `dist/<name>-ios/`.": 'Записывает проект Xcode приложения, `dist/<name>-ios/`.',
+    'Installs the app on the attached Android device or emulator and opens it on the dev server.':
+        'Устанавливает приложение на подключённое устройство Android или эмулятор и открывает его на dev-сервере.',
+    "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key.":
+        'Записывает проект Gradle приложения и его релизный `.apk`, а с ключом загрузки\u00a0— ещё и `.aab`.',
+    "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
+        'В шаблоне есть npm-скрипт для каждой команды: `npm run dev`, `npm run build:windows`, `npm run dev:android` и так далее. Приложения для macOS собираются инструментами командной строки Xcode, для iOS\u00a0— в Xcode. Приложения для Linux, Windows и Android собираются в Docker-образах crossbind на этой машине, с раннером по умолчанию или `RUNNER=DOCKER_EXEC`; [удалённый](/guide/remote-builds/) или локальный раннер собрать их не может.',
+    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code.":
+        'Один проект может быть и веб-страницей. Не указывайте `target.runtimeEnv` в `crossbind.config.js` и перечислите WebAssembly-сборку каждой зависимости: тогда `crossbind app build` создаёт приложение, а собственная сборка инструмента, например `vite build`,\u00a0— веб-страницу. Их различает `process.env.CROSSBIND_APP_PLATFORM`: в вебе он не определён, поэтому веб-сборка не включает код приложений.',
+    'What the app does for the page': 'Что приложение делает для страницы',
+    "The page imports the app's own functions from `crossbind/app`, and the app's C++ reaches them by name with `invoke()` from `<crossbind/extension.h>`:":
+        'Страница импортирует собственные функции приложения из `crossbind/app`, а C++ приложения обращается к ним по имени через `invoke()` из `<crossbind/extension.h>`:',
+    "**Files:** open and message dialogs everywhere, save dialogs on the desktop, and the app's own data, cache and log folders.":
+        '**Файлы:** диалоги открытия и сообщений везде, диалоги сохранения на десктопе и собственные папки приложения для данных, кеша и логов.',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
+        '**Где оно работает:** `device` при запуске страницы сообщает ей платформу, архитектуру, что это за устройство\u00a0— телефон, планшет или десктоп,\u00a0— и версию системы.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
+        '**Оболочка:** открыть ссылку в браузере по умолчанию, открыть файл в приложении по умолчанию там, где это разрешает `app.openPath`, показать файл в его папке, переместить файл в корзину.',
+    "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
+        '**Меню, значок в трее и уведомления** на десктопе. Их нажатия приходят на страницу как события, как и события, которые отправляет C++ приложения.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
+        '**Ссылки и один экземпляр:** `app.urlSchemes` открывает приложение по его собственным ссылкам, а `app.singleInstance` передаёт повторный запуск уже работающему приложению.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
+        '**Устройства:** камера, микрофон и местоположение доступны странице через собственные API веба, когда `app.permissions` указывает причину для каждого из них.',
+    'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
+        '[Справочник](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) перечисляет, на какой платформе что есть.',
+    Extensions: 'Расширения',
+    "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.":
+        'Расширение\u00a0— это пакет, который даёт странице больше функций приложения. `crossbind add <package>` устанавливает его и перечисляет в `crossbind.config.js`; хост приложения встраивает его нативный код.',
+    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
+        '[{name}](https://www.npmjs.com/package/{name}): {summary}',
+    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
+        'Каждое расширение, включая собственные расширения crossbind, несёт ключевое слово npm [crossbind-extension]({search}), а те, что публикуют другие, crossbind не проверял. `{create} -- my-extension Extension` создаёт ваше собственное. Раздел [Расширения](/guide/extensions/) показывает, как использовать и писать расширения, а [каталог]({catalog}) перечисляет собственные расширения crossbind.',
+    Configuration: 'Конфигурация',
+    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
+        'Ключ `app` в `crossbind.config.js` описывает приложение. Все ключи необязательны:',
+    "The name the app shows: its window's title, its menus, the label under its icon.":
+        'Имя, которое показывает приложение: заголовок окна, меню, подпись под значком.',
+    'The bundle id on Apple platforms, the application id on Android.':
+        'Идентификатор бандла на платформах Apple, идентификатор приложения на Android.',
+    "A square PNG, best at 1024 × 1024, made into each platform's icon.":
+        'Квадратный PNG, лучше 1024 × 1024, из которого делается значок для каждой платформы.',
+    "The first desktop window's size and limits, `resizable`, `fullscreen` and `titleBar` (which lays a macOS page under the title bar's buttons), and every window's `backgroundColor`.":
+        'Размер и ограничения первого десктопного окна, `resizable`, `fullscreen` и `titleBar` (который размещает страницу macOS под кнопками строки заголовка), а также `backgroundColor` каждого окна.',
+    'The category macOS and Linux menus list the app under, and the line its About panel shows.':
+        'Категория, в которой приложение указано в меню macOS и Linux, и строка, которую показывает его панель «О программе».',
+    'The schemes whose links open the app.': 'Схемы, ссылки которых открывают приложение.',
+    'Hands a second launch to the app that runs.': 'Передаёт повторный запуск уже работающему приложению.',
+    'The reason the app gives for the camera, the microphone and the location.':
+        'Причина, которую приложение указывает для камеры, микрофона и местоположения.',
+    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
+        'Где `shell.openPath` страницы может открывать файлы: `data`, `cache` и `logs` (папки приложения) и `picked` (то, что выбрано в диалоге).',
+    nowhere: 'нигде',
+    'Where a desktop app finds its updates, and the public key that checks them.':
+        'Где десктопное приложение находит свои обновления и открытый ключ, который их проверяет.',
+    'The Apple team that signs an iOS app.': 'Команда Apple, которая подписывает приложение для iOS.',
+    Distribute: 'Распространение',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
+        '`crossbind app build` записывает рядом с десктопным приложением то, что его устанавливает, а `crossbind app upload <store>` собирает приложение и отправляет его тестировщикам магазина: `app-store`\u00a0— в App Store Connect и TestFlight, `google-play`\u00a0— в тестовый трек Google Play, а `github`\u00a0— установщики и обновление десктопного приложения в черновик релиза GitHub; затем `crossbind app release <store>` выпускает его для всех. У каждого своя страница:',
+    '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
+        '[Установщики и подпись](/guide/installers/): образ диска, пакет Debian и программа установки, а также ключи, которые подписывают приложение для macOS или Windows.',
+    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
+        '[Обновления](/guide/updates/): десктопное приложение, которое обновляет себя само, с обновлениями, которые подписывает только ваш ключ.',
+    '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
+        '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) и [GitHub Releases](/guide/github-releases/): по одной команде на каждый, с вашей машины или из CI.',
+    '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
+        '[winget и Microsoft Store](/guide/winget-microsoft-store/): оба берут программу установки для Windows из релиза GitHub.',
+    "Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind's.":
+        'Каждый магазин\u00a0— это публикатор, который добавляет [расширение](/guide/extensions/); ваше расширение с тем же именем заменяет расширение crossbind.',
+    Size: 'Размер',
+    "No browser engine ships inside, so an app stays small: see [the sample app's sizes](/guide/performance/#size).":
+        'Браузерный движок внутрь не поставляется, поэтому приложение остаётся маленьким: см. [размеры примера приложения](/guide/performance/#size).',
+    Limits: 'Ограничения',
+    '**Vite** for the page.': '**Vite** для страницы.',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
+        '**macOS 11, iOS 15.1 и Android 13** или новее: iOS только на arm64, Android на arm64-v8a и x86_64 с Android System WebView 116 или новее.',
+    '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
+        '**Linux** требует систему на glibc с WebKitGTK 4.1 версии 2.40 или новее. **Windows** требует WebView2 Runtime, который входит в Windows 11.',
+    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) lists what is still unchecked on each platform.':
+        '**Ещё не всё проверено везде:** подпись настоящим Developer ID и нотаризация, подпись для Windows через облачный сервис ключей, сборка на машине с Windows и несколько десктопных функций на Linux и Windows. [Справочник](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) перечисляет, что ещё не проверено на каждой платформе.',
+    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).':
+        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app)\u00a0— это шаблон: страница, C++ и готовая библиотека со скриптом для каждой платформы. Полный справочник: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).',
+};

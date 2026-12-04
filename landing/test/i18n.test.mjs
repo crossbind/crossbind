@@ -243,7 +243,7 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian']]) {
+for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian'], ['ru', 'Russian']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');

@@ -26,7 +26,9 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   (`landing/src/i18n/<code>/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
   playground's sign-in return (`playground-<code>`).
 - **The locale** that writes the language's numbers and dates, `LANGUAGES`' `locale`: `ja-JP`, `zh-CN`, `pt-BR`.
-- **Script.** The site's font, Geist, has Latin and Latin Extended letters alone. A language in another script names
+- **Script.** The site's font, Geist, has Latin, Latin Extended and Cyrillic letters: `landing/src/fonts.css` gives each
+  subset its own face, whose `unicode-range` has a page download the Cyrillic files only where it shows Cyrillic, as
+  Russian does. A language in another script names
   system fonts for it in `SCRIPT_FACES` in `landing/src/theme.js` (a font for Chinese, Japanese or Korean is several
   megabytes to download). The page's `lang`, which the site sets, picks the right glyphs where scripts share code
   points. Arabic has a web font instead, Readex Pro, self-hosted from `@fontsource-variable/readex-pro` as Geist is:
@@ -92,7 +94,9 @@ each with an example:
   addresses nobody with a gendered verb, as Microsoft's Arabic style guide asks, writing يمكنك with a verbal noun or
   the passive (يمكنك إضافة C++ و Rust، يُضاف), labels a button with a verbal noun (تشغيل) and names it in « »:
   يمكنك النقر على «تشغيل»; Indonesian says Anda, as id.react.dev's glossary and Microsoft's Indonesian style guide do,
-  labels a button with the imperative (Jalankan, Salin) and names it in “ ”: Tekan “Jalankan” lagi;
+  labels a button with the imperative (Jalankan, Salin) and names it in “ ”: Tekan “Jalankan” lagi; Russian says вы in
+  lower case, as ru.react.dev does, labels a button in the infinitive (Запустить, Копировать) and names it in « »:
+  нажмите «Запустить» ещё раз;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
@@ -103,7 +107,8 @@ each with an example:
 - which developer terms stay English and which are translated (binding, worker, hook, bundler, header...), following
   an established developer documentation glossary in the language where there is one, and a glossary's entry for its
   own sense alone: Indonesian takes Microsoft's pustaka and kerangka kerja, but keeps thread, as Microsoft's alur is a
-  flow;
+  flow; Russian takes ru.react.dev's хук, колбэк and бандлер, and MDN's term where ru.react.dev has none, as
+  Microsoft's обработчик is an event handler;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
@@ -117,17 +122,20 @@ each with an example:
 - spellings the language's own guides disagree on, decided once with the source named: Japanese keeps Microsoft's long
   vowels (ユーザー, ライブラリ) and writes katakana compounds solid, as the React and Vue Japanese docs do (ヘッダーファイル),
   where Microsoft's guide spaces them; German hyphenates a compound through all its parts (React-Native-App,
-  Node-API-Add-on), as its official rules of 2024 do, where Microsoft's guide keeps a product name whole;
+  Node-API-Add-on), as its official rules of 2024 do, where Microsoft's guide keeps a product name whole; Russian
+  writes ё wherever it is read (всё, ещё), as ru.react.dev's rules do, where Microsoft's guide writes е;
 - numbers, dates, punctuation and quotation marks the language's way, and what stands in for English's semicolon and
   dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it; French puts a
   no-break space (U+00A0) before a colon and inside « », and a narrow one (U+202F) before ; ! ?; Arabic writes ، ؛ ؟
-  and « », and a dash between clauses becomes ، or a colon;
+  and « », and a dash between clauses becomes ، or a colon; Russian puts a no-break space before its em dash (Файл —
+  это…) and writes « » with „ “ inside them;
 - the apostrophe, where the language writes one and its guides differ, straight or typographic, decided once: French
   writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
   with 1 and usage is split, but the site writes "0 arquivos", so `isSingular` in `landing/src/i18n/index.js` takes 0
   as plural for `pt-BR` (`ZERO_IS_PLURAL`), and "1,5 hora" keeps CLDR's singular. A language that writes its plural
   forms (step 1) gives an example of each, every one with its number: Polish 1 plik, 2 pliki, 5 plików and 1,5 pliku;
+  Russian 1 файл, 2 файла, 5 файлов, 0 файлов and 1,5 файла;
   Arabic writes one and two in words, keeping the number in parentheses as Android's own strings do: 0 ملف، ملف واحد
   (1)، ملفان (2)، 3 ملفات، 11 ملفًا، 100 ملف;
 - the counter a counted noun takes, where the language counts with counters: Japanese writes 3 件 for results, 12 行
@@ -189,7 +197,7 @@ commit (`releasing-crossbind.md`).
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
   `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
-  Deutsch · Español · Français · Português (Brasil) · Türkçe · العربية · 日本語 · 简体中文). And in
+  Deutsch · Español · Français · Português (Brasil) · Türkçe · Русский · العربية · 日本語 · 简体中文). And in
   `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.

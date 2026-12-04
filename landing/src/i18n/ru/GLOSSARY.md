@@ -1,0 +1,299 @@
+# Russian glossary
+
+How the site speaks Russian. Every Russian string follows it, and a new term is added here before a page uses it.
+
+## Voice
+
+Sources opened for these decisions, 4 Dec 2026: Microsoft's Russian localization style guide (aka.ms/russian-styleguide,
+57 pages), the Microsoft Terminology Collection's Russian file (RUSSIAN.tbx), ru.react.dev's translation guide
+(TRANSLATION.md, with its glossary) and MDN's Russian pages (developer.mozilla.org/ru: the Web Workers guide, the
+glossary's Колбэк-функция, the Playground).
+
+- Russian, with the locale `ru` (Node 25.8, ICU 78.2): a no-break space (U+00A0) between thousands and a decimal comma,
+  1 234 and 12 345,6, 65 % with a no-break space, and "30 ноября 2026 г.", as `Intl` writes a date.
+- The reader is вы, always in lower case, as ru.react.dev's guide ("Вы и его производные пишите с маленькой буквы") and
+  Microsoft's guide write it for a reader the text does not know: "С расширениями вы можете подключать сторонние
+  инструменты." An instruction is the imperative of вы: "Добавьте C++ и Rust, если нужно."
+- A button, a link, a menu item and a demo's title are the infinitive, as Microsoft labels its controls (Изменить,
+  Восстановить) and ru.react.dev its links ("Посмотреть на CodePen"): Запустить, Копировать, Закрыть, Сбросить, Войти,
+  Выйти, Начать, Попробовать, "Читать руководство". A state is a word, not a sentence: "Скопировано", "Выполняется…",
+  "Загрузка…". Prose names a control in « », as Microsoft's guide does ("Нажмите кнопку «Изменить»"): "Нажмите
+  «Запустить» ещё раз."
+- Capitals as Russian writes them, as Microsoft's guide (4.1.3) and ru.react.dev's ("Компоненты и пропсы", not
+  "Компоненты и Пропсы") ask: a heading, a page's title, a button and a menu item capitalize their first word and proper
+  names alone ("Быстрый старт", "Потоки и worker", "Читать руководство").
+- People are named without gender where a natural wording exists, as Microsoft's guide (3.1) asks: "те, кто тестирует
+  приложение", "участники проекта"; elsewhere the generic masculine (разработчик, пользователь), never a feminine form
+  beside it, a slash or a parenthesis. No pronoun stands for a person (он, она): the sentence names the role again or
+  speaks to вы.
+- The letter ё is always written, as ru.react.dev's guide asks ("Всегда используйте букву ё") and MDN's Russian pages
+  write it: всё, ещё, её, приведённый, переведён. Chosen by the maintainer on 4 Dec 2026 over Microsoft's е, so все
+  (everyone) and всё (everything) never read alike.
+- Code is never translated, its comments and strings included. Commands, file names, package names, API names and config
+  keys stay as they are, and so does the hero's terminal. A product's own label stays as the product shows it in
+  English, in « », a path's steps joined by ›: «Settings» › «Accounts» › «Manage Certificates». An operating system's
+  own places, which Windows and macOS show in Russian, take those names: меню «Пуск», «Параметры», «Системные
+  настройки», папка «Программы».
+- English terms follow ru.react.dev's glossary, then MDN's Russian pages, chosen by the maintainer on 4 Dec 2026 over
+  the Microsoft Terminology Collection: хук, колбэк, бандлер, фреймворк, нативный, кеш, продакшен, промис. Microsoft
+  decides a term the two lack (сборка, установщик, рукопожатие), each for its own sense alone: its обработчик is a
+  handler, not a hook. Where developers write a term in Latin letters, it stays so: worker, as MDN's Web Workers guide
+  keeps it, issue, as GitHub names it. On a page's first use, a Russian term the reader may know only in English takes
+  it in parentheses: "изолированная среда (sandbox)". The parentheses go in the first body sentence that uses it, never
+  in a heading, a table cell or the page's description.
+- A Latin word takes no Russian ending and no apostrophe (never "worker'а", "Rust'а"): the sentence puts a noun before
+  it that takes the case, "в потоке worker", "у библиотеки zlib", "на языке Rust", "в режиме worker", or keeps it where
+  no ending is needed. A name, inline code and a placeholder take none either: "библиотека {name}", "функция
+  `initNative`", "файл `crossbind.config.js`", never "{name}а". A compound with a Latin name takes a hyphen, as Russian
+  writes it: C++-библиотека, npm-пакет, React-приложение, Wasm-модуль, HTTP-заголовок.
+- A sentence with release data in it (a version, a count, the npm tag, a row only a published package brings) is a
+  template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
+  every placeholder, and translate the sentence a stable release shows as well as the beta one.
+- A count the page does not mark takes a wording in which no word agrees with it: "Готовые библиотеки: {count}", "Все
+  библиотеки ({count}) →", "Максимум файлов в проекте: {count}."
+- A count's noun takes the form CLDR's rule for `ru` gives its number, each with its number: 1 файл, 2 файла, 5 файлов
+  and 1,5 файла (one: 1, 21, 101; few: 2–4, 22–24; many: 0, 5–20, 25; other: a fraction). The catalog holds the four
+  forms under the English plural (`PLURAL_FORMS` in src/i18n/index.js), and 0 takes many: "0 файлов". An adjective
+  beside the noun takes the form too: "1 готовая библиотека", "3 готовые библиотеки", "16 готовых библиотек".
+- Numbers and units: the `ru` locale's (1 234, 12 345,6, 65 %). A version keeps its points (2.0.0-beta.85), and a year,
+  a port or an EPSG code is not grouped. A size or a time keeps the Latin units the demos' code prints, after a space,
+  so a catalog's sentence and a result beside it agree: "19,6 KB", "1,2 s", "12 ms". A coordinate pair is "{x}; {y}", as
+  each number takes a decimal comma. A size in pixels is written as the English writes it: 1024 × 768, 4032×3024.
+- Punctuation and quotation marks are Russian's: « » with „ “ inside them; an em dash with a no-break space before it
+  and a space after it, where the sentence's grammar asks for one ("Файл — это…"), as Microsoft's guide (Dashes and
+  hyphens) has it, and a range keeps the en dash, unspaced (2024–2026); no comma before the и or или that closes a list
+  ("Web, Android и iOS"). Where the code joins what it shows, Russian writes as English does: ", " between a list's
+  items and a description's parts, "; " where English puts a semicolon, ": " between a label and its value, ". " after a
+  sentence and a space between words (`separatorsOf` in src/i18n/index.js).
+- The headline is "Платформа приложений\nэпохи агентов", its last two words held together with a no-break space (U+00A0,
+  which the catalog shows as its escape), chosen by the maintainer on 4 Dec 2026 over wordings that take the English's
+  lines. Its one line runs 650 px at 36 px in Geist 600, the English 539, and "Платформа приложений" alone 409 px, wider
+  than a phone's line: at the eight widths `check-overflow.mjs` measures it takes 3, 3, 1, 2, 2, 2, 2 and 2 lines, the
+  English 2, 2, 1, 1, 2, 1, 1 and 1. "Платформа для эпохи агентов" takes the English's lines everywhere but drops the
+  apps, and "Платформа приложений эпохи ИИ" (5 of 8) the agents. The page title and the share image's text read it with
+  its first letter in lower case: "crossbind · платформа приложений эпохи агентов".
+- The hero lede's first line is "Приложения на JavaScript для веба, мобильных устройств и десктопа.", chosen by the
+  maintainer on 4 Dec 2026: the share image draws it on one line of 1044 px, where it takes 972. The full "Создавайте и
+  выпускайте JavaScript-приложения для веба, мобильных устройств и десктопа." takes about 1190, and "Создавайте и
+  выпускайте JS-приложения для веба, мобильных и десктопа." 1041.
+- The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
+  executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
+  "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.
+- Upper case through the page's language (`toLocaleUpperCase('ru')`): an English label in capitals is in Russian
+  capitals, ё included (ЕЩЁ).
+- Place names in sample data take their Russian names: Пекин, Токио, Мумбаи, Нью-Йорк.
+- Privacy, Terms and License are translated for information, the English being binding, which each page says: "Этот
+  перевод приведён для информации; юридическую силу имеет текст на английском языке."
+
+## Terms
+
+Every term Turkish decided, and the ones the Russian pages added.
+
+| English | Russian |
+|---|---|
+| addon (Node-API) | аддон: "нативный аддон Node-API" |
+| agent (coding) | агент; ИИ-агент where agent alone could read as a person |
+| agent era | эпоха агентов |
+| amplification (XML entities) | усиление: "предел усиления" |
+| app | приложение |
+| area of use (a CRS's) | область применения |
+| as is (a license's) | «как есть» |
+| attack names (billion laughs, quadratic blowup) | as written: "атака billion laughs" |
+| attribute (Rust; a GIS feature's; XML) | атрибут |
+| Back (Android's) | «Назад», as Android labels it in Russian |
+| band (a raster's) | канал: "канал растра" |
+| bind, bound (a C++ or Rust name) | сделать доступным в JavaScript; доступный в JavaScript. привязать stays for link and mount |
+| binding | биндинг (м.), биндинги: "сгенерированные биндинги"; Microsoft's привязка names the act of linking |
+| blob | Blob, as MDN writes it |
+| bridge (generated) | мост: "сгенерированный мост" |
+| budget (an error budget) | допустимая погрешность |
+| buffer (memory) | буфер |
+| build (verb) | собирать, собрать |
+| build (noun) | сборка |
+| bundle (a bundler's output), bundle id (Apple) | бандл; Bundle ID, as Apple names it |
+| bundler | бандлер (ru.react.dev) |
+| cache | кеш (ru.react.dev), кешировать |
+| callback | колбэк (ru.react.dev, MDN) |
+| Changelog | Список изменений |
+| certificate, certificate signing request (CSR) | сертификат, запрос на подпись сертификата (CSR) |
+| checksum | контрольная сумма |
+| chroma subsampling | субдискретизация цветности |
+| client component (React) | клиентский компонент |
+| compile (noun), compiler | компиляция, компилятор |
+| config (a tool's) | конфигурация; its file is файл конфигурации |
+| conformal, equal-area (projections) | равноугольная, равновеликая |
+| console | консоль |
+| constructor | конструктор |
+| container | контейнер |
+| contour lines | изолинии |
+| copyright notice, permission notice | уведомление об авторских правах, уведомление о разрешении |
+| coverage (GEOS, polygons that share borders) | покрытие |
+| crate | крейт (м.), крейты |
+| data files (assets) | файлы данных |
+| decompress | распаковывать |
+| destructor | деструктор |
+| dev server | dev-сервер |
+| digest (a hash function's output) | дайджест |
+| dictionary (compression) | словарь |
+| Docs | Документация |
+| effect (React) | эффект (ru.react.dev) |
+| element (XML) | элемент |
+| encoding (text), code page | кодировка, кодовая страница |
+| entity (XML) | сущность |
+| enum | перечисление (enum) |
+| exception | исключение |
+| executable | исполняемый файл |
+| extension | расширение |
+| feature (a GIS vector record) | объект |
+| flag (compiler) | флаг |
+| frame (zstd) | фрейм |
+| framework | фреймворк (ru.react.dev) |
+| free (a license's: "free under the MIT license") | бесплатно и свободно: "можно бесплатно и свободно использовать по лицензии MIT"; beside open source, бесплатный alone |
+| free (a price: a Free plan, a free Personal Team) | бесплатный |
+| free (memory) | освобождать |
+| garbage collector | сборщик мусора |
+| geodesic, rhumb line | ортодромия (геодезическая линия), локсодромия |
+| glue code | связующий код |
+| graticule | градусная сетка |
+| Guide | Руководство |
+| handle (a native object's) | дескриптор |
+| handler (a parser's callback) | обработчик |
+| handshake (TLS) | рукопожатие: "рукопожатие TLS" |
+| hash | хеш, хешировать |
+| header (a file format's: JPEG, gzip, a blob's) | заголовок: "заголовок JPEG" |
+| header (C, C++) | заголовочный файл, always with файл |
+| header (HTTP) | HTTP-заголовок; named ones: заголовки COOP/COEP |
+| heap (memory) | куча |
+| hillshade | отмывка рельефа |
+| hook | хук (ru.react.dev) |
+| idempotent | идемпотентный |
+| image (a container's) | образ |
+| host (the app's native side) | хост: "нативный хост" |
+| host (a server that serves the site) | сервер, хостинг |
+| hot reload | горячая перезагрузка (hot reload) |
+| import (verb) | импортировать |
+| installer | установщик |
+| issue (GitHub) | issue (ср.), as GitHub names it: "откройте issue" |
+| keychain | связка ключей, as macOS names it in Russian |
+| layer (GIS) | слой |
+| legacy provider (OpenSSL) | провайдер legacy |
+| lesson, step (the tutorial's) | урок, шаг |
+| liability, liable | ответственность, нести ответственность |
+| library | библиотека |
+| link (native code), linker | линковать, линковка, линкер |
+| listing (a store's) | страница в магазине: "страница приложения в Google Play" |
+| loader (JavaScript) | загрузчик |
+| log (what a program writes) | лог |
+| macro | макрос |
+| metadata | метаданные |
+| mount | монтировать, монтирование (ru.react.dev) |
+| multithreaded, single-threaded | многопоточный, однопоточный |
+| namespace (XML) | пространство имён |
+| native | нативный (ru.react.dev) |
+| notarize (Apple) | нотаризация, пройти нотаризацию |
+| optional (`std::optional`) | `std::optional`, as written |
+| out-parameter | выходной параметр |
+| output (a run's) | вывод |
+| overlay (GEOS: intersection, union, difference) | наложение (overlay) |
+| overload | перегрузка |
+| overview (a raster's) | обзорный уровень |
+| package | пакет |
+| page thread | поток страницы |
+| parse, parser | разбирать, разбор; парсер |
+| plain Rust | обычный Rust |
+| playground | песочница, chosen by the maintainer on 4 Dec 2026 (ru.react.dev's онлайн-песочница): the page's name and the navbar's label «Песочница», "в песочнице" in a sentence; its address stays /ru/playground/. The sandbox is изолированная среда |
+| playbook (docs/playbooks) | плейбук |
+| plugin | плагин |
+| pointer | указатель |
+| port (a crossbind port) | порт |
+| post-quantum | постквантовый |
+| prebuilt | готовый: "готовые библиотеки"; предсобранный where the build is the point |
+| predictor (compression) | предиктор |
+| prerelease | предварительная версия |
+| private key, public key | закрытый ключ, открытый ключ |
+| production | продакшен (ru.react.dev): "сборка для продакшена" |
+| progressive, baseline (JPEG) | прогрессивный, базовый (baseline) |
+| projection, projected CRS | проекция, система координат в проекции |
+| promise | промис |
+| prompt (the line a reader pastes into their agent) | промпт; the prompt itself speaks to the agent with ты, as a reader writes to their agent |
+| publish (to an app store) | публиковать, опубликовать |
+| public (a package's headers or API) | публичный |
+| recipe | рецепт |
+| registry (npm, crates.io, container images) | реестр: "реестр npm" |
+| release (a version) | релиз |
+| release (putting one out), GitHub release | выпуск, выпустить; релиз на GitHub |
+| release train | релизный поезд |
+| relief, shaded relief | рельеф, отмывка рельефа |
+| repository | репозиторий |
+| reproject, reprojection | перепроецировать, перепроецирование |
+| rollout, staged rollout | развёртывание, поэтапное развёртывание, as Google Play Console writes it |
+| round trip (to the worker) | путь туда и обратно |
+| runner | раннер (CI) |
+| runtime (where code runs: a browser, Node.js) | среда выполнения |
+| runtime (the layer, run time) | рантайм; время выполнения |
+| Runtime API (the page) | Runtime API |
+| sample (the playground's) | пример |
+| sandbox | изолированная среда (sandbox), as the playground takes песочница; App Sandbox as Apple names it |
+| secret (CI) | секрет |
+| second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
+| self-signed | самоподписанный |
+| service account | сервисный аккаунт |
+| ship | выпускать; for files a package carries, включать |
+| sign in, sign out | войти, выйти |
+| sign-in (a way to sign in: GitHub, Apple) | вход: "вход через GitHub" |
+| skill | навык: "навык crossbind" |
+| slice (Rust) | срез |
+| sliver (a thin gap or overlap) | тонкий зазор или нахлёст (sliver) |
+| slot (a pointer's, a module's) | слот |
+| snapshot (a preview's web build) | снимок |
+| spatial index, spatial filter | пространственный индекс, пространственный фильтр |
+| specifier (an import's) | путь импорта |
+| stack (memory) | стек |
+| static export (Next.js) | статический экспорт |
+| stream (data) | поток данных; to stream: обрабатывать потоком, потоковый. A thread is поток alone |
+| streaming compile (wasm) | потоковая компиляция (streaming compile) |
+| string | строка |
+| struct (C, C++) | структура |
+| sublicense | сублицензировать |
+| submission (a store's) | отправка на проверку |
+| tarball | tarball |
+| target | цель; a platform: целевая платформа |
+| template (C++) | шаблон |
+| template (create-crossbind) | шаблон |
+| tester | тестировщик; "те, кто тестирует приложение" where it reads naturally |
+| third-party | сторонний |
+| thread, main thread | поток, основной поток (MDN) |
+| tiepoint (GeoTIFF) | точка привязки |
+| tile (an image's, a map's) | тайл |
+| token | токен |
+| tool (a project's: Vite, Rsbuild, webpack…) | инструмент: "инструмент проекта" |
+| toolchain | тулчейн |
+| track (Google Play) | трек, as Google Play Console writes it: трек тестирования, рабочий трек |
+| track (GPS, GPX) | трек; a route is маршрут, a waypoint путевая точка |
+| transliterate | транслитерировать |
+| Try it (the tutorial's) | Попробовать |
+| Tutorial | Учебник |
+| union (C) | объединение (union) |
+| upload, upload key | загружать, ключ загрузки |
+| updater | модуль обновления |
+| upstream | оригинальный проект (upstream); "оригинальная библиотека" |
+| variadic | с переменным числом аргументов |
+| variant (a port's) | вариант |
+| viewshed | зона видимости |
+| warranty | гарантия |
+| well-formed (XML) | правильно сформированный |
+| worker, worker mode | worker (м.), in Latin and with no ending, as MDN's Web Workers guide writes it: "в потоке worker", "режим worker" |
+| workflow, job (GitHub Actions) | рабочий процесс, задание, as GitHub Docs write them in Russian |
+| workspace (npm, pnpm) | рабочее пространство |
+
+## Release notes
+
+| English | Russian |
+|---|---|
+| Highlights | Главное |
+| Breaking changes | Несовместимые изменения |
+| Migration notes | Заметки о переходе |
+| Fixes | Исправления |
+| Known limitations | Известные ограничения |
+| None. / None known. | Нет. / Не выявлены. |
+| What is in it, Upgrading (entries before the notes) | Что вошло, Обновление |
