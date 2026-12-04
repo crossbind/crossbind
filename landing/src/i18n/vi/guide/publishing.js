@@ -1,0 +1,85 @@
+// The guide's "Publishing packages" page (src/guide/pages/publishing.js) in Vietnamese, keyed by its English.
+export default {
+    'Publishing packages': 'Phát hành package',
+    'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.':
+        'Phát hành code C, C++ hoặc Rust của riêng bạn lên npm dưới dạng các package build sẵn cho mọi nền tảng, theo cách các port được build.',
+    'A crossbind package is an npm package with a `crossbind.config.js` that apps list in their `dependencies`. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.':
+        'Một package crossbind là một package npm có `crossbind.config.js` mà các ứng dụng khai báo trong `dependencies` của chúng. Bạn build nó một lần cho mỗi nền tảng và phát hành các thư viện; các ứng dụng link chúng mà không phải biên dịch code của bạn. Mọi package `@crossbind/port-*` đều được làm theo cách này.',
+    'Package types': 'Các loại package',
+    'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. The ports are prebuilt, and so is what the rest of this page builds.':
+        'Mặc định. Các thư viện đã biên dịch cho từng nền tảng nằm dưới `dist/prebuilt/`, nên ứng dụng không biên dịch gì của bạn. Các port đều là build sẵn, và những gì phần còn lại của trang này build cũng vậy.',
+    "Your headers and sources, compiled in the app's own build.":
+        'File header và mã nguồn của bạn, được biên dịch trong chính bản build của ứng dụng.',
+    "Your own `CMakeLists.txt`, with `paths.output: '.'`: the app adds it with `add_subdirectory` and builds it. Name the library target after the `CROSSBIND_LIB_NAME` the app's build passes in, since only that target's `PUBLIC` include directories reach the app.":
+        "`CMakeLists.txt` của riêng bạn, với `paths.output: '.'`: ứng dụng thêm nó bằng `add_subdirectory` và build nó. Hãy đặt tên target thư viện theo `CROSSBIND_LIB_NAME` mà bản build của ứng dụng truyền vào, vì chỉ các thư mục include `PUBLIC` của target đó mới đến được ứng dụng.",
+    'A Rust crate built per platform; see [Rust crates](#rust).':
+        'Một crate Rust được build cho từng nền tảng; xem [Crate Rust](#rust).',
+    'Each C++ type has a template: `{create} -- my-lib Library Prebuilt`, with `Source` or `CMake` in place of `Prebuilt`.':
+        'Mỗi loại C++ có một template: `{create} -- my-lib Library Prebuilt`, với `Source` hoặc `CMake` thay cho `Prebuilt`.',
+    'The package config': 'Cấu hình package',
+    "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `types: true` writes one declaration file for the package's headers and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).":
+        "`export.libName` liệt kê các archive mà package phát hành, mỗi thư viện một archive (`['ssl', 'crypto']` cho OpenSSL); mặc định là `general.name`. `paths.output` là thư mục bạn phát hành. `types: true` ghi một file khai báo cho các file header của package và trỏ `types` của `package.json` tới nó, nên các import `mylib/<header>.h` có kiểu. Các trường `export` khác nằm trong [Cấu hình](/guide/configuration/#export).",
+    "A package's `targetSpecs` reach every app that depends on it: the `data` and `env` it declares ([Data files](/guide/assets/#packages)), and flags such as `binary.addonFlags` for a system library a Node.js addon must link, or `cmake.compileOptions` for a define your headers expect.":
+        '`targetSpecs` của một package đến được mọi ứng dụng phụ thuộc vào nó: `data` và `env` mà nó khai báo ([File dữ liệu](/guide/assets/#packages)), và các flag như `binary.addonFlags` cho một thư viện hệ thống mà addon Node.js phải link, hoặc `cmake.compileOptions` cho một define mà các file header của bạn cần.',
+    'Build once per platform': 'Build một lần cho mỗi nền tảng',
+    'Without `-e`, `crossbind build` makes only the libraries, which is what a package publishes: static archives, and shared libraries on Android. Run it for each platform you support; iOS and macOS build on a Mac, the rest in the toolchain images:':
+        'Không có `-e`, `crossbind build` chỉ tạo các thư viện, đó chính là những gì một package phát hành: archive tĩnh, và thư viện dùng chung trên Android. Hãy chạy nó cho mỗi nền tảng bạn hỗ trợ; iOS và macOS build trên máy Mac, phần còn lại trong các image toolchain:',
+    'Each target gets a folder named `<platform>-<arch>-<runtime>-<buildType>`:':
+        'Mỗi target nhận một thư mục tên là `<platform>-<arch>-<runtime>-<buildType>`:',
+    "`dist/prebuilt/CMakeLists.txt` is how an app's build finds your libraries, and an import path after your package name resolves in the target's `include/`. An iOS build also writes `<libName>.xcframework` at the package root, and a `.podspec` beside it when the package has none.":
+        '`dist/prebuilt/CMakeLists.txt` là cách bản build của ứng dụng tìm thấy các thư viện của bạn, và một đường dẫn import sau tên package của bạn được phân giải trong `include/` của target. Một bản build iOS còn ghi `<libName>.xcframework` ở thư mục gốc của package, và một file `.podspec` bên cạnh nếu package chưa có.',
+    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the ports' `.npmignore` does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
+        'Hãy phát hành `dist/`, xcframework và podspec, và để `.crossbind/` ra ngoài, như `.npmignore` của các port làm. Một script `prepublishOnly` chạy bản build giúp `npm publish` không phát hành các thư viện cũ.',
+    'One package, or a family': 'Một package, hay một họ package',
+    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, `@crossbind/port-zlib`, with the shared recipe and config, and one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
+        'Một package có thể mang mọi nền tảng, như [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix), nhưng khi đó mọi ứng dụng đều tải về tất cả. Thay vào đó, các port tách mỗi thư viện thành một họ: một meta package, `@crossbind/port-zlib`, với recipe và cấu hình dùng chung, và một package cho mỗi nền tảng (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), mỗi package phụ thuộc vào meta package và được build bằng `crossbind build -p <platform>` riêng của nó.',
+    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant in the app's `dependencies` that has libraries for the target. The config of zlib's wasm variant comes down to:":
+        '`general.alias` khiến các biến thể trở thành một thư viện duy nhất đối với ứng dụng: mọi biến thể đều nêu meta package ở đó, nên `@crossbind/port-zlib/zlib.h` phân giải tới biến thể trong `dependencies` của ứng dụng có thư viện cho target. Cấu hình của biến thể wasm của zlib rút gọn lại còn:',
+    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.":
+        "zlib viết phần dùng chung một lần, trong `mergeConfig.mjs` của meta package, và cấu hình của mỗi biến thể gọi nó; `crossbind.build.js` của mỗi biến thể chỉ có một dòng, `export { default } from '@crossbind/port-zlib/build.mjs';`, export lại recipe.",
+    'Wrapping an upstream project': 'Đóng gói một dự án gốc (upstream)',
+    "To package a library you do not maintain, put a `crossbind.build.js` next to the config. `crossbind build` then downloads the tarball of the `nativeVersion` in `package.json`, checks its SHA-256, applies your patches and builds it with the upstream's own build system for each target. zlib's recipe, shortened:":
+        'Để đóng gói một thư viện bạn không duy trì, hãy đặt một file `crossbind.build.js` cạnh cấu hình. Khi đó `crossbind build` tải tarball của `nativeVersion` trong `package.json`, kiểm tra SHA-256 của nó, áp dụng các patch của bạn và build nó bằng chính hệ thống build của dự án gốc cho mỗi target. Recipe của zlib, rút gọn:',
+    'Name the upstream tarball and pin it; a different download refuses to build.':
+        'Nêu tên tarball của dự án gốc và ghim nó; một bản tải về khác sẽ không được build.',
+    "`'cmake'` (the default) or `'configure'` for autotools; `configureProgram` and `makePhases` adjust the two steps.":
+        "`'cmake'` (mặc định) hoặc `'configure'` cho autotools; `configureProgram` và `makePhases` điều chỉnh hai bước.",
+    '`-D` flags or configure arguments, per target.': 'Flag `-D` hoặc tham số configure, cho mỗi target.',
+    '`CFLAGS`, `LDFLAGS` and the like for the upstream build, as a list or a function of the target.':
+        '`CFLAGS`, `LDFLAGS` và tương tự cho bản build của dự án gốc, dưới dạng danh sách hoặc hàm của target.',
+    'Upstream fixes the pinned release lacks, as the diffs upstream published; one that no longer applies stops the build.':
+        'Các bản sửa lỗi của dự án gốc mà bản phát hành được ghim còn thiếu, dưới dạng các diff mà dự án gốc đã công bố; một diff không còn áp dụng được sẽ dừng bản build.',
+    "Patch the extracted source once, or each target's copy.":
+        'Patch mã nguồn đã giải nén một lần, hoặc bản sao của mỗi target.',
+    "Add a file to the source before the build, or ship one in each target's folder.":
+        'Thêm một file vào mã nguồn trước khi build, hoặc phát hành một file trong thư mục của mỗi target.',
+    'Commands to run first, such as `autoreconf -fi`.': 'Các lệnh cần chạy trước, như `autoreconf -fi`.',
+    'Link libraries the dependencies do not bring.': 'Link các thư viện mà dependency không mang theo.',
+    'Third-party code the upstream compiles in, per platform, so its license is listed and shipped.':
+        'Code bên thứ ba mà dự án gốc biên dịch vào, cho từng nền tảng, để giấy phép của nó được liệt kê và phát hành kèm.',
+    "The build already puts your native dependencies' include and library folders on `CFLAGS` and `LDFLAGS`; `depPaths.<libName>.header` and `.lib` name them per target for flags like GDAL's `-DZLIB_INCLUDE_DIR`. When a recipe builds a static library on Android, say so in the config with `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]`, as zlib does, so apps link the archive instead of looking for a `.so`. Every argument: [crossbind-build.md](https://github.com/crossbind/crossbind/blob/main/docs/api/crossbind-build.md).":
+        "Bản build đã đặt các thư mục include và thư viện của các dependency native của bạn vào `CFLAGS` và `LDFLAGS`; `depPaths.<libName>.header` và `.lib` nêu chúng cho mỗi target cho các flag như `-DZLIB_INCLUDE_DIR` của GDAL. Khi một recipe build thư viện tĩnh trên Android, hãy nói rõ trong cấu hình bằng `targetSpecs: [{ platform: 'android', specs: { libType: 'static' } }]`, như zlib làm, để ứng dụng link archive thay vì tìm một file `.so`. Mọi tham số: [crossbind-build.md](https://github.com/crossbind/crossbind/blob/main/docs/api/crossbind-build.md).",
+    'Native dependencies': 'Dependency native',
+    "A package that links another declares it twice, each time with the variant that matches its own (a `-wasm` package depends on `-wasm` packages). The config's `dependencies` is what crossbind links and puts on the include path. The `dependencies` of `package.json` install it with your package and, in a workspace, build it before yours. Neither does the other's job.":
+        'Một package link một package khác sẽ khai báo nó hai lần, mỗi lần với biến thể khớp với chính nó (một package `-wasm` phụ thuộc vào các package `-wasm`). `dependencies` của cấu hình là những gì crossbind link và đặt vào đường dẫn include. `dependencies` của `package.json` cài nó cùng package của bạn và, trong một workspace, build nó trước package của bạn. Không bên nào làm thay việc của bên kia.',
+    'Rust crates': 'Crate Rust',
+    "A Rust crate ships as one package for every platform. Set `export.type: 'cargo'` and point `export.crate` at the folder holding `Cargo.toml`. The crate stays plain Rust: crossbind generates the bindings from the public items of its `src/lib.rs`.":
+        "Một crate Rust được phát hành dưới dạng một package cho mọi nền tảng. Hãy đặt `export.type: 'cargo'` và trỏ `export.crate` tới thư mục chứa `Cargo.toml`. Crate vẫn là Rust thuần: crossbind tạo binding từ các mục public trong `src/lib.rs` của nó.",
+    '`crossbind build -p <platform>` builds the crate for each target and puts the static library in `dist/prebuilt/<target>/lib/`, like any prebuilt; WASI is skipped. Add `@crossbind/core-embind-rust` as a dev dependency. `bindings.vectors` declares standalone `Vec<T>` classes of `i32`, `f64` or `bool`.':
+        '`crossbind build -p <platform>` build crate cho mỗi target và đặt thư viện tĩnh vào `dist/prebuilt/<target>/lib/`, như mọi package build sẵn; WASI bị bỏ qua. Hãy thêm `@crossbind/core-embind-rust` làm dev dependency. `bindings.vectors` khai báo các class `Vec<T>` độc lập của `i32`, `f64` hoặc `bool`.',
+    "Apps import the package by name, as in `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`, with types mapped as on the [Rust](/guide/rust/#mapping) page. An app that finds no prebuilt for its target, or one built against another embind-rs, builds it first, with the toolchain any Rust build needs ([Rust](/guide/rust/#setup)).":
+        "Ứng dụng import package theo tên, như `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`, với các kiểu được ánh xạ như trên trang [Rust](/guide/rust/#mapping). Một ứng dụng không tìm thấy bản build sẵn cho target của nó, hoặc tìm thấy một bản build với embind-rs khác, sẽ build nó trước, với toolchain mà mọi bản build Rust cần ([Rust](/guide/rust/#setup)).",
+    Licenses: 'Giấy phép',
+    'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as the ports do:':
+        'Một ứng dụng phát hành package của bạn sẽ gánh giấy phép của nó và của mọi thứ được link vào, nên hãy làm cho điều đó kiểm tra được, như các port làm:',
+    'Pin the upstream source with `sha256` in the recipe. A mismatch refuses the build; without a pin the download is not checked.':
+        'Ghim mã nguồn gốc bằng `sha256` trong recipe. Một sai khác sẽ khiến bản build bị từ chối; không có ghim, bản tải về không được kiểm tra.',
+    "Ship the upstream license text as `LICENSE` in every package that carries binaries, and set the npm `license` field to the wrapped library's license as an SPDX expression.":
+        'Phát hành văn bản giấy phép của dự án gốc dưới dạng `LICENSE` trong mọi package mang binary, và đặt trường `license` của npm thành giấy phép của thư viện được đóng gói dưới dạng biểu thức SPDX.',
+    "In a family, record the upstream license once, in the meta package's `package.json` under `crossbind.upstream.license`: `declared`, `selected` for your pick of an `OR` expression, `files` and `copyright`. `crossbind licenses` reads it there; a package outside a family it lists from its `license` field and `LICENSE` file.":
+        'Trong một họ package, hãy ghi giấy phép của dự án gốc một lần, trong `package.json` của meta package dưới `crossbind.upstream.license`: `declared`, `selected` cho lựa chọn của bạn trong một biểu thức `OR`, `files` và `copyright`. `crossbind licenses` đọc nó ở đó; với một package nằm ngoài họ, nó liệt kê từ trường `license` và file `LICENSE`.',
+    'Declare third-party code the upstream compiles in under `bundled` in the recipe. The build copies its license texts to `dist/licenses/<name>/`, and `crossbind licenses --platform <platform>` lists it.':
+        'Khai báo code bên thứ ba mà dự án gốc biên dịch vào dưới `bundled` trong recipe. Bản build sao chép văn bản giấy phép của nó vào `dist/licenses/<name>/`, và `crossbind licenses --platform <platform>` liệt kê nó.',
+    'Run `crossbind licenses --check` in each platform package before you publish. Apps then write notices and an SBOM for everything they link with `--notices` and `--sbom` ([CLI](/guide/cli/#licenses)).':
+        'Hãy chạy `crossbind licenses --check` trong mỗi package nền tảng trước khi phát hành. Sau đó ứng dụng ghi thông báo và SBOM cho mọi thứ chúng link bằng `--notices` và `--sbom` ([CLI](/guide/cli/#licenses)).',
+};

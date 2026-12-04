@@ -10,6 +10,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'es', name: 'Español', locale: 'es' },
     { code: 'fr', name: 'Français', locale: 'fr' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
+    { code: 'vi', name: 'Tiếng Việt', locale: 'vi' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
     { code: 'ru', name: 'Русский', locale: 'ru' },
     { code: 'ar', name: 'العربية', locale: 'ar', dir: 'rtl' },
@@ -87,6 +88,7 @@ const LOADERS = Object.freeze({
     'pt-BR': () => import('./pt-BR/index.js'),
     ru: () => import('./ru/index.js'),
     tr: () => import('./tr/index.js'),
+    vi: () => import('./vi/index.js'),
     'zh-CN': () => import('./zh-CN/index.js'),
 });
 const loaded = new Map();

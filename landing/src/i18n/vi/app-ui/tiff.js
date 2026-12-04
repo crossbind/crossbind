@@ -1,0 +1,80 @@
+// The tiff demo apps (src/apps/tiff.jsx) in Vietnamese, keyed by the English.
+export default {
+    '{compression}, predictor {predictor}': '{compression}, predictor {predictor}',
+    '{width} × {height} tiles': 'tile {width} × {height}',
+    '{count}-row strips': 'dải {count} hàng',
+    'codec not in this build': 'codec không có trong bản build này',
+    'Scans, faxes, 16-bit microscope images, float elevation models and camera TIFFs, every page with its tags. MDN lists Safari as the only browser that shows TIFF images by itself ([image file type guide]({url})); here libtiff decodes the file in the page, and greyscale data too deep for a screen is stretched to its own range.':
+        'Bản quét, fax, ảnh hiển vi 16 bit, mô hình độ cao dạng số thực và TIFF từ máy ảnh, mỗi trang cùng các tag của nó. MDN ghi Safari là trình duyệt duy nhất tự hiển thị được ảnh TIFF ([hướng dẫn về loại file ảnh]({url})); ở đây libtiff giải mã file ngay trong trang, và dữ liệu thang xám quá sâu cho màn hình được kéo giãn theo khoảng giá trị của chính nó.',
+    'Open your own TIFF': 'Mở TIFF của bạn',
+    "The sample is a four-page TIFF the module writes itself: a CCITT Group 4 letter, a JPEG photo, 12-bit cells in 16-bit ZSTD tiles and a float elevation model with no-data. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        'File mẫu là một TIFF bốn trang do chính module ghi: một lá thư CCITT Group 4, một ảnh JPEG, các tế bào 12 bit trong tile ZSTD 16 bit và một mô hình độ cao dạng số thực có no-data. File của riêng bạn ở lại trong tab này: nó được mount vào hệ thống file trong bộ nhớ của module, không bao giờ được tải lên.',
+    '{count} PAGE': '{count} TRANG',
+    '{count} PAGES': '{count} TRANG',
+    'FIRST {count} SHOWN': 'HIỂN THỊ {count} TRANG ĐẦU',
+    'Page {number} cannot be drawn': 'Không vẽ được trang {number}',
+    'Page {number}': 'Trang {number}',
+    PAGE: 'TRANG',
+    'page {number} of {count}': 'trang {number} trên {count}',
+    'Page {number} of {name}': 'Trang {number} của {name}',
+    'drawing the page…': 'đang vẽ trang…',
+    'Stretch between the lowest and highest sample': 'Kéo giãn giữa mẫu thấp nhất và cao nhất',
+    'samples from {low} to {high} spread over black to white': 'các mẫu từ {low} đến {high} trải từ đen sang trắng',
+    'no-data ({value}) is transparent': 'no-data ({value}) trong suốt',
+    'drawn by TIFFRGBAImage, {width} × {height} on screen': 'được TIFFRGBAImage vẽ, {width} × {height} trên màn hình',
+    'Download this page as PNG': 'Tải trang này về dạng PNG',
+    'ALL TAGS': 'TẤT CẢ TAG',
+    'Open the sample, or a TIFF of your own, to see its pages and tags.':
+        'Mở file mẫu, hoặc một TIFF của bạn, để xem các trang và tag của nó.',
+    "Otsu's, per page": 'Otsu, theo từng trang',
+    Uncompressed: 'Không nén',
+    "Photograph a few pages, or use the two sample photos, and get one multi-page TIFF: each page is turned black and white with Otsu's threshold, then stored with CCITT Group 4, the coding of Group 4 fax. The two sample A4 pages take 19.6 KB in all, and nothing leaves this tab.":
+        'Chụp ảnh vài trang giấy, hoặc dùng hai ảnh mẫu, và nhận một TIFF nhiều trang: mỗi trang được chuyển thành đen trắng bằng ngưỡng Otsu, rồi lưu bằng CCITT Group 4, kiểu mã hóa của fax Group 4. Hai trang A4 mẫu chiếm tổng cộng 19,6 KB, và không có gì rời khỏi tab này.',
+    THRESHOLD: 'NGƯỠNG',
+    'RESOLUTION TAG': 'TAG ĐỘ PHÂN GIẢI',
+    'Archive the sample pages': 'Lưu trữ các trang mẫu',
+    'Use your photos': 'Dùng ảnh của bạn',
+    'Your photos are decoded by this browser, scaled to at most {count} pixel on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        'Ảnh của bạn được trình duyệt này giải mã, thu nhỏ còn tối đa {count} pixel ở cạnh dài hơn và không bao giờ được tải lên. Các trang phẳng, được chiếu sáng đều cho kết quả tốt nhất: không có hiệu chỉnh phối cảnh.',
+    'Your photos are decoded by this browser, scaled to at most {count} pixels on the longer side and never uploaded. Flat, evenly lit pages work best: there is no perspective correction.':
+        'Ảnh của bạn được trình duyệt này giải mã, thu nhỏ còn tối đa {count} pixel ở cạnh dài hơn và không bao giờ được tải lên. Các trang phẳng, được chiếu sáng đều cho kết quả tốt nhất: không có hiệu chỉnh phối cảnh.',
+    '{count} page, CCITT Group 4': '{count} trang, CCITT Group 4',
+    '{count} pages, CCITT Group 4': '{count} trang, CCITT Group 4',
+    'smaller than the same pages uncompressed': 'nhỏ hơn cùng các trang đó khi không nén',
+    'smaller than your photo files': 'nhỏ hơn các file ảnh của bạn',
+    'Archived page {number}': 'Trang lưu trữ {number}',
+    'cut {value}': 'ngưỡng {value}',
+    '{share} black': '{share} màu đen',
+    'PAGE 1 AS A ONE-PAGE TIFF, BY CODEC': 'TRANG 1 DẠNG TIFF MỘT TRANG, THEO CODEC',
+    'Smallest for this page: {codec}. CCITT Group 3 and 4 are in the TIFF 6.0 specification; Deflate and ZSTD came later as extensions, so older TIFF readers may not open them.':
+        'Nhỏ nhất cho trang này: {codec}. CCITT Group 3 và 4 có trong đặc tả TIFF 6.0; Deflate và ZSTD xuất hiện sau đó dưới dạng phần mở rộng, nên các trình đọc TIFF cũ hơn có thể không mở được.',
+    "Threshold: Otsu's method, chosen per page.": 'Ngưỡng: phương pháp Otsu, chọn theo từng trang.',
+    'Threshold: the same fixed value on every page.': 'Ngưỡng: cùng một giá trị cố định trên mọi trang.',
+    'Archive the sample pages, or your own photos, to see each page in black and white and what each codec makes of it.':
+        'Lưu trữ các trang mẫu, hoặc ảnh của bạn, để xem từng trang ở dạng đen trắng và mỗi codec xử lý nó ra sao.',
+    'Fluorescent cells, 12-bit in 16-bit samples': 'Tế bào huỳnh quang, 12 bit trong mẫu 16 bit',
+    'LZW + horizontal predictor': 'LZW + predictor ngang',
+    'Deflate + horizontal predictor': 'Deflate + predictor ngang',
+    'ZSTD + horizontal predictor': 'ZSTD + predictor ngang',
+    'LERC, exact': 'LERC, chính xác',
+    'LERC, error up to 8': 'LERC, sai số tối đa 8',
+    'Elevation in metres, 32-bit float': 'Độ cao tính bằng mét, số thực 32 bit',
+    'LZW + floating-point predictor': 'LZW + predictor số thực',
+    'Deflate + floating-point predictor': 'Deflate + predictor số thực',
+    'ZSTD + floating-point predictor': 'ZSTD + predictor số thực',
+    'LERC, error up to 0.1 m': 'LERC, sai số tối đa 0,1 m',
+    'LERC, error up to 1 m': 'LERC, sai số tối đa 1 m',
+    'max error {value}': 'sai số tối đa {value}',
+    'There is no best TIFF codec for scientific rasters, only a best one for each dataset. The module writes one raster with every codec in this build, reads each file back and compares every sample: here the floating-point predictor makes the elevation model 40% smaller with Deflate, while the horizontal predictor makes the noisy cells bigger.':
+        'Không có codec TIFF tốt nhất cho raster khoa học, chỉ có codec tốt nhất cho từng tập dữ liệu. Module ghi một raster bằng mọi codec trong bản build này, đọc lại từng file và so sánh từng mẫu: ở đây predictor số thực làm mô hình độ cao nhỏ hơn 40% với Deflate, trong khi predictor ngang làm các tế bào nhiễu lớn hơn.',
+    'RASTER, 512 × 512': 'RASTER, 512 × 512',
+    'Compress it every way': 'Nén theo mọi cách',
+    "Both rasters are generated in the module, so the sizes are the same on every machine. These are this data's sizes; other data will rank the codecs differently, and the same calls measure it. LERC can keep every sample, or trade a bounded error for size.":
+        'Cả hai raster đều được tạo trong module, nên kích thước như nhau trên mọi máy. Đây là kích thước của dữ liệu này; dữ liệu khác sẽ xếp hạng các codec khác đi, và cùng các lời gọi đó đo được nó. LERC có thể giữ mọi mẫu, hoặc đánh đổi một sai số có giới hạn để lấy kích thước.',
+    'smaller and exact: {codec}': 'nhỏ hơn và chính xác: {codec}',
+    'raw, {bits}-bit {format}, {low} to {high}': 'thô, {format} {bits} bit, {low} đến {high}',
+    'Every file was read back with libtiff and compared with the original, sample by sample. Sizes include the TIFF directory.':
+        'Mọi file đều được đọc lại bằng libtiff và so sánh với bản gốc, từng mẫu một. Kích thước bao gồm cả directory của TIFF.',
+    'Pick a raster and compress it with every codec, to see sizes and which ones keep every sample.':
+        'Chọn một raster và nén nó bằng mọi codec, để xem kích thước và codec nào giữ được mọi mẫu.',
+};

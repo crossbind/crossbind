@@ -1,0 +1,323 @@
+# Vietnamese glossary
+
+How the site speaks Vietnamese. Every Vietnamese string follows it, and a new term is added here before a page uses it.
+
+## Voice
+
+Sources opened for these decisions, 4 Dec 2026: Microsoft's Vietnamese localization style guide
+(aka.ms/vietnamese-styleguide, 60 pages), the Microsoft Terminology Collection's Vietnamese file (VIETNAMESE.tbx), Vue's
+Vietnamese documentation (github.com/vuejs-translations/docs-vi: its quick start, introduction, tooling, plugins and
+production deployment pages and its navigation) and vi.react.dev (its learn pages; unfinished, and not in React's list
+of finished translations).
+
+- Vietnamese, with the locale `vi` (Node 26, ICU 78): a point between thousands and a decimal comma, 1.234 and 12.345,6,
+  65% with no space, and "30 tháng 11, 2026", as `Intl` writes a date.
+- The reader is bạn, in lower case inside a sentence, as Microsoft's guide (2.2) and Vue's Vietnamese docs write it:
+  "Với extension, bạn có thể kết nối công cụ bên thứ ba." A sentence names bạn only where it needs a subject, as
+  Microsoft's guide (2.1.1, 4.1.15) shortens it ("Bạn nên thường xuyên sao lưu tệp", "Nếu còn sự cố"): a step is the
+  bare verb ("Chạy lệnh sau:"), and hãy stands before a verb that answers a condition or closes a sentence to bạn ("Nếu
+  chưa có, hãy cài Node.js trước."). A possessive follows its noun, "dự án của bạn", and is left out where the page
+  already says whose. No vui lòng or xin outside an error that asks the reader to try again.
+- A button, a link, a menu item and a demo's title are a verb or a short verb phrase, as Microsoft labels its controls
+  (Lưu, Hủy, Chọn tất cả): Chạy, Sao chép, Đóng, Đặt lại, Đăng nhập, Đăng xuất, Bắt đầu, Thử, "Đọc hướng dẫn". A state is
+  a word, not a sentence: "Đã sao chép", "Đang chạy…", "Đang tải…". Prose names a control in “ ”, as Vietnamese quotes a
+  phrase (Microsoft's guide 4.1.14): "Nhấn “Chạy” lần nữa."
+- Capitals as Vietnamese writes them, as Microsoft's guide (4.1.5) asks: a heading, a page's title, a button and a menu
+  item capitalize their first word and proper names alone ("Bắt đầu nhanh", "Thread và worker", "Đọc hướng dẫn"), never
+  every word.
+- Vietnamese nouns have no grammatical gender, and the site names people by what they do: nhà phát triển, người dùng,
+  người kiểm thử, người đóng góp. No anh, chị or em, which name an age and a sex; họ stands for people.
+- Code is never translated, its comments and strings included. Commands, file names, package names, API names and config
+  keys stay as they are, and so does the hero's terminal. A product's own label stays as the product shows it in
+  English, in “ ”, a path's steps joined by ›: “Settings” › “Accounts” › “Manage Certificates”. An operating system's
+  own places, which Windows and macOS show in Vietnamese, take those names: menu Bắt đầu, Cài đặt, Cài đặt hệ thống, thư
+  mục Ứng dụng; a button among them is quoted: “Gỡ cài đặt”.
+- English terms are written as Vue's Vietnamese docs write them, chosen by the maintainer on 4 Dec 2026 over the
+  Microsoft Terminology Collection's: an everyday concept in Vietnamese (ứng dụng, thư viện, trình duyệt, dự án, lệnh,
+  máy chủ, cài đặt, triển khai, phát hành, hàm, kiểu, lỗi), and the words Vietnamese developers write in English as
+  they are (file, build, package, framework, plugin, bundler, cache, callback, hook, thread, worker, binding, runtime,
+  dev server, production, dependency). Microsoft's entry decides a term neither use settles, for its own sense alone:
+  its bộ đệm ẩn would rename the cache developers say, and its luồng a thread, so both stay English; its chứng chỉ,
+  khóa riêng tư and đăng nhập are what developers say. A term stays in its English spelling and capitals, plain, never
+  in italics or quotes: "file `crossbind.config.js`", "bản build cho production".
+- Vietnamese puts the head noun first, and an English term takes Vietnamese word order: "package npm", "thư viện C++",
+  "ứng dụng React", "module Wasm", "header HTTP", "file header C++". Nothing attaches to a word, so a name, inline code
+  and a placeholder stand as they are; the sentence puts before them a noun that says what they are: "thư viện {name}",
+  "hàm `initNative`", "lệnh `npm run build`".
+- A sentence with release data in it (a version, a count, the npm tag, a row only a published package brings) is a
+  template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
+  every placeholder, and translate the sentence a stable release shows as well as the beta one.
+- A count's noun is the same after every number, as Vietnamese has it and as CLDR's one category for `vi` (other) says:
+  "0 file", "1 file", "1,5 giờ", "3 package". A number takes no các or những, and no classifier where the noun counts
+  on its own ("3 file", "12 dòng", "2 thư viện"). The catalog's singular entry reads as its plural.
+- Numbers and units: the `vi` locale's (1.234, 12.345,6, 65%), as Microsoft's guide (4.1.14) writes them. A version
+  keeps its points (2.0.0-beta.85), and a year, a port or an EPSG code is not grouped. A size or a time is in the units
+  the demos print, after a space, as Microsoft's guide (4.1.16) spaces a unit: "19,6 KB", "1,2 s", "12 ms". A
+  coordinate pair is "{x}; {y}", as each number takes a decimal comma. A size in pixels is written as the English
+  writes it: 1024 × 768, 4032×3024.
+- Punctuation is English's, as Microsoft's guide (4.1.14) says, with no space before . , : ; ! ? and none inside
+  parentheses; no comma before the và or hoặc that closes a list, as the guide asks and `Intl.ListFormat('vi')` writes
+  it ("Web, Android và iOS"); quotation marks “ ” with ‘ ’ inside them, a sentence's period after the closing mark; a
+  hyphen joins no Vietnamese words (Microsoft's guide: "Từ trái sang phải"); an em dash between clauses becomes a
+  comma, a colon or parentheses, and a range keeps the en dash, unspaced (2024–2026). Where the code joins what it
+  shows, Vietnamese writes as English does: ", " between a list's items and a description's parts, "; " where English
+  puts a semicolon, ": " between a label and its value, ". " after a sentence and a space between words
+  (`separatorsOf` in src/i18n/index.js).
+- Geist's Vietnamese subset (Sans and Mono) is self-hosted in src/fonts.css with its unicode-range, so a page fetches it
+  only where it shows Vietnamese letters (ă, ơ, ư, đ and the tone marks of U+1EA0–1EF9), about 4 kB a weight.
+- The headline is "Nền tảng ứng dụng\nthời AI agent", its last two words held together with a no-break space (U+00A0,
+  which the catalog shows as its escape), chosen by the maintainer on 4 Dec 2026. Thời before a noun is how a Vietnamese
+  headline says an era ("… thời AI"), and AI agent how Vietnamese technology writing names an agent. Its one line runs
+  511 px at 36 px in Geist 600, the English 539, and it takes the English's lines at the eight widths
+  `check-overflow.mjs` measures: two at 320, 375 and 1280 px, one at 768, 1024, 1366, 1440 and 1920 px. "… cho kỷ
+  nguyên AI agent" (680 px) took a line more at six of them, "… cho thời đại AI agent" (633 px) at five. The page title
+  and the share image's text read it with its first letter in lower case: "crossbind · nền tảng ứng dụng thời AI agent",
+  "crossbind: nền tảng ứng dụng thời AI agent".
+- Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
+- A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threading/)".
+- The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its
+  verb, as Microsoft's guide (5.3) asks of Copilot prompts, with no pronoun: "Đọc và làm theo hướng dẫn tại {url} để
+  thêm crossbind vào dự án này."
+- Place names in sample data take the names Vietnamese writing gives them: Bắc Kinh, Mát-xcơ-va, Viên (Vienna), and
+  every other as written (Tokyo, Mumbai, Istanbul, Cairo, Paris).
+- Privacy, Terms and License are translated for information, the English being binding, which each page says: "Bản dịch
+  này chỉ để tham khảo; văn bản tiếng Anh mới có giá trị ràng buộc."
+
+## Terms
+
+Every term Turkish decided, and the words the Vietnamese pages use most. An English term the column keeps is written
+as it is, in Vietnamese word order.
+
+| English | Vietnamese |
+|---|---|
+| addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
+| agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
+| agent era | thời AI agent: "Nền tảng ứng dụng thời AI agent" |
+| amplification (XML entities) | khuếch đại: "giới hạn khuếch đại" |
+| app | ứng dụng (Microsoft, Vue) |
+| app store | cửa hàng ứng dụng; a store by its name: App Store, Google Play, Microsoft Store |
+| area of use (a CRS's) | phạm vi sử dụng |
+| as is (a license's) | “nguyên trạng”: "ĐƯỢC CUNG CẤP “NGUYÊN TRẠNG”" |
+| attack names (billion laughs, quadratic blowup) | as written: "tấn công billion laughs" |
+| attribute (Rust; a GIS feature's; XML) | thuộc tính (Microsoft); Rust's `#[…]`: attribute |
+| Back (Android's) | nút Quay lại, as Android labels it in Vietnamese |
+| band (a raster's) | band, as Vietnamese remote sensing writes it: "band 1" |
+| bind, bound (a C++ or Rust name) | dùng được trong JavaScript; to make it so: đưa sang JavaScript: "Các thành viên public dùng được trong JavaScript" |
+| binding | binding: "binding và kiểu TypeScript được tạo tự động". Microsoft's liên kết and ràng buộc name the act of linking |
+| blob | Blob |
+| bridge (generated) | cầu nối: "cầu nối được tạo tự động" |
+| browser | trình duyệt (Microsoft, Vue) |
+| budget (an error budget) | sai số cho phép |
+| buffer (memory) | buffer: Microsoft's bộ đệm reads as a cache |
+| build (verb) | build: "build dự án" (Vue) |
+| build (noun) | bản build: "bản build cho production" (Vue) |
+| bundle (a bundler's output), bundle id (Apple) | bundle; Bundle ID, as Apple names it |
+| bundler | bundler (Vue) |
+| cache | cache; to cache: lưu vào cache |
+| callback | callback |
+| Changelog | Nhật ký thay đổi (Microsoft) |
+| certificate, certificate signing request (CSR) | chứng chỉ, yêu cầu ký chứng chỉ (CSR) |
+| checksum | checksum |
+| chroma subsampling | lấy mẫu con sắc độ (chroma subsampling) |
+| client component (React) | client component |
+| code | code, as Vue writes it: "code C++"; mã nguồn for source code |
+| command | lệnh (Vue) |
+| compile (noun), compiler | biên dịch, quá trình biên dịch; trình biên dịch (Microsoft) |
+| config (a tool's) | cấu hình; its file is file cấu hình |
+| conformal, equal-area (projections) | đồng góc, đồng diện tích |
+| console | console |
+| constructor | constructor |
+| container | container |
+| contour lines | đường đồng mức |
+| copyright notice, permission notice | thông báo bản quyền, thông báo cấp phép |
+| coverage (GEOS, polygons that share borders) | coverage: "coverage, tập đa giác có chung ranh giới" on first use |
+| crate | crate |
+| data files (assets) | file dữ liệu |
+| decompress | giải nén |
+| dependency | dependency (Vue) |
+| deploy | triển khai (Microsoft, Vue) |
+| destructor | destructor |
+| desktop | desktop: "ứng dụng desktop" |
+| dev server | dev server (Vue) |
+| digest (a hash function's output) | digest |
+| dictionary (compression) | từ điển |
+| Docs | Tài liệu (Vue) |
+| download | tải về (Microsoft's modern word) |
+| effect (React) | effect |
+| element (XML) | phần tử |
+| encoding (text), code page | bảng mã, code page: "bảng mã UTF-8" |
+| entity (XML) | thực thể (entity) |
+| enum | enum |
+| error | lỗi |
+| example | ví dụ (Vue) |
+| exception | ngoại lệ (Microsoft) |
+| executable | file thực thi |
+| extension | extension, as plugin stays: "extension của crossbind" |
+| feature (a GIS vector record) | đối tượng (feature) |
+| file | file (Vue) |
+| flag (compiler) | flag |
+| frame (zstd) | frame |
+| framework | framework (Vue) |
+| free (a license's: "free under the MIT license") | miễn phí và tự do: "dùng miễn phí và tự do theo giấy phép MIT" |
+| free (a price: a Free plan, a free Personal Team) | miễn phí |
+| free (memory) | giải phóng |
+| function | hàm |
+| garbage collector | bộ thu gom rác (garbage collector) |
+| geodesic, rhumb line | đường trắc địa, đường tà hành |
+| glue code | glue code |
+| graticule | lưới kinh vĩ tuyến |
+| Guide | Hướng dẫn (Vue) |
+| handle (a native object's) | handle |
+| handler (a parser's callback) | handler |
+| handshake (TLS) | handshake TLS |
+| hash | hash; hàm băm for the function |
+| header (a file format's: JPEG, gzip, a blob's) | header: "header JPEG" |
+| header (C, C++) | file header: "file header C++" |
+| header (HTTP) | header HTTP; named ones: header COOP/COEP |
+| heap (memory) | heap |
+| hillshade | bóng địa hình (hillshade) |
+| hook | hook |
+| idempotent | idempotent |
+| image (a container's) | image: "image container" |
+| host (the app's native side) | host: "host native" |
+| host (a server that serves the site) | máy chủ, hosting |
+| hot reload | hot reload |
+| import (verb) | import |
+| installer | trình cài đặt |
+| issue (GitHub) | issue, as GitHub names it: "mở issue" |
+| keychain | chuỗi khóa, as macOS names it in Vietnamese; the app is Truy cập Chuỗi khóa |
+| layer (GIS) | lớp |
+| legacy provider (OpenSSL) | legacy provider |
+| lesson, step (the tutorial's) | bài, bước |
+| liability, liable | trách nhiệm pháp lý, chịu trách nhiệm |
+| library | thư viện (Microsoft, Vue) |
+| link (native code), linker | link, linker: "link thư viện tĩnh" |
+| listing (a store's) | trang ứng dụng trên cửa hàng: "trang ứng dụng trên Google Play" |
+| loader (JavaScript) | loader |
+| log (what a program writes) | log |
+| macro | macro |
+| memory | bộ nhớ |
+| metadata | metadata |
+| method | phương thức |
+| mobile | di động: "ứng dụng di động" |
+| module | module |
+| mount | mount |
+| multithreaded, single-threaded | đa luồng, đơn luồng, as Vietnamese developers say them, though a thread stays thread |
+| namespace (XML) | namespace |
+| native | native (Vue): "thư viện native", "code native" |
+| notarize (Apple) | notarize: "notarize ứng dụng" |
+| open source | mã nguồn mở |
+| optional (`std::optional`) | `std::optional`, as written |
+| out-parameter | tham số đầu ra (out-parameter) |
+| output (a run's) | đầu ra |
+| overlay (GEOS: intersection, union, difference) | phép chồng lớp (overlay) |
+| overload | overload |
+| overview (a raster's) | overview |
+| package | package (Vue): "package npm" |
+| page thread | thread của trang |
+| parse, parser | phân tích (parse), parser |
+| performance | hiệu năng |
+| plain Rust | Rust thuần |
+| playground | Playground, chosen by the maintainer on 4 Dec 2026, as Vue's Vietnamese docs name theirs: the page's name, the navbar's label and a link to it ("Thử trong Playground"); its address stays /vi/playground/ |
+| playbook (docs/playbooks) | playbook |
+| plugin | plugin (Vue) |
+| pointer | con trỏ (Microsoft) |
+| port (a crossbind port) | port |
+| post-quantum | hậu lượng tử |
+| prebuilt | build sẵn: "thư viện build sẵn" |
+| predictor (compression) | predictor |
+| prerelease | bản prerelease |
+| preview | bản xem trước (Microsoft); to preview: xem trước |
+| private key, public key | khóa riêng tư, khóa công khai |
+| production | production (Vue): "bản build cho production" |
+| progressive, baseline (JPEG) | progressive, baseline |
+| project | dự án (Vue) |
+| projection, projected CRS | phép chiếu, hệ tọa độ phẳng (projected CRS) |
+| promise | promise |
+| prompt (the line a reader pastes into their agent) | prompt; the prompt itself is a request to the agent that starts with its verb |
+| publish (to an app store) | phát hành: "phát hành lên App Store" |
+| public (a package's headers or API) | public: "header public", "API public" |
+| recipe | recipe |
+| registry (npm, crates.io, container images) | registry: "registry npm" |
+| release (a version) | bản phát hành (Microsoft) |
+| release (putting one out), GitHub release | phát hành; bản phát hành trên GitHub |
+| release train | đợt phát hành (release train) |
+| relief, shaded relief | địa hình, bóng địa hình |
+| repository | repository (Vue's repo); Microsoft's kho lưu trữ reads as storage |
+| reproject, reprojection | chiếu lại, phép chiếu lại |
+| rollout, staged rollout | phát hành, phát hành theo giai đoạn, as Google Play Console writes it in Vietnamese |
+| round trip (to the worker) | một lượt đi và về (round trip) |
+| runner | runner (CI) |
+| runtime (where code runs: a browser, Node.js) | runtime: "runtime JavaScript" |
+| runtime (the layer, run time) | runtime; lúc chạy |
+| Runtime API (the page) | Runtime API |
+| sample (the playground's) | ví dụ |
+| sandbox | sandbox; App Sandbox as Apple names it |
+| secret (CI) | secret |
+| second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
+| self-signed | tự ký |
+| server | máy chủ (Microsoft); English in a name: dev server, server component |
+| service account | tài khoản dịch vụ, as Google Cloud writes it in Vietnamese |
+| settings | cài đặt (Microsoft) |
+| ship | phát hành; for files a package carries, đi kèm |
+| sign in, sign out | đăng nhập, đăng xuất (Microsoft) |
+| sign-in (a way to sign in: GitHub, Apple) | đăng nhập: "đăng nhập bằng GitHub" |
+| skill | skill: "skill crossbind" |
+| slice (Rust) | slice |
+| sliver (a thin gap or overlap) | khe hở hoặc chồng lấn mỏng (sliver) |
+| slot (a pointer's, a module's) | slot |
+| snapshot (a preview's web build) | snapshot |
+| spatial index, spatial filter | chỉ mục không gian, bộ lọc không gian |
+| specifier (an import's) | đường dẫn import (specifier) |
+| stack (memory) | stack |
+| static export (Next.js) | static export |
+| stream (data) | stream; to stream: xử lý dạng stream |
+| streaming compile (wasm) | biên dịch streaming (streaming compile) |
+| string | chuỗi (string) |
+| struct (C, C++) | struct |
+| sublicense | cấp phép lại |
+| submission (a store's) | bản gửi xét duyệt; to submit: gửi xét duyệt |
+| tarball | tarball |
+| target | target; a platform: nền tảng đích |
+| template (C++) | template |
+| template (create-crossbind) | template |
+| test | kiểm thử; a test file or suite: test |
+| tester | người kiểm thử |
+| third-party | bên thứ ba |
+| thread, main thread | thread, main thread |
+| tiepoint (GeoTIFF) | điểm nối (tiepoint) |
+| tile (an image's, a map's) | tile |
+| token | token |
+| tool (a project's: Vite, Rsbuild, webpack…) | công cụ: "công cụ của dự án" |
+| toolchain | toolchain |
+| track (Google Play) | kênh, as Google Play Console writes it in Vietnamese: kênh thử nghiệm, kênh phát hành công khai |
+| track (GPS, GPX) | track; a route is tuyến đường, a waypoint điểm tham chiếu (waypoint) |
+| transliterate | chuyển tự |
+| Try it (the tutorial's) | Thử |
+| Tutorial | Hướng dẫn tương tác, as Vue's Vietnamese docs name theirs |
+| type | kiểu |
+| union (C) | union |
+| upload, upload key | tải lên, khóa tải lên (upload key) |
+| updater | trình cập nhật |
+| upstream | dự án gốc (upstream): "thư viện gốc" |
+| variadic | variadic |
+| variant (a port's) | biến thể |
+| version | phiên bản |
+| viewshed | vùng nhìn thấy (viewshed) |
+| warranty | bảo đảm |
+| well-formed (XML) | đúng cú pháp (well-formed) |
+| worker, worker mode | worker, chế độ worker |
+| workflow, job (GitHub Actions) | workflow, job |
+| workspace (npm, pnpm) | workspace |
+
+## Release notes
+
+| English | Vietnamese |
+|---|---|
+| Highlights | Điểm nổi bật |
+| Breaking changes | Thay đổi không tương thích |
+| Migration notes | Ghi chú chuyển đổi |
+| Fixes | Sửa lỗi |
+| Known limitations | Hạn chế đã biết |
+| None. / None known. | Không có. / Chưa phát hiện. |
+| What is in it, Upgrading (entries before the notes) | Nội dung, Nâng cấp |

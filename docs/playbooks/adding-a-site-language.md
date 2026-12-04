@@ -26,9 +26,10 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   (`landing/src/i18n/<code>/`), the address (`/<code>/`), the release notes (`releases/crossbind/<code>/`) and the
   playground's sign-in return (`playground-<code>`).
 - **The locale** that writes the language's numbers and dates, `LANGUAGES`' `locale`: `ja-JP`, `zh-CN`, `pt-BR`.
-- **Script.** The site's font, Geist, has Latin, Latin Extended and Cyrillic letters: `landing/src/fonts.css` gives each
-  subset its own face, whose `unicode-range` has a page download the Cyrillic files only where it shows Cyrillic, as
-  Russian does. A language in another script names
+- **Script.** The site's font, Geist, has Latin, Latin Extended, Cyrillic and Vietnamese letters:
+  `landing/src/fonts.css` gives each subset its own face, whose `unicode-range` has a page download the Cyrillic files
+  only where it shows Cyrillic, as Russian does, and the Vietnamese ones only where it shows Vietnamese letters. A
+  language in another script names
   system fonts for it in `SCRIPT_FACES` in `landing/src/theme.js` (a font for Chinese, Japanese or Korean is several
   megabytes to download). The page's `lang`, which the site sets, picks the right glyphs where scripts share code
   points. Arabic has a web font instead, Readex Pro, self-hosted from `@fontsource-variable/readex-pro` as Geist is:
@@ -98,7 +99,9 @@ each with an example:
   lower case, as ru.react.dev does, labels a button in the infinitive (Запустить, Копировать) and names it in « »:
   нажмите «Запустить» ещё раз; Korean writes 합니다체 and asks in ~하세요, as ko.react.dev and MDN's Korean pages do,
   leaves the reader unnamed (never 당신), labels a control in a tool with a noun (실행, 복사) and an invitation with a
-  noun in ~하기 (시작하기), and names a control by its label and what it is: 실행 버튼을 다시 누르세요;
+  noun in ~하기 (시작하기), and names a control by its label and what it is: 실행 버튼을 다시 누르세요; Vietnamese says
+  bạn, as Microsoft's Vietnamese style guide and Vue's Vietnamese docs do, labels a button with a verb (Chạy, Sao chép)
+  and names it in “ ”: Nhấn “Chạy” lần nữa;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
@@ -110,7 +113,9 @@ each with an example:
   an established developer documentation glossary in the language where there is one, and a glossary's entry for its
   own sense alone: Indonesian takes Microsoft's pustaka and kerangka kerja, but keeps thread, as Microsoft's alur is a
   flow; Russian takes ru.react.dev's хук, колбэк and бандлер, and MDN's term where ru.react.dev has none, as
-  Microsoft's обработчик is an event handler;
+  Microsoft's обработчик is an event handler; Vietnamese writes them as Vue's Vietnamese docs do, an everyday concept
+  in Vietnamese (thư viện, trình duyệt) and the words its developers say in English as they are (file, build, package,
+  cache, thread), as Microsoft's tệp, bản dựng and bộ đệm ẩn are not what they say;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
@@ -207,8 +212,8 @@ commit (`releasing-crossbind.md`).
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
   `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
-  Deutsch · Español · Français · Português (Brasil) · Türkçe · Русский · العربية · 한국어 · 日本語 · 简体中文). And in
-  `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
+  Deutsch · Español · Français · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية · 한국어 · 日本語 · 简体中文).
+  And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
 - `landing/public/<code>/404.html`: its title, sentence and link in the language.
