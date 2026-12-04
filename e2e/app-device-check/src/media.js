@@ -85,12 +85,18 @@ export function seekToMiddle() {
     video.currentTime = video.duration / 2;
 }
 
+// A video of the phone's own plays in a player made for it, which a later choice replaces.
+let picked = null;
+
 export function pickVideo(input) {
     const [file] = input.files;
     if (!file) return;
-    const picked = document.querySelector('#video video.picked');
+    picked?.remove();
+    picked = document.createElement('video');
+    picked.playsInline = true;
+    picked.controls = true;
     picked.src = URL.createObjectURL(file);
-    picked.hidden = false;
+    input.closest('label').after(picked);
     say('video', `a video of the phone's own, ${(file.size / 1e6).toFixed(1)} MB, ${file.type || 'no type'}`);
     picked.play().catch((error) => say('video', `the picked video did not play: ${error.name}`));
 }
