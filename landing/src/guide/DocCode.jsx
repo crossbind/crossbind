@@ -38,7 +38,7 @@ export default function DocCode({ tokens, file, code, maxHeight }) {
             }}
             >
                 {/* A long file name shortens on a phone, so the copy button stays on screen. */}
-                <span style={{
+                <span className="ltr" style={{
                     minWidth: 0,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
