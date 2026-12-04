@@ -101,6 +101,18 @@ describe('createLib cache', () => {
         expect(buildAndroid()).toBe(false);
     });
 
+    // A project's library is named after it, so the same folder built under another name, as a second project, links a
+    // library its first build did not make.
+    test("rebuilds when the project's name changes", () => {
+        state.config.general = { name: 'device-check' };
+        expect(build()).toBe(true);
+        expect(build()).toBe(false);
+        state.config.general = { name: 'device-check-2' };
+
+        expect(build()).toBe(true);
+        expect(build()).toBe(false);
+    });
+
     // A dependency's compile options (Lerc's LERC_STATIC on Windows) change how the same sources compile.
     test('rebuilds when the compile options the dependencies declare change', () => {
         build();
