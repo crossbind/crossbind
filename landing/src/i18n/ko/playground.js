@@ -1,0 +1,20 @@
+// The playground's page (src/pages/playground.js) in Korean, keyed by its English; its controls are in ui.js.
+export default {
+    Playground: '플레이그라운드',
+    'Write C++ and Rust, add packages and import them from JavaScript: crossbind compiles the project to WebAssembly, and the module runs in your browser.':
+        'C++와 Rust를 작성하고, 패키지를 추가해 JavaScript에서 가져오세요. crossbind가 프로젝트를 WebAssembly로 컴파일하고, 모듈은 브라우저에서 실행됩니다.',
+    'A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind ports, crates and ConanCenter libraries. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.':
+        '프로젝트는 `main.js`와 `native/` 아래의 C, C++, Rust 파일, 그리고 패키지(crossbind 포트, 크레이트, ConanCenter 라이브러리)로 이루어집니다. `main.js`는 헤더 파일이나 Rust 파일이 선언한 것을 가져옵니다. 바인딩은 crossbind가 생성하므로 따로 작성할 것이 없습니다. 처음이라면 [자습서](/tutorial/)에서 샘플을 한 단계씩 살펴보세요.',
+    'An unedited sample runs at once, from a module built with this site. Change its C++, Rust, packages or imports and Run compiles the project in a sandbox without network access: 45 seconds and 2 GB of memory at most, a few compiles a day per network, more once you sign in.':
+        '수정하지 않은 샘플은 이 사이트와 함께 빌드된 모듈로 바로 실행됩니다. C++, Rust, 패키지, import를 바꾸면 실행 버튼이 네트워크 접근이 없는 샌드박스에서 프로젝트를 컴파일합니다. 최대 45초, 메모리 2 GB까지이며, 네트워크마다 하루에 몇 번 컴파일할 수 있고 로그인하면 더 늘어납니다.',
+    'Your sources are deleted after the build.': '소스는 빌드 후 삭제됩니다.',
+    '[Tutorial](/tutorial/) · [Privacy](/privacy/)': '[자습서](/tutorial/) · [개인정보 처리방침](/privacy/)',
+    '**How it works.** Every sample comes with a module built along with this site, so Run starts at once while its native files, packages and imports stay as they are. Once one of them changes, Run sends the project to the playground compiler, which builds it with `crossbind build --bind-imports` for the browser. Either way the module runs in a sandboxed frame on this page, where the imports in `main.js` resolve to it.':
+        '**작동 방식.** 모든 샘플에는 이 사이트와 함께 빌드된 모듈이 있어서, 네이티브 파일, 패키지, import가 그대로인 동안에는 실행 버튼을 누르면 바로 시작됩니다. 그중 하나라도 바뀌면 실행 버튼은 프로젝트를 플레이그라운드 컴파일러로 보내고, 컴파일러는 `crossbind build --bind-imports`로 브라우저용 빌드를 만듭니다. 어느 쪽이든 모듈은 이 페이지의 샌드박스 프레임에서 실행되며, `main.js`의 import는 이 모듈을 가리킵니다.',
+    '**Packages.** A compile has no network, so packages come from a list the compiler carries already built. **+ Add** picks them: one that `main.js` imports gets its import written at the top of `main.js`, and one your C++ includes shows the `#include` to add. The generated `crossbind.config.js` declares them as a project of your own would.':
+        '**패키지.** 컴파일에는 네트워크가 없으므로 패키지는 컴파일러가 미리 빌드해 둔 목록에서 가져옵니다. **+ 추가**로 고르세요. `main.js`가 가져오는 패키지는 `main.js` 맨 위에 import가 작성되고, C++에서 포함하는 패키지는 추가할 `#include`가 표시됩니다. 생성된 `crossbind.config.js`는 직접 만든 프로젝트처럼 패키지를 선언합니다.',
+    '**Limits.** Each network gets a few compiles a day; signing in, with GitHub or Apple, raises your own limit. An unedited sample needs no compile at all, and code that compiled before comes back from the cache without counting. A compile stops after 45 seconds and 2 GB of memory.':
+        '**제한.** 네트워크마다 하루에 몇 번 컴파일할 수 있으며, GitHub 또는 Apple로 로그인하면 내 한도가 늘어납니다. 수정하지 않은 샘플은 컴파일이 전혀 필요 없고, 전에 컴파일한 코드는 횟수에 포함되지 않고 캐시에서 돌아옵니다. 컴파일은 45초가 지나거나 메모리 2 GB를 넘으면 중지됩니다.',
+    "**What happens to your code.** Your sources are compiled in a sandbox without network access and deleted afterwards. The result, with the build log, is cached for up to a week under a hash of the sources, so the same code compiles once. Signing in stores your GitHub user id and name, or Apple's id for you, and how much you compile; no email. [Privacy](/privacy/) has the details and how to delete your account.":
+        '**코드는 어떻게 처리되나요?** 소스는 네트워크 접근이 없는 샌드박스에서 컴파일된 뒤 삭제됩니다. 결과와 빌드 로그는 소스의 해시를 키로 최대 일주일 동안 캐시되므로, 같은 코드는 한 번만 컴파일됩니다. 로그인하면 GitHub 사용자 ID와 이름 또는 Apple이 발급한 사용자 식별자, 그리고 컴파일한 양이 저장되며 이메일은 저장되지 않습니다. 자세한 내용과 계정 삭제 방법은 [개인정보 처리방침](/privacy/)에 있습니다.',
+};

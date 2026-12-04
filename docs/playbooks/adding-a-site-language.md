@@ -96,7 +96,9 @@ each with an example:
   يمكنك النقر على «تشغيل»; Indonesian says Anda, as id.react.dev's glossary and Microsoft's Indonesian style guide do,
   labels a button with the imperative (Jalankan, Salin) and names it in “ ”: Tekan “Jalankan” lagi; Russian says вы in
   lower case, as ru.react.dev does, labels a button in the infinitive (Запустить, Копировать) and names it in « »:
-  нажмите «Запустить» ещё раз;
+  нажмите «Запустить» ещё раз; Korean writes 합니다체 and asks in ~하세요, as ko.react.dev and MDN's Korean pages do,
+  leaves the reader unnamed (never 당신), labels a control in a tool with a noun (실행, 복사) and an invitation with a
+  noun in ~하기 (시작하기), and names a control by its label and what it is: 실행 버튼을 다시 누르세요;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
@@ -115,7 +117,10 @@ each with an example:
   le before a vowel, so a placeholder takes neither: "la bibliothèque {name}", never "de {name}". Arabic joins no prefix
   (ال، و، ب، ل) to a Latin word, inline code or a placeholder: و stands apart (Vite و Rollup), ب and ل take an Arabic
   word between (باستخدام Vite، لمكتبة {name}), and ال gives way to a noun that says what the name is (الدالة
-  `initNative`). Indonesian hangs no affix and no -nya on one: "pustaka {name}", never "{name}-nya";
+  `initNative`). Indonesian hangs no affix and no -nya on one: "pustaka {name}", never "{name}-nya". Korean's particle
+  takes the form the word before it is read with (React를, Electron을, zlib은: zlib is read 지립), a noun stands
+  between where the reading is unsure (COOP/COEP 헤더를), and a placeholder takes a particle of one form (에, 의) or a
+  noun between: "{name} 라이브러리를";
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
@@ -140,6 +145,8 @@ each with an example:
   (1)، ملفان (2)، 3 ملفات، 11 ملفًا، 100 ملف;
 - the counter a counted noun takes, where the language counts with counters: Japanese writes 3 件 for results, 12 行
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
+  Korean puts the noun first and joins the counter to the number (파일 3개, 12줄, 결과 3건), and with one plural form
+  too, its singular entry reads as the plural;
 - the headline: worded to take as many lines as the English, its last two words held together with a no-break space
   where the language puts spaces between words. Where it puts none, a part never breaks, and a part wider than a 320px
   phone's line caps the headline's size for the language (`HEADLINE_SIZE` in `landing/src/sections/Hero.jsx`: 10.4vw
@@ -148,7 +155,10 @@ each with an example:
   any two characters, inside a word too (モ|バイル), which body text accepts and a short display line does not. The
   Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
   (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
-  marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks;
+  marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks. Korean
+  spaces its words, yet a browser breaks it between any two syllables too (데스|크톱), so its pages break at spaces
+  alone, as Apple's Korean site does: `word-break: keep-all` under `:lang(ko)` in `landing/src/styles.css`, where a
+  word wider than its box still breaks;
 - upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN), and French
   keeps its accents (ÉTAPE, À CÔTÉ). Arabic has no letter case, so an English label in capitals is plain Arabic
   (المستند for THE DOCUMENT);
@@ -197,7 +207,7 @@ commit (`releasing-crossbind.md`).
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
   `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
-  Deutsch · Español · Français · Português (Brasil) · Türkçe · Русский · العربية · 日本語 · 简体中文). And in
+  Deutsch · Español · Français · Português (Brasil) · Türkçe · Русский · العربية · 한국어 · 日本語 · 简体中文). And in
   `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.

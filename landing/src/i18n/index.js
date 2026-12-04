@@ -13,6 +13,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
     { code: 'ru', name: 'Русский', locale: 'ru' },
     { code: 'ar', name: 'العربية', locale: 'ar', dir: 'rtl' },
+    { code: 'ko', name: '한국어', locale: 'ko-KR' },
     { code: 'ja', name: '日本語', locale: 'ja-JP' },
     { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
@@ -82,6 +83,7 @@ const LOADERS = Object.freeze({
     fr: () => import('./fr/index.js'),
     id: () => import('./id/index.js'),
     ja: () => import('./ja/index.js'),
+    ko: () => import('./ko/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),
     ru: () => import('./ru/index.js'),
     tr: () => import('./tr/index.js'),

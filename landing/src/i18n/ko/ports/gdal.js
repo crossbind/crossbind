@@ -1,0 +1,33 @@
+// The GDAL library's page (src/ports/pages.js, its examples from generated/library-examples.js) in Korean,
+// keyed by its English; the frame it shares with every library's page is in frame.js.
+export default {
+    GDAL: 'GDAL',
+    'Convert GeoJSON to GeoPackage and Shapefile, reprojected': 'GeoJSON을 재투영해 GeoPackage와 Shapefile로 변환하기',
+    'Format conversion is what GDAL is used for most, as the ogr2ogr tool: GDALVectorTranslate takes the same arguments, here -f for the format and -t_srs for the coordinate system. The input is text handed over through /vsimem/, and a zipped Shapefile is one file.':
+        '형식 변환은 GDAL이 ogr2ogr 도구로서 가장 많이 쓰이는 일입니다. GDALVectorTranslate는 같은 인수를 받으며, 여기서는 형식에 -f, 좌표계에 -t_srs를 씁니다. 입력은 /vsimem/을 거쳐 넘겨주는 텍스트이며, zip으로 압축한 Shapefile은 파일 하나입니다.',
+    'The same `GDALVectorTranslate` and `GDALVectorInfo` calls the C++ makes. Their arguments are NULL-terminated string lists, which JavaScript builds with `allocPointer` and `cstring`, and flag macros such as `GDAL_OF_VECTOR` are imported as numbers. Like the C++ version, it registers only the drivers it uses, each through its own function in `gdal_frmts.h` or `ogrsf_frmts.h`: `GDALAllRegister` would link every driver GDAL was built with.':
+        'C++가 하는 것과 같은 `GDALVectorTranslate` 호출과 `GDALVectorInfo` 호출입니다. 인수는 NULL로 끝나는 문자열 목록이며 JavaScript가 `allocPointer`와 `cstring`으로 만들고, `GDAL_OF_VECTOR` 같은 플래그 매크로는 숫자로 가져옵니다. C++ 버전처럼 사용하는 드라이버만 등록하며, 각 드라이버는 `gdal_frmts.h`나 `ogrsf_frmts.h`에 있는 자체 함수로 등록합니다. `GDALAllRegister` 함수는 GDAL을 빌드할 때 포함한 모든 드라이버를 링크하게 됩니다.',
+    'Write a GeoTIFF and read its georeferencing back': 'GeoTIFF를 쓰고 지리 참조 다시 읽기',
+    'GDALCreate writes a raster with GDALSetGeoTransform and a CRS from OSRImportFromEPSG; GDALOpenEx opens it again as it opens any of the formats GDAL reads, and the size, band type, geotransform and CRS come back from the dataset. GDALInfo returns the report the gdalinfo tool prints.':
+        'GDALCreate는 GDALSetGeoTransform과 OSRImportFromEPSG에서 얻은 CRS로 래스터를 씁니다. GDALOpenEx는 GDAL이 읽는 어떤 형식이든 열듯이 이를 다시 열며, 크기, 밴드 유형, 지리 변환, CRS가 데이터 세트에서 다시 나옵니다. GDALInfo는 gdalinfo 도구가 출력하는 보고서를 반환합니다.',
+    'JavaScript writes the pixels and the six geotransform numbers into `allocBuffer` memory and reads the transform and the value range back the same way. `GDALSetProjection` takes `EPSG:32635` as text.':
+        'JavaScript는 픽셀과 지리 변환 숫자 여섯 개를 `allocBuffer` 메모리에 쓰고, 같은 방식으로 변환과 값 범위를 다시 읽습니다. `GDALSetProjection` 함수는 `EPSG:32635` 값을 텍스트로 받습니다.',
+    'Reproject a raster and write a Cloud-Optimized GeoTIFF': '래스터를 재투영하고 Cloud-Optimized GeoTIFF 쓰기',
+    'GDALWarp reprojects as the gdalwarp tool does, here into a virtual raster that is computed while it is read; GDALTranslate with -of COG then writes it tiled, compressed and with overviews, the layout web maps read with HTTP range requests.':
+        'GDALWarp는 gdalwarp 도구처럼 재투영하며, 여기서는 읽는 동안 계산되는 가상 래스터로 재투영합니다. 그런 다음 -of COG를 준 GDALTranslate가 이를 타일로 나누고 압축하고 개요를 넣어 씁니다. 웹 지도가 HTTP 범위 요청으로 읽는 배치입니다.',
+    '`GDALWarp` and `GDALTranslate` take their arguments as NULL-terminated string lists that JavaScript builds with `allocPointer` and `cstring`; the block size comes back through two 4-byte out-parameters. The COG driver calls zstd even when it writes Deflate, so zstd has to stay in the link (see the configuration above).':
+        '`GDALWarp`와 `GDALTranslate`는 JavaScript가 `allocPointer`와 `cstring`으로 만드는, NULL로 끝나는 문자열 목록으로 인수를 받습니다. 블록 크기는 4바이트 출력 매개변수 두 개로 돌아옵니다. COG 드라이버는 Deflate로 쓸 때도 zstd를 호출하므로, zstd는 링크에 남아 있어야 합니다(위의 설정 참고).',
+    'Hillshade, slope and contour lines from an elevation model': '고도 모델에서 음영 기복, 경사, 등고선 만들기',
+    'GDALDEMProcessing is the gdaldem tool: hillshade, slope, aspect, roughness, TRI and TPI by name. GDALContourGenerateEx draws the contour lines gdal_contour draws, into any vector layer; here an in-memory one, measured with OGR_G_Length.':
+        'GDALDEMProcessing은 gdaldem 도구입니다. 음영 기복, 경사, 경사 방향, 거칠기, TRI, TPI를 이름으로 지정합니다. GDALContourGenerateEx는 gdal_contour가 그리는 등고선을 어떤 벡터 레이어에든 그리며, 여기서는 메모리 안의 레이어에 그리고 OGR_G_Length로 측정합니다.',
+    '`GDALDEMProcessing` and `GDALContourGenerateEx` are called as in C++. The options are string lists built with `allocPointer` and `cstring`, the statistics come back through four 8-byte out-parameters, and the `CPLErr` that `GDALContourGenerateEx` returns is compared with the member `CE_None`.':
+        '`GDALDEMProcessing`과 `GDALContourGenerateEx`는 C++에서처럼 호출합니다. 옵션은 `allocPointer`와 `cstring`으로 만든 문자열 목록이며, 통계는 8바이트 출력 매개변수 네 개로 돌아오고, `GDALContourGenerateEx` 함수가 반환하는 `CPLErr` 값은 `CE_None` 멤버와 비교합니다.',
+    'Read features and filter them by attribute and area': '피처를 읽고 속성과 영역으로 거르기',
+    'OGR reads every vector format through one API: the schema from OGR_L_GetLayerDefn, then OGR_L_GetNextFeature over the features that pass OGR_L_SetAttributeFilter, a SQL WHERE clause, and OGR_L_SetSpatialFilterRect. Open options turn the lon and lat columns of a CSV into points.':
+        'OGR은 하나의 API로 모든 벡터 형식을 읽습니다. OGR_L_GetLayerDefn에서 스키마를 얻고, 그다음 SQL WHERE 절인 OGR_L_SetAttributeFilter와 OGR_L_SetSpatialFilterRect를 통과한 피처를 OGR_L_GetNextFeature로 순회합니다. 열기 옵션은 CSV의 lon 열과 lat 열을 점으로 바꿉니다.',
+    'The same OGR calls the C++ makes. The CSV goes into `/vsimem` with `VSIFileFromMemBuffer` over an `allocBuffer` block that JavaScript keeps until the file is unlinked, `OGR_L_GetFeatureCount` returns a `GIntBig` that arrives as a BigInt, and `OGR_G_ExportToWkt` writes its `char *` into an `allocPointer` slot, read with `readCString` and freed with `VSIFree`, which `CPLFree` names. The spatial filter builds a GEOS prepared geometry, so this module links GEOS (see the configuration above).':
+        'C++가 하는 것과 같은 OGR 호출입니다. CSV는 JavaScript가 파일 연결을 끊을 때까지 유지하는 `allocBuffer` 블록 위에서 `VSIFileFromMemBuffer` 함수로 `/vsimem`에 들어갑니다. `OGR_L_GetFeatureCount` 함수는 BigInt로 도착하는 `GIntBig` 값을 반환하며, `OGR_G_ExportToWkt` 함수는 `char *` 값을 `allocPointer` 슬롯에 씁니다. 이 값은 `readCString`으로 읽고, `CPLFree`가 가리키는 `VSIFree`로 해제합니다. 공간 필터는 GEOS 준비된 지오메트리를 만들므로, 이 모듈은 GEOS를 링크합니다(위의 설정 참고).',
+    'A GDAL command-line tool': 'GDAL 명령줄 도구',
+    "WASI has no JavaScript bindings: the program is a main() that links the library, built into one .wasm and run with wasmtime. This one is a small ogrinfo and ogr2ogr. The build copies GDAL's and PROJ's data files to dist/data, and the GDAL_DATA and PROJ_DATA variables tell GDAL and PROJ where they are; PROJ reads its coordinate systems from proj.db there.":
+        'WASI에는 JavaScript 바인딩이 없습니다. 프로그램은 라이브러리를 링크하는 main()이며, .wasm 하나로 빌드해 wasmtime으로 실행합니다. 이 프로그램은 작은 ogrinfo와 ogr2ogr입니다. 빌드가 GDAL과 PROJ의 데이터 파일을 dist/data에 복사하며, GDAL_DATA 변수와 PROJ_DATA 변수가 GDAL과 PROJ에 그 위치를 알려 줍니다. PROJ 라이브러리는 그곳의 proj.db에서 좌표계를 읽습니다.',
+};

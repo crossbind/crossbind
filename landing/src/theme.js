@@ -21,6 +21,7 @@ const MONO = `${MONO_FACES}, monospace`;
 const SCRIPT_FACES = Object.freeze({
     ja: '"Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo',
     'zh-CN': '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"',
+    ko: '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR"',
 });
 
 function lightTokens() {

@@ -1,0 +1,83 @@
+// The lerc demo apps (src/apps/lerc.jsx) in Korean, keyed by the English.
+export default {
+    'Mountains, 30 m cells (15 km)': '산지, 30 m 셀(15 km)',
+    'Lowland, 2 m cells (1 km)': '저지대, 2 m 셀(1 km)',
+    "LERC stores a raster so that no value moves by more than the error you choose. Here a 512 × 512 elevation model is encoded at six budgets, from lossless to 5 m, then every height is decoded and compared with the original. Esri's own lerc package on npm and loaders.gl only decode it; this is Esri's C++ library, compiled by crossbind, encoding in your tab.":
+        'LERC는 어떤 값도 고른 오차보다 더 움직이지 않도록 래스터를 저장합니다. 여기서는 512 × 512 고도 모델을 무손실부터 5 m까지 여섯 가지 오차 한도로 인코딩한 다음, 모든 높이를 디코딩해 원본과 비교합니다. npm에 있는 Esri 자체의 lerc 패키지와 loaders.gl은 디코딩만 합니다. 이것은 crossbind로 컴파일한 Esri의 C++ 라이브러리가 이 탭에서 인코딩하는 것입니다.',
+    TERRAIN: '지형',
+    'Compress at every budget': '모든 한도로 압축하기',
+    'PICK A BUDGET': '한도 고르기',
+    'float32, as stored in memory': 'float32, 메모리에 저장된 그대로',
+    'gzip in this browser (lossless)': '이 브라우저의 gzip(무손실)',
+    'LERC within {budget}': '{budget} 이내의 LERC',
+    'LERC, lossless': 'LERC, 무손실',
+    'The terrain is generated in the module from integer noise, so the sizes are the same on every machine.':
+        '지형은 모듈 안에서 정수 노이즈로 생성되므로, 어느 컴퓨터에서나 크기가 같습니다.',
+    'smaller, within {budget}': '{budget} 이내에서 더 작음',
+    'smaller, lossless': '무손실에서 더 작음',
+    'largest error, measured': '측정한 최대 오차',
+    'Original relief': '원래 기복',
+    'Relief after LERC, {budget}': 'LERC 후 기복, {budget}',
+    'Where heights moved': '높이가 움직인 곳',
+    'Where heights moved: clear is 0, full colour is {budget}': '높이가 움직인 곳: 투명은 0, 완전한 색은 {budget}',
+    'Nothing moved: every bit is back': '움직인 것 없음: 모든 비트가 그대로 돌아옴',
+    'Showing the original': '원본 표시 중',
+    'Compare with the original': '원본과 비교',
+    'Download the .lerc': '.lerc 내려받기',
+    'all {count} heights decoded and compared': '높이 {count}개를 모두 디코딩해 비교함',
+    'within the budget': '한도 이내',
+    'OVER THE BUDGET': '한도 초과',
+    'maxZError {value} in the blob': '블롭의 maxZError {value}',
+    'encoded in {encode} ms, decoded in {decode} ms': '{encode} ms 만에 인코딩, {decode} ms 만에 디코딩',
+    'Compress the terrain to see how size and error trade off, budget by budget.':
+        '지형을 압축해 한도별로 크기와 오차가 어떻게 맞바뀌는지 확인하세요.',
+    'none: lossless': '없음: 무손실',
+    '0.5: exact for integers': '0.5: 정수는 정확',
+    'ArcGIS elevation services send each tile as a LERC blob. Open one to read its header without decoding: size, data type, bands, how many pixels hold a value, the value range and the error it was stored with. Then decode a band and draw it. Legacy Lerc1 tiles, the kind ArcGIS Terrain 3D serves, open too.':
+        'ArcGIS 고도 서비스는 각 타일을 LERC 블롭으로 보냅니다. 블롭 하나를 열어 디코딩하지 않고 헤더를 읽으세요. 크기, 데이터 유형, 밴드, 값이 있는 픽셀 수, 값 범위, 저장할 때 쓴 오차가 나옵니다. 그런 다음 밴드 하나를 디코딩해 그리세요. ArcGIS Terrain 3D가 제공하는 것과 같은 레거시 Lerc1 타일도 열립니다.',
+    'Open your own .lerc': '내 .lerc 파일 열기',
+    "The sample is written by the module: the lowland from the first app as an island, the sea below 56 m left out through LERC's validity mask. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        '샘플은 모듈이 씁니다. 첫 번째 앱의 저지대를 섬으로 만들고, 56 m 아래의 바다는 LERC의 유효성 마스크로 뺐습니다. 내 파일은 이 탭 안에 머뭅니다. 모듈의 메모리 내 파일 시스템에 마운트될 뿐, 업로드되지 않습니다.',
+    BAND: '밴드',
+    codec: '코덱',
+    '{count} value per pixel': '픽셀당 값 {count}개',
+    '{count} values per pixel': '픽셀당 값 {count}개',
+    pixels: '픽셀',
+    '{count} band': '밴드 {count}개',
+    '{count} bands': '밴드 {count}개',
+    'of pixels hold a value': '값이 있는 픽셀 비율',
+    'error it was stored with': '저장할 때 쓴 오차',
+    'Band {band}: dark at {low}, light at {high}': '밴드 {band}: {low}에서 어둡고 {high}에서 밝음',
+    'hatched where there is no value': '값이 없는 곳은 빗금',
+    'header: values {low} to {high}': '헤더: 값 {low}부터 {high}까지',
+    'no mask': '마스크 없음',
+    'one validity mask': '유효성 마스크 하나',
+    '{count} validity masks': '유효성 마스크 {count}개',
+    'blob {size} B': '블롭 {size} B',
+    'band {band} decoded in {ms} ms, {count} value': '밴드 {band}, {ms} ms 만에 디코딩, 값 {count}개',
+    'band {band} decoded in {ms} ms, {count} values': '밴드 {band}, {ms} ms 만에 디코딩, 값 {count}개',
+    'Open the sample, or a .lerc tile of your own, to read its header and draw a band.':
+        '샘플이나 내 .lerc 타일을 열어 헤더를 읽고 밴드를 그려 보세요.',
+    'Terrain heights, in metres': '지형 높이(미터)',
+    'Air temperature, read to 0.01 °C': '기온, 0.01 °C 단위로 측정',
+    'Land-cover classes, whole numbers 0 to 8': '토지 피복 분류, 0부터 8까지의 정수',
+    'Random values between 0 and 1': '0과 1 사이의 무작위 값',
+    'This browser has no CompressionStream, so there is no gzip to compare with.':
+        '이 브라우저에는 CompressionStream이 없으므로 비교할 gzip이 없습니다.',
+    'Lossless, LERC is {share} smaller than gzip.': '무손실에서는 LERC가 gzip보다 {share} 더 작습니다.',
+    'Lossless, gzip is {share} smaller than LERC: long runs of the same whole number are what gzip does best.':
+        '무손실에서는 gzip이 LERC보다 {share} 더 작습니다. 같은 정수가 길게 이어지는 데이터는 gzip이 가장 잘하는 것입니다.',
+    'Within {within}, the largest error measured was {error}: LERC found the {steps} steps in the data and stored those.':
+        '{within} 이내에서 측정한 최대 오차는 {error}입니다. LERC가 데이터에서 {steps} 간격을 찾아 그 간격으로 저장했습니다.',
+    'Within {within}, the largest error measured was {error}.': '{within} 이내에서 측정한 최대 오차는 {error}입니다.',
+    "gzip sees a float32 raster as bytes; LERC sees the values. Four 512 × 512 rasters go through this browser's own gzip and through LERC, losslessly and within a stated tolerance. Terrain and measurements come out smaller with LERC; a map of whole-number classes is where gzip wins.":
+        'gzip은 float32 래스터를 바이트로 보고, LERC는 값으로 봅니다. 512 × 512 래스터 네 개를 이 브라우저 자체의 gzip과 LERC로 무손실, 그리고 정해진 허용 오차 안에서 압축합니다. 지형과 측정값은 LERC로 더 작아지고, 정수 분류 지도에서는 gzip이 이깁니다.',
+    'Compress all four': '네 개 모두 압축하기',
+    "Each raster is 1,048,576 bytes of float32, generated in the module. The gzip bars come from this browser's CompressionStream and can differ a little between browsers; the LERC numbers are the same everywhere.":
+        '각 래스터는 모듈 안에서 생성한 float32 1,048,576바이트입니다. gzip 막대는 이 브라우저의 CompressionStream에서 나오므로 브라우저마다 조금 다를 수 있으며, LERC 숫자는 어디서나 같습니다.',
+    'gzip, lossless': 'gzip, 무손실',
+    'every blob was decoded again; the lossless ones came back bit for bit':
+        '모든 블롭을 다시 디코딩했으며, 무손실 블롭은 비트 단위까지 그대로 돌아옴',
+    'every blob was decoded again; the lossless ones came back WITH DIFFERENCES': '모든 블롭을 다시 디코딩했으며, 무손실 블롭에 차이가 있음',
+    'Compress the four rasters to compare gzip and LERC on each.': '래스터 네 개를 압축해 각각에서 gzip과 LERC를 비교하세요.',
+};

@@ -1,0 +1,32 @@
+// The SQLite library's page (src/ports/pages.js, its examples from generated/library-examples.js) in Korean,
+// keyed by its English; the frame it shares with every library's page is in frame.js.
+export default {
+    'Insert and query with prepared statements': '준비된 문으로 삽입하고 조회하기',
+    'The calls behind most SQLite code: `sqlite3_prepare_v2`, `sqlite3_bind_text`, `sqlite3_step` and `sqlite3_column_*`. Values go in as bound parameters, so the apostrophe in "parser\'s" is data, not SQL.':
+        '대부분의 SQLite 코드 뒤에 있는 호출인 `sqlite3_prepare_v2`, `sqlite3_bind_text`, `sqlite3_step`, `sqlite3_column_*`입니다. 값은 바인딩된 매개변수로 들어가므로, "parser\'s"의 아포스트로피는 SQL이 아니라 데이터입니다.',
+    'The same calls on `sqlite3.h` as SQLite ships it. The result codes are imported by name and read once with `await`; `SQLITE_TRANSIENT`, `((sqlite3_destructor_type)-1)`, is a macro whose value is a pointer, so it has no binding and is read from a slot holding -1. `null` (`SQLITE_STATIC`) is no stand-in: the binding frees its copy of a JavaScript string when the call returns, and a test that allocated before `sqlite3_step` stored other text. Text columns come back as handles for `readCString`, and every statement is finalized by hand.':
+        'SQLite가 배포하는 그대로의 `sqlite3.h`에서 같은 호출을 합니다. 결과 코드는 이름으로 가져와 `await`로 한 번 읽습니다. `SQLITE_TRANSIENT`, 즉 `((sqlite3_destructor_type)-1)`은 값이 포인터인 매크로이므로 바인딩이 없으며, -1을 담은 슬롯에서 읽습니다. `null`(`SQLITE_STATIC`)은 대신 쓸 수 없습니다. 바인딩은 호출이 반환될 때 JavaScript 문자열의 사본을 해제하며, `sqlite3_step` 전에 할당을 한 테스트에서는 다른 텍스트가 저장되었습니다. 텍스트 열은 `readCString`에 쓸 핸들로 돌아오며, 모든 문은 직접 마무리합니다.',
+    'Apply a batch in one transaction': '한 트랜잭션에서 일괄 처리 적용하기',
+    '`BEGIN`, one prepared upsert (`ON CONFLICT DO UPDATE`) reset and re-bound for every row, then `COMMIT`. A row that breaks a `CHECK` constraint makes the wrapper `ROLLBACK`, which undoes the rows before it as well.':
+        '`BEGIN`, 행마다 재설정하고 다시 바인딩하는 준비된 업서트 하나(`ON CONFLICT DO UPDATE`), 그리고 `COMMIT`입니다. `CHECK` 제약 조건을 어기는 행이 있으면 래퍼가 `ROLLBACK`을 실행하며, 이는 그 앞의 행까지 되돌립니다.',
+    'The same `BEGIN`, reset-and-rebind loop and `COMMIT`; the failing row now makes the code finalize and `ROLLBACK` by hand, and the rows stay JavaScript arrays instead of one "account,amount" string. `sqlite3_column_int64` returns a BigInt. Each call is its own round trip to the worker, so the 10000 rows take about 40000 of them (0.85 s in headless Chromium when this was checked) where the C++ version crossed once.':
+        '같은 `BEGIN`, 재설정 후 다시 바인딩하는 반복문, `COMMIT`입니다. 이제 실패한 행이 나오면 코드가 직접 문을 마무리하고 `ROLLBACK`을 실행하며, 행은 "account,amount" 문자열 하나가 아니라 JavaScript 배열로 남습니다. `sqlite3_column_int64` 함수는 BigInt를 반환합니다. 호출마다 워커를 한 번 왕복하므로, C++ 버전이 한 번 넘어간 곳에서 10000개 행은 약 40000번 왕복합니다(확인 당시 헤드리스 Chromium에서 0.85 s).',
+    'Query JSON documents with SQL': 'SQL로 JSON 문서 조회하기',
+    'Keep JSON as it arrives and ask questions in SQL: `->>` reads a field, `json_each` turns an array into rows, and `json_group_object` and `json_group_array` build JSON answers.':
+        'JSON을 도착한 그대로 보관하고 SQL로 질문하세요. `->>` 연산자는 필드를 읽고, `json_each` 함수는 배열을 행으로 바꾸며, `json_group_object` 함수와 `json_group_array` 함수는 JSON 답을 만듭니다.',
+    'The SQL does all the JSON work, so nothing changes but the plumbing: each query is prepared, bound, stepped once and finalized by hand, and its one text column is read with `readCString` before `sqlite3_finalize` frees it.':
+        'JSON 작업은 모두 SQL이 하므로, 바뀌는 것은 연결 코드뿐입니다. 각 쿼리는 직접 준비하고, 바인딩하고, 한 번 실행하고, 마무리하며, 하나뿐인 텍스트 열은 `sqlite3_finalize` 함수가 해제하기 전에 `readCString`으로 읽습니다.',
+    'Search text with FTS4': 'FTS4로 텍스트 검색하기',
+    'A full-text index with `CREATE VIRTUAL TABLE … USING fts4`, queried with `MATCH` and cut into `snippet()`s. Stemming, phrases, prefixes, `NOT` and `NEAR` come with it. This build has FTS3 and FTS4 but not FTS5.':
+        '`CREATE VIRTUAL TABLE … USING fts4`로 만든 전문 검색 인덱스를 `MATCH`로 조회하고 `snippet()` 함수로 잘라 냅니다. 어간 추출, 구문, 접두사, `NOT`, `NEAR`가 함께 제공됩니다. 이 빌드에는 FTS3, FTS4는 있지만 FTS5는 없습니다.',
+    'FTS4, `MATCH` and `snippet()` are SQL, so the search is the same; JavaScript binds the query, steps through the matches and reads each snippet with `readCString`. Errors come back as codes: a malformed query ends the loop, `sqlite3_finalize` returns 1 and `sqlite3_errmsg` says "malformed MATCH expression", which the code throws itself where the C++ wrapper threw.':
+        'FTS4, `MATCH`, `snippet()`은 SQL이므로 검색은 같습니다. JavaScript가 쿼리를 바인딩하고, 일치 항목을 차례로 실행하며, 각 스니펫을 `readCString`으로 읽습니다. 오류는 코드로 돌아옵니다. 형식이 잘못된 쿼리는 반복문을 끝내고, `sqlite3_finalize` 함수는 1을 반환하며, `sqlite3_errmsg` 함수는 "malformed MATCH expression"이라고 알려 줍니다. C++ 래퍼가 예외를 던졌던 곳에서 이 코드는 그 메시지를 직접 던집니다.',
+    'Save a database to bytes and open it again': '데이터베이스를 바이트로 저장하고 다시 열기',
+    '`sqlite3_serialize` copies a database out as the bytes of its file, and `sqlite3_deserialize` opens such bytes as a database: the way to download, upload or cache a whole database. The copy is then listed with `sqlite_schema` and `pragma_table_info`.':
+        '`sqlite3_serialize` 함수는 데이터베이스를 그 파일의 바이트로 복사해 내고, `sqlite3_deserialize` 함수는 그런 바이트를 데이터베이스로 엽니다. 데이터베이스 전체를 다운로드하거나 업로드하거나 캐시하는 방법입니다. 그런 다음 사본을 `sqlite_schema`와 `pragma_table_info`로 나열합니다.',
+    'The memory handling the C++ wrapper hid is written out: `sqlite3_serialize` returns a handle to memory that JavaScript copies with `readBytes` and frees with `sqlite3_free`, and writes the size through a `sqlite3_int64 *`, here an 8-byte `allocBuffer` read as `int64`. `sqlite3_deserialize` takes its bytes in memory from `sqlite3_malloc64`, which SQLite frees with the connection, and its `SQLITE_DESERIALIZE_*` flags are imported by name like the result codes.':
+        'C++ 래퍼가 숨겼던 메모리 처리를 직접 씁니다. `sqlite3_serialize` 함수는 JavaScript가 `readBytes`로 복사하고 `sqlite3_free`로 해제하는 메모리의 핸들을 반환하며, 크기는 `sqlite3_int64 *` 인수로 씁니다. 여기서는 `int64`로 읽는 8바이트 `allocBuffer`입니다. `sqlite3_deserialize` 함수는 `sqlite3_malloc64`로 할당한 메모리의 바이트를 받으며, SQLite는 연결과 함께 이를 해제합니다. 그 `SQLITE_DESERIALIZE_*` 플래그는 결과 코드처럼 이름으로 가져옵니다.',
+    'A SQL command-line tool': 'SQL 명령줄 도구',
+    'WASI has no JavaScript bindings: the program is a main() that links SQLite, built into one .wasm and run with wasmtime. This one runs SQL against a database file in the current directory and prints rows the way the sqlite3 shell does, so the file it writes opens in any SQLite tool.':
+        'WASI에는 JavaScript 바인딩이 없습니다. 프로그램은 SQLite를 링크하는 main()이며, .wasm 하나로 빌드해 wasmtime으로 실행합니다. 이 프로그램은 현재 디렉터리의 데이터베이스 파일에 SQL을 실행하고 sqlite3 셸처럼 행을 출력하므로, 이 프로그램이 쓰는 파일은 어떤 SQLite 도구에서도 열립니다.',
+};
