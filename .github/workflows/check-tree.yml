@@ -38,3 +38,5 @@ jobs:
               run: pnpm run check:sources:strict
             - name: The CI scripts pass their checks
               run: pnpm run check:ci
+            - name: The git hooks pass their checks
+              run: pnpm run check:hooks

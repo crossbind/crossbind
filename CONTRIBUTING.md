@@ -97,6 +97,8 @@ pnpm test:watch           # watch mode
 pnpm test:coverage        # coverage report
 ```
 
+`pnpm install` points git at the repository's hooks in `.githooks/`. A commit is refused while it adds a `node:path` call to `core/crossbind/test`: those tests also run on Windows, so build their paths with `upath`. A push runs the unit tests of each package it changes since `origin/main` and of each package that depends on one, on the work tree, and is not sent while one fails.
+
 Test files live in `core/crossbind/test/*.test.js`. Aim for AAA structure (Arrange / Act / Assert) and synthetic inputs only — no production data, no real network.
 
 For build-pipeline changes, the validation matrix in [`AGENTS.md`](./AGENTS.md) tells you which builds to verify (e.g. core change → at least one wasm + one ios + one android package).
