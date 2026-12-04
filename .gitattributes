@@ -6,6 +6,9 @@ tooling/docker/android-app/gradle/verification-metadata.xml linguist-generated
 core/crossbind/test/qrMatrices.js linguist-generated
 # The windows image runs it with a POSIX shell, which a Windows checkout's CRLF would break.
 core/app-host/windows/jsign.sh text eol=lf
+# Git runs the hooks with a POSIX shell, which a Windows checkout's CRLF would break: node would be given a file name
+# ending in a carriage return.
+.githooks/* text eol=lf
 # git apply matches a recipe patch byte for byte against the upstream source, which a Windows checkout's CRLF would
 # break, and its context lines keep the trailing spaces upstream's lines have.
 ports/*/base/patches/*.patch -text -whitespace

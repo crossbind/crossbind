@@ -142,3 +142,10 @@ test('a push runs the tests of the packages whose tests a workflow runs, and of 
 
     assert.deepEqual([...run].sort(), [...CI_TESTED].sort());
 });
+
+test('the hooks keep LF line endings in every checkout, as a POSIX shell runs them', () => {
+    for (const hook of ['pre-commit', 'pre-push']) {
+        const attr = spawnSync('git', ['check-attr', 'eol', '--', `.githooks/${hook}`], { cwd: path.join(HOOKS, '..', '..'), encoding: 'utf8' });
+        assert.equal(attr.stdout.trim(), `.githooks/${hook}: eol: lf`);
+    }
+});
