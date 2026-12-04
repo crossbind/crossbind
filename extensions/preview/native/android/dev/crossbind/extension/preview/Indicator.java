@@ -53,6 +53,8 @@ final class Indicator {
     // The page's WebView, whose touches the preview hears while it shows.
     private WebView touched;
     private Activity shownOn;
+    // The host whose WebView shows the page on its own background while the pill shows, as a browser's does.
+    private ExtensionHost shownBy;
     private String project = "";
     private String line = "";
     private String origin = "";
@@ -88,6 +90,8 @@ final class Indicator {
         if (pill != null && pill.getParent() instanceof ViewGroup parent) parent.removeView(pill);
         pill = null;
         shownOn = null;
+        if (shownBy != null) shownBy.setOwnBackground(false);
+        shownBy = null;
     }
 
     // The end of the activity they show over: the menu, Permissions and the clearing's question go with it, none answered,
@@ -177,6 +181,8 @@ final class Indicator {
         activity.addContentView(pill, place);
         pill.requestApplyInsets();
         shownOn = activity;
+        shownBy = host;
+        host.setOwnBackground(true);
         Window window = activity.getWindow();
         back = () -> goBack(host, window);
         activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, back);

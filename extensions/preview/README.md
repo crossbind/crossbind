@@ -152,6 +152,13 @@ screen is off while a window shows a project's page, and macOS's window takes no
 button zooms); on Windows the host's window follows a page of the role `app` alone, so a project's element fills the
 window under its title. The app's own page keeps full screen. A project tries full screen with `crossbind app dev`.
 
+A project's page shows on the background a browser gives it: white behind a page that paints none, and dark behind one
+of a dark `color-scheme` while the system is dark. On macOS, iOS and Android the web view draws its own in place of the
+app's `app.window.backgroundColor` while the preview shows, and the app's own page has the app's color again once it
+ended; on iOS it fills the screen's edges as well, and the status bar is light on a dark page and dark on a light one.
+On Linux and Windows the app's light color stays behind the page, over which WebKitGTK and WebView2 draw a page of a
+dark `color-scheme` dark themselves.
+
 ## What a clearing removes
 
 For the project's origin alone: its `localStorage`, `sessionStorage`, each database `indexedDB.databases()` names,

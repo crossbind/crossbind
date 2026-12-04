@@ -184,3 +184,60 @@ void pressIndicator(Call call) {
         else call.reject("crossbind e2e: the window's system menu has no item " + words + " to press");
     });
 }
+
+// The app's appearance, dark or light, as the WebView2 profile's preferred color scheme gives it to every page, or the
+// system's own again.
+void setAppearance(Call call) {
+    const Value name = call.options()["appearance"];
+    crossbind::onMainThread([call, name] {
+        ICoreWebView2 *core = nullptr;
+        ICoreWebView2_13 *withProfile = nullptr;
+        ICoreWebView2Profile *profile = nullptr;
+        auto *controller = static_cast<ICoreWebView2Controller *>(crossbind::appWebView());
+        const bool isReached = controller && SUCCEEDED(controller->get_CoreWebView2(&core)) && core
+            && SUCCEEDED(core->QueryInterface(IID_ICoreWebView2_13, reinterpret_cast<void **>(&withProfile)))
+            && SUCCEEDED(withProfile->get_Profile(&profile));
+        const COREWEBVIEW2_PREFERRED_COLOR_SCHEME scheme = !name.isString() ? COREWEBVIEW2_PREFERRED_COLOR_SCHEME_AUTO
+            : name.asString() == "dark"                       ? COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK
+                                                              : COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT;
+        const bool isSet = isReached && SUCCEEDED(profile->put_PreferredColorScheme(scheme));
+        if (profile) profile->Release();
+        if (withProfile) withProfile->Release();
+        if (core) core->Release();
+        if (isSet) call.resolve();
+        else call.reject("crossbind e2e: the WebView2 profile took no color scheme");
+    });
+}
+
+// What its user sees at a point of the page, in its CSS pixels: the screen's pixel there, as the system composes it.
+void behind(Call call) {
+    const double x = call.options()["x"].asNumber();
+    const double y = call.options()["y"].asNumber();
+    crossbind::onMainThread([call, x, y] {
+        HWND window = static_cast<HWND>(crossbind::appWindow());
+        auto *controller = static_cast<ICoreWebView2Controller *>(crossbind::appWebView());
+        RECT bounds{};
+        if (!window || !controller || FAILED(controller->get_Bounds(&bounds))) {
+            call.reject("crossbind e2e: the app's window has no web view to read");
+            return;
+        }
+        // WebView2's own scale from the page's CSS pixels to the screen's.
+        double scale = 1;
+        ICoreWebView2Controller3 *scaled = nullptr;
+        if (SUCCEEDED(controller->QueryInterface(IID_ICoreWebView2Controller3, reinterpret_cast<void **>(&scaled))) && scaled) {
+            scaled->get_RasterizationScale(&scale);
+            scaled->Release();
+        }
+        POINT at{bounds.left + static_cast<LONG>(x * scale), bounds.top + static_cast<LONG>(y * scale)};
+        ClientToScreen(window, &at);
+        HDC screen = GetDC(nullptr);
+        const COLORREF pixel = GetPixel(screen, at.x, at.y);
+        ReleaseDC(nullptr, screen);
+        if (pixel == CLR_INVALID) {
+            call.reject("crossbind e2e: the screen gave no pixel");
+            return;
+        }
+        const Value::Array seen{static_cast<double>(GetRValue(pixel)), static_cast<double>(GetGValue(pixel)), static_cast<double>(GetBValue(pixel))};
+        call.resolve(Value::Object{{"seen", seen}, {"drawn", Value::Array{seen[0], seen[1], seen[2], 1.0}}, {"window", Value()}});
+    });
+}

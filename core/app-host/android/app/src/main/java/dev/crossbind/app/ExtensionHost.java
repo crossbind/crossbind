@@ -20,6 +20,11 @@ public interface ExtensionHost {
     // UI thread, as finishActivity() does. It throws ActivityNotFoundException, as startActivityForResult() does.
     Runnable startForResult(Intent intent, ActivityResult then);
 
+    // Whether the page shows on the WebView's own background, white, which a page of a dark color-scheme the WebView
+    // draws dark over, as a browser's does, in place of app.window.backgroundColor; the host keeps it as the system
+    // switches between light and dark.
+    void setOwnBackground(boolean isOwn);
+
     interface ActivityResult {
         void onResult(int result, Intent data);
     }

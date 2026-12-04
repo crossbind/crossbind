@@ -409,6 +409,15 @@ export async function runSteps(invoke, api) {
         fullScreen: (step) => fullScreen(step, (body) => ask('/report', body)),
         exitFullScreen,
         paint: (step) => paint(step, (body) => ask('/report', body)),
+        // The page's color-scheme on its root, with no background of its own: its text's color, and a point of its
+        // viewport with nothing of the page there.
+        scheme: async ({ scheme }) => {
+            document.documentElement.style.colorScheme = scheme;
+            return { text: getComputedStyle(document.body).color, x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.75) };
+        },
+        appearance: ({ appearance }) => invoke('e2e-hooks.appearance', { appearance }),
+        behind: ({ x, y }) => invoke('e2e-hooks.behind', { x, y }),
+        statusBar: () => invoke('e2e-hooks.statusBar'),
         // A message dialog of the page's own, up until the step after cancels its call.
         dialogUp: async ({ text }) => {
             globalThis.e2eDialog = new AbortController();

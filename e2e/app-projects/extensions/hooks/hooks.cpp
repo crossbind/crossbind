@@ -121,6 +121,8 @@ void openTwo(Call call) {
 
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 void handLinkAsIos(crossbind::Call call);
+// The status bar's style as the system draws it now.
+void statusBar(crossbind::Call call);
 // The indicator and the app's alerts noted once the alerts and the Permissions a step's press in turn names are up.
 void noteWhenUp(const std::string &endpoint, crossbind::Call call);
 #endif
@@ -134,6 +136,11 @@ void cancelInQuestion(crossbind::Call call);
 void endSheet(crossbind::Call call);
 void fillScreen(crossbind::Call call);
 void cycleActive(crossbind::Call call);
+#endif
+#if (defined(__APPLE__) && !TARGET_OS_IPHONE) || (defined(__linux__) && !defined(__ANDROID__)) || defined(_WIN32)
+// The app's appearance, and what its user sees at a point of the page.
+void setAppearance(crossbind::Call call);
+void behind(crossbind::Call call);
 #endif
 #if defined(__APPLE__)
 // A control of the preview's Permissions held while the preview ends, then pressed.
@@ -252,6 +259,10 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
     registry.function("e2e-hooks.fillScreen", PAGES, fillScreen);
     registry.function("e2e-hooks.cycleActive", PAGES, cycleActive);
 #endif
+#if (defined(__APPLE__) && !TARGET_OS_IPHONE) || (defined(__linux__) && !defined(__ANDROID__)) || defined(_WIN32)
+    registry.function("e2e-hooks.appearance", PAGES, setAppearance);
+    registry.function("e2e-hooks.behind", PAGES, behind);
+#endif
     // A session checked and opened by the app's own code, as no page asks it, whatever its window shows meanwhile. What
     // the check and the open answered and how long each took are noted at the endpoint once it ended, with when the check
     // began by the system's clock, which the run places the stand-in cloud's and the source's requests by.
@@ -363,6 +374,7 @@ void crossbind_extension_e2e_hooks(crossbind::Registry &registry) {
     });
 #if defined(__APPLE__) && TARGET_OS_IPHONE
     registry.function("e2e-hooks.handLink", handLinkAsIos);
+    registry.function("e2e-hooks.statusBar", PAGES, statusBar);
     registry.function("e2e-hooks.note", PAGES, [endpoint](Call call) { noteWhenUp(endpoint, call); });
 #endif
 #if !defined(__ANDROID__)

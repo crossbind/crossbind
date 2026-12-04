@@ -60,7 +60,7 @@ keys and Android manifests, as it writes each platform's project (see [crossbind
 ## Versions
 
 An extension names the versions of the contract it is written for: `contract: 1`, or a list, as `[1, 2]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `7`
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `8`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
@@ -87,6 +87,9 @@ from `startForResult()` is as before.
 
 Version 7 added the role `back`, which the host's new extension `back` holds, and changed nothing else: an extension
 written for 1 to 6 builds as it did.
+
+Version 8 added Android's `setOwnBackground()` and changed nothing else: an extension written for 1 to 7 builds as it
+did.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -1013,7 +1016,10 @@ The activity calls each method on the UI thread with the `ExtensionHost`:
 - `afterAsking(permissions, then)`, which asks the app's user for permissions;
 - `startForResult(intent, (result, data) -> …)`, which starts an activity for its result, so the requests of the
   activity and of other extensions never meet the extension's own, and gives a `Runnable` that finishes that activity,
-  on the UI thread, as `finishActivity()` does: the result it then gets is `RESULT_CANCELED`.
+  on the UI thread, as `finishActivity()` does: the result it then gets is `RESULT_CANCELED`;
+- `setOwnBackground(isOwn)`, which shows the page on the WebView's own background, white, which a page of a dark
+  color-scheme the WebView draws dark over, as a browser's does, in place of `app.window.backgroundColor`, and with
+  `false` on that color again; the host keeps it as the system switches between light and dark.
 
 `call` answers once, from any thread: with `resolve()`, which takes one of org.json's values or a `byte[]`, in an object
 or an array as well, which the page gets as a `Uint8Array`; or with `reject()`. What `call()` throws fails the call; a
