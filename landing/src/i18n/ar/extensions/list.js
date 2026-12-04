@@ -1,0 +1,92 @@
+// The /extensions/ page (src/pages/extensions.js) in Arabic, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: 'الملحقات',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'كل ما يحتاج إليه تطبيق crossbind خارج صفحته: القوائم، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر. ويمكنك استبدال أي منها أو كتابة ملحقاتك الخاصة.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'كل ما يحتاج إليه تطبيق crossbind خارج صفحته: القوائم، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر. ويأتي معظمها مع كل تطبيق؛ ويمكنك إضافة البقية عند الحاجة.',
+    Publishing: 'النشر',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'يرسل الحزمة المجمّعة لتطبيق Android إلى مسار في Google Play، كمسودة أو كطرح مرحلي',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'يرسل حزم MSIX لتطبيق Windows وصفحته في المتجر إلى Microsoft Store عبر واجهة API للإرسال في Partner Center',
+    "Puts a desktop app's installers and update on a GitHub release":
+        'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub',
+    'Installers and updates': 'المثبِّتات والتحديثات',
+    'A macOS disk image, which is also what Apple notarizes': 'صورة قرص لنظام macOS، وهي أيضًا ما تصدّق عليه Apple',
+    'A Windows setup program, which a Windows app updates itself from':
+        'برنامج إعداد لنظام Windows، يحدّث تطبيق Windows نفسه منه',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK':
+        'حزمة Debian لنظام Linux، تجلب تبعياتها WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from': 'أرشيف لنظام Linux، يحدّث تطبيق Linux نفسه منه',
+    'A Windows zip, for those who take no setup program': 'ملف zip لنظام Windows، لمن لا يريدون برنامج إعداد',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'حزمة MSIX لتطبيق Windows، لمتجر Microsoft Store أو للتوزيع موقّعةً',
+    "A desktop app's own updates, each checked against its Ed25519 signature":
+        'التحديثات الخاصة بتطبيق سطح المكتب، ويُتحقق من كل منها بتوقيع Ed25519 الخاص به',
+    System: 'النظام',
+    'Open and message dialogs everywhere, save dialogs on the desktop':
+        'مربعات حوار الفتح والرسائل في كل مكان، ومربعات حوار الحفظ على سطح المكتب',
+    "The app's menus and context menus, the tray icon and system notifications":
+        'قوائم التطبيق وقوائم السياق، وأيقونة علبة النظام، وإشعارات النظام',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'يفتح العناوين والملفات خارج التطبيق، ويعرضها في مدير الملفات، وينقلها إلى سلة المحذوفات',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'نص حافظة النظام، قراءةً وكتابةً متى سمح النظام للتطبيق بذلك',
+    '{summary}. Add it with `crossbind add`': '{summary}. يمكنك إضافته باستخدام `crossbind add`',
+    'Tells a desktop page when the system sleeps and wakes':
+        'يُعلم صفحة سطح المكتب حين يدخل النظام في وضع السكون وحين يستيقظ',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'زر «رجوع» في Android، تتولاه الصفحة ما دامت تعرض ما يغلقه زر الرجوع',
+    'Links and launches': 'الروابط وبدء التشغيل',
+    'URL schemes and, on a phone, the https links of your sites': 'مخططات URL، وعلى الهاتف روابط https لمواقعك',
+    'The files the system opens the app with': 'الملفات التي يفتح النظام التطبيق بها',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'يُبقي تطبيق سطح المكتب في مثيل واحد، ويسلّم عمليات التشغيل اللاحقة إلى المثيل العامل',
+    "The quick actions of a phone app's icon": 'الإجراءات السريعة لأيقونة تطبيق الهاتف',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'ميزة Handoff على iOS و macOS، لأنشطة المستخدم التي تعيّنها الصفحة وتواصلها',
+    'Page behavior': 'سلوك الصفحة',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'يحمّل صفحات التطبيق والأصول (origins) التي يسردها، ويفتح الروابط الأخرى التي يتبعها المستخدم في المتصفح',
+    'What a page may use, such as the camera and the microphone': 'ما يمكن للصفحة استخدامه، مثل الكاميرا والميكروفون',
+    "The system's picker for a page's file input, on macOS and Android":
+        'منتقي الملفات في النظام لحقل إدخال الملفات في الصفحة، على macOS و Android',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'وجهة تنزيلات الصفحة، بالسؤال على macOS و iOS و Android وبالحفظ في Downloads على Linux',
+    "A page's alert, confirm and prompt, as the system's dialogs":
+        'دوال alert و confirm و prompt في الصفحة، كمربعات حوار النظام',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'مسارات الملفات التي تُسقط على صفحة سطح المكتب، والتي لا تحصل عليها صفحة الويب أبدًا',
+    "A page that behaves as an app's own view, not as a web page": 'صفحة تتصرف كواجهة خاصة بالتطبيق، لا كصفحة ويب',
+    'Navigator.geolocation on macOS, which WKWebView leaves out':
+        'Navigator.geolocation على macOS، الذي يتركه WKWebView',
+    'Package sources': 'مصادر الحزم',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'حزم C و C++\u200e من ConanCenter، تُبنى كل منها بسلسلة أدوات الهدف الذي تُربط به',
+    Languages: 'اللغات',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'Rust، كما يتيحه crossbind في JavaScript: ملفات \u200e.rs، وعمليات استيراد cargo:\u200e، و packages.cargo، وحزم cargo',
+    Integrations: 'التكاملات',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'crossbind()\u200e في قائمة المكوّنات الإضافية في Vite، لبناء الويب، ولبناء التطبيق وللمعاينة',
+    "crossbind() in Rollup's and Rolldown's plugin lists":
+        'crossbind()\u200e في قائمتي المكوّنات الإضافية في Rollup و Rolldown',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'crossbind()\u200e في قائمتي المكوّنات الإضافية في webpack و Rspack، ومعه أداة التحميل والبرمجيات الوسيطة لخادم التطوير',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'crossbind()\u200e في قائمة المكوّنات الإضافية في Rsbuild، ومعه البرمجيات الوسيطة لخادم التطوير وترويساته',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'crossbind()\u200e في قائمتي المكوّنات الإضافية في esbuild و Bun، لبناء الويب',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'crossbind(config)\u200e حول إعدادات Metro، لتطبيقات React Native و Expo، ومعه التصدير للويب',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'crossbind(nextConfig)\u200e حول إعدادات Next.js، مع Turbopack أو webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'تطبيقات React Native و Expo: وحدتها الأصلية، وبناؤها، و \u200e"plugins": ["crossbind"]\u200e في إعدادات Expo',
+    '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'يمكنك استبدال أي منها، أو استبعاد أحدها، أو كتابة ملحقك الخاص: ويوضح [الدليل](/guide/extensions/) الطريقة. ويحمل كل ملحق الكلمة المفتاحية [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) على npm، ومنها هذه الملحقات؛ ولا يراجع crossbind الملحقات التي ينشرها الآخرون.',
+};

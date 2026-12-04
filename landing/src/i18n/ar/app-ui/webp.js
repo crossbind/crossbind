@@ -1,0 +1,100 @@
+// The webp demo apps (src/apps/webp.jsx) in Arabic, keyed by the English.
+export default {
+    lossy: 'مع فقدان',
+    mixed: 'مختلط',
+    '{name} is not an image this browser can open.': 'لا يستطيع هذا المتصفح فتح {name} كصورة.',
+    'The decoded WebP': 'صورة WebP بعد فك ترميزها',
+    'The original': 'الأصل',
+    ORIGINAL: 'الأصل',
+    'Move the divider between the original and the WebP': 'تحريك الفاصل بين الأصل وصورة WebP',
+    Zoom: 'التكبير',
+    Fit: 'ملاءمة',
+    'quality {quality}: {bytes} bytes, {psnr} dB': 'الجودة {quality}: {bytes} بايت، {psnr}\u00a0dB',
+    'bytes, {low} to {high}': 'البايتات، من {low} إلى {high}',
+    'PSNR, {low} to {high} dB': 'PSNR، من {low} إلى {high}\u00a0dB',
+    'Every point is a lossy encode of this image with the same preset and method. Where the curve flattens, more bytes buy little PSNR.':
+        'كل نقطة ترميز مع فقدان لهذه الصورة بالإعداد المسبق والطريقة نفسيهما. وحيث يستوي المنحنى، لا تشتري البايتات الإضافية إلا القليل من PSNR.',
+    Photo: 'صورة فوتوغرافية',
+    Picture: 'صورة رقمية',
+    Drawing: 'رسم',
+    Icon: 'أيقونة',
+    'the test card': 'بطاقة الاختبار',
+    'Encode the test card or your own image with libwebp {version}, then compare the result with the original next to its size, PSNR and SSIM. A canvas can only be given a type and a quality, and Safari cannot encode WebP from a canvas at all ([caniuse]({url})). Here you also get lossless, near-lossless, content presets, effort and sharp YUV.':
+        'يمكن ترميز بطاقة الاختبار أو صورة خاصة بك باستخدام libwebp {version}، ثم مقارنة النتيجة بالأصل بجانب حجمها و PSNR و SSIM. ولا يمكن إعطاء عنصر canvas سوى نوع وجودة، ولا يستطيع Safari ترميز WebP من عنصر canvas إطلاقًا ([caniuse]({url})). أما هنا فيتوفر أيضًا الضغط دون فقدان، والضغط شبه الخالي من الفقدان، والإعدادات المسبقة للمحتوى، ومستوى الجهد، و sharp YUV.',
+    'Encode the test card': 'ترميز بطاقة الاختبار',
+    'Open your own image': 'فتح صورة خاصة بك',
+    MODE: 'الوضع',
+    Lossy: 'مع فقدان',
+    Lossless: 'دون فقدان',
+    'Near-lossless': 'شبه خالٍ من الفقدان',
+    PRESET: 'الإعداد المسبق',
+    METHOD: 'الطريقة',
+    '{value} (default)': '{value} (الافتراضي)',
+    '{value} (slowest)': '{value} (الأبطأ)',
+    QUALITY: 'الجودة',
+    EFFORT: 'الجهد',
+    'Higher keeps more detail and costs more bytes.': 'القيمة الأعلى تحتفظ بتفاصيل أكثر وتكلّف بايتات أكثر.',
+    'Higher searches longer for a smaller file; the pixels stay the same.':
+        'القيمة الأعلى تبحث مدة أطول عن ملف أصغر؛ وتبقى البكسلات كما هي.',
+    'NEAR-LOSSLESS': 'شبه خالٍ من الفقدان',
+    '0 lets libwebp adjust pixel values the most before the lossless pass; 100 is plain lossless.':
+        'تسمح القيمة 0 لمكتبة libwebp بأكبر تعديل لقيم البكسلات قبل مرحلة الضغط دون فقدان؛ والقيمة 100 ضغط دون فقدان عادي.',
+    'Sharp YUV: slower colour conversion, crisper colour edges': 'Sharp YUV: تحويل ألوان أبطأ، وحواف ألوان أوضح',
+    'The test card is generated in the module, so its numbers are the same in every browser. Your own image stays in this tab; one longer than {side} px on a side is scaled down first. After the first run, every change encodes again.':
+        'تُولَّد بطاقة الاختبار في الوحدة، لذا تتطابق أرقامها في كل متصفح. أما صورتك فتبقى في علامة التبويب هذه؛ وما كان ضلعه أطول من {side}\u00a0px يُصغَّر أولًا. وبعد التشغيل الأول، يُعاد الترميز مع كل تغيير.',
+    "smaller than this browser's PNG ({size})": 'أصغر من ملف PNG الذي يصنعه هذا المتصفح ({size})',
+    identical: 'مطابق',
+    'Download the .webp': 'تنزيل ملف \u200e.webp',
+    'Sweeping…': 'جارٍ تجربة كل قيم الجودة…',
+    'Sweep lossy quality 0 to 100': 'تجربة جودة الضغط مع فقدان من 0 إلى 100',
+    '(the file: {size})': '(الملف: {size})',
+    'encoded, decoded and measured in {ms} ms': 'رُمّز وفُك ترميزه وقيس في {ms}\u00a0ms',
+    'this browser cannot encode WebP from a canvas': 'لا يستطيع هذا المتصفح ترميز WebP من عنصر canvas',
+    "this browser's canvas.toBlob at quality {quality}: {size} B":
+        'canvas.toBlob في هذا المتصفح بالجودة {quality}: {size}\u00a0B',
+    'Encode the test card or open an image to compare it with its WebP, side by side.':
+        'يمكن ترميز بطاقة الاختبار أو فتح صورة لمقارنتها بنسختها بصيغة WebP، جنبًا إلى جنب.',
+    'The sticker {place}': 'الملصق {place}',
+    'the sample': 'المثال',
+    'WhatsApp asks for stickers that are WebP, exactly 512 × 512 and at most 100 KB, and recommends an 8 px white outline ([its sticker guide]({url})). libwebp crops the empty border, fits the rest into the square, keeps the transparency exact and finds the highest quality that stays under the budget.':
+        'يطلب WhatsApp أن تكون الملصقات بصيغة WebP، بحجم \u200e512 × 512 تمامًا، و 100\u00a0KB على الأكثر، ويوصي بإطار أبيض بعرض 8\u00a0px ([دليل الملصقات الخاص به]({url})). وتقص libwebp الحافة الفارغة، وتلائم الباقي داخل المربع، وتحافظ على الشفافية تمامًا، وتجد أعلى جودة تبقى ضمن الحد.',
+    'Make the sample sticker': 'صنع ملصق المثال',
+    'Use your own picture': 'استخدام صورة خاصة بك',
+    BUDGET: 'الحد',
+    'White outline, 8 px': 'إطار أبيض، 8\u00a0px',
+    'The sample is a smiley drawn in the module on a transparent background. A PNG with transparency makes the best sticker; a photo becomes a framed square. Nothing is uploaded.':
+        'المثال وجه مبتسم مرسوم في الوحدة على خلفية شفافة. وتصنع صورة PNG ذات شفافية أفضل ملصق؛ أما الصورة الفوتوغرافية فتصبح مربعًا مؤطرًا. ولا يُرفع شيء.',
+    'ON LIGHT': 'على خلفية فاتحة',
+    'ON DARK': 'على خلفية داكنة',
+    'fits {size}': 'ضمن حد {size}',
+    'over {size}, even at quality 0': 'أكبر من {size}، حتى بالجودة 0',
+    'highest quality that fits': 'أعلى جودة ضمن الحد',
+    'the same 512 × 512 as PNG': 'الصورة نفسها بحجم \u200e512 × 512 بصيغة PNG',
+    '{name}: art fitted to {width}×{height} on 512×512':
+        '{name}: الرسم مُلاءَم إلى \u200e{width}×{height}\u200e على \u200e512×512',
+    'tried {list}': 'جُرّب: {list}',
+    'Make the sample sticker, or bring a PNG with transparency, to see it on light and dark chats.':
+        'يمكن صنع ملصق المثال، أو إحضار صورة PNG ذات شفافية، لرؤيته في المحادثات الفاتحة والداكنة.',
+    '{name} does not start like a WebP file.': 'لا يبدأ {name} كما يبدأ ملف WebP.',
+    '{name} is {width}×{height}; pick one under 4 megapixels, since every step copies the whole frame.':
+        'أبعاد {name} هي \u200e{width}×{height}\u200e؛ يُرجى اختيار صورة أقل من 4 ميغابكسل، لأن كل خطوة تنسخ الإطار كاملًا.',
+    'the test card at quality 75': 'بطاقة الاختبار بالجودة 75',
+    "On a slow connection an image fills in from the top. libwebp's incremental decoder does this for WebP: give it the bytes that have arrived and it returns every row it can already finish. Play the download, or drag through the file byte by byte.":
+        'على الاتصال البطيء تمتلئ الصورة من الأعلى. وتفعل ذلك لصور WebP أداة فك الترميز التدريجي في libwebp: إذ تُعطى البايتات التي وصلت، فتعيد كل صف يمكنها إنهاؤه بالفعل. ويمكن تشغيل التنزيل، أو السحب عبر الملف بايتًا ببايت.',
+    'Stream the test card': 'بث بطاقة الاختبار',
+    'Stream your own .webp': 'بث ملف \u200e.webp خاص بك',
+    'BYTES RECEIVED': 'البايتات المستلمة',
+    'Play again': 'التشغيل مرة أخرى',
+    'The sample is the WebP Studio test card at quality 75. Your own file is mounted in memory and stays in this tab. Animated files are not decoded incrementally.':
+        'المثال هو بطاقة اختبار WebP Studio بالجودة 75. أما ملفك فيُركَّب في الذاكرة ويبقى في علامة التبويب هذه. ولا يُفك ترميز الملفات المتحركة تدريجيًا.',
+    'The rows decoded so far': 'الصفوف التي فُك ترميزها حتى الآن',
+    'rows on screen': 'الصفوف المعروضة',
+    'of {size} B received': 'وصل من أصل {size}\u00a0B',
+    'before the first row': 'قبل الصف الأول',
+    complete: 'اكتمل',
+    '{size} B in, waiting for more': 'وصل {size}\u00a0B، في انتظار المزيد',
+    'the header gives the size within 30 bytes; a row appears once everything it depends on has arrived':
+        'تعطي الترويسة الحجم خلال أول 30 بايت؛ ويظهر الصف بمجرد وصول كل ما يعتمد عليه',
+    'Stream the test card, or open a .webp of your own, to watch it decode as the bytes arrive.':
+        'يمكن بث بطاقة الاختبار، أو فتح ملف \u200e.webp خاص بك، لمشاهدة فك ترميزه مع وصول البايتات.',
+};

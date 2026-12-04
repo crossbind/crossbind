@@ -243,7 +243,7 @@ test('every language has its share image, 1200 by 630', () => {
     }
 });
 
-for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish']]) {
+for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
@@ -398,7 +398,7 @@ test("on a right-to-left page a filled-in value is a run of its own, a list's it
     const text = 'Run `npm i @crossbind/port-{name}` from [{name}](/ports/{name}/) on {platforms}';
     const values = { name: 'curl', platforms: ['Web', 'iOS'] };
 
-    assert.equal(fillIn(text, values, 'ar', 'rtl'), `Run \`npm i @crossbind/port-curl\` from [${FSI}curl${PDI}](/ports/curl/) on ${FSI}Web${PDI}, ${FSI}iOS${PDI}`);
+    assert.equal(fillIn(text, values, 'ar', 'rtl'), `Run \`npm i @crossbind/port-curl\` from [${FSI}curl${PDI}](/ports/curl/) on ${FSI}Web${PDI}، ${FSI}iOS${PDI}`);
     assert.equal(fillIn(text, values, 'en'), 'Run `npm i @crossbind/port-curl` from [curl](/ports/curl/) on Web, iOS');
 });
 

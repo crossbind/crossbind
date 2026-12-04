@@ -1,0 +1,112 @@
+// The sqlite3 demo apps (src/apps/sqlite3.jsx) in Arabic, keyed by the English.
+export default {
+    '{count} rows': {
+        zero: '{count} صف',
+        one: 'صف واحد ({count})',
+        two: 'صفان ({count})',
+        few: '{count} صفوف',
+        many: '{count} صفًا',
+        other: '{count} صف',
+    },
+    'Every guide, reference, library and changelog page of crossbind.dev, split into its sections, goes into a SQLite FTS4 index in this tab. It matches word stems, phrases, prefixes, NEAR and NOT, and a BM25 function written in C++ ranks the results, because FTS4 has no ranking of its own.':
+        'تدخل كل صفحات الدليل والمرجع والمكتبات وسجل التغييرات في crossbind.dev، مقسّمة إلى أقسامها، في فهرس SQLite FTS4 داخل علامة التبويب هذه. ويطابق الفهرس أصول الكلمات، والعبارات، والبادئات، و NEAR و NOT، وترتّب النتائج دالة BM25 مكتوبة بلغة C++\u200e، لأن FTS4 لا يرتّب النتائج من تلقاء نفسه.',
+    'FTS QUERY': 'استعلام FTS',
+    'Index this site': 'فهرسة هذا الموقع',
+    'The text is the site\'s own page data, the same copy you are reading. Try what substring matching cannot do: `parse` also finds "parsing", quotes make a phrase, `*` a prefix.':
+        'النص هو بيانات صفحات الموقع نفسه، أي النسخ الإنجليزية الأصلية لصفحاته. ويمكن تجربة ما لا تستطيعه مطابقة السلاسل الفرعية: إذ يجد البحث عن `parse` كلمة «parsing» أيضًا، وتصنع علامتا الاقتباس عبارة، ويصنع `*` بادئة.',
+    'matching sections': 'الأقسام المطابقة',
+    'to match and rank, in SQLite': 'للمطابقة والترتيب، في SQLite',
+    'Not a complete FTS query yet: {error}': 'ليس استعلام FTS مكتملًا بعد: {error}',
+    '{sections} sections from {pages} pages, {characters} K characters, indexed in {ms} ms':
+        'أقسام عددها {sections} من صفحات عددها {pages}، فيها {characters} ألف حرف، فُهرست في {ms}\u00a0ms',
+    'Index the site, then search it as you type.': 'يمكن فهرسة الموقع، ثم البحث فيه أثناء الكتابة.',
+    'B-tree index on x': 'فهرس B-tree على x',
+    'No index: every row': 'دون فهرس: كل صف',
+    corner: 'زاوية',
+    center: 'الوسط',
+    'wide strip': 'شريط عريض',
+    '{count} generated points; drag to query a box': {
+        zero: '{count} نقطة مولَّدة؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+        one: 'نقطة مولَّدة واحدة ({count})؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+        two: 'نقطتان مولَّدتان ({count})؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+        few: '{count} نقاط مولَّدة؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+        many: '{count} نقطة مولَّدة؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+        other: '{count} نقطة مولَّدة؛ يمكن السحب لتحديد مستطيل والاستعلام عنه',
+    },
+    "Drag a box across the points. SQLite's R*Tree finds them through its spatial index; the same query then runs against a B-tree index on x and against a table with no index at all, each timed here in your tab, next to the plan SQLite chose for it.":
+        'يمكن سحب مستطيل عبر النقاط. يعثر عليها R*Tree في SQLite عبر فهرسه المكاني؛ ثم يُشغَّل الاستعلام نفسه على فهرس B-tree على x وعلى جدول بلا أي فهرس، ويُقاس زمن كل منها هنا في علامة التبويب، بجانب الخطة التي اختارتها SQLite له.',
+    'or try': 'أو تجربة',
+    'A B-tree index narrows the search by x alone, so a box that is wide in x can make it slower than reading every row. The R*Tree narrows by both.':
+        'يضيّق فهرس B-tree البحث حسب x وحده، لذا قد يجعله مستطيل عريض في اتجاه x أبطأ من قراءة كل صف. أما R*Tree فيضيّقه حسب الاثنين معًا.',
+    'Load {count} points': {
+        zero: 'تحميل {count} نقطة',
+        one: 'تحميل نقطة واحدة ({count})',
+        two: 'تحميل نقطتين ({count})',
+        few: 'تحميل {count} نقاط',
+        many: 'تحميل {count} نقطة',
+        other: 'تحميل {count} نقطة',
+    },
+    'The module fills three tables with the same generated points; the page draws them from the same xorshift32 sequence, so only the answers cross over.':
+        'تملأ الوحدة ثلاثة جداول بالنقاط المولَّدة نفسها؛ وترسمها الصفحة من متتالية xorshift32 نفسها، لذا لا تنتقل بينهما إلا الإجابات.',
+    'points in x {x0}–{x1}, y {y0}–{y1}': 'النقاط في x من {x0} إلى {x1}، وفي y من {y0} إلى {y1}',
+    'faster than reading every row': 'أسرع من قراءة كل صف',
+    'Release to time the three queries.': 'يمكن الإفلات لقياس زمن الاستعلامات الثلاثة.',
+    '{count} points in three tables, generated in {ms} ms · each time is the mean of repeated runs inside the module': {
+        zero: '{count} نقطة في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+        one:
+            'نقطة واحدة ({count}) في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+        two: 'نقطتان ({count}) في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+        few: '{count} نقاط في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+        many: '{count} نقطة في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+        other: '{count} نقطة في ثلاثة جداول، وزمن التوليد {ms}\u00a0ms · كل زمن هو متوسط تشغيلات متكررة داخل الوحدة',
+    },
+    'Load the points, then drag a box over them.': 'يمكن تحميل النقاط، ثم سحب مستطيل فوقها.',
+    'p50 and p95 per route': 'p50 و p95 لكل مسار',
+    'error spike, 5-minute average': 'ذروة الأخطاء، ومتوسط متحرك على 5 دقائق',
+    'JSON: cache hits by region': 'JSON: مرات الوصول إلى ذاكرة التخزين المؤقت حسب المنطقة',
+    schema: 'المخطط',
+    'The statement ran and returned no columns.': 'نُفذت العبارة ولم تُعِد أي أعمدة.',
+    'TABLES AND VIEWS': 'الجداول وطرق العرض',
+    '{count} indexes and triggers': {
+        zero: 'لا فهارس ولا مشغّلات ({count})',
+        one: 'فهرس أو مشغّل واحد ({count})',
+        two: 'اثنان من الفهارس والمشغّلات ({count})',
+        few: '{count} من الفهارس والمشغّلات',
+        many: '{count} من الفهارس والمشغّلات',
+        other: '{count} من الفهارس والمشغّلات',
+    },
+    'CSV of the last statement: {count} rows': {
+        zero: 'ملف CSV لآخر عبارة: {count} صف',
+        one: 'ملف CSV لآخر عبارة: صف واحد ({count})',
+        two: 'ملف CSV لآخر عبارة: صفان ({count})',
+        few: 'ملف CSV لآخر عبارة: {count} صفوف',
+        many: 'ملف CSV لآخر عبارة: {count} صفًا',
+        other: 'ملف CSV لآخر عبارة: {count} صف',
+    },
+    'VACUUM INTO wrote a compacted copy: {size} B, from {original} B':
+        'كتبت VACUUM INTO نسخة مضغوطة: {size}\u00a0B، من {original}\u00a0B',
+    "Open a .sqlite or .db file, a GeoPackage or an MBTiles tile set to see its tables, run SQL on it and export the result as CSV. SQLite opens it read-only as an immutable database, so it never writes to your file, and a WAL-mode file opens without its -wal and -shm companions. Or generate a log of 100,000 API requests and ask it for p95 latency with SQLite's percentile().":
+        'يمكن فتح ملف \u200e.sqlite أو \u200e.db، أو ملف GeoPackage، أو مجموعة بلاطات MBTiles لرؤية جداوله، وتشغيل SQL عليه وتصدير النتيجة بصيغة CSV. وتفتحه SQLite للقراءة فقط كقاعدة بيانات غير قابلة للتغيير، فلا تكتب إلى ملفك أبدًا، ويُفتح الملف المكتوب في وضع WAL دون ملفيه المرافقين \u200e-wal و \u200e-shm. أو يمكن توليد سجل من 100,000 طلب API وسؤاله عن زمن الانتقال p95 باستخدام percentile()\u200e في SQLite.',
+    'Open the sample log': 'فتح سجل المثال',
+    'Download CSV': 'تنزيل CSV',
+    'Save a compacted copy': 'حفظ نسخة مضغوطة',
+    'Check integrity': 'التحقق من التكامل',
+    "Your file stays in this tab: it is copied into the module's in-memory filesystem and never uploaded. Changes still waiting in a separate -wal file are not part of what you see.":
+        'يبقى ملفك في علامة التبويب هذه: إذ يُنسخ إلى نظام الملفات في ذاكرة الوحدة ولا يُرفع أبدًا. والتغييرات التي لا تزال تنتظر في ملف \u200e-wal منفصل ليست جزءًا مما يظهر هنا.',
+    'SQLite database': 'قاعدة بيانات SQLite',
+    tables: {
+        zero: 'جدول',
+        one: 'جدول',
+        two: 'جدولان',
+        few: 'جداول',
+        many: 'جدولًا',
+        other: 'جدول',
+    },
+    'journal mode': 'وضع journal',
+    'pages of {size} B': 'صفحات بحجم {size}\u00a0B',
+    '(the first {count})': '(أول {count} منها)',
+    '{time} in SQLite': '{time} في SQLite',
+    'last written by SQLite {version}': 'آخر كتابة فيه بواسطة SQLite {version}',
+    'Open the sample or a SQLite file of your own to see its tables and query it.':
+        'يمكن فتح المثال أو ملف SQLite خاص بك لرؤية جداوله والاستعلام عنه.',
+};

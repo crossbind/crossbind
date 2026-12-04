@@ -10,6 +10,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'fr', name: 'Français', locale: 'fr' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
+    { code: 'ar', name: 'العربية', locale: 'ar', dir: 'rtl' },
     { code: 'ja', name: '日本語', locale: 'ja-JP' },
     { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
 ]);
@@ -31,7 +32,7 @@ export const isSingular = (lang, count) =>
 // too few: Arabic's zero, one, two, few, many and other. Its catalog holds a count's forms under the English plural.
 // A language opts in here before its first string, so scripts/site/i18n.mjs asks for the forms. French, Spanish and
 // Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two.
-const PLURAL_FORMS = new Set();
+const PLURAL_FORMS = new Set(['ar']);
 export const hasPluralForms = (lang) => PLURAL_FORMS.has(lang);
 export const pluralCategoriesOf = (locale) => new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
 
@@ -60,8 +61,9 @@ export function translateCount(lang, count, { one, other }, values) {
 // value, "repaired: Polygon"; after a sentence that another follows; and between two words. Chinese writes 、，；：。 and
 // nothing; Japanese 、 between items and parts, 。 where English puts a semicolon, which Japanese keeps for English text
 // alone, and ： after a label. French sets a narrow no-break space (U+202F) before its semicolon and a no-break space
-// (U+00A0) before its colon.
+// (U+00A0) before its colon. Arabic writes its own comma ، and semicolon ؛.
 const SEPARATORS = Object.freeze({
+    ar: Object.freeze({ list: '، ', clause: '، ', semicolon: '؛ ', colon: ': ', stop: '. ', word: ' ' }),
     fr: Object.freeze({ list: ', ', clause: ', ', semicolon: '\u202f; ', colon: '\u00a0: ', stop: '. ', word: ' ' }),
     ja: Object.freeze({ list: '、', clause: '、', semicolon: '。', colon: '：', stop: '。', word: '' }),
     'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', colon: '：', stop: '。', word: '' }),
@@ -72,6 +74,7 @@ export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
 const LOADERS = Object.freeze({
+    ar: () => import('./ar/index.js'),
     de: () => import('./de/index.js'),
     es: () => import('./es/index.js'),
     fr: () => import('./fr/index.js'),

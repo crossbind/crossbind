@@ -28,9 +28,11 @@ test('the copyright line reads in each language, its notice and names as LICENSE
     const line = flat(LICENSE.split(/\n\s*\n/).find((paragraph) => paragraph.startsWith('Copyright')));
     const notice = line.replace(/ and crossbind contributors$/, '');
     assert.notEqual(notice, line, 'the LICENSE copyright line ends in "and crossbind contributors"');
-    for (const { code } of LANGUAGES) {
-        const shown = localizePage(code, LICENSE_PAGE).blocks.find(({ text }) => text.startsWith('Copyright')).text;
-        assert.equal(shown, `${notice} ${translate(code, 'and crossbind contributors')}`, code);
+    for (const { code, dir } of LANGUAGES) {
+        const shown = localizePage(code, LICENSE_PAGE).blocks.find(({ text }) => text.includes('Copyright')).text;
+        // A right-to-left page keeps the notice a run of its own, between U+2068 and U+2069.
+        const filled = dir === 'rtl' ? `\u2068${notice}\u2069` : notice;
+        assert.equal(shown, `${filled} ${translate(code, 'and crossbind contributors')}`, code);
     }
 });
 
