@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hostAddonTarget, nodePackageKind, run, serveRegistry, tarballEntry } from '../lib/node-registry.mjs';
+import { hostAddonTarget, nodePackageKind, npm, run, serveRegistry, tarballEntry } from '../lib/node-registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCOPE = '@crossbind';
@@ -20,13 +20,6 @@ const valueOf = (name) => {
 };
 const artifactDir = path.resolve(valueOf('--artifact-dir') ?? 'workspace-release-artifacts');
 const tarballDir = path.join(artifactDir, 'tarballs');
-
-// npm is a .cmd script on Windows, which execFile cannot start without a shell.
-const NPM =
-    process.platform === 'win32'
-        ? [process.execPath, path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
-        : ['npm'];
-const npm = (args, options) => run(NPM[0], [...NPM.slice(1), ...args], options);
 
 const { artifacts } = JSON.parse(fs.readFileSync(path.join(artifactDir, 'workspace-release-artifacts.json'), 'utf8'));
 const entries = artifacts

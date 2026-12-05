@@ -8,7 +8,6 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { parseCommand } from './command.mjs';
 
 const TAR_BLOCK = 512;
 const INSTALL_TIMEOUT_MS = 600000;
@@ -90,12 +89,21 @@ export function hostAddonTarget(report, platform, arch) {
 // The registry answers from this process, so its clients run without blocking it.
 export function run(command, args, options = {}) {
     return new Promise((resolve, reject) => {
-        const parsed = parseCommand(command, args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT, timeout: INSTALL_TIMEOUT_MS, ...options });
-        execFile(parsed.command, parsed.args, parsed.options, (error, stdout, stderr) => {
+        execFile(command, args, { encoding: 'utf8', maxBuffer: OUTPUT_LIMIT, timeout: INSTALL_TIMEOUT_MS, ...options }, (error, stdout, stderr) => {
             process.stdout.write(stdout);
             process.stderr.write(stderr);
             if (error) reject(error);
             else resolve(stdout);
         });
     });
+}
+
+// npm is a .cmd script on Windows, which execFile cannot start without a shell: there it runs npm's own script.
+const NPM =
+    process.platform === 'win32'
+        ? [process.execPath, path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js')]
+        : ['npm'];
+
+export function npm(args, options) {
+    return run(NPM[0], [...NPM.slice(1), ...args], options);
 }
