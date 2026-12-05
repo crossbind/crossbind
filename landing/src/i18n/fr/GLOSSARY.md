@@ -336,7 +336,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | on the wire | sur le réseau : « lisible sur le réseau » |
 | optional (`std::optional`) | valeur optionnelle (f) ; in a sample’s title, optional : « Erreurs et optional » |
 | optional peer (dependency) | dépendance peer optionnelle (f) |
-| or newer, or later (a version) | ou version ultérieure : « Node.js 26 ou version ultérieure » ; after the word version: « version 34 ou ultérieure » |
+| or newer, or later (a version) | ou version ultérieure : « Node.js 24.20 ou version ultérieure » ; after the word version: « version 34 ou ultérieure » |
 | origin (a page's) | origine (f), as MDN writes it: « les fichiers qu’une origine a écrits » |
 | origin private file system (OPFS) | système de fichiers d’origine privé (m) (OPFS), then OPFS alone: « monte le système de fichiers d’origine privé (OPFS) sur `/opfs` » |
 | out-parameter | paramètre de sortie (m) |

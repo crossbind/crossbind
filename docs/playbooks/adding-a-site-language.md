@@ -53,7 +53,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   class), and a chart keeps its picture's sides. An arrow the code draws along the line turns round (`.flips`); one in
   a catalog string is the translation's to write, ← where the English has →. On such a page a filled-in value and an
   inline code span are runs of their own (between U+2068 and U+2069), so a name, a number or a list keeps its order in
-  the sentence. A term the translation leaves in Latin letters and that ends in a sign, as `C++` and `Node.js 26+` do,
+  the sentence. A term the translation leaves in Latin letters and that ends in a sign, as `C++` and `Node.js 24.20+` do,
   shows the sign at its left (++C) unless a left-to-right mark (U+200E) follows it, which the translation writes there
   and `write` keeps as its escape. Before the translation exists, `check-overflow.mjs --rtl` (step 6) lays the English
   pages out from the right, to show what the layout still lacks.

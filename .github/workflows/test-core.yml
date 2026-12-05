@@ -10,6 +10,7 @@ on:
             - extensions/**
             - ports/**
             - .nvmrc
+            - releases/npm/node-floor.version
             - .github/workflows/test-core.yml
             - '!**/*.md'
     pull_request:
@@ -21,6 +22,7 @@ on:
             - extensions/**
             - ports/**
             - .nvmrc
+            - releases/npm/node-floor.version
             - .github/workflows/test-core.yml
             - '!**/*.md'
 
@@ -67,3 +69,21 @@ jobs:
               if: matrix.os == 'ubuntu-latest'
               working-directory: e2e/web-vanilla
               run: node ../../core/crossbind/src/bin.js licenses --check
+    # What an app installs allows the Node of releases/npm/node-floor.version, older than the repository pin.
+    node-floor:
+        needs: tested
+        if: needs.tested.outputs.tested != 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Install pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Use the oldest Node.js crossbind allows
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+              with:
+                  node-version-file: releases/npm/node-floor.version
+                  cache: 'pnpm'
+            - name: Install dependencies
+              run: pnpm install
+            - name: Unit tests
+              run: pnpm --filter crossbind test

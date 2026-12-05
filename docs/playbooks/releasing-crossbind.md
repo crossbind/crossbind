@@ -208,7 +208,10 @@ writing train refuses a package npm has never published and names this command; 
 those packages.
 
 The repository uses the exact Node 26.14.0 LTS pin in `.nvmrc`; npm is pinned separately because it
-has no LTS channel. External actions are pinned to full commits. The repository-wide
+has no LTS channel. What an app installs (crossbind, create-crossbind, `@crossbind/bridge-tools` and
+the React Native CLI template) requires the older Node of `releases/npm/node-floor.version`, the
+oldest measured to run it, and `test core` runs crossbind's unit tests on it. External actions are
+pinned to full commits. The repository-wide
 `crossbind-npm-release` concurrency group uses `cancel-in-progress: false`, so package trains cannot
 overlap.
 

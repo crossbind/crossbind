@@ -13,7 +13,7 @@ export default {
         'Тулчейны поставляются как Docker-образы, поэтому на вашем компьютере нужно немного:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**\u00a0— для тулчейнов WebAssembly, WASI и Android. Первая сборка скачивает образы. Без Docker [удалённые сборки](/guide/remote-builds/) выполняют их на другой машине.',
-    '**Node.js 26+**.': '**Node.js 26+**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**\u00a0— только для мобильных платформ.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** и **CocoaPods**\u00a0— только для iOS, на Mac. Xcode должен находить Node.js; см. [React Native](/guide/react-native/#ios).',

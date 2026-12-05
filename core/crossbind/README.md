@@ -82,7 +82,7 @@ The same import works everywhere; crossbind builds what each platform loads.
 
 ## Get started
 
-crossbind 2.0 is in beta, so install it with `@beta`. You need Node.js 26 or
+crossbind 2.0 is in beta, so install it with `@beta`. You need Node.js 24.20 or
 later and Docker, which runs the compilers; without Docker,
 [remote builds](https://crossbind.dev/guide/remote-builds/) run them on another
 machine. Mobile builds also need CMake 3.28 or later, and iOS builds a Mac with

@@ -13,7 +13,7 @@ export default {
         'ツールチェーンは Docker イメージとして提供されるので、マシンに必要なものはわずかです：',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**：WebAssembly、WASI、Android のツールチェーン用です。最初のビルドでイメージを取得します。Docker がない場合は、[リモートビルド](/guide/remote-builds/)で別のマシンで実行できます。',
-    '**Node.js 26+**.': '**Node.js 26 以上**。',
+    '**Node.js 24.20+**.': '**Node.js 24.20 以上**。',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28 以上**：モバイルの場合のみ。',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** と **CocoaPods**：iOS の場合のみ、Mac 上で必要です。Xcode が Node.js を見つけられる必要があります。[React Native](/guide/react-native/#ios) を参照してください。',

@@ -30,8 +30,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         'cpp.js로 게시된 2.0 베타에는 이미 여기서 설명하는 설정, CLI, Runtime API가 있었습니다. 해당하는 것은 표의 이름 변경뿐입니다. 패키지 이름, 설정 파일 이름, CLI 이름, 네이티브 식별자입니다. 마지막 cpp.js 문서는 [cpp.js.org](https://cpp.js.org/)에 계속 있습니다.',
     '1. Requirements': '1. 요구 사항',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'crossbind에는 **Node.js 26 이상**이 필요합니다. cpp.js에는 18이 필요했습니다. Docker, 모바일용 CMake 3.28 이상, iOS용 Xcode와 CocoaPods는 그대로입니다. 첫 안정 릴리스 전까지 crossbind 패키지는 npm `{tag}` 태그에 있으므로 설치 명령에 `{suffix}`가 붙습니다.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind에는 **Node.js 24.20 이상**이 필요합니다. cpp.js에는 18이 필요했습니다. Docker, 모바일용 CMake 3.28 이상, iOS용 Xcode와 CocoaPods는 그대로입니다. 첫 안정 릴리스 전까지 crossbind 패키지는 npm `{tag}` 태그에 있으므로 설치 명령에 `{suffix}`가 붙습니다.',
     '2. Replace the packages': '2. 패키지 교체하기',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         '1.x 패키지에는 Web, Android, iOS 바이너리가 함께 들어 있었습니다. 2.x 라이브러리는 플랫폼별로 나뉩니다. 브라우저, Node.js, 에지용 `-wasm`, React Native용 `-android`와 `-ios`, WASI용 `-wasi`입니다. 빌드하는 플랫폼마다 변형 하나를 설치하세요. 메타 패키지 `@crossbind/port-gdal`은 각 변형과 함께 설치됩니다.',
@@ -84,7 +84,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         '`dts`로 생성하는 TypeScript 타입. [설정](/guide/configuration/)을 참고하세요.',
     Checklist: '체크리스트',
-    'Node.js 26 or newer.': 'Node.js 26 이상.',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 이상.',
     'Packages swapped; one library variant per platform.': '패키지를 교체했고, 플랫폼마다 라이브러리 변형이 하나씩 있습니다.',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
         '`crossbind.config.js`로 이름을 바꾸고 의존성 import와 `targetSpecs`를 업데이트했습니다.',
@@ -95,6 +95,6 @@ export default {
     'Mobile: pods reinstalled, both apps rebuilt.': '모바일: pod를 다시 설치하고 두 앱을 모두 다시 빌드했습니다.',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4(2025년 1월)가 마지막 1.x 릴리스였습니다. 현재 버전은 crossbind {release}입니다. [변경 로그](/changelog/)는 두 계열을 모두 다룹니다.',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'crossbind에는 **Node.js 26 이상**이 필요합니다. cpp.js에는 18이 필요했습니다. Docker, 모바일용 CMake 3.28 이상, iOS용 Xcode와 CocoaPods는 그대로입니다.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind에는 **Node.js 24.20 이상**이 필요합니다. cpp.js에는 18이 필요했습니다. Docker, 모바일용 CMake 3.28 이상, iOS용 Xcode와 CocoaPods는 그대로입니다.',
 };

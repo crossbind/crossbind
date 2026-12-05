@@ -13,7 +13,7 @@ export default {
         'Łańcuchy narzędzi są dostarczane jako obrazy Docker, więc na komputerze potrzebujesz niewiele:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker** dla łańcuchów narzędzi WebAssembly, WASI i Android. Pierwsze budowanie pobiera obrazy. Gdy Docker jest niedostępny, [Zdalne budowanie](/guide/remote-builds/) uruchamia je na innej maszynie.',
-    '**Node.js 26+**.': '**Node.js 26+**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, tylko dla platform mobilnych.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** i **CocoaPods**, tylko dla iOS, na komputerze Mac. Xcode musi znaleźć środowisko Node.js; zobacz [React Native](/guide/react-native/#ios).',

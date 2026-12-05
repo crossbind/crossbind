@@ -39,7 +39,7 @@
     {
       "source": "docs/api/cpp-binding-rules.md",
       "output": "api/cpp-binding-rules.md",
-      "sha256": "5770361516956dbeb2532dd97f15fc8d42e533d9c95dfe46cc93b163f4382d46"
+      "sha256": "f3d5d4685860ae53a2ba55370b8c8a977fc9f55b0a73811ccfd7f23dbff2de8a"
     },
     {
       "source": "docs/api/crossbind-build.md",
@@ -144,7 +144,7 @@
     {
       "source": "docs/playbooks/integration/nodejs.md",
       "output": "integration/nodejs.md",
-      "sha256": "c32d3997a56d887fc124756ddb89b4cf84f764e36024f81257c4b62f0f386f4f"
+      "sha256": "ce50b3339c8642ada78f6809d07e8411795701e80fdecab16f187c1124f8b757"
     },
     {
       "source": "docs/playbooks/integration/react-native-cli.md",

@@ -364,7 +364,7 @@ A module runs its `_JSPI` calls one at a time: a call made while another is pend
 
 Where JSPI actually works (verified against the playgrounds):
 
-- **Node (st and mt)**: works; Node 26, which crossbind requires, has JSPI on by default and refuses the old `--experimental-wasm-jspi` flag.
+- **Node (st and mt)**: works; Node 24.20 and later, which crossbind requires, run JSPI by default, and Node 26 refuses the old `--experimental-wasm-jspi` flag.
 - **Browser, st runtime**: Chromium only. Firefox and WebKit ship no `WebAssembly.Suspending`, and a glue linked with `-sJSPI` refuses to boot there even if nothing ever suspends.
 - **Browser, mt (pthreads) runtime**: do NOT combine with `-sJSPI`. The pthread mailbox enters wasm outside a promising export, so Chromium throws `SuspendError: trying to suspend without WebAssembly.promising` at boot. The mt web playgrounds deliberately carry no JSPI flag for this reason.
 

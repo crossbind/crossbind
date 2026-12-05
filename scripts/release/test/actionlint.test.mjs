@@ -8,12 +8,15 @@ import { ACTIONLINT_VERSION, actionlintArchive } from '../actionlint.mjs';
 import { VERIFY_NODE_VERSION_FILES } from '../node-packages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const NODE_ENGINE_PACKAGES = [
-    'package.json',
+const NODE_ENGINE_PACKAGES = ['package.json', 'e2e/mobile-reactnative-cli/package.json'];
+// What an app installs runs on the oldest Node measured to run it, not on the repository's pin: 24.20 runs JSPI by
+// default and require()s a bound header from CommonJS; 24.9 does neither. test-core.yml runs the unit tests on it.
+const NODE_FLOOR_FILE = 'releases/npm/node-floor.version';
+const APP_NODE_ENGINE_PACKAGES = [
     'core/crossbind/package.json',
     'tooling/create-app/package.json',
+    'tooling/bridge-tools/package.json',
     'examples/mobile-reactnative-cli/package.json',
-    'e2e/mobile-reactnative-cli/package.json',
 ];
 
 test('actionlint archives are versioned and SHA-256 pinned', () => {
@@ -140,7 +143,7 @@ test('the release workflow uses OIDC without stored npm credentials or post-publ
     assert.match(registry, /\['publish', tarball, '--tag', distTag, '--access', 'public', '--provenance'\]/);
 });
 
-test('every GitHub Actions Node job uses the exact repository pin', () => {
+test('every GitHub Actions Node job uses the exact repository pin or the app-facing floor', () => {
     assert.match(fs.readFileSync(path.join(ROOT, '.nvmrc'), 'utf8').trim(), /^\d+\.\d+\.\d+$/);
 
     const workflowDirectory = path.join(ROOT, '.github', 'workflows');
@@ -149,8 +152,9 @@ test('every GitHub Actions Node job uses the exact repository pin', () => {
         const setupNodeSteps = source.match(/uses:\s*actions\/setup-node@/g)?.length ?? 0;
         // A job may check the repository out into a directory of its own.
         const repositoryPins = source.match(/node-version-file:\s*(?:(?:\S+\/)?\.nvmrc|\$\{\{ matrix\.node-version-file \}\})/g)?.length ?? 0;
+        const floorPins = source.split(`node-version-file: ${NODE_FLOOR_FILE}`).length - 1;
 
-        assert.equal(repositoryPins, setupNodeSteps, `${workflow} must read every Node version from .nvmrc`);
+        assert.equal(repositoryPins + floorPins, setupNodeSteps, `${workflow} must read every Node version from .nvmrc or ${NODE_FLOOR_FILE}`);
         assert.doesNotMatch(source, /\bnode-version:/, `${workflow} must not carry a second Node version`);
         if (workflow !== 'release-crossbind.yml') assert.doesNotMatch(source, /matrix\.node-version-file/, workflow);
     }
@@ -167,12 +171,17 @@ test('the train verifies standalone Node-API packages with exact Node.js pins on
     for (const file of VERIFY_NODE_VERSION_FILES) assert.match(fs.readFileSync(path.join(ROOT, file), 'utf8').trim(), /^\d+\.\d+\.\d+$/, file);
 });
 
-test('repository and Node-facing package engines match the exact Node LTS major', () => {
+test('repository engines match the exact Node LTS major, and app-facing ones the measured floor', () => {
     const nodeVersion = fs.readFileSync(path.join(ROOT, '.nvmrc'), 'utf8').trim();
     const nodeMajor = nodeVersion.split('.')[0];
+    const enginesOf = (packagePath) => JSON.parse(fs.readFileSync(path.join(ROOT, packagePath), 'utf8')).engines?.node;
     for (const packagePath of NODE_ENGINE_PACKAGES) {
-        const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, packagePath), 'utf8'));
-        assert.equal(manifest.engines?.node, `>=${nodeMajor}`, `${packagePath} must require the pinned Node LTS major`);
+        assert.equal(enginesOf(packagePath), `>=${nodeMajor}`, `${packagePath} must require the pinned Node LTS major`);
+    }
+    const floor = fs.readFileSync(path.join(ROOT, NODE_FLOOR_FILE), 'utf8').trim();
+    assert.match(floor, /^\d+\.\d+\.\d+$/, NODE_FLOOR_FILE);
+    for (const packagePath of APP_NODE_ENGINE_PACKAGES) {
+        assert.equal(enginesOf(packagePath), `>=${floor}`, `${packagePath} must require the Node of ${NODE_FLOOR_FILE}`);
     }
 
     const dockerfile = fs.readFileSync(path.join(ROOT, 'tooling', 'docker', 'base.Dockerfile'), 'utf8');

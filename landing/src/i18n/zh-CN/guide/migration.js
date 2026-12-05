@@ -30,8 +30,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         '以 cpp.js 名义发布的 2.0 beta 版已经具备这里介绍的配置、CLI 和 Runtime API；对你来说，只有表中的改名适用：包名、配置文件名、CLI 名称和原生标识符。cpp.js 的最后一版文档仍可在 [cpp.js.org](https://cpp.js.org/) 上访问。',
     '1. Requirements': '1. 环境要求',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'crossbind 需要 **Node.js 26 或更高版本**；cpp.js 需要的是 18。Docker、移动端所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都没有变化。在第一个稳定版本发布之前，crossbind 的包位于 npm 的 `{tag}` 标签下，因此安装命令要带上 `{suffix}`。',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind 需要 **Node.js 24.20 或更高版本**；cpp.js 需要的是 18。Docker、移动端所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都没有变化。在第一个稳定版本发布之前，crossbind 的包位于 npm 的 `{tag}` 标签下，因此安装命令要带上 `{suffix}`。',
     '2. Replace the packages': '2. 替换包',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         '1.x 的包同时包含 Web、Android 和 iOS 的二进制文件。2.x 的库按平台拆分：`-wasm` 用于浏览器、Node.js 和边缘运行环境，`-android` 和 `-ios` 用于 React Native，`-wasi` 用于 WASI。为你构建的每个平台各安装一个变体；元包 `@crossbind/port-gdal` 会随每个变体一起安装。',
@@ -84,7 +84,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         '通过 `dts` 生成的 TypeScript 类型，参见[配置](/guide/configuration/)。',
     Checklist: '检查清单',
-    'Node.js 26 or newer.': 'Node.js 26 或更高版本。',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 或更高版本。',
     'Packages swapped; one library variant per platform.': '已替换包；每个平台各一个库变体。',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
         '已重命名为 `crossbind.config.js`，并更新了依赖导入和 `targetSpecs`。',
@@ -95,6 +95,6 @@ export default {
     'Mobile: pods reinstalled, both apps rebuilt.': '移动端：已重新安装 pod，并重新构建了两个应用。',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4（2025年1月）是 1.x 的最后一个版本。当前版本是 crossbind {release}；[更新日志](/changelog/)涵盖这两条版本线。',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'crossbind 需要 **Node.js 26 或更高版本**；cpp.js 需要的是 18。Docker、移动端所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都没有变化。',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind 需要 **Node.js 24.20 或更高版本**；cpp.js 需要的是 18。Docker、移动端所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都没有变化。',
 };

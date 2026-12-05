@@ -24,6 +24,6 @@
         "test": "node --test test/*.test.mjs"
     },
     "engines": {
-        "node": ">=26"
+        "node": ">=24.20.0"
     }
 }

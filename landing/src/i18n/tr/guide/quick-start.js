@@ -16,8 +16,8 @@ export default {
         'Araç zincirleri Docker imajları olarak gelir, bu yüzden makinenizde az şeye ihtiyacınız olur:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**: WebAssembly, WASI ve Android araç zincirleri için. İlk derleme imajları indirir. Docker olmadan [Uzak derlemeler](/guide/remote-builds/) bunları başka bir makinede çalıştırır.',
-    '**Node.js 26+**.':
-        '**Node.js 26+**.',
+    '**Node.js 24.20+**.':
+        '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.':
         '**CMake 3.28+**: yalnızca mobil için.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':

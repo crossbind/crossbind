@@ -54,7 +54,7 @@
         "crossbind": "workspace:^"
     },
     "engines": {
-        "node": ">=26"
+        "node": ">=24.20.0"
     },
     "keywords": [
         "crossbind-sample",

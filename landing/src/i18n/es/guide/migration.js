@@ -32,8 +32,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         'Las betas 2.0 publicadas como cpp.js ya tenían la configuración, la CLI y la Runtime API descritas aquí; solo te afectan los cambios de nombre de la tabla: nombres de paquetes, el nombre del archivo de configuración, el nombre de la CLI y los identificadores nativos. La última documentación de cpp.js sigue en línea en [cpp.js.org](https://cpp.js.org/).',
     '1. Requirements': '1. Requisitos',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'crossbind necesita **Node.js 26 o posterior**; cpp.js necesitaba la 18. Docker, CMake 3.28+ para móvil, y Xcode con CocoaPods para iOS no cambian. Hasta la primera versión estable, los paquetes de crossbind están en la etiqueta `{tag}` de npm, así que los comandos de instalación llevan `{suffix}`.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind necesita **Node.js 24.20 o posterior**; cpp.js necesitaba la 18. Docker, CMake 3.28+ para móvil, y Xcode con CocoaPods para iOS no cambian. Hasta la primera versión estable, los paquetes de crossbind están en la etiqueta `{tag}` de npm, así que los comandos de instalación llevan `{suffix}`.',
     '2. Replace the packages': '2. Reemplaza los paquetes',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         'Un paquete 1.x traía juntos los binarios de Web, Android e iOS. Una biblioteca 2.x está dividida por plataforma: `-wasm` para el navegador, Node.js y edge, `-android` e `-ios` para React Native, `-wasi` para WASI. Instala una variante por cada plataforma que compilas; el metapaquete `@crossbind/port-gdal` viene con cada una.',
@@ -86,7 +86,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         'Tipos de TypeScript generados mediante `dts`, consulta [Configuración](/guide/configuration/).',
     Checklist: 'Lista de comprobación',
-    'Node.js 26 or newer.': 'Node.js 26 o posterior.',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 o posterior.',
     'Packages swapped; one library variant per platform.':
         'Paquetes reemplazados; una variante de biblioteca por plataforma.',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
@@ -99,6 +99,6 @@ export default {
     'Mobile: pods reinstalled, both apps rebuilt.': 'Móvil: pods reinstalados, ambas apps recompiladas.',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, de enero de 2025, fue la última versión 1.x. crossbind {release} es la actual; el [registro de cambios](/changelog/) cubre ambas líneas.',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'crossbind necesita **Node.js 26 o posterior**; cpp.js necesitaba la 18. Docker, CMake 3.28+ para móvil, y Xcode con CocoaPods para iOS no cambian.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind necesita **Node.js 24.20 o posterior**; cpp.js necesitaba la 18. Docker, CMake 3.28+ para móvil, y Xcode con CocoaPods para iOS no cambian.',
 };
