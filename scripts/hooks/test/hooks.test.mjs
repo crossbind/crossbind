@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { nodePathCalls, TEST_DIR } from '../pre-commit.mjs';
-import { CI_TESTED, pushedCommits, testedOn } from '../pre-push.mjs';
+import { CI_TESTED, pushedCommits, testedOn, testEnv } from '../pre-push.mjs';
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ZERO = '0'.repeat(40);
@@ -109,6 +109,22 @@ test('a push that deletes a branch alone runs nothing', (t) => {
     const run = repo.hook('pre-push.mjs', ['origin', 'url'], `(delete) ${ZERO} refs/heads/old ${'b'.repeat(40)}\n`);
 
     assert.equal(run.status, 0, run.stderr);
+});
+
+test("a push's tests reach no repository through what git gives the hook, as a test's own git init would", (t) => {
+    const pushing = scratchRepo(t);
+    const own = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-hooks-own-'));
+    t.after(() => fs.rmSync(own, { recursive: true, force: true }));
+    const config = path.join(pushing.dir, '.git', 'config');
+    const before = fs.readFileSync(config, 'utf8');
+    const hookEnv = { ...process.env, GIT_DIR: path.join(pushing.dir, '.git'), GIT_CEILING_DIRECTORIES: path.dirname(own) };
+    const git = (...args) => spawnSync('git', args, { cwd: own, env: testEnv(hookEnv), encoding: 'utf8' });
+
+    git('init', '-q');
+    git('config', 'planted.by', 'a test');
+
+    assert.ok(fs.existsSync(path.join(own, '.git')));
+    assert.equal(fs.readFileSync(config, 'utf8'), before);
 });
 
 test('installing points the clone at .githooks, and a tree without git is left as it is', (t) => {

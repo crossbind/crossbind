@@ -34,6 +34,13 @@ export function pushedCommits(lines) {
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const pnpm = (args, options = {}) => spawnSync('pnpm', args, { shell, ...options });
 
+// The environment the tests run in, without the repository git gives the hook (GIT_DIR, GIT_INDEX_FILE and the rest):
+// through it a test's git in a scratch folder of its own reaches this repository, as a `git init` once made it bare.
+export function testEnv(env) {
+    const repository = new Set(git('rev-parse', '--local-env-vars').split(/\s+/));
+    return Object.fromEntries(Object.entries(env).filter(([name]) => !repository.has(name)));
+}
+
 // The commit the push left origin/main at, refusing a push whose tests could not run on this work tree.
 function pushBase(pushed) {
     const head = git('rev-parse', 'HEAD');
@@ -69,19 +76,20 @@ runAsScript(import.meta.url, async () => {
         process.stderr.write('pre-push: the work tree has changes no commit holds, and the tests run on them as well.\n');
     }
     process.stderr.write(`pre-push: testing ${packages.join(', ')}\n`);
+    const env = testEnv(process.env);
     if (packages.includes(LANDING)) {
         // The site's tests load the modules its prepare step writes, from the offline release fixture as CI does;
         // its dev and build write them again.
         const prepared = spawnSync('node', ['../scripts/site/prepare-site.mjs', '--config', './release.config.js', '--out-dir', './generated'], {
             cwd: 'landing',
             stdio: 'inherit',
-            env: { ...process.env, CROSSBIND_SITE_RELEASE_FIXTURE: `${process.cwd()}/${SITE_FIXTURE}` },
+            env: { ...env, CROSSBIND_SITE_RELEASE_FIXTURE: `${process.cwd()}/${SITE_FIXTURE}` },
         });
         if (prepared.status !== 0) throw new Error('pre-push: the site could not be prepared for its tests, so the push is not sent.');
     }
     const run = pnpm([...packages.flatMap((name) => ['--filter', name]), 'run', 'test'], {
         stdio: 'inherit',
-        env: { ...process.env, CROSSBIND_APP_SAMPLES: 'optional' },
+        env: { ...env, CROSSBIND_APP_SAMPLES: 'optional' },
     });
     if (run.status !== 0) throw new Error('pre-push: a test failed, so the push is not sent.');
 });
