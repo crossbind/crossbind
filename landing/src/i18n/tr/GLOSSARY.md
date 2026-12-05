@@ -60,6 +60,7 @@ the term, never in a heading, a table cell or the page's description.
 | callback | callback |
 | Changelog | Sürüm notları |
 | certificate, certificate signing request (CSR) | sertifika, sertifika imzalama isteği (CSR) |
+| check (one `crossbind doctor` runs); it passes | denetim; başarılı: "başarılıysa" (VS Code) |
 | checksum | sağlama toplamı |
 | chroma subsampling | renk alt örneklemesi; (chroma subsampling) on first use |
 | client component (React) | istemci bileşeni (client component) |
@@ -87,6 +88,7 @@ the term, never in a heading, a table cell or the page's description.
 | enum | enum: "`GEOSBufCapStyles` enum'ı" |
 | exception | istisna |
 | executable | program |
+| exit code | çıkış kodu (VS Code) |
 | extension | uzantı |
 | feature (a GIS vector record) | nesne |
 | flag (compiler) | bayrak |
@@ -172,7 +174,7 @@ the term, never in a heading, a table cell or the page's description.
 | reproject, reprojection | yeniden projeksiyonlamak, yeniden projeksiyonlama |
 | rollout, staged rollout | kullanıma sunma, aşamalı kullanıma sunma |
 | round trip (to the worker) | gidiş-dönüş |
-| runner | çalıştırıcı |
+| runner | çalıştırıcı (runner): the English goes in parentheses on a page's first use, as for bundler, since the reader types `crossbind runner` and `RUNNER` |
 | runtime (where code runs: a browser, Node.js) | çalışma ortamı |
 | runtime (the layer, run time) | çalışma zamanı |
 | Runtime API (the page) | Runtime API |
@@ -224,6 +226,7 @@ the term, never in a heading, a table cell or the page's description.
 | variadic | değişken sayıda argüman alan |
 | variant (a port's) | varyant |
 | viewshed | görüş alanı |
+| warning; problem (what a check finds) | uyarı; sorun (VS Code) |
 | warranty | garanti |
 | well-formed (XML) | iyi biçimli |
 | worker, worker mode | worker, worker modu |

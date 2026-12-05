@@ -16,10 +16,12 @@ export default {
     'deletes the dependencies built from source': 'menghapus dependensi yang dibangun dari kode sumber',
     'manages the toolchain containers': 'mengelola kontainer toolchain',
     'starts, removes or scaffolds build runners': 'memulai, menghapus, atau membuat kerangka runner build',
+    'checks this machine and the project for what a build needs':
+        'memeriksa apakah mesin ini dan proyek memiliki yang dibutuhkan build',
     'your crossbind cloud account': 'akun crossbind cloud Anda',
     'the machine settings in `~/.crossbind/config.json`': 'pengaturan mesin di `~/.crossbind/config.json`',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Jalankan dari skrip paket (package) atau dengan `npx crossbind`. `login`, `logout`, `usage`, `account`, `config`, dan `--version` (`-V`) berfungsi di mana saja; perintah lainnya memerlukan proyek di folder saat ini. `--help` setelah sebuah perintah mencantumkan opsinya. Atur `DEBUG=1` untuk melihat kesalahan lengkap dari sebuah kegagalan.',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        'Jalankan dari skrip paket (package) atau dengan `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config`, dan `--version` (`-V`) berfungsi di mana saja; perintah lainnya memerlukan proyek di folder saat ini. `--help` setelah sebuah perintah mencantumkan opsinya. Atur `DEBUG=1` untuk melihat kesalahan lengkap dari sebuah kegagalan.',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, atau `host` untuk platform desktop mesin ini.',
@@ -137,6 +139,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`init` khusus untuk `cloudflare`: 1 sampai 4 vCPU.',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         'Cara build memakai runner: [Build jarak jauh](/guide/remote-builds/#own-runner).',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'Memeriksa apakah mesin ini dan proyek di folder saat ini memiliki yang dibutuhkan build crossbind: Node; Docker, atau runner dari `RUNNER=REMOTE`; di Mac, Xcode, CMake, dan `@crossbind/bridge-tools`; apakah konfigurasi dan ekstensi proyek dapat dimuat; dan untuk aplikasi, alatnya, `adb`, dan yang dibutuhkan setiap penginstal. Ekstensi dapat menambahkan pemeriksaannya sendiri, seperti `@crossbind/extension-conan` yang memeriksa `conan` di `PATH`.',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        'Setiap pemeriksaan mencetak satu baris: `✓` jika berhasil, `!` untuk peringatan, yang menghentikan sebagian build, atau `✗` untuk masalah, yang menghentikan build, beserta langkah yang perlu diambil. Perintah ini keluar dengan kode 1 jika ada masalah. Perintah ini tidak menanyakan apa pun dan tidak mengubah apa pun, sehingga CI juga dapat menjalankannya; di luar proyek, perintah ini hanya memeriksa mesin. Untuk toko aplikasi dan kunci yang menandatangani aplikasi, jalankan `crossbind app store` dan `crossbind app key`.',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'Masuk ke crossbind cloud: masukkan kode yang dicetak di crossbind.dev/device, setelah masuk di sana dengan GitHub atau Apple, lalu ketik angka yang ditampilkan halaman tersebut; karena itu perintah ini memerlukan terminal. Token disimpan di `~/.crossbind/credentials.json`.',

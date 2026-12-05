@@ -91,6 +91,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | callback | callback (m) |
 | Changelog | Registro de cambios |
 | certificate, certificate signing request (CSR) | certificado, solicitud de firma de certificado (CSR) |
+| check (one `crossbind doctor` runs); it passes | comprobación; superarse: "si se supera" (VS Code, GitHub Docs) |
 | checksum | suma de comprobación |
 | chroma subsampling | submuestreo de croma; (chroma subsampling) on first use |
 | chunk (PNG) | chunk (m) |
@@ -128,6 +129,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | escape hatch | vía de escape |
 | exception | excepción |
 | executable | ejecutable |
+| exit code | código de salida (VS Code) |
 | extension | extensión |
 | feature (a GIS vector record) | objeto espacial, as QGIS names it; never entidad, which is XML's |
 | feature (Cargo) | feature (f): "las features de Cargo" |
@@ -296,6 +298,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | variadic | variádico: "una función variádica" |
 | variant (a port's) | variante |
 | viewshed | cuenca visual |
+| warning; problem (what a check finds) | advertencia; problema (VS Code) |
 | warranty | garantía |
 | webview | webview (m) |
 | well-formed (XML) | bien formado |

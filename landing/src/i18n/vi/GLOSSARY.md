@@ -117,6 +117,7 @@ as it is, in Vietnamese word order.
 | callback | callback |
 | Changelog | Nhật ký thay đổi (Microsoft) |
 | certificate, certificate signing request (CSR) | chứng chỉ, yêu cầu ký chứng chỉ (CSR) |
+| check (one `crossbind doctor` runs); it passes | kiểm tra; đạt (Android Developers) |
 | checksum | checksum |
 | chroma subsampling | lấy mẫu con sắc độ (chroma subsampling) |
 | client component (React) | client component |
@@ -152,6 +153,7 @@ as it is, in Vietnamese word order.
 | example | ví dụ (Vue) |
 | exception | ngoại lệ (Microsoft) |
 | executable | file thực thi |
+| exit code | mã: "thoát với mã 1", as the page says of `licenses --check` |
 | extension | extension, as plugin stays: "extension của crossbind" |
 | feature (a GIS vector record) | đối tượng (feature) |
 | file | file (Vue) |
@@ -304,6 +306,7 @@ as it is, in Vietnamese word order.
 | variant (a port's) | biến thể |
 | version | phiên bản |
 | viewshed | vùng nhìn thấy (viewshed) |
+| warning; problem (what a check finds) | cảnh báo; vấn đề (Android Developers) |
 | warranty | bảo đảm |
 | well-formed (XML) | đúng cú pháp (well-formed) |
 | worker, worker mode | worker, chế độ worker |

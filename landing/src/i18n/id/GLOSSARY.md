@@ -165,6 +165,7 @@ sentence that uses the term.
 | character set | tataan karakter (Microsoft) |
 | chart | bagan |
 | cheat sheet, pitfalls | referensi cepat, jebakan: "Jebakan umum" |
+| check (one `crossbind doctor` runs); it passes | pemeriksaan; berhasil (Android Developers) |
 | checklist | daftar periksa (Microsoft) |
 | checksum | checksum (Microsoft) |
 | chroma subsampling | subsampling kroma; (chroma subsampling) on first use |
@@ -244,6 +245,7 @@ sentence that uses the term.
 | exception | pengecualian (Microsoft); (exception) on first use |
 | executable | program: "program native"; the file: file program |
 | execution alias | alias eksekusi |
+| exit code | kode keluar (Microsoft Learn); "keluar dengan kode 1" |
 | export compliance, privacy manifest | kepatuhan ekspor, manifes privasi |
 | express, implied (a license's) | secara tegas, secara tersirat; "including without limitation": termasuk, tanpa terbatas pada; merchantability: jual beli; tort: perbuatan melawan hukum; damages: ganti rugi; deal in: memperlakukan |
 | extended attributes | atribut tambahan (extended attributes) |
@@ -558,6 +560,7 @@ sentence that uses the term.
 | viewshed | area pandang; (viewshed) on first use |
 | virtual table | tabel virtual |
 | vulnerability | kerentanan |
+| warning; problem (what a check finds) | peringatan; masalah (Android Developers) |
 | warranty | jaminan, as Creative Commons 4.0's Indonesian legal code writes it: "TANPA JAMINAN APA PUN" |
 | watch (a bundler's) | mode watch |
 | WebP buttons Zoom, Fit, Sweep, Stream | Perbesar, Paskan, Pindai, Alirkan |

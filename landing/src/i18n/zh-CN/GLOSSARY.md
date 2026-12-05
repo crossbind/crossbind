@@ -73,6 +73,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | callback | 回调函数；回调 for short |
 | Changelog | 更新日志 |
 | certificate, certificate signing request (CSR) | 证书，证书签名请求（CSR） |
+| check (one `crossbind doctor` runs); it passes | 检查；通过（VS Code、GitHub Docs） |
 | checksum | 校验和 |
 | chroma subsampling | 色度子采样；（chroma subsampling） on first use |
 | client component (React) | 客户端组件（Client Component） |
@@ -100,6 +101,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | enum | 枚举：“`GEOSBufCapStyles` 枚举” |
 | exception | 异常 |
 | executable | 可执行文件 |
+| exit code | 退出代码（VS Code） |
 | extension | 扩展 |
 | feature (a GIS vector record) | 要素 |
 | flag (compiler) | 选项：编译器选项 |
@@ -238,6 +240,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | variadic | 可变参数 |
 | variant (a port's) | 变体 |
 | viewshed | 可视域 |
+| warning; problem (what a check finds) | 警告；问题（VS Code） |
 | warranty | 担保 |
 | well-formed (XML) | 格式良好 |
 | worker, worker mode | worker，worker 模式 |

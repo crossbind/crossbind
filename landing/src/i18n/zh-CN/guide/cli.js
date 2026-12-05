@@ -14,10 +14,12 @@ export default {
     'deletes the dependencies built from source': '删除从源码构建的依赖',
     'manages the toolchain containers': '管理工具链容器',
     'starts, removes or scaffolds build runners': '启动、删除构建运行器，或生成其部署文件',
+    'checks this machine and the project for what a build needs':
+        '检查本机和项目是否具备构建所需的条件',
     'your crossbind cloud account': '你的 crossbind cloud 账号',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json` 中的本机设置',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        '可以在包脚本中运行它，或使用 `npx crossbind`。`login`、`logout`、`usage`、`account`、`config` 和 `--version`（`-V`）在任何位置都可以使用；其他命令需要当前文件夹中有一个项目。在命令后加上 `--help` 会列出它的选项。设置 `DEBUG=1` 可以查看失败时的完整错误。',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        '可以在包脚本中运行它，或使用 `npx crossbind`。`doctor`、`login`、`logout`、`usage`、`account`、`config` 和 `--version`（`-V`）在任何位置都可以使用；其他命令需要当前文件夹中有一个项目。在命令后加上 `--help` 会列出它的选项。设置 `DEBUG=1` 可以查看失败时的完整错误。',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`、`wasi`、`android`、`ios`、`darwin`、`linux`、`linuxmusl`、`win32`，或表示本机桌面平台的 `host`。',
@@ -130,6 +132,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '仅限 `cloudflare` 的 `init`：1 到 4 个 vCPU。',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         '构建如何使用运行器：[远程构建](/guide/remote-builds/#own-runner)。',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        '检查本机和当前文件夹中的项目是否具备 crossbind 构建所需的条件：Node；Docker，或 `RUNNER=REMOTE` 的运行器；在 Mac 上还有 Xcode、CMake 和 `@crossbind/bridge-tools`；项目的配置和扩展能否加载；对于应用，还有它的工具、`adb` 以及每个安装程序所需的条件。扩展可以加入自己的检查，例如 `@crossbind/extension-conan` 会检查 `PATH` 上的 `conan`。',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        '每项检查输出一行：通过时为 `✓`；警告为 `!`，会让部分构建停止；问题为 `✗`，会让构建停止；警告和问题都会说明该怎么做。有问题时以退出代码 1 退出。它不询问任何内容，也不修改任何内容，因此也可以在 CI 中运行；在项目之外，它只检查本机。关于应用商店和为应用签名的密钥，请运行 `crossbind app store` 和 `crossbind app key`。',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         '登录 crossbind cloud：在 crossbind.dev/device 上用 GitHub 或 Apple 登录，输入终端中显示的验证码，然后在终端中输入页面显示的数字，因此它需要在终端中运行。令牌保存在 `~/.crossbind/credentials.json` 中。',

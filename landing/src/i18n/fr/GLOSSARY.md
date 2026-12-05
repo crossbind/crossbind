@@ -162,6 +162,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | Changelog | notes de version (f), the page, the navbar’s item and the links to it: « les notes de version couvrent les deux séries de versions », as the Turkish and the Brazilian Portuguese pages name it; a version’s section is what package pages link to as « Notes de version ». By measurement: the version menu gives an item 146 px at 1366 px, where Journal des modifications needs 158 px and wraps, alone among the languages, and Notes de version needs 103 px |
 | certificate, certificate signing request (CSR) | certificat (m), demande de signature de certificat (CSR) |
 | check (a run that checks) | vérification (f) : « une seule vérification ou installation à la fois » |
+| check (one `crossbind doctor` runs); it passes | vérification (f) ; réussir : « quand elle réussit » (VS Code, GitHub Docs) |
 | checksum | somme de contrôle (f) |
 | chroma subsampling | sous-échantillonnage de la chrominance (m) ; (chroma subsampling) on first use |
 | chunk (PNG) | chunk (m), chunks |
@@ -233,6 +234,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | exception | exception (f) |
 | executable | exécutable (m) |
 | execution alias (a Windows app's) | alias d’exécution (m) |
+| exit code | code de sortie (m) (VS Code) |
 | Export (one English string: iconv's button and the configuration guide's heading) | Exporter, as a label is an infinitive |
 | export compliance (App Store Connect) | conformité à l’exportation (f) |
 | extension | extension (f) |
@@ -498,6 +500,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | viewer | visionneuse (f) |
 | viewport | viewport (m), viewports |
 | viewshed | bassin de visibilité (m) |
+| warning; problem (what a check finds) | avertissement (m) ; problème (m) (VS Code) |
 | warranty | garantie (f) |
 | wasm file | fichier wasm (m) |
 | watch (files, a dev server's) | surveiller |

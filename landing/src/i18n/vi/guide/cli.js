@@ -16,10 +16,12 @@ export default {
     'deletes the dependencies built from source': 'xóa các dependency được build từ mã nguồn',
     'manages the toolchain containers': 'quản lý các container toolchain',
     'starts, removes or scaffolds build runners': 'khởi động, xóa hoặc tạo khung các runner build',
+    'checks this machine and the project for what a build needs':
+        'kiểm tra máy này và dự án xem có đủ những gì một bản build cần',
     'your crossbind cloud account': 'tài khoản crossbind cloud của bạn',
     'the machine settings in `~/.crossbind/config.json`': 'thiết lập của máy trong `~/.crossbind/config.json`',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Chạy nó từ một script package hoặc bằng `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` và `--version` (`-V`) hoạt động ở bất kỳ đâu; các lệnh khác cần một dự án trong thư mục hiện tại. `--help` sau một lệnh liệt kê các tùy chọn của nó. Đặt `DEBUG=1` để xem toàn bộ lỗi khi thất bại.',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        'Chạy nó từ một script package hoặc bằng `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` và `--version` (`-V`) hoạt động ở bất kỳ đâu; các lệnh khác cần một dự án trong thư mục hiện tại. `--help` sau một lệnh liệt kê các tùy chọn của nó. Đặt `DEBUG=1` để xem toàn bộ lỗi khi thất bại.',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32` hoặc `host` cho nền tảng desktop của máy này.',
@@ -136,6 +138,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`init` chỉ cho `cloudflare`: 1 đến 4 vCPU.',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         'Cách các bản build dùng runner: [Build từ xa](/guide/remote-builds/#own-runner).',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'Kiểm tra máy này và dự án trong thư mục hiện tại xem có đủ những gì các bản build của crossbind cần: Node; Docker, hoặc các runner của `RUNNER=REMOTE`; trên Mac là Xcode, CMake và `@crossbind/bridge-tools`; cấu hình và các extension của dự án có tải được không; và với một ứng dụng là công cụ của nó, `adb` và những gì mỗi trình cài đặt cần. Một extension có thể thêm các bước kiểm tra riêng, như `@crossbind/extension-conan` kiểm tra `conan` trong `PATH`.',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        'Mỗi bước kiểm tra in ra một dòng: `✓` khi đạt, `!` nếu là cảnh báo (khiến một số bản build dừng lại), hoặc `✗` nếu là vấn đề (khiến bản build dừng lại), kèm theo việc cần làm. Lệnh thoát với mã 1 khi có vấn đề. Lệnh không hỏi gì và không thay đổi gì, nên CI cũng có thể chạy nó; bên ngoài một dự án, lệnh chỉ kiểm tra máy. Với các cửa hàng ứng dụng và các khóa ký ứng dụng, hãy chạy `crossbind app store` và `crossbind app key`.',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'Đăng nhập vào crossbind cloud: nhập mã được in ra trên crossbind.dev/device, khi đã đăng nhập ở đó bằng GitHub hoặc Apple, rồi gõ con số mà trang hiển thị, nên lệnh này cần một terminal. Token được giữ trong `~/.crossbind/credentials.json`.',

@@ -35,7 +35,7 @@ export default {
     'Development':
         'Geliştirme',
     'The first dev start compiles in Docker (or on a [remote runner](/guide/remote-builds/)) and takes a while; later starts reuse the cache in `.crossbind/`. Dev servers build debug, production builds release.':
-        "Geliştirme sunucusunun ilk açılışı Docker'da (ya da bir [uzak çalıştırıcıda](/guide/remote-builds/)) derler ve biraz sürer; sonraki açılışlar `.crossbind/` içindeki önbelleği kullanır. Geliştirme sunucuları debug, canlı ortam derlemeleri release derler.",
+        "Geliştirme sunucusunun ilk açılışı Docker'da ya da bir [uzak çalıştırıcıda (runner)](/guide/remote-builds/) derler ve biraz sürer; sonraki açılışlar `.crossbind/` içindeki önbelleği kullanır. Geliştirme sunucuları debug, canlı ortam derlemeleri release derler.",
     'Saving a header, a C++ source or a `.rs` file in `src/native` rebuilds and reloads the page. The Vite and webpack dev servers, and `vite preview`, send the COOP/COEP headers, so a multithreaded build runs locally.':
         '`src/native` içinde bir başlık dosyasını, bir C++ kaynağını ya da bir `.rs` dosyasını kaydetmek yeniden derler ve sayfayı yeniden yükler. Vite ve webpack geliştirme sunucuları ile `vite preview`, COOP/COEP HTTP başlıklarını gönderir; böylece çok iş parçacıklı bir derleme yerelde çalışır.',
     'Production build':

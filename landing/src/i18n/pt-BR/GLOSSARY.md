@@ -106,6 +106,7 @@ log, string, wrapper.
 | callback | callback (m) |
 | Changelog | Notas de versão |
 | certificate, certificate signing request (CSR) | certificado, solicitação de assinatura de certificado (CSR) |
+| check (one `crossbind doctor` runs); it passes | verificação; aprovada: "quando é aprovada" (VS Code, GitHub Docs) |
 | checksum | soma de verificação |
 | chroma subsampling | subamostragem de croma; (chroma subsampling) on first use |
 | chunk (PNG) | chunk (m) |
@@ -143,6 +144,7 @@ log, string, wrapper.
 | escape hatch | saída de emergência, as pt-br.react.dev titles Escape Hatches |
 | exception | exceção |
 | executable | executável |
+| exit code | código de saída (VS Code) |
 | extension | extensão |
 | feature (a GIS vector record) | feição, as QGIS names it in Brazil; never entidade, which is XML's |
 | feature (Cargo) | feature (f): "as features do Cargo" |
@@ -318,6 +320,7 @@ log, string, wrapper.
 | variant (a port's) | variante |
 | vendored copy (a library's) | cópia embutida: "as cópias que elas embutem" |
 | viewshed | área de visibilidade |
+| warning; problem (what a check finds) | aviso; problema (VS Code) |
 | warranty | garantia |
 | webview | webview (f) |
 | well-formed (XML) | bem formado |

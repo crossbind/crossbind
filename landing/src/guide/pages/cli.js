@@ -18,13 +18,14 @@ export default {
                 ['`clean-deps`', 'deletes the dependencies built from source'],
                 ['`docker`', 'manages the toolchain containers'],
                 ['`runner`', 'starts, removes or scaffolds build runners'],
+                ['`doctor`', 'checks this machine and the project for what a build needs'],
                 ['`login`, `logout`, `usage`, `account delete`', 'your crossbind cloud account'],
                 ['`config`', 'the machine settings in `~/.crossbind/config.json`'],
             ],
         },
         {
             type: 'p',
-            text: 'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.',
+            text: 'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.',
         },
 
         { type: 'h2', id: 'build', text: 'build' },
@@ -220,6 +221,17 @@ crossbind build -p wasm`,
         {
             type: 'p',
             text: 'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).',
+        },
+
+        { type: 'h2', id: 'doctor', text: 'doctor' },
+        { type: 'code', file: 'shell', code: 'crossbind doctor' },
+        {
+            type: 'p',
+            text: "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.",
+        },
+        {
+            type: 'p',
+            text: 'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.',
         },
 
         { type: 'h2', id: 'account', text: 'login, logout, usage, account' },

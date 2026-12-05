@@ -15,10 +15,12 @@ export default {
     'deletes the dependencies built from source': '소스에서 빌드한 의존성을 삭제합니다',
     'manages the toolchain containers': '툴체인 컨테이너를 관리합니다',
     'starts, removes or scaffolds build runners': '빌드 러너를 시작, 제거, 스캐폴딩합니다',
+    'checks this machine and the project for what a build needs':
+        '빌드에 필요한 것이 이 컴퓨터와 프로젝트에 있는지 검사합니다',
     'your crossbind cloud account': 'crossbind cloud 계정',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json`의 컴퓨터 설정',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        '패키지 스크립트나 `npx crossbind`로 실행하세요. `login`, `logout`, `usage`, `account`, `config`, `--version`(`-V`)은 어디서나 동작하고, 다른 명령은 현재 폴더에 프로젝트가 있어야 합니다. 명령 뒤에 `--help`를 붙이면 옵션이 나열됩니다. 실패의 전체 오류를 보려면 `DEBUG=1`을 설정하세요.',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        '패키지 스크립트나 `npx crossbind`로 실행하세요. `doctor`, `login`, `logout`, `usage`, `account`, `config`, `--version`(`-V`)은 어디서나 동작하고, 다른 명령은 현재 폴더에 프로젝트가 있어야 합니다. 명령 뒤에 `--help`를 붙이면 옵션이 나열됩니다. 실패의 전체 오류를 보려면 `DEBUG=1`을 설정하세요.',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, 또는 이 컴퓨터의 데스크톱 플랫폼인 `host`.',
@@ -132,6 +134,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`cloudflare`의 `init` 전용: vCPU 1~4개.',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         '빌드가 러너를 쓰는 방법: [원격 빌드](/guide/remote-builds/#own-runner).',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'crossbind 빌드에 필요한 것이 이 컴퓨터와 현재 폴더의 프로젝트에 있는지 검사합니다. Node, Docker(또는 `RUNNER=REMOTE`의 러너), Mac에서는 Xcode, CMake, `@crossbind/bridge-tools`, 프로젝트의 설정과 확장이 로드되는지, 앱이라면 그 도구, `adb`, 각 설치 프로그램에 필요한 것을 검사합니다. 확장은 자체 검사를 추가할 수 있습니다. 예를 들어 `@crossbind/extension-conan`은 `PATH`의 `conan`을 검사합니다.',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        '검사마다 한 줄을 출력합니다. 통과하면 `✓`, 일부 빌드를 멈추는 경고면 `!`, 빌드를 멈추는 문제면 `✗`이며, 경고와 문제에는 해야 할 일이 함께 나옵니다. 문제가 있으면 종료 코드 1로 종료합니다. 아무것도 묻지 않고 아무것도 바꾸지 않으므로 CI에서도 실행할 수 있으며, 프로젝트 밖에서는 컴퓨터만 검사합니다. 스토어와 앱에 서명하는 키는 `crossbind app store`와 `crossbind app key`를 실행해 확인하세요.',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'crossbind cloud에 로그인합니다. GitHub 또는 Apple로 로그인한 상태에서 crossbind.dev/device에 출력된 코드를 입력한 다음, 페이지에 표시된 숫자를 입력하므로 터미널이 필요합니다. 토큰은 `~/.crossbind/credentials.json`에 보관됩니다.',

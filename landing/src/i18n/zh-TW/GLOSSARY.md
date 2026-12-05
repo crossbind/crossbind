@@ -106,6 +106,7 @@ worker.
 | certificate, certificate signing request (CSR) | 憑證，憑證簽署要求（CSR） |
 | certification (Microsoft Store) | 認證 |
 | Changelog | 更新紀錄 |
+| check (one `crossbind doctor` runs); it passes | 檢查；通過（VS Code） |
 | checksum | 檢查碼 |
 | chroma subsampling | 色度子取樣；（chroma subsampling） on first use |
 | click | 點按 |
@@ -163,6 +164,7 @@ worker.
 | escape hatch | 應急方案 |
 | exception | 例外 |
 | executable | 執行檔 |
+| exit code | 結束代碼（VS Code） |
 | extension (a file name's) | 副檔名 |
 | extension | 擴充功能 |
 | family (a port's packages) | 系列：GDAL 系列；套件系列 |
@@ -393,6 +395,7 @@ worker.
 | variant (a port's) | 變體 |
 | vendored copy | 內附的副本 |
 | viewshed | 視域 |
+| warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 擔保 |
 | watch (a bundler's) | 監看 |
 | well-formed (XML) | 格式正確 |

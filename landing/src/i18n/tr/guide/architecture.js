@@ -99,7 +99,7 @@ export default {
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         "Paket yazımı: `crossbind.build.js` hook'ları; kaynak indirme, yamalar, derleme parametreleri, ek kütüphaneler.",
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
-        'Makine genelinde: `~/.crossbind/config.json` (çalıştırıcı, Xcode ekibi, yerel wasi-sdk).',
+        'Makine genelinde: çalıştırıcı (runner), Xcode ekibi ve yerel wasi-sdk için `~/.crossbind/config.json`.',
     'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
         'Birinci ile üçüncü arasındaki katmanlar [Yapılandırma](/guide/configuration/), dördüncüsü [Paket yayınlamak](/guide/publishing/#build-hooks) sayfasındadır. Her katmanın tamamı: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
 };

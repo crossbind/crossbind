@@ -9,7 +9,7 @@ export default {
     'What you need':
         'Gerekenler',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
-        "Varsayılan Docker çalıştırıcısıyla web, Android, Linux ve Windows derlemeleri için hiçbir şey kurmanız gerekmez: imajlar Conan'ı taşır. iOS ve macOS paketleri, çalıştırıcı hangisi olursa olsun Mac'inizde Xcode ile derlenir; bu yüzden `PATH` üzerinde Conan 2.19 ya da sonrası ve CMake gerekir. Bir paketin ilk derlemesi ağ bağlantısı ister.",
+        "Varsayılan Docker çalıştırıcısıyla (runner) web, Android, Linux ve Windows derlemeleri için hiçbir şey kurmanız gerekmez: imajlar Conan'ı taşır. iOS ve macOS paketleri, çalıştırıcı hangisi olursa olsun Mac'inizde Xcode ile derlenir; bu yüzden `PATH` üzerinde Conan 2.19 ya da sonrası ve CMake gerekir. Bir paketin ilk derlemesi ağ bağlantısı ister.",
     'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
         '`RUNNER=LOCAL` altında web derlemeleri `PATH` üzerinde Conan 2.19 ya da sonrası, Emscripten ve CMake gerektirir; Android, Linux ve Windows paketleri orada derlenemez.',
     'Declare the package':
