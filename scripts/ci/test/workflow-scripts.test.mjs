@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const WORKFLOWS = path.join(ROOT, '.github', 'workflows');
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"$]+)['"]/g;
+// createRequire(...)('x') too: a package loaded on one platform alone is still missing there.
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bcreateRequire\([^)]*\)\s*\(\s*)['"]([^'"$]+)['"]/g;
 
 // The scripts a workflow's jobs run with node before they install the workspace's packages.
 function scriptsBeforeInstall() {

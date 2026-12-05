@@ -18,13 +18,8 @@ import {
 } from '../plan-dependency-updates.mjs';
 import { pullRequestMetadata } from '../render-dependency-pr.mjs';
 import { dependencyPathAllowed } from '../validate-dependency-update.mjs';
-import {
-    TARGET_GROUPS,
-    nativeDependencyBuildOrder,
-    nativeValidationSteps,
-    validateNativeFamily,
-    validateNativeTargets,
-} from '../validate-native-family.mjs';
+import { TARGET_GROUPS } from '../target-groups.mjs';
+import { nativeDependencyBuildOrder, nativeValidationSteps, validateNativeFamily, validateNativeTargets } from '../validate-native-family.mjs';
 import { classifyBuild } from '../../release/workspace-release.mjs';
 import gdalBuild from '../../../ports/gdal/base/build.mjs';
 import opensslBuild from '../../../ports/openssl/base/build.mjs';

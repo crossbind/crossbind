@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execCommandSync } from '../lib/command.mjs';
 import { assertSafeId } from './dependency-lib.mjs';
+import { TARGET_GROUPS } from './target-groups.mjs';
 
 const ROOT = path.resolve(process.env.CROSSBIND_DEPENDENCY_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 
@@ -67,23 +68,6 @@ export function nativeDependencyBuildOrder(packageName, packages) {
     visit(packageName);
     return order;
 }
-
-// A pull request validates each group on its own runner, so a package is built once per group however many
-// changed families need it. Longest first, by measured build time: max-parallel's slots then free up together.
-export const TARGET_GROUPS = {
-    linux: {
-        wasm: ['wasm'],
-        wasi: ['wasi', 'standalone-wasi'],
-        linux: ['linux'],
-        linuxmusl: ['linuxmusl'],
-        android: ['android'],
-        // A Windows addon links its port's archives into a DLL, which has to resolve every symbol they use: before the
-        // release train, nothing else links a port on Windows.
-        win32: ['win32', 'standalone-napi-win32-x64', 'standalone-napi-win32-arm64'],
-        base: ['base'],
-    },
-    macos: { ios: ['ios'], darwin: ['darwin'] },
-};
 
 function platformGroups(platform) {
     if (!Object.hasOwn(TARGET_GROUPS, platform)) throw new Error(`Unsupported native validation platform: ${platform}`);

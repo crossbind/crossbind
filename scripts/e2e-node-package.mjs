@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { execCommandSync } from './lib/command.mjs';
-import { run, serveRegistry, tarballEntry } from './lib/node-registry.mjs';
+import { npm, run, serveRegistry, tarballEntry } from './lib/node-registry.mjs';
 import { FORMAT_OF_OS, binaryIdentity } from './release/node-packages.mjs';
 
 const CONTAINER_IMAGES = { glibc: 'node:24-bookworm-slim', musl: 'node:24-alpine' };
@@ -51,7 +51,7 @@ async function runHost(port, checkDir) {
     const app = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-node-package-'));
     try {
         fs.writeFileSync(path.join(app, 'package.json'), '{"name":"e2e","private":true}\n');
-        await run('npm', [
+        await npm([
             'install', `${manifest.name}@${manifest.version}`, '--registry', `http://127.0.0.1:${port}`,
             '--no-audit', '--no-fund', '--loglevel', 'error', '--cache', path.join(app, '.npm'),
         ], { cwd: app });

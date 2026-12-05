@@ -1,6 +1,7 @@
 // npm, pnpm and a package's bins are .cmd shims on Windows, which Node runs only through cmd.exe. cross-spawn writes that
 // command line with each argument quoted, where Node's shell option joins them as they are (DEP0190). Elsewhere it hands
-// the command over as it is, and CI runs some of these scripts before it installs any package: it loads on Windows alone.
+// the command over as it is, so it loads on Windows alone. A script CI runs before it installs any package imports none
+// of this: cross-spawn is missing there on Windows (scripts/ci/test/workflow-scripts.test.mjs).
 
 import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
