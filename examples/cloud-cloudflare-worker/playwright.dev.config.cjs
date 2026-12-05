@@ -10,7 +10,8 @@ const port = process.env.CROSSBIND_E2E_PORT || '8787';
 
 module.exports = defineConfig({
   testDir: './e2e',
-  timeout: 30 * 1000,
+  // Long enough for the expect's wait: a first dev compile with a cold cache took 46 s on Windows.
+  timeout: 60 * 1000,
   expect: {
     timeout: 50000,
   },
