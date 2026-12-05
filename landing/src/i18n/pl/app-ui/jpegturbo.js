@@ -1,0 +1,120 @@
+// The jpegturbo demo apps (src/apps/jpegturbo.jsx) in Polish, keyed by the English.
+export default {
+    lossless: 'bezstratnie',
+    comment: 'komentarz',
+    'JFIF thumbnail': 'miniatura JFIF',
+    'XMP extension': 'rozszerzenie XMP',
+    'ICC profile': 'profil ICC',
+    greyscale: 'skala szarości',
+    progressive: 'progresywny',
+    baseline: 'sekwencyjny',
+    'quality {value}': 'jakość {value}',
+    S: 'S',
+    N: 'N',
+    W: 'W',
+    E: 'E',
+    Location: 'Lokalizacja',
+    Taken: 'Data wykonania',
+    Camera: 'Aparat',
+    Lens: 'Obiektyw',
+    'Serial number': 'Numer seryjny',
+    Owner: 'Właściciel',
+    Software: 'Oprogramowanie',
+    'Preview image': 'Obraz podglądu',
+    Orientation: 'Orientacja',
+    '{value} (stored rotated)': '{value} (obraz zapisany z obrotem)',
+    "A phone photo can carry where it was taken, the camera's serial number and a preview image of its own. This reads every segment and shows what they reveal, then writes a copy without them. The image data is copied coefficient by coefficient, not re-encoded, so every pixel of the copy is the same, and the page proves it by decoding both.":
+        'Zdjęcie z telefonu może zawierać miejsce wykonania, numer seryjny aparatu i własny obraz podglądu. To narzędzie odczytuje każdy segment i pokazuje, co ujawniają, a potem zapisuje kopię bez nich. Dane obrazu są kopiowane współczynnik po współczynniku, bez ponownego kodowania, więc każdy piksel kopii jest taki sam, a strona dowodzi tego, dekodując oba pliki.',
+    'Open your photo': 'Otwórz swoje zdjęcie',
+    'Keep the colour profile (ICC)': 'Zachowaj profil kolorów (ICC)',
+    'Keep the orientation, so the photo stays upright': 'Zachowaj orientację, aby zdjęcie pozostało prosto',
+    'Optimise the Huffman tables': 'Optymalizuj tablice Huffmana',
+    Progressive: 'Zapis progresywny',
+    'Write the clean copy': 'Zapisz czystą kopię',
+    "The sample is generated in the module with a made-up camera and the coordinates of a public landmark. Your own photo stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        'Przykład jest generowany w module ze zmyślonym aparatem i współrzędnymi publicznie znanego miejsca. Twoje własne zdjęcie pozostaje w tej karcie: jest montowane w systemie plików w pamięci modułu i nigdy nie jest wysyłane.',
+    'WHAT THE FILE SAYS': 'CO MÓWI PLIK',
+    'No EXIF block: nothing about place, time or camera.': 'Brak bloku EXIF: nic o miejscu, czasie ani aparacie.',
+    'The photo': 'Zdjęcie',
+    'The preview inside its EXIF: made before the photo was cropped, it still shows the banner.':
+        'Podgląd w bloku EXIF: utworzony przed przycięciem zdjęcia, nadal pokazuje baner.',
+    'The preview inside its EXIF, written by the camera or the last editor.':
+        'Podgląd w bloku EXIF, zapisany przez aparat lub ostatni edytor.',
+    'The preview stored in the EXIF block': 'Podgląd zapisany w bloku EXIF',
+    'segments: {list}': 'segmenty: {list}',
+    '{size} B after the end of the image': '{size} B po końcu obrazu',
+    'smaller: {before} B to {after} B': 'mniejszy: z {before} B do {after} B',
+    'decoded samples that differ': 'zdekodowane próbki, które się różnią',
+    Removed: 'Usunięto',
+    'data after the image': 'dane po obrazie',
+    nothing: 'nic',
+    'Kept in the copy': 'Zachowano w kopii',
+    'Metadata removed': 'Usunięte metadane',
+    'The original is damaged ({warning}); the copy keeps what libjpeg-turbo could read, so the two decode differently.':
+        'Oryginał jest uszkodzony ({warning}); kopia zachowuje to, co biblioteka libjpeg-turbo potrafiła odczytać, więc oba pliki dekodują się inaczej.',
+    'Download the clean copy': 'Pobierz czystą kopię',
+    'Open the sample, or a JPEG from your phone, to see what its metadata says.':
+        'Otwórz przykład albo plik JPEG z telefonu, aby zobaczyć, co mówią jego metadane.',
+    'The sample': 'Przykład',
+    "canvas.toBlob('image/jpeg', quality) takes one number, and each browser maps it to its own encoder. Here the same pixels go through libjpeg-turbo with every setting yours: quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding. Each result is measured in bytes and PSNR, next to what this browser's toBlob makes at the same quality.":
+        "canvas.toBlob('image/jpeg', quality) przyjmuje jedną liczbę, a każda przeglądarka mapuje ją na własny koder. Tutaj te same piksele przechodzą przez bibliotekę libjpeg-turbo, a każde ustawienie należy do Ciebie: jakość, podpróbkowanie chrominancji, skany progresywne, zoptymalizowane tablice Huffmana i kodowanie arytmetyczne. Każdy wynik jest mierzony w bajtach i PSNR, obok tego, co toBlob tej przeglądarki tworzy przy tej samej jakości.",
+    'QUALITY {value}': 'JAKOŚĆ {value}',
+    'CHROMA SUBSAMPLING': 'PODPRÓBKOWANIE CHROMINANCJI',
+    '4:4:4, full colour detail': '4:4:4, pełna szczegółowość barw',
+    '4:2:2, half horizontally': '4:2:2, połowa w poziomie',
+    '4:2:0, a quarter (the default)': '4:2:0, ćwierć (domyślnie)',
+    'Optimised Huffman tables': 'Zoptymalizowane tablice Huffmana',
+    'Arithmetic coding (not every viewer opens it)':
+        'Kodowanie arytmetyczne (nie każda przeglądarka obrazów je otworzy)',
+    Encode: 'Zakoduj',
+    'Use the sample': 'Użyj przykładu',
+    'Use your photo': 'Użyj swojego zdjęcia',
+    'The sample is a {width}×{height} scene drawn in the module. A photo of yours is decoded straight to at most {count} pixels a side and stays in this tab. After the first run, every change re-encodes.': {
+        one:
+            'Przykład to scena {width}×{height} narysowana w module. Twoje zdjęcie jest dekodowane od razu tak, aby miało najwyżej {count} piksel na bok, i pozostaje w tej karcie. Po pierwszym uruchomieniu każda zmiana koduje obraz ponownie.',
+        few:
+            'Przykład to scena {width}×{height} narysowana w module. Twoje zdjęcie jest dekodowane od razu tak, aby miało najwyżej {count} piksele na bok, i pozostaje w tej karcie. Po pierwszym uruchomieniu każda zmiana koduje obraz ponownie.',
+        many:
+            'Przykład to scena {width}×{height} narysowana w module. Twoje zdjęcie jest dekodowane od razu tak, aby miało najwyżej {count} pikseli na bok, i pozostaje w tej karcie. Po pierwszym uruchomieniu każda zmiana koduje obraz ponownie.',
+        other:
+            'Przykład to scena {width}×{height} narysowana w module. Twoje zdjęcie jest dekodowane od razu tak, aby miało najwyżej {count} piksela na bok, i pozostaje w tej karcie. Po pierwszym uruchomieniu każda zmiana koduje obraz ponownie.',
+    },
+    '{bytes} B, {bits} bits a pixel': '{bytes} B, {bits} bitu na piksel',
+    'PSNR against the original': 'PSNR względem oryginału',
+    'The encoded picture, decoded by libjpeg-turbo': 'Zakodowany obraz, zdekodowany przez bibliotekę libjpeg-turbo',
+    'Original, {zoom}× zoom': 'Oryginał, powiększenie {zoom}×',
+    'Original, enlarged': 'Oryginał, powiększony',
+    'libjpeg-turbo, {zoom}× zoom': 'libjpeg-turbo, powiększenie {zoom}×',
+    'Encoded, enlarged': 'Zakodowany, powiększony',
+    "THIS BROWSER'S canvas.toBlob AT {quality}": 'canvas.toBlob TEJ PRZEGLĄDARKI, JAKOŚĆ {quality}',
+    'Chosen for you': 'Wybrane za Ciebie',
+    'This browser with the arithmetic-coded file: <img> {img}, createImageBitmap {bitmap}. libjpeg-turbo decoded the picture above.':
+        'Ta przeglądarka i plik z kodowaniem arytmetycznym: <img> {img}, createImageBitmap {bitmap}. Obraz powyżej zdekodowała biblioteka libjpeg-turbo.',
+    'shows it': 'go wyświetla',
+    'cannot show it': 'nie może go wyświetlić',
+    'decodes it': 'go dekoduje',
+    'rejects it': 'go odrzuca',
+    'Download this JPEG': 'Pobierz ten plik JPEG',
+    'decoded at {scale} of {width}×{height}': 'zdekodowano w skali {scale} z {width}×{height}',
+    'encoded in {ms} ms': 'zakodowano w {ms} ms',
+    'Encode the sample, or a photo of yours, to see bytes, PSNR and a zoomed crop for every setting.':
+        'Zakoduj przykład albo własne zdjęcie, aby zobaczyć bajty, PSNR i powiększony wycinek dla każdego ustawienia.',
+    'the 12 MP sample': 'przykład 12 MP',
+    'Set scale_denom before decoding and libjpeg-turbo runs a smaller inverse DCT on every 8×8 block, so a 1/8 thumbnail is decoded at its own size instead of shrunk from a full decode. Every number here is measured in this tab: the same file at 1/1, 1/2, 1/4 and 1/8. Entropy decoding costs the same at every scale, so how much a thumbnail saves depends on the file.':
+        'Ustaw scale_denom przed dekodowaniem, a libjpeg-turbo wykona mniejszą odwrotną DCT na każdym bloku 8×8, więc miniatura 1/8 jest dekodowana od razu w swoim rozmiarze, zamiast być pomniejszana z pełnego dekodowania. Każda liczba jest tu mierzona w tej karcie: ten sam plik w skali 1/1, 1/2, 1/4 i 1/8. Dekodowanie entropijne kosztuje tyle samo w każdej skali, więc oszczędność miniatury zależy od pliku.',
+    'Decode the 12 MP sample': 'Zdekoduj przykład 12 MP',
+    'Decode your photo': 'Zdekoduj swoje zdjęcie',
+    'The sample is a 4032×3024 scene, the size a 12 MP phone camera writes, encoded in the module at quality 85. Each scale is decoded three times and the fastest run counts.':
+        'Przykład to scena 4032×3024, w rozmiarze, jaki zapisuje aparat telefonu 12 MP, zakodowana w module z jakością 85. Każda skala jest dekodowana trzy razy i liczy się najszybszy przebieg.',
+    'faster at 1/8: {eighth} ms instead of {full} ms': 'szybciej w skali 1/8: {eighth} ms zamiast {full} ms',
+    'less pixel memory: {eighth} instead of {full}': 'mniej pamięci na piksele: {eighth} zamiast {full}',
+    'The 1/8 decode of {name}: {width}×{height}.': 'Plik {name} zdekodowany w skali 1/8: {width}×{height}.',
+    'The thumbnail decoded at 1/8': 'Miniatura zdekodowana w skali 1/8',
+    '{size} B file': 'plik {size} B',
+    "libjpeg-turbo's own buffers: {full} at 1/1, {eighth} at 1/8":
+        'własne bufory biblioteki libjpeg-turbo: {full} w skali 1/1, {eighth} w skali 1/8',
+    'progressive: every coefficient stays in memory at any scale':
+        'progresywny: każdy współczynnik pozostaje w pamięci w każdej skali',
+    'Decode the sample, or a photo of yours, to time each scale.':
+        'Zdekoduj przykład albo własne zdjęcie, aby zmierzyć czas każdej skali.',
+};

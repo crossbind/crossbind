@@ -11,6 +11,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'es', name: 'Español', locale: 'es' },
     { code: 'fr', name: 'Français', locale: 'fr' },
     { code: 'it', name: 'Italiano', locale: 'it' },
+    { code: 'pl', name: 'Polski', locale: 'pl' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'vi', name: 'Tiếng Việt', locale: 'vi' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
@@ -44,10 +45,11 @@ export const isSingular = (lang, count) =>
     !(count === 0 && ZERO_IS_PLURAL.has(lang)) && new Intl.PluralRules(localeOf(lang)).select(count) === 'one';
 
 // A language whose count's noun takes a form for each of its CLDR plural categories, where a singular and a plural are
-// too few: Arabic's zero, one, two, few, many and other, Russian's one, few, many and other. Its catalog holds a count's
-// forms under the English plural. A language opts in here before its first string, so scripts/site/i18n.mjs asks for
-// the forms. French, Spanish, Italian and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two.
-const PLURAL_FORMS = new Set(['ar', 'ru']);
+// too few: Arabic's zero, one, two, few, many and other, Russian's and Polish's one, few, many and other. Its catalog
+// holds a count's forms under the English plural. A language opts in here before its first string, so
+// scripts/site/i18n.mjs asks for the forms. French, Spanish, Italian and Brazilian Portuguese have CLDR's "many" too, for
+// round millions, and keep their two.
+const PLURAL_FORMS = new Set(['ar', 'pl', 'ru']);
 export const hasPluralForms = (lang) => PLURAL_FORMS.has(lang);
 export const pluralCategoriesOf = (locale) => new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
 
@@ -87,6 +89,22 @@ const SEPARATORS = Object.freeze({
 const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', colon: ': ', stop: '. ', word: ' ' });
 export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
 
+// What a language's typesetting asks of its words beyond the words themselves. Polish keeps a one-letter word (a, i, o,
+// u, w, z) off the end of a line, as Polish typesetting and Microsoft's Polish style guide (4.2.11) do, joining it to
+// the word after it with a no-break space (U+00A0). The catalogs keep plain spaces: loadLanguage sets them as a page
+// shows them. Inline code and a link's address keep their characters, and a placeholder stays whole.
+const KEPT_OR_ONE_LETTER_WORD = /(`[^`]*`|\]\([^)\s]*\))|([aiouwz]) (?=\S)/giu;
+const OPENS_A_WORD = /[\s(\[„«"]/u;
+const TYPESETTING = Object.freeze({
+    pl: (text) => text.replace(KEPT_OR_ONE_LETTER_WORD, (whole, kept, letter, offset) => {
+        if (kept) return kept;
+        return offset === 0 || OPENS_A_WORD.test(text[offset - 1]) ? `${letter}\u00a0` : whole;
+    }),
+});
+export const typeset = (lang, text) => (Object.hasOwn(TYPESETTING, lang) && typeof text === 'string' ? TYPESETTING[lang](text) : text);
+// A line a reader copies for a terminal or a coding agent: plain spaces, as the catalog writes it.
+export const untypeset = (text) => text.replaceAll('\u00a0', ' ');
+
 // Each language's catalog is a chunk of its own, so a reader downloads the words of their page's language alone: the
 // browser loads it (loadLanguage) before the page renders, and the build and the tests load every one (loadLanguages).
 const LOADERS = Object.freeze({
@@ -98,6 +116,7 @@ const LOADERS = Object.freeze({
     it: () => import('./it/index.js'),
     ja: () => import('./ja/index.js'),
     ko: () => import('./ko/index.js'),
+    pl: () => import('./pl/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),
     ru: () => import('./ru/index.js'),
     tr: () => import('./tr/index.js'),
@@ -107,10 +126,27 @@ const LOADERS = Object.freeze({
 });
 const loaded = new Map();
 
+// A catalog as its pages show it, its words typeset the language's way (typeset): every translation and plural form,
+// and the prose of each release note, whose code, ids and file names stay as written.
+const typesetWords = (lang, value) => {
+    if (typeof value === 'string') return typeset(lang, value);
+    if (Array.isArray(value)) return value.map((item) => typesetWords(lang, item));
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, typesetWords(lang, item)]));
+};
+const typesetBlock = (lang, block) =>
+    Object.fromEntries(Object.entries(block).map(([field, value]) => [field, PROSE.has(field) ? typesetWords(lang, value) : value]));
+export function typesetCatalog(lang, catalog) {
+    if (!Object.hasOwn(TYPESETTING, lang)) return catalog;
+    const { releaseNotes, ...words } = catalog;
+    const notes = Object.entries(releaseNotes).map(([version, note]) => [version, { ...note, blocks: note.blocks.map((block) => typesetBlock(lang, block)) }]);
+    return { ...typesetWords(lang, words), releaseNotes: Object.fromEntries(notes) };
+}
+
 export async function loadLanguage(lang) {
     if (lang === DEFAULT_LANGUAGE || loaded.has(lang)) return;
     if (!LOADERS[lang]) throw new Error(`The site has no catalog for the language ${lang}.`);
-    loaded.set(lang, (await LOADERS[lang]()).default);
+    loaded.set(lang, typesetCatalog(lang, (await LOADERS[lang]()).default));
 }
 
 export const loadLanguages = () => Promise.all(LANGUAGES.map(({ code }) => loadLanguage(code)));

@@ -1,0 +1,16 @@
+// The /license/ page (src/pages/license.js) in Polish, keyed by its English. The MIT License has no official Polish translation: the English text is the binding one.
+export default {
+    License: 'Licencja',
+    'crossbind is free under the {name}; each prebuilt library package keeps the license of the library it wraps.':
+        'crossbind jest bezpłatny i wolny na warunkach, które określa {name}; każdy pakiet z gotową biblioteką zachowuje licencję biblioteki, którą opakowuje.',
+    'MIT License': 'Licencja MIT',
+    'crossbind is free under the {name} below. Each prebuilt library package keeps the license of the library it wraps, which its page under [Libraries]({libraries}) names.':
+        'crossbind jest bezpłatny i wolny na warunkach, które określa przytoczona niżej {name}. Każdy pakiet z gotową biblioteką zachowuje licencję biblioteki, którą opakowuje; podaje ją strona pakietu w sekcji [Biblioteki]({libraries}).',
+    '{notice} and crossbind contributors': '{notice} i współtwórcy projektu crossbind',
+    'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:':
+        'Niniejszym udziela się bezpłatnie każdej osobie, która uzyska kopię tego oprogramowania i związanych z nim plików dokumentacji („Oprogramowanie”), zezwolenia na korzystanie z Oprogramowania bez ograniczeń, w tym bez ograniczenia praw do używania, kopiowania, modyfikowania, łączenia, publikowania, rozpowszechniania, sublicencjonowania lub sprzedaży kopii Oprogramowania, oraz do zezwalania na to osobom, którym Oprogramowanie zostało dostarczone, z zastrzeżeniem następujących warunków:',
+    'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.':
+        'Powyższa informacja o prawach autorskich i niniejsza informacja o zezwoleniu muszą być dołączone do wszystkich kopii lub istotnych części Oprogramowania.',
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.':
+        'OPROGRAMOWANIE JEST DOSTARCZANE „TAKIE, JAKIE JEST”, BEZ JAKIEJKOLWIEK GWARANCJI, WYRAŹNEJ LUB DOROZUMIANEJ, W TYM MIĘDZY INNYMI BEZ GWARANCJI PRZYDATNOŚCI HANDLOWEJ, PRZYDATNOŚCI DO OKREŚLONEGO CELU I NIENARUSZANIA PRAW. W ŻADNYM WYPADKU AUTORZY ANI POSIADACZE PRAW AUTORSKICH NIE PONOSZĄ ODPOWIEDZIALNOŚCI ZA JAKIEKOLWIEK ROSZCZENIA, SZKODY ANI INNE ZOBOWIĄZANIA, NIEZALEŻNIE OD TEGO, CZY WYNIKAJĄ ONE Z UMOWY, CZYNU NIEDOZWOLONEGO, CZY Z INNEJ PODSTAWY, POWSTAŁE W ZWIĄZKU Z OPROGRAMOWANIEM, KORZYSTANIEM Z NIEGO LUB INNYMI DZIAŁANIAMI ZWIĄZANYMI Z OPROGRAMOWANIEM.',
+};

@@ -104,11 +104,16 @@ each with an example:
   and names it in “ ”: Nhấn “Chạy” lần nữa; Italian says tu, as Microsoft's Italian style guide and it.react.dev do,
   labels a button in the imperative (Esegui, Copia) and names it in « »: premi di nuovo «Esegui»; Traditional Chinese
   says 你, never 您, as MDN's Traditional Chinese guide and zh-hant.react.dev do, labels a control in a tool with the
-  bare verb (執行, 複製) and names it in 「」: 再按一次「執行」;
+  bare verb (執行, 複製) and names it in 「」: 再按一次「執行」; Polish says ty, its pronoun in capitals where it is
+  written (Ty, Twój), as Microsoft's Polish style guide, Firefox and Google write it, labels a button in the imperative
+  (Uruchom, Kopiuj) and names it by what it is and its label in „ ”: naciśnij przycisk „Uruchom” jeszcze raz;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Italian does the same, a neutral wording
-  first as Microsoft's Italian style guide gives it ("chi testa l’app"), and writes neither a doubled form nor ə; Arabic names people in the plural
+  first as Microsoft's Italian style guide gives it ("chi testa l’app"), and writes neither a doubled form nor ə; Polish
+  does the same ("dla osób, które nie chcą programu instalacyjnego"), keeps Google Play Console's testerzy for a
+  testing track's testers, and gives the reader no gender either, with no past tense of ty, as Microsoft's Polish
+  style guide asks ("Nie pamiętasz hasła?"); Arabic names people in the plural
   (المطورون) or by what they do (من يختبرون التطبيق), never with a slash;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
   product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
@@ -123,7 +128,9 @@ each with an example:
   keeps (hook, callback, bundler) and takes Microsoft's where its developers say them (file di intestazione, gestore);
   Traditional Chinese writes Taiwan's words (程式碼, 檔案, 預設), never the mainland's, and takes the term MDN's
   Traditional Chinese pages write (函式庫, 綁定, 除錯), Microsoft's only where they have none, as its 程式庫 and 繫結
-  are not what Taiwan's developers write;
+  are not what Taiwan's developers write; Polish takes pl.react.dev's term where its glossary has one (hook, funkcja
+  zwrotna) and keeps the words its developers say in English as Polish nouns (binding, bindingu; worker, workera),
+  never Microsoft's struktura, punkt zaczepienia or proces roboczy for a framework, a hook or a worker;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
@@ -133,7 +140,9 @@ each with an example:
   `initNative`). Indonesian hangs no affix and no -nya on one: "pustaka {name}", never "{name}-nya". Korean's particle
   takes the form the word before it is read with (React를, Electron을, zlib은: zlib is read 지립), a noun stands
   between where the reading is unsure (COOP/COEP 헤더를), and a placeholder takes a particle of one form (에, 의) or a
-  noun between: "{name} 라이브러리를";
+  noun between: "{name} 라이브러리를"; Polish gives a name no ending, as Microsoft's Polish style guide asks: a noun
+  that says what it is takes the case (bibliotekę React, w systemie Android, z narzędziem Vite), and a placeholder
+  takes one too: "w bibliotece {name}";
 - whether a space stands where the language's script meets a Latin word, a number, inline code or a placeholder:
   Japanese puts a half-width space there, as Microsoft's style guide and the React, Vue and Vite Japanese docs do
   (crossbind で構築, 3 件), and none beside its full-width punctuation;
@@ -146,7 +155,9 @@ each with an example:
   dash: Japanese writes 、。（） and 「」, 。 for a semicolon, and ： between a name and what it says of it; French puts a
   no-break space (U+00A0) before a colon and inside « », and a narrow one (U+202F) before ; ! ?; Arabic writes ، ؛ ؟
   and « », and a dash between clauses becomes ، or a colon; Russian puts a no-break space before its em dash (Файл —
-  это…) and writes « » with „ “ inside them;
+  это…) and writes « » with „ “ inside them; Polish writes „ ” with « » inside them and an en dash with a space on each
+  side between clauses, and keeps a one-letter word (a, i, o, u, w, z) off a line's end with a no-break space, which
+  the site sets as a Polish catalog loads (`typeset` in `landing/src/i18n/index.js`), so the catalogs keep plain spaces;
 - the apostrophe, where the language writes one and its guides differ, straight or typographic, decided once: French
   writes ’, as fr.react.dev does, and the guide's search reads ' and ’ alike (`landing/src/guide/search.js`);
 - how a count's noun takes its number where the site parts from CLDR's plural rule: CLDR files a Brazilian Portuguese 0
@@ -222,8 +233,8 @@ commit (`releasing-crossbind.md`).
   region: the hreflang its pages also answer to, for its readers in the other regions, as `zh-Hant` for `zh-TW` takes a
   Traditional Chinese reader in Hong Kong there), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
-  Deutsch · Español · Français · Italiano · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية · 한국어 · 日本語 ·
-  简体中文 · 繁體中文).
+  Deutsch · Español · Français · Italiano · Polski · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية ·
+  한국어 · 日本語 · 简体中文 · 繁體中文).
   And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
