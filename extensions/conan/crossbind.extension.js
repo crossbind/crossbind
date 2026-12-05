@@ -1,4 +1,6 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { hostProfile, settingsUser, BUILD_PROFILE } from './src/profile.js';
 import {
@@ -15,6 +17,8 @@ const APPLE_PLATFORM_NAMES = { ios: 'iOS', darwin: 'macOS' };
 // conan takes its home from the first .conanrc at or above its working directory, ahead of CONAN_HOME;
 // one in the working directory itself is always that first one.
 const CONANRC = 'conan_home=./home\n';
+// How long doctor waits for conan to say its version, which it says after migrating its home.
+const VERSION_TIMEOUT_MS = 30000;
 
 // A Conan home holds code conan runs (plugins, hooks) and settings every recipe obeys (global.conf,
 // remotes), and the recipes it builds can write to it. So every run gets a home of its own, in the run's
@@ -40,14 +44,49 @@ function conanVersionOf(api) {
     }
 }
 
-function assertConanVersion(version, platform) {
+function isConanVersionMet(version) {
     const [major, minor] = (version.match(/(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
     const [needMajor, needMinor] = MIN_CONAN_VERSION;
-    if (major > needMajor || (major === needMajor && minor >= needMinor)) return;
+    return major > needMajor || (major === needMajor && minor >= needMinor);
+}
+
+// What a conan too old, or none, is told: for the Apple platforms `names` builds on this Mac, else under RUNNER=LOCAL.
+function conanNeed(version, names) {
     const need = `Conan ${MIN_CONAN_VERSION.join('.')} or later; found ${version || 'none'}.`;
-    throw new Error(APPLE_PLATFORM_NAMES[platform]
-        ? `crossbind: Conan packages for ${APPLE_PLATFORM_NAMES[platform]} build on this Mac, with the conan on the PATH, which must be ${need} Install or upgrade it with \`brew install conan\` (\`brew upgrade conan\`) or \`pipx install conan\`.`
-        : `crossbind: RUNNER=LOCAL runs conan from the PATH and needs ${need}`);
+    return names
+        ? `crossbind: Conan packages for ${names} build on this Mac, with the conan on the PATH, which must be ${need} Install or upgrade it with \`brew install conan\` (\`brew upgrade conan\`) or \`pipx install conan\`.`
+        : `crossbind: RUNNER=LOCAL runs conan from the PATH and needs ${need}`;
+}
+
+function assertConanVersion(version, platform) {
+    if (!isConanVersionMet(version)) throw new Error(conanNeed(version, APPLE_PLATFORM_NAMES[platform]));
+}
+
+// This machine's conan, asked its version in a folder of its own that goes once it answers, as conan migrates the home
+// it starts in; nothing where none runs.
+function hostConanVersion(spawn) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-conan-'));
+    try {
+        fs.writeFileSync(path.join(dir, '.conanrc'), CONANRC);
+        const result = spawn('conan', ['--version'], { cwd: dir, encoding: 'utf8', timeout: VERSION_TIMEOUT_MS });
+        return result.status === 0 ? result.stdout.split('\n')[0].trim() : '';
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+// What crossbind doctor says of conan, for a project that declares Conan packages: the conan on this machine's PATH,
+// which builds them for iOS and macOS on a Mac, and for every platform under RUNNER=LOCAL; crossbind's images bring
+// their own for the rest. A Mac's is a problem where the config names iOS or macOS, else a warning, as a web build needs
+// none.
+export function conanDoctor(api, { host = process.platform, spawn = spawnSync } = {}) {
+    if (api.config.packages?.conan === undefined) return [];
+    const isLocal = api.runner === 'LOCAL';
+    if (!isLocal && host !== 'darwin') return [];
+    const version = hostConanVersion(spawn);
+    if (isConanVersionMet(version)) return [{ ok: `${version} builds the packages ${isLocal ? 'of every platform (RUNNER=LOCAL)' : 'of iOS and macOS on this Mac'}` }];
+    const isNeeded = isLocal || Boolean(api.platforms?.some((platform) => APPLE_PLATFORM_NAMES[platform]));
+    return [{ [isNeeded ? 'fail' : 'warn']: conanNeed(version, isLocal ? null : 'iOS and macOS') }];
 }
 
 // A file conan left in the work directory, parsed, or null. Recipes write there too: the api's read follows no
@@ -83,8 +122,11 @@ export default function conan() {
 
     return {
         name: 'conan',
-        contract: 2,
+        contract: 9,
         root: import.meta.dirname,
+        doctor(api) {
+            return conanDoctor(api);
+        },
         packageSource: {
             // The package folders conan reports: downloaded binaries sit in p/<ref>/p of the store, ones
             // conan built in b/<ref>/p. Sources and build folders stay where conan ran.

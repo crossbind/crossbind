@@ -34,7 +34,7 @@
     {
       "source": "docs/api/conan.md",
       "output": "api/conan.md",
-      "sha256": "c59b09297efb34534c45c25376815df9180070bea9da55e3312b9305113e800a"
+      "sha256": "7b7254a70c65c511211fa57e44b0658eb2ce0b47ef77e7b7d86c387d928cd3e9"
     },
     {
       "source": "docs/api/cpp-binding-rules.md",
@@ -54,7 +54,7 @@
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "dea08fb930a67b8987f2bcd944d88e08b01f8a275337dfef83fcd5c9af9657c6"
+      "sha256": "2a6587cfa5edabf2a5c69f906d718cbb1635dc8390618e51a3459abb7ebbc7ff"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -109,7 +109,7 @@
     {
       "source": "docs/api/troubleshooting.md",
       "output": "api/troubleshooting.md",
-      "sha256": "2ec01659e20d5e5392bd9cf3656a3b528ba26fdfb8d8a3393e991ff1b5b321e3"
+      "sha256": "87220cc65c914564bc9d6e3f6b82c77eb29ec71c7f299a3a1f958dbb629064f0"
     },
     {
       "source": "docs/api/wasi.md",

@@ -13,8 +13,8 @@ With the default Docker runner, web, Android, Linux addon and Windows addon buil
 installed: the toolchain images carry Conan (2.33, from image family 1.0.11). iOS and macOS
 packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on
 the `PATH` (`brew install conan`, or `pipx install conan`); a Conan release older than your Xcode
-still takes its clang. The first build of a package needs the network, for ConanCenter and the
-sources its recipe downloads.
+still takes its clang. `crossbind doctor` says whether the `conan` on the `PATH` does. The first
+build of a package needs the network, for ConanCenter and the sources its recipe downloads.
 
 Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`.
 Android, Linux and Windows packages are refused there: they need the images' NDK, sysroots and

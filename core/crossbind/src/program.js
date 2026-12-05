@@ -79,6 +79,14 @@ export function addSystemCommands(program) {
             console.log(`crossbind: deleted the crossbind cloud account of ${login}.`);
         });
 
+    program.command('doctor')
+        .description("check this machine, and the project in this folder, for what crossbind's builds need, each extension's own checks with them")
+        .action(async () => {
+            // The project's config loads in the action, so that one that does not load is told as a problem.
+            const { default: doctor } = await import('./actions/doctor.js');
+            if (await doctor() > 0) process.exitCode = 1;
+        });
+
     const commandConfig = program.command('config')
         .description('manage the crossbind configuration files');
 

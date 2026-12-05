@@ -72,10 +72,13 @@ function cloudAddress(role, system, env) {
 // Under REMOTE, an image runs on its own address, else the shared one; a machine that names no runner address at all
 // runs on crossbind cloud once signed in. Without any it gets no runner: its steps stop instead of running in the
 // local Docker, where the build would only seem to run on a runner.
+export const remoteOf = (role, system, env = process.env) => remoteAddress(role, system, env)
+    ?? (namesOwnRunner(system, env) ? null : cloudAddress(role, system, env));
+
 export function runnerFor(role, system, env = process.env) {
     const runner = chosenRunner(system, env);
     if (runner !== 'REMOTE') return { runner };
-    const remote = remoteAddress(role, system, env) ?? (namesOwnRunner(system, env) ? null : cloudAddress(role, system, env));
+    const remote = remoteOf(role, system, env);
     if (remote) announce(role, remote, env);
     return { runner, remote };
 }

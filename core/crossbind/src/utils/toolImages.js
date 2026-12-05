@@ -11,7 +11,7 @@ import { pullImage } from './pullDockerImage.js';
 
 const table = createRequire(import.meta.url)('../assets/toolchain-digests.json');
 // The Engine that added `--mount type=image`.
-const MIN_ENGINE = 28;
+export const MIN_ENGINE = 28;
 
 const warned = new Set();
 function warnOnce(message) {

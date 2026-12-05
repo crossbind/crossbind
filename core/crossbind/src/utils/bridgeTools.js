@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 
 export const usesBridgeTools = (target, host = process.platform) => host === 'darwin' && target?.platform !== 'android';
 
-function isOlder(version, floor) {
+export function isOlder(version, floor) {
     const [have, need] = [version, floor].map((text) => text.split('.').map(Number));
     const index = need.findIndex((part, i) => have[i] !== part);
     return index !== -1 && have[index] < need[index];
