@@ -9,6 +9,7 @@ export const LANGUAGES = Object.freeze([
     { code: 'de', name: 'Deutsch', locale: 'de' },
     { code: 'es', name: 'Español', locale: 'es' },
     { code: 'fr', name: 'Français', locale: 'fr' },
+    { code: 'it', name: 'Italiano', locale: 'it' },
     { code: 'pt-BR', name: 'Português (Brasil)', locale: 'pt-BR' },
     { code: 'vi', name: 'Tiếng Việt', locale: 'vi' },
     { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
@@ -35,7 +36,7 @@ export const isSingular = (lang, count) =>
 // A language whose count's noun takes a form for each of its CLDR plural categories, where a singular and a plural are
 // too few: Arabic's zero, one, two, few, many and other, Russian's one, few, many and other. Its catalog holds a count's
 // forms under the English plural. A language opts in here before its first string, so scripts/site/i18n.mjs asks for
-// the forms. French, Spanish and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two.
+// the forms. French, Spanish, Italian and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two.
 const PLURAL_FORMS = new Set(['ar', 'ru']);
 export const hasPluralForms = (lang) => PLURAL_FORMS.has(lang);
 export const pluralCategoriesOf = (locale) => new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
@@ -83,6 +84,7 @@ const LOADERS = Object.freeze({
     es: () => import('./es/index.js'),
     fr: () => import('./fr/index.js'),
     id: () => import('./id/index.js'),
+    it: () => import('./it/index.js'),
     ja: () => import('./ja/index.js'),
     ko: () => import('./ko/index.js'),
     'pt-BR': () => import('./pt-BR/index.js'),

@@ -63,7 +63,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   before its first string. Its catalog then holds each count's forms under the English plural, one for each of the
   language's CLDR plural categories (Arabic's zero, one, two, few, many and other), each keeping `{count}`: `keys` asks
   for them, `write` refuses a form that is missing or loses a placeholder, and the site picks the count's own form by
-  `Intl.PluralRules`, never another in its place. Spanish, French and Brazilian Portuguese keep their two: their CLDR
+  `Intl.PluralRules`, never another in its place. Spanish, French, Italian and Brazilian Portuguese keep their two: their CLDR
   `many` is for round millions alone. A count a page does not mark, as `{count} vertices` or `and {count} more`, is one
   string in every language; where the language's words agree with the number, mark it with `plural()` before
   translating it.
@@ -101,10 +101,12 @@ each with an example:
   leaves the reader unnamed (never 당신), labels a control in a tool with a noun (실행, 복사) and an invitation with a
   noun in ~하기 (시작하기), and names a control by its label and what it is: 실행 버튼을 다시 누르세요; Vietnamese says
   bạn, as Microsoft's Vietnamese style guide and Vue's Vietnamese docs do, labels a button with a verb (Chạy, Sao chép)
-  and names it in “ ”: Nhấn “Chạy” lần nữa;
+  and names it in “ ”: Nhấn “Chạy” lần nữa; Italian says tu, as Microsoft's Italian style guide and it.react.dev do,
+  labels a button in the imperative (Esegui, Copia) and names it in « »: premi di nuovo «Esegui»;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
-  does the same and writes no point médian ("les personnes qui testent l’app"); Arabic names people in the plural
+  does the same and writes no point médian ("les personnes qui testent l’app"); Italian does the same, a neutral wording
+  first as Microsoft's Italian style guide gives it ("chi testa l’app"), and writes neither a doubled form nor ə; Arabic names people in the plural
   (المطورون) or by what they do (من يختبرون التطبيق), never with a slash;
 - what stays as written: code, the comments in code, commands, file, package and API names, config keys, and a
   product's own labels as the product shows them, quoted as the language quotes a control: German writes „Settings“ ›
@@ -115,7 +117,8 @@ each with an example:
   flow; Russian takes ru.react.dev's хук, колбэк and бандлер, and MDN's term where ru.react.dev has none, as
   Microsoft's обработчик is an event handler; Vietnamese writes them as Vue's Vietnamese docs do, an everyday concept
   in Vietnamese (thư viện, trình duyệt) and the words its developers say in English as they are (file, build, package,
-  cache, thread), as Microsoft's tệp, bản dựng and bộ đệm ẩn are not what they say;
+  cache, thread), as Microsoft's tệp, bản dựng and bộ đệm ẩn are not what they say; Italian keeps the terms it.react.dev
+  keeps (hook, callback, bundler) and takes Microsoft's where its developers say them (file di intestazione, gestore);
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
@@ -212,7 +215,8 @@ commit (`releasing-crossbind.md`).
 - `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
   `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
-  Deutsch · Español · Français · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية · 한국어 · 日本語 · 简体中文).
+  Deutsch · Español · Français · Italiano · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية · 한국어 · 日本語 ·
+  简体中文).
   And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
