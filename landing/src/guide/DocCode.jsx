@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import { useI18n } from '../i18n/context.jsx';
+import { untypeset } from '../i18n/index.js';
 
 // Docs code block. Forty framed windows down a reference page would be noise, so this is the slim bar
 // gdal3.js uses on its doc pages: what file you are looking at, and a copy button.
@@ -10,7 +11,7 @@ export default function DocCode({ tokens, file, code, maxHeight }) {
 
     const copy = async () => {
         try {
-            await navigator.clipboard.writeText(code);
+            await navigator.clipboard.writeText(file === 'prompt' ? untypeset(code) : code);
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/context.jsx';
+import { untypeset } from '../i18n/index.js';
 
 // A command's address, a word with a slash, moves to the next line whole where a line holds it (styles.css). Where none
 // does, it wraps after a slash of its path rather than mid-word: https://crossbind.dev/ agent/ prompt.md.
@@ -18,7 +19,7 @@ export default function CommandChip({ tokens, command, label, primary = false })
 
     const copy = async () => {
         try {
-            await navigator.clipboard.writeText(command);
+            await navigator.clipboard.writeText(untypeset(command));
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {

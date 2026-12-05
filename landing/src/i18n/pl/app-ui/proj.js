@@ -1,0 +1,122 @@
+// The proj demo apps (src/apps/proj.jsx) in Polish, keyed by the English.
+export default {
+    'one every {step}': 'jeden co {step}',
+    'every {lat} of latitude and {lon} of longitude': 'co {lat} szerokości i {lon} długości geograficznej',
+    '{scale} everywhere': '{scale} wszędzie',
+    'Runs PROJ {version}, which is MIT-licensed:': 'Uruchamia bibliotekę PROJ {version} na licencji MIT:',
+    'Goode homolosine, interrupted': "Homolosinusoidalne Goode'a, przerywane",
+    'Web Mercator, the web map default': 'Web Mercator, domyślne w mapach internetowych',
+    'Orthographic, a globe': 'Ortograficzne, globus',
+    'A region, over its area of use': 'Region w obszarze zastosowania',
+    'Europe, Lambert azimuthal equal area': 'Europa, azymutalne wiernopowierzchniowe Lamberta',
+    'Europe, Lambert conformal conic': 'Europa, stożkowe wiernokątne Lamberta',
+    'Switzerland, LV95': 'Szwajcaria, LV95',
+    'UTM zone 35N': 'Strefa UTM 35N',
+    'Arctic polar stereographic': 'Arktyka, stereograficzne biegunowe',
+    'Not measured': 'Nie zmierzono',
+    'PROJ could not measure this projection': 'PROJ nie może zmierzyć tego odwzorowania',
+    'Equal-area': 'Równopowierzchniowe',
+    'every region keeps its true size; shapes stretch':
+        'każdy region zachowuje prawdziwą wielkość; kształty się rozciągają',
+    Conformal: 'Wiernokątne',
+    'small shapes keep their shape; sizes change': 'małe kształty zachowują kształt; wielkości się zmieniają',
+    'Nearly conformal': 'Prawie wiernokątne',
+    'angles are off by {angle}° at most': 'kąty są zniekształcone najwyżej o {angle}°',
+    Neither: 'Dowolne',
+    'sizes and shapes both change, traded against each other':
+        'zmieniają się i wielkości, i kształty, kosztem siebie nawzajem',
+    'Your projection': 'Twoje odwzorowanie',
+    'Pick a world map, or any projected CRS by its EPSG or ESRI code, WKT or PROJ string. PROJ draws its graticule and a grid of circles that are all the same size on the ground, over the area the CRS is defined for, so the shapes the circles take show what the projection stretches. Click the map to measure the distortion at that point.':
+        'Wybierz mapę świata albo dowolny odwzorowany układ współrzędnych według kodu EPSG lub ESRI, WKT albo ciągu PROJ. PROJ rysuje jego siatkę kartograficzną i siatkę okręgów o tej samej wielkości w terenie, na obszarze, dla którego układ jest zdefiniowany, więc kształty okręgów pokazują, co odwzorowanie rozciąga. Kliknij mapę, aby zmierzyć zniekształcenie w tym punkcie.',
+    PROJECTION: 'ODWZOROWANIE',
+    'Your own': 'Własne',
+    'OR ANY PROJECTED CRS: A CODE, WKT OR PROJ STRING': 'ALBO DOWOLNY ODWZOROWANY UKŁAD: KOD, WKT LUB CIĄG PROJ',
+    'Draw with PROJ': 'Narysuj za pomocą biblioteki PROJ',
+    "The circles are geodesic circles, every point the same distance from the centre on the ellipsoid, from PROJ's geodesic.h. A code brings its area of use from the EPSG or ESRI registry; a PROJ string carries none, so the whole world is drawn.":
+        'Okręgi są okręgami geodezyjnymi – każdy punkt leży w tej samej odległości od środka na elipsoidzie – z pliku geodesic.h biblioteki PROJ. Kod przynosi swój obszar zastosowania z rejestru EPSG lub ESRI; ciąg PROJ go nie ma, więc rysowany jest cały świat.',
+    "{name} with Tissot's circles": '{name} z elipsami zniekształceń Tissota',
+    'No reading there: {error}': 'Brak odczytu w tym miejscu: {error}',
+    'At {place}: areas {areal}, angles off by up to {angle}°, north-south {meridian}, east-west {parallel}':
+        'W punkcie {place}: powierzchnie {areal}, kąty zniekształcone najwyżej o {angle}°, wzdłuż południka {meridian}, wzdłuż równoleżnika {parallel}',
+    'Click the map to measure the distortion at that point.':
+        'Kliknij mapę, aby zmierzyć zniekształcenie w tym punkcie.',
+    'area scale at the circle centres': 'skala powierzchni w środkach okręgów',
+    'circle diameter on the ground, {spacing}': 'średnica okręgu w terenie, {spacing}',
+    'Drawn over its area of use: {name}': 'Narysowano na obszarze zastosowania: {name}',
+    'A PROJ string carries no area of use, so the whole world is drawn.':
+        'Ciąg PROJ nie ma obszaru zastosowania, więc rysowany jest cały świat.',
+    'Draw a projection to see its graticule and circles.':
+        'Narysuj odwzorowanie, aby zobaczyć jego siatkę kartograficzną i okręgi.',
+    "A shapefile's .prj, UTM zone 35N": 'Plik .prj z pliku Shapefile, strefa UTM 35N',
+    'EPSG:27700, the British National Grid': 'EPSG:27700, British National Grid',
+    'NAD27, the old North American datum': 'NAD27, stare datum północnoamerykańskie',
+    "EPSG:2180, Poland's grid, northing first": 'EPSG:2180, polski układ 1992, najpierw współrzędna północna',
+    'A PROJ string, which carries no names': 'Ciąg PROJ, który nie zawiera nazw',
+    'ESRI WKT, as in a .prj': 'ESRI WKT, jak w pliku .prj',
+    'PROJ string': 'Ciąg PROJ',
+    'Area of use on a world frame': 'Obszar zastosowania na mapie świata',
+    'EVERY PATH PROJ KNOWS TO {target}': 'WSZYSTKIE ŚCIEŻKI DO {target} ZNANE BIBLIOTECE PROJ',
+    ACCURACY: 'DOKŁADNOŚĆ',
+    'IN THIS BUILD': 'W TEJ KOMPILACJI',
+    'runs, a ballpark shift': 'działa, przybliżone przesunięcie',
+    runs: 'działa',
+    'needs {grids}': 'wymaga: {grids}',
+    'and {count} more': 'i jeszcze {count}',
+    'At {place}, proj_trans runs: {name}. {count} paths can run in this build.': {
+        one: 'W punkcie {place} proj_trans wykonuje: {name}. W tej kompilacji może działać {count} ścieżka.',
+        few: 'W punkcie {place} proj_trans wykonuje: {name}. W tej kompilacji mogą działać {count} ścieżki.',
+        many: 'W punkcie {place} proj_trans wykonuje: {name}. W tej kompilacji może działać {count} ścieżek.',
+        other: 'W punkcie {place} proj_trans wykonuje: {name}. W tej kompilacji może działać {count} ścieżki.',
+    },
+    '{count} of {total} need a grid file. This build ships none and cannot download them, so PROJ runs the best path it can instead, often through WGS 84, with lower accuracy.':
+        'Ścieżki wymagające pliku siatki: {count} z {total}. Ta kompilacja nie zawiera żadnych i nie może ich pobrać, więc PROJ wykonuje zamiast tego najlepszą możliwą ścieżkę, często przez WGS 84, z mniejszą dokładnością.',
+    'OR SEARCH THE REGISTRY BY NAME OR CODE': 'ALBO WYSZUKAJ W REJESTRZE WEDŁUG NAZWY LUB KODU',
+    'Nothing in the registry matches.': 'Nic w rejestrze nie pasuje.',
+    'No match': 'Brak dopasowania',
+    '{name}, {share} match': '{name}, dopasowanie {share}',
+    '{name}: nothing in the registry matches': '{name}: nic w rejestrze nie pasuje',
+    'no datum': 'brak datum',
+    'ellipsoid {name}': 'elipsoida {name}',
+    'WHERE IT APPLIES, FROM {source}': 'GDZIE MA ZASTOSOWANIE (ŹRÓDŁO: {source})',
+    'WHERE IT APPLIES': 'GDZIE MA ZASTOSOWANIE',
+    '{west} to {east}, {south} to {north}.': 'Od {west} do {east}, od {south} do {north}.',
+    'No area of use: the definition carries none and no registry entry matches it well enough.':
+        'Brak obszaru zastosowania: definicja go nie zawiera, a żaden wpis w rejestrze nie pasuje do niej wystarczająco dobrze.',
+    'AXES, IN ORDER': 'OSIE, PO KOLEI',
+    'North comes first, as EPSG defines this CRS. Software that assumes x, y swaps the two; proj_normalize_for_visualization puts east first for maps.':
+        'Północ jest pierwsza, tak jak EPSG definiuje ten układ. Oprogramowanie, które zakłada kolejność x, y, zamienia je miejscami; proj_normalize_for_visualization stawia wschód na pierwszym miejscu na potrzeby map.',
+    "A shapefile's .prj names no EPSG code. Paste one, or any WKT, PROJJSON, PROJ string or code, and PROJ matches it against its copy of the EPSG registry: the code, where the CRS applies, its axis order, the same CRS in four formats, and every transformation path to a second CRS with its accuracy. proj4js, the JavaScript port, knows only the CRSs you define with proj4.defs() and the few it predefines, so it has no registry to match a .prj against.":
+        'Plik .prj z pliku Shapefile nie podaje kodu EPSG. Wklej taki plik albo dowolny WKT, PROJJSON, ciąg PROJ lub kod, a PROJ dopasuje go do swojej kopii rejestru EPSG: kod, obszar zastosowania układu, kolejność osi, ten sam układ w czterech formatach i każdą ścieżkę transformacji do drugiego układu z jej dokładnością. proj4js, port do języka JavaScript, zna tylko układy zdefiniowane przez proj4.defs() i nieliczne predefiniowane, więc nie ma rejestru, do którego mógłby dopasować plik .prj.',
+    'A .PRJ, WKT, PROJJSON, PROJ STRING OR CODE': '.PRJ, WKT, PROJJSON, CIĄG PROJ LUB KOD',
+    'Open a .prj file': 'Otwórz plik .prj',
+    'TRANSFORM TO': 'TRANSFORMUJ DO',
+    'Identify with PROJ': 'Zidentyfikuj za pomocą biblioteki PROJ',
+    'THE SAME CRS AS': 'TEN SAM UKŁAD JAKO',
+    'PROJ cannot write this CRS in that format.': 'PROJ nie potrafi zapisać tego układu w tym formacie.',
+    'No path to {target}: {error}': 'Brak ścieżki do {target}: {error}',
+    'PROJ {proj}, EPSG registry {epsg} of {date}: {count} EPSG CRSs and {others} from ESRI, IAU, IGNF and others in proj.db.':
+        'PROJ {proj}, rejestr EPSG {epsg} z {date}: układy EPSG – {count}, a z ESRI, IAU, IGNF i innych – {others} w proj.db.',
+    'Identify a CRS to see its code, where it applies, its axes and every path to another CRS.':
+        'Zidentyfikuj układ, aby zobaczyć jego kod, obszar zastosowania, osie i każdą ścieżkę do innego układu.',
+    'London (Heathrow)': 'Londyn (Heathrow)',
+    'Singapore (Changi)': 'Singapur (Changi)',
+    'Sydney (SYD)': 'Sydney (SYD)',
+    'pick two different places': 'wybierz dwa różne miejsca',
+    'The shortest route between two cities is a geodesic on the ellipsoid. On Mercator it bends toward the pole, while the straight line there is the route that keeps one compass heading, and that one is longer. Pick two cities: PROJ measures both routes on the WGS 84 ellipsoid and draws them on three maps.':
+        'Najkrótsza trasa między dwoma miastami to linia geodezyjna na elipsoidzie. W odwzorowaniu Merkatora wygina się ona w stronę bieguna, a linia prosta to tam trasa o stałym kursie kompasowym – i ta jest dłuższa. Wybierz dwa miasta: PROJ mierzy obie trasy na elipsoidzie WGS 84 i rysuje je na trzech mapach.',
+    FROM: 'SKĄD',
+    TO: 'DOKĄD',
+    'Draw both routes': 'Narysuj obie trasy',
+    "The shortest route comes from geod_inverse, Charles Karney's algorithm, which PROJ carries as geodesic.h. The constant heading, a rhumb line, is the straight line between the two cities on ellipsoidal Mercator, which PROJ unprojects point by point.":
+        'Najkrótsza trasa pochodzi z geod_inverse, algorytmu Charlesa Karneya, który PROJ zawiera jako geodesic.h. Stały kurs, czyli loksodroma, to linia prosta między dwoma miastami w elipsoidalnym odwzorowaniu Merkatora, którą PROJ przelicza z powrotem punkt po punkcie.',
+    'shortest, leaving on {departure} and arriving on {arrival}':
+        'najkrótsza, kurs początkowy {departure}, końcowy {arrival}',
+    'at one heading, {heading} all the way': 'przy stałym kursie {heading} przez całą drogę',
+    '{share} longer at one heading': 'o {share} dłuższa przy stałym kursie',
+    'CENTRED ON {place}': 'ŚRODEK MAPY: {place}',
+    'A GLOBE OVER THE MIDPOINT': 'GLOBUS NAD PUNKTEM ŚRODKOWYM',
+    'The solid line is the shortest route and the dashed one keeps a single heading. On Mercator the dashed line is straight; centred on {place}, an azimuthal equidistant map, the solid one is. The shortest route reaches {latitude} at its farthest from the equator.':
+        'Linia ciągła to najkrótsza trasa, a przerywana utrzymuje jeden kurs. W odwzorowaniu Merkatora prosta jest linia przerywana; na mapie azymutalnej równoodległej (środek: {place}) – linia ciągła. W najdalszym od równika punkcie najkrótsza trasa osiąga {latitude}.',
+    'Pick two cities to draw the shortest route and the constant heading.':
+        'Wybierz dwa miasta, aby narysować najkrótszą trasę i trasę o stałym kursie.',
+};
