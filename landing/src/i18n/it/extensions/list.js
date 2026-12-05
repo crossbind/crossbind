@@ -1,0 +1,96 @@
+// The /extensions/ page (src/pages/extensions.js) in Italian, keyed by its English: its rows and what search reads.
+export default {
+    Extensions: 'Estensioni',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'Tutto ciò che serve a un’app crossbind oltre alla sua pagina: menu, finestre di dialogo, installer, aggiornamenti, caricamenti sugli store. Sostituiscine una qualsiasi o scrivi le tue.',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'Tutto ciò che serve a un’app crossbind oltre alla sua pagina: menu, finestre di dialogo, installer, aggiornamenti, caricamenti sugli store. La maggior parte è inclusa in ogni app; aggiungi le altre quando ti servono.',
+    Publishing: 'Pubblicazione',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        'Carica un’app iOS o macOS su App Store Connect, per TestFlight e App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        'Invia un bundle Android a un canale di Google Play, come bozza o con un’implementazione graduale',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        'Invia i pacchetti MSIX e la scheda di un’app Windows al Microsoft Store tramite l’API di invio del Centro per i partner',
+    "Puts a desktop app's installers and update on a GitHub release":
+        'Pubblica gli installer e l’aggiornamento di un’app desktop in una release GitHub',
+    'Installers and updates': 'Installer e aggiornamenti',
+    'A macOS disk image, which is also what Apple notarizes':
+        'Un’immagine disco macOS, che è anche ciò che Apple notarizza',
+    'A Windows setup program, which a Windows app updates itself from':
+        'Un programma di installazione Windows, da cui un’app Windows si aggiorna',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK':
+        'Un pacchetto Debian per Linux, le cui dipendenze portano WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from': 'Un archivio Linux, da cui un’app Linux si aggiorna',
+    'A Windows zip, for those who take no setup program':
+        'Uno zip Windows, per chi non vuole un programma di installazione',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Il pacchetto MSIX di un’app Windows, per il Microsoft Store o da distribuire firmato',
+    "A desktop app's own updates, each checked against its Ed25519 signature":
+        'Gli aggiornamenti propri di un’app desktop, ciascuno verificato con la sua firma Ed25519',
+    System: 'Sistema',
+    'Open and message dialogs everywhere, save dialogs on the desktop':
+        'Finestre di apertura e di messaggio ovunque, finestre di salvataggio sul desktop',
+    "The app's menus and context menus, the tray icon and system notifications":
+        'I menu e i menu contestuali dell’app, l’icona nell’area di notifica e le notifiche di sistema',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        'Apre indirizzi e file fuori dall’app, li mostra nel file manager, li sposta nel cestino',
+    "The system clipboard's text, read and written whenever the system lets an app":
+        'Il testo degli appunti di sistema, letto e scritto ogni volta che il sistema lo consente a un’app',
+    '{summary}. Add it with `crossbind add`': '{summary}. Aggiungila con `crossbind add`',
+    'Tells a desktop page when the system sleeps and wakes':
+        'Comunica a una pagina desktop quando il sistema va in sospensione e si riattiva',
+    "Android's Back, which a page takes while it shows what Back closes":
+        'Il pulsante Indietro di Android, che una pagina gestisce mentre mostra ciò che Indietro chiude',
+    'Links and launches': 'Link e avvii',
+    'URL schemes and, on a phone, the https links of your sites':
+        'Schemi URL e, su un telefono, i link https dei tuoi siti',
+    'The files the system opens the app with': 'I file con cui il sistema apre l’app',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        'Mantiene un’app desktop in un’unica istanza, passando gli avvii successivi a quella in esecuzione',
+    "The quick actions of a phone app's icon": 'Le azioni rapide dell’icona di un’app per telefono',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'Handoff su iOS e macOS, per le attività utente che la pagina imposta e riprende',
+    'Page behavior': 'Comportamento della pagina',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        'Carica le pagine dell’app e le origini che elenca, e apre nel browser gli altri link che l’utente segue',
+    'What a page may use, such as the camera and the microphone':
+        'Ciò che una pagina può usare, come la fotocamera e il microfono',
+    "The system's picker for a page's file input, on macOS and Android":
+        'Il selettore di sistema per il campo file di una pagina, su macOS e Android',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        'Dove vanno i download di una pagina: chiede su macOS, iOS e Android e salva nella cartella dei download su Linux',
+    "A page's alert, confirm and prompt, as the system's dialogs":
+        'Le funzioni alert, confirm e prompt di una pagina, come finestre di dialogo del sistema',
+    'The paths of files dropped on a desktop page, which a web page never gets':
+        'I percorsi dei file trascinati su una pagina desktop, che una pagina web non riceve mai',
+    "A page that behaves as an app's own view, not as a web page":
+        'Una pagina che si comporta come una vista propria dell’app, non come una pagina web',
+    'Navigator.geolocation on macOS, which WKWebView leaves out':
+        'Navigator.geolocation su macOS, che WKWebView non include',
+    'Package sources': 'Fonti dei pacchetti',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        'Pacchetti C e C++ da ConanCenter, ciascuno compilato con la toolchain del target a cui viene collegato',
+    Languages: 'Linguaggi',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'Rust, come crossbind lo espone: file .rs, import cargo:, packages.cargo e pacchetti cargo',
+    Integrations: 'Integrazioni',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'crossbind() nell’elenco dei plugin di Vite, per una build web, quella di un’app e un’anteprima',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'crossbind() negli elenchi dei plugin di Rollup e Rolldown',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'crossbind() negli elenchi dei plugin di webpack e Rspack, inclusi il suo loader e il middleware del suo server di sviluppo',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'crossbind() nell’elenco dei plugin di Rsbuild, inclusi il middleware e le intestazioni del suo server di sviluppo',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build":
+        'crossbind() negli elenchi dei plugin di esbuild e Bun, per una build web',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        'crossbind(config) attorno alla configurazione di Metro, per React Native ed Expo, inclusa l’esportazione per il web',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        'crossbind(nextConfig) attorno a una configurazione Next.js, con Turbopack o webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'App React Native ed Expo: il loro modulo nativo, le loro build e "plugins": ["crossbind"] nella configurazione di Expo',
+    '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Puoi sostituirne una qualsiasi, escluderne una o scrivere le tue: [la guida](/guide/extensions/) spiega come. Ogni estensione ha la parola chiave npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), comprese queste; crossbind non esamina quelle pubblicate da altri.',
+};

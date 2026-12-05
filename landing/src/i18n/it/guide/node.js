@@ -1,0 +1,77 @@
+// The guide's "Node.js" page (src/guide/pages/node.js) in Italian, keyed by its English.
+export default {
+    'Node.js': 'Node.js',
+    'Run C++ in Node.js as WebAssembly or as a native Node-API addon, and import headers directly.':
+        'Esegui C++ in Node.js come WebAssembly o come addon Node-API nativo, e importa direttamente i file di intestazione.',
+    'Node.js runs your C++ two ways: as WebAssembly, one `.wasm` file for every operating system, or as a Node-API addon, native code built for each platform. Both keep the `initNative()` contract, so the same app code runs on either.':
+        'Node.js esegue il tuo C++ in due modi: come WebAssembly, un solo file `.wasm` per ogni sistema operativo, o come addon Node-API, codice nativo compilato per ogni piattaforma. Entrambi rispettano il contratto di `initNative()`, quindi lo stesso codice dell’app gira con l’uno o con l’altro.',
+    'Which one': 'Quale scegliere',
+    WebAssembly: 'WebAssembly',
+    'Node-API addon': 'Addon Node-API',
+    Output: 'Output',
+    'one `.wasm` and a loader, for every OS and CPU': 'un solo `.wasm` e un loader, per ogni sistema operativo e CPU',
+    'a `.node` file per platform, and a loader that picks one':
+        'un file `.node` per piattaforma e un loader che sceglie quello giusto',
+    'Built on': 'Compilato su',
+    'any machine with Docker': 'qualsiasi macchina con Docker',
+    'Linux and Windows addons in Docker on any host, macOS addons on a Mac':
+        'addon Linux e Windows in Docker su qualsiasi macchina, addon macOS su un Mac',
+    Files: 'File',
+    '`m.FS` reads and writes the host disk': '`m.FS` legge e scrive sul disco della macchina',
+    'C++ uses the OS directly; there is no `m.FS`': 'il C++ usa direttamente il sistema operativo; non c’è `m.FS`',
+    Threads: 'Thread',
+    '`-r mt` runs pthreads, with no setup': '`-r mt` esegue i pthread, senza configurazione',
+    'one Node environment per process, so no `worker_threads`':
+        'un solo ambiente Node per processo, quindi niente `worker_threads`',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        'Scegli l’addon per il processo principale di [Electron](/guide/electron/), per la memoria nativa o l’accesso al sistema, oppure per usare un port senza nulla da compilare. Non è automaticamente più veloce: alcune chiamate sono più rapide come addon e altre su wasm ([le misure](/guide/performance/#speed)), quindi misura il tuo carico di lavoro prima di cambiare.',
+    'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
+        'Installa `crossbind`, fai puntare `paths.output` a `dist` e compila con `-e node`:',
+    'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
+        'Il loader, `dist/my-app-wasm-wasm32-st-release.node.js`, è CommonJS, quindi lo caricano sia `require` sia `import`. Le chiamate sono sincrone: Node.js esegue il modulo senza worker.',
+    "The same build writes `dist/node/wasm.mjs`, which exports every bound name directly: `import { initNative, Native } from '../dist/node/wasm.mjs'`.":
+        "La stessa build scrive `dist/node/wasm.mjs`, che esporta direttamente ogni nome esposto: `import { initNative, Native } from '../dist/node/wasm.mjs'`.",
+    'Import headers directly': 'Importare direttamente i file di intestazione',
+    'A Node.js app can also import its native code the way a bundler app does: its own header, a library header, a `conan:` header, a `.rs` file or a `cargo:` crate.':
+        'Anche un’app Node.js può importare il suo codice nativo come fa un’app con bundler: un suo file di intestazione, il file di intestazione di una libreria, un file di intestazione `conan:`, un file `.rs` o un crate `cargo:`.',
+    'While developing, start Node through `crossbind/node/dev`: it builds before the app starts when the native sources, the config or the imports changed. The second line also restarts the app when a file in `src/native` changes:':
+        'Durante lo sviluppo, avvia Node tramite `crossbind/node/dev`: compila prima dell’avvio dell’app quando sono cambiati i sorgenti nativi, la configurazione o gli import. La seconda riga riavvia anche l’app quando cambia un file in `src/native`:',
+    '`crossbind build -e node` finds these imports in your sources, binds them and writes the hooks that serve them, `dist/node/wasm.register.mjs`. A deployed app starts with those and needs no crossbind:':
+        '`crossbind build -e node` trova questi import nei tuoi sorgenti, li espone e scrive gli hook che li servono, `dist/node/wasm.register.mjs`. Un’app distribuita si avvia con questi e non richiede crossbind:',
+    'An import the build did not see, such as a specifier computed at run time, fails until you build again. `require()` of a header works too; read its names after `initNative()` resolves.':
+        'Un import che la build non ha visto, come uno specificatore calcolato in fase di esecuzione, fallisce finché non compili di nuovo. Anche `require()` di un file di intestazione funziona; leggi i suoi nomi quando la Promise di `initNative()` si risolve.',
+    'Files and threads': 'File e thread',
+    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup; `dist/node/wasm.mjs` covers the single-threaded build only.':
+        '`m.FS` è il file system della macchina: il C++ apre percorsi reali, relativi a `process.cwd()`, e `/memfs/` sta in memoria. I file di dati che una libreria legge finiscono in `dist/data`; distribuiscili con il loader. Compila con `-r mt` per un modulo multithread, che Node esegue senza configurazione; `dist/node/wasm.mjs` copre solo la build single-thread.',
+    'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
+        'Un addon è codice nativo dentro il processo Node: un file `.node` per piattaforma e architettura, e un loader CommonJS che sceglie quello giusto (su Linux, anche in base alla libreria C).',
+    Prebuilt: 'Addon precompilati',
+    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        'Ogni port pubblica il suo addon precompilato come `@crossbind/port-<name>-standalone-napi`: niente build, niente Docker, niente crossbind. npm installa solo l’addon per la macchina. Questi pacchetti richiedono Node.js 22.12 o versioni successive.',
+    'Your own addon': 'Un tuo addon',
+    "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
+        "Compilane uno quando l’app ha un suo C++. Installa l’host Node-API accanto a `crossbind`, mantieni `output: 'dist'` nella configurazione e compila per la piattaforma di questa macchina con `-p host`:",
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, installed and listed in `dependencies`; see [crossbind ports](/guide/libraries/).':
+        'Questo scrive un addon per architettura (come `dist/my-app.darwin-arm64.node`), il loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` con ogni nome esposto e i file di dati delle librerie in `dist/data`. Un port richiede i suoi pacchetti desktop, come `@crossbind/port-zlib-linux`, installati ed elencati in `dependencies`; vedi [Port di crossbind](/guide/libraries/).',
+    'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
+        'Gli hook di import funzionano allo stesso modo: con `@crossbind/core-embind-napi` installato, `crossbind/node/dev` compila l’addon invece del wasm, e un’app distribuita si avvia con `--import ./dist/node/napi.register.mjs`.',
+    Platform: 'Piattaforma',
+    'Runs on': 'Gira su',
+    "a Mac with Xcode's command line tools": 'un Mac con gli strumenti da riga di comando di Xcode',
+    'macOS 11 or later': 'macOS 11 o versioni successive',
+    'any host, in Docker': 'qualsiasi macchina, in Docker',
+    'glibc 2.28 or later': 'glibc 2.28 o versioni successive',
+    'musl 1.2.5 or later (Alpine 3.21 and newer)': 'musl 1.2.5 o versioni successive (Alpine 3.21 e successive)',
+    'Windows 10 or later': 'Windows 10 o versioni successive',
+    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker. To publish addons so npm installs only the one a machine needs, see [Publishing packages](/guide/publishing/#package-types).":
+        '`-p host` sceglie la piattaforma di questa macchina (su Linux, `linux` o `linuxmusl` in base alla sua libreria C); `-p darwin,linux,linuxmusl,win32` le compila tutte e quattro, ciascuna per arm64 e x64. Un Mac compila i propri addon senza Docker. Per pubblicare gli addon in modo che npm installi solo quello che serve a una macchina, vedi [Pubblicazione dei pacchetti](/guide/publishing/#package-types).',
+    Limits: 'Limiti',
+    '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.':
+        '**Un solo ambiente Node per processo.** L’addon non può essere caricato di nuovo in un worker `worker_threads`; lì la Promise di `initNative()` viene rifiutata con un errore.',
+    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them.':
+        '**Un addon Linux si carica solo sulla libreria C per cui è stato compilato.** Distribuisci sia `linux` sia `linuxmusl` quando l’app può girare su Alpine; il loader sceglie tra i due.',
+    '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.':
+        '**La build per il browser non gira in Node.** Un loader `-e browser` è compilato solo per il web; compila con `-e node`.',
+    'Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.':
+        'App complete: {wasm}, {native} e {standalone}. Ognuna è anche un template: `{create} my-app Backend Node.js WebAssembly`, con `Node-API` o `Standalone` come ultima parola.',
+};

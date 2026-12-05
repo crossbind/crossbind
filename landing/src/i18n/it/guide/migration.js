@@ -1,0 +1,104 @@
+// The guide's "Migrating from cpp.js 1.x" page (src/guide/pages/migration.js) in Italian, keyed by its English.
+export default {
+    'Migrating from cpp.js 1.x': 'Migrazione da cpp.js 1.x',
+    'What changed between cpp.js 1.0.4 and crossbind 2.0: names, packages, config, CLI and runtime API, with the steps to move a project.':
+        'Cosa è cambiato tra cpp.js 1.0.4 e crossbind 2.0: nomi, pacchetti, configurazione, CLI e API runtime, con i passaggi per migrare un progetto.',
+    'crossbind is cpp.js under a new name, with the same header-import model. Work through the steps in order; most projects need the first five. The [cpp.js 1.x documentation](https://v1.crossbind.dev) stays online.':
+        'crossbind è cpp.js con un nuovo nome, con lo stesso modello di import dei file di intestazione (header). Segui i passaggi nell’ordine; alla maggior parte dei progetti bastano i primi cinque. La [documentazione di cpp.js 1.x](https://v1.crossbind.dev) resta online.',
+    'What was renamed': 'Cosa è stato rinominato',
+    'cpp.js 1.x': 'cpp.js 1.x',
+    'crossbind 2.x': 'crossbind 2.x',
+    '`cpp.js`, the CLI and core': '`cpp.js`, la CLI e il core',
+    '`@cpp.js/plugin-*`, the seven plugins': '`@cpp.js/plugin-*`, i sette plugin',
+    '`crossbind()` from `crossbind`, one plugin for every bundler ([step 4](#bundler))':
+        '`crossbind()` da `crossbind`, un solo plugin per ogni bundler ([passaggio 4](#bundler))',
+    '`@cpp.js/package-<name>`, every platform in one package':
+        '`@cpp.js/package-<name>`, tutte le piattaforme in un solo pacchetto',
+    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/port-<name>`, diviso per piattaforma: `-wasm`, `-android`, `-ios`, `-wasi`',
+    '`cppjs.build.js`, package authors only': '`cppjs.build.js`, solo per chi crea pacchetti',
+    '`.cppjs/` cache directory': 'cartella della cache `.cppjs/`',
+    '`~/.cppjs.json` system config': 'configurazione di sistema `~/.cppjs.json`',
+    '`_CPPJS_DATA_PATH_` placeholder in `env`': 'segnaposto `_CPPJS_DATA_PATH_` in `env`',
+    '`org.js.cpp.<name>` iOS bundle and framework identifiers':
+        'identificatori di bundle e framework iOS `org.js.cpp.<name>`',
+    '`bugra9/cpp.js` Docker image': 'immagine Docker `bugra9/cpp.js`',
+    '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
+        '`ghcr.io/crossbind/web` e `ghcr.io/crossbind/android`, fissate per digest nella CLI',
+    Versions: 'Versioni',
+    'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
+        'cpp.js 1.0.4, di gennaio 2025, è stata l’ultima versione 1.x. crossbind {release} è la versione attuale, sul tag npm `{tag}`; le [note di rilascio](/changelog/) coprono entrambe le linee.',
+    'Coming from a cpp.js 2.0 beta?': 'Arrivi da una beta di cpp.js 2.0?',
+    'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
+        'Le beta 2.0 pubblicate come cpp.js avevano già la configurazione, la CLI e l’API runtime descritte qui; ti riguardano solo le ridenominazioni della tabella: nomi dei pacchetti, nome del file di configurazione, nome della CLI e identificatori nativi. L’ultima documentazione di cpp.js resta online su [cpp.js.org](https://cpp.js.org/).',
+    '1. Requirements': '1. Requisiti',
+    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind richiede **Node.js 26 o versioni successive**; cpp.js richiedeva la 18. Docker, CMake 3.28+ per il mobile e Xcode con CocoaPods per iOS restano invariati. Fino alla prima versione stabile, i pacchetti crossbind sono sul tag npm `{tag}`, quindi i comandi di installazione contengono `{suffix}`.',
+    '2. Replace the packages': '2. Sostituire i pacchetti',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
+        'Un pacchetto 1.x conteneva insieme i binari Web, Android e iOS. Una libreria 2.x è divisa per piattaforma: `-wasm` per il browser, Node.js e l’edge, `-android` e `-ios` per React Native, `-wasi` per WASI. Installa una variante per ogni piattaforma che compili; il meta-pacchetto `@crossbind/port-gdal` arriva con ciascuna.',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
+        'Tutte le undici librerie 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP e zlib) sono pubblicate, accanto a librerie nuove; [Librerie](/ports/) le elenca.',
+    '3. Rename and update the config': '3. Rinominare e aggiornare la configurazione',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
+        'Rinomina `cppjs.config.js` in `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` ed `export` mantengono la loro struttura; all’interno cambiano due cose.',
+    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
+        '**Gli import delle dipendenze puntano a una variante per piattaforma.** `@cpp.js/package-proj/cppjs.config.js` diventa `@crossbind/port-proj-wasm/crossbind.config.js`, un import per ogni piattaforma che compili.',
+    "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
+        "**Le impostazioni per piattaforma si spostano.** `platform` diventa `targetSpecs`: le sue chiavi 1.x `Emscripten-x86_64`, `Android-arm64-v8a` e `iOS-iphoneos` diventano filtri (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, con `arch`, `runtime`, `buildType` e `runtimeEnv` facoltativi), e `data`, `env` e `ignoreLibName` passano sotto `specs`.",
+    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
+        'Tutto il resto nel file è nuovo e facoltativo; vedi [Configurazione](/guide/configuration/).',
+    '4. Swap the bundler plugin': '4. Sostituire il plugin del bundler',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack e Rspack accettano lo stesso `crossbind()` dove c’era il plugin di cpp.js; Webpack e Rspack eliminano anche le righe `getRule()` e `getDevServerConfig()` del plugin, perché `crossbind()` aggiunge entrambe le cose. La configurazione di Metro va dentro `crossbind(...)`, e un’app React Native installa `@crossbind/extension-react-native` e `@crossbind/extension-react-native-ios` al posto di `@cpp.js/plugin-react-native`. Vedi [Plugin per bundler](/guide/bundler-plugins/) e [React Native](/guide/react-native/#metro).',
+    '5. Update the JavaScript': '5. Aggiornare il JavaScript',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'Gli import dei file di intestazione mantengono i loro percorsi, con i nuovi nomi dei pacchetti per le librerie, come `@crossbind/port-gdal/gdal.h`. `initNative()` accetta opzioni, a differenza di `initCppJs()`: modalità worker, archiviazione persistente, variabili d’ambiente ([API runtime](/guide/runtime-api/#options)).',
+    'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
+        'Le funzioni di supporto del modulo restituito mantengono i loro nomi: `toArray`, `toVector`, `getFileBytes`, `getFileList` e `autoMountFiles`. Due cose sono cambiate:',
+    '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` ora è `getRandomPath()`.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'I file del browser non stanno più in `/virtual/`. Vengono montati in `/memfs/<app>/`, o in `/opfs/<app>/` con l’archiviazione persistente ([File](/guide/filesystem/)). `autoMountFiles` restituisce i nuovi percorsi, quindi il codice che usa solo ciò che restituisce continua a funzionare; i percorsi `/virtual/...` scritti a mano no.',
+    '6. CLI and output names': '6. CLI e nomi dell’output',
+    '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
+        '`crossbind build -p wasm|android|ios|wasi`, con `-a` per l’architettura, `-r` per il runtime (`st`, `mt`), `-e` per l’ambiente di esecuzione (`browser`, `node`, `edge`, `wasi`: il binario da creare) e `-b` per il tipo di build.',
+    '`crossbind config ...`, the same subcommands.': '`crossbind config ...`, gli stessi sottocomandi.',
+    '`crossbind docker ...`, the same subcommands.': '`crossbind docker ...`, gli stessi sottocomandi.',
+    'New in 2.x.': 'Novità della 2.x.',
+    '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: the target is part of the file name.':
+        '`dist/<name>-wasm-wasm32-st-release.browser.js`, `.node.js`, `.edge.js`: il target fa parte del nome del file.',
+    '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, for example `wasm-wasm32-mt-release` or `android-arm64-v8a-mt-release`.':
+        '`dist/prebuilt/<platform>-<arch>-<runtime>-<buildType>/`, per esempio `wasm-wasm32-mt-release` o `android-arm64-v8a-mt-release`.',
+    'A script or a Cloudflare Worker that imports the built module by file name needs the new path; [Node.js](/guide/node/) and [Edge](/guide/edge/) show the current names.':
+        'Uno script o un Cloudflare Worker che importa il modulo compilato per nome di file ha bisogno del nuovo percorso; [Node.js](/guide/node/) ed [Edge](/guide/edge/) mostrano i nomi attuali.',
+    '7. Rebuild native apps': '7. Ricompilare le app native',
+    'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
+        'I framework iOS sono identificati come `dev.crossbind.<name>` invece di `org.js.cpp.<name>`. In un progetto React Native esegui di nuovo `pod install` e ricompila entrambe le piattaforme; il lato JavaScript non richiede altro oltre al passaggio 5.',
+    'What you gain, optional': 'Cosa guadagni, facoltativo',
+    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
+        "[Rust](/guide/rust/): `export.type: 'cargo'` e `packages.cargo`.",
+    "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
+        "[Eseguibili](/guide/executables/): build `platform: 'wasi'` e gli strumenti da riga di comando `-standalone-wasi`.",
+    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
+        "[Thread e worker](/guide/threading/): `target.runtime: 'mt'` e la modalità worker.",
+    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
+        '[File](/guide/filesystem/): archiviazione OPFS persistente nel browser.',
+    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
+        'Tipi TypeScript generati tramite `dts`, vedi [Configurazione](/guide/configuration/).',
+    Checklist: 'Elenco di controllo',
+    'Node.js 26 or newer.': 'Node.js 26 o versioni successive.',
+    'Packages swapped; one library variant per platform.':
+        'Pacchetti sostituiti; una variante di libreria per piattaforma.',
+    '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
+        '`crossbind.config.js` rinominato, import delle dipendenze e `targetSpecs` aggiornati.',
+    'Bundler plugin import renamed.': 'Import del plugin del bundler rinominato.',
+    '`initCppJs` is `initNative`; no hard-coded `/virtual/` paths.':
+        '`initCppJs` è diventato `initNative`; nessun percorso `/virtual/` scritto a mano.',
+    'Build scripts use the new CLI flags and output names.':
+        'Gli script di build usano i nuovi flag della CLI e i nuovi nomi dell’output.',
+    'Mobile: pods reinstalled, both apps rebuilt.': 'Mobile: pod reinstallati, entrambe le app ricompilate.',
+    'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
+        'cpp.js 1.0.4, di gennaio 2025, è stata l’ultima versione 1.x. crossbind {release} è la versione attuale; le [note di rilascio](/changelog/) coprono entrambe le linee.',
+    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind richiede **Node.js 26 o versioni successive**; cpp.js richiedeva la 18. Docker, CMake 3.28+ per il mobile e Xcode con CocoaPods per iOS restano invariati.',
+};

@@ -1,0 +1,48 @@
+// The guide's "crossbind ports" page (src/guide/pages/libraries.js) in Italian, keyed by its English.
+export default {
+    'crossbind ports': 'Port di crossbind',
+    'Use a prebuilt C or C++ library from npm: install it per platform, list it, import its headers.':
+        'Usa una libreria C o C++ precompilata da npm: installala per ogni piattaforma, elencala e importa i suoi file di intestazione.',
+    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. Install the package for each platform you target, list it in `crossbind.config.js` and import the library's own headers.":
+        '16 librerie native sono pubblicate come pacchetti npm precompilati: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF e altre. Installa il pacchetto per ogni piattaforma di destinazione, elencalo in `crossbind.config.js` e importa i file di intestazione (header) della libreria stessa.',
+    'Install, list, import': 'Installare, elencare, importare',
+    'Install the package for your platform and list its config in `dependencies`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
+        'Installa il pacchetto per la tua piattaforma ed elenca la sua configurazione in `dependencies`. La tua build compila solo i binding dei file di intestazione che importi e collega la libreria precompilata.',
+    "The path after `@crossbind/port-gdal/` is relative to the library's include folder: `@crossbind/port-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
+        'Il percorso dopo `@crossbind/port-gdal/` è relativo alla cartella include della libreria: `@crossbind/port-gdal/gdal.h` è il `gdal.h` di GDAL stesso. Viene esposto solo ciò che importi; vedi [cosa espone il file di intestazione di una libreria](/guide/bindings/#imports).',
+    'Meta package and platform variants': 'Meta-pacchetto e varianti per piattaforma',
+    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata and gives the name you import headers by; every platform package depends on it. Install and list the platform packages you build for: each build links the one for its target. A React Native app lists two:':
+        'Ogni libreria è una famiglia. Il meta-pacchetto, `@crossbind/port-gdal`, contiene la ricetta e i metadati della licenza e fornisce il nome con cui importi i file di intestazione; ogni pacchetto di piattaforma dipende da esso. Installa ed elenca i pacchetti delle piattaforme per cui compili: ogni build collega quello del suo target. Un’app React Native ne elenca due:',
+    'The recipe, the license metadata and the header name. Installed with every variant.':
+        'La ricetta, i metadati della licenza e il nome dei file di intestazione. Installato con ogni variante.',
+    'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
+        'Librerie wasm32, `st` e `mt`, per il browser, Node.js e l’edge.',
+    'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
+        'Librerie arm64-v8a e x86_64, per [React Native](/guide/react-native/).',
+    'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).':
+        'Librerie per dispositivo e simulatore in un xcframework, per [React Native](/guide/react-native/).',
+    'arm64 and x64 libraries, for [Node.js addons](/guide/node/#addon), [Electron](/guide/electron/) and [native executables](/guide/executables/#native).':
+        'Librerie arm64 e x64, per [addon Node.js](/guide/node/#addon), [Electron](/guide/electron/) ed [eseguibili nativi](/guide/executables/#native).',
+    '`wasm32-wasip3` libraries, for [WASI](/guide/executables/#wasi) commands and components.':
+        'Librerie `wasm32-wasip3`, per comandi e componenti [WASI](/guide/executables/#wasi).',
+    'Prebuilt Node-API addons: Node.js with nothing to build.':
+        'Addon Node-API precompilati: Node.js senza nulla da compilare.',
+    'The upstream command-line tools, as npm commands that run on wasmtime.':
+        'Gli strumenti da riga di comando upstream, come comandi npm che girano su wasmtime.',
+    Licenses: 'Licenze',
+    "A port's npm `license` field is the wrapped library's license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
+        'Il campo npm `license` di un port è la licenza della libreria che contiene, e ogni pacchetto di piattaforma include il testo della licenza come `LICENSE` (quello di GDAL anche i testi delle librerie che incorpora, in `dist/licenses/`). I pacchetti non contengono un file di avvisi né un SBOM: generali per ciò che la tua build collega con `crossbind licenses --notices --sbom`, che segnala anche le licenze copyleft come la LGPL di GEOS e libiconv ([CLI](/guide/cli/#licenses)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
+        'Anche una tua libreria può essere distribuita allo stesso modo: vedi [Pubblicazione dei pacchetti](/guide/publishing/).',
+    'The catalog': 'Il catalogo',
+    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[Il catalogo](/ports/) elenca ogni libreria con la sua versione upstream e la licenza. La pagina di ogni libreria riporta i comandi di installazione per ogni piattaforma e, dove ci sono, app dal vivo che girano nel browser, esempi completi e strumenti da riga di comando.',
+    'Nothing to build': 'Niente da compilare',
+    'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
+        'Due tipi di pacchetto non richiedono alcuna build di crossbind. Ogni port ha un pacchetto `-standalone-napi` per Node.js: npm installa l’addon precompilato per la tua macchina e il pacchetto esporta ogni funzione, classe e costante dei file di intestazione pubblici ([Node.js](/guide/node/#addon)). Per {count} port, un pacchetto `-standalone-wasi` pubblica gli strumenti da riga di comando upstream come comandi npm (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) che girano su wasmtime ([Eseguibili](/guide/executables/#tools)). Entrambi includono un SBOM e un campo `license` che copre tutto ciò che viene collegato.',
+    'Rebuilding from source': 'Ricompilare dai sorgenti',
+    "To change a port's version, a flag or a patch, add `crossbind.overrides.js` next to your config. crossbind then rebuilds that dependency from source into `.crossbind/deps/` for each platform you build, and links it instead.":
+        'Per cambiare la versione, un flag o una patch di un port, aggiungi `crossbind.overrides.js` accanto alla tua configurazione. crossbind ricompila allora quella dipendenza dai sorgenti in `.crossbind/deps/` per ogni piattaforma che compili, e collega questa al suo posto.',
+    '`crossbind build --rebuild-deps <names>` rebuilds once without the file. iOS picks overrides up at `pod install`, so run it again after you change them.':
+        '`crossbind build --rebuild-deps <names>` ricompila una volta senza il file. iOS applica gli override durante `pod install`, quindi eseguilo di nuovo dopo averli cambiati.',
+};
