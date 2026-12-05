@@ -118,7 +118,40 @@ describe('crossbind inside a project', () => {
         const { status, stdout } = crossbind('--help');
 
         expect(status).toBe(0);
-        ['login', 'logout', 'usage', 'account', 'config'].forEach((name) => expect(stdout).toMatch(new RegExp(`^  ${name} `, 'm')));
+        ['login', 'logout', 'usage', 'account', 'doctor', 'config'].forEach((name) => expect(stdout).toMatch(new RegExp(`^  ${name} `, 'm')));
+    });
+});
+
+// RUNNER=LOCAL leaves the machine's Docker out of what is checked; a Mac's Xcode and bridge-tools are this machine's.
+describe('crossbind doctor', () => {
+    const doctor = () => crossbindWith({ CROSSBIND_RUNNER: 'LOCAL', NO_COLOR: '1' }, 'doctor');
+    const projectWith = (config) => {
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }));
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default ${config};\n`);
+    };
+    const root = () => JSON.stringify(fs.realpathSync(dir));
+
+    test('checks the machine alone in a folder of no project, and says so', () => {
+        const { stdout } = doctor();
+        expect(stdout).toMatch(/^This machine\n {2}✓ Node \d+/);
+        expect(stdout).toContain("✓ toolchain steps run with this machine's own tools (RUNNER=LOCAL), which doctor does not check");
+        expect(stdout).toContain(`No project in ${fs.realpathSync(dir)}: crossbind doctor checks the one in the folder it runs in.`);
+    });
+
+    test('names a config that does not load as a problem, and exits 1', () => {
+        projectWith(`{ extensions: [{ name: 'acme', contract: 8, root: ${root()}, doctor: () => [] }] }`);
+        const { status, stdout } = doctor();
+        expect(stdout).toContain("✗ the project's config does not load: extensions[0] gives doctor, which crossbind's extension contract has from its version 9 on, and is written for 8: name contract: 9.");
+        expect(status).toBe(1);
+    });
+
+    test("shows each extension's own lines under its name, a fail among them a problem", () => {
+        projectWith(`{ extensions: [{ name: 'acme', contract: 9, root: ${root()}, doctor: (api) => [{ ok: 'ready for ' + api.project.name + ' on ' + api.runner }, { fail: 'no acme-tool on the PATH' }] }] }`);
+        const { status, stdout } = doctor();
+        expect(stdout).toContain('This project (demo)\n  ✓ crossbind.config.mjs loads\n  ✓ extensions: acme\n');
+        expect(stdout).toContain('  ✓ acme: ready for demo on LOCAL\n  ✗ acme: no acme-tool on the PATH\n');
+        expect(stdout).toMatch(/\n\d+ problems?(, \d+ warnings?)?: a build stops on a problem\.\n$/);
+        expect(status).toBe(1);
     });
 });
 

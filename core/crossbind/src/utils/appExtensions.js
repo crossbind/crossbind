@@ -298,6 +298,12 @@ function checkedOwnNames(where, names, pattern) {
     return names;
 }
 
+// What an extension says of the machine and the project, which crossbind doctor shows under its name.
+function checkedDoctor(extension, where) {
+    if (typeof extension.doctor !== 'function') throw new Error(`crossbind: ${where}'s doctor is no function, which takes an api and gives the lines crossbind doctor shows.`);
+    return extension.doctor.bind(extension);
+}
+
 // What an extension of crossbind's own says of itself beside what it adds: the roles of the host's it holds, where they
 // are more than its name, and the app's options it reads, each by its path in app, which app.without would leave to no one.
 function checkedOwnKeys({ holds, reads }, where) {
@@ -349,6 +355,7 @@ export function checkedExtension(extension, root, where) {
         }),
         ...(extension.integration === undefined ? {} : { integration: checkedIntegration(extension.integration, `${where}'s integration`) }),
         ...(extension.fromApp === undefined ? {} : { fromApp: extension.fromApp.bind(extension) }),
+        ...(extension.doctor === undefined ? {} : { doctor: checkedDoctor(extension, where) }),
         ...checkedOwnKeys(extension, where),
     };
     if (extension.options === undefined) return { name: extension.name, root, app: checked, ...roles };
@@ -362,9 +369,11 @@ export function checkedExtension(extension, root, where) {
 // extension written for any of them builds. A minor version that adds to the contract raises the newest, and a major
 // version that breaks it the oldest.
 export const OLDEST_EXTENSION_CONTRACT = 1;
-export const EXTENSION_CONTRACT = 8;
+export const EXTENSION_CONTRACT = 9;
 // What a later version added to an extension, by its path in the extension and the version that did.
-const ADDED_IN = { packageSource: 2, 'app.android.cleartext': 3, integration: 5 };
+const ADDED_IN = {
+    packageSource: 2, 'app.android.cleartext': 3, integration: 5, doctor: 9,
+};
 const valueAt = (extension, key) => key.split('.').reduce((value, part) => (isObject(value) ? value[part] : undefined), extension);
 
 // The contract an extension is written for, or the several it is written for alike, is one this crossbind takes: one
@@ -425,7 +434,7 @@ export function extensionPackage(root, base) {
 
 // What an extension of crossbind's build once hooked into, which no build runs.
 const OLD_HOOKS = ['loadConfig', 'buildWasm', 'createLib'];
-const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces'];
+const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces', 'doctor'];
 
 // An extension crossbind.config.js lists, as its package's crossbind.extension.js gives it: its name, the folder its
 // files are in, which a build sees under the project's base alone, and what it adds to an app.

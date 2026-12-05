@@ -4,7 +4,8 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import conan from '../../../extensions/conan/crossbind.extension.js';
+import upath from 'upath';
+import conan, { conanDoctor } from '../../../extensions/conan/crossbind.extension.js';
 import { hostProfile, BUILD_PROFILE } from '../../../extensions/conan/src/profile.js';
 import { targetToolchain } from '../src/utils/targetToolchain.js';
 
@@ -114,7 +115,8 @@ describe('the conan package source', () => {
     test('is a package source named conan, of the contract that has the role', () => {
         const extension = conan();
 
-        expect(extension).toMatchObject({ name: 'conan', contract: 2, root: path.resolve(import.meta.dirname, '../../../extensions/conan') });
+        expect(extension).toMatchObject({ name: 'conan', contract: 9 });
+        expect(upath.normalize(extension.root)).toBe(upath.resolve(import.meta.dirname, '../../../extensions/conan'));
         // Downloaded binaries sit in p/<ref>/p of the store, ones conan built in b/<ref>/p.
         expect(extension.packageSource.storeUnits).toEqual(['p/*/p', 'b/*/p']);
         expect(extension.packageSource.check({ zlib: '1.3.2' })).toEqual(ZLIB);
@@ -287,5 +289,46 @@ describe('the conan package source', () => {
 
         expect([before, after]).toEqual(['', 'Conan version 2.21.0']);
         expect(probes()).toHaveLength(2);
+    });
+});
+
+describe("conan's doctor", () => {
+    const DECLARED = Object.freeze({ packages: { conan: { zlib: '1.3.2' } } });
+    const apiOf = ({ config = DECLARED, runner = 'DOCKER_RUN', platforms = null } = {}) => ({ config, runner, platforms });
+    // A conan that prints `printed` for its version, or none for null, recording the folder it ran in and whether
+    // that folder held the home's .conanrc then.
+    const conanThat = (printed, runs) => (program, args, { cwd }) => {
+        runs.push({
+            program, args, cwd, conanrc: fs.readFileSync(upath.join(cwd, '.conanrc'), 'utf8'),
+        });
+        return printed === null ? { status: null, error: new Error('spawnSync conan ENOENT') } : { status: 0, stdout: `${printed}\n` };
+    };
+    const linesOf = (printed, options = {}, host = 'darwin') => {
+        const runs = [];
+        return { lines: conanDoctor(apiOf(options), { host, spawn: conanThat(printed, runs) }), runs };
+    };
+
+    test("says nothing of a project that declares no Conan packages, nor where crossbind's images bring conan", () => {
+        expect(linesOf('Conan version 2.21.0', { config: {} }).runs).toEqual([]);
+        expect(linesOf('Conan version 2.21.0', {}, 'linux')).toEqual({ lines: [], runs: [] });
+    });
+
+    test("names the conan of a Mac, asked in a folder of its own with its home, which goes once it answers", () => {
+        const { lines, runs } = linesOf('Conan version 2.21.0');
+        expect(lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of iOS and macOS on this Mac' }]);
+        expect(runs).toMatchObject([{ program: 'conan', args: ['--version'], conanrc: 'conan_home=./home\n' }]);
+        expect(fs.existsSync(runs[0].cwd)).toBe(false);
+    });
+
+    test("warns of a Mac's conan too old or missing, a problem where the config builds iOS or macOS", () => {
+        const old = linesOf('Conan version 2.18.0').lines;
+        expect(old).toEqual([{ warn: 'crossbind: Conan packages for iOS and macOS build on this Mac, with the conan on the PATH, which must be Conan 2.19 or later; found Conan version 2.18.0. Install or upgrade it with `brew install conan` (`brew upgrade conan`) or `pipx install conan`.' }]);
+        expect(linesOf(null, { platforms: ['ios'] }).lines).toEqual([{ fail: expect.stringContaining('which must be Conan 2.19 or later; found none.') }]);
+        expect(Object.keys(linesOf(null, { platforms: ['wasm'] }).lines[0])).toEqual(['warn']);
+    });
+
+    test('under RUNNER=LOCAL, which runs conan for every platform, on any machine', () => {
+        expect(linesOf('Conan version 2.21.0', { runner: 'LOCAL' }, 'linux').lines).toEqual([{ ok: 'Conan version 2.21.0 builds the packages of every platform (RUNNER=LOCAL)' }]);
+        expect(linesOf(null, { runner: 'LOCAL' }, 'linux').lines).toEqual([{ fail: 'crossbind: RUNNER=LOCAL runs conan from the PATH and needs Conan 2.19 or later; found none.' }]);
     });
 });

@@ -62,7 +62,7 @@ keys and Android manifests, as it writes each platform's project (see [crossbind
 ## Versions
 
 An extension names the versions of the contract it is written for: `contract: 1`, or a list, as `[1, 2]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `8`
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `9`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
@@ -92,6 +92,9 @@ written for 1 to 6 builds as it did.
 
 Version 8 added Android's `setOwnBackground()` and changed nothing else: an extension written for 1 to 7 builds as it
 did.
+
+Version 9 added an extension's [`doctor`](#doctor), which `crossbind doctor` runs, and changed nothing else: an
+extension written for 1 to 8 builds as it did, and one that gives a `doctor` names 9.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -180,6 +183,8 @@ The extension the function gives:
 - `commands`: The commands it adds under `crossbind app`, as [Commands](#commands) says.
 - `packageSource`: The packages of another package manager it gives a project, as [Package sources](#package-sources)
   says.
+- `doctor`: What `crossbind doctor` says of the extension's needs on this machine and in the project, as
+  [Doctor](#doctor) says.
 
 What a platform adds:
 
@@ -1851,6 +1856,57 @@ imports to make an api of its own, as its default export does, which Metro's tra
   of types alone, for a tool with no resolver to hook, which names each import ahead, as Next's Turbopack does.
   `changed(file)`: what a change means, null when nothing of crossbind's, else the headers to bind again.
   `licenses(bundle, { root })`: the asset of the page's licenses, or null.
+
+## Doctor
+
+`crossbind doctor` says what this machine and the project in the folder it runs in lack for crossbind's builds, before
+a build stops halfway on it: the Node it runs on; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, its
+`cmake` and `@crossbind/bridge-tools`; whether the project's config and every extension load; and for an app, the
+page's tool and whether `crossbind app preview` runs on it, `adb`, and what each installer checks. It exits 1 when it
+finds a problem, which a build would stop on, and 0 with warnings alone, which stop some builds. What each store takes
+and the keys that sign the app are `crossbind app store`'s and `crossbind app key`'s to say.
+
+An extension says what it needs beyond that with `doctor(api)`, which every extension of the project runs, those
+`crossbind.config.js` lists and crossbind's own, and which gives a list of lines, each `{ ok }`, `{ warn }` or `{ fail }`
+with its text. `crossbind doctor` shows them under the extension's name.
+
+```js
+// crossbind.extension.js
+import { spawnSync } from 'node:child_process';
+
+export default function acme() {
+    return {
+        name: 'acme',
+        contract: 9,
+        root: import.meta.dirname,
+        doctor(api) {
+            if (api.config.packages?.acme === undefined) return [];
+            const { status, stdout } = spawnSync('acme', ['--version'], { encoding: 'utf8' });
+            return status === 0 ? [{ ok: stdout.trim() }] : [{ fail: 'acme-tool installs the packages of packages.acme: brew install acme-tool.' }];
+        },
+        packageSource: { /* ... */ },
+    };
+}
+```
+
+```text
+This project (demo)
+  ✓ crossbind.config.js loads
+  ✗ acme: acme-tool installs the packages of packages.acme: brew install acme-tool.
+```
+
+- `api.project`: The project's `root` and `name`.
+- `api.config`: `crossbind.config.js`'s export, to read.
+- `api.runner`: Where toolchain steps run, `DOCKER_RUN`, `DOCKER_EXEC`, `LOCAL` or `REMOTE`, or null for a `RUNNER`
+  that is none of them, which the machine's lines name.
+- `api.platforms`: The platforms the config's `target.platform` names, or null where it names none, as a project that
+  builds whichever the command line asks for.
+
+A `doctor` asks nothing, writes nothing of the project's or the user's and sends nothing over the network, so that
+`crossbind doctor` runs anywhere, CI too: a tool's version is asked with what changes nothing, in a folder of its own
+where the tool writes as it starts. One that throws, or gives what is no list of lines, is a problem of its own, and the
+others still run. `@crossbind/extension-conan`'s says whether the `conan` on the PATH builds a project's Conan packages
+for iOS and macOS on a Mac, and for every platform under `RUNNER=LOCAL`.
 
 ## The api
 
