@@ -13,7 +13,7 @@ export default {
         'Die Toolchains kommen als Docker-Images, daher brauchst du auf deinem Rechner wenig:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker** für die Toolchains für WebAssembly, WASI und Android. Der erste Build lädt die Images herunter. Ohne Docker führen [Remote-Builds](/guide/remote-builds/) sie auf einem anderen Rechner aus.',
-    '**Node.js 26+**.': '**Node.js 26+**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, nur für Mobilgeräte.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** und **CocoaPods**, nur für iOS, auf einem Mac. Xcode muss Node.js finden; siehe [React Native](/guide/react-native/#ios).',

@@ -13,7 +13,7 @@ export default {
         '툴체인은 Docker 이미지로 제공되므로 컴퓨터에 필요한 것은 많지 않습니다.',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**: WebAssembly, WASI, Android 툴체인용입니다. 첫 빌드에서 이미지를 내려받습니다. Docker가 없으면 [원격 빌드](/guide/remote-builds/)로 다른 컴퓨터에서 실행할 수 있습니다.',
-    '**Node.js 26+**.': '**Node.js 26 이상**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20 이상**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28 이상**: 모바일에만 필요합니다.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode**와 **CocoaPods**: Mac에서 iOS에만 필요합니다. Xcode가 Node.js를 찾을 수 있어야 합니다. [React Native](/guide/react-native/#ios)를 참고하세요.',

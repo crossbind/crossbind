@@ -13,7 +13,7 @@ export default {
         'Các toolchain có sẵn dưới dạng image Docker, nên bạn cần ít thứ trên máy:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**, cho các toolchain WebAssembly, WASI và Android. Lần build đầu tiên sẽ kéo các image về. Không có Docker, [Build từ xa](/guide/remote-builds/) chạy chúng trên một máy khác.',
-    '**Node.js 26+**.': '**Node.js 26+**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, chỉ cho di động.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** và **CocoaPods**, chỉ cho iOS, trên máy Mac. Xcode phải tìm thấy Node.js; xem [React Native](/guide/react-native/#ios).',

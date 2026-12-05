@@ -58,7 +58,7 @@ one ("KiArabic"), and nodejs.org/ar and learn.microsoft.com/ar-sa served English
   {name}", and Microsoft's guide (4.1.8) puts the English after the Arabic in a genitive the same way ("الجداول
   البيانية لبرنامج Excel").
 - A term in Latin letters that ends in a sign takes a left-to-right mark (U+200E) after it, so the sign stays at its
-  end in a right-to-left line: C++ and Node.js 26+ are written with U+200E after the plus (`scripts/site/i18n.mjs
+  end in a right-to-left line: C++ and Node.js 24.20+ are written with U+200E after the plus (`scripts/site/i18n.mjs
   write` shows it as its escape). One that begins with a sign takes the mark before it: a file's extension written
   outside code, as .p12 or .tar.zst, has U+200E before its point, which a right-to-left line would otherwise move to
   its end.

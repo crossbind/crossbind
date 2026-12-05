@@ -13,7 +13,7 @@ export default {
         'Toolchain tersedia sebagai image Docker, jadi hanya sedikit yang perlu ada di mesin Anda:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**, untuk toolchain WebAssembly, WASI, dan Android. Build pertama mengunduh image tersebut. Tanpa Docker, [Build jarak jauh](/guide/remote-builds/) menjalankannya di mesin lain.',
-    '**Node.js 26+**.': '**Node.js 26+**.',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**.',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**, hanya untuk seluler.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** dan **CocoaPods**, hanya untuk iOS, di Mac. Xcode harus dapat menemukan Node.js; lihat [React Native](/guide/react-native/#ios).',

@@ -32,8 +32,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         'В бетах 2.0, опубликованных как cpp.js, уже были описанные здесь конфигурация, CLI и runtime API; к вам относятся только переименования из таблицы: имена пакетов, имя файла конфигурации, имя CLI и нативные идентификаторы. Последняя документация cpp.js остаётся доступной на [cpp.js.org](https://cpp.js.org/).',
     '1. Requirements': '1. Требования',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'crossbind нужен **Node.js 26 или новее**; cpp.js нужен был 18. Docker, CMake 3.28+ для мобильных платформ и Xcode с CocoaPods для iOS не изменились. До первого стабильного релиза пакеты crossbind публикуются с тегом npm `{tag}`, поэтому команды установки содержат `{suffix}`.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind нужен **Node.js 24.20 или новее**; cpp.js нужен был 18. Docker, CMake 3.28+ для мобильных платформ и Xcode с CocoaPods для iOS не изменились. До первого стабильного релиза пакеты crossbind публикуются с тегом npm `{tag}`, поэтому команды установки содержат `{suffix}`.',
     '2. Replace the packages': '2. Замените пакеты',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         'Пакет 1.x содержал бинарники для веба, Android и iOS вместе. Библиотека 2.x разделена по платформам: `-wasm` для браузера, Node.js и edge, `-android` и `-ios` для React Native, `-wasi` для WASI. Установите по одному варианту на каждую платформу, под которую собираете; метапакет `@crossbind/port-gdal` устанавливается с каждым.',
@@ -86,7 +86,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         'Сгенерированные типы TypeScript через `dts`, см. [Конфигурация](/guide/configuration/).',
     Checklist: 'Чек-лист',
-    'Node.js 26 or newer.': 'Node.js 26 или новее.',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 или новее.',
     'Packages swapped; one library variant per platform.':
         'Пакеты заменены; по одному варианту библиотеки на платформу.',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
@@ -100,6 +100,6 @@ export default {
         'Мобильные платформы: поды переустановлены, оба приложения пересобраны.',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4 от января 2025 года был последним релизом 1.x. Текущая версия\u00a0— crossbind {release}; [список изменений](/changelog/) охватывает обе линейки.',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'crossbind нужен **Node.js 26 или новее**; cpp.js нужен был 18. Docker, CMake 3.28+ для мобильных платформ и Xcode с CocoaPods для iOS не изменились.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind нужен **Node.js 24.20 или новее**; cpp.js нужен был 18. Docker, CMake 3.28+ для мобильных платформ и Xcode с CocoaPods для iOS не изменились.',
 };

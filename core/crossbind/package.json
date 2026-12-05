@@ -7,7 +7,7 @@
     "description": "Bind C++ to JavaScript without extra code. crossbind supports WebAssembly and React Native for cross-platform compatibility.",
     "type": "module",
     "engines": {
-        "node": ">=26"
+        "node": ">=24.20.0"
     },
     "bin": {
         "crossbind": "./src/cli.js"

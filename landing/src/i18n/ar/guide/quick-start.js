@@ -13,7 +13,7 @@ export default {
         'تأتي سلاسل الأدوات كصور Docker، لذا لا يحتاج جهازك إلا إلى القليل:',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**، لسلاسل أدوات WebAssembly و WASI و Android. ويسحب البناء الأول الصور. ودون Docker، تشغّلها [عمليات البناء البعيدة](/guide/remote-builds/) على جهاز آخر.',
-    '**Node.js 26+**.': '**Node.js \u200e26+\u200e**.',
+    '**Node.js 24.20+**.': '**Node.js \u200e24.20+\u200e**.',
     '**CMake 3.28+**, for mobile only.': '**CMake \u200e3.28+\u200e**، للأجهزة المحمولة فقط.',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** و **CocoaPods**، لنظام iOS فقط، على جهاز Mac. ويجب أن يجد Xcode بيئة Node.js؛ والتفاصيل في [React Native](/guide/react-native/#ios).',

@@ -31,8 +31,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         'Các bản beta 2.0 phát hành dưới tên cpp.js đã có cấu hình, CLI và runtime API được mô tả ở đây; chỉ những thay đổi tên trong bảng áp dụng cho bạn: tên package, tên file cấu hình, tên CLI và các định danh native. Tài liệu cpp.js cuối cùng vẫn còn trực tuyến tại [cpp.js.org](https://cpp.js.org/).',
     '1. Requirements': '1. Yêu cầu',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'crossbind cần **Node.js 26 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi. Cho đến bản ổn định đầu tiên, các package crossbind nằm trên tag npm `{tag}`, nên các lệnh cài đặt có `{suffix}`.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'crossbind cần **Node.js 24.20 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi. Cho đến bản ổn định đầu tiên, các package crossbind nằm trên tag npm `{tag}`, nên các lệnh cài đặt có `{suffix}`.',
     '2. Replace the packages': '2. Thay thế các package',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         'Một package 1.x mang cùng lúc binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. Hãy cài một biến thể cho mỗi nền tảng bạn build; meta package `@crossbind/port-gdal` đi kèm mỗi biến thể.',
@@ -85,7 +85,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         'Kiểu TypeScript được tạo qua `dts`, xem [Cấu hình](/guide/configuration/).',
     Checklist: 'Danh sách kiểm tra',
-    'Node.js 26 or newer.': 'Node.js 26 trở lên.',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 trở lên.',
     'Packages swapped; one library variant per platform.': 'Đã thay package; một biến thể thư viện cho mỗi nền tảng.',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
         'Đã đổi tên `crossbind.config.js`, cập nhật import dependency và `targetSpecs`.',
@@ -96,6 +96,6 @@ export default {
     'Mobile: pods reinstalled, both apps rebuilt.': 'Di động: đã cài lại pod, đã build lại cả hai ứng dụng.',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, từ tháng 1 năm 2025, là bản phát hành 1.x cuối cùng. crossbind {release} là phiên bản hiện tại; [nhật ký thay đổi](/changelog/) bao gồm cả hai dòng.',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'crossbind cần **Node.js 26 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'crossbind cần **Node.js 24.20 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi.',
 };

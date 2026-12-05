@@ -12,7 +12,7 @@ export default {
         '工具链以 Docker 镜像的形式提供，所以你的机器上只需安装很少的东西：',
     '**Docker**, for the WebAssembly, WASI and Android toolchains. The first build pulls the images. Without Docker, [Remote builds](/guide/remote-builds/) run them on another machine.':
         '**Docker**，用于 WebAssembly、WASI 和 Android 工具链。首次构建会拉取镜像。没有 Docker 时，可以用[远程构建](/guide/remote-builds/)在另一台机器上运行它们。',
-    '**Node.js 26+**.': '**Node.js 26+**。',
+    '**Node.js 24.20+**.': '**Node.js 24.20+**。',
     '**CMake 3.28+**, for mobile only.': '**CMake 3.28+**，仅用于移动端。',
     '**Xcode** and **CocoaPods**, for iOS only, on a Mac. Xcode must find Node.js; see [React Native](/guide/react-native/#ios).':
         '**Xcode** 和 **CocoaPods**，仅用于 iOS，需在 Mac 上安装。Xcode 必须能找到 Node.js；参见 [React Native](/guide/react-native/#ios)。',

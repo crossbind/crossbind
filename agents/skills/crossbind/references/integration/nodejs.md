@@ -12,7 +12,7 @@ Build crossbind artifacts for the Node runtime (`-e node`) and `require`/`import
 
 - Backend service, CLI, script, or Node-native library.
 - No browser, no React Native, no edge runtime.
-- Multithread (`runtime: 'mt'`) is supported via Node's `worker_threads` on the supported Node 26+ runtime.
+- Multithread (`runtime: 'mt'`) is supported via Node's `worker_threads` on the supported Node 24.20+ runtime.
 
 ## Files involved
 
@@ -153,7 +153,7 @@ Node multithread (`runtime: 'mt'`) uses `worker_threads`. **No COOP/COEP needed*
 
 Caveats:
 
-- Node 26+ is required, as crossbind's `engines` says; its `worker_threads` and WASM SharedArrayBuffer behavior is the supported baseline.
+- Node 24.20+ is required, as crossbind's `engines` says; its `worker_threads` and WASM SharedArrayBuffer behavior is the supported baseline.
 - The first `init` takes longer while the worker threads start.
 - If you have CPU-bound code, `mt` is a meaningful speedup. For I/O-bound services, stick with `st`.
 

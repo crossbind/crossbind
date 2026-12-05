@@ -31,8 +31,8 @@ export default {
     'The 2.0 betas published as cpp.js already had the config, CLI and runtime API described here; only the renames in the table apply to you: package names, the config file name, the CLI name and the native identifiers. The last cpp.js documentation stays online at [cpp.js.org](https://cpp.js.org/).':
         'كانت إصدارات بيتا من 2.0 المنشورة باسم cpp.js تتضمن بالفعل الإعدادات و CLI وواجهة API لوقت التشغيل الموصوفة هنا؛ لذا لا ينطبق إلا ما في الجدول من إعادة تسمية: أسماء الحزم، واسم ملف الإعدادات، واسم CLI، والمعرّفات الأصلية. وتبقى آخر وثائق cpp.js متاحة على [cpp.js.org](https://cpp.js.org/).',
     '1. Requirements': '1. المتطلبات',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
-        'يحتاج crossbind إلى **Node.js 26 أو أحدث**؛ وكان cpp.js يحتاج إلى 18. ولم يتغير Docker، ولا CMake \u200e3.28+\u200e للأجهزة المحمولة، ولا Xcode مع CocoaPods لنظام iOS. وحتى أول إصدار مستقر، تكون حزم crossbind على الوسم `{tag}` في npm، لذا تحمل أوامر التثبيت `{suffix}`.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
+        'يحتاج crossbind إلى **Node.js 24.20 أو أحدث**؛ وكان cpp.js يحتاج إلى 18. ولم يتغير Docker، ولا CMake \u200e3.28+\u200e للأجهزة المحمولة، ولا Xcode مع CocoaPods لنظام iOS. وحتى أول إصدار مستقر، تكون حزم crossbind على الوسم `{tag}` في npm، لذا تحمل أوامر التثبيت `{suffix}`.',
     '2. Replace the packages': '2. استبدال الحزم',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
         'كانت حزمة \u200e1.x تحمل الملفات الثنائية للويب و Android و iOS معًا. أما مكتبة \u200e2.x فمقسّمة حسب المنصة: `-wasm` للمتصفح و Node.js والحافة، و `-android` و `-ios` لتطبيقات React Native، و `-wasi` لأهداف WASI. ويُثبَّت متغيّر واحد لكل منصة يُبنى لها؛ وتأتي الحزمة الجامعة `@crossbind/port-gdal` مع كل منها.',
@@ -85,7 +85,7 @@ export default {
     'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
         'أنواع TypeScript مولَّدة عبر `dts`؛ والتفاصيل في [الإعدادات](/guide/configuration/).',
     Checklist: 'قائمة التحقق',
-    'Node.js 26 or newer.': 'Node.js 26 أو أحدث.',
+    'Node.js 24.20 or newer.': 'Node.js 24.20 أو أحدث.',
     'Packages swapped; one library variant per platform.': 'استُبدلت الحزم؛ متغيّر واحد من المكتبة لكل منصة.',
     '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.':
         'أُعيدت تسمية `crossbind.config.js`، وحُدّثت عمليات استيراد التبعيات و `targetSpecs`.',
@@ -97,6 +97,6 @@ export default {
     'Mobile: pods reinstalled, both apps rebuilt.': 'الأجهزة المحمولة: أُعيد تثبيت حزم pods، وأُعيد بناء التطبيقين.',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'كان cpp.js 1.0.4، الصادر في يناير 2025، آخر إصدار من السلسلة \u200e1.x. والإصدار الحالي هو crossbind {release}؛ ويغطي [سجل التغييرات](/changelog/) السلسلتين.',
-    'crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
-        'يحتاج crossbind إلى **Node.js 26 أو أحدث**؛ وكان cpp.js يحتاج إلى 18. ولم يتغير Docker، ولا CMake \u200e3.28+\u200e للأجهزة المحمولة، ولا Xcode مع CocoaPods لنظام iOS.',
+    'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':
+        'يحتاج crossbind إلى **Node.js 24.20 أو أحدث**؛ وكان cpp.js يحتاج إلى 18. ولم يتغير Docker، ولا CMake \u200e3.28+\u200e للأجهزة المحمولة، ولا Xcode مع CocoaPods لنظام iOS.',
 };

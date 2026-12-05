@@ -54,8 +54,8 @@ export default {
         {
             type: 'p',
             text: suffix
-                ? fill('crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.', { tag: RELEASE.distTag, suffix })
-                : msg('crossbind needs **Node.js 26 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.'),
+                ? fill('crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.', { tag: RELEASE.distTag, suffix })
+                : msg('crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.'),
         },
 
         { type: 'h2', id: 'packages', text: '2. Replace the packages' },
@@ -219,7 +219,7 @@ console.log(MyClass.sample());`,
         {
             type: 'ol',
             items: [
-                'Node.js 26 or newer.',
+                'Node.js 24.20 or newer.',
                 'Packages swapped; one library variant per platform.',
                 '`crossbind.config.js` renamed, dependency imports and `targetSpecs` updated.',
                 'Bundler plugin import renamed.',
