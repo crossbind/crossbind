@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 // The config names Rsbuild looks for, one of which a project whose page Rsbuild builds with crossbind() has.
@@ -17,4 +18,14 @@ export default Object.freeze({
     },
     options: BUILD_OPTIONS,
     devArgs: ({ port, host }) => ['--port', String(port), '--strict-port', ...(host ? ['--host', host] : [])],
+    // The tool a preview names, and the folder its build writes the page into for --cloud.
+    previews({ project }) {
+        let version;
+        try {
+            ({ version } = createRequire(path.join(project, 'package.json'))('@rsbuild/core/package.json'));
+        } catch {
+            throw new Error("crossbind: crossbind app preview runs the project's Rsbuild, which the project does not have: add @rsbuild/core to it.");
+        }
+        return { name: `Rsbuild ${version}`, buildArgs: (dir) => ['--dist-path', dir] };
+    },
 });

@@ -3,6 +3,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
+const PLATFORM_LOADER = createRequire(import.meta.url).resolve('./platform.cjs');
+// The sources a preview's page reads its platform in, which Turbopack hands the platform's loader.
+const SCRIPTS = ['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'];
 // Next's phase for `next dev`.
 const DEV_SERVER = 'phase-development-server';
 // Where `next build` puts the page's files in its output, which Next serves at /_next/static.
@@ -42,6 +45,12 @@ function assertExportable({ output, distDir }) {
         throw new Error(`crossbind: crossbind app takes the app's page from out/, where next build exports it, and the Next config's distDir ${JSON.stringify(distDir)} moves the export there: leave distDir out for the app's build.`);
     }
 }
+
+// A preview's page reads the device's platform as it runs, which Next's define cannot write: Turbopack's sources that read
+// it go through the platform's loader, and webpack's DefinePlugin takes the code itself.
+const platformRules = (platform) => Object.fromEntries(SCRIPTS.map((ext) => [`*.${ext}`, {
+    condition: { content: /process\.env\.CROSSBIND_APP_PLATFORM/ }, loaders: [{ loader: PLATFORM_LOADER, options: { platform } }],
+}]));
 
 // The isolation headers on every route, which a multithreaded page needs and Next sends in dev and on `next start`.
 const isolation = (api) => ({ source: '/:path*', headers: Object.entries(api.isolationHeaders).map(([key, value]) => ({ key, value })) });
@@ -90,10 +99,10 @@ export default function wrap(api, config) {
         const { app } = api;
         const isDev = phase === DEV_SERVER;
         const isAppBuild = Boolean(app) && !isDev;
-        if (isAppBuild) {
-            assertExportable(userConfig);
-            await app.check();
-        }
+        // crossbind app preview --cloud uploads the static export too.
+        const isExport = isAppBuild || (Boolean(api.preview) && !isDev);
+        if (isExport) assertExportable(userConfig);
+        if (isAppBuild) await app.check();
         await api.prepare(release);
         const basePath = (userConfig.basePath ?? '').replace(/\/$/, '');
         const assetPrefix = (userConfig.assetPrefix || basePath).replace(/\/$/, '');
@@ -103,21 +112,25 @@ export default function wrap(api, config) {
         const { header, module } = api.ext;
         const extensions = [...header, ...module, ...api.languages().flatMap((language) => language.files)];
         const pageApi = api.pageApi();
+        // A preview's page takes crossbind/app from the crossbind app on the device.
+        const previewModule = api.preview ? await api.preview.moduleFile() : null;
+        const appModules = previewModule ? [['crossbind/app', previewModule], ['crossbind/app/core', previewModule]] : [['crossbind/app', pageApi]].filter(([, file]) => file);
         const named = namedFiles(api, release);
-        const fileOf = (request) => (request === 'crossbind/app' ? pageApi : named(request));
-        const aliases = [...aliasesOf(api, named), ...(pageApi ? [['crossbind/app', pageApi]] : [])];
+        const fileOf = (request) => new Map(appModules).get(request) ?? named(request);
+        const aliases = [...aliasesOf(api, named), ...appModules];
         const { turbopack = {}, compiler = {} } = userConfig;
         // An app's page reads the platform it is built for, and a page an app shares with its web build that it is built
         // for none, which leaves the code of the others out of the build. Next writes a define's value as JSON, and
         // undefined as undefined, under Turbopack and webpack alike.
-        const define = app || pageApi ? { ...compiler.define, [PLATFORM]: app ? app.platform : undefined } : compiler.define;
+        const define = !previewModule && (app || pageApi) ? { ...compiler.define, [PLATFORM]: app ? app.platform : undefined } : compiler.define;
+        const previewRules = previewModule ? platformRules(api.preview.platform) : {};
 
         return {
             ...userConfig,
-            ...(isAppBuild ? { output: 'export' } : {}),
+            ...(isExport ? { output: 'export' } : {}),
             turbopack: {
                 ...turbopack,
-                rules: { ...Object.fromEntries(extensions.map((ext) => [`*.${ext}`, { loaders: [loader], as: '*.js' }])), ...turbopack.rules },
+                rules: { ...previewRules, ...Object.fromEntries(extensions.map((ext) => [`*.${ext}`, { loaders: [loader], as: '*.js' }])), ...turbopack.rules },
                 // Turbopack takes an alias's target relative to the project.
                 resolveAlias: { ...Object.fromEntries(aliases.map(([request, file]) => [request, relativeTo(project, file)])), ...turbopack.resolveAlias },
             },
@@ -130,6 +143,7 @@ export default function wrap(api, config) {
                     const file = fileOf(resource.request);
                     if (file) resource.request = file;
                 }));
+                if (previewModule && !webpackContext.isServer) configured.plugins.push(new webpackContext.webpack.DefinePlugin({ [PLATFORM]: api.preview.platform }));
                 return configured;
             },
             ...(isDev ? { rewrites: async () => withDevGlue(await userConfig.rewrites?.(), devGlue) } : {}),

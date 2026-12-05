@@ -10,7 +10,8 @@
 - `src/plugin.js` — `rsbuildPlugin(api)`, whose `apply` answers true for each action.
 - `src/tool.js` — what `crossbind app` runs for a project with an `rsbuild.config.*`: `rsbuild dev`, on the port of
   crossbind's own app session (`devArgs`: `--port`, `--strict-port`, `--host` for an iPhone or iPad), and
-  `rsbuild build`.
+  `rsbuild build`. `previews` names Rsbuild by its version and gives `--dist-path <dir>` for `crossbind app preview
+  --cloud`'s build; the preview's own steps are the webpack plugin's.
 
 ## What `setup` adds
 

@@ -93,7 +93,7 @@ function pageOf(source, name, page = PAGE) {
     const api = pathToFileURL(upath.join(dir, `${name}-app.mjs`)).href;
     const module = pathToFileURL(upath.join(dir, `${name}.mjs`)).href;
     fs.writeFileSync(new URL(api), APP_API);
-    fs.writeFileSync(new URL(module), source.replaceAll('from "/__crossbind/app.js"', `from ${JSON.stringify(api)}`));
+    fs.writeFileSync(new URL(module), source.replaceAll('"/__crossbind/app.js"', JSON.stringify(api)));
     const file = upath.join(dir, `${name}-page.mjs`);
     fs.writeFileSync(file, page.replace('MODULE', module).replace('APP', api));
     return spawnSync(process.execPath, [file], { encoding: 'utf8' });
@@ -156,6 +156,14 @@ describe('the module of the project side', () => {
             then: ['undefined', 'undefined'],
         });
         expect(previewRefusal('app.quit')).toBe(ends('app.quit'));
+    });
+
+    test('loads the page API as the page runs where it is asked to, which a tool that resolves imports to files takes as a file', () => {
+        const { status, stdout, stderr } = pageOf(previewModuleSource(projectApi, { isLoadedAtRun: true }), 'at-run');
+        expect(stderr).toBe('');
+        expect(status).toBe(0);
+        expect(previewModuleSource(projectApi, { isLoadedAtRun: true })).not.toMatch(/^import \* as api from/m);
+        expect(stdout).toBe(pageOf(previewModuleSource(projectApi), 'older').stdout);
     });
 
     test("passes on no name it cannot write as one of a module's own", () => {

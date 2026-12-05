@@ -8,7 +8,7 @@ import upath from 'upath';
 
 // crossbind's integration api, which a bundler's plugin reaches crossbind through, with the steps under it stood in for.
 const holder = {
-    config: {}, targets: [], isApp: false, preview: null, web: [], app: [],
+    config: {}, targets: [], isApp: false, preview: null, web: [], app: [], pageApi: '/host/page-api.js',
 };
 vi.mock('../src/state/index.js', () => ({
     default: {
@@ -49,7 +49,7 @@ vi.mock('../src/utils/appSources.js', () => ({
     default: vi.fn(() => ['/project/src/main.js']),
     isAppSource: vi.fn((project, file) => file.endsWith('.js')),
 }));
-vi.mock('../src/utils/resolveAppHost.js', () => ({ findAppPageApi: () => null, resolveAppPageApi: () => '/host/page-api.js' }));
+vi.mock('../src/utils/resolveAppHost.js', () => ({ findAppPageApi: () => null, resolveAppPageApi: () => holder.pageApi }));
 vi.mock('../src/utils/previewSession.js', () => ({
     PAGE_API_PATH: '/__crossbind/app.js',
     guardServer: vi.fn(),
@@ -99,6 +99,7 @@ beforeEach(() => {
     holder.targets = [release, debug, { platform: 'ios', arch: 'arm64', buildType: 'release' }];
     holder.isApp = false;
     holder.preview = null;
+    holder.pageApi = '/host/page-api.js';
     holder.web = [release, debug];
     holder.app = [];
     vi.clearAllMocks();
@@ -467,13 +468,48 @@ describe('a preview', () => {
         expect(() => integrationApi().preview.server()).toThrow("names a preview's web build, which serves nothing");
     });
 
-    test('guards the server and its sockets', () => {
+    test("guards the server, and its sockets by the rule of the tool's integration", () => {
         holder.preview = { key: 'k' };
         const httpServer = { prependListener: vi.fn() };
-        integrationApi().preview.guard(httpServer, { logger: {}, configOf: () => ({}) });
+        const logger = {};
+        const isSocketAllowed = () => true;
+        integrationApi().preview.guard(httpServer, { logger, isSocketAllowed });
         expect(guardServer).toHaveBeenCalledWith(httpServer, 'gate');
         expect(httpServer.prependListener).toHaveBeenCalledWith('upgrade', 'socket gate');
-        expect(previewSocketGate).toHaveBeenCalledTimes(1);
+        expect(previewSocketGate).toHaveBeenCalledWith(isSocketAllowed, logger);
+    });
+
+    test("writes the module that loads the page API as the page runs into the build folder, anew only as it changes", async () => {
+        holder.preview = { key: 'k' };
+        holder.pageApi = `${work}/page-api.mjs`;
+        fs.writeFileSync(holder.pageApi, 'export const invoke = async () => {};\n');
+        const file = await integrationApi().preview.moduleFile();
+        expect(file).toBe(`${work}/build/preview/app.mjs`);
+        expect(fs.readFileSync(file, 'utf8')).toContain('await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ PAGE_API)');
+        const written = fs.statSync(file).mtimeMs;
+        await new Promise((resolve) => { setTimeout(resolve, 20); });
+        await integrationApi().preview.moduleFile();
+        expect(fs.statSync(file).mtimeMs).toBe(written);
+    });
+
+    test("reads the platform from the device's own global, and records where a tool with no dev server wrote the page", () => {
+        holder.preview = { key: 'k' };
+        expect(integrationApi().preview.platform).toBe('globalThis.__crossbind_device?.platform');
+        const record = `${work}/page.json`;
+        vi.stubEnv('CROSSBIND_APP_DEV_PAGE', record);
+        try {
+            integrationApi().preview.served(`${work}/dist`);
+            expect(JSON.parse(fs.readFileSync(record, 'utf8'))).toEqual({ dir: `${work}/dist` });
+        } finally {
+            vi.unstubAllEnvs();
+        }
+    });
+
+    test('guards no server whose integration gives no rule for its sockets', () => {
+        holder.preview = { key: 'k' };
+        const httpServer = { prependListener: vi.fn() };
+        expect(() => integrationApi().preview.guard(httpServer, { logger: {} })).toThrow("crossbind: a preview's guard takes isSocketAllowed(req), which says whether a socket of the tool's dev server opens.");
+        expect(httpServer.prependListener).not.toHaveBeenCalled();
     });
 });
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import rollupPlugin from '@crossbind/extension-rollup/plugin';
+import isPreviewSocket from './previewSocket.js';
 
 const glueOf = (api, target) => api.outputs(target).find(({ name }) => name === 'crossbind.js').path;
 
@@ -115,7 +116,7 @@ function previewPart(preview) {
         configureServer(server) {
             // The gate stands in front of the server itself, which Vite's middleware mode leaves to another.
             if (!server.httpServer) throw new Error("crossbind: a preview runs on Vite's own server: leave server.middlewareMode out.");
-            preview.guard(server.httpServer, { logger: server.config.logger, configOf: () => server.config });
+            preview.guard(server.httpServer, { logger: server.config.logger, isSocketAllowed: (req) => isPreviewSocket(req, server.config) });
             // The address is crossbind app preview's to print, with its key; Vite's own would open the gate's 403.
             server.printUrls = () => {};
         },

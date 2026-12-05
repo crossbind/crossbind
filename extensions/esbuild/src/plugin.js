@@ -2,6 +2,9 @@ import path from 'node:path';
 
 const NAME = 'crossbind';
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
+// What a preview's page reads of its platform, as esbuild's define takes it: a dotted name, which the crossbind app sets
+// before a page runs.
+const PREVIEW_PLATFORM = 'globalThis.__crossbind_device.platform';
 // What the plugin turns into a module, beside a language's files.
 const LOADED = ['header', 'module'];
 
@@ -28,17 +31,21 @@ export default function esbuildPlugin(api) {
             // entry its language gives.
             const schemes = languages.flatMap((language) => language.schemes).map((scheme) => `^${escaped(scheme)}:`);
             const named = new RegExp([...schemes, endingIn(header), ...[...entries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
-            const { app } = api;
+            const { app, preview } = api;
             const pageApi = api.pageApi();
             // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
-            // built for none, which leaves the code of the others out of the build. Bun reads its own config's define,
-            // not the initial options'. A page's crossbind/app is the app host's.
-            const platform = app ? JSON.stringify(app.platform) : pageApi && 'undefined';
+            // built for none, which leaves the code of the others out of the build; a preview's, the device's as it runs.
+            // Bun reads its own config's define, not the initial options'. A page's crossbind/app is the app host's, and a
+            // preview's the crossbind app's on the device.
+            const platform = (preview && PREVIEW_PLATFORM) || (app ? JSON.stringify(app.platform) : pageApi && 'undefined');
             if (platform) {
                 options.define = { ...options.define, [PLATFORM]: platform };
                 if (build.config) build.config.define = { ...build.config.define, [PLATFORM]: platform };
             }
-            if (pageApi) build.onResolve({ filter: /^crossbind\/app$/ }, () => ({ path: pageApi }));
+            if (preview) {
+                const previewModule = await preview.moduleFile();
+                build.onResolve({ filter: /^crossbind\/app(\/core)?$/ }, () => ({ path: previewModule }));
+            } else if (pageApi) build.onResolve({ filter: /^crossbind\/app$/ }, () => ({ path: pageApi }));
             // crossbind.config.js may name where the page's files go; else they go beside the build's.
             const dir = api.dirs.output ?? outdir;
             if (app && !dir) throw new Error('crossbind: an app build puts the page into the app from the folder the build writes it to: give the build an outdir or an outfile.');
@@ -79,6 +86,8 @@ export default function esbuildPlugin(api) {
                 }
                 await api.link(release);
                 if (dir) api.writeOutputs(release, dir);
+                // crossbind app preview serves the page, or uploads it, from where the build wrote it.
+                if (preview && dir) preview.served(dir);
             });
         },
     };

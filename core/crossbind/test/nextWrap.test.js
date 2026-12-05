@@ -9,6 +9,7 @@ import upath from 'upath';
 // `next dev`, as Next calls a config function with its phase.
 const { default: wrap } = await import('../../../extensions/next/src/wrap.js');
 const { default: nextExtension } = await import('../../../extensions/next/crossbind.extension.js');
+const { default: platformLoader } = await import('../../../extensions/next/src/platform.cjs');
 const { appSourceImports } = await import('../src/utils/appSources.js');
 
 const BUILD = 'phase-production-build';
@@ -24,7 +25,12 @@ class NormalModuleReplacementPlugin {
         this.replace = replace;
     }
 }
-const webpackContext = { webpack: { NormalModuleReplacementPlugin } };
+class DefinePlugin {
+    constructor(definitions) {
+        this.definitions = definitions;
+    }
+}
+const webpackContext = { webpack: { NormalModuleReplacementPlugin, DefinePlugin } };
 let project;
 
 function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
@@ -238,6 +244,39 @@ describe('crossbind(nextConfig)', () => {
         // Next writes undefined as undefined, which leaves the apps' code out of the bundle, Turbopack's and webpack's.
         expect(config.compiler.define).toStrictEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': undefined });
         expect(config.output).toBeUndefined();
+    });
+
+    test("in a preview, takes crossbind/app and crossbind/app/core from the crossbind app on the device, and reads the device's platform as the page runs", async () => {
+        const { api } = fakeApi({ pageApi: upath.join(project, 'host.js') });
+        const PREVIEW_PLATFORM = 'globalThis.__crossbind_device?.platform';
+        api.preview = { platform: PREVIEW_PLATFORM, moduleFile: async () => upath.join(project, '.crossbind', 'build', 'preview', 'app.mjs') };
+
+        const config = await wrap(api, { compiler: { define: { OWN: 'yes' } } })(DEV, {});
+
+        expect(config.turbopack.resolveAlias).toMatchObject({ 'crossbind/app': './.crossbind/build/preview/app.mjs', 'crossbind/app/core': './.crossbind/build/preview/app.mjs' });
+        // Next writes a define's value as JSON, which would make the code that reads the platform a string.
+        expect(config.compiler.define).toEqual({ OWN: 'yes' });
+        expect(config.turbopack.rules['*.tsx'].condition.content.test('if (process.env.CROSSBIND_APP_PLATFORM) {}')).toBe(true);
+        const [{ loader, options }] = config.turbopack.rules['*.tsx'].loaders;
+        const read = platformLoader.call({ getOptions: () => options }, "const p = process.env.CROSSBIND_APP_PLATFORM; const q = process.env.CROSSBIND_APP_PLATFORMS;");
+        expect(upath.basename(loader)).toBe('platform.cjs');
+        expect(read).toBe(`const p = ${PREVIEW_PLATFORM}; const q = process.env.CROSSBIND_APP_PLATFORMS;`);
+        const client = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: false }).plugins;
+        const server = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: true }).plugins;
+        expect(client.filter((plugin) => plugin instanceof DefinePlugin).map(({ definitions }) => definitions)).toEqual([{ 'process.env.CROSSBIND_APP_PLATFORM': PREVIEW_PLATFORM }]);
+        expect(server.some((plugin) => plugin instanceof DefinePlugin)).toBe(false);
+        const request = { request: 'crossbind/app/core' };
+        client.find((plugin) => plugin instanceof NormalModuleReplacementPlugin).replace(request);
+        expect(request.request).toBe(upath.join(project, '.crossbind', 'build', 'preview', 'app.mjs'));
+        expect(config.output).toBeUndefined();
+    });
+
+    test('exports the page of a preview\'s build, which --cloud uploads, and stops a config whose output would move it', async () => {
+        const { api } = fakeApi();
+        api.preview = { platform: 'globalThis.__crossbind_device?.platform', moduleFile: async () => upath.join(project, 'app.mjs') };
+
+        expect((await wrap(api, {})(BUILD, {})).output).toBe('export');
+        await expect(wrap(api, { output: 'standalone' })(BUILD, {})).rejects.toThrow("crossbind: an app's page is Next's static export, and the Next config sets output to \"standalone\"");
     });
 
     test('defines nothing in a web build of a project without the app host', async () => {

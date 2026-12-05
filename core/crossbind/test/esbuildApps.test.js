@@ -19,10 +19,13 @@ function buildOf({ isBun = false } = {}) {
 }
 
 // The api crossbind() hands the plugin, of an app build or a web build; what it is asked, recorded.
-function apiOf({ platform = null, pageApi = '/host/page-api.js', isDev = false } = {}) {
+function apiOf({
+    platform = null, pageApi = '/host/page-api.js', isDev = false, isPreview = false,
+} = {}) {
     const calls = [];
     const record = (name) => async (...args) => { calls.push([name, ...args]); };
     const api = {
+        preview: isPreview ? { moduleFile: async () => '/project/.crossbind/build/preview/app.mjs', served: (dir) => calls.push(['previewed', dir]) } : null,
         ready: async () => api,
         targets: { release: { buildType: 'release' } },
         app: platform && {
@@ -97,6 +100,20 @@ describe("crossbind's esbuild and Bun plugin", () => {
         expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'undefined' });
         expect(resolved(callbacks, 'crossbind/app')).toEqual({ path: '/host/page-api.js' });
         expect(calls.map(([name]) => name)).toEqual(['prepare', 'link', 'writeOutputs']);
+    });
+
+    test("in a preview, reads the device's platform as the page runs, takes crossbind/app from the crossbind app on it, and says where the page went", async () => {
+        const { api, calls } = apiOf({ isPreview: true });
+        const { build, callbacks } = buildOf({ isBun: true });
+
+        await esbuildPlugin(api).setup(build);
+        await callbacks.end({ errors: [] });
+
+        expect(build.initialOptions.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'globalThis.__crossbind_device.platform' });
+        expect(build.config.define).toEqual({ OWN: '"yes"', [PLATFORM]: 'globalThis.__crossbind_device.platform' });
+        expect(resolved(callbacks, 'crossbind/app')).toEqual({ path: '/project/.crossbind/build/preview/app.mjs' });
+        expect(resolved(callbacks, 'crossbind/app/core')).toEqual({ path: '/project/.crossbind/build/preview/app.mjs' });
+        expect(calls.at(-1)).toEqual(['previewed', '/project/dist']);
     });
 
     test('defines nothing in a web build of a project without the app host', async () => {

@@ -28,10 +28,11 @@ function compilerOf(mode, { devServer = false } = {}) {
 }
 
 // The api crossbind() hands the plugin, of an app build for a platform, or of a web build; what it is asked, recorded.
-function apiOf({ platform = null, pageApi = '/host/page-api.js' } = {}) {
+function apiOf({ platform = null, pageApi = '/host/page-api.js', isPreview = false } = {}) {
     const calls = [];
     const record = (name) => async (...args) => { calls.push([name, ...args]); };
     const api = {
+        preview: isPreview ? { platform: 'globalThis.__crossbind_device?.platform', moduleFile: async () => '/project/.crossbind/build/preview/app.mjs' } : null,
         ready: async () => api,
         targets: { release: { buildType: 'release' }, debug: { buildType: 'debug' } },
         packageEntries: () => [],
@@ -104,6 +105,22 @@ describe("crossbind's webpack and Rspack plugin", () => {
         expect(applied.filter(({ define }) => define)).toEqual([{ define: { [PLATFORM]: 'undefined' } }]);
         expect(resource.request).toBe('/host/page-api.js');
         expect(calls.map(([name]) => name)).toEqual(['prepare', 'link', 'writeOutputs']);
+    });
+
+    test("in a preview, reads the device's platform as the page runs and takes crossbind/app and crossbind/app/core from the crossbind app on it", async () => {
+        const { api } = apiOf({ isPreview: true });
+        const { compiler, taps, applied } = compilerOf('development', { devServer: true });
+        webpackPlugin(api).apply(compiler);
+
+        await taps.watchRun();
+        const replaced = ['crossbind/app', 'crossbind/app/core', 'other'].map((request) => {
+            const resource = { request };
+            applied.find(({ replace }) => replace).replace(resource);
+            return resource.request;
+        });
+
+        expect(applied.filter(({ define }) => define)).toEqual([{ define: { [PLATFORM]: 'globalThis.__crossbind_device?.platform' } }]);
+        expect(replaced).toEqual(['/project/.crossbind/build/preview/app.mjs', '/project/.crossbind/build/preview/app.mjs', 'other']);
     });
 
     test('defines nothing in a web build of a project without the app host', async () => {

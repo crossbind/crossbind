@@ -16,7 +16,7 @@ import { findAppPageApi, resolveAppPageApi } from '../utils/resolveAppHost.js';
 import {
     PAGE_API_PATH, guardServer, previewGate, previewOf, previewSocketGate,
 } from '../utils/previewSession.js';
-import { PREVIEW_MODULE_ID, previewModuleSource } from '../utils/previewModule.js';
+import { PREVIEW_MODULE_ID, PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
 import appDevSession from './appDevSession.js';
 import bindHeaderImports from './bindHeaderImports.js';
 import getCrossbindScript, { getLanguageScript } from './getCrossbindScript.js';
@@ -79,11 +79,29 @@ function previewApi(preview) {
         async moduleSource() {
             return previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href));
         },
-        // The gate stands in front of the server's own handler; the socket gate reads the tool's resolved config, the
-        // socket's token among it.
-        guard(httpServer, { logger, configOf }) {
+        // The module as a file in crossbind's build folder, for a tool that resolves an import to a file alone: it loads
+        // the page API as the page runs. It is written anew only as it changes, which a tool's watch would take as an edit.
+        async moduleFile() {
+            const file = upath.join(state.config.paths.build, 'preview', 'app.mjs');
+            const source = previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href), { isLoadedAtRun: true });
+            if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== source) {
+                fs.mkdirSync(upath.dirname(file), { recursive: true });
+                fs.writeFileSync(file, source);
+            }
+            return file;
+        },
+        // What the page reads of its platform, as code a define takes.
+        platform: PREVIEW_PLATFORM,
+        // The folder a tool with no dev server of its own wrote the page to, which crossbind app preview serves or uploads.
+        served: (dir) => recordServedPage(fromTool(dir)),
+        // The gate stands in front of the server's own handler; the socket gate asks the rule the tool's integration
+        // gives, which knows the tool's own socket.
+        guard(httpServer, { logger, isSocketAllowed }) {
+            if (typeof isSocketAllowed !== 'function') {
+                throw new Error("crossbind: a preview's guard takes isSocketAllowed(req), which says whether a socket of the tool's dev server opens.");
+            }
             guardServer(httpServer, previewGate(preview, logger));
-            httpServer.prependListener('upgrade', previewSocketGate(configOf, logger));
+            httpServer.prependListener('upgrade', previewSocketGate(isSocketAllowed, logger));
         },
     });
 }

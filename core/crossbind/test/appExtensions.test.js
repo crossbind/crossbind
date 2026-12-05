@@ -737,6 +737,9 @@ describe("an extension's integration", () => {
         expect(taken.command('build', ['--x'])).toEqual({ script: 'tool.js', args: ['build', '--x'] });
         expect(taken).toMatchObject({ options: ['mode', 'outDir'], previews: true });
         expect(checked({ wraps: () => true, wrap: () => ({}), tool: { owns: () => false, command: () => ({}) } }).tool).toMatchObject({ options: [], previews: false });
+        // A tool whose integration checks the project's tool before a preview says, as it previews, how.
+        const checking = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, previews(context) { return this.owns(context) ? { name: 'Tool 1.0' } : null; } } }).tool;
+        expect(checking.previews({ project: '/p' })).toEqual({ name: 'Tool 1.0' });
         expect(taken.devArgs).toBeUndefined();
         // A tool whose dev server crossbind's own session opens the app on gives the arguments that put it on the port.
         const served = checked({ claims: () => true, plugin: () => ({}), tool: { ...tool, devArgs: ({ port }) => ['--port', String(port)] } }).tool;
@@ -763,7 +766,7 @@ describe("an extension's integration", () => {
         expect(() => checked({ ...plugin, tool: { owns: step, command: step, options: ['out-dir'] } })).toThrow(
             `crossbind: ${where}'s tool.options is no list of the names of the options its build takes, as JavaScript writes them, as ['mode', 'outDir'].`,
         );
-        expect(() => checked({ ...plugin, tool: { owns: step, command: step, previews: 'yes' } })).toThrow(`crossbind: ${where}'s tool.previews is no boolean.`);
+        expect(() => checked({ ...plugin, tool: { owns: step, command: step, previews: 'yes' } })).toThrow(`crossbind: ${where}'s tool.previews is neither a boolean nor a function.`);
     });
 
     test('stops on a mix of the two pairs, half of one, or a step that is no function', () => {

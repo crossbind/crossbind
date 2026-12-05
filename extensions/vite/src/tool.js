@@ -22,14 +22,21 @@ function cliBesideEntry(require, packageDir) {
     }
 }
 
+// The manifest of the package vite resolves to in the project, or null where it has none.
+function viteManifest(require) {
+    try {
+        return require.resolve('vite/package.json');
+    } catch {
+        return null;
+    }
+}
+
 // The vite command of the package vite resolves to in the project. A workspace can map vite to a package of Vite's API
 // alone, as vite-plus maps it to vite-plus-core, which keeps Vite's CLI beside its entry.
 function viteCli(project) {
     const require = createRequire(path.join(project, 'package.json'));
-    let manifestPath;
-    try {
-        manifestPath = require.resolve('vite/package.json');
-    } catch {
+    const manifestPath = viteManifest(require);
+    if (!manifestPath) {
         throw new Error("crossbind: crossbind app builds the app's page with the project's Vite, which the project does not have. Add vite to it, with crossbind() among its config's plugins, as the desktop-app template has them.");
     }
     const { name, version, bin } = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -41,11 +48,30 @@ function viteCli(project) {
     return cli;
 }
 
+// Whether a Vite takes a preview: 8.1 brought server.ws, 8.0 the console's forwarding, which a preview's page and
+// terminal take.
+function isPreviewable(version) {
+    const [major, minor] = String(version).split('.').map((part) => Number.parseInt(part, 10));
+    return major > 8 || (major === 8 && minor >= 1);
+}
+
+// A preview on the project's Vite, which it checks first: the preview names it by its version, and its build writes the
+// page into the folder given, emptied first.
+function previews({ project }) {
+    const manifestPath = viteManifest(createRequire(path.join(project, 'package.json')));
+    if (!manifestPath) throw new Error("crossbind: crossbind app preview runs the project's Vite, which the project does not have: add vite to it.");
+    const { name, version } = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    if (!isPreviewable(version)) {
+        throw new Error(`crossbind: crossbind app preview needs Vite 8.1 or later, and this project has ${name === 'vite' ? '' : `${name} `}${version}: update vite.`);
+    }
+    return { name: `Vite ${version}`, buildArgs: (dir) => ['--outDir', dir, '--emptyOutDir'] };
+}
+
 // What crossbind app runs: `vite` for dev, `vite build` for a build, each with the command line's other options. Vite's
 // dev server opens the app itself, and takes crossbind app preview.
 export default Object.freeze({
     owns: ({ project }) => CONFIGS.some((name) => fs.existsSync(path.join(project, name))),
     command: (action, args, { project }) => ({ script: viteCli(project), args: action === 'build' ? ['build', ...args] : args }),
     options: BUILD_OPTIONS,
-    previews: true,
+    previews,
 });

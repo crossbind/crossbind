@@ -1,4 +1,4 @@
-// What a preview cannot run, which crossbind app preview finds before Vite starts, each stopping it by its name; and
+// What a preview cannot run, which crossbind app preview finds before the tool starts, each stopping it by its name; and
 // what belongs to the app's identity, which it names and runs.
 
 // The extensions the crossbind app carries beside crossbind's own, which the protocol's number fixes.

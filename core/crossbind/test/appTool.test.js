@@ -4,7 +4,9 @@ import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const holder = { integrations: [], session: null, published: [], served: [] };
+const holder = {
+    integrations: [], session: null, published: [], served: [], previewed: [],
+};
 const appState = { config: { paths: { project: '/project', native: [] }, app: {} } };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
 vi.mock('../src/state/index.js', () => ({ default: appState }));
@@ -23,6 +25,10 @@ vi.mock('../src/integration/api.js', () => ({
 vi.mock('../src/actions/appServedSession.js', () => ({
     default: async (run) => {
         holder.served.push(run);
+        return 0;
+    },
+    runServedPreview: async (run) => {
+        holder.previewed.push(run);
         return 0;
     },
 }));
@@ -127,6 +133,14 @@ describe('a run of the tool', () => {
 
         expect(code).toBe(0);
         expect(holder.published).toEqual([[upath.join(project, 'out'), { apps: upath.join(project, 'dist') }, 'ios']]);
+    });
+
+    test("puts no page into the apps in a preview's build, which is the tool's own alone", async () => {
+        const code = await runTool(exportingTool(0), 'build', [], { ...process.env, CROSSBIND_APP_PLATFORM: 'ios' }, { isPreview: true });
+
+        expect(code).toBe(0);
+        expect(fs.existsSync(upath.join(project, 'out'))).toBe(true);
+        expect(holder.published).toEqual([]);
     });
 
     test('puts no page into the apps when the build failed', async () => {
@@ -270,6 +284,35 @@ describe("a dev run of a tool whose dev server leaves the app to crossbind's own
             [watcher, [], { ...env, CROSSBIND_APP_DEV: '1' }],
         ]);
         expect(process.env.CROSSBIND_APP_PLATFORM).toBe('macos');
+    });
+
+    test("starts a preview's dev server on the loopback's port the preview names, with no app session, and gives its exit code", async () => {
+        const port = await freePort();
+        const server = servingTool({ exit: { code: 0, afterMs: 300 } });
+        holder.session = () => {
+            throw new Error('no session in a preview');
+        };
+
+        const code = await runTool(server.owner, 'dev', ['--mode', 'development'], process.env, { server: { port, host: '127.0.0.1' } });
+
+        expect(code).toBe(0);
+        expect(server.args()).toEqual(['dev', '--port', String(port), '--host', '127.0.0.1', '--mode', 'development']);
+    });
+
+    test("serves a preview of app.build's command, or of a tool that watches alone, on crossbind's own page server, as no app's dev run", async () => {
+        appState.config.app = { build: ['node', 'build.mjs'] };
+        const env = { PATH: process.env.PATH };
+        const server = { port: 4100, host: '127.0.0.1' };
+        const command = appTool(project);
+        holder.previewed.length = 0;
+        holder.served.length = 0;
+
+        expect(await runTool(command, 'dev', ['--mode', 'x'], env, { server })).toBe(0);
+
+        expect(holder.previewed).toEqual([{
+            owner: command, args: ['--mode', 'x'], env, server,
+        }]);
+        expect(holder.served).toEqual([]);
     });
 
     test("refuses options a tool's own watch would not take, naming them, before any session", () => {

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 // The config names Rspack's CLI and webpack's look for, one of which a project whose page either builds with crossbind()
@@ -26,6 +27,19 @@ function cliOf({ project, binOf }) {
     return script;
 }
 
+// The tool a preview names, Rspack or webpack by the version of its core the project has, and the folder its build
+// writes the page into for --cloud.
+function previews({ project }) {
+    const [name, packageName] = has(project, RSPACK_CONFIGS) ? ['Rspack', '@rspack/core'] : ['webpack', 'webpack'];
+    let version;
+    try {
+        ({ version } = createRequire(path.join(project, 'package.json'))(`${packageName}/package.json`));
+    } catch {
+        throw new Error(`crossbind: crossbind app preview runs the project's ${name}, which the project does not have: add ${packageName} to it.`);
+    }
+    return { name: `${name} ${version}`, buildArgs: (dir) => ['--output-path', dir] };
+}
+
 // What crossbind app runs: the CLI's `serve` for dev, on the port and host crossbind's own session opens the app on, and
 // its `build` for a build, each with the command line's other options. The dev server builds for development, which
 // webpack's serve does only where the config says so, unless the command line names another mode, which comes later.
@@ -34,4 +48,5 @@ export default Object.freeze({
     command: (action, args, context) => ({ script: cliOf(context), args: action === 'build' ? ['build', ...args] : ['serve', '--mode', 'development', ...args] }),
     options: BUILD_OPTIONS,
     devArgs: ({ port, host }) => ['--port', String(port), ...(host ? ['--host', host] : [])],
+    previews,
 });

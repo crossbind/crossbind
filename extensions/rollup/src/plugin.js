@@ -35,7 +35,8 @@ export default function rollupPlugin(api) {
     // none, which leaves the code of the others out of the build: under plain Rollup the expression becomes its value.
     function platformRead(code) {
         if (isVite || !code.includes(PLATFORM)) return null;
-        platform ??= api.app ? JSON.stringify(api.app.platform) : (api.pageApi() && 'undefined') || null;
+        // A preview's page reads the device's as it runs.
+        platform ??= api.preview?.platform ?? (api.app ? JSON.stringify(api.app.platform) : (api.pageApi() && 'undefined') || null);
         return platform ? { code: code.replace(PLATFORM_READ, platform), map: null } : null;
     }
 
@@ -58,6 +59,8 @@ export default function rollupPlugin(api) {
                 return { id: source, external: true };
             }
             await ready();
+            // A preview's page takes crossbind/app from the crossbind app on the device; Vite's takes it first itself.
+            if (api.preview && (source === 'crossbind/app' || source === 'crossbind/app/core')) return api.preview.moduleFile();
             if (source === 'crossbind/app') {
                 const pageApi = api.pageApi();
                 if (pageApi) return pageApi;
@@ -96,8 +99,11 @@ export default function rollupPlugin(api) {
         },
         async writeBundle(outputOptions) {
             await ready();
+            const outDir = () => outputOptions.dir ?? p.dirname(outputOptions.file);
+            // crossbind app preview serves the page, or uploads it, from where the build wrote it.
+            if (api.preview && !isVite) api.preview.served(outDir());
             if (!api.app) return;
-            const dir = outputOptions.dir ?? p.dirname(outputOptions.file);
+            const dir = outDir();
             if (api.app.isDev) api.app.served(dir);
             else await api.app.publish(dir);
         },
