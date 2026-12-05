@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-test-home-'));
+
 export default defineConfig({
     // The app host package's scripts import crossbind's runtime modules the way buildApp bundles them.
     resolve: {
@@ -25,8 +27,9 @@ export default defineConfig({
         // crossbind login: no one signs in to a cloud at this address.
         env: {
             // Nor their home: crossbind keeps this machine's files in ~/.crossbind and deletes the caches earlier releases
-            // left there, so the suite gets a home of its own.
-            HOME: fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-test-home-')),
+            // left there, so the suite gets a home of its own, which Windows reads from USERPROFILE.
+            HOME,
+            USERPROFILE: HOME,
             CROSSBIND_RUNNER: '',
             CROSSBIND_REMOTE_URL: '',
             CROSSBIND_REMOTE_URL_WEB: '',
