@@ -45,7 +45,7 @@ module.exports = defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: `npx serve -c ./serve.json -l ${port}`,
+    command: `serve -c ./serve.json -l ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
   },

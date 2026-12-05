@@ -6,7 +6,8 @@ const { defineConfig, devices } = require('@playwright/test');
  */
 module.exports = defineConfig({
   testDir: './e2e',
-  timeout: 30 * 1000,
+  // Long enough for the expect's wait: a first dev compile with a cold cache took 46 s on Windows.
+  timeout: 60 * 1000,
   expect: {
     timeout: 50000,
   },
