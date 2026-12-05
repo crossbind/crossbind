@@ -124,6 +124,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | callback | 콜백 |
 | Changelog | 변경 로그 |
 | certificate, certificate signing request (CSR) | 인증서, 인증서 서명 요청(CSR) |
+| check (one `crossbind doctor` runs); it passes | 검사; 통과: 「통과하면」 (VS Code, GitHub Docs) |
 | checksum | 체크섬 |
 | chroma subsampling | 크로마 서브샘플링 |
 | client component (React) | 클라이언트 컴포넌트 |
@@ -165,6 +166,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | exception | 예외 |
 | executable | 실행 파일 |
 | execution alias (a Windows app's) | 실행 별칭 |
+| exit code | 종료 코드 (VS Code) |
 | export compliance (App Store Connect) | 수출 규정 준수 |
 | extension | 확장, as VS Code and Microsoft's terminology name them (ko.react.dev's 확장 프로그램 is a browser's add-on) |
 | fail closed | 실패하면 차단하다 |
@@ -326,6 +328,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | variadic | 가변 인자 |
 | variant (a port's) | 변형 |
 | viewshed | 가시권 |
+| warning; problem (what a check finds) | 경고; 문제 (VS Code) |
 | warranty | 보증 |
 | watch (files, a dev server's) | 감시하다 |
 | well-formed (XML) | 올바른 형식: 올바른 형식의 XML |

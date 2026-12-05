@@ -145,6 +145,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | callback | دالة رد النداء (callback) عند أول ذكر |
 | Changelog | سجل التغييرات |
 | certificate, certificate signing request (CSR) | شهادة (Microsoft)، طلب توقيع الشهادة (CSR) |
+| check (one `crossbind doctor` runs); it passes | فحص؛ «عند النجاح» (Android Developers) |
 | checksum | المجموع الاختباري (Microsoft) |
 | chroma subsampling | الاختزال اللوني (chroma subsampling) عند أول ذكر |
 | client component (React) | مكوّن العميل (client component) |
@@ -173,6 +174,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | enum | التعداد (enum): «التعداد `GEOSBufCapStyles`» |
 | exception | استثناء (Microsoft) |
 | executable | ملف تنفيذي، والجمع ملفات تنفيذية |
+| exit code | رمز: «ينتهي برمز 1»، as the page says of `licenses --check` |
 | extension | ملحق (Microsoft)، والجمع ملحقات |
 | feature (a GIS vector record) | معلم، والجمع معالم |
 | flag (compiler) | علامة (flag) عند أول ذكر (Microsoft: علامة) |
@@ -310,6 +312,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | variadic | متغيّر عدد الوسائط |
 | variant (a port's) | متغيّر (variant) |
 | viewshed | نطاق الرؤية |
+| warning; problem (what a check finds) | تحذير؛ مشكلة (Android Developers) |
 | warranty | ضمان (Microsoft) |
 | well-formed (XML) | سليم البنية |
 | worker, worker mode | العامل (worker)، وضع العامل |

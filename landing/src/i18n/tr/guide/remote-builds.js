@@ -5,7 +5,7 @@ export default {
     'Run the toolchain steps on crossbind cloud or on a runner of your own instead of the local Docker.':
         "Araç zinciri adımlarını yerel Docker yerine crossbind cloud'da ya da kendi çalıştırıcınızda çalıştırın.",
     'Each toolchain step of a build (compile, link, bindings, cargo, Conan) normally runs in a pinned Docker image on your machine. With `RUNNER=REMOTE` those steps run on a runner instead, crossbind cloud or one of your own, and your machine needs no Docker.':
-        "Bir derlemenin her araç zinciri adımı (derleme, bağlama, binding'ler, cargo, Conan) normalde makinenizdeki sabitlenmiş bir Docker imajında çalışır. `RUNNER=REMOTE` ile bu adımlar bunun yerine bir çalıştırıcıda, crossbind cloud'da ya da sizin bir çalıştırıcınızda çalışır; makinenizde Docker gerekmez.",
+        "Bir derlemenin her araç zinciri adımı (derleme, bağlama, binding'ler, cargo, Conan) normalde makinenizdeki sabitlenmiş bir Docker imajında çalışır. `RUNNER=REMOTE` ile bu adımlar bunun yerine bir çalıştırıcıda (runner), crossbind cloud'da ya da sizin bir çalıştırıcınızda çalışır; makinenizde Docker gerekmez.",
     'When it helps':
         'Ne zaman işe yarar',
     '**A machine without Docker.** The build runs as usual; only its toolchain steps run elsewhere.':

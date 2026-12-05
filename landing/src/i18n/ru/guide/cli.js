@@ -16,10 +16,12 @@ export default {
     'deletes the dependencies built from source': 'удаляет зависимости, собранные из исходников',
     'manages the toolchain containers': 'управляет контейнерами тулчейнов',
     'starts, removes or scaffolds build runners': 'запускает, удаляет или создаёт раннеры сборки',
+    'checks this machine and the project for what a build needs':
+        'проверяет, есть ли у этой машины и проекта всё, что нужно для сборки',
     'your crossbind cloud account': 'ваш аккаунт crossbind cloud',
     'the machine settings in `~/.crossbind/config.json`': 'настройки машины в `~/.crossbind/config.json`',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Запускайте его из скрипта пакета или через `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` и `--version` (`-V`) работают где угодно; остальным командам нужен проект в текущей папке. `--help` после команды перечисляет её параметры. Задайте `DEBUG=1`, чтобы увидеть полную ошибку при сбое.',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        'Запускайте его из скрипта пакета или через `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` и `--version` (`-V`) работают где угодно; остальным командам нужен проект в текущей папке. `--help` после команды перечисляет её параметры. Задайте `DEBUG=1`, чтобы увидеть полную ошибку при сбое.',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32` или `host`\u00a0— десктопная платформа этой машины.',
@@ -137,6 +139,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`init` только для `cloudflare`: от 1 до 4 vCPU.',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         'Как сборки используют раннер: [Удалённые сборки](/guide/remote-builds/#own-runner).',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'Проверяет, есть ли у этой машины и у проекта в текущей папке всё, что нужно для сборок crossbind: Node; Docker или раннеры из `RUNNER=REMOTE`; на Mac\u00a0— Xcode, CMake и `@crossbind/bridge-tools`; загружаются ли конфигурация и расширения проекта; а для приложения\u00a0— его инструмент, `adb` и то, что нужно каждому установщику. Расширение может добавить свои проверки: например, `@crossbind/extension-conan` проверяет `conan` из `PATH`.',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        'Каждая проверка выводит строку: `✓`, если она пройдена, `!` для предупреждения, из-за которого останавливаются некоторые сборки, или `✗` для проблемы, из-за которой останавливается сборка, вместе с тем, что делать. При проблеме команда завершается с кодом выхода 1. Она ничего не спрашивает и ничего не меняет, поэтому её можно запускать и в CI; вне проекта она проверяет только машину. Для магазинов приложений и ключей, которыми подписывается приложение, запустите `crossbind app store` и `crossbind app key`.',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'Выполняет вход в crossbind cloud: введите выведенный код на crossbind.dev/device, войдя там через GitHub или Apple, затем наберите число, которое показывает страница, поэтому нужен терминал. Токен хранится в `~/.crossbind/credentials.json`.',

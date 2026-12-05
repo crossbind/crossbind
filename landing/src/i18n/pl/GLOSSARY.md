@@ -121,6 +121,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | callback | funkcja zwrotna (pl.react.dev; Vue's Polish docs 24 of 57), with (callback) on a page's first use |
 | Changelog | Lista zmian |
 | certificate, certificate signing request (CSR) | certyfikat (Microsoft), żądanie podpisania certyfikatu (CSR), for which Microsoft has no entry |
+| check (one `crossbind doctor` runs); it passes | kontrola; kończy się powodzeniem (VS Code) |
 | checksum | suma kontrolna (Microsoft) |
 | chroma subsampling | podpróbkowanie chrominancji; (chroma subsampling) on first use |
 | client component (React) | komponent kliencki (client component) |
@@ -148,6 +149,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | enum | typ wyliczeniowy: "typ wyliczeniowy `GEOSBufCapStyles`" |
 | exception | wyjątek (Microsoft) |
 | executable | plik wykonywalny (Microsoft); program where the page means what runs |
+| exit code | kod zakończenia (VS Code) |
 | extension | rozszerzenie (Microsoft; Firefox 56 of 75) |
 | feature (a GIS vector record) | obiekt (QGIS) |
 | flag (compiler) | flaga (Microsoft) |
@@ -285,6 +287,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | variadic | ze zmienną liczbą argumentów (Microsoft) |
 | variant (a port's) | wariant (Microsoft) |
 | viewshed | pole widzenia (QGIS) |
+| warning; problem (what a check finds) | ostrzeżenie; problem (VS Code) |
 | warranty | gwarancja: "BEZ JAKIEJKOLWIEK GWARANCJI" |
 | well-formed (XML) | poprawnie sformułowany (Microsoft) |
 | worker, worker mode | worker (m), workera, workery, as developers say it; worker mode: tryb worker |

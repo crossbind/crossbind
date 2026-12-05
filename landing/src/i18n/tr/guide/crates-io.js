@@ -9,7 +9,7 @@ export default {
     'What you need':
         'Gerekenler',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
-        "[Rust](/guide/rust/#setup) için gerekenlerin aynısı: varsayılan Docker çalıştırıcısıyla makinenizde Rust yalnızca iOS ve macOS derlemeleri için gerekir. Bir crate'in ilk derlemesi crates.io'ya ulaşmak için ağ bağlantısı ister.",
+        "[Rust](/guide/rust/#setup) için gerekenlerin aynısı: varsayılan Docker çalıştırıcısıyla (runner) makinenizde Rust yalnızca iOS ve macOS derlemeleri için gerekir. Bir crate'in ilk derlemesi crates.io'ya ulaşmak için ağ bağlantısı ister.",
     'Declare the crate':
         "Crate'i bildirin",
     'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':

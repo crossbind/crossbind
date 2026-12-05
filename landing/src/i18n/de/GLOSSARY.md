@@ -122,6 +122,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Changelog | Änderungsprotokoll (das) |
 | certificate, certificate signing request (CSR) | Zertifikat, Zertifikatsignieranforderung (CSR) |
 | check (a run that checks) | Prüfung (die), Prüfungen: "Es läuft immer nur eine Prüfung oder Installation" |
+| check (one `crossbind doctor` runs); it passes | Prüfung; bestehen: "wenn sie bestanden ist" (GitHub Docs, VS Code) |
 | checksum | Prüfsumme |
 | chroma subsampling | Farbunterabtastung; (Chroma-Subsampling) on first use |
 | chunk (PNG) | Chunk (der), Chunks |
@@ -179,6 +180,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | exception | Ausnahme |
 | executable | ausführbare Datei |
 | execution alias (a Windows app's) | Ausführungsalias |
+| exit code | Exit-Code, as the CLI page writes it (VS Code: Exitcode) |
 | export compliance (App Store Connect) | Exportkonformität |
 | extension | Erweiterung |
 | fail closed | im Zweifel ablehnen: "lehnt im Zweifel ab" |
@@ -393,6 +395,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | vertex | Stützpunkt (der), Stützpunkte: "Voronoi-Diagramm der Stützpunkte" |
 | viewer | Viewer (der), Viewer: "Ein Kachel-Viewer" |
 | viewshed | Sichtbereich |
+| warning; problem (what a check finds) | Warnung; Problem (VS Code) |
 | warranty | Gewährleistung |
 | wasm file | wasm-Datei (die), wasm-Dateien |
 | watch (files, a dev server's) | überwachen |

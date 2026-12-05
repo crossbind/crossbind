@@ -93,7 +93,7 @@ export default {
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':
         'Bir hedefin etkin olup olmadığını denetleyen, varsayılan olarak çıktısının var olup olmadığına bakan kontrolün yerine geçer.',
     'Machine settings (runner, Xcode team, local wasi-sdk) live in `~/.crossbind/config.json`, never in the project config. When more than one layer can change a setting, use the highest one: see the [override hierarchy](/guide/architecture/#overrides).':
-        'Makine ayarları (çalıştırıcı, Xcode ekibi, yerel wasi-sdk) proje yapılandırmasında değil, `~/.crossbind/config.json` içinde durur. Bir ayarı birden fazla katman değiştirebiliyorsa en üsttekini kullanın: bkz. [geçersiz kılma hiyerarşisi](/guide/architecture/#overrides).',
+        'Çalıştırıcı (runner), Xcode ekibi ve yerel wasi-sdk gibi makine ayarları proje yapılandırmasında değil, `~/.crossbind/config.json` içinde durur. Bir ayarı birden fazla katman değiştirebiliyorsa en üsttekini kullanın: bkz. [geçersiz kılma hiyerarşisi](/guide/architecture/#overrides).',
     'Not in this file: runtime options':
         'Bu dosyada değil: çalışma zamanı seçenekleri',
     '`useWorker: true` in `crossbind.config.js` does nothing. Runtime options go to `initNative`:':

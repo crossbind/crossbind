@@ -16,10 +16,12 @@ export default {
     'deletes the dependencies built from source': 'exclui as dependências compiladas a partir do código-fonte',
     'manages the toolchain containers': 'gerencia os contêineres da toolchain',
     'starts, removes or scaffolds build runners': 'inicia, remove ou gera executores de compilação',
+    'checks this machine and the project for what a build needs':
+        'verifica se esta máquina e o projeto têm o que uma compilação precisa',
     'your crossbind cloud account': 'a sua conta do crossbind cloud',
     'the machine settings in `~/.crossbind/config.json`': 'as configurações locais de `~/.crossbind/config.json`',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'Rode-o a partir de um script do pacote ou com `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` e `--version` (`-V`) funcionam em qualquer lugar; os outros comandos precisam de um projeto na pasta atual. `--help` depois de um comando lista as opções dele. Defina `DEBUG=1` para ver o erro completo de uma falha.',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        'Rode-o a partir de um script do pacote ou com `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` e `--version` (`-V`) funcionam em qualquer lugar; os outros comandos precisam de um projeto na pasta atual. `--help` depois de um comando lista as opções dele. Defina `DEBUG=1` para ver o erro completo de uma falha.',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, ou `host` para a plataforma de desktop desta máquina.',
@@ -137,6 +139,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`init` só para `cloudflare`: de 1 a 4 vCPUs.',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         'Como as compilações usam um executor: [Compilações remotas](/guide/remote-builds/#own-runner).',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'Verifica se esta máquina e o projeto da pasta atual têm o que as compilações do crossbind precisam: Node; Docker, ou os executores de `RUNNER=REMOTE`; em um Mac, Xcode, CMake e `@crossbind/bridge-tools`; se a configuração e as extensões do projeto carregam; e, em um app, a ferramenta dele, `adb` e o que cada instalador precisa. Uma extensão pode adicionar verificações próprias; por exemplo, `@crossbind/extension-conan` verifica o `conan` do `PATH`.',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        'Cada verificação imprime uma linha: `✓` quando é aprovada, `!` para um aviso, que interrompe algumas compilações, ou `✗` para um problema, que interrompe uma compilação, com o que fazer. Ele sai com o código de saída 1 quando há um problema. Não pergunta nada e não muda nada, então a CI também pode rodá-lo; fora de um projeto, verifica só a máquina. Para as lojas e as chaves que assinam o app, rode `crossbind app store` e `crossbind app key`.',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'Entra no crossbind cloud: digite o código impresso em crossbind.dev/device, conectado lá com o GitHub ou com a Apple, e depois digite o número que a página mostra; por isso, precisa de um terminal. O token fica guardado em `~/.crossbind/credentials.json`.',

@@ -9,7 +9,7 @@ export default {
     'Setup':
         'Kurulum',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
-        "Varsayılan Docker çalıştırıcısıyla web, Android, Linux ve Windows derlemeleri makinenizde Rust gerektirmez: cargo, araç zinciri imajında çalışır. iOS ve macOS derlemeleri cargo'yu Mac'inizde çalıştırır, `RUNNER=LOCAL` altında her derlemenin yaptığı gibi; bu yüzden bunlar için `cargo` ve platform hedefleri gerekir. Değişmeyen kod yeniden derlenmez.",
+        "Varsayılan Docker çalıştırıcısıyla (runner) web, Android, Linux ve Windows derlemeleri makinenizde Rust gerektirmez: cargo, araç zinciri imajında çalışır. iOS ve macOS derlemeleri cargo'yu Mac'inizde çalıştırır, `RUNNER=LOCAL` altında her derlemenin yaptığı gibi; bu yüzden bunlar için `cargo` ve platform hedefleri gerekir. Değişmeyen kod yeniden derlenmez.",
     'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
         'Binding katmanı tek bir geliştirme bağımlılığıdır. Vite, Rollup, Webpack ve React Native eklentileri onu zaten getirir; bu yüzden çoğu projede zaten vardır:',
     'Two limits':

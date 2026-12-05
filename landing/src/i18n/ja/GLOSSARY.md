@@ -106,6 +106,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | callback | コールバック |
 | Changelog | 変更履歴 |
 | certificate, certificate signing request (CSR) | 証明書、証明書署名要求（CSR） |
+| check (one `crossbind doctor` runs); it passes | チェック；成功：「成功すれば」（VS Code、GitHub Docs） |
 | checksum | チェックサム |
 | chroma subsampling | クロマサブサンプリング |
 | client component (React) | クライアントコンポーネント |
@@ -140,6 +141,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | exception | 例外 |
 | executable | 実行可能ファイル |
 | execution alias (a Windows app's) | 実行エイリアス |
+| exit code | 終了コード（VS Code） |
 | export compliance (App Store Connect) | 輸出コンプライアンス |
 | extension | 拡張機能 |
 | fail closed | 安全側に倒れて失敗する |
@@ -288,6 +290,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | variadic | 可変長引数 |
 | variant (a port's) | バリアント |
 | viewshed | 可視領域 |
+| warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 保証 |
 | watch (files, a dev server's) | 監視する |
 | well-formed (XML) | 整形式 |

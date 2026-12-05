@@ -15,10 +15,12 @@ export default {
     'deletes the dependencies built from source': 'ソースからビルドした依存関係を削除する',
     'manages the toolchain containers': 'ツールチェーンのコンテナーを管理する',
     'starts, removes or scaffolds build runners': 'ビルドのランナーを起動、削除、または生成する',
+    'checks this machine and the project for what a build needs':
+        'ビルドに必要なものがこのマシンとプロジェクトにそろっているかをチェックする',
     'your crossbind cloud account': 'crossbind cloud のアカウント',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json` のマシンの設定',
-    'Run it from a package script or with `npx crossbind`. `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
-        'パッケージのスクリプトから、または `npx crossbind` で実行します。`login`、`logout`、`usage`、`account`、`config`、`--version`（`-V`）はどこでも動きますが、ほかのコマンドには現在のフォルダーにプロジェクトが必要です。コマンドの後に `--help` を付けると、そのオプションが一覧表示されます。失敗したときのエラーの全体を見るには、`DEBUG=1` を設定します。',
+    'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
+        'パッケージのスクリプトから、または `npx crossbind` で実行します。`doctor`、`login`、`logout`、`usage`、`account`、`config`、`--version`（`-V`）はどこでも動きますが、ほかのコマンドには現在のフォルダーにプロジェクトが必要です。コマンドの後に `--help` を付けると、そのオプションが一覧表示されます。失敗したときのエラーの全体を見るには、`DEBUG=1` を設定します。',
     build: 'build',
     "`wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`, or `host` for this machine's desktop platform.":
         '`wasm`、`wasi`、`android`、`ios`、`darwin`、`linux`、`linuxmusl`、`win32`、またはこのマシンのデスクトップのプラットフォームを表す `host`。',
@@ -132,6 +134,11 @@ export default {
     '`init` for `cloudflare` only: 1 to 4 vCPUs.': '`cloudflare` 向けの `init` のみ：1～4 vCPU。',
     'How builds use a runner: [Remote builds](/guide/remote-builds/#own-runner).':
         'ビルドがランナーを使う方法：[リモートビルド](/guide/remote-builds/#own-runner)。',
+    doctor: 'doctor',
+    "Checks this machine and the project in the current folder for what crossbind's builds need: Node; Docker, or the runners of `RUNNER=REMOTE`; on a Mac, Xcode, CMake and `@crossbind/bridge-tools`; whether the project's config and extensions load; and for an app, its tool, `adb` and what each installer needs. An extension can add checks of its own, as `@crossbind/extension-conan` checks the `conan` on the `PATH`.":
+        'crossbind のビルドに必要なものが、このマシンと現在のフォルダーのプロジェクトにそろっているかをチェックします。対象は Node、Docker（または `RUNNER=REMOTE` のランナー）、Mac では Xcode、CMake、`@crossbind/bridge-tools`、プロジェクトの設定と拡張機能が読み込めるか、アプリではそのツール、`adb`、各インストーラーに必要なものです。拡張機能は独自のチェックを加えられます。たとえば `@crossbind/extension-conan` は `PATH` 上の `conan` をチェックします。',
+    'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
+        'チェックごとに 1 行を表示します。成功すれば `✓`、一部のビルドを止める警告なら `!`、ビルドを止める問題なら `✗` で、警告と問題には対処法が添えられます。問題があれば終了コード 1 で終了します。何も尋ねず何も変更しないので、CI でも実行できます。プロジェクトの外ではマシンだけをチェックします。ストアとアプリに署名する鍵については、`crossbind app store` と `crossbind app key` を実行してください。',
     'login, logout, usage, account': 'login, logout, usage, account',
     'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
         'crossbind cloud にサインインします：表示されたコードを、GitHub か Apple でサインインした crossbind.dev/device で入力し、ページに表示される番号をターミナルで入力するので、ターミナルが必要です。トークンは `~/.crossbind/credentials.json` に保存されます。',

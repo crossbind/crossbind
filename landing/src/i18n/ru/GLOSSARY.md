@@ -116,6 +116,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | callback | колбэк (ru.react.dev, MDN) |
 | Changelog | Список изменений |
 | certificate, certificate signing request (CSR) | сертификат, запрос на подпись сертификата (CSR) |
+| check (one `crossbind doctor` runs); it passes | проверка; пройдена (VS Code, GitHub Docs) |
 | checksum | контрольная сумма |
 | chroma subsampling | субдискретизация цветности |
 | client component (React) | клиентский компонент |
@@ -143,6 +144,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | enum | перечисление (enum) |
 | exception | исключение |
 | executable | исполняемый файл |
+| exit code | код выхода (VS Code) |
 | extension | расширение |
 | feature (a GIS vector record) | объект |
 | flag (compiler) | флаг |
@@ -280,6 +282,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | variadic | с переменным числом аргументов |
 | variant (a port's) | вариант |
 | viewshed | зона видимости |
+| warning; problem (what a check finds) | предупреждение; проблема (VS Code) |
 | warranty | гарантия |
 | well-formed (XML) | правильно сформированный |
 | worker, worker mode | worker (м.), in Latin and with no ending, as MDN's Web Workers guide writes it: "в потоке worker", "режим worker" |

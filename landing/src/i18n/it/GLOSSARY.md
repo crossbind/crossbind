@@ -114,6 +114,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | certification (a store’s) | certificazione (f) |
 | Changelog | Note di rilascio (f, pl): the page, the navbar's item and the links to it |
 | certificate, certificate signing request (CSR) | certificato (m), richiesta di firma del certificato (f) (CSR) |
+| check (one `crossbind doctor` runs); it passes | controllo (m); superato: "se è superato" (VS Code) |
 | checkout (git) | checkout (m), invariable: "su un checkout appena creato" |
 | checksum | checksum (m), invariable, as Microsoft Terminology keeps it |
 | chroma subsampling | sottocampionamento della crominanza (m); (chroma subsampling) on first use |
@@ -147,6 +148,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | escape hatch | via d’uscita (f) |
 | exception | eccezione (f) |
 | executable | eseguibile (m) |
+| exit code | codice di uscita (m) (VS Code) |
 | extension | estensione (f) |
 | feature (a GIS vector record) | elemento (m), as QGIS's Italian names it: "gli elementi del layer" |
 | feature (Cargo) | feature (f), invariable: "le feature che dichiari" |
@@ -306,6 +308,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | variadic | variadico: "una funzione variadica" |
 | variant (a port's) | variante (f) |
 | viewshed | bacino visivo (m); (viewshed) on first use |
+| warning; problem (what a check finds) | avviso (m); problema (m) (VS Code) |
 | warranty | garanzia (f) |
 | webview | webview (f), invariable: "la webview di sistema" |
 | well-formed (XML) | ben formato |
