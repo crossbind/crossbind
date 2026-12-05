@@ -46,6 +46,11 @@ const TIMEOUTS = {
     e2e: 30 * MINUTE,
 };
 
+// One of the project's own bins, run with its package manager: npx misses a pnpm project's bins on Windows.
+function binRun(pm, args) {
+    return pm === 'pnpm' ? { command: 'pnpm', args: ['exec', ...args] } : { command: 'npx', args: ['--yes', ...args] };
+}
+
 function readJson(file) {
     try {
         return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -160,7 +165,8 @@ async function runTemplate(item, ctx) {
             // Expo with no attached device/Maestro: a prebuild smoke still proves the
             // config plugin generates the native project.
             if (item.key === 'mobile-reactnative-expo') {
-                const pre = await record('expo-prebuild', 'npx', ['--yes', 'expo', 'prebuild', '--no-install'], {
+                const prebuild = binRun(pm, ['expo', 'prebuild', '--no-install']);
+                const pre = await record('expo-prebuild', prebuild.command, prebuild.args, {
                     cwd: projectDir,
                     timeoutMs: TIMEOUTS.build,
                 });
@@ -180,10 +186,9 @@ async function runTemplate(item, ctx) {
         }
 
         if (item.klass === 'web' || item.klass === 'cloud') {
-            const pwArgs = ['--yes', 'playwright', 'install'];
-            if (caps.platform === 'linux') pwArgs.push('--with-deps');
+            const install = binRun(pm, ['playwright', 'install', ...(caps.platform === 'linux' ? ['--with-deps'] : [])]);
             // Browser install failures are surfaced by the e2e run itself, so don't hard-fail here.
-            await record('playwright-install', 'npx', pwArgs, { cwd: projectDir, timeoutMs: TIMEOUTS.install });
+            await record('playwright-install', install.command, install.args, { cwd: projectDir, timeoutMs: TIMEOUTS.install });
         }
 
         // Expo ships no native project (nativeFolders:false). `expo run:ios` would
@@ -191,7 +196,8 @@ async function runTemplate(item, ctx) {
         // project is guaranteed to exist before the build.
         if (item.key === 'mobile-reactnative-expo') {
             const platform = e2e.script === 'e2e:android' ? 'android' : 'ios';
-            const pre = await record('expo-prebuild', 'npx', ['--yes', 'expo', 'prebuild', '-p', platform, '--no-install'], {
+            const prebuild = binRun(pm, ['expo', 'prebuild', '-p', platform, '--no-install']);
+            const pre = await record('expo-prebuild', prebuild.command, prebuild.args, {
                 cwd: projectDir,
                 timeoutMs: TIMEOUTS.build,
             });
@@ -225,6 +231,12 @@ async function runTemplate(item, ctx) {
             env: e2eEnv,
         });
         if (!e2eRun.ok) return done('fail', `${e2e.script} failed`);
+
+        // A web template's dev server has its own Playwright config: run it too, where it is a different script.
+        if (e2e.script === 'e2e:prod' && scripts['e2e:dev'] && scripts['e2e:dev'] !== scripts['e2e:prod']) {
+            const devRun = await record('e2e:dev', pm, ['run', 'e2e:dev'], { cwd: projectDir, timeoutMs: TIMEOUTS.e2e, env: e2eEnv });
+            if (!devRun.ok) return done('fail', 'e2e:dev failed');
+        }
 
         return done('pass');
     } catch (err) {
