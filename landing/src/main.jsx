@@ -8,7 +8,8 @@ import {
     BRAND, OG_IMAGE_ALT, ogImagePath, SITE, SITE_DESCRIPTION, SITE_TITLE,
 } from './data.js';
 import {
-    directionOf, isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath, splitLanguage, translate,
+    directionOf, hreflangsOf, isTranslated, LANGUAGES, loadLanguage, loadLanguages, localizePage, localizePath, splitLanguage,
+    translate,
 } from './i18n/index.js';
 import { findSitePage } from './site-pages.js';
 import './styles.css';
@@ -52,10 +53,12 @@ function headFor(url) {
     const own = SITE + localizePath(lang, href);
     const title = page ? `${page.headTitle ?? page.title} · ${BRAND}` : translate(lang, SITE_TITLE);
     const description = page ? page.description : translate(lang, SITE_DESCRIPTION);
-    // Each language the page is in, and x-default for a reader in none of them.
+    // Each language the page is in, by its code and its catch-all, and x-default for a reader in none of them.
     const languages = LANGUAGES.filter(({ code }) => isTranslated(code, href));
     const alternates = languages.length < 2 ? [] : [
-        ...languages.map(({ code }) => ({ type: 'link', props: { rel: 'alternate', hreflang: code, href: SITE + localizePath(code, href) } })),
+        ...languages.flatMap(({ code }) => hreflangsOf(code).map((hreflang) => (
+            { type: 'link', props: { rel: 'alternate', hreflang, href: SITE + localizePath(code, href) } }
+        ))),
         { type: 'link', props: { rel: 'alternate', hreflang: 'x-default', href: SITE + href } },
     ];
 

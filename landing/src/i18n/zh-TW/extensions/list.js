@@ -1,0 +1,77 @@
+// The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
+export default {
+    Extensions: '擴充功能',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
+        'crossbind 應用程式在頁面之外需要的一切：選單、對話框、安裝程式、更新、上傳到商店。其中任何一個都可以替換，你也可以自己撰寫。',
+    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
+        'crossbind 應用程式在頁面之外需要的一切：選單、對話框、安裝程式、更新、上傳到商店。大部分會隨每個應用程式附帶；其餘的可以視需要加入。',
+    Publishing: '發布',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
+        '把 iOS 或 macOS 應用程式上傳到 App Store Connect，用於 TestFlight 和 App Review',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout':
+        '把 Android bundle 送到 Google Play 的測試群組或正式版，以草稿或分階段推出的方式發布',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API":
+        '透過 Partner Center 的送審 API，把 Windows 應用程式的 MSIX 套件和商店資訊頁送到 Microsoft Store',
+    "Puts a desktop app's installers and update on a GitHub release": '把桌面應用程式的安裝程式和更新放到 GitHub release 上',
+    'Installers and updates': '安裝程式與更新',
+    'A macOS disk image, which is also what Apple notarizes': 'macOS 磁碟映像，也是 Apple 公證的對象',
+    'A Windows setup program, which a Windows app updates itself from': 'Windows 安裝程式，Windows 應用程式也透過它自我更新',
+    'A Debian package for Linux, whose dependencies bring WebKitGTK': 'Linux 的 Debian 套件，它的依賴套件會帶入 WebKitGTK',
+    'A Linux archive, which a Linux app updates itself from': 'Linux 封存檔，Linux 應用程式透過它自我更新',
+    'A Windows zip, for those who take no setup program': 'Windows zip 檔，給不想用安裝程式的人',
+    "A Windows app's MSIX package, for the Microsoft Store or handed out signed":
+        'Windows 應用程式的 MSIX 套件，用於 Microsoft Store，或簽署後自行發送',
+    "A desktop app's own updates, each checked against its Ed25519 signature": '桌面應用程式自己的更新，每個更新都會用它的 Ed25519 簽章驗證',
+    System: '系統',
+    'Open and message dialogs everywhere, save dialogs on the desktop': '所有平台上的開啟對話框和訊息對話框，以及桌面上的儲存對話框',
+    "The app's menus and context menus, the tray icon and system notifications": '應用程式的選單和內容選單、系統匣圖示和系統通知',
+    'Opens addresses and files outside the app, shows them in the file manager, moves them to the trash':
+        '在應用程式之外開啟網址和檔案、在檔案管理員中顯示它們、把它們移到垃圾桶',
+    "The system clipboard's text, read and written whenever the system lets an app": '系統剪貼簿中的文字，只要系統允許應用程式存取，就能讀取和寫入',
+    '{summary}. Add it with `crossbind add`': '{summary}。用 `crossbind add` 加入它',
+    'Tells a desktop page when the system sleeps and wakes': '在系統進入睡眠和喚醒時通知桌面頁面',
+    "Android's Back, which a page takes while it shows what Back closes": 'Android 的返回鍵：頁面顯示可以用返回鍵關閉的內容時，會由頁面接管',
+    'Links and launches': '連結與啟動',
+    'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手機上你網站的 https 連結',
+    'The files the system opens the app with': '系統用這個應用程式開啟的檔案',
+    'Keeps a desktop app to one instance, handing later launches to the one running':
+        '讓桌面應用程式只執行一個實例，並把之後的啟動交給正在執行的那一個',
+    "The quick actions of a phone app's icon": '手機應用程式圖示的快速動作',
+    'Handoff on iOS and macOS, for the user activities the page sets and continues':
+        'iOS 和 macOS 上的「接力」，用於頁面設定和接續的使用者活動',
+    'Page behavior': '頁面行為',
+    "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
+        '載入應用程式的頁面和它列出的來源，並在瀏覽器中開啟使用者點選的其他連結',
+    'What a page may use, such as the camera and the microphone': '頁面可以使用的功能，例如相機和麥克風',
+    "The system's picker for a page's file input, on macOS and Android": '在 macOS 和 Android 上，為頁面的檔案輸入提供系統的選擇器',
+    "Where a page's downloads go, asking on macOS, iOS and Android and saving to Downloads on Linux":
+        '頁面下載的檔案存到哪裡：在 macOS、iOS 和 Android 上會詢問使用者，在 Linux 上則存到「下載」資料夾',
+    "A page's alert, confirm and prompt, as the system's dialogs": '把頁面的 alert、confirm 和 prompt 顯示成系統對話框',
+    'The paths of files dropped on a desktop page, which a web page never gets': '拖放到桌面頁面上之檔案的路徑，這是網頁永遠拿不到的',
+    "A page that behaves as an app's own view, not as a web page": '讓頁面表現得像應用程式自己的畫面，而不是網頁',
+    'Navigator.geolocation on macOS, which WKWebView leaves out': 'macOS 上的 Navigator.geolocation，WKWebView 沒有提供它',
+    'Package sources': '套件來源',
+    'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
+        '來自 ConanCenter 的 C 和 C++ 套件，每個套件都會用它所連結之目標的工具鏈建置',
+    Languages: '語言',
+    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
+        'crossbind 綁定的 Rust：.rs 檔案、cargo: 匯入、packages.cargo 和 cargo 套件',
+    Integrations: '整合',
+    "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
+        'Vite 外掛清單中的 crossbind()，用於 Web 建置、應用程式建置和預覽',
+    "crossbind() in Rollup's and Rolldown's plugin lists": 'Rollup 和 Rolldown 外掛清單中的 crossbind()',
+    "crossbind() in webpack's and Rspack's plugin lists, its loader and its dev server's middleware included":
+        'webpack 和 Rspack 外掛清單中的 crossbind()，包括它的載入器和開發伺服器的中介軟體',
+    "crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included":
+        'Rsbuild 外掛清單中的 crossbind()，包括它的開發伺服器中介軟體和標頭',
+    "crossbind() in esbuild's and Bun's plugin lists, for a web build": 'esbuild 和 Bun 外掛清單中的 crossbind()，用於 Web 建置',
+    "crossbind(config) around Metro's config, for React Native and Expo, the web's export included":
+        '包住 Metro 設定的 crossbind(config)，用於 React Native 和 Expo，包括 Web 匯出',
+    'crossbind(nextConfig) around a Next.js config, under Turbopack or webpack':
+        '包住 Next.js 設定的 crossbind(nextConfig)，適用 Turbopack 或 webpack',
+    'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
+        'React Native 和 Expo 應用程式：它們的原生模組、建置，以及 Expo 設定中的 "plugins": ["crossbind"]',
+    '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '你可以替換其中任何一個、拿掉某一個，或自己撰寫：[指南](/guide/extensions/)說明了做法。每個擴充功能都帶有 npm 關鍵字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，這些也不例外；crossbind 不會審查其他人發布的擴充功能。',
+};

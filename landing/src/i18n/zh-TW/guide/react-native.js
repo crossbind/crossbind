@@ -1,0 +1,61 @@
+// The guide's "React Native" page (src/guide/pages/react-native.js) in Chinese (Taiwan), keyed by its English.
+export default {
+    'React Native': 'React Native',
+    'Call C++ from React Native and Expo apps over JSI: install, Metro, iOS, Android and Expo.':
+        '透過 JSI 在 React Native 和 Expo 應用程式中呼叫 C++：安裝、Metro、iOS、Android 和 Expo。',
+    "On Android and iOS your C++ compiles to native libraries inside the app's Gradle and Xcode builds, and JavaScript calls them over JSI, with no WebAssembly. You import a header from a component, as on the web, and call it after `initNative()`.":
+        '在 Android 和 iOS 上，你的 C++ 會在應用程式的 Gradle 和 Xcode 建置中編譯成原生函式庫，JavaScript 透過 JSI 呼叫它們，不使用 WebAssembly。和 Web 上一樣，你在元件中匯入標頭檔，並在 `initNative()` 之後呼叫它。',
+    'Set up': '設定',
+    'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
+        '把執行階段套件安裝為依賴，讓 React Native 自動連結它們；把 `crossbind` 安裝為開發依賴。',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
+        'Android 建置需要 Docker 或[遠端執行器](/guide/remote-builds/)；iOS 建置在 Mac 上執行。兩者都需要[必要條件](/guide/quick-start/#prerequisites)中列出的行動裝置工具。在專案根目錄加入 `crossbind.config.mjs`；port 需要安裝並列出它的 `-android` 和 `-ios` 套件：',
+    'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
+        '你的 C++ 程式碼放在 `src/native` 中。在元件中匯入它的標頭檔，並在 `initNative()` 完成後呼叫它（`Native` 是 `src/native/native.h` 中的一個類別）：',
+    'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
+        '如果想從範本開始：`{create} -- my-app Mobile "React Native" "Native CLI"`，或把最後一個引數換成 `Expo`。',
+    Metro: 'Metro',
+    '`crossbind()` turns header, `.i` and `.rs` imports into JavaScript modules and writes the C++ bridge for each header while Metro bundles. Metro has no plugin list, so it wraps the config, as the outermost wrapper:':
+        '在 Metro 打包時，`crossbind()` 會把標頭檔、`.i` 和 `.rs` 匯入轉換成 JavaScript 模組，並為每個標頭檔寫出 C++ 橋接層。Metro 沒有外掛清單，所以由它作為最外層來包裝設定：',
+    'A config of your own merges inside it: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. In a monorepo, also add the workspace root to `watchFolders`, or Metro cannot resolve the workspace packages.':
+        '你自己的設定在它內部合併：`crossbind(mergeConfig(getDefaultConfig(__dirname), config))`。在 monorepo 中，還要把工作區根目錄加入 `watchFolders`，否則 Metro 無法解析工作區中的套件。',
+    iOS: 'iOS',
+    'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
+        'iOS 函式庫直接在 Mac 上用 `/Applications/Xcode.app` 中的 Xcode 建置，支援 iOS 15.1 及更新版本。安裝 pod，然後執行應用程式：',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
+        '`pod install` 會把你的 C++ 編譯進 `react-native-crossbind` pod，而 `crossbind` 建置階段會在每次 Xcode 建置之前重新建置有變更的部分。`packages.conan` 變更時，請再執行一次 `pod install`。',
+    'Xcode cannot find Node.js': 'Xcode 找不到 Node.js',
+    "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
+        '`crossbind` 建置階段會依名稱執行 `node`，使用的是 Xcode 的環境，而不是你的 shell 環境。如果在那裡找不到它，請建立一次連結：`ln -s $(which node) /usr/local/bin/node`。',
+    Android: 'Android',
+    'There is no separate step: `npm run android` builds the bridges and your C++ inside Gradle.':
+        '沒有額外的步驟：`npm run android` 會在 Gradle 中建置橋接層和你的 C++。',
+    "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
+        'ABI：`arm64-v8a` 和 `x86_64`，並依應用程式的 `reactNativeArchitectures` 縮小範圍。',
+    "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 或更新版本，這是擴充功能的 CMake 腳本所要求的。',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
+        '你的 C++ 會使用應用程式的 NDK，依應用程式的 `minSdkVersion` 編譯；應用程式未設定時為 24。port 函式庫來自 crossbind 的 Android 映像檔，已以 API 級別 33 為目標預先編譯。',
+    Expo: 'Expo',
+    "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
+        'Expo Go 無法載入你的 C++，因此應用程式需要自己的原生專案，由 `expo prebuild` 產生。在執行 prebuild 之前，安裝和上面相同的套件，把 `crossbind` 加入 `app.json` 的外掛中，並在 `crossbind.config.mjs` 中列出 React Native 擴充功能；`crossbind add @crossbind/extension-react-native` 可以一步完成安裝和列出。',
+    "During prebuild the extension sets up the iOS project for crossbind: arm64 simulators only, iOS 15.1 at least, and the UIScene lifecycle iOS 27 requires. Wrap Expo's own Metro config the same way:":
+        '在 prebuild 期間，擴充功能會為 crossbind 設定 iOS 專案：僅限 arm64 模擬器、最低 iOS 15.1，以及 iOS 27 要求的 UIScene 生命週期。用同樣的方式包裝 Expo 自己的 Metro 設定：',
+    "Expo's web build compiles the same imports to WebAssembly, single-threaded unless `target.runtime` is `'mt'`, which needs COOP/COEP headers from the host. With `react-native-web` installed, Expo's own commands do it all: `crossbind()` stages the web dependencies as Metro starts, and Expo's export carries the compiled module.":
+        "Expo 的 Web 建置會把同樣的匯入編譯成 WebAssembly，預設為單執行緒；若 `target.runtime` 為 `'mt'`，則需要主機送出 COOP/COEP 標頭。安裝了 `react-native-web` 後，Expo 自己的指令就能完成所有工作：`crossbind()` 會在 Metro 啟動時準備好 Web 依賴，Expo 的匯出結果中也會帶有編譯好的模組。",
+    'Threads and files': '執行緒與檔案',
+    "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
+        'Android 和 iOS 建置一律使用裝置自身的執行緒實現多執行緒：不需要任何標頭，`useWorker` 也不適用。`target.runtime` 只會影響 Expo 的 Web 建置。',
+    "C++ opens real files in the app's sandbox; there are no `/opfs` or `/memfs` mounts.":
+        'C++ 開啟的是應用程式沙箱中的真實檔案；沒有 `/opfs` 或 `/memfs` 掛載點。',
+    'Release builds': '發行建置',
+    "The C++ compiles inside the app's own build, so a release build needs no extra step:":
+        'C++ 會在應用程式自身的建置中編譯，因此發行建置不需要額外的步驟：',
+    Limits: '限制',
+    'React Native 0.81 or newer.': 'React Native 0.81 或更新版本。',
+    'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
+        'iOS 模擬器建置僅支援 arm64，因此需要搭載 Apple 晶片的 Mac。',
+    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        '從 port 標頭檔新匯入的函式，要等到下一次原生建置之後才能使用；在那之前，呼叫會以 `... is not bound in the native module` 失敗。',
+    '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
+        '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) 和 [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) 是完整的應用程式。',
+};

@@ -1,0 +1,71 @@
+// The zstd demo apps (src/apps/zstd.jsx) in Chinese (Taiwan), keyed by the English.
+export default {
+    file: '檔案',
+    directory: '目錄',
+    symlink: '符號連結',
+    hardlink: '硬式連結',
+    other: '其他',
+    'Per-record compressed sizes': '每筆記錄的壓縮後大小',
+    'The first {count} held-out records: raw size (outline), zstd alone (grey), zstd with the dictionary (green).':
+        '前 {count} 筆未參與訓練的記錄：原始大小（外框）、僅 zstd（灰色）、zstd 搭配字典（綠色）。',
+    'A single JSON record barely compresses: there is too little of it to learn from. Train a dictionary on a thousand records and every new record compresses about four times further. The training runs here, in this tab; none of the JavaScript zstd packages we checked can train one.':
+        '單筆 JSON 記錄幾乎壓縮不了：它的內容太少，沒有什麼可以學習。用一千筆記錄訓練一個字典，每筆新記錄就能再多壓縮大約四倍。訓練就在這個分頁中進行；我們檢查過的 JavaScript zstd 套件都無法訓練字典。',
+    'TRAIN ON': '訓練資料',
+    DICTIONARY: '字典',
+    LEVEL: '等級',
+    'Drop the content size and dictionary ID from each frame': '從每個訊框中移除內容大小和字典 ID',
+    'Train and compress': '訓練並壓縮',
+    "The records look like a public API's user objects and are generated in the module, so the numbers are the same on every machine.":
+        '這些記錄看起來像公開 API 的使用者物件，並在模組中產生，所以在每台電腦上的數字都相同。',
+    'smaller, with the dictionary': '較小，搭配字典',
+    'smaller, zstd alone': '較小，僅 zstd',
+    '{count} record, raw': '{count} 筆記錄，原始大小',
+    '{count} records, raw': '{count} 筆記錄，原始大小',
+    'zstd, one frame per record': 'zstd，每筆記錄一個訊框',
+    'zstd + the {size}-byte dictionary': 'zstd + {size} 位元組的字典',
+    'WHAT THE TRAINER KEPT': '訓練器保留的內容',
+    'Download the .zdict': '下載 .zdict',
+    'Works with `zstd -D` and every zstd binding.': '可搭配 `zstd -D` 和所有 zstd 綁定使用。',
+    'dictionary ID {id}': '字典 ID {id}',
+    'trained in {ms} ms': '訓練耗時 {ms} ms',
+    'every record decoded back byte for byte': '每筆記錄都逐位元組解碼還原',
+    'ROUND TRIP FAILED': '往返驗證失敗',
+    'Train a dictionary to compare zstd with and without it, record by record.': '訓練一個字典，逐筆比較 zstd 搭配和不搭配字典的結果。',
+    'Version two of a 1 MB dataset changes a few numbers and adds twenty records. zstd compresses it with version one as its dictionary, and the page wraps the result in RFC 9842 dcz framing: the Compression Dictionary Transport format Chrome decodes natively over HTTP.':
+        '一個 1 MB 資料集的第二版改了幾個數字，並新增了二十筆記錄。zstd 以第一版作為字典來壓縮它，頁面再把結果包裝成 RFC 9842 的 dcz 訊框格式，也就是 Chrome 能透過 HTTP 原生解碼的 Compression Dictionary Transport 格式。',
+    '{value} (fast)': '{value}（快速）',
+    '{value} (smallest)': '{value}（最小）',
+    'Long-distance matching': '長距離比對',
+    'Build the update': '產生更新',
+    'Both versions are generated in the module: v1 is 2,000 records, and v2 raises every fiftieth follower count and appends 20 records.':
+        '兩個版本都在模組中產生：v1 有 2,000 筆記錄，v2 會提高每第五十筆的追蹤者數，並附加 20 筆記錄。',
+    'to ship {size} B of v2': '即可傳送 {size} B 的 v2',
+    'smaller than zstd alone': '比僅用 zstd 更小',
+    "v2 with this browser's gzip": 'v2 使用這個瀏覽器的 gzip',
+    'v2 with zstd -{level}': 'v2 使用 zstd -{level}',
+    'v2 with zstd -{level}, v1 as the dictionary': 'v2 使用 zstd -{level}，以 v1 作為字典',
+    'dcz = 40-byte header (v1 sha-256 {sha}…) + {size}-byte zstd frame':
+        'dcz = 40 位元組的標頭（v1 sha-256 {sha}…）+ {size} 位元組的 zstd 訊框',
+    'decoded back to v2 byte for byte': '逐位元組解碼還原成 v2',
+    'VERIFY FAILED': '驗證失敗',
+    'Build the update to compare gzip, zstd, and zstd with the previous version as its dictionary.':
+        '產生更新，比較 gzip、zstd，以及以前一版作為字典的 zstd。',
+    'Open a Linux package, a backup or a dataset archive and list what is inside. zstd streams the file in 128 KB steps while the tar headers are read as they pass, so nothing is unpacked, and windows up to 1 GiB decode, far past the 32 MB that fzstd, the popular pure-JavaScript decoder, supports.':
+        '開啟 Linux 套件、備份或資料集封存檔，列出裡面的內容。zstd 以 128 KB 為一步串流處理檔案，同時在 tar 標頭經過時讀取它們，所以不會解開任何內容；視窗最大可達 1 GiB 的檔案也能解碼，遠超過熱門的純 JavaScript 解碼器 fzstd 所支援的 32 MB。',
+    'Open your own .zst': '開啟你自己的 .zst',
+    "The sample is a three-file .tar.zst the module writes itself. Your own file stays in this tab: it is mounted into the module's in-memory filesystem, never uploaded.":
+        '範例檔案是模組自己寫出的、包含三個檔案的 .tar.zst。你自己的檔案會留在這個分頁中：它會掛載到模組的記憶體內檔案系統，永遠不會上傳。',
+    window: '視窗',
+    'not stored': '未儲存',
+    'content size': '內容大小',
+    checksum: '檢查碼',
+    plain: '一般',
+    'files inside': '內含檔案',
+    'not a tar archive': '不是 tar 封存檔',
+    'Show the first 2 KB': '顯示前 2 KB',
+    'FIRST 2 KB OF {name}': '{name} 的前 2 KB',
+    'FIRST 2 KB': '前 2 KB',
+    '{size} B decoded in a stream': '以串流方式解碼了 {size} B',
+    'Open the sample, or a .zst or .tar.zst of your own, to see its frame header and what is inside.':
+        '開啟範例檔案，或你自己的 .zst 或 .tar.zst，查看它的訊框標頭和內容。',
+};

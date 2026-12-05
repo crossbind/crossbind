@@ -102,7 +102,9 @@ each with an example:
   noun in ~하기 (시작하기), and names a control by its label and what it is: 실행 버튼을 다시 누르세요; Vietnamese says
   bạn, as Microsoft's Vietnamese style guide and Vue's Vietnamese docs do, labels a button with a verb (Chạy, Sao chép)
   and names it in “ ”: Nhấn “Chạy” lần nữa; Italian says tu, as Microsoft's Italian style guide and it.react.dev do,
-  labels a button in the imperative (Esegui, Copia) and names it in « »: premi di nuovo «Esegui»;
+  labels a button in the imperative (Esegui, Copia) and names it in « »: premi di nuovo «Esegui»; Traditional Chinese
+  says 你, never 您, as MDN's Traditional Chinese guide and zh-hant.react.dev do, labels a control in a tool with the
+  bare verb (執行, 複製) and names it in 「」: 再按一次「執行」;
 - how a word for people takes grammatical gender, where the language gives it one: Spanish names people without one
   where a natural wording exists ("quienes la prueban" for testers) and takes the generic masculine elsewhere; French
   does the same and writes no point médian ("les personnes qui testent l’app"); Italian does the same, a neutral wording
@@ -119,6 +121,9 @@ each with an example:
   in Vietnamese (thư viện, trình duyệt) and the words its developers say in English as they are (file, build, package,
   cache, thread), as Microsoft's tệp, bản dựng and bộ đệm ẩn are not what they say; Italian keeps the terms it.react.dev
   keeps (hook, callback, bundler) and takes Microsoft's where its developers say them (file di intestazione, gestore);
+  Traditional Chinese writes Taiwan's words (程式碼, 檔案, 預設), never the mainland's, and takes the term MDN's
+  Traditional Chinese pages write (函式庫, 綁定, 除錯), Microsoft's only where they have none, as its 程式庫 and 繫結
+  are not what Taiwan's developers write;
 - how the language attaches its grammar to a name or an English term, and that a placeholder never takes it: word the
   sentence so `{count}` or `{name}` stands alone. Where nouns have a gender, each English term that stays takes one
   article and plural, given in the glossary: German's das Binding, die Bindings and die README. French elides de and
@@ -212,11 +217,13 @@ commit (`releasing-crossbind.md`).
 
 ## 5. Wire it up
 
-- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`, and
-  `dir: 'rtl'` where its script runs from the right), where a landing test shows: English first, then the others by
+- `landing/src/i18n/index.js`: the language in `LANGUAGES` (`code`, its name in its own language, `locale`,
+  `dir: 'rtl'` where its script runs from the right, and `catchall` where the language has pages for more than one
+  region: the hreflang its pages also answer to, for its readers in the other regions, as `zh-Hant` for `zh-TW` takes a
+  Traditional Chinese reader in Hong Kong there), where a landing test shows: English first, then the others by
   their own names as `Intl.Collator('und')` sorts them, the order of the language menu (English · Bahasa Indonesia ·
   Deutsch · Español · Français · Italiano · Português (Brasil) · Tiếng Việt · Türkçe · Русский · العربية · 한국어 · 日本語 ·
-  简体中文).
+  简体中文 · 繁體中文).
   And in `LOADERS`, quoted where the code has a region: `'zh-CN': () => import('./zh-CN/index.js')`.
 - `tooling/cloud/worker/returns.js`: the code in `PLAYGROUND_LANGUAGES`, so a sign-in from the language's playground
   comes back to it.
