@@ -12,6 +12,7 @@ import { unpackDotfiles } from './dotfiles.js';
 import { followExpoSdk } from './expo-sdk.js';
 import { extensionName, nameExtension } from './extension.js';
 import { renameInReadme } from './readme.js';
+import { binCommand, runSteps } from './next-steps.js';
 import { pkgManager } from './utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -71,25 +72,6 @@ async function ensureEmpty(dir) {
         initialValue: false,
     }));
     if (!cont) { p.cancel('Cancelled.'); process.exit(0); }
-}
-
-// Build the post-scaffold "Next steps" from the template's own scripts so we
-// never suggest a command the template doesn't define (e.g. `run dev` only
-// exists for some web/cloud templates; mobile needs platform-specific setup).
-function runSteps(entry, scripts, pm) {
-    const has = (script) => Boolean(scripts[script]);
-
-    if (entry.group === 'Mobile') {
-        const launch = `${pm} run ios   # or: ${pm} run android`;
-        if (entry.key === 'mobile-reactnative-expo') return ['npx expo prebuild', launch];
-        return ['cd ios && pod install && cd ..', launch];
-    }
-    if (entry.kind === 'lib') return [`${pm} run build`];
-    if (has('dev')) return [`${pm} run dev`];
-    if (has('start')) return has('build') ? [`${pm} run build`, `${pm} start`] : [`${pm} start`];
-    if (has('preview')) return [`${pm} run build`, `${pm} run preview`];
-    if (has('build')) return [`${pm} run build`];
-    return [];
 }
 
 // Every prompt can be preselected positionally, so CI and docs can scaffold without a TTY.
@@ -200,7 +182,7 @@ async function main() {
 
     spin.stop(`Created ${path.relative(process.cwd(), cwd) || '.'}`);
     if (expoSdkError) {
-        p.log.warn(`Could not read the current Expo versions (${expoSdkError}), so this project keeps the ones create-crossbind v${version} was built with. If the app does not start, run: npx expo install --fix`);
+        p.log.warn(`Could not read the current Expo versions (${expoSdkError}), so this project keeps the ones create-crossbind v${version} was built with. If the app does not start, run: ${binCommand(pkgManager, 'expo install --fix')}`);
     }
 
     const rel = path.relative(process.cwd(), cwd);
