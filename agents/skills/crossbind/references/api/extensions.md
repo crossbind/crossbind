@@ -1772,7 +1772,18 @@ as its config file shows; `command(action, args, { project, binOf })`, `{ script
 with Node for `dev` or `build`, with the arguments the command line gave, where `binOf(package, command)` is the script
 of a package's command as the project resolves the package, or null; `options`, the names of the options the tool's
 build takes, which no store's publisher may take, as an upload hands the build the options no publisher takes;
-`previews`, whether `crossbind app preview` runs on the tool's dev server; `devArgs({ port, host })`, for a dev
+`previews`, whether `crossbind app preview` runs on the tool: `true`, or `previews({ project, binOf })`,
+which checks the project's tool before the preview prints anything, throwing the words that stop it, as Vite's does
+for a Vite older than 8.1, and gives `{ name, buildArgs }`, either left out: the tool as the preview names it, as
+`'Vite 8.3.8'`, and `buildArgs(dir)`, the arguments that make the tool's build write the page into `dir`, emptied
+first, which `--cloud` uploads, as Vite's `['--outDir', dir, '--emptyOutDir']`; without `buildArgs`, `--cloud`
+uploads the folder the build's plugin names with `api.preview.served(dir)`, else the tool's `page` folder. A tool with
+`devArgs` or `watch`, and `app.build`'s command, runs in a preview behind crossbind's own proxy: the tool's dev server,
+or crossbind's own page server for a tool with none, listens on a port of the loopback, and the proxy, where a device
+reaches it, holds the gate, puts a script, `/__crossbind/preview.js`, first in each page's head, which sends the
+sockets and event streams the page opens to its own origin or to the tool's port to the tool under a token that only
+a page that came through the gate holds, and prints the page's console in the terminal. A tool with neither serves the
+preview on its own server, guarded with `api.preview.guard`, as Vite's does. `devArgs({ port, host })`, for a dev
 server that leaves the app to crossbind, the arguments that put it on the port crossbind picks, and on the address an
 iPhone or iPad reaches it at, where `host` is given. With `devArgs` crossbind holds the app's session in its own
 process: it opens the app once the server listens, at the server's root, and opens it anew as the native code or the
@@ -1787,7 +1798,8 @@ the page, before its next round.
 crossbind serves the page itself then, in `crossbind app dev`. `crossbind app`
 runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do.
 Vite's integration has one, which opens the app itself, and Rsbuild's, webpack's and Next's have one each, with
-`devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's or Rolldown's own. A tool that no
+`devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's or Rolldown's own. Each previews,
+and `app.build`'s command does too. A tool that no
 integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it,
 and anew at each edit in `crossbind app dev` (see [`app.md`](./app.md)).
 
@@ -1808,7 +1820,16 @@ imports to make an api of its own, as its default export does, which Metro's tra
   is true in a build crossbind's own session runs, with `CROSSBIND_APP_DEV=1`, where the plugin builds the page alone,
   with no `check()`, `build()` or `publish()`, and calls `served(dir)` once the page is written, which tells the
   session its folder. `preview`: in a preview `crossbind app preview` runs, what its dev server takes; else
-  null.
+  null. Its `server()` gives `{ listen, port, address }`, where the server listens and the address and port a device
+  reaches it at; `moduleId` and `moduleSource()` the module `crossbind/app` resolves to, and `moduleFile()` the same
+  module as a file in crossbind's build folder, which loads the page API as the page runs, for a tool that resolves an
+  import to a file alone; `platform` what the page reads of the device's platform, as code a define takes, as the
+  crossbind app sets it before a page runs; `served(dir)` tells the preview the folder a build wrote the page to, for a
+  tool with no dev server of its own and for `--cloud`; `pageApiPath` the path the
+  crossbind app answers itself; and `guard(httpServer, { logger, isSocketAllowed })` puts the gate in front of the
+  server, which answers the device that opened the preview alone, and in front of its sockets, which the device's
+  proxy does not carry: `isSocketAllowed(req)` says whether one opens, as Vite's does for one with Vite's token, which
+  only a page that came through the gate holds.
 - `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
   folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
 - `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `languages()`: the languages crossbind binds beside C

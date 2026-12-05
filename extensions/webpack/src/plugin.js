@@ -45,6 +45,7 @@ export default function webpackPlugin(api) {
             let entries = new Map();
             let schemes = [];
             let pageApi = null;
+            let previewModule = null;
             const ready = async () => {
                 if (targets) return;
                 await api.ready();
@@ -53,10 +54,13 @@ export default function webpackPlugin(api) {
                 entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
                 schemes = api.languages().flatMap((language) => language.schemes);
                 pageApi = api.pageApi();
+                // A preview's page takes crossbind/app from the crossbind app on the device, and reads the device's platform.
+                const { preview } = api;
+                if (preview) previewModule = await preview.moduleFile();
                 // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
                 // built for none, which leaves the code of the others out of the build. The first run defines it, before
                 // its first compilation.
-                const platform = api.app ? JSON.stringify(api.app.platform) : pageApi && 'undefined';
+                const platform = (preview && preview.platform) || (api.app ? JSON.stringify(api.app.platform) : pageApi && 'undefined');
                 if (platform) new compiler.webpack.DefinePlugin({ [PLATFORM]: platform }).apply(compiler);
             };
             const targetFor = (mode) => (mode === 'development' ? targets.debug : targets.release);
@@ -70,6 +74,10 @@ export default function webpackPlugin(api) {
             new compiler.webpack.NormalModuleReplacementPlugin(/./, (resource) => {
                 if (!targets) return;
                 const { request } = resource;
+                if (previewModule && (request === 'crossbind/app' || request === 'crossbind/app/core')) {
+                    resource.request = previewModule;
+                    return;
+                }
                 if (request === 'crossbind/app') {
                     if (pageApi) resource.request = pageApi;
                     return;

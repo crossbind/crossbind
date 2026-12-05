@@ -19,11 +19,12 @@ an async `setup` settles. Then:
 | `onStart` | `api.prepare(release)` again, for a rebuild |
 | `onResolve` | A `cargo:` import, a dependency's header and a Rust package's name become their files |
 | `onLoad` | Headers, `.i` modules and `.rs` files become modules (`api.transform`), watching the app's sources and the native files |
-| `onResolve` (`crossbind/app`) | The app host's page api (`api.pageApi()`), where the project has the app host |
-| `onEnd` | `api.link(release)`, and the glue beside the build's output (`outdir`, or `outfile`'s folder), or where `crossbind.config.js` names; in an app build, unless the build failed, `app.build()`, the glue there and `app.publish(dir)` in place of the link |
+| `onResolve` (`crossbind/app`) | The app host's page api (`api.pageApi()`), where the project has the app host; in a preview `crossbind/app` and `crossbind/app/core` the preview's module (`api.preview.moduleFile()`) |
+| `onEnd` | `api.link(release)`, and the glue beside the build's output (`outdir`, or `outfile`'s folder), or where `crossbind.config.js` names, which in a preview `api.preview.served(dir)` names to `crossbind app preview`; in an app build, unless the build failed, `app.build()`, the glue there and `app.publish(dir)` in place of the link |
 
 Before the hooks, `setup` defines `process.env.CROSSBIND_APP_PLATFORM`, an app build's platform or `undefined` in the
-web build of a project with the app host, in `initialOptions.define` and, for Bun, which reads its own config's define
+web build of a project with the app host, or in a preview `globalThis.__crossbind_device.platform`, the device's as the
+page runs, a dotted name as esbuild's define takes, in `initialOptions.define` and, for Bun, which reads its own config's define
 and not the initial options', in `build.config.define`; an app build then awaits `app.check()`, and stops where the
 build writes its page to no folder. No integration finds an esbuild or Bun script by a config file, so `crossbind app
 build` runs the one `crossbind.config.js`'s `app.build` names.

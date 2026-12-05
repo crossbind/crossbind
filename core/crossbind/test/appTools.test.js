@@ -19,6 +19,23 @@ beforeEach(() => {
     project = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'app-tools-')));
 });
 
+// What a tool's previews says of the project, its error's words where it stops, asked in a child without NODE_PATH, which
+// pnpm's command shims point at its store, where a bare folder finds every package of the workspace.
+function previewsAsked(extension) {
+    const { NODE_PATH, ...env } = process.env;
+    const module = new URL(`../../../extensions/${extension}/crossbind.extension.js`, import.meta.url).href;
+    const code = `import extension from ${JSON.stringify(module)};
+try { console.log(JSON.stringify(extension().integration.tool.previews({ project: process.argv[1] }))); } catch (error) { console.log(error.message); }`;
+    return spawnSync(process.execPath, ['--input-type=module', '-e', code, project], { encoding: 'utf8', env }).stdout.trim();
+}
+
+// A package of this version in the project's own node_modules, as the project resolves it.
+function installed(name, version) {
+    const dir = upath.join(project, 'node_modules', name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name, version }));
+}
+
 // The context crossbind's runner hands a tool, with the packages the project has, by name, and their commands' scripts.
 const contextOf = (packages = {}) => ({
     project,
@@ -40,6 +57,16 @@ describe("Rsbuild's tool", () => {
         expect(rsbuildTool.command('build', [], context)).toEqual({ script: '/rsbuild.js', args: ['build'] });
         expect(rsbuildTool.devArgs({ port: 5174 })).toEqual(['--port', '5174', '--strict-port']);
         expect(rsbuildTool.devArgs({ port: 5174, host: '192.168.1.5' })).toEqual(['--port', '5174', '--strict-port', '--host', '192.168.1.5']);
+    });
+
+    test("names itself in a preview by the project's version, and builds the page for --cloud into the folder given", () => {
+        expect(previewsAsked('rsbuild')).toBe("crossbind: crossbind app preview runs the project's Rsbuild, which the project does not have: add @rsbuild/core to it.");
+        installed('@rsbuild/core', '2.3.7');
+
+        const { name, buildArgs } = rsbuildTool.previews({ project });
+
+        expect(name).toBe('Rsbuild 2.3.7');
+        expect(buildArgs('/snapshot')).toEqual(['--dist-path', '/snapshot']);
     });
 
     test('names the package a project without Rsbuild lacks', () => {
@@ -83,6 +110,21 @@ describe("webpack's and Rspack's tool", () => {
         fs.writeFileSync(upath.join(project, 'webpack.config.js'), '');
         expect(() => webpackTool.command('build', [], contextOf())).toThrow("crossbind: crossbind app runs the project's webpack with webpack-cli, which the project does not have: add it, with webpack-dev-server for crossbind app dev.");
     });
+
+    test("names Rspack or webpack in a preview by the version of its core the project has, and builds the page for --cloud into the folder given", () => {
+        fs.writeFileSync(upath.join(project, 'webpack.config.js'), '');
+        expect(previewsAsked('webpack')).toBe("crossbind: crossbind app preview runs the project's webpack, which the project does not have: add webpack to it.");
+        installed('webpack', '5.113.0');
+        installed('@rspack/core', '2.1.0');
+
+        const { name, buildArgs } = webpackTool.previews({ project });
+
+        expect(name).toBe('webpack 5.113.0');
+        expect(buildArgs('/snapshot')).toEqual(['--output-path', '/snapshot']);
+        fs.rmSync(upath.join(project, 'webpack.config.js'));
+        fs.writeFileSync(upath.join(project, 'rspack.config.js'), '');
+        expect(webpackTool.previews({ project }).name).toBe('Rspack 2.1.0');
+    });
 });
 
 describe("Next's tool", () => {
@@ -102,6 +144,13 @@ describe("Next's tool", () => {
         expect(nextTool.devArgs({ port: 5174, host: '192.168.1.5' })).toEqual(['--port', '5174', '--hostname', '192.168.1.5']);
         // Every next build empties out/, which the apps of other platforms would be in.
         expect(nextTool.page(context())).toEqual({ dir: 'out', apps: 'dist' });
+    });
+
+    test("names itself in a preview by the project's version, and leaves the page of --cloud where its export writes it", () => {
+        expect(previewsAsked('next')).toBe("crossbind: crossbind app preview runs the project's Next.js, which the project does not have: add next to it.");
+        installed('next', '16.5.0');
+
+        expect(nextTool.previews({ project })).toEqual({ name: 'Next.js 16.5.0' });
     });
 
     test('names the package a project without Next lacks', () => {
@@ -142,6 +191,18 @@ describe("Rollup's tool", () => {
         expect(run.status).toBe(1);
         expect(run.stderr).toContain("crossbind: crossbind app dev serves the page of one folder, and rollup.config.mjs's outputs go to ");
         expect(run.stderr).toMatch(/www, .*lib: give the app's page a config of its own\./);
+    });
+
+    test("names itself in a preview by the project's version, Rollup's or Rolldown's by the config", () => {
+        fs.writeFileSync(upath.join(project, 'rollup.config.mjs'), '');
+        expect(previewsAsked('rollup')).toBe("crossbind: crossbind app preview runs the project's Rollup, which the project does not have: add rollup to it.");
+        installed('rollup', '4.69.3');
+        installed('rolldown', '1.4.0');
+
+        expect(rollupTool.previews({ project })).toEqual({ name: 'Rollup 4.69.3' });
+        fs.rmSync(upath.join(project, 'rollup.config.mjs'));
+        fs.writeFileSync(upath.join(project, 'rolldown.config.mjs'), '');
+        expect(rollupTool.previews({ project })).toEqual({ name: 'Rolldown 1.4.0' });
     });
 
     test('names the build for a dev run, as Rollup has no dev server, and the package a project without Rollup lacks', () => {

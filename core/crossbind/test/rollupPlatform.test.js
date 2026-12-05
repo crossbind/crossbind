@@ -40,6 +40,31 @@ describe("the platform a page reads under plain Rollup, which has no define", ()
     test('is none of a project without the app host', async () => {
         expect(await transformed(apiOf({ pageApi: null }))).toBeNull();
     });
+
+    test("is the device's as the page runs, in a preview", async () => {
+        const api = { ...apiOf(), preview: { platform: 'globalThis.__crossbind_device?.platform' } };
+        api.ready = async () => api;
+        expect(await transformed(api)).toBe("if (globalThis.__crossbind_device?.platform === 'ios') swipeBack(); console.log(globalThis.__crossbind_device?.platform);");
+    });
+});
+
+describe('the Rollup plugin in a preview', () => {
+    test('takes crossbind/app and crossbind/app/core from the crossbind app on the device, and says where the page went', async () => {
+        const calls = [];
+        const api = {
+            ...apiOf(),
+            preview: { moduleFile: async () => '/project/.crossbind/build/preview/app.mjs', served: (dir) => calls.push(['previewed', dir]) },
+            prepare: async () => {},
+        };
+        api.ready = async () => api;
+        const plugin = rollupPlugin(api);
+
+        const resolved = await Promise.all(['crossbind/app', 'crossbind/app/core'].map((source) => plugin.resolveId.call({}, source, '/project/src/main.js')));
+        await plugin.writeBundle.call({}, { dir: '/project/dist' });
+
+        expect(resolved).toEqual(['/project/.crossbind/build/preview/app.mjs', '/project/.crossbind/build/preview/app.mjs']);
+        expect(calls).toEqual([['previewed', '/project/dist']]);
+    });
 });
 
 describe("the Rollup plugin in a dev run of crossbind's own session", () => {

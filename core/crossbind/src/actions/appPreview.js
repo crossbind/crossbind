@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
+import net from 'node:net';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import state from '../state/index.js';
@@ -16,7 +16,9 @@ import { languageFileEndings } from '../utils/languages.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
 import { previewModuleSource } from '../utils/previewModule.js';
+import { takeServedPageDir } from '../utils/servedPage.js';
 import { PREVIEW_PROTOCOL, listedNameProblem, newPreviewKey } from '../utils/previewSession.js';
+import startPreviewProxy from '../utils/previewProxy.js';
 import {
     defaultRouteAddress, listedAddress, previewHost, previewPort, urlHost,
 } from '../utils/previewAddress.js';
@@ -60,23 +62,45 @@ function webTargets() {
     return { params, release, debug: debug ?? release };
 }
 
-// The package the project's vite resolves to, which a preview, on Vite's dev server alone for now, checks and prints.
-function projectVite() {
-    let manifest;
-    try {
-        manifest = createRequire(`${state.config.paths.project}/package.json`).resolve('vite/package.json');
-    } catch {
-        throw new Error("crossbind: crossbind app preview runs the project's Vite, which the project does not have: add vite to it.");
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+// What the tool's integration says of a preview on it, once its tool.previews has checked the project's tool: the tool
+// as the preview names it, and the arguments that make its build write the page into a folder, emptied first, which
+// --cloud uploads; either null where it says no more than that it previews.
+export function previewedTool({ name: owner, integration, context }) {
+    const { previews } = integration.tool;
+    const said = (typeof previews === 'function' ? previews(context) : null) ?? {};
+    if (!isPlainObject(said) || !['undefined', 'string'].includes(typeof said.name) || !['undefined', 'function'].includes(typeof said.buildArgs)) {
+        throw new Error(`crossbind: ${owner}'s tool.previews gives no { name, buildArgs } as a preview takes them: the tool's name as text, and a function of the folder its build writes into.`);
     }
-    const { name, version } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-    return { name, version };
+    return { owner, name: said.name ?? null, buildArgs: said.buildArgs ?? null };
 }
 
-// Vite 8.1 brought server.ws, 8.0 the console's forwarding, which a preview's page and terminal take.
-export function viteProblem(name, version) {
-    const [major, minor] = String(version).split('.').map((part) => Number.parseInt(part, 10));
-    if (major > 8 || (major === 8 && minor >= 1)) return null;
-    return `crossbind: crossbind app preview needs Vite 8.1 or later, and this project has ${name === 'vite' ? '' : `${name} `}${version}: update vite.`;
+// A free port of the loopback, which the tool's dev server behind a preview's proxy holds.
+const loopbackPort = () => new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+        const { port } = server.address();
+        server.close(() => resolve(port));
+    });
+});
+
+// A dev run of a tool whose dev server leaves the gate to crossbind, as its integration's devArgs says, or of one with no
+// dev server, which crossbind's own serves: the page is served on the loopback, behind crossbind's own proxy where a
+// device reaches it (previewProxy.js).
+async function proxiedDev({
+    preview, where, reach, args, env, runTool,
+}) {
+    const inner = await loopbackPort();
+    const proxy = await startPreviewProxy({
+        preview, listen: where.listen, port: preview.port, reach, inner, logger: console,
+    });
+    try {
+        return await runTool('dev', args, env, { server: { port: inner, host: '127.0.0.1' } });
+    } finally {
+        proxy.close();
+    }
 }
 
 // The project's own crossbind/app as Node imports it, whose names the module of the project's side passes on.
@@ -122,14 +146,14 @@ async function buildNative({ params, release, debug }, files) {
     await buildWasm(debug, { force: force || Boolean(sourceBuilt) || Boolean(bridgeBuilt) });
 }
 
-// What a preview prints: its project, the account it opens on, where it runs, and the QR code of its link, which names
-// the session alone.
+// What a preview prints: its project and the tool as its integration names it, the account it opens on, where it runs,
+// and the QR code of its link, which names the session alone.
 function printPreview({
-    name, viteVersion, account, id, where,
+    name, tool, account, id, where,
 }) {
     const link = `${OPEN_PAGE}?s=${id}`;
     const identity = identityLine(state.config);
-    console.log(`crossbind app preview: ${name}, protocol ${PREVIEW_PROTOCOL}, Vite ${viteVersion}`);
+    console.log(`crossbind app preview: ${name}, protocol ${PREVIEW_PROTOCOL}${tool.name ? `, ${tool.name}` : ''}`);
     console.log(`  signed in to crossbind cloud as ${account.name}`);
     where.forEach((line) => console.log(`  ${line}`));
     console.log(`  scan this with a phone's camera, or open ${link}`);
@@ -138,20 +162,47 @@ function printPreview({
     if (identity) console.log(`  ${identity}`);
 }
 
-// --cloud: the project's web build in preview mode, which takes no key, uploaded as a snapshot that the crossbind app on
-// the account's devices lists and opens from anywhere; it prints the same QR code, and ends.
+// The project's web build in preview mode, which takes no key: its exit code, and the folder it wrote, where the tool's
+// integration says, else where the build says it wrote it, else where the tool writes the page after its own hooks
+// (tool.page).
+async function builtSnapshot({
+    owner, args, tool, runTool,
+}) {
+    const env = { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify({ build: true }) };
+    if (tool.buildArgs) {
+        const outDir = `${state.config.paths.build}/snapshot`;
+        fs.rmSync(outDir, { recursive: true, force: true });
+        return { code: await runTool('build', [...tool.buildArgs(outDir), ...args], env, { isPreview: true }), dir: outDir };
+    }
+    const record = `${state.config.paths.build}/snapshot.json`;
+    fs.mkdirSync(state.config.paths.build, { recursive: true });
+    fs.rmSync(record, { force: true });
+    const code = await runTool('build', args, { ...env, CROSSBIND_APP_DEV_PAGE: record }, { isPreview: true });
+    const recorded = takeServedPageDir(record);
+    if (code !== 0) return { code, dir: null };
+    const { page } = owner.integration.tool;
+    const dir = recorded ?? (page ? upath.resolve(owner.context.project, page(owner.context).dir) : null);
+    if (!dir || !fs.existsSync(dir)) {
+        throw new Error(`crossbind: crossbind app preview --cloud uploads the page the tool's build writes, and the build named no folder it wrote it to: crossbind() must be among the plugins of ${tool.owner}'s build.`);
+    }
+    return { code, dir };
+}
+
+// --cloud: the project's web build in preview mode uploaded as a snapshot that the crossbind app on the account's devices
+// lists and opens from anywhere; it prints the same QR code, and ends.
 async function uploadedPreview({
-    url, account, args, viteVersion, runTool,
+    url, account, args, owner, tool, runTool,
 }) {
     const { name } = state.config.general;
-    const outDir = `${state.config.paths.build}/snapshot`;
-    const built = await runTool('build', ['--outDir', outDir, '--emptyOutDir', ...args], { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify({ build: true }) });
-    if (built !== 0) return built;
+    const { code, dir } = await builtSnapshot({
+        owner, args, tool, runTool,
+    });
+    if (code !== 0) return code;
     const { id, version, expiresOn } = await uploadSnapshot({
-        url, token: account.token, project: { id: projectIdOf(name, state.config.paths.project), name }, protocol: PREVIEW_PROTOCOL, dir: outDir,
+        url, token: account.token, project: { id: projectIdOf(name, state.config.paths.project), name }, protocol: PREVIEW_PROTOCOL, dir,
     });
     printPreview({
-        name, viteVersion, account, id, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
+        name, tool, account, id, where: [`uploaded as a snapshot, version ${version}, kept until ${dayWords(expiresOn)}`],
     });
     return 0;
 }
@@ -174,19 +225,17 @@ async function removedPreview() {
 }
 
 // crossbind app preview: what it checks before it prints anything, in order, the account it opens on, then the
-// project's Vite in preview mode, whose exit code it gives back, with its session on the account's list meanwhile; with
-// --cloud (`asSnapshot`), its web build uploaded as a snapshot instead, or with --remove too (`isRemoval`), the
-// snapshot removed.
+// project's tool (`owner`, as appTool gives it) in preview mode, whose exit code it gives back, with its session on the
+// account's list meanwhile; with --cloud (`asSnapshot`), its web build uploaded as a snapshot instead, or with --remove
+// too (`isRemoval`), the snapshot removed.
 export default async function appPreview({
-    host, port, asSnapshot, isRemoval, args, runTool,
+    host, port, asSnapshot, isRemoval, args, owner, runTool,
 }) {
     if (isRemoval && !asSnapshot) throw new Error('crossbind: --remove removes this project\'s snapshot from crossbind cloud, with --cloud: crossbind app preview --cloud --remove.');
     if (isRemoval) return removedPreview();
     // The web build's native code compiles without CROSSBIND_APP here, and its dev server is no app's.
     for (const variable of APP_BUILD_ENV) delete process.env[variable];
-    const { name: viteName, version: viteVersion } = projectVite();
-    const vite = viteProblem(viteName, viteVersion);
-    if (vite) throw new Error(vite);
+    const tool = previewedTool(owner);
     await projectPageApi();
     const targets = webTargets();
     const blockers = previewBlockers(state.config, targets.debug);
@@ -197,7 +246,7 @@ export default async function appPreview({
     const account = await previewAccount({ url: cloud });
     if (asSnapshot) {
         return uploadedPreview({
-            url: cloud, account, args, viteVersion, runTool,
+            url: cloud, account, args, owner, tool, runTool,
         });
     }
     const where = previewHost(host, host === undefined || ['0.0.0.0', '::'].includes(host) ? await defaultRouteAddress() : null);
@@ -224,7 +273,7 @@ export default async function appPreview({
     });
     printPreview({
         name,
-        viteVersion,
+        tool,
         account,
         id,
         where: [`on ${address}${where.interface ? ` (${where.interface})` : ''}${where.listen === where.address ? '' : `, listening on ${where.listen}`}`],
@@ -233,15 +282,22 @@ export default async function appPreview({
     const session = {
         protocol: PREVIEW_PROTOCOL, project: { name }, crossbind: CROSSBIND_VERSION, update, account: { id: account.id, name: account.name }, session: id,
     };
-    const preview = JSON.stringify({
+    const preview = {
         key, address: where.address, listen: where.listen, port: chosenPort, session, update,
-    });
-    // A Ctrl-C ends Vite, then the preview once its session is off the list: crossbind's own end at a SIGINT
-    // (utils/logger.js) is set aside until Vite has ended, and a second Ctrl-C meanwhile ends it at once.
+    };
+    const env = { ...process.env, CROSSBIND_APP_PREVIEW: JSON.stringify(preview) };
+    // A Ctrl-C ends the tool, then the preview once its session is off the list: crossbind's own end at a SIGINT
+    // (utils/logger.js) is set aside until the tool has ended, and a second Ctrl-C meanwhile ends it at once.
     const onInterrupt = process.listeners('SIGINT');
     onInterrupt.forEach((listener) => process.off('SIGINT', listener));
     try {
-        return await runTool('dev', args, { ...process.env, CROSSBIND_APP_PREVIEW: preview });
+        const { devArgs, watch, rebuilds } = owner.integration.tool;
+        if (devArgs || watch || rebuilds) {
+            return await proxiedDev({
+                preview, where, reach: address, args, env, runTool,
+            });
+        }
+        return await runTool('dev', args, env);
     } finally {
         onInterrupt.forEach((listener) => process.on('SIGINT', listener));
         await listed.stop();

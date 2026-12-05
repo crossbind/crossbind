@@ -279,3 +279,82 @@ export default async function runServedSession({ owner, args, env }) {
         : rerunOnEdits({ owner, args, env: buildEnv, pairs, report, isEnding: () => isEnding });
     return finished;
 }
+
+// The pages crossbind app preview serves for a tool with no dev server of its own: each page that built well is kept as
+// its build left it, with its own glue, served in place of the one before, and the pages that show that one reload. The
+// server starts with the first page, so that the preview's proxy holds a device's requests until there is one.
+export function previewPages({ serverOf, store, report, onPage }) {
+    let pages = 0;
+    let served = null;
+    return Object.freeze({
+        async take(ok) {
+            if (!ok) {
+                report('crossbind: the page did not build, and the preview keeps the page it has.');
+                return;
+            }
+            const dir = store.takePage();
+            if (!dir || !fs.existsSync(dir)) {
+                report("crossbind: the page's build named no folder it wrote the page to: crossbind() must be among the plugins of the build crossbind app preview runs.");
+                return;
+            }
+            onPage(dir);
+            pages += 1;
+            const page = store.page(dir, pages);
+            const server = await serverOf();
+            await server.serve({ dir: page, glue: `${page}/crossbind.js` });
+            if (served) store.drop(served);
+            served = page;
+            server.reload();
+        },
+    });
+}
+
+// crossbind app preview for a tool with no dev server of its own: the tool's own watch, or app.build's command run anew
+// on edits, builds the page for the web, which crossbind's own page server serves at the port and host `server` names,
+// behind the preview's proxy. A signal ends it, as a watch that ends does. Resolves to the exit code.
+export async function runServedPreview({
+    owner, args, env, server: { port, host },
+}) {
+    const { tool } = owner.integration;
+    if (tool.watch && args.length > 0) {
+        throw new Error(`crossbind: crossbind app preview runs ${owner.name}'s own watch, which takes its options from its config: set ${args.join(' ')} there.`);
+    }
+    let finish = null;
+    const finished = new Promise((resolve) => {
+        finish = resolve;
+    });
+    let isEnding = false;
+    let builder = null;
+    const report = (message) => console.error(message);
+    const store = pairStore();
+    let server = null;
+    const serverOf = () => {
+        server ??= startServedPage({ port, host });
+        return server;
+    };
+    const end = async (status) => {
+        if (isEnding) return;
+        isEnding = true;
+        builder?.close();
+        await (await server)?.close();
+        store.close();
+        finish(status);
+    };
+    const pages = previewPages({
+        serverOf, store, report, onPage: (dir) => builder?.ignore?.(dir),
+    });
+    const forwards = ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) => [signal, () => end(128 + os.constants.signals[signal])]);
+    forwards.forEach(([signal, forward]) => process.once(signal, forward));
+    finished.then(() => forwards.forEach(([signal, forward]) => process.off(signal, forward)));
+    // The page's build tells the preview where it wrote the page in the store's record.
+    const buildEnv = { ...env, CROSSBIND_APP_DEV_PAGE: store.record };
+    builder = tool.watch
+        ? watchBuilder(owner, buildEnv, (ok) => pages.take(ok), (code) => {
+            if (!isEnding) report(`crossbind: the watch of the page ended with ${code}.`);
+            end(code === 0 ? 1 : code);
+        })
+        : rerunOnEdits({
+            owner, args, env: buildEnv, pairs: pages, report, isEnding: () => isEnding,
+        });
+    return finished;
+}

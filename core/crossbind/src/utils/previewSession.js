@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
 
 // What the crossbind app and crossbind app preview read of each other: the session, the gate's header, the socket's
 // rule and the exports of the page API the app answers at PAGE_API_PATH. It rises for a change that breaks one of them,
@@ -9,6 +8,10 @@ export const SESSION_PATH = '/__crossbind/session';
 export const PAGE_API_PATH = '/__crossbind/app.js';
 // The header the device's proxy adds to every request, as Node names it.
 export const GATE_HEADER = 'x-crossbind-preview';
+// What crossbind's own proxy in front of a tool's dev server serves: the script a page takes before its own, and under
+// the path of the sockets' token, the sockets and event streams the device's proxy does not carry (previewProxy.js).
+export const PREVIEW_SCRIPT_PATH = '/__crossbind/preview.js';
+export const SOCKETS_PATH = '/__crossbind/sockets';
 const KEY_BYTES = 32;
 // 32 bytes in base64url without padding.
 const BASE64URL_32 = /^[A-Za-z0-9_-]{43}$/;
@@ -35,6 +38,8 @@ const hmac = (key, text) => crypto.createHmac('sha256', Buffer.from(key, 'base64
 
 // What the proxy sends as GATE_HEADER: made from the key, which itself never travels.
 export const gateToken = (key) => hmac(key, 'crossbind-requests');
+// What a page that came through the gate opens its sockets with, under SOCKETS_PATH: made from the key too.
+export const socketToken = (key) => hmac(key, 'crossbind-sockets');
 
 // Whether a secret given equals the one expected, in a time that tells nothing of where they differ.
 export function isSameSecret(given, expected) {
@@ -70,18 +75,6 @@ export function protocolsLine(protocols, update) {
 // A request's target read as a URL's path and query, or null where no URL reads it, as http://[/ is none.
 const targetOf = (url) => URL.parse(url, 'http://preview');
 
-// The path Vite's own socket takes, as Vite joins it from its base and server.ws.path.
-const socketPathOf = ({ base, server }) => (server.ws?.path ? path.posix.join(base, server.ws.path) : base);
-
-// Whether a socket opens: Vite's ping on Vite's own socket path, where it closes at once and carries nothing, or one with
-// Vite's token, which only a page that came through the gate holds, with an Origin or without one.
-export function isSocketAllowed(protocol, url, webSocketToken, socketPath) {
-    const target = targetOf(url);
-    if (!target) return false;
-    if (protocol === 'vite-ping' && target.pathname === socketPath) return true;
-    return isSameSecret(target.searchParams.get('token'), webSocketToken);
-}
-
 function send(res, status, type, body) {
     res.statusCode = status;
     res.setHeader('Content-Type', type);
@@ -89,7 +82,7 @@ function send(res, status, type, body) {
     res.end(body);
 }
 
-// What a preview's dev server answers before anything of Vite's or of its plugins': the session to anyone, 400 to a
+// What a preview's dev server answers before anything of the tool's or of its plugins': the session to anyone, 400 to a
 // target no URL reads, 403 to any other request without the gate's token, and the rest on. Each range of protocols an app
 // asked for is named once.
 export function previewGate(preview, logger) {
@@ -123,7 +116,7 @@ export function previewGate(preview, logger) {
     };
 }
 
-// The gate in front of the server's own handler, which holds every middleware of Vite's and of its plugins', whatever
+// The gate in front of the server's own handler, which holds every middleware of the tool's and of its plugins', whatever
 // their order and whenever they are added, so that none answers a request the gate refuses.
 export function guardServer(httpServer, gate) {
     const handlers = httpServer.listeners('request');
@@ -131,12 +124,12 @@ export function guardServer(httpServer, gate) {
     httpServer.on('request', (req, res) => gate(req, res, () => handlers.forEach((handler) => handler.call(httpServer, req, res))));
 }
 
-// The first listener of the server's upgrades: a socket that may not open goes before Vite sees it. configOf gives Vite's
-// resolved config, its socket's token among it.
-export function previewSocketGate(configOf, logger) {
+// The first listener of the server's upgrades: a socket that may not open goes before the tool sees it. The device's
+// proxy carries no socket, so the rule of the tool's integration says which opens, as one with a token that only a page
+// that came through the gate holds.
+export function previewSocketGate(isSocketAllowed, logger) {
     return (req, socket) => {
-        const config = configOf();
-        if (isSocketAllowed(req.headers['sec-websocket-protocol'], req.url, config.webSocketToken, socketPathOf(config))) return;
+        if (isSocketAllowed(req) === true) return;
         logger.warn(`crossbind: refused a socket without the page's token from ${req.socket.remoteAddress}`);
         socket.destroy();
     };

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 // The config names Next looks for, one of which a project whose page Next builds with crossbind(config) has.
@@ -24,4 +25,14 @@ export default Object.freeze({
     options: BUILD_OPTIONS,
     devArgs: ({ port, host }) => ['--port', String(port), ...(host ? ['--hostname', host] : [])],
     page: () => ({ dir: 'out', apps: 'dist' }),
+    // The tool a preview names.
+    previews({ project }) {
+        let version;
+        try {
+            ({ version } = createRequire(path.join(project, 'package.json'))('next/package.json'));
+        } catch {
+            throw new Error("crossbind: crossbind app preview runs the project's Next.js, which the project does not have: add next to it.");
+        }
+        return { name: `Next.js ${version}` };
+    },
 });

@@ -145,38 +145,29 @@ describe('the gate', () => {
 });
 
 describe('the socket', () => {
-    const viteToken = 'vite-token-1';
-    // Vite's resolved config as the gate reads it: its token, its base and its socket's own options.
-    function upgraded(url, protocol = 'vite-hmr', { base = '/', ws = {} } = {}) {
+    // An upgrade the gate is asked of, which the rule of the tool's integration answers.
+    function upgraded(isSocketAllowed) {
         const socket = { destroy: vi.fn() };
         const logger = { warn: vi.fn() };
-        const config = { webSocketToken: viteToken, base, server: { ws } };
-        previewSocketGate(() => config, logger)({ url, headers: { 'sec-websocket-protocol': protocol }, socket: { remoteAddress: '192.168.1.9' } }, socket);
-        return { socket, logger };
+        const req = { url: '/?token=t', headers: { 'sec-websocket-protocol': 'tool-hmr' }, socket: { remoteAddress: '192.168.1.9' } };
+        previewSocketGate(isSocketAllowed, logger)(req, socket);
+        return { socket, logger, req };
     }
 
-    test("opens with Vite's token alone, which only a page through the gate holds", () => {
-        expect(upgraded(`/?token=${viteToken}`).socket.destroy).not.toHaveBeenCalled();
-        for (const url of ['/', '/?token=', '/?token=vite-token-2']) {
-            const { socket, logger } = upgraded(url);
-            expect(socket.destroy).toHaveBeenCalledOnce();
+    test("opens what the rule of the tool's integration allows, which it asks of the request itself", () => {
+        const isSocketAllowed = vi.fn(() => true);
+        const { socket, logger, req } = upgraded(isSocketAllowed);
+        expect(isSocketAllowed).toHaveBeenCalledWith(req);
+        expect(socket.destroy).not.toHaveBeenCalled();
+        expect(logger.warn).not.toHaveBeenCalled();
+    });
+
+    test('refuses any other, saying so, and one the rule answers anything but true for', () => {
+        for (const answer of [false, undefined, 'yes', 1]) {
+            const { socket, logger } = upgraded(() => answer);
+            expect(socket.destroy, String(answer)).toHaveBeenCalledOnce();
             expect(logger.warn).toHaveBeenCalledWith("crossbind: refused a socket without the page's token from 192.168.1.9");
         }
-    });
-
-    test("lets Vite's ping through on Vite's own socket path alone, where it closes at once and carries nothing", () => {
-        expect(upgraded('/', 'vite-ping').socket.destroy).not.toHaveBeenCalled();
-        expect(upgraded('/app/', 'vite-ping', { base: '/app/' }).socket.destroy).not.toHaveBeenCalled();
-        expect(upgraded('/hmr', 'vite-ping', { ws: { path: 'hmr' } }).socket.destroy).not.toHaveBeenCalled();
-        for (const [url, options] of [['/other', {}], ['/other?x=/', {}], ['/', { base: '/app/' }], ['/', { ws: { path: 'hmr' } }]]) {
-            expect(upgraded(url, 'vite-ping', options).socket.destroy, url).toHaveBeenCalledOnce();
-        }
-        expect(upgraded('/other', 'vite-hmr').socket.destroy).toHaveBeenCalledOnce();
-        expect(upgraded(`/other?token=${viteToken}`).socket.destroy).not.toHaveBeenCalled();
-    });
-
-    test('refuses a socket whose target no URL reads', () => {
-        expect(upgraded('http://[/', 'vite-ping').socket.destroy).toHaveBeenCalledOnce();
     });
 });
 

@@ -51,9 +51,9 @@ export function defaultRouteAddress() {
 export const interfaceOf = (address, interfaces) => Object.entries(interfaces)
     .find(([, entries]) => (entries ?? []).some((entry) => entry.address === address))?.[0] ?? null;
 
-// Where the dev server is for a device: the address --host names, else the default route's, and the host Vite listens
-// on, that one address unless --host asks for every one; refused where no device would reach it, or the crossbind app
-// would not open it.
+// Where the dev server is for a device: the address --host names, else the default route's, and the host the dev
+// server listens on, that one address unless --host asks for every one; refused where no device would reach it, or the
+// crossbind app would not open it.
 export function previewHost(requested, routeAddress, interfaces = os.networkInterfaces()) {
     if (LOOPBACK.includes(requested)) {
         throw new Error(`crossbind: a device cannot reach this machine at ${requested}: give --host an address of this machine on the device's network, or leave --host out.`);
@@ -92,7 +92,8 @@ function isFree(host, port) {
 }
 
 // The port the dev server holds: the one asked for, which must be free, else the first free one from PREVIEW_PORT up.
-// Vite writes it into its client before it would know of another, so the server holds it rather than moving on.
+// The tool writes it into its client before it would know of another, as Vite does, so the server holds it rather
+// than moving on.
 export async function previewPort(listen, requested) {
     if (requested !== undefined) {
         const port = Number(requested);

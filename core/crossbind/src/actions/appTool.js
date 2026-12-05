@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import upath from 'upath';
 import state from '../state/index.js';
 import integrationApi from '../integration/api.js';
-import runServedSession from './appServedSession.js';
+import runServedSession, { runServedPreview } from './appServedSession.js';
 import {
     SESSION_OPTIONS, openAppSession, takeAppEnv, withoutOptions,
 } from './appSessionSetup.js';
@@ -46,6 +46,7 @@ const commandTool = (command) => Object.freeze({
     command: (action, args) => ({ program: command[0], args: [...command.slice(1), ...args] }),
     options: [],
     rebuilds: true,
+    previews: true,
 });
 
 export function appTool(project = state.config.paths.project) {
@@ -176,9 +177,13 @@ async function runBuild(owner, args, env) {
 
 // The tool's run for an action, dev or build, and its exit code once it ends: a dev run of a tool whose dev server leaves
 // the app to crossbind holds the app's session too, and a build of a tool that writes the page after its own hooks puts
-// the page into the apps.
-export function runTool(owner, action, args, env) {
+// the page into the apps. A preview's dev run (`server`) serves the page on the port and host it names, behind the
+// preview's proxy, on the tool's dev server, else on crossbind's own; its build (`isPreview`) is the tool's own alone.
+export function runTool(owner, action, args, env, { server, isPreview = false } = {}) {
     const { tool } = owner.integration;
+    if (action === 'dev' && server && tool.devArgs) return startTool(owner, 'dev', [...tool.devArgs(server), ...args], env).exited;
+    if (action === 'dev' && server) return runServedPreview({ owner, args, env, server });
+    if (action === 'build' && isPreview) return startTool(owner, 'build', args, env).exited;
     if (action === 'dev' && tool.devArgs) return runDevSession(owner, args, env);
     if (action === 'dev' && (tool.watch || tool.rebuilds)) {
         const options = withoutOptions(args, SESSION_OPTIONS);

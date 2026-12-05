@@ -168,7 +168,7 @@ commandApp.command('preview', { hidden: true })
             throw new Error(`crossbind: crossbind app preview serves the page on the dev server of a tool whose integration takes a preview, and ${owner.name}'s does not.`);
         }
         process.exit(await appPreview({
-            host, port, asSnapshot: Boolean(cloud), isRemoval: Boolean(remove), args: command.args, runTool: (action, args, env) => runTool(owner, action, args, env),
+            host, port, asSnapshot: Boolean(cloud), isRemoval: Boolean(remove), args: command.args, owner, runTool: (action, args, env, options) => runTool(owner, action, args, env, options),
         }));
     });
 

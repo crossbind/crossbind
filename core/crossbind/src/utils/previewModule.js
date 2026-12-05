@@ -1,8 +1,10 @@
 import { PAGE_API_PATH } from './previewSession.js';
 
-// The id under which a preview's page takes crossbind/app and crossbind/app/core, which Vite serves as
-// /@id/__x00__crossbind-preview:app.
+// The id under which a preview's page takes crossbind/app and crossbind/app/core, which a tool serves at a
+// path of its own, as Vite at /@id/__x00__crossbind-preview:app.
 export const PREVIEW_MODULE_ID = '\0crossbind-preview:app';
+// What a preview's page reads of its platform: the device's, which the crossbind app sets before the page runs.
+export const PREVIEW_PLATFORM = 'globalThis.__crossbind_device?.platform';
 const OLDER = "crossbind: the crossbind app on this device is older than this project's crossbind: update the app to use ";
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 // What a preview refuses of crossbind/app: every member of these names, and these members of the others.
@@ -24,13 +26,18 @@ export function previewRefusal(name) {
 // The module of the project's side: every name of the project's own crossbind/app, each the app's own value from the
 // page API it answers at PAGE_API_PATH; for a name or a member the app lacks, a stand-in whose call rejects saying
 // which, and whose members are such stand-ins, so the rest of the page runs; and for what a preview refuses, a
-// stand-in whose call rejects in its words. api is the project's crossbind/app as Node imports it.
-export function previewModuleSource(api) {
+// stand-in whose call rejects in its words. api is the project's crossbind/app as Node imports it. A tool that takes no
+// path of the page's origin as an import (`isLoadedAtRun`) gets one that loads the page API as it runs, which every
+// bundler leaves as it is.
+export function previewModuleSource(api, { isLoadedAtRun = false } = {}) {
     const names = Object.keys(api).sort();
     const odd = names.find((name) => !IDENTIFIER.test(name) || name === 'default');
     if (odd !== undefined) throw new Error(`crossbind: this project's crossbind/app exports ${JSON.stringify(odd)}, which a preview cannot pass on: update @crossbind/core-app-host to match crossbind.`);
+    const imported = isLoadedAtRun
+        ? [`const PAGE_API = ${JSON.stringify(PAGE_API_PATH)};`, 'const api = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ PAGE_API);']
+        : [`import * as api from ${JSON.stringify(PAGE_API_PATH)};`];
     return [
-        `import * as api from ${JSON.stringify(PAGE_API_PATH)};`,
+        ...imported,
         `const OLDER = ${JSON.stringify(OLDER)};`,
         `const ENDING = ${JSON.stringify(ENDING)};`,
         `const PICKING = ${JSON.stringify(PICKING)};`,

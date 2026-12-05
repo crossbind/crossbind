@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import {
+    afterEach, beforeEach, describe, expect, test, vi,
+} from 'vitest';
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -6,7 +8,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import {
-    appHeaderBlocker, projectIdOf, projectPageApi, qrLines, viteProblem,
+    appHeaderBlocker, previewedTool, projectIdOf, projectPageApi, qrLines,
 } from '../src/actions/appPreview.js';
 import { halfBlocks, qrMatrix } from '../src/utils/qrMatrix.js';
 
@@ -42,6 +44,51 @@ function projectWith(config, viteVersion = '8.3.8') {
     fs.writeFileSync(upath.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: viteVersion, bin: { vite: 'bin/vite.js' } }));
     fs.writeFileSync(upath.join(vite, 'bin', 'vite.js'), "console.log(`VITE ${process.argv.slice(2).join(' ')} ${process.env.CROSSBIND_APP_PREVIEW}`);\n");
 }
+// A made-up tool, alpha, which prints what crossbind app preview hands it, and whose build writes a page of one file into
+// the folder after --into, else into out/, which it records as crossbind()'s plugin does where it is asked to.
+const ALPHA = `const fs = require('node:fs');
+const args = process.argv.slice(2);
+console.log(\`ALPHA \${args.join(' ')} \${process.env.CROSSBIND_APP_PREVIEW}\`);
+if (args[0] === 'build') {
+    const out = args.includes('--into') ? args[args.indexOf('--into') + 1] : \`\${process.cwd().replaceAll('\\\\', '/')}/out\`;
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(out + '/index.html', '<!doctype html><title>alpha</title>');
+    if (process.env.CROSSBIND_APP_DEV_PAGE) fs.writeFileSync(process.env.CROSSBIND_APP_DEV_PAGE, JSON.stringify({ dir: out }));
+}
+// On the port and host its devArgs give, a dev server of a page, which asks crossbind's proxy for the page, without the
+// gate's token and with it, as a device would, and ends.
+if (args[0] === 'dev' && args.includes('--port')) {
+    const preview = JSON.parse(process.env.CROSSBIND_APP_PREVIEW);
+    const gate = require('node:crypto').createHmac('sha256', Buffer.from(preview.key, 'base64url')).update('crossbind-requests').digest('base64url');
+    const server = require('node:http').createServer((req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end('<head></head>'));
+    server.listen(Number(args[args.indexOf('--port') + 1]), args[args.indexOf('--host') + 1], async () => {
+        const at = \`http://127.0.0.1:\${preview.port}/\`;
+        const without = (await fetch(at)).status;
+        const page = await (await fetch(at, { headers: { 'x-crossbind-preview': gate } })).text();
+        console.log(\`ALPHA proxied \${without} \${page}\`);
+        server.close();
+    });
+}
+`;
+
+// An app project whose page alpha builds, as an extension of the project's own gives its integration, with no Vite
+// config: `previews` is its tool.previews, as written, and `more` the rest of its tool.
+function alphaProject(previews, more = '') {
+    projectWith(`export default {
+    extensions: [{
+        name: 'alpha', contract: 5, root: import.meta.dirname,
+        integration: {
+            calls: ['apply'], claims: () => false, plugin: () => ({}),
+            tool: { owns: () => true, command: (action, args) => ({ script: 'alpha.cjs', args: [action, ...args] }), previews: ${previews}${more} },
+        },
+    }],
+};
+`);
+    fs.rmSync(upath.join(dir, 'vite.config.mjs'));
+    fs.writeFileSync(upath.join(dir, 'alpha.cjs'), ALPHA);
+}
+const ALPHA_PREVIEWS = "() => ({ name: 'Alpha 2.0', buildArgs: (folder) => ['--into', folder] })";
+
 const preview = (...args) => spawnSync(process.execPath, [CLI, 'app', 'preview', ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, HOME: dir, USERPROFILE: dir } });
 
 // crossbind cloud as a preview asks it, on this machine: the account TOKEN signs in to, and the session's registration,
@@ -391,10 +438,101 @@ describe("what crossbind app preview reads of the project's code", () => {
         expect(appHeaderBlocker(new Error('crossbind: command failed', { cause: { stderr: Buffer.from('other.cpp: error') } }), [including], dir)).toBeNull();
     });
 
-    test('takes Vite 8.1 and later', () => {
-        expect(viteProblem('vite', '8.1.0')).toBeNull();
-        expect(viteProblem('vite', '9.0.0-beta.1')).toBeNull();
-        expect(viteProblem('vite', '7.3.1')).toBe('crossbind: crossbind app preview needs Vite 8.1 or later, and this project has 7.3.1: update vite.');
-        expect(viteProblem('vite-plus-core', '0.1.0')).toContain('this project has vite-plus-core 0.1.0');
+    test("takes what a tool's integration says of a preview on it, asked of the project, and stops on what is no { name, buildArgs }", () => {
+        const ownerWith = (previews, context = {}) => ({ name: 'alpha', integration: { tool: { previews } }, context });
+        const buildArgs = (folder) => ['--into', folder];
+        const previews = vi.fn(() => ({ name: 'Alpha 2.0', buildArgs }));
+        expect(previewedTool(ownerWith(previews, { project: '/p' }))).toEqual({ owner: 'alpha', name: 'Alpha 2.0', buildArgs });
+        expect(previews).toHaveBeenCalledWith({ project: '/p' });
+        for (const said of [true, () => null, () => ({})]) {
+            expect(previewedTool(ownerWith(said))).toEqual({ owner: 'alpha', name: null, buildArgs: null });
+        }
+        for (const said of ['Alpha 2.0', { name: 2 }, { buildArgs: ['--into'] }]) {
+            expect(() => previewedTool(ownerWith(() => said))).toThrow("crossbind: alpha's tool.previews gives no { name, buildArgs } as a preview takes them: the tool's name as text, and a function of the folder its build writes into.");
+        }
+    });
+});
+
+describe('crossbind app preview on a made-up tool', () => {
+    test("names the tool as its integration's check gives it, and goes on to the tool's dev with the session", async () => {
+        alphaProject(ALPHA_PREVIEWS);
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const { status, stdout } = await previewWith(cloud, '--mode', 'staging');
+            expect(status).toBe(0);
+            expect(stdout).toContain('crossbind app preview: demo, protocol 1, Alpha 2.0\n  signed in to crossbind cloud as made-up-dev\n');
+            const handed = JSON.parse(stdout.match(/^ALPHA dev --mode staging (.*)$/m)[1]);
+            expect(handed.key).toMatch(/^[A-Za-z0-9_-]{43}$/);
+            expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account', expect.stringMatching(/^PUT \/v1\/sessions\//), expect.stringMatching(/^DELETE \/v1\/sessions\//)]);
+        } finally {
+            cloud.close();
+        }
+    });
+
+    test("serves a tool whose dev server leaves the gate to crossbind behind crossbind's own proxy, the tool on the loopback", async () => {
+        alphaProject(ALPHA_PREVIEWS, ", devArgs: ({ port, host }) => ['--port', String(port), '--host', host]");
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const { status, stdout } = await previewWith(cloud, '--host', '0.0.0.0', '--mode', 'staging');
+            expect(status).toBe(0);
+            expect(stdout).toMatch(/^ALPHA dev --port \d+ --host 127\.0\.0\.1 --mode staging \{/m);
+            expect(stdout).toContain('ALPHA proxied 403 <head><script src="/__crossbind/preview.js"></script></head>');
+            expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account', expect.stringMatching(/^PUT \/v1\/sessions\//), expect.stringMatching(/^DELETE \/v1\/sessions\//)]);
+        } finally {
+            cloud.close();
+        }
+    });
+
+    test("with --cloud builds the page into the folder by the integration's own arguments, and uploads what the tool wrote", async () => {
+        alphaProject(ALPHA_PREVIEWS);
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const { status, stdout } = await previewWith(cloud, '--cloud', '--mode', 'staging');
+            const [, handed, preview] = stdout.match(/^ALPHA (.*) (\{.*\})$/m);
+            expect(status).toBe(0);
+            // Under the project's own .crossbind, whose drive letter Windows may write in another case.
+            expect(handed).toMatch(/^build --into .+\/\.crossbind\/build\/snapshot --mode staging$/);
+            expect(JSON.parse(preview)).toEqual({ build: true });
+            expect(stdout).toContain('crossbind app preview: demo, protocol 1, Alpha 2.0\n  signed in to crossbind cloud as made-up-dev\n  uploaded as a snapshot, version 3');
+            expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account', 'POST /v1/snapshots', `PUT /v1/snapshots/${SNAPSHOT}`]);
+        } finally {
+            cloud.close();
+        }
+    });
+
+    test("names no tool where its integration says no more than that it previews, and with --cloud uploads the folder the build records", async () => {
+        alphaProject('true');
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const served = await previewWith(cloud);
+            expect(served.status).toBe(0);
+            expect(served.stdout).toContain('crossbind app preview: demo, protocol 1\n  signed in to crossbind cloud as made-up-dev\n');
+            const uploaded = await previewWith(cloud, '--cloud');
+            expect(uploaded.status).toBe(0);
+            expect(uploaded.stdout).toMatch(/^ALPHA build \{"build":true\}$/m);
+            const archive = cloud.calls.find(({ call }) => call === `PUT /v1/snapshots/${SNAPSHOT}`).body;
+            expect(archive.toString('latin1')).toContain('<title>alpha</title>');
+        } finally {
+            cloud.close();
+        }
+    });
+
+    test("with --cloud stops where the build named no folder it wrote the page to, saying crossbind() must be among its plugins, and uploads nothing", async () => {
+        alphaProject('true');
+        fs.writeFileSync(upath.join(dir, 'alpha.cjs'), "console.log('ALPHA wrote nothing');\n");
+        const cloud = await standInCloud();
+        signIn(cloud);
+        try {
+            const { status, stderr } = await previewWith(cloud, '--cloud');
+            expect(status).toBe(1);
+            expect(stderr).toContain("crossbind: crossbind app preview --cloud uploads the page the tool's build writes, and the build named no folder it wrote it to: crossbind() must be among the plugins of alpha's build.");
+            expect(cloud.calls.map(({ call }) => call)).toEqual(['GET /v1/account']);
+        } finally {
+            cloud.close();
+        }
     });
 });

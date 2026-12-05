@@ -12,14 +12,16 @@
   goes on the port of crossbind's own app session (`devArgs`: `--port`, `--host` for an iPhone or iPad), with
   `--mode development` before the command line's own options, as `webpack serve` builds for production where the
   config names no mode, and the plugin takes the mode for whether the app's session or the build makes the app.
+  `previews` names Rspack or webpack by the version of `@rspack/core` or `webpack` the project has, and gives
+  `--output-path <dir>` for `crossbind app preview --cloud`'s build.
 
 ## What `apply` adds
 
 | Where | What it does |
 |-------|--------------|
 | `module.rules` | A rule whose `test` asks `api.kindOf` (a header or a Rust file), once the api is ready, with the loader |
-| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.rustPackages`), and `crossbind/app` the app host's page api (`api.pageApi()`) |
-| `beforeRun`, `watchRun` | `api.ready()`, a `DefinePlugin` of `process.env.CROSSBIND_APP_PLATFORM` on the first run (an app's platform, or `undefined` in the web build of a project with the app host), `app.check()` in an app build, then `api.prepare` for the mode's target |
+| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.rustPackages`), and `crossbind/app` the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` the preview's module (`api.preview.moduleFile()`) |
+| `beforeRun`, `watchRun` | `api.ready()`, a `DefinePlugin` of `process.env.CROSSBIND_APP_PLATFORM` on the first run (an app's platform, `undefined` in the web build of a project with the app host, or in a preview the device's as the page runs, `api.preview.platform`), `app.check()` in an app build, then `api.prepare` for the mode's target |
 | `afterCompile` | Adds `api.nativeDirs()` to `compilation.contextDependencies`, so watch mode picks up `.cpp`/`.h` edits |
 | `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output. In an app build, unless the compilation failed, `app.build()`, `api.writeOutputs` and `app.publish(dir)` in place of the link; in an app's development nothing, as crossbind's session builds the host |
 | `devServer` | COOP/COEP `headers` under the project's own, `hot` and `liveReload` unless the project sets them, and `setupMiddlewares` with crossbind's middleware in front; once ready, the server's `watchFiles(api.nativeDirs())` reloads the page after a native change, but in an app's session, which opens the app anew instead |

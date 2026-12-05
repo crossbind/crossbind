@@ -6,7 +6,8 @@
 
 - `crossbind.extension.js` — the descriptor: contract 5, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
 - `src/tool.js` — what `crossbind app` runs: `rolldown -c` for a project with a `rolldown.config.*`, else `rollup -c`
-  for one with a `rollup.config.*`; neither has a dev server, so `crossbind app dev` runs the watch below.
+  for one with a `rollup.config.*`; neither has a dev server, so `crossbind app dev` and `crossbind app preview` run the
+  watch below. `previews` names Rollup or Rolldown by its version.
 - `src/watch.js` — the watch `crossbind app dev` runs with an IPC channel: the tool's own watch of the project's config,
   loaded as `rollup -c` or `rolldown -c` loads it, a Rolldown config's function too; it tells each round's start and end,
   and waits for `kept` before the next.
@@ -18,7 +19,9 @@
 |-------------|--------------|
 | `resolveId('crossbind')` | Mark the crossbind loader as `external: true` so consumers fetch it at runtime, not bundle it |
 | `transform(code, '.h')` | `api.transform`: SWIG bridge generation; the JS module for the header |
-| `transform(code)`, plain Rollup or Rolldown | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, or `undefined` in the web build of a project with the app host, as neither defines it; under Vite, which calls `configResolved`, Vite's define does it |
+| `transform(code)`, plain Rollup or Rolldown | `process.env.CROSSBIND_APP_PLATFORM` becomes an app build's platform, `undefined` in the web build of a project with the app host, or in a preview the device's as the page runs (`api.preview.platform`), as neither defines it; under Vite, which calls `configResolved`, Vite's define does it |
+| `resolveId('crossbind/app')`, preview | `crossbind/app` and `crossbind/app/core` become the preview's module (`api.preview.moduleFile()`) |
+| `writeBundle`, preview | `api.preview.served(dir)`, the folder `crossbind app preview` serves or uploads, under plain Rollup or Rolldown |
 | `buildStart` | `api.prepare` builds the dependencies, then `addWatchFile` for every file under `api.nativeFiles()` (the existing entries of `paths.native`). Watch mode sees `.cpp`/`.h` edits |
 | `generateBundle` | `api.link` (`createLib` + `buildWasm`, forced when `isSourceNewer(...)`); emit `api.outputs` (`crossbind.js`, `crossbind.wasm`, `crossbind.data.txt`) as bundle assets, and `crossbind-licenses.json` (`api.licenses`) when the page imports `crossbind/licenses` |
 

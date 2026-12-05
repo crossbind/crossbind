@@ -20,7 +20,9 @@ const canLink = (() => {
 const DIR = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'served-pairs-')));
 // The page kept leaves out the apps a build put beside it.
 vi.mock('../src/actions/buildApp.js', () => ({ pageEntries: (dir) => fs.readdirSync(dir).filter((entry) => !entry.endsWith('.app')) }));
-const { pairStore, selfSetOffNote, servedPairs } = await import('../src/actions/appServedSession.js');
+const {
+    pairStore, previewPages, selfSetOffNote, servedPairs,
+} = await import('../src/actions/appServedSession.js');
 
 function deferred() {
     let resolve;
@@ -208,6 +210,53 @@ describe("the pairs crossbind's own session serves", () => {
         await second;
         expect(dropped).toEqual([`${DIR}#1`]);
         expect(steps.at(-1)).toBe('reload');
+    });
+});
+
+describe('the pages crossbind app preview serves for a tool with no dev server', () => {
+    // The server, the kept pages and the reports, stood in for; the page's build recorded `recorded`.
+    function previewStandIns(recorded = DIR) {
+        const steps = [];
+        const server = {
+            serve: async ({ dir, glue }) => { steps.push(`serve ${dir} ${glue}`); },
+            reload: () => steps.push('reload'),
+        };
+        const serverOf = vi.fn(async () => server);
+        const store = {
+            takePage: () => recorded,
+            page: (dir, n) => `${dir}#${n}`,
+            drop: (page) => steps.push(`drop ${page}`),
+        };
+        const reported = [];
+        const onPage = vi.fn();
+        const pages = previewPages({
+            serverOf, store, report: (message) => reported.push(message), onPage,
+        });
+        return {
+            pages, steps, serverOf, reported, onPage,
+        };
+    }
+
+    test('serves each page that built, kept with its own glue, drops the one before once the new one is served, and reloads the page', async () => {
+        const {
+            pages, steps, serverOf, onPage,
+        } = previewStandIns();
+        await pages.take(true);
+        await pages.take(true);
+        expect(steps).toEqual([`serve ${DIR}#1 ${DIR}#1/crossbind.js`, 'reload', `serve ${DIR}#2 ${DIR}#2/crossbind.js`, `drop ${DIR}#1`, 'reload']);
+        expect(serverOf).toHaveBeenCalledTimes(2);
+        expect(onPage).toHaveBeenCalledWith(DIR);
+    });
+
+    test('keeps the page it serves, and starts no server, when the page did not build or its build named no folder, and says why', async () => {
+        const failed = previewStandIns();
+        await failed.pages.take(false);
+        expect(failed.reported).toEqual(['crossbind: the page did not build, and the preview keeps the page it has.']);
+        const unnamed = previewStandIns(null);
+        await unnamed.pages.take(true);
+        expect(unnamed.reported).toEqual(["crossbind: the page's build named no folder it wrote the page to: crossbind() must be among the plugins of the build crossbind app preview runs."]);
+        expect([...failed.steps, ...unnamed.steps]).toEqual([]);
+        expect(unnamed.serverOf).not.toHaveBeenCalled();
     });
 });
 

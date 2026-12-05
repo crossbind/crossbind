@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 // The config names `rollup -c` and `rolldown -c` look for, each in the order it looks, one of which a project whose page
@@ -42,4 +43,15 @@ export default Object.freeze({
     },
     options: BUILD_OPTIONS,
     watch: ({ project }) => ({ script: path.join(import.meta.dirname, 'watch.js'), args: [toolOf(project).config] }),
+    // The tool a preview names.
+    previews({ project }) {
+        const { name, packageName } = toolOf(project);
+        let version;
+        try {
+            ({ version } = createRequire(path.join(project, 'package.json'))(`${packageName}/package.json`));
+        } catch {
+            throw new Error(`crossbind: crossbind app preview runs the project's ${name}, which the project does not have: add ${packageName} to it.`);
+        }
+        return { name: `${name} ${version}` };
+    },
 });

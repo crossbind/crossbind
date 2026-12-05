@@ -164,10 +164,11 @@ const TOOL_STEPS = ['owns', 'command'];
 
 // The tool crossbind app runs: owns says whether a project has it, command what runs it for dev or build, options the
 // names of those its build takes, which no publisher's may take, previews whether crossbind app preview runs on it,
-// devArgs, of a tool whose dev server leaves the app to crossbind, the arguments that put the server on the port and
-// host crossbind picks, page, of a tool that writes the page after its own hooks have run, the page's folder once its
-// build has ended and the folder the apps go to, and watch, of a tool with no dev server of its own, its own watch of
-// the page's sources, which tells crossbind's session each round over IPC.
+// true or a function that checks the project's tool first and says how, devArgs, of a tool whose dev server leaves the
+// app to crossbind, the arguments that put the server on the port and host crossbind picks, page, of a tool that writes
+// the page after its own hooks have run, the page's folder once its build has ended and the folder the apps go to, and
+// watch, of a tool with no dev server of its own, its own watch of the page's sources, which tells crossbind's session
+// each round over IPC.
 function checkedTool(tool, where) {
     if (!isObject(tool)) throw new Error(`crossbind: ${where}'s tool is no object, as { owns, command } is.`);
     const unknown = Object.keys(tool).find((key) => !TOOL_KEYS.includes(key));
@@ -179,12 +180,14 @@ function checkedTool(tool, where) {
     if (!Array.isArray(options) || !options.every((name) => typeof name === 'string' && OPTION_NAME.test(name))) {
         throw new Error(`crossbind: ${where}'s tool.options is no list of the names of the options its build takes, as JavaScript writes them, as ['mode', 'outDir'].`);
     }
-    if (tool.previews !== undefined && typeof tool.previews !== 'boolean') throw new Error(`crossbind: ${where}'s tool.previews is no boolean.`);
+    if (tool.previews !== undefined && !['boolean', 'function'].includes(typeof tool.previews)) {
+        throw new Error(`crossbind: ${where}'s tool.previews is neither a boolean nor a function.`);
+    }
     assertSteps(`${where}'s tool`, tool, ['devArgs', 'page', 'watch']);
     return {
         ...Object.fromEntries(TOOL_STEPS.map((step) => [step, tool[step].bind(tool)])),
         options: [...options],
-        previews: tool.previews === true,
+        previews: typeof tool.previews === 'function' ? tool.previews.bind(tool) : tool.previews === true,
         ...(tool.devArgs ? { devArgs: tool.devArgs.bind(tool) } : {}),
         ...(tool.page ? { page: tool.page.bind(tool) } : {}),
         ...(tool.watch ? { watch: tool.watch.bind(tool) } : {}),
