@@ -3,6 +3,62 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.86
+
+A project builds and runs on Windows as on macOS and Linux, the templates' tests included; an Android app goes on when its WebView's renderer ends; OpenSSL 4.1.1.
+
+### Highlights
+
+- On Windows, a project's native build reaches CMake in Docker Desktop with its paths mapped, written with either
+  separator. Before, the desktop-app and backend-nodejs-native templates stopped at CMake with
+  `Found relative path ... core-embind-jsi/cpp/src`.
+- A header with Windows line endings (CRLF), as Git for Windows checks one out, is bound. Before, its include guard hid
+  it from the bindings, and the page said "Native is not exported".
+- The web templates' `e2e:prod` starts its server on Windows: the Playwright configs call `serve` and `vite preview` by
+  name, where `npx` made a pnpm project look for the package beside the working folder. A dev test now has 60 s, more
+  than the 50 s its check waits: a first dev build with a cold cache took 46 s on Windows.
+- An Android app goes on when the system ends its WebView's renderer, as it does to reclaim memory, mostly while the
+  app is in the background. Before, Android ended the app with it. The host makes its activity anew, which loads the
+  app's first page; an activity away from its user is made anew as it next starts. A renderer that ends again within a
+  minute ends the app, as before.
+- Extension contract 8 adds Android's `setOwnBackground(isOwn)` to `ExtensionHost`: the page shows on the WebView's own
+  background, which a page of a dark color-scheme is drawn dark over, in place of `app.window.backgroundColor`. An
+  extension written for 1 to 7 builds as it did.
+- `@crossbind/port-openssl` builds OpenSSL 4.1.1.
+
+### Breaking changes
+
+None.
+
+### Migration notes
+
+- The first build after the upgrade makes each project's bindings and native build once more: the bindings' format
+  and the native build's key changed. Nothing to do.
+
+### Fixes
+
+- With `types: true`, a package's types path is written with forward slashes on Windows too.
+- Without Docker, a build says to install Docker Desktop, in place of `spawnSync docker ENOENT`.
+- crossbind's own dev server, for a tool without one, listens on 127.0.0.1, and `crossbind app dev` asks both
+  loopbacks whether a tool's server listens. Before, on a Linux whose hosts file gives `localhost` to `::1`, as in many
+  containers, Node listened on `::1` and connected to 127.0.0.1 alone, so neither found the other.
+- The same folder built under another name, as a second project, builds its library again. Before, it found the
+  first's build current and stopped at `libdevice-check-2.a: No such file or directory`.
+- With `CROSSBIND_SCCACHE`, an app host's Objective-C and Objective-C++ sources on Apple platforms compile through the
+  cache too.
+- On Android, Back takes the keyboard down first, where the page's history went back with the keyboard up.
+- A message dialog asked right after a cancelled one waits for it, then shows. Before, it was refused with "another
+  dialog is open": on iOS for 400 ms, elsewhere for a few milliseconds.
+- On Android, a page's alert, confirm or prompt and an extension's dialog close with the activity they show over,
+  where Android removed them itself, logging `WindowLeaked`.
+- A disk image `hdiutil` fails to make prints what `hdiutil` said, and one it calls busy is made again, five times at
+  most, 5 s apart.
+
+### Known limitations
+
+- On Windows, Playwright's Firefox, Electron and Wrangler's local runtime need the Microsoft Visual C++ 2015–2022
+  runtime, which Windows Server lacks.
+
 ## 2.0.0-beta.85
 
 An app's page takes Android's Back with back.take(); crossbind app builds apps from Rolldown; Rust leaves crossbind's core for @crossbind/extension-rust, which crossbind brings with it.
