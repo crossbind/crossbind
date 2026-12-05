@@ -1,0 +1,105 @@
+// The guide's "Apps" page (src/guide/pages/apps.js) in Chinese (Taiwan), keyed by its English.
+export default {
+    Apps: '應用程式',
+    'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
+        '把頁面及其匯入的 C++ 或 Rust 建置成適用於 macOS、Linux、Windows、iOS 和 Android 的應用程式，裡面不含 Node.js，也不含瀏覽器引擎。',
+    "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
+        'crossbind 會把頁面及其匯入的原生程式碼建置成適用於 macOS、Linux、Windows、iOS 和 Android 的應用程式。頁面在系統的 WebView 中執行；C++ 和 Rust 則在應用程式自己的行程中以原生方式執行，不含 Node.js，也不自帶瀏覽器引擎。',
+    Setup: '設定',
+    'Start from the template:': '從範本開始：',
+    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
+        '或者，在現有的專案中安裝應用程式宿主，並把執行環境設定為 `app`：',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        '和瀏覽器一樣，工具的設定中有 [`crossbind()`](/guide/bundler-plugins/)，而 `crossbind app` 會執行這個工具：Vite、Rsbuild、Rspack、webpack、Next.js（它的靜態匯出）、Rollup 或 Rolldown。esbuild 或 Bun 腳本沒有能顯示它的設定檔，因此會依 `crossbind.config.js` 中 `app.build` 指定的方式執行。C++ 程式碼放在 `src/native` 中，頁面會像網頁一樣匯入它的標頭檔：',
+    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
+        '和瀏覽器中的 [worker](/guide/threading/) 一樣，每次呼叫、`new` 和屬性讀取都會回傳 Promise。只要頁面還持有物件的 handle，該物件就會一直存在於應用程式的行程中；錯誤也會保留它自己的欄位，例如 `code`。',
+    'Develop and build': '開發與建置',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        '在工具的開發伺服器上開啟這台機器的應用程式；Rollup、Rolldown 和 `app.build` 指令沒有開發伺服器，則使用 crossbind 自己的。編輯頁面會重新載入頁面；編輯原生程式碼會重新建置應用程式並再次開啟它。頁面的主控台輸出會顯示在終端機中。',
+    'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
+        '寫出應用程式及其安裝檔：在 macOS 上是 `dist/<name>.app` 及其 `.dmg`；在 Linux 上是一個資料夾及其 `.tar.gz` 和 `.deb`。',
+    'The Linux app for x64 and arm64, from a Mac too.': '適用於 x64 和 arm64 的 Linux 應用程式，在 Mac 上也能建置。',
+    'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.':
+        '適用於 x64 和 arm64 的 Windows 應用程式，各附有 `.zip` 和 `-setup.exe`，在 Mac 或 Linux 上也能建置。',
+    'Opens the app in the iOS Simulator on the dev server.': '在 iOS 模擬器中開啟應用程式，連到開發伺服器。',
+    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.":
+        '在已連接的 iPhone 或 iPad 上開啟應用程式，由 Xcode 以應用程式所屬團隊的身分簽署（免費的 Personal Team 也可以）。手機透過傳輸線連到開發伺服器。',
+    "Writes the app's Xcode project, `dist/<name>-ios/`.": '寫出應用程式的 Xcode 專案 `dist/<name>-ios/`。',
+    'Installs the app on the attached Android device or emulator and opens it on the dev server.':
+        '在已連接的 Android 裝置或模擬器上安裝應用程式，並開啟它連到開發伺服器。',
+    "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key.":
+        '寫出應用程式的 Gradle 專案及其發行版 `.apk`；有上傳金鑰時還會寫出 `.aab`。',
+    "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
+        '範本為每一項都準備了 npm 腳本：`npm run dev`、`npm run build:windows`、`npm run dev:android` 等。macOS 應用程式用 Xcode 命令列工具建置，iOS 應用程式用 Xcode 建置。Linux、Windows 和 Android 應用程式會在這台機器上的 crossbind Docker 映像檔中建置，使用預設執行器或 `RUNNER=DOCKER_EXEC`；[遠端](/guide/remote-builds/)執行器或本機執行器無法建置它們。',
+    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code.":
+        '同一個專案也可以是網頁。在 `crossbind.config.js` 中不設定 `target.runtimeEnv`，並列出每個依賴的 WebAssembly 建置：這樣 `crossbind app build` 會產生應用程式，而工具自己的建置（例如 `vite build`）會產生網頁。`process.env.CROSSBIND_APP_PLATFORM` 用來區分兩者：它在 Web 上是未定義的，所以 Web 建置會略過應用程式的程式碼。',
+    'What the app does for the page': '應用程式為頁面提供什麼',
+    "The page imports the app's own functions from `crossbind/app`, and the app's C++ reaches them by name with `invoke()` from `<crossbind/extension.h>`:":
+        '頁面從 `crossbind/app` 匯入應用程式本身的函式，應用程式的 C++ 則透過 `<crossbind/extension.h>` 中的 `invoke()` 依名稱呼叫它們：',
+    "**Files:** open and message dialogs everywhere, save dialogs on the desktop, and the app's own data, cache and log folders.":
+        '**檔案：**所有平台上的開啟對話框和訊息對話框、桌面上的儲存對話框，以及應用程式自己的資料、快取和日誌資料夾。',
+    "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
+        '**執行環境：**頁面啟動時，`device` 會告訴頁面它的平台、架構、裝置是手機、平板還是桌上型電腦，以及系統版本。',
+    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
+        '**系統 shell：**在預設瀏覽器中開啟連結、在 `app.openPath` 允許的位置用預設應用程式開啟檔案、在資料夾中顯示檔案、把檔案移到垃圾桶。',
+    "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
+        '桌面上的**選單、系統匣圖示和通知**。對它們的點按會以事件的形式傳給頁面，應用程式的 C++ 發出的事件也是如此。',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
+        '**連結與單一實例：**`app.urlSchemes` 讓應用程式可以透過自己的連結開啟，`app.singleInstance` 會把第二次啟動交給正在執行的應用程式。',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
+        '**裝置：**只要 `app.permissions` 為每一項說明理由，頁面就能透過 Web 本身的 API 使用相機、麥克風和位置資訊。',
+    'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
+        '[參考文件](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)列出了各平台分別支援哪些功能。',
+    Extensions: '擴充功能',
+    "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.":
+        '擴充功能是一個為頁面提供更多應用程式功能的套件。`crossbind add <package>` 會安裝擴充功能並在 `crossbind.config.js` 中列出它；應用程式宿主會把它的原生程式碼建置進去。',
+    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
+        '[{name}](https://www.npmjs.com/package/{name})：{summary}',
+    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
+        '每個擴充功能（包括 crossbind 自己的）都帶有 npm 關鍵字 [crossbind-extension]({search})，而他人發布的擴充功能未經 crossbind 審查。`{create} -- my-extension Extension` 可以建立你自己的擴充功能。[擴充功能](/guide/extensions/)說明了如何使用和撰寫擴充功能，[目錄]({catalog})列出了 crossbind 自己的擴充功能。',
+    Configuration: '設定',
+    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
+        '`crossbind.config.js` 的 `app` 鍵描述應用程式。所有鍵都是選用的：',
+    "The name the app shows: its window's title, its menus, the label under its icon.": '應用程式顯示的名稱：視窗標題、選單，以及圖示下方的標籤。',
+    'The bundle id on Apple platforms, the application id on Android.':
+        '在 Apple 平台上是 bundle id，在 Android 上是 application id。',
+    "A square PNG, best at 1024 × 1024, made into each platform's icon.": '一張正方形 PNG，最好是 1024 × 1024，用來產生各平台的圖示。',
+    "The first desktop window's size and limits, `resizable`, `fullscreen` and `titleBar` (which lays a macOS page under the title bar's buttons), and every window's `backgroundColor`.":
+        '第一個桌面視窗的尺寸及其限制、`resizable`、`fullscreen` 和 `titleBar`（它讓 macOS 上的頁面延伸到標題列按鈕下方），以及每個視窗的 `backgroundColor`。',
+    'The category macOS and Linux menus list the app under, and the line its About panel shows.':
+        'macOS 和 Linux 選單中列出這個應用程式時所用的類別，以及其「關於」面板顯示的那一行文字。',
+    'The schemes whose links open the app.': '其連結可以開啟這個應用程式的 URL scheme。',
+    'Hands a second launch to the app that runs.': '把第二次啟動交給正在執行的應用程式。',
+    'The reason the app gives for the camera, the microphone and the location.': '應用程式為使用相機、麥克風和位置資訊所提出的理由。',
+    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
+        '頁面的 `shell.openPath` 可以在哪些位置開啟檔案：`data`、`cache` 和 `logs`（應用程式的資料夾），以及 `picked`（對話框選取的檔案）。',
+    nowhere: '無',
+    'Where a desktop app finds its updates, and the public key that checks them.': '桌面應用程式取得更新的位置，以及用來驗證更新的公鑰。',
+    'The Apple team that signs an iOS app.': '簽署 iOS 應用程式的 Apple 團隊。',
+    Distribute: '發布',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
+        '`crossbind app build` 會在桌面應用程式旁寫出它的安裝檔，`crossbind app upload <store>` 會建置應用程式並送給商店的測試人員：`app-store` 送到 App Store Connect 和 TestFlight，`google-play` 送到 Google Play 的測試群組，`github` 則把桌面應用程式的安裝檔和更新送到 GitHub release 草稿；之後 `crossbind app release <store>` 會把它發布給所有人。每個商店都有自己的頁面：',
+    '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
+        '[安裝程式與簽署](/guide/installers/)：磁碟映像、Debian 套件和安裝程式，以及簽署 macOS 或 Windows 應用程式的金鑰。',
+    '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':
+        '[更新](/guide/updates/)：能自行更新的桌面應用程式，而且更新只由你的金鑰簽署。',
+    '[App Store](/guide/app-store/), [Google Play](/guide/google-play/) and [GitHub Releases](/guide/github-releases/): one command each, from your machine or from CI.':
+        '[App Store](/guide/app-store/)、[Google Play](/guide/google-play/) 和 [GitHub Releases](/guide/github-releases/)：各只需要一個指令，可在你的電腦上或 CI 中執行。',
+    '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
+        '[winget 和 Microsoft Store](/guide/winget-microsoft-store/)：兩者都從 GitHub release 取得 Windows 安裝程式。',
+    "Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind's.":
+        '每個商店都是由某個[擴充功能](/guide/extensions/)加入的發布器；你自己的同名擴充功能會取代 crossbind 的。',
+    Size: '大小',
+    "No browser engine ships inside, so an app stays small: see [the sample app's sizes](/guide/performance/#size).":
+        '應用程式中不附帶瀏覽器引擎，所以體積很小：請參閱[範例應用程式的大小](/guide/performance/#size)。',
+    Limits: '限制',
+    '**Vite** for the page.': '頁面需使用 **Vite**。',
+    '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
+        '**macOS 11、iOS 15.1 和 Android 13** 或更新版本：iOS 僅支援 arm64，Android 支援 arm64-v8a 和 x86_64，且需要 Android System WebView 116 或更新版本。',
+    '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
+        '**Linux** 需要搭載 WebKitGTK 4.1（2.40 或更新版本）的 glibc 系統。**Windows** 需要 WebView2 Runtime，Windows 11 已內建。',
+    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) lists what is still unchecked on each platform.':
+        '**還沒有在所有平台上驗證所有功能：**使用真正的 Developer ID 簽署和公證、使用雲端金鑰服務進行 Windows 簽署、在 Windows 機器上建置，以及 Linux 和 Windows 上的幾項桌面功能。[參考文件](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits)列出了各平台上仍未驗證的項目。',
+    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).':
+        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) 就是這個範本：一個頁面、C++ 程式碼和一個預編譯函式庫，並為每個平台提供腳本。完整參考：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md)。',
+};

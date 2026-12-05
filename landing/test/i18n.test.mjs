@@ -9,7 +9,7 @@ import { GUIDE_SECTIONS } from '../src/guide/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
 import { formatPublishedAt } from '../src/changelog/format.js';
 import {
-    catalogOf, DEFAULT_LANGUAGE, directionOf, fill, fillIn, formOf, hasPluralForms, isSingular, isTranslated, LANGUAGES, loadLanguages, localeOf,
+    catalogOf, DEFAULT_LANGUAGE, directionOf, fill, fillIn, formOf, hasPluralForms, hreflangsOf, isSingular, isTranslated, LANGUAGES, loadLanguages, localeOf,
     localizePage, localizePath, pathIn, plural, pluralCategoriesOf, separatorsOf, splitLanguage, translate, translateCount, translatedRoutes,
 } from '../src/i18n/index.js';
 import { RELEASE } from '../src/release.js';
@@ -226,6 +226,21 @@ test('the language menu lists English first, then the other languages by their o
     assert.deepEqual(rest, [...rest].sort(new Intl.Collator('und').compare));
 });
 
+// Chinese has pages for two regions, so each gives Google a catch-all for its readers in the others, as Google asks:
+// zh-Hant takes a Traditional Chinese reader in Hong Kong to /zh-TW/. A catch-all names its pages' language and script,
+// and is no language of the site's own.
+test("a language's pages answer to its code and its catch-all, of the same language and script", () => {
+    assert.deepEqual(hreflangsOf('zh-TW'), ['zh-TW', 'zh-Hant']);
+    assert.deepEqual(hreflangsOf('zh-CN'), ['zh-CN', 'zh-Hans']);
+    assert.deepEqual(hreflangsOf('tr'), ['tr']);
+    for (const { code, catchall } of LANGUAGES.filter((language) => language.catchall)) {
+        const pages = new Intl.Locale(code).maximize();
+        const general = new Intl.Locale(catchall).maximize();
+        assert.deepEqual([general.language, general.script], [pages.language, pages.script], `${catchall} for ${code}`);
+        assert.ok(!LANGUAGES.some((language) => language.code === catchall), `${catchall} is a language of the site`);
+    }
+});
+
 // A language whose script runs from the right lays its pages out from the right: `dir: 'rtl'` in LANGUAGES, which the
 // prerenderer writes beside <html lang>. A left-to-right language names no direction.
 test('a language is right-to-left exactly where its script is, and a left-to-right one names no direction', () => {
@@ -254,11 +269,12 @@ for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'Fre
     });
 }
 
-// Chinese and Japanese put no space between their words, so the headline's two lines join with none.
-for (const [code, language] of [['zh-CN', 'Chinese'], ['ja', 'Japanese']]) {
+// Chinese and Japanese put no space between their words, so the headline's two lines join with none; a space beside a
+// Latin word stays, as in Traditional Chinese's "AI 代理".
+for (const [code, language] of [['zh-CN', 'Simplified Chinese'], ['zh-TW', 'Traditional Chinese'], ['ja', 'Japanese']]) {
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
-        const headline = messages[HERO_HEADLINE].replace(/\s/g, '');
+        const headline = messages[HERO_HEADLINE].replace(/\n/g, '');
         assert.equal(messages[SITE_TITLE], `crossbind · ${headline}`);
         assert.equal(messages[OG_IMAGE_ALT], `crossbind：${headline}`);
         assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(''));
@@ -367,11 +383,12 @@ test("a list fills its place separated the language's way: by commas, and by 、
     const platforms = ['Web', 'Android', 'iOS'];
     assert.equal(translate('en', '{platforms}', { platforms }), 'Web, Android, iOS');
     assert.equal(translate('zh-CN', '{platforms}', { platforms }), 'Web、Android、iOS');
+    assert.equal(translate('zh-TW', '{platforms}', { platforms }), 'Web、Android、iOS');
     assert.equal(translate('ja', '{platforms}', { platforms }), 'Web、Android、iOS');
 });
 
 test("a label and its value join the language's way: French's colon after a no-break space, ： in Chinese and Japanese", () => {
-    assert.deepEqual(['en', 'de', 'fr', 'ja', 'zh-CN'].map((lang) => separatorsOf(lang).colon), [': ', ': ', '\u00a0: ', '：', '：']);
+    assert.deepEqual(['en', 'de', 'fr', 'ja', 'zh-CN', 'zh-TW'].map((lang) => separatorsOf(lang).colon), [': ', ': ', '\u00a0: ', '：', '：', '：']);
 });
 
 // What a demo shows joined from parts takes the language's separators (separatorsOf), never English commas, semicolons,
@@ -444,7 +461,7 @@ test("a count's noun takes its singular or plural through translateCount, by the
 // French, Spanish, Italian and Brazilian Portuguese have CLDR's "many" too, for round millions, and keep their two forms.
 test('a language writes its plural forms only where it opts in: French keeps two, though CLDR gives it a "many"', () => {
     assert.ok(pluralCategoriesOf(localeOf('fr')).includes('many'));
-    assert.deepEqual(['de', 'es', 'fr', 'id', 'it', 'pt-BR', 'tr', 'vi', 'ja', 'ko', 'zh-CN'].filter(hasPluralForms), []);
+    assert.deepEqual(['de', 'es', 'fr', 'id', 'it', 'pt-BR', 'tr', 'vi', 'ja', 'ko', 'zh-CN', 'zh-TW'].filter(hasPluralForms), []);
 });
 
 // A fixture with Arabic's six categories, as CLDR gives them: no catalog.

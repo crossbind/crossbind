@@ -1,8 +1,9 @@
 // The site's languages. English pages sit at the root and every other language under /<code>/. A page joins a
 // language only once all of it is translated, and a language joins the site only once every page is in it, so a reader
 // never lands on a half-translated page nor follows a link out of their language (test/i18n.test.mjs). `locale` writes
-// a date the language's way; `dir: 'rtl'` lays out from the right a language whose script runs from the right. Must stay
-// importable from Node with no JSX: vite.config.js reads it.
+// a date the language's way; `dir: 'rtl'` lays out from the right a language whose script runs from the right;
+// `catchall` is a further hreflang its pages answer to (hreflangsOf). Must stay importable from Node with no JSX:
+// vite.config.js reads it.
 export const LANGUAGES = Object.freeze([
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'id', name: 'Bahasa Indonesia', locale: 'id' },
@@ -17,13 +18,22 @@ export const LANGUAGES = Object.freeze([
     { code: 'ar', name: 'العربية', locale: 'ar', dir: 'rtl' },
     { code: 'ko', name: '한국어', locale: 'ko-KR' },
     { code: 'ja', name: '日本語', locale: 'ja-JP' },
-    { code: 'zh-CN', name: '简体中文', locale: 'zh-CN' },
+    { code: 'zh-CN', name: '简体中文', locale: 'zh-CN', catchall: 'zh-Hans' },
+    { code: 'zh-TW', name: '繁體中文', locale: 'zh-TW', catchall: 'zh-Hant' },
 ]);
 export const DEFAULT_LANGUAGE = 'en';
 
 // How a language writes numbers and dates: 1,234 in English, 1.234 in Turkish.
 export const localeOf = (lang) => LANGUAGES.find(({ code }) => code === lang).locale;
 export const directionOf = (lang) => LANGUAGES.find(({ code }) => code === lang)?.dir;
+
+// The hreflang codes a language's pages answer to: its own, and its catch-all for the language's readers in a region the
+// site has no pages for, as Google asks of a language with pages for several regions: zh-Hant takes a Traditional
+// Chinese reader in Hong Kong to the Taiwanese pages, zh-Hans a Simplified Chinese one in Singapore to the mainland's.
+export const hreflangsOf = (lang) => {
+    const { code, catchall } = LANGUAGES.find((language) => language.code === lang);
+    return catchall ? [code, catchall] : [code];
+};
 
 // Whether a count takes a noun's singular, by the language's own rule: 1 alone in English and Turkish, 0 and 1 in French,
 // 1 and 1,5 in Brazilian Portuguese. A noun shown with a count picks its form by this, never by `count === 1`. CLDR files
@@ -72,6 +82,7 @@ const SEPARATORS = Object.freeze({
     fr: Object.freeze({ list: ', ', clause: ', ', semicolon: '\u202f; ', colon: '\u00a0: ', stop: '. ', word: ' ' }),
     ja: Object.freeze({ list: '、', clause: '、', semicolon: '。', colon: '：', stop: '。', word: '' }),
     'zh-CN': Object.freeze({ list: '、', clause: '，', semicolon: '；', colon: '：', stop: '。', word: '' }),
+    'zh-TW': Object.freeze({ list: '、', clause: '，', semicolon: '；', colon: '：', stop: '。', word: '' }),
 });
 const SPACED = Object.freeze({ list: ', ', clause: ', ', semicolon: '; ', colon: ': ', stop: '. ', word: ' ' });
 export const separatorsOf = (lang) => SEPARATORS[lang] ?? SPACED;
@@ -92,6 +103,7 @@ const LOADERS = Object.freeze({
     tr: () => import('./tr/index.js'),
     vi: () => import('./vi/index.js'),
     'zh-CN': () => import('./zh-CN/index.js'),
+    'zh-TW': () => import('./zh-TW/index.js'),
 });
 const loaded = new Map();
 

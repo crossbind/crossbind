@@ -1,0 +1,85 @@
+// The guide's "Troubleshooting" page (src/guide/pages/troubleshooting.js) in Chinese (Taiwan), keyed by its English.
+export default {
+    Troubleshooting: '疑難排解',
+    'The errors people actually hit, and the standard fix for each.': '大家實際遇到的錯誤，以及每個錯誤的標準解法。',
+    'Most failures have a standard fix that does not touch generated files. Read the error, find its layer (build, link, binding, runtime or hosting) and apply the smallest fix that layer offers.':
+        '大多數失敗都有不必修改產生檔案的標準解法。閱讀錯誤訊息，找出它所在的層級（建置、連結、綁定、執行階段或託管），然後套用該層級所提供的最小修正。',
+    'Build errors': '建置錯誤',
+    'ENOENT: no such file or directory … /dist/…': 'ENOENT: no such file or directory … /dist/…',
+    'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
+        '某個依賴套件還沒有建置。請建置整個依賴關係圖（`npm install && npm run build`），或先建置該依賴套件：只篩選建置一個套件時，會略過它的依賴套件。',
+    'undefined symbol: <name>': 'undefined symbol: <name>',
+    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
+        '**缺少依賴套件。**提供這個符號的套件不在 `dependencies` 中：請把它同時加入 `crossbind.config.js` 和 `package.json`。',
+    '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
+        '**符號衝突。**兩個函式庫匯出了同一個名稱（典型的例子是 `iconv`）。請用 `crossbind.build.js` 中的 `replaceList` 項目重新命名其中一組，或用 `targetSpecs[].specs.ignoreLibName` 移除重複的封存檔。',
+    'cannot find -l<libname>': 'cannot find -l<libname>',
+    'The dependency built, but produced a different `.a` name than expected. Check `export.libName` in that package and confirm the file exists under its `dist/.../lib/`.':
+        '依賴套件已經建置，但產生的 `.a` 檔名和預期不同。請檢查該套件中的 `export.libName`，並確認檔案確實存在於它的 `dist/.../lib/` 下。',
+    'CPU intrinsics that will not compile': '無法編譯的 CPU 內建函式',
+    'Upstream code using `__asm__`, `CPL_CPUID` or `<immintrin.h>` has no wasm equivalent. Gate it behind `#ifdef __wasm__` through a `replaceList` entry:':
+        '使用 `__asm__`、`CPL_CPUID` 或 `<immintrin.h>` 的上游程式碼在 wasm 中沒有對應的實作。請透過 `replaceList` 項目，用 `#ifdef __wasm__` 為它加上條件編譯：',
+    'shared-memory is disallowed … not compiled with atomics':
+        'shared-memory is disallowed … not compiled with atomics',
+    "A multithreaded link pulled in a Rust archive built without atomics, almost always an old prebuilt of a Rust package. Rebuild that package's wasm output (after `rustup toolchain install nightly --component rust-src`), or update to a version whose `mt` prebuilt has them.":
+        '多執行緒的連結引入了一個建置時未啟用 atomics 的 Rust 封存檔，這幾乎都是某個 Rust 套件的舊預編譯檔。請重新建置該套件的 wasm 產物（先執行 `rustup toolchain install nightly --component rust-src`），或更新到 `mt` 預編譯檔已啟用 atomics 的版本。',
+    'RuntimeError: index out of bounds during the build': '建置時出現 RuntimeError: index out of bounds',
+    "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
+        "Emscripten 本身在連結時耗盡了記憶體。請用 `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']` 調高記憶體。",
+    'Binding errors': '綁定錯誤',
+    'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
+        '函式已經綁定，但它的簽章中有橋接層不認得的型別，所以呼叫會拋出例外。詳情請見[綁定規則](/guide/bindings/#rules)：',
+    'A template instantiation such as `Buffer<int>`: put a plain class over it.':
+        '像 `Buffer<int>` 這樣的樣板具現化：在它外面包一個一般類別。',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
+        '`std::pair`、`std::tuple`、`std::array`、`std::set`、`std::unordered_map` 或 `std::variant`：改為回傳結構，或回傳可以綁定的 [vector 和 map](/guide/bindings/#containers) 之一。',
+    'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
+        '以值保存類別實例的 vector：改為回傳 `std::vector<std::shared_ptr<MyClass>>`。',
+    '… is not a function': '… is not a function',
+    'The name is missing from the object or from the module:': '這個名稱不在物件或模組中：',
+    'A method of a second base class: a class binds with its first base only.': '第二個基底類別的方法：類別只會連同它的第一個基底類別一起綁定。',
+    'A template, or a method inherited from one.': '樣板，或從樣板繼承的方法。',
+    'A private member or an operator.': '私有成員或運算子。',
+    'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
+        '只在 `.cpp` 中或匿名命名空間中宣告的函式或類別：公開的介面必須放在標頭檔中。',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
+        '應用程式沒有依名稱匯入的函式庫標頭檔函式：請參閱[函式庫的標頭檔會綁定什麼](/guide/bindings/#imports)。',
+    'An overload answers with an argument error': '多載回報引數錯誤',
+    'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
+        '多載是依引數的數量區分的，所以引數數量相同的兩個多載中，只有先宣告的那一個會被綁定，原本要呼叫另一個的呼叫會拋出 `TypeError`，例如 `int takes a number, got "…"`。建置會列出它略過的每個多載：請為它取另一個名稱。',
+    'Runtime errors': '執行階段錯誤',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
+        '多執行緒建置所在的伺服器沒有傳送隔離標頭。請加上 COOP/COEP；請參閱[執行緒與 worker](/guide/threading/#coop-coep)。',
+    'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
+        '在頁面執行緒上掛載了 `/opfs/...`。請使用 `initNative({ useWorker: true })`。',
+    'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
+        'OPFS 已關閉：這是 `st` 建置的預設，或設定了 `fs: { opfs: false }`。請用 `fs: { opfs: true }` 開啟它，或改寫到 `/memfs/...` 下。',
+    'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
+        'wasm 的堆積達到了上限。請調高 `-sINITIAL_MEMORY` 或 `-sMAXIMUM_MEMORY`，或以串流方式處理輸入，而不是一次全部保存。記憶體預設會成長，所以這通常表示設計上一次保存了太多內容。',
+    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        '違反了某條[綁定規則](/guide/bindings/#rules)，或呼叫發生在 `initNative()` 完成之前。請先檢查規則，再檢查順序。',
+    "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
+        "在 worker 模式下，建構回傳的是 Promise。請寫成 `const c = await new X(...)`，並設定 `dts: 'promise'`。",
+    'Calls hang forever with useWorker: true': '使用 useWorker: true 時呼叫一直沒有回應',
+    'Either the worker never started (check the Network tab for the worker script), or the C++ in it is stuck in a loop (the Sources tab shows the worker).':
+        '要麼 worker 根本沒有啟動（請在「網路」（Network）面板中查看 worker 腳本），要麼其中的 C++ 陷入了迴圈（「來源」（Sources）面板會顯示這個 worker）。',
+    'Cross-cutting symptoms': '跨層級的症狀',
+    '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
+        '**串流編譯失敗。**`wasm streaming compile failed` 表示伺服器以 `application/octet-stream` 而不是 `application/wasm` 提供 `.wasm`，或是混用了 `mt` 和 `st` 建置：切換之後請清除並重新建置。',
+    '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
+        '**建置成功卻沒有產生任何東西。**請在日誌中尋找 `Skipping target: ...`：某個 `functions.isEnabled` 覆寫或 `target.platform` 篩選條件排除了所有目標。',
+    '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
+        '**熱重新載入沒有反映 C++ 的修改。**請重新啟動開發伺服器，然後檢查 `paths.native` 指向哪裡：外掛監看的正是這些檔案。',
+    'When nothing above matches': '以上都不符合時',
+    'Check the [prerequisites](/guide/quick-start/#prerequisites): most odd build failures are a missing tool.':
+        '檢查[必要條件](/guide/quick-start/#prerequisites)：大多數奇怪的建置失敗都是因為缺少某個工具。',
+    'Rerun the `crossbind` command with `DEBUG=1`: a failure prints its full error, stack and cause chain, which usually names the failing step.':
+        '加上 `DEBUG=1` 重新執行 `crossbind` 指令：失敗時會印出完整的錯誤、呼叫堆疊和原因鏈，其中通常會指出失敗的步驟。',
+    'Reduce to the smallest reproducer: a fresh project with only the failing dependency.':
+        '縮小到最小的重現範例：一個只包含出錯依賴套件的全新專案。',
+    'Search the error text in the source - error messages are unique enough to find where they are thrown.':
+        '在原始碼中搜尋錯誤文字——錯誤訊息夠獨特，足以找到它們被拋出的位置。',
+    'File an issue when the error comes from the toolchain itself rather than from your configuration or the upstream library.':
+        '如果錯誤來自工具鏈本身，而不是你的設定或上游函式庫，請回報 issue。',
+};
