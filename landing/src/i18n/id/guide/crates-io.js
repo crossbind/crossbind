@@ -51,8 +51,6 @@ export default {
     Limits: 'Batasan',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Tanpa build WASI: belum ada target Rust `wasm32-wasip3`.',
-    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
-        '`crossbind licenses` tidak mencantumkan crate di `cargo({ … })`.',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'Di React Native, Metro mengenali impor `cargo:<crate>/<module>` dengan memindai kode sumber Anda saat dimulai, sehingga jalur impor yang disusun saat runtime tidak ditemukan.',
 };

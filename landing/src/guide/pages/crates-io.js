@@ -136,7 +136,6 @@ const digest = xxh364(new TextEncoder().encode('crossbind'));`,
             type: 'ul',
             items: [
                 'No WASI builds: there is no `wasm32-wasip3` Rust target yet.',
-                '`crossbind licenses` does not list the crates in `cargo({ … })`.',
                 'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.',
             ],
         },
