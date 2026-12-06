@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import extensionsCatalog from '../generated/extensions-catalog.js';
 import {
-    HERO_HEADLINE, HERO_LEDE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
+    HERO_HEADLINE, OG_IMAGE_ALT, ogImagePath, SITE_DESCRIPTION, SITE_TITLE,
 } from '../src/data.js';
 import { GUIDE_SECTIONS } from '../src/guide/nav.js';
 import { extensionBlocks } from '../src/guide/pages/apps.js';
@@ -259,35 +259,24 @@ test('every language has its share image, 1200 by 630', () => {
 });
 
 for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'French'], ['pt-BR', 'Brazilian Portuguese'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['id', 'Indonesian'], ['ru', 'Russian'], ['ko', 'Korean'], ['vi', 'Vietnamese'], ['it', 'Italian'], ['pl', 'Polish']]) {
-    test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
+    test(`the ${language} headline, page title and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
-        const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
+        const headline = messages[HERO_HEADLINE].replace(/\n/g, ' ');
         assert.equal(messages[SITE_TITLE], `crossbind · ${headline}`);
         assert.equal(messages[OG_IMAGE_ALT], `crossbind${code === 'fr' ? '\u00a0' : ''}: ${headline}`);
-        assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(' '));
     });
 }
 
-// Chinese and Japanese put no space between their words, so the headline's two lines join with none; a space beside a
-// Latin word stays, as in Traditional Chinese's "AI 代理".
+// Chinese and Japanese put no space between their words, so the headline's two parts join with none; a space beside a
+// Latin word stays, as in "JavaScript 应用".
 for (const [code, language] of [['zh-CN', 'Simplified Chinese'], ['zh-TW', 'Traditional Chinese'], ['ja', 'Japanese']]) {
-    test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
+    test(`the ${language} headline, page title and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\n/g, '');
         assert.equal(messages[SITE_TITLE], `crossbind · ${headline}`);
         assert.equal(messages[OG_IMAGE_ALT], `crossbind：${headline}`);
-        assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(''));
     });
 }
-
-// The Japanese lede breaks only between its phrases: ui.js marks them with \n, as BudouX splits them, and the hero
-// prints each mark as <wbr> under keep-all. A lede that lost its marks would break at 、。 and spaces alone.
-test('the Japanese lede keeps its phrase marks', () => {
-    for (const phrases of catalogOf('ja').heroLedePhrases) {
-        assert.ok(phrases.length > 1, `"${phrases.join('')}" has lost its phrase marks (\\n) in ja/ui.js`);
-        assert.ok(phrases.every((phrase) => phrase.trim()), `"${phrases.join('')}" has an empty phrase in ja/ui.js`);
-    }
-});
 
 test("a sign-in from a translated playground comes back to it: crossbind cloud knows every language the site has", () => {
     const translated = LANGUAGES.map(({ code }) => code).filter((code) => code !== DEFAULT_LANGUAGE);

@@ -6,9 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // node scripts/site/render-share-image.mjs [<code> ...] [--out <dir>]: draws each language's share image, 1200 by 630
 // as index.html states, landing/public/og.png for English and landing/public/<code>/og.png for another language (every
-// language when none is named). It shows the hero's headline, the first sentences of its lede and the create command,
-// in the site's fonts and light colours, from the right for a right-to-left language, and fails on a language whose
-// words do not fit, naming what spills. It needs the site prepared (generated/, written by the landing's dev or build),
+// language when none is named). It shows the hero's headline, its three claims and the create command, in the site's
+// fonts and light colours, from the right for a right-to-left language. A headline part wider than its line takes a
+// smaller size, down to the last of HEADLINE_SIZES, and a language whose words still do not fit fails, naming what
+// spills. It needs the site prepared (generated/, written by the landing's dev or build),
 // whose release the create command names: draw the images again when the site's channel changes, as the command's
 // @beta goes with it.
 
@@ -16,6 +17,7 @@ const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 const LANDING = path.join(REPOSITORY_ROOT, 'landing');
 const SIZE = { width: 1200, height: 630 };
 const PADDING = { x: 78, y: 64 };
+const HEADLINE_SIZES = [64, 60, 56, 52];
 const FONTS = [
     '@fontsource/geist/600.css',
     '@fontsource/geist/400.css',
@@ -29,37 +31,36 @@ const LOGO =
 const log = (message) => process.stderr.write(`${message}\n`);
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-const { DEFAULT_LANGUAGE, directionOf, LANGUAGES, loadLanguage, localeOf, translate } = await import(
+const { DEFAULT_LANGUAGE, directionOf, LANGUAGES, loadLanguage, translate } = await import(
     pathToFileURL(path.join(LANDING, 'src', 'i18n', 'index.js')).href
 );
-const { CREATE_COMMAND, HERO_HEADLINE, HERO_LEDE, ogImagePath } = await import(pathToFileURL(path.join(LANDING, 'src', 'data.js')).href);
+const { CREATE_COMMAND, HERO_CLAIMS, HERO_HEADLINE, ogImagePath } = await import(pathToFileURL(path.join(LANDING, 'src', 'data.js')).href);
 
-// What the image says in a language: the headline's two lines, the first sentence of each lede line, which is what the
-// space has room for, and the command that starts a project.
+// What the image says in a language: the headline's two lines, the claims under it and the command that starts a
+// project.
 export function shareCopy(lang) {
     const [lead, accent] = translate(lang, HERO_HEADLINE).split('\n');
-    const segmenter = new Intl.Segmenter(localeOf(lang), { granularity: 'sentence' });
-    const lede = HERO_LEDE.map((line) => [...segmenter.segment(translate(lang, line))][0].segment.trim());
-    return { lead, accent, lede, command: CREATE_COMMAND };
+    const claims = HERO_CLAIMS.map((claim) => translate(lang, claim));
+    return { lead, accent, claims, command: CREATE_COMMAND };
 }
 
-export function shareImageHtml(lang, { lead, accent, lede, command }, dir = directionOf(lang)) {
+export function shareImageHtml(lang, { lead, accent, claims, command }, dir = directionOf(lang), size = HEADLINE_SIZES[0]) {
     const fonts = FONTS.map((file) => `<link rel="stylesheet" href="${pathToFileURL(file).href}">`).join('');
     return `<!doctype html><html lang="${lang}"${dir ? ` dir="${dir}"` : ''}><head><meta charset="utf-8">${fonts}<style>
 * { box-sizing: border-box; margin: 0; }
 body { width: ${SIZE.width}px; height: ${SIZE.height}px; background: #fff; color: #0a0a0a; font-family: 'Geist', 'Readex Pro Variable', sans-serif; padding: ${PADDING.y}px ${PADDING.x}px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 33px; letter-spacing: -0.02em; }
-h1 { font-weight: 600; font-size: 80px; line-height: 1.04; letter-spacing: -0.04em; margin-top: 64px; }
+h1 { font-weight: 600; font-size: ${size}px; line-height: 1.2; letter-spacing: -0.04em; margin-top: 44px; }
 h1 span { color: #166534; }
-/* Arabic's two lines take the site's 1.2 (styles.css), and the headline starts higher by the 26px that adds. */
-h1:lang(ar) { line-height: 1.2; letter-spacing: 0; margin-top: 38px; }
-.lede { margin-top: 26px; font-size: 29px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
-.lede p + p { margin-top: 6px; }
+/* Arabic takes none of the site's tracking, which is drawn for Latin (styles.css). */
+h1:lang(ar) { letter-spacing: 0; }
+.claims { margin-top: 28px; font-size: 30px; line-height: 1.4; color: #525560; letter-spacing: -0.005em; }
+.claims span { color: #6a6d76; }
 .command { align-self: flex-start; margin-top: 40px; padding: 20px 26px; background: #f6f8fa; border: 1px solid rgba(0,0,0,0.13); border-radius: 10px; font-family: 'Geist Mono', monospace; font-size: 26px; direction: ltr; unicode-bidi: isolate; }
 </style></head><body>
 <div class="brand">${LOGO}<span>crossbind</span></div>
 <h1>${escapeHtml(lead)}<br><span>${escapeHtml(accent)}</span></h1>
-<div class="lede">${lede.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}</div>
+<p class="claims">${claims.map(escapeHtml).join(' <span>·</span> ')}</p>
 <div class="command">${escapeHtml(command)}</div>
 </body></html>`;
 }
@@ -72,13 +73,14 @@ const measure = ({ width, height, x, y }) => {
         range.selectNodeContents(element);
         return new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top))).size;
     };
-    for (const element of document.querySelectorAll('h1, .lede p, .command')) {
+    for (const element of document.querySelectorAll('h1, .claims, .command')) {
         const rect = element.getBoundingClientRect();
         if (rect.right > width - x + 1) problems.push(`"${element.textContent}" runs ${Math.round(rect.right - (width - x))}px past the margin`);
         if (rect.left < x - 1) problems.push(`"${element.textContent}" runs ${Math.round(x - rect.left)}px past the left margin`);
     }
     if (linesOf(document.querySelector('h1')) > 2) problems.push('the headline takes more than two lines');
-    for (const line of document.querySelectorAll('.lede p')) if (linesOf(line) > 1) problems.push(`"${line.textContent}" takes more than one line`);
+    const claims = document.querySelector('.claims');
+    if (linesOf(claims) > 1) problems.push(`"${claims.textContent}" takes more than one line`);
     const bottom = Math.max(...[...document.body.children].map((element) => element.getBoundingClientRect().bottom));
     if (bottom > height - y + 1) problems.push(`the text ends ${Math.round(bottom - (height - y))}px below the margin`);
     return problems;
@@ -98,10 +100,14 @@ export async function renderShareImages({ codes, outDir = path.join(LANDING, 'pu
                 throw new Error(`${code} is not one of the site's languages (landing/src/i18n/index.js).`);
             await loadLanguage(code);
             const html = path.join(dir, `${code}.html`);
-            fs.writeFileSync(html, shareImageHtml(code, shareCopy(code)));
-            await page.goto(pathToFileURL(html).href);
-            await page.evaluate(() => document.fonts.ready);
-            const problems = await page.evaluate(measure, { ...SIZE, ...PADDING });
+            let problems = [];
+            for (const size of HEADLINE_SIZES) {
+                fs.writeFileSync(html, shareImageHtml(code, shareCopy(code), directionOf(code), size));
+                await page.goto(pathToFileURL(html).href);
+                await page.evaluate(() => document.fonts.ready);
+                problems = await page.evaluate(measure, { ...SIZE, ...PADDING });
+                if (!problems.length) break;
+            }
             if (problems.length) throw new Error(`the ${code} share image does not fit: ${problems.join('; ')}.`);
             const target = path.join(outDir, ogImagePath(code));
             fs.mkdirSync(path.dirname(target), { recursive: true });

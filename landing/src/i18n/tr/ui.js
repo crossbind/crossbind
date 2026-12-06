@@ -1,10 +1,12 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
     // Head
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Tek JavaScript uygulaması. Her platform.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Web, iOS, Android, macOS, Windows ve Linux için geliştirin. Uygulama mağazalarında yayınlayın. JavaScript yetmediğinde C++ ve Rust kütüphaneleri kullanın.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Tek JavaScript uygulaması. Her platform.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Binding yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Binding yazmadan C++ ve Rust ile her framework, her platform ve her uygulama mağazası için JavaScript uygulamaları oluşturun.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Binding yazmadan C++ ve Rust ile JavaScript uygulamaları oluşturun',
 
     // Navbar and menus
     'Skip to content': 'İçeriğe geç',
@@ -73,11 +75,11 @@ export default {
 
     // Hero
     // The headline's line break marks where its accent starts, and where it breaks when it does not fit on one line.
-    'One JavaScript app.\nEvery platform.': 'Tek JavaScript uygulaması.\nHer platform.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Web, iOS, Android, macOS, Windows ve Linux için geliştirin. Uygulama mağazalarında yayınlayın.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'JavaScript yetmediğinde C++ ve Rust kütüphaneleri kullanın.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Binding yazmadan C++ ve Rust ile\nJavaScript uygulamaları oluşturun',
+    'Any framework': 'Her framework',
+    'Every platform': 'Her platform',
+    'Every app store': 'Her uygulama mağazası',
     'Package manager': 'Paket yöneticisi',
     Files: 'Dosyalar',
     'Try in Playground': 'Deneme alanında çalıştırın',

@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · 一个 JavaScript 应用。全平台。',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        '为 Web、iOS、Android、macOS、Windows 和 Linux 构建应用。上架应用商店。JavaScript 不够用时，使用 C++ 和 Rust 库。',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind：一个 JavaScript 应用。全平台。',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · 无需绑定，用 C++ 和 Rust 创建 JavaScript 应用',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        '无需编写绑定，用 C++ 和 Rust 创建 JavaScript 应用，支持任意框架、全平台和所有应用商店。',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind：无需绑定，用 C++ 和 Rust 创建 JavaScript 应用',
     'Skip to content': '跳到主要内容',
     'Search the site': '搜索本站',
     'Search (⌘K)': '搜索（⌘K）',
@@ -59,10 +61,10 @@ export default {
     'Read the instructions': '阅读说明',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '阅读并按照 {url} 上的说明，把 crossbind 添加到这个项目中。',
-    'One JavaScript app.\nEvery platform.': '一个 JavaScript 应用。\n全平台。',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        '为 Web、iOS、Android、macOS、Windows 和 Linux 构建应用。上架应用商店。',
-    "When JavaScript isn't enough, use C++ and Rust libraries.": 'JavaScript 不够用时，使用 C++ 和 Rust 库。',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust': '无需绑定，用 C++ 和 Rust \n创建 JavaScript 应用',
+    'Any framework': '任意框架',
+    'Every platform': '全平台',
+    'Every app store': '所有应用商店',
     'Package manager': '包管理器',
     Files: '文件',
     'Try in Playground': '在演练场中运行',

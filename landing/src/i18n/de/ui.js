@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Eine JavaScript-App. Jede Plattform.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Baue Apps für Web, iOS, Android, macOS, Windows und Linux. Veröffentliche in App-Stores. Wenn JavaScript nicht reicht, nutze C++- und Rust-Bibliotheken.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Eine JavaScript-App. Jede Plattform.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Erstelle JavaScript-Apps mit C++ und Rust ohne Binding-Code',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Erstelle JavaScript-Apps mit C++ und Rust ohne Binding-Code, für jedes Framework, jede Plattform und jeden App-Store.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Erstelle JavaScript-Apps mit C++ und Rust ohne Binding-Code',
     'Skip to content': 'Zum Inhalt springen',
     'Search the site': 'Website durchsuchen',
     'Search (⌘K)': 'Suchen (⌘K)',
@@ -61,11 +63,11 @@ export default {
     'Read the instructions': 'Anleitung lesen',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Lies die Anleitung unter {url} und befolge sie, um crossbind zu diesem Projekt hinzuzufügen.',
-    'One JavaScript app.\nEvery platform.': 'Eine JavaScript-App.\nJede Plattform.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Baue Apps für Web, iOS, Android, macOS, Windows und Linux. Veröffentliche in App-Stores.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Wenn JavaScript nicht reicht, nutze C++- und Rust-Bibliotheken.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Erstelle JavaScript-Apps\nmit C++ und Rust ohne Binding-Code',
+    'Any framework': 'Jedes Framework',
+    'Every platform': 'Jede Plattform',
+    'Every app store': 'Jeder App-Store',
     'Package manager': 'Paketmanager',
     Files: 'Dateien',
     'Try in Playground': 'Im Playground ausprobieren',

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import CommandChip from '../components/CommandChip.jsx';
 import PlatformScene from '../components/PlatformScene.jsx';
 import PromptModal from '../components/PromptModal.jsx';
@@ -9,19 +9,19 @@ import {
 import { primaryButtonStyle, secondaryButtonStyle } from '../components/ui.jsx';
 import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 import {
-    CREATE_COMMANDS, HERO_HEADLINE, HERO_LEDE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
+    CREATE_COMMANDS, HERO_CLAIMS, HERO_HEADLINE, HERO_TERMINAL, PLAYGROUND_URL, RUNTIMES,
 } from '../data.js';
 import heroMain from '../../../tooling/learn/src/samples/hero/main.js?raw';
 import heroGreet from '../../../tooling/learn/src/samples/hero/native/greet.h?raw';
 import heroMath from '../../../tooling/learn/src/samples/hero/native/math.rs?raw';
 import { guideHref } from '../guide/nav.js';
 import { useI18n } from '../i18n/context.jsx';
-import { catalogOf, localeOf, separatorsOf } from '../i18n/index.js';
+import { separatorsOf } from '../i18n/index.js';
 
-// A headline part breaks only at a space in a language without spaces between words, and the Japanese accent,
-// あらゆる環境へ。, has none: eight full-width characters, near a 320px phone's line at the hero's 36px. Below 347px its
-// type shrinks to fit.
-const HEADLINE_SIZE = Object.freeze({ ja: 'min(var(--hero-title), 10.4vw)' });
+// A headline part breaks only at a space in a language without spaces between words, and the Japanese accent's longest
+// run, バインディングなしの, is ten full-width characters: 343px at the hero's 36px, wider than a phone's line below 375px,
+// where its type shrinks to fit.
+const HEADLINE_SIZE = Object.freeze({ ja: 'min(var(--hero-title), 9.6vw)' });
 
 // The band under the hero; the detail of each target is its tooltip.
 function RunsOn({ tokens }) {
@@ -75,21 +75,11 @@ const HERO_FILES = Object.freeze([
 ]);
 const HERO_RUN = `${PLAYGROUND_URL}?sample=hero`;
 
-// A line of the headline or the lede breaks between sentences first: each sentence stays whole while it fits and
-// breaks inside itself only on a screen narrower than it, so no line breaks one in two ("Publish to the / app stores").
+// The headline breaks between its two parts first: each part stays whole while it fits and breaks inside itself only on
+// a screen narrower than it.
 const WHOLE = Object.freeze({ display: 'inline-block' });
 
-const sentencesOf = (text, locale) => [...new Intl.Segmenter(locale, { granularity: 'sentence' }).segment(text)]
-    .map(({ segment }) => segment.trim());
-
-// The Japanese lede's phrases, grouped by sentence: a sentence ends with its 。.
-const phrasesBySentence = (phrases) => phrases.reduce((sentences, phrase) => {
-    const last = sentences.at(-1);
-    const isOpen = last && !last.at(-1).endsWith('。');
-    return isOpen ? [...sentences.slice(0, -1), [...last, phrase]] : [...sentences, [phrase]];
-}, []);
-
-// A browser breaks a line at a hyphen, so the lede keeps each hyphenated word (third-party) whole.
+// A browser breaks a line at a hyphen, so the headline keeps each hyphenated word (zero-binding) whole.
 const keepHyphenated = (text) => text.split(/(\S+-\S+)/).map((part, index) => (
     index % 2 ? <span key={index} style={{ whiteSpace: 'nowrap' }}>{part}</span> : part
 ));
@@ -186,16 +176,12 @@ function AgentSetup({ tokens, onOpen }) {
 export default function Hero({ tokens }) {
     const { lang, t, href } = useI18n();
     const [promptOpen, setPromptOpen] = useState(false);
-    // The headline's two sentences sit on one line where they fit and one above the other where they do not. The
+    // The headline's two parts sit on one line where they fit and one above the other where they do not. The
     // translation's line break marks where the accent starts, so each language keeps its own word order. A language
     // that puts no space between its words (Chinese) would break a line between any two of its characters: its
     // headline breaks there and at its spaces alone.
     const [headline, accent] = t(HERO_HEADLINE).split('\n');
     const isUnspaced = separatorsOf(lang).word === '';
-    const ledePhrases = lang === 'ja' ? catalogOf(lang).heroLedePhrases : undefined;
-    const ledeSentences = HERO_LEDE.map((line, index) => (
-        ledePhrases ? phrasesBySentence(ledePhrases[index]) : sentencesOf(t(line), localeOf(lang))
-    ));
 
     return (
         <section className="hero" style={{ padding: '40px var(--content-x) 48px' }}>
@@ -205,38 +191,22 @@ export default function Hero({ tokens }) {
                         fontFamily: tokens.sans,
                         fontSize: HEADLINE_SIZE[lang] ?? 'var(--hero-title)',
                         fontWeight: 600,
-                        lineHeight: 1.04,
+                        lineHeight: 1.2,
                         letterSpacing: '-0.04em',
                         margin: '0 0 20px',
                         textWrap: 'balance',
                         wordBreak: isUnspaced ? 'keep-all' : undefined,
                     }}
                     >
-                        <span style={WHOLE}>{headline}</span>
+                        <span style={WHOLE}>{keepHyphenated(headline)}</span>
                         {isUnspaced ? <wbr /> : ' '}
-                        <span style={{ ...WHOLE, color: tokens.accentDisplay }}>{accent}</span>
+                        <span style={{ ...WHOLE, color: tokens.accentDisplay }}>{keepHyphenated(accent)}</span>
                     </h1>
 
-                    {/* Each line is a paragraph of its own, set apart so the two read as two thoughts. */}
-                    <div style={{
-                        maxWidth: 640, margin: '0 0 36px', fontSize: 17, lineHeight: 1.55, color: tokens.textDim, textWrap: 'pretty',
-                        ...(ledePhrases && { wordBreak: 'keep-all', overflowWrap: 'anywhere' }),
-                    }}
-                    >
-                        {HERO_LEDE.map((line, index) => (
-                            <p key={line} style={{ margin: index === 0 ? '0 0 10px' : 0 }}>
-                                {ledeSentences[index].map((sentence, i) => (
-                                    <Fragment key={i}>
-                                        {i > 0 && (isUnspaced ? <wbr /> : ' ')}
-                                        <span style={WHOLE}>
-                                            {ledePhrases
-                                                ? sentence.flatMap((phrase, j) => (j ? [<wbr key={j} />, phrase] : [phrase]))
-                                                : keepHyphenated(sentence)}
-                                        </span>
-                                    </Fragment>
-                                ))}
-                            </p>
-                        ))}
+                    <div className="hero-claims" style={{ '--claim-dot': tokens.textMuted, color: tokens.textDim }}>
+                        <ul>
+                            {HERO_CLAIMS.map((claim) => <li key={claim}>{t(claim)}</li>)}
+                        </ul>
                     </div>
 
                     <CreateCommand tokens={tokens} />

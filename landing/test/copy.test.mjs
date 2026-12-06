@@ -68,16 +68,16 @@ test('the not-found page is titled like every other page', () => {
 test('the hero headline, the page title, the share image text and the README say the same thing', () => {
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
     const page = read('../index.html');
-    assert.equal(HERO_HEADLINE, 'One JavaScript app.\nEvery platform.');
+    assert.equal(HERO_HEADLINE, 'Create JavaScript applications\nwith zero-binding C++ and Rust');
     assert.ok(read('../src/sections/Hero.jsx').includes('t(HERO_HEADLINE)'));
-    assert.equal(SITE_TITLE, 'crossbind · One JavaScript app. Every platform.');
+    assert.equal(SITE_TITLE, 'crossbind · Create JavaScript applications with zero-binding C++ and Rust');
     assert.ok(page.includes(`<title>${SITE_TITLE}</title>`));
     // Written per page by main.jsx, in the page's language; a copy in the template would sit beside it.
-    assert.equal(OG_IMAGE_ALT, 'crossbind: One JavaScript app. Every platform.');
+    assert.equal(OG_IMAGE_ALT, 'crossbind: Create JavaScript applications with zero-binding C++ and Rust');
     assert.ok(!page.includes('og:image:alt'));
     // So is the image, which says the headline in the page's language.
     assert.doesNotMatch(page, /property="og:image"|name="twitter:image"/);
-    assert.ok(read('../../core/crossbind/README.md').includes('<strong>One JavaScript app. Every platform.</strong>'));
+    assert.ok(read('../../core/crossbind/README.md').includes('<strong>Create JavaScript applications with zero-binding C++ and Rust</strong>'));
 });
 
 test('the hero terminal types only commands docs/api documents, each under the kind of project it is for', () => {

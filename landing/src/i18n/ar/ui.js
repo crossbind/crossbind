@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · تطبيق JavaScript واحد. لكل المنصات.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'يمكنك البناء للويب و iOS و Android و macOS و Windows و Linux. ويمكنك النشر في متاجر التطبيقات. وعندما لا تكفي JavaScript، يمكنك استخدام مكتبات C++\u200e و Rust.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: تطبيق JavaScript واحد. لكل المنصات.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust بلا طبقات ربط',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'يمكنك إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust دون كتابة طبقات الربط، لأي إطار عمل ولكل المنصات ولكل متاجر التطبيقات.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: إنشاء تطبيقات JavaScript باستخدام C++\u200e و Rust بلا طبقات ربط',
     'Skip to content': 'التخطي إلى المحتوى',
     'Search the site': 'البحث في الموقع',
     'Search (⌘K)': 'البحث (⌘K)',
@@ -60,11 +62,11 @@ export default {
     'Read the instructions': 'قراءة التعليمات',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'اجلب التعليمات من {url} واتبعها لإضافة crossbind إلى هذا المشروع.',
-    'One JavaScript app.\nEvery platform.': 'تطبيق JavaScript واحد.\nلكل المنصات.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'يمكنك البناء للويب و iOS و Android و macOS و Windows و Linux. ويمكنك النشر في متاجر التطبيقات.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'وعندما لا تكفي JavaScript، يمكنك استخدام مكتبات C++\u200e و Rust.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'إنشاء تطبيقات JavaScript\nباستخدام C++\u200e و Rust بلا طبقات ربط',
+    'Any framework': 'أي إطار عمل',
+    'Every platform': 'كل المنصات',
+    'Every app store': 'كل متاجر التطبيقات',
     'Package manager': 'مدير الحزم',
     Files: 'الملفات',
     'Try in Playground': 'التجربة في حقل التجارب',

@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · ひとつの JavaScript アプリ。あらゆる環境へ。',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Web、iOS、Android、macOS、Windows、Linux 向けに作れます。アプリストアで公開できます。JavaScript で足りないときは、C++ と Rust のライブラリを使えます。',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind：ひとつの JavaScript アプリ。あらゆる環境へ。',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · バインディングなしの C++ と Rust で JavaScript アプリを作る',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'バインディングを書かずに C++ と Rust を使う JavaScript アプリを作れます。あらゆるフレームワーク、プラットフォーム、アプリストアに対応します。',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind：バインディングなしの C++ と Rust で JavaScript アプリを作る',
     'Skip to content': 'コンテンツにスキップ',
     'Search the site': 'サイト内を検索',
     'Search (⌘K)': '検索（⌘K）',
@@ -60,11 +62,10 @@ export default {
     'Read the instructions': '手順を読む',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '{url} の手順を読み込み、それに従ってこのプロジェクトに crossbind を追加してください。',
-    'One JavaScript app.\nEvery platform.': 'ひとつの JavaScript アプリ。\nあらゆる環境へ。',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Web、\niOS、\nAndroid、\nmacOS、\nWindows、\nLinux 向けに\n作れます。\nアプリストアで\n公開できます。',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'JavaScript で\n足りない\nときは、\nC++ と\n Rust の\nライブラリを\n使えます。',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust': 'バインディングなしの C++ と Rust で \nJavaScript アプリを作る',
+    'Any framework': '全フレームワーク',
+    'Every platform': '全プラットフォーム',
+    'Every app store': '全アプリストア',
     'Package manager': 'パッケージマネージャー',
     Files: 'ファイル',
     'Try in Playground': 'プレイグラウンドで試す',

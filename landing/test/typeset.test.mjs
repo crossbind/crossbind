@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HERO_LEDE } from '../src/data.js';
+import { SITE_DESCRIPTION } from '../src/data.js';
 import {
     fillIn, loadLanguages, localizePage, localizePath, translate, typeset, typesetCatalog, untypeset,
 } from '../src/i18n/index.js';
@@ -34,11 +34,14 @@ test('a language without typesetting of its own reads as written', () => {
 });
 
 test('the Polish catalog is typeset as it loads, while its files keep plain spaces and English pages none', () => {
-    const [line] = HERO_LEDE;
-    assert.equal(polishUi[line], 'Twórz aplikacje na web, iOS, Androida, macOS, Windows i Linuksa. Publikuj w sklepach z aplikacjami.');
+    const line = SITE_DESCRIPTION;
+    assert.equal(
+        polishUi[line],
+        'Twórz aplikacje JavaScript z C++ i Rustem bez pisania bindingów, dla dowolnego frameworka, każdej platformy i każdego sklepu z aplikacjami.',
+    );
     assert.equal(
         translate('pl', line),
-        'Twórz aplikacje na web, iOS, Androida, macOS, Windows i\u00a0Linuksa. Publikuj w\u00a0sklepach z\u00a0aplikacjami.',
+        'Twórz aplikacje JavaScript z\u00a0C++ i\u00a0Rustem bez pisania bindingów, dla dowolnego frameworka, każdej platformy i\u00a0każdego sklepu z\u00a0aplikacjami.',
     );
     assert.equal(translate('en', line), line);
 });

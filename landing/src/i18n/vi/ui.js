@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Một ứng dụng JavaScript. Mọi nền tảng.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Xây dựng cho web, iOS, Android, macOS, Windows và Linux. Phát hành lên các cửa hàng ứng dụng. Khi JavaScript chưa đủ, hãy dùng thư viện C++ và Rust.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Một ứng dụng JavaScript. Mọi nền tảng.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Tạo ứng dụng JavaScript với C++ và Rust, không cần binding',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Tạo ứng dụng JavaScript với C++ và Rust mà không cần viết binding, cho mọi framework, mọi nền tảng và mọi cửa hàng ứng dụng.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Tạo ứng dụng JavaScript với C++ và Rust, không cần binding',
     'Skip to content': 'Chuyển đến nội dung',
     'Search the site': 'Tìm kiếm trên trang',
     'Search (⌘K)': 'Tìm kiếm (⌘K)',
@@ -60,11 +62,11 @@ export default {
     'Read the instructions': 'Đọc hướng dẫn',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Đọc và làm theo hướng dẫn tại {url} để thêm crossbind vào dự án này.',
-    'One JavaScript app.\nEvery platform.': 'Một ứng dụng JavaScript.\nMọi nền tảng.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Xây dựng cho web, iOS, Android, macOS, Windows và Linux. Phát hành lên các cửa hàng ứng dụng.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Khi JavaScript chưa đủ, hãy dùng thư viện C++ và Rust.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Tạo ứng dụng JavaScript\nvới C++ và Rust, không cần binding',
+    'Any framework': 'Mọi framework',
+    'Every platform': 'Mọi nền tảng',
+    'Every app store': 'Mọi cửa hàng ứng dụng',
     'Package manager': 'Trình quản lý package',
     Files: 'File',
     'Try in Playground': 'Thử trong Playground',

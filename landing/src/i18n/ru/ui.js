@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Один код на JavaScript. Все платформы.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Создавайте для веба, iOS, Android, macOS, Windows и Linux. Публикуйте в магазинах приложений. Когда JavaScript недостаточно, используйте библиотеки на C++ и Rust.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Один код на JavaScript. Все платформы.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Приложения на JavaScript с C++ и Rust без биндингов',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Создавайте приложения на JavaScript с C++ и Rust без написания биндингов, для любого фреймворка, всех платформ и всех магазинов приложений.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Приложения на JavaScript с C++ и Rust без биндингов',
     'Skip to content': 'Перейти к содержимому',
     'Search the site': 'Поиск по сайту',
     'Search (⌘K)': 'Поиск (⌘K)',
@@ -61,11 +63,11 @@ export default {
     'Read the instructions': 'Читать инструкции',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Прочитай и выполни инструкции по адресу {url}, чтобы добавить crossbind в этот проект.',
-    'One JavaScript app.\nEvery platform.': 'Один код на JavaScript.\nВсе платформы.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Создавайте для веба, iOS, Android, macOS, Windows и Linux. Публикуйте в магазинах приложений.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Когда JavaScript недостаточно, используйте библиотеки на C++ и Rust.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Приложения на JavaScript\nс C++ и Rust без биндингов',
+    'Any framework': 'Любой фреймворк',
+    'Every platform': 'Все платформы',
+    'Every app store': 'Все магазины приложений',
     'Package manager': 'Менеджер пакетов',
     Files: 'Файлы',
     'Try in Playground': 'Попробовать в песочнице',
