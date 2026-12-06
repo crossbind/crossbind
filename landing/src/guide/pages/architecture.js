@@ -50,7 +50,7 @@ export default {
                 ['wasm, Android', 'the digest-pinned Docker image', 'Docker'],
                 ['WASI', 'Docker, or a local wasi-sdk when configured', 'Docker or wasi-sdk 34+'],
                 ['iOS', 'the host', 'macOS, Xcode, CocoaPods'],
-                ['Rust (`export.type: \'cargo\'`)', 'the host', 'the cargo toolchain'],
+                ['Rust', 'Rust\'s tool image beside the platform\'s; the host for iOS and macOS', 'Docker; on a Mac, the cargo toolchain'],
             ],
         },
         {
@@ -89,7 +89,7 @@ export default {
             items: [
                 'Narrow which targets build: `target.{platform, arch, runtime, buildType}`.',
                 'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-                'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+                'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
                 'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.',
                 'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).',
             ],

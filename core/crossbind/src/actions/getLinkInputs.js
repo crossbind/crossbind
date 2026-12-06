@@ -1,26 +1,7 @@
 import fs from 'node:fs';
 import getDependLibs from './getDependLibs.js';
 import state from '../state/index.js';
-import { languages } from '../utils/languages.js';
-import { roleOf } from '../utils/languageRoles.js';
-
-// What the languages of a link add to it, each as its role gives it, applied the same way by every final link: the app's
-// own archives, archives to load whole, symbols to keep, the sources of their adapters, system libraries, flags of one
-// linker and the stack their code expects. A language the link holds nothing of adds nothing.
-function languageLinkOf(target, depends) {
-    const parts = languages().map((language) => roleOf(language).link(target, { config: state.config, depends }))
-        .filter(({ isPresent }) => isPresent);
-    return {
-        isPresent: parts.length > 0,
-        archives: parts.flatMap(({ archives }) => archives),
-        whole: parts.flatMap(({ whole }) => whole),
-        keep: parts.flatMap(({ keep }) => keep),
-        wasmFlags: parts.flatMap(({ wasmFlags }) => wasmFlags),
-        stack: parts.map(({ stack }) => stack).find(Boolean) ?? null,
-        sources: (kind) => parts.flatMap(({ sources }) => sources(kind)),
-        systemLibs: parts.flatMap(({ systemLibs }) => systemLibs),
-    };
-}
+import { languageLink as linkOfLanguages } from '../utils/languageInputs.js';
 
 // The archives of a final link (wasm, Node-API addon, native executable or app host) and which of them must
 // survive whole. keepFlag spells "keep this symbol" for the target's linker; a native executable
@@ -41,7 +22,7 @@ export default function getLinkInputs(target, { keepFlag, withBridge = true, bri
     const bridgeLibCandidates = builtLib(bridge);
     const depends = state.config.dependencyParameters.getCmakeDepends(target);
     // The app's own code of a language, as Rust's single super staticlib, goes ahead of the project archive.
-    const languageLink = languageLinkOf(target, depends);
+    const languageLink = linkOfLanguages(target, { config: state.config, depends });
     const libs = [
         ...getDependLibs(target),
         ...languageLink.archives,

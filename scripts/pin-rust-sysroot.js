@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Compatibility entrypoint for the old two-command pinning procedure. The CLI now reads every
-// image, including rust-sysroot, from one committed toolchain-digests.json written by
-// pin-docker-image.js. This command validates that the canonical table already matches the input.
+// Compatibility entrypoint for the old two-command pinning procedure. Rust reads rust-sysroot from
+// its own committed toolchain-digests.json, which pin-docker-image.js writes beside crossbind's.
+// This command validates that Rust's table already matches the input.
 //
 //   gh run download <run id> -n digests -D /tmp/digests
 //   node scripts/pin-rust-sysroot.js /tmp/digests/digests.json
@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TARGET = path.join(ROOT, 'core', 'crossbind', 'src', 'assets', 'toolchain-digests.json');
+const TARGET = path.join(ROOT, 'extensions', 'rust', 'src', 'toolchain-digests.json');
 const VERSION_FILE = path.join(ROOT, 'tooling', 'docker', 'VERSION');
 
 const fail = (message) => {

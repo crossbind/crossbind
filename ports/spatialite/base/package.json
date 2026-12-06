@@ -33,6 +33,7 @@
                 "copyright": null,
                 "notes": "Tri-license; no election recorded yet."
             }
-        }
+        },
+        "extension": "./crossbind.extension.js"
     }
 }

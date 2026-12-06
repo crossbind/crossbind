@@ -12,8 +12,8 @@ export default {
     Platforms: '平台',
     'macOS and Android; the other webviews show their own picker.': 'macOS 和 Android；其他 webview 会显示它们自己的选择器。',
     'Replace or leave out': '替换或去掉',
-    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `app: { without: ['page-files'] }` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它承担 `page-files` 角色。带有 `replaces: 'page-files'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `app: { without: ['page-files'] }` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
+    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `without: ['page-files']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "它承担 `page-files` 角色。带有 `replaces: 'page-files'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['page-files']` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
     '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
         '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) 列出了替代扩展需要响应的钩子。',
 };

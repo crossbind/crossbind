@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-zstd": "workspace:^",
-        "@crossbind/port-zstd-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

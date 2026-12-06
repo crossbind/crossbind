@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'يُعيَّن paths.config دائمًا',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'تُحل المسارات النسبية من هذا الملف. ودونه، يبحث البناء الذي يبدأ من مجلد آخر عن مصادرك في المكان الخطأ.',
-    'Identity and dependencies': 'الهوية والتبعيات',
+    'Identity and extensions': 'الهوية والملحقات',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'يسمّي الناتج (`lib<name>.a`) ومجلد المتصفح `/opfs/<name>/`.',
     'your package name': 'اسم حزمتك',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'إعدادات حزم أخرى، يُستورد كل منها من متغيّر منصة مثل `@crossbind/port-*-wasm/crossbind.config.js`، واحد لكل منصة يُبنى لها. وتأتي تبعياتها الخاصة معها، والحزمة متعددة سلاسل التنفيذ تجعل بناءك `mt` ([سلاسل التنفيذ والعاملون](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'ما يأخذه المشروع من خارج npm: يحمل `packages.cargo` حزم crate التي يستوردها `cargo:` (اسم الحزمة ومواصفة تبعية Cargo)، ويحمل `packages.conan` الحزم التي يستوردها `conan:`. والتفاصيل في [Rust](/guide/rust/) و [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'المكتبات ومصادر الحزم واللغات وملحقات التطبيق، وكل منها هو `crossbind.extension.js` الخاص بحزمته مستدعًى بخياراته، والتي يثبّتها `crossbind add` ويدرجها. وتأتي مكتبات المكتبة الخاصة معها، والمكتبة متعددة سلاسل التنفيذ تجعل بناءك `mt` ([سلاسل التنفيذ والعاملون](/guide/threading/#mt)). ويحمل `cargo({ … })` حزم crate التي يستوردها `cargo:`، ويحمل `conan({ … })` الحزم التي يستوردها `conan:`: انظر [Rust](/guide/rust/) و [Conan](/guide/conan/).',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'مكتبة يُعاد بناؤها من المصدر بأعلام أخرى، والمكتبات والملحقات المستبعدة، تُقرأ في المشروع الجاري بناؤه وحده: انظر [إعادة البناء من المصدر](/guide/libraries/#rebuild).',
     Paths: 'المسارات',
     'Always `import.meta.url`.': 'دائمًا `import.meta.url`.',
     'The project root.': 'جذر المشروع.',
@@ -42,19 +42,16 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'ولاستخدامه الأكثر شيوعًا، أي تضمين ملفات البيانات، صفحة خاصة: [ملفات البيانات](/guide/assets/).',
     App: 'التطبيق',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "يصف `app` التطبيق (`target: { runtimeEnv: 'app' }`): اسمه ومعرّفه وأيقونته ونافذته، والروابط التي تفتحه، والأسباب التي يقدمها لطلب الأجهزة، وتحديثاته. وتسرد صفحة [التطبيقات](/guide/apps/#config) كل مفتاح. ويسرد `extensions` ملحقات التطبيق، كل منها من `crossbind.extension.js` في حزمته.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "يصف `app` تطبيقًا (`target: { runtimeEnv: 'app' }`): اسمه ومعرّفه وأيقونته ونافذته، والروابط التي تفتحه، والأسباب التي يقدّمها للأجهزة. ويسرد [التطبيقات](/guide/apps/#config) كل مفتاح. ويسرد `extensions` أيضًا ملحقات التطبيق، كل منها مستدعًى بخياراته، مثل `updater({ url, publicKey })`.",
     Export: 'التصدير',
     '`export` matters only when you publish a package: it describes what its users receive.':
         'لا يهم `export` إلا عند نشر حزمة: فهو يصف ما يتلقاه مستخدموها.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` لكود C و C++\u200e، أو `'cargo'` لحزمة crate بلغة Rust تُبنى لكل منصة.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': 'مع `cargo` فقط: المجلد الذي يحتوي على `Cargo.toml`.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "`'cmake'` لـ C و C++. وتدرج حزمة crate بلغة Rust بدلًا من ذلك `rust({ crate: '.' })` في `extensions` الخاصة بها ([نشر الحزم](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.':
         'الأسماء الأساسية لملفات `.a` التي يصنعها البناء، واحد لكل إدخال.',
     'The include and library folder names inside `dist`.': 'أسماء مجلدي التضمين (include) والمكتبات داخل `dist`.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'فئات `Vec<T>` إضافية تُتاح دون المساس بمصدر Rust.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'يربط كل أرشيف كاملًا بدلًا من حذف الكود غير المستخدم. ولا يُستخدم إلا حين تسجّل الأعضاء نفسها من مُهيِّئات ثابتة (static initializers).',
     'TypeScript output': 'ناتج TypeScript',

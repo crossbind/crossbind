@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'Selalu atur paths.config',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'Jalur relatif ditentukan dari lokasi file ini. Tanpanya, build yang dijalankan dari folder lain akan mencari sumber Anda di tempat yang salah.',
-    'Identity and dependencies': 'Identitas dan dependensi',
+    'Identity and extensions': 'Identitas dan ekstensi',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Menentukan nama keluaran (`lib<name>.a`) dan folder browser `/opfs/<name>/`.',
     'your package name': 'nama paket Anda',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'Konfigurasi paket (package) lain, masing-masing diimpor dari varian platform seperti `@crossbind/port-*-wasm/crossbind.config.js`, satu untuk setiap platform yang Anda bangun. Dependensi milik paket tersebut ikut terbawa, dan dependensi yang multithread membuat build Anda menjadi `mt` ([Thread dan worker](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'Apa yang diambil proyek dari luar npm: `packages.cargo` berisi crate yang diimpor `cargo:` (nama crate dan spesifikasi dependensi Cargo), `packages.conan` berisi paket yang diimpor `conan:`. Lihat [Rust](/guide/rust/) dan [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Pustaka, sumber paket, bahasa, dan ekstensi aplikasi, masing-masing `crossbind.extension.js` dari paketnya yang dipanggil dengan opsinya, yang diinstal dan dicantumkan oleh `crossbind add`. Pustaka milik sebuah pustaka ikut serta, dan pustaka multithread membuat build Anda `mt` ([Thread dan worker](/guide/threading/#mt)). `cargo({ … })` berisi crate yang diimpor `cargo:` dan `conan({ … })` paket yang diimpor `conan:`: lihat [Rust](/guide/rust/) dan [Conan](/guide/conan/).',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'Pustaka yang di-build ulang dari kode sumber dengan flag lain, serta pustaka dan ekstensi yang dikecualikan, hanya dibaca di proyek yang sedang di-build: lihat [Membangun ulang dari kode sumber](/guide/libraries/#rebuild).',
     Paths: 'Jalur',
     'Always `import.meta.url`.': 'Selalu `import.meta.url`.',
     'The project root.': 'Folder akar proyek.',
@@ -42,19 +42,16 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Penggunaannya yang paling umum, yaitu menyertakan file data, memiliki halaman tersendiri: [File data](/guide/assets/).',
     App: 'Aplikasi',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` mendeskripsikan aplikasi (`target: { runtimeEnv: 'app' }`): nama, ID, ikon, dan jendelanya, tautan yang membukanya, alasan yang diberikannya untuk mengakses perangkat, dan pembaruannya. [Aplikasi](/guide/apps/#config) mencantumkan setiap kunci. `extensions` mencantumkan ekstensi aplikasi, masing-masing dari `crossbind.extension.js` milik paketnya.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` menjelaskan sebuah aplikasi (`target: { runtimeEnv: 'app' }`): nama, id, ikon, dan jendelanya, tautan yang membukanya, serta alasan yang diberikannya untuk perangkat. [Aplikasi](/guide/apps/#config) mencantumkan setiap kunci. `extensions` juga mencantumkan ekstensi aplikasi, masing-masing dipanggil dengan opsinya, seperti `updater({ url, publicKey })`.",
     Export: 'Ekspor',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` hanya penting saat Anda menerbitkan paket: bagian ini mendeskripsikan apa yang diterima pengguna paket tersebut.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` untuk C dan C++, atau `'cargo'` untuk crate Rust yang dibangun per platform.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': 'Khusus `cargo`: folder yang berisi `Cargo.toml`.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "`'cmake'` untuk C dan C++. Crate Rust sebagai gantinya mencantumkan `rust({ crate: '.' })` di `extensions`-nya ([Menerbitkan paket](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.': 'Nama dasar file `.a` yang dibuat build, satu per entri.',
     'The include and library folder names inside `dist`.':
         'Nama folder include dan folder pustaka (library) di dalam `dist`.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'Kelas `Vec<T>` tambahan yang disediakan di JavaScript tanpa menyentuh kode sumber Rust.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'Menautkan setiap arsip secara utuh alih-alih membuang kode yang tidak terpakai. Gunakan hanya jika anggotanya mendaftarkan diri dari penginisialisasi statis.',
     'TypeScript output': 'Keluaran TypeScript',

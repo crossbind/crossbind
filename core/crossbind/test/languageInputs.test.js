@@ -4,7 +4,7 @@ import upath from 'upath';
 import {
     afterEach, beforeEach, describe, expect, test,
 } from 'vitest';
-import { languageArchives, languageInputs } from '../src/utils/languageInputs.js';
+import { languageInputs, languageLink } from '../src/utils/languageInputs.js';
 import connectRust from './connectRust.js';
 
 connectRust();
@@ -32,10 +32,12 @@ describe("what a build outside crossbind's own steps takes of the languages cros
         ]);
     });
 
-    test('a project with no Rust of its own has no archive of it to link', () => {
+    test('a project with no Rust of its own or among its depends links nothing of it, nor the adapter', () => {
         const target = {
             platform: 'android', arch: 'arm64-v8a', runtime: 'mt', buildType: 'release',
         };
-        expect(languageArchives(target, { paths: { cache: upath.join(dir, 'cache'), project: dir }, packages: {} })).toEqual([]);
+        const link = languageLink(target, { config: { paths: { cache: upath.join(dir, 'cache'), project: dir }, packages: {} }, depends: [] });
+
+        expect([link.isPresent, link.archives, link.sources('native')]).toEqual([false, [], []]);
     });
 });

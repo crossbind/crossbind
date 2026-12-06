@@ -3,6 +3,7 @@ import path from 'node:path';
 import { appRustReleaseDirs } from './appRustCrates.js';
 import { cargoTripleFor } from './cargoTarget.js';
 import services from './services.js';
+import { isRustPackage } from './marks.js';
 import { RUST_LICENSES, RUST_NOTICES, rustNotice } from './rustLicenses.js';
 
 // The rows crossbind licenses lists of a build's Rust, in the shape of the core's rows: each crate a module links, and
@@ -71,7 +72,7 @@ function rustArchivesOf(platform, config) {
     const targets = services().TARGETS.filter((target) => target.platform === platform && cargoTripleFor(target));
     const cache = config.paths?.cache;
     const packages = [config, ...config.allDependencies]
-        .filter((node) => node?.export?.type === 'cargo' && node.paths?.output)
+        .filter((node) => isRustPackage(node) && node.paths?.output)
         .flatMap((node) => [...new Set(targets.map(services().targetPathOf))].map((target) => ({ dir: `${node.paths.output}/prebuilt/${target}`, node })))
         .filter(({ dir }) => fs.existsSync(`${dir}/lib`));
     const app = cache ? appRustReleaseDirs(cache, targets).map((dir) => ({ dir, node: null })) : [];

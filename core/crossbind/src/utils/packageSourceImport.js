@@ -10,9 +10,9 @@ export const sourceStageDir = (cacheDir, source) => `${cacheDir}/${source}`;
 // Apart from the stage's own files, so no package name can land on one of them.
 export const sourcePackageDir = (stageDir, name) => `${stageDir}/packages/${name}`;
 
-// A source's name is its scheme and names all that is its own: packages.<name> in the config, <name>.lock and
-// .crossbind/<name>. Where a project declares its packages, as a message names it, and what it declares there.
-export const declarationOf = (source) => `packages.${source}`;
+// A source's name is its scheme and names all that is its own: its call in extensions, <name>.lock and
+// .crossbind/<name>. Where a project declares its packages, as a message names it, and what its graph declares.
+export const declarationOf = (source) => `${source}({ … })`;
 export const dependenciesOf = (config, source) => config.packages?.[source] ?? {};
 
 // The source whose scheme a specifier opens with, as conan:zlib/zlib.h names conan.

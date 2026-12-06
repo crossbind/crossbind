@@ -1,0 +1,21 @@
+// @crossbind/port-tiff: a library, its package for each platform linking what that package's package.json names.
+export default function tiff(options) {
+    return {
+        name: 'tiff',
+        contract: 10,
+        root: import.meta.dirname,
+        library: {
+            platforms: {
+                wasm: '@crossbind/port-tiff-wasm',
+                wasi: '@crossbind/port-tiff-wasi',
+                android: '@crossbind/port-tiff-android',
+                ios: '@crossbind/port-tiff-ios',
+                darwin: '@crossbind/port-tiff-darwin',
+                linux: '@crossbind/port-tiff-linux',
+                linuxmusl: '@crossbind/port-tiff-linuxmusl',
+                win32: '@crossbind/port-tiff-win32',
+            },
+        },
+        ...(options === undefined ? {} : { options }),
+    };
+}

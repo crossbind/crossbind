@@ -5,16 +5,13 @@ export default {
         'Coloca os instaladores e a atualização de um app de desktop em uma release do GitHub.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'Isso a instala com o gerenciador de pacotes do app e a lista no `crossbind.config.js` do app:',
     Use: 'Uso',
-    "An upload builds the desktop app and puts its installers, and with `app.updater` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
-        'Um envio compila o app de desktop e coloca os instaladores dele e, com `app.updater`, a atualização e o manifesto da atualização na release em rascunho do GitHub da versão que o `package.json` indica. Uma publicação lança o rascunho, sem compilar.',
+    "An upload builds the desktop app and puts its installers, and with `updater()` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
+        'Um envio compila o app de desktop e coloca os instaladores dele e, com `updater()`, a atualização e o manifesto da atualização na release em rascunho do GitHub da versão que o `package.json` indica. Uma publicação lança o rascunho, sem compilar.',
     Platforms: 'Plataformas',
     'macOS, Linux and Windows apps.': 'Apps de macOS, Linux e Windows.',
-    'Replace or leave out': 'Substituir ou deixar de fora',
-    "An extension named `github` with a publisher takes its place, and `app: { without: ['github'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "Uma extensão chamada `github` com um publicador ocupa o lugar dela, e `app: { without: ['github'] }` no `crossbind.config.js` a deixa de fora. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) diz o que um publicador oferece.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address `app.updater.url` points at.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) tem o token que ela exige e o endereço para o qual `app.updater.url` aponta.',
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
+        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) traz o token que ela exige e o endereço para onde aponta a `url` do atualizador.',
 };

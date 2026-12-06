@@ -11,9 +11,7 @@ export default {
         runtimeEnv: 'app',
     },
     // Every one of crossbind's own, whichever a later host brings: a plain app must not lean on what one links.
-    app: {
-        without: Object.keys(dependencies).filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length)),
-    },
+    without: Object.keys(dependencies).filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length)),
     paths: {
         config: import.meta.url,
         base: '../..',

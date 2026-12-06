@@ -4,7 +4,7 @@ import writeJson from '../utils/writeJson.js';
 import {
     TARGETS, targetPathOf, nodeAddonNamesOf, nativeCommandNamesOf, wasiNamesOf, appNamesOf,
 } from '../utils/targets.js';
-import { languages } from '../utils/languages.js';
+import { connectLanguages, languages, useLanguages } from '../utils/languages.js';
 import languageApi from '../utils/languageApi.js';
 import { exportWasiSdkPath } from '../utils/wasiToolchain.js';
 import loadConfig, { assertBinarySelection } from './loadConfig.js';
@@ -26,13 +26,14 @@ const state = {
 
 // Each language's code takes crossbind's services, the project's config as it stands among them.
 const languageServices = languageApi({ config: () => state.config });
-languages().forEach((language) => language.connect(languageServices));
+connectLanguages(languageServices);
 
 await initProcessState();
 
 async function initProcessState() {
     state.cache = loadCacheState();
     state.config = await loadConfig(undefined, undefined, { changes: configChangesOf() });
+    useLanguages(state.config);
     assertBinarySelection(state.config);
     refreshPackageSources(state.config);
     exportWasiSdkPath(state.config.system);

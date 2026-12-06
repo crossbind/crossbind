@@ -13,6 +13,7 @@ vi.mock('../src/state/index.js', () => ({ default: state }));
 
 const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
+const { listedOwn } = await import('./ownTools.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
 
 describe('collectLicenseRows', () => {
@@ -224,7 +225,7 @@ describe('collectLicenseRows', () => {
     test('a declared Conan package that is not staged stops the listing instead of going missing from it', async () => {
         state.config = { packageSources: [{ name: 'conan' }], packages: { conan: { zlib: { version: '1.3.2', options: {} } } }, allDependencies: [] };
 
-        await expect(collectLicenseRows()).rejects.toThrow(/the conan packages zlib are not installed for the current packages\.conan[\s\S]*Build the project first/);
+        await expect(collectLicenseRows()).rejects.toThrow(/the conan packages zlib are not installed for what conan\(\{ … \}\) declares now[\s\S]*Build the project first/);
     });
 
     test('reads the license a package ships when no upstream source was extracted', async () => {
@@ -390,8 +391,10 @@ describe('collectLicenseRows for an app', () => {
     });
 
     test('names Monocypher for a desktop app that checks its updates with it, and for no other', async () => {
-        const updater = { url: 'https://example.com/u.json', publicKey: newUpdaterKey().publicKey };
-        state.config = { allDependencies: [], app: { ...APP, updater }, paths: { base: os.tmpdir() }, package: { version: '1.0.0' }, general: { name: 'demo' } };
+        const updater = await listedOwn('updater', { url: 'https://example.com/u.json', publicKey: newUpdaterKey().publicKey });
+        state.config = {
+            allDependencies: [], app: APP, extensions: [updater], paths: { base: os.tmpdir() }, package: { version: '1.0.0' }, general: { name: 'demo' },
+        };
 
         const rows = await collectLicenseRows('darwin', { runtimeEnv: 'app' });
         const monocypher = rows.find((row) => row.name === 'monocypher');
@@ -796,7 +799,7 @@ describe('collectLicenseRows for a build with Rust', () => {
 
     test("lists the crates a Rust package's prebuilt links for a native platform, each once, beside the app's own", async () => {
         const conformance = upath.join(work, 'conformance-rust');
-        state.config.allDependencies = [{ general: { name: 'confrust' }, export: { type: 'cargo' }, paths: { project: conformance, output: upath.join(conformance, 'dist') } }];
+        state.config.allDependencies = [{ general: { name: 'confrust' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: conformance, output: upath.join(conformance, 'dist') } }];
         archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
         fs.writeFileSync(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'rust-licenses.json'), JSON.stringify({
             crates: [SEMVER, { ...SEMVER, name: 'memchr', version: '2.7.6', license: 'Unlicense OR MIT' }],
@@ -851,7 +854,7 @@ describe('collectLicenseRows for a build with Rust', () => {
     test('names the Rust package whose prebuilt was built before its build recorded what it links', async () => {
         const conformance = upath.join(work, 'conformance-rust');
         state.config.allDependencies = [{
-            general: { name: 'confrust' }, package: { name: '@crossbind/conformance-rust' }, export: { type: 'cargo' }, paths: { project: conformance, output: upath.join(conformance, 'dist') },
+            general: { name: 'confrust' }, package: { name: '@crossbind/conformance-rust' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: conformance, output: upath.join(conformance, 'dist') },
         }];
         archive(upath.join(conformance, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'libconfrust.a', null);
 
@@ -863,7 +866,7 @@ describe('collectLicenseRows for a build with Rust', () => {
     test('asks for a release built with this crossbind or a later one of a Rust package the project installed before its build recorded what it links', async () => {
         const installed = upath.join(work, 'node_modules', '.pnpm', 'rusty@1.0.0', 'node_modules', '@someone', 'rusty');
         state.config.allDependencies = [{
-            general: { name: 'rusty' }, package: { name: '@someone/rusty' }, export: { type: 'cargo' }, paths: { project: installed, output: upath.join(installed, 'dist') },
+            general: { name: 'rusty' }, package: { name: '@someone/rusty' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: installed, output: upath.join(installed, 'dist') },
         }];
         archive(upath.join(installed, 'dist', 'prebuilt', 'darwin-arm64-mt-release', 'lib'), 'librusty.a', null);
 

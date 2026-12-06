@@ -4,12 +4,12 @@ export default {
         'Güncellemeler',
     'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
         'Kendini güncelleyen bir masaüstü uygulaması: anahtar çifti, derlemenin yazdığı imzalı güncelleme ve güncellemeyi denetleyip kuran sayfa kodu.',
-    'A desktop app can update itself from the address in `app.updater`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'Bir masaüstü uygulaması, yalnızca sizin elinizdeki bir anahtarla imzalanmış güncellemelerle kendini `app.updater` içindeki adresten güncelleyebilir. Derleme her güncellemeyi uygulamanın yanına yazar; birini ne zaman kuracağına sayfanız karar verir. iOS ve Android uygulamaları mağazaları üzerinden, MSIX paketinden kurulmuş bir Windows uygulaması da Windows üzerinden güncellenir: orada `updater.check()` reddedilir.',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
+        'Bir masaüstü uygulaması, yalnızca sizin elinizdeki bir anahtarla imzalanmış güncellemelerle kendini `updater({ url })` içindeki adresten güncelleyebilir. Derleme her güncellemeyi uygulamanın yanına yazar; birini ne zaman kuracağına sayfanız karar verir. iOS ve Android uygulamaları mağazaları üzerinden, MSIX paketinden kurulmuş bir Windows uygulaması da Windows üzerinden güncellenir: orada `updater.check()` reddedilir.',
     'The key':
         'Anahtar',
-    "`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`, beside the address of the update's manifest:":
-        '`crossbind app key updater` anahtar çiftini üretir. Açık anahtar, güncellemenin manifest adresinin yanında `app.updater.publicKey` alanına yazılır:',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        '`crossbind add @crossbind/extension-updater` güncelleyiciyi kurar ve listeler; `crossbind app key updater` de anahtar çiftini üretir. Açık anahtar, güncellemenin manifest adresinin yanında onun çağrısına yazılır:',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         'Özel anahtar yalnızca uygulamanın derlendiği yerde `CROSSBIND_UPDATER_PRIVATE_KEY` değişkenine yazılır, başka hiçbir yere değil: ona sahip olan herkes uygulamanın kuracağı bir güncellemeyi imzalayabilir.',
     'What the build writes':
@@ -20,8 +20,8 @@ export default {
         'Manifest olan `dist/<name>-<platform>-<arch>.update.json`: `package.json` dosyasındaki sürüm, güncellemenin dosyası ve imzası.',
     'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
         "Güncelleme dosyası: macOS'ta imzalı ve notarize edilmiş uygulama olan `dist/<name>-darwin-<arch>.app.zip`; Linux'ta `tar-gz` yükleyicisinin `.tar.gz` dosyası; Windows'ta `nsis` yükleyicisinin kurulum programı. Bu yüzden `app.installers` bu ikisini tutmalıdır.",
-    'Upload both where `app.updater.url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
-        "İkisini de `app.updater.url` adresinin gösterdiği yere yükleyin, dosyayı manifest'in yanına; `{platform}` değeri `darwin`, `linux` ya da `win32`, `{arch}` değeri `x64` ya da `arm64` olur. Bir GitHub release'i olduğu gibi çalışır: [GitHub Releases](/guide/github-releases/#updates) onları yükler ve adresi verir.",
+    'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
+        "İkisini de `url` adresinin gösterdiği yere yükleyin, dosyayı manifest'in yanına; `{platform}` değeri `darwin`, `linux` ya da `win32`, `{arch}` değeri `x64` ya da `arm64` olur. Bir GitHub release'i olduğu gibi çalışır: [GitHub Releases](/guide/github-releases/#updates) onları yükler ve adresi verir.",
     'Checking from the page':
         'Sayfadan denetlemek',
     'The page checks for an update and installs it when it decides to, such as after its user agrees; the app never asks on its own:':
@@ -58,8 +58,8 @@ export default {
         "Yenilenen bir sertifika ekibi ve common name'i korur; bu yüzden güncellemeleri kurulur. Ad hoc imzalanmış ya da hiç imzalanmamış bir uygulama ile bir Linux uygulaması, anahtarın imzaladığı her güncellemeyi kabul eder. Windows'un güvenmediği bir sertifikayla, örneğin kendinden imzalı bir sertifikayla imzalanmış bir Windows uygulaması hiçbir güncelleme kurmaz ve nedenini söyler.",
     'What the build checks':
         'Derleme neleri denetler',
-    "`crossbind app build` stops before compiling unless `app.updater.url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        "`crossbind app build`; `app.updater.url` https (ya da localhost'ta http) olmadıkça ve bir manifest göstermedikçe, açık anahtar geçerli olmadıkça, `package.json` sürümü semver olmadıkça ve özel anahtar açık anahtarın çifti olmadıkça derlemeden önce durur.",
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only with `app.updater`. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'Bunların hepsini [updater](/extensions/updater/) uzantısı yapar; bir masaüstü uygulamasında yalnızca `app.updater` ile bulunur. Başvuru belgesinin tamamı: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        "`crossbind app build`; `url` https (ya da localhost'ta http) olmadıkça ve bir manifest göstermedikçe, açık anahtar geçerli olmadıkça, `package.json` sürümü semver olmadıkça ve özel anahtar açık anahtarın çifti olmadıkça derlemeden önce durur.",
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
+        'Bunların hepsini [updater](/extensions/updater/) uzantısı yapar; bir masaüstü uygulamasında yalnızca yapılandırması onu listelediğinde bulunur. Başvuru belgesinin tamamı: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
 };

@@ -2,22 +2,22 @@
 export default {
     'crossbind ports':
         'crossbind portları',
-    'Use a prebuilt C or C++ library from npm: install it per platform, list it, import its headers.':
-        "npm'den hazır bir C ya da C++ kütüphanesi kullanın: platform başına kurun, listeleyin, başlık dosyalarını içe aktarın.",
-    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. Install the package for each platform you target, list it in `crossbind.config.js` and import the library's own headers.":
-        '16 native kütüphane hazır npm paketleri olarak yayınlanır: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF ve daha fazlası. Hedeflediğiniz her platform için paketi kurun, `crossbind.config.js` içinde listeleyin ve kütüphanenin kendi başlık dosyalarını (header) içe aktarın.',
-    'Install, list, import':
-        'Kurun, listeleyin, içe aktarın',
-    'Install the package for your platform and list its config in `dependencies`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
-        "Platformunuzun paketini kurun ve yapılandırmasını `dependencies` içinde listeleyin. Derlemeniz yalnızca içe aktardığınız başlık dosyalarının binding'lerini derler ve hazır kütüphaneyi bağlar.",
+    'Use a prebuilt C or C++ library from npm: add it, import its headers.':
+        "npm'den hazır bir C ya da C++ kütüphanesi kullanın: ekleyin, başlık dosyalarını içe aktarın.",
+    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '16 native kütüphane hazır npm paketleri olarak yayınlanır: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF ve daha fazlası. `crossbind add` bunlardan birini, derlediğiniz her platformun paketiyle birlikte kurar ve `crossbind.config.js` içinde listeler; ardından kütüphanenin kendi başlık dosyalarını (header) içe aktarın.',
+    'Add, import':
+        'Ekleyin, içe aktarın',
+    '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
+        "`crossbind add`, kütüphaneyi projenin derlediği platformların paketleriyle birlikte kurar ve `extensions` içinde listeler; `-p` başka platformlar belirtmedikçe bunlar web, Android ve iOS'tur. Derlemeniz yalnızca içe aktardığınız başlık dosyalarının binding'lerini derler ve hazır kütüphaneyi bağlar.",
     "The path after `@crossbind/port-gdal/` is relative to the library's include folder: `@crossbind/port-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
         "`@crossbind/port-gdal/` sonrasındaki yol, kütüphanenin include klasörüne görelidir: `@crossbind/port-gdal/gdal.h`, GDAL'ın kendi `gdal.h` dosyasıdır. Yalnızca içe aktardığınız şey JavaScript'e açılır; [bir kütüphanenin başlık dosyasının neyi JavaScript'e açtığına](/guide/bindings/#imports) bakın.",
     'Meta package and platform variants':
         'Meta paket ve platform varyantları',
-    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata and gives the name you import headers by; every platform package depends on it. Install and list the platform packages you build for: each build links the one for its target. A React Native app lists two:':
-        'Her kütüphane bir ailedir. Meta paket olan `@crossbind/port-gdal`, tarifi ve lisans meta verisini taşır ve başlık dosyalarını içe aktarırken kullandığınız adı verir; her platform paketi ona bağlıdır. Derlediğiniz platformların paketlerini kurun ve listeleyin: her derleme kendi hedefine uyanı bağlar. Bir React Native uygulaması ikisini listeler:',
-    'The recipe, the license metadata and the header name. Installed with every variant.':
-        'Tarif, lisans meta verisi ve başlık dosyası adı. Her varyantla birlikte kurulur.',
+    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
+        'Her kütüphane bir ailedir. Meta paket olan `@crossbind/port-gdal`, tarifi ve lisans meta verisini taşır, başlık dosyalarını içe aktarırken kullandığınız adı verir ve yapılandırmanızın listelediği pakettir; her platform paketi ona bağlıdır. Her derleme kendi hedefinin platform paketini bağlar: `-p` başka platformların paketlerini kurar; paketi eksik bir platform için derleme ise o paketin adını vererek durur.',
+    'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.':
+        'Tarif, lisans meta verisi, başlık dosyası adı ve yapılandırmanızın listelediği. Her varyantla birlikte kurulur.',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'Tarayıcı, Node.js ve edge için `st` ve `mt` wasm32 kütüphaneleri.',
     'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
@@ -48,8 +48,8 @@ export default {
         'İki tür paket crossbind derlemesi gerektirmez. Her portun Node.js için bir `-standalone-napi` paketi vardır: npm makinenize uygun hazır eklentiyi kurar ve paket, dışa açık başlık dosyalarının her fonksiyonunu, sınıfını ve sabitini dışa aktarır ([Node.js](/guide/node/#addon)). {count} port için bir `-standalone-wasi` paketi, upstream komut satırı araçlarını wasmtime üzerinde çalışan npm komutları olarak yayınlar (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) ([Programlar](/guide/executables/#tools)). İkisi de içine bağlanan her şeyi kapsayan bir SBOM ve bir `license` alanı taşır.',
     'Rebuilding from source':
         'Kaynaktan yeniden derleme',
-    "To change a port's version, a flag or a patch, add `crossbind.overrides.js` next to your config. crossbind then rebuilds that dependency from source into `.crossbind/deps/` for each platform you build, and links it instead.":
-        'Bir portun sürümünü, bir bayrağını ya da bir yamasını değiştirmek için yapılandırmanızın yanına `crossbind.overrides.js` ekleyin. crossbind bu bağımlılığı derlediğiniz her platform için kaynaktan `.crossbind/deps/` içine yeniden derler ve onun yerine bunu bağlar.',
-    '`crossbind build --rebuild-deps <names>` rebuilds once without the file. iOS picks overrides up at `pod install`, so run it again after you change them.':
-        '`crossbind build --rebuild-deps <names>`, dosya olmadan bir kez yeniden derler. iOS geçersiz kılmaları `pod install` sırasında alır; bu yüzden onları değiştirdikten sonra komutu yeniden çalıştırın.',
+    "A library's features turn on what its prebuilt leaves out, or off what it has: `gdal({ features: { jpeg2000: true, curl: false } })`. A library asked for features other than its prebuilt's, or named in `overrides` to change its version, a flag or a patch, is rebuilt from source into `.crossbind/deps/` for each platform you build, and linked instead.":
+        'Bir kütüphanenin özellikleri (features), hazır sürümünün dışarıda bıraktığını açar ya da içerdiğini kapatır: `gdal({ features: { jpeg2000: true, curl: false } })`. Hazır sürümününkinden farklı özellikler istenen ya da sürümünü, bir bayrağını veya bir yamasını değiştirmek için `overrides` içinde adı geçen bir kütüphane, derlediğiniz her platform için kaynaktan `.crossbind/deps/` içine yeniden derlenir ve onun yerine bu bağlanır.',
+    '`without` leaves a library out wherever the graph links it. `overrides` and `without` are read in the project being built alone, and stop the publish of a library that has them. `crossbind build --rebuild-deps <names>` rebuilds once without an override. iOS picks overrides up at `pod install`, so run it again after you change them.':
+        '`without`, bir kütüphaneyi bağımlılık grafiğinin onu bağladığı her yerde dışarıda bırakır. `overrides` ve `without` yalnızca derlenen projede okunur ve bunları taşıyan bir kütüphanenin yayınlanmasını durdurur. `crossbind build --rebuild-deps <names>`, bir geçersiz kılma olmadan bir kez yeniden derler. iOS geçersiz kılmaları `pod install` sırasında alır; bu yüzden onları değiştirdikten sonra komutu yeniden çalıştırın.',
 };

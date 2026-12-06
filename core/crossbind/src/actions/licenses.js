@@ -628,7 +628,7 @@ function assertSourcesStaged() {
             .map((d) => d.general.packageSource.package.name));
         const missing = Object.keys(dependenciesOf(state.config, name)).filter((pkg) => !attached.has(pkg));
         if (missing.length > 0) {
-            throw new Error(`crossbind: the ${name} packages ${missing.join(', ')} are not installed for the current ${declarationOf(name)}, so their rows would be missing. Build the project first.`);
+            throw new Error(`crossbind: the ${name} packages ${missing.join(', ')} are not installed for what ${declarationOf(name)} declares now, so their rows would be missing. Build the project first.`);
         }
     });
 }

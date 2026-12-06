@@ -4,7 +4,7 @@
 
 > **Build time only.** `crossbind build` and the bundler plugins read it; runtime options go to `initNative()` ([`init.md`](./init.md)).
 
-Every app or library has a `crossbind.config.js` at its root, with its dependencies, source paths, build target and export shape.
+Every app or library has a `crossbind.config.js` at its root, with the extensions it builds with, its source paths, build target and export shape.
 
 ## Shape
 
@@ -22,49 +22,50 @@ export default {
   },
 
   // ─────────────────────────────────────────────────────────────
-  // Other crossbind packages this project depends on
+  // What the project builds with: libraries, package sources, languages and an app's extensions
   // ─────────────────────────────────────────────────────────────
-  dependencies: [],
-    // Array of crossbind.config.js values, imported from platform variants such as
-    // @crossbind/port-*-wasm, -android, -ios, -darwin, -linux, -linuxmusl, -win32 or -wasi. The meta package
-    // (@crossbind/port-*) carries no config; list one variant per platform you build.
-    // Example:
-    //   import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js'
-    //   dependencies: [gdal]
+  extensions: [
+    gdal({ features: { jpeg2000: true, curl: false } }),
+    conan({ zlib: '1.3.2', sqlite3: { version: '3.53.4', options: { enable_fts5: true } } }),
+    cargo({ uuid: { version: '1', features: ['v4'] }, semver: '1' }),
+    clipboard(),
+  ],
+    // What each extension package's crossbind.extension.js gives, called with its options:
+    //   import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+    // `crossbind add <package>` installs one and lists it here; for a library it also installs the platform
+    // packages of the project's targets. The extensions an extension brings come with it: one graph from this
+    // list, whose rules extensions.md gives. A library of the graph that is 'mt' makes the project 'mt'.
     //
-    // Transitive deps are automatically flattened into config.allDependencies.
-    // If ANY dep declares target.runtime === 'mt', this project auto-promotes
-    // to 'mt' too.
+    // A library is an extension of the library role. Its features are its optional parts: a list turns those on,
+    // { name: false } turns one off. A prebuilt that lacks what the graph asks for builds from source once, with
+    // what every declarer asked for.
+    //
+    // A package source takes its packages as its call's parameters. conan takes C and C++ packages from
+    // ConanCenter, whose headers `conan:` imports open (`import { zlibVersion } from 'conan:zlib/zlib.h'`): a
+    // version, a Conan range ('[>=1.3 <2]') or { version, options } (conan.md). cargo takes Rust crates, which
+    // `cargo:` imports open (`import { Uuid } from 'cargo:uuid'`): a version or { version, features,
+    // defaultFeatures }, and it brings rust (rust.md). A library or an extension declares its own packages the
+    // same way, each source merges what it is handed, and this project decides where two disagree. An undeclared
+    // `conan:` or `cargo:` import stops the build.
+    //
+    // A language takes the files of its endings: rust() takes .rs (rust.md). An app's extensions add native code to
+    // its host: below, as one written here, and extensions.md.
 
-  // ─────────────────────────────────────────────────────────────
-  // Packages this project takes from crates.io and from package sources such as ConanCenter
-  // ─────────────────────────────────────────────────────────────
-  packages: {
-    cargo: {
-      uuid: '{ version = "1", features = ["v4"] }',
-      semver: '1',
-    },
-    conan: {
-      zlib: '1.3.2',
-      sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
-    },
+  without: ['lerc', 'menu'],
+    // The libraries and extensions this project leaves out, by their names: a library its graph would link, an
+    // extension the graph brings, or one of crossbind's own an app has, as menu, with what the page calls of it, its
+    // commands, stores and installers. An app's option one of them reads stops the build. Read in the project being
+    // built alone, as overrides is. Default: none.
+
+  overrides: {
+    zlib: { rebuild: true },
+    proj: { getBuildParams: (base, ...args) => [...base(...args), '-DENABLE_TIFF=OFF'] },
   },
-    // One map under each name its imports open with: `packages.cargo.uuid` is
-    // what `cargo:uuid` imports, `packages.conan.zlib` what `conan:zlib/...` imports.
-    // cargo, which is crossbind's own, takes Rust crates: importable via the
-    // `cargo:` scheme (`import { Uuid } from 'cargo:uuid'`, or one public module:
-    // 'cargo:xxhash-rust/xxh3') or used by app-local .rs sources. Keys are crate
-    // names, values are Cargo.toml dependency specs as strings. Undeclared
-    // `cargo:` imports are a hard error. See rust.md.
-    // conan, which crossbind brings, takes C and C++ packages from ConanCenter:
-    // their headers are importable (`import { zlibVersion } from 'conan:zlib/zlib.h'`)
-    // and usable from your own headers. Keys are Conan package names; values are
-    // a version, a Conan range ('[>=1.3 <2]') or { version, options }. Web, React
-    // Native and Node.js addon builds; no WASI. Undeclared `conan:` imports are a
-    // hard error. See conan.md.
-    // A source that `extensions` lists is declared the same way, under its own
-    // name; a name that is neither cargo nor a source of the project stops the
-    // config. See extensions.md.
+    // The libraries this project builds from source otherwise than their recipes say, by their names, with the
+    // recipe's keys (override-dependencies.md). A library's feature its author left out goes here too, as
+    // gdal: { features: { gpsbabel: { getBuildParams } } }, which the project turns on in gdal's call. Read in the
+    // project being built alone: in a library's own build one that changes a dependency is said, and stops the
+    // build npm runs before publishing. Default: none.
 
   // ─────────────────────────────────────────────────────────────
   // License files `crossbind licenses` writes
@@ -218,7 +219,7 @@ export default {
       // 'mt' requires SharedArrayBuffer + COOP/COEP in browser production.
       // See threading.md for the full requirements.
       //
-      // Auto-promotes to 'mt' if any item in `dependencies` is 'mt'.
+      // Auto-promotes to 'mt' if a library of `extensions` is 'mt'.
 
     runtimeEnv: undefined,
       // The binary a build makes: 'browser' | 'edge' | 'node' | 'native' | 'wasi' | 'http' | 'app'.
@@ -324,29 +325,15 @@ export default {
     icon: 'icon.png',
       // A square PNG, at best 1024 × 1024, from which the build makes each platform's icon (see app.md).
       // Default: the system's.
-    updater: {
-      url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
-        // The manifest a desktop app checks for a newer version: https, or http on localhost. {platform} and {arch}
-        // stand for darwin, linux or win32 and x64 or arm64; the update's file goes beside it (see app.md).
-      publicKey: '…',
-        // The Ed25519 key that checks an update's signature, which `crossbind app key updater` prints. Its private
-        // half, in CROSSBIND_UPDATER_PRIVATE_KEY, signs the updates the build writes.
-    },
-      // Default: none, and the app does not update itself.
     installers: ['dmg', 'deb', 'nsis'],
       // The installers alone a desktop build runs, of crossbind's, dmg, deb, tar-gz, nsis, zip and msix, and of the
-      // extensions': each platform runs those of its own. A Linux or Windows app with app.updater keeps tar-gz or
-      // nsis, whose file it updates from, and msix makes a package only where it is named here, handed out, or with
-      // app.windows.msix (see app.md). Default: every one.
-    windows: { msix: { name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' } },
-      // The identity Partner Center's Product identity page shows for a Windows app reserved as an "MSIX or PWA app",
-      // which its MSIX package for the Microsoft Store carries: a Windows build writes dist/<name>-win32-<arch>.msix
-      // with it, unsigned, as the Store signs it (see app.md). Default: none.
-    without: ['menu', 'power'],
-      // crossbind's own extensions this app leaves out, by their names, with what the page calls of them, their
-      // commands, stores and installers (see extensions.md). An option of the app one of them reads stops the build.
-      // Default: none.
+      // extensions': each platform runs those of its own. A Linux or Windows app that lists updater() keeps tar-gz
+      // or nsis, whose file it updates from, and msix makes a package only where it is named here, handed out, or
+      // with msix()'s identity (see app.md). Default: every one.
   },
+    // The options of an extension are its call's, as updater({ url, publicKey }), msix({ name, publisher,
+    // publisherDisplayName }), shell({ openPath }) and instance({ single }) (see app.md): an option under app that
+    // neither crossbind nor an extension the config lists reads stops the build.
 
   targetSpecs: [
     {
@@ -387,7 +374,7 @@ export default {
     // CLI auto-merges. See crossbind-build.md.
 
   // ─────────────────────────────────────────────────────────────
-  // App extensions: native code an app's host builds in
+  // An extension written in the config itself, as a package's crossbind.extension.js gives one
   // ─────────────────────────────────────────────────────────────
   extensions: [
     {
@@ -402,8 +389,8 @@ export default {
         urlSchemes: [],                      // schemes whose links its native code gets, beside app.urlSchemes'
         fileTypes: [],                       // types whose files its native code gets, beside app.fileTypes'
         links: [],                           // its sites' links its native code gets on iOS and Android, beside app.links'
-        activityTypes: [],                   // user activities its native code continues on iOS and macOS, beside app.activityTypes'
-        shortcutItems: [],                   // quick actions whose taps its native code gets on iOS and Android, beside app.shortcutItems'
+        activityTypes: [],                   // user activities its native code continues on iOS and macOS, beside other extensions'
+        shortcutItems: [],                   // quick actions whose taps its native code gets on iOS and Android, beside other extensions'
         licenses: [],                        // the code of others it carries, for the app's license report
         macos:   { sources: ['native/darwin.mm'], frameworks: ['AppKit'], entitlements: {}, plist: {} },
         ios:     { sources: ['native/ios.mm'], frameworks: ['UIKit'], entitlements: {}, plist: {}, privacy: {} },
@@ -422,9 +409,10 @@ export default {
   ],
     // Usually what an extension package's crossbind.extension.js gives, its root
     // its own folder. An app's host builds them in beside its own extensions,
-    // activities, back, dialog, files, instance, links, menu, page-dialogs, page-downloads, page-drops, page-feel,
-    // page-files, page-location, page-navigation, page-permissions, power, shell, shortcuts and updater, whose roles
-    // one listed with replaces takes, and whose names, their roles' and app, events, crossbind and page-* none takes;
+    // back, dialog, files, instance, links, menu, page-dialogs, page-downloads, page-drops, page-feel, page-files,
+    // page-location, page-navigation, page-permissions, power and shell, whose roles one listed with replaces takes,
+    // whose names, their roles' and app, events, crossbind and page-* none takes, and which an app lists, from their
+    // packages, to set their options;
     // and its sources add functions, and what they do as the app is launched, opens a link and quits,
     // through <crossbind/extension.h>: C and C++ on every platform, Objective-C
     // and Objective-C++ on Apple's. Two owners of one URL scheme stop the build.
@@ -473,12 +461,12 @@ So **always set `paths.config: import.meta.url`**: without it, a build started f
 ### Minimal app (consumes a prebuilt package)
 
 ```js
-// crossbind.config.js
-import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js'
+// crossbind.config.js, as `crossbind add @crossbind/port-gdal` writes it
+import gdal from '@crossbind/port-gdal/crossbind.extension.js'
 
 export default {
   general: { name: 'my-geo-app' },
-  dependencies: [gdal],
+  extensions: [gdal()],
   paths: { config: import.meta.url },
 }
 ```
@@ -486,11 +474,11 @@ export default {
 ### Multithread browser app
 
 ```js
-import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js'
+import gdal from '@crossbind/port-gdal/crossbind.extension.js'
 
 export default {
   general: { name: 'my-fast-app' },
-  dependencies: [gdal],
+  extensions: [gdal()],
   paths: { config: import.meta.url },
   target: { runtime: 'mt' },
   // Remember: prod host needs COOP/COEP headers.
@@ -517,11 +505,11 @@ export default {
 ### Monorepo example (above-workspace project root)
 
 ```js
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js'
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js'
 
 export default {
   general: { name: 'crossbind-example-web-vue-vite' },
-  dependencies: [Matrix],
+  extensions: [matrix()],
   paths: {
     config: import.meta.url,
     base: '../..',  // points above the workspace boundary
@@ -533,9 +521,11 @@ export default {
 
 - [`init.md`](./init.md) — runtime API. `crossbind.config.js` produces the artifacts that `initNative(opts)` loads.
 - [`crossbind-build.md`](./crossbind-build.md) — sibling file used by package authors only.
-- [`rust.md`](./rust.md) — Rust bindings: `cargo:` imports, app-local `.rs`, `export.type: 'cargo'` packages and `crossbind.cargo.lock`.
-- [`conan.md`](./conan.md) — C and C++ packages from ConanCenter: `conan:` imports and `conan.lock`.
+- [`rust.md`](./rust.md) — Rust bindings: `cargo:` imports, app-local `.rs`, `rust({ crate })` packages and `crossbind.cargo.lock`.
+- [`conan.md`](./conan.md) — C and C++ packages from ConanCenter: `conan({ … })`, `conan:` imports and `conan.lock`.
 - [`wasi.md`](./wasi.md) — `platform: 'wasi'` command builds + `-standalone-wasi` tool packages.
 - [`threading.md`](./threading.md) — `target.runtime: 'mt'` requirements.
-- ADR-0002 — pnpm topological build order via `dependencies`.
+- [`extensions.md`](./extensions.md) — the extension contract: libraries, package sources, languages and an app's extensions, and the graph's rules.
+- ADR-0002 — pnpm topological build order via the packages' manifests.
+- ADR-0019 — libraries, languages and package sources as extensions of one graph.
 - ADR-0003 — function-typed env values.

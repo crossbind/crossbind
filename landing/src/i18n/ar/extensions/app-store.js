@@ -5,8 +5,8 @@ export default {
         'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'يثبّته ذلك بمدير حزم التطبيق ويدرجه في `crossbind.config.js` الخاص بالتطبيق:',
     Use: 'الاستخدام',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         'يرسل الرفع تطبيق iOS، ثم تطبيق macOS؛ ويرسل `-p` واحدًا منهما وحده، وينتهي `crossbind app upload -p ios` دون اسم متجر إلى هنا. ويسرد `crossbind app store` ما لا تقبله إلا مواقع Apple، ويرسل `crossbind app store app-store --send` صفحة المتجر في `store/app-store` وحدها، دون بناء، إلى الإصدار الذي يحمل رقم `package.json`، عبر مفتاح App Store Connect API.',
@@ -19,9 +19,6 @@ export default {
     Platforms: 'المنصات',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'تطبيق iOS، مبني على جهاز Mac باستخدام Xcode، وتطبيق macOS، مبني ومرفوع على macOS.',
-    'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "ويحل محله ملحق اسمه `app-store` فيه ناشر، ويستبعده `app: { without: ['app-store'] }` في `crossbind.config.js`. ويوضح [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) ما يقدمه الناشر.",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) ما يحتاج إليه قبل البناء وكيف يطلب ما ينقصه، ويضم قسمه [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) ما يغيّره App Sandbox.',
 };

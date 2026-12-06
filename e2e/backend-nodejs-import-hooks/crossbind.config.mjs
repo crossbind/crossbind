@@ -1,16 +1,12 @@
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
+import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import conan from '@crossbind/extension-conan/crossbind.extension.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-backend-nodejs-import-hooks',
     },
-    dependencies: [
-        Matrix,
-    ],
-    packages: {
-        cargo: { semver: '1' },
-        conan: { zlib: '1.3.2' },
-    },
+    extensions: [matrix(), conan({ zlib: '1.3.2' }), cargo({ semver: '1' })],
     paths: {
         config: import.meta.url,
         base: '../..',

@@ -2,28 +2,41 @@
 
 Handoff on iOS and macOS, for the user activities the page sets and continues.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+## Install
+
+```sh
+npx crossbind add @crossbind/extension-activities
+```
+
+That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the types of the
+user activities the app sets and continues:
+
+```js
+import activities from '@crossbind/extension-activities/crossbind.extension.js';
+
+export default {
+    target: { runtimeEnv: 'app' },
+    extensions: [activities({ types: ['com.example.notes.edit'] })],
+};
+```
 
 ## Use
 
 ```js
-import { app, events } from 'crossbind/app';
+import { events } from 'crossbind/app';
+import { app } from '@crossbind/extension-activities/page';
 
 await app.setUserActivity({ type: 'com.example.notes.edit', userInfo: { id: 7 } });
 events.on('user-activity', ({ type, userInfo }) => open(type, userInfo));
 ```
 
-## Options
-
-`app.activityTypes` lists the types of user activities the app sets and continues, as `['com.example.notes.edit']`. The
-app has this extension only where a type is listed.
-
 ## Platforms
 
 iOS and macOS. Elsewhere `app.setUserActivity` rejects.
 
-## Replace or leave out
+## Its own types alone
 
-It holds the role `activities`. An extension with `replaces: 'activities'` takes it; `app: { without: ['activities'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.activityTypes` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
+It declares the types its call lists and gets their activities. Another extension that declares types of its own gets
+theirs, and two that declare one type stop the build.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.

@@ -63,6 +63,7 @@ vi.mock('../src/utils/openUrl.js', () => ({ default: (url) => opened.push(url) }
 vi.mock('../src/utils/systemConfig.js', () => ({ default: () => ({}) }));
 
 const { default: publish } = await import('../src/actions/publish.js');
+const listedStore = await (await import('./ownTools.js')).listedOwn('google-play');
 const { default: storeGuide } = await import('../src/actions/storeGuide.js');
 const { default: release } = await import('../src/actions/release.js');
 
@@ -90,6 +91,7 @@ const KEY = { CROSSBIND_ANDROID_KEYSTORE: '/keys/upload.p12', CROSSBIND_ANDROID_
 beforeEach(() => {
     base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-publish-'));
     Object.assign(state.config, { app: { id: 'dev.example.demo' }, extensions: [], package: { version: '1.2.3' }, paths: { project: base, build: path.join(base, '.crossbind', 'build') } });
+    state.config.extensions = [listedStore];
     Object.assign(play, {
         credentials: { account: 'play@demo.iam.gserviceaccount.com' }, kept: null, highest: 1002005, answers: [], result: null, uploads: [], sends: [], sent: null, tracks: [],
         promotions: [], promoted: {

@@ -8,8 +8,8 @@ export default {
     'Set up': 'Konfiguracja',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Zainstaluj pakiety środowiska uruchomieniowego jako zależności, aby React Native połączył je automatycznie (autolinking), a pakiet `crossbind` jako zależność deweloperską.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Budowanie dla systemu Android wymaga narzędzia Docker lub [zdalnego runnera](/guide/remote-builds/); budowanie dla systemu iOS działa na komputerze Mac. Oba wymagają narzędzi mobilnych z sekcji [Wymagania wstępne](/guide/quick-start/#prerequisites). Dodaj plik `crossbind.config.mjs` w katalogu głównym projektu; port wymaga swoich pakietów `-android` i `-ios`, zainstalowanych i wpisanych na listę:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Budowanie dla systemu Android wymaga narzędzia Docker lub [zdalnego runnera](/guide/remote-builds/); budowanie dla systemu iOS działa na komputerze Mac. Oba wymagają narzędzi mobilnych z sekcji [Wymagania wstępne](/guide/quick-start/#prerequisites). Dodaj plik `crossbind.config.mjs` w katalogu głównym projektu; `crossbind add @crossbind/port-zlib` instaluje port z jego pakietami `-android` i `-ios` i wpisuje go na listę:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'Twój kod C++ trafia do `src/native`. Zaimportuj jego plik nagłówkowy w komponencie i wywołaj go, gdy Promise zwrócony przez `initNative()` się rozwiąże (`Native` to klasa w `src/native/native.h`):',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Biblioteki dla systemu iOS są budowane na samym komputerze Mac, przy użyciu środowiska Xcode z `/Applications/Xcode.app`, dla systemu iOS 15.1 i nowszych. Zainstaluj pody, a potem uruchom aplikację:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install` kompiluje Twój kod C++ do poda `react-native-crossbind`, a faza budowania `crossbind` przed każdym budowaniem w środowisku Xcode buduje ponownie to, co się zmieniło. Uruchom `pod install` ponownie, gdy zmieni się `packages.conan`.',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install` kompiluje Twój kod C++ do poda `react-native-crossbind`, a faza budowania `crossbind` przed każdym budowaniem w środowisku Xcode buduje ponownie to, co się zmieniło. Uruchom `pod install` ponownie, gdy zmieni się `conan({ … })`.',
     'Xcode cannot find Node.js': 'Xcode nie może znaleźć środowiska Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         'Faza budowania `crossbind` uruchamia `node` po nazwie, w środowisku Xcode, a nie w Twojej powłoce. Jeśli nie zostanie tam znaleziony, utwórz raz dowiązanie: `ln -s $(which node) /usr/local/bin/node`.',

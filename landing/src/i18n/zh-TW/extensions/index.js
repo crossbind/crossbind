@@ -2,6 +2,7 @@ import list from './list.js';
 import activities from './activities.js';
 import appStore from './app-store.js';
 import back from './back.js';
+import cargo from './cargo.js';
 import clipboard from './clipboard.js';
 import conan from './conan.js';
 import deb from './deb.js';
@@ -46,6 +47,7 @@ export default {
     '/extensions/activities/': activities,
     '/extensions/app-store/': appStore,
     '/extensions/back/': back,
+    '/extensions/cargo/': cargo,
     '/extensions/clipboard/': clipboard,
     '/extensions/conan/': conan,
     '/extensions/deb/': deb,

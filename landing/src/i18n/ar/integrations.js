@@ -41,10 +41,10 @@ export default {
     'Package registries': 'سجلات الحزم',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'مكتبات crossbind المنقولة: مكتبات C و C++\u200e عددها {count}، مبنية مسبقًا من مصادر المشروع الأصلي بإصدارات مثبَّتة',
-    'Crates declared in `packages.cargo` and imported with `cargo:`':
-        'حزم crate معلنة في `packages.cargo` ومستوردة باستخدام `cargo:`',
-    'Packages declared in `packages.conan`, built from source for each target':
-        'حزم معلنة في `packages.conan`، تُبنى من المصدر لكل هدف',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`':
+        'حزم crate معلنة في `cargo({ … })` ومستوردة باستخدام `cargo:`',
+    'Packages declared in `conan({ … })`, built from source for each target':
+        'حزم معلنة في `conan({ … })`، تُبنى من المصدر لكل هدف',
     'Coding agents': 'وكلاء البرمجة',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         'يعلّم وكيل البرمجة التحقق من الملاءمة، واختيار التكامل، والتحقق من البناء',

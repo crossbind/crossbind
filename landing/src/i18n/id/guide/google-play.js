@@ -8,6 +8,8 @@ export default {
     'What it needs': 'Yang diperlukan',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Sebelum build, yang memakan waktu beberapa menit, proses unggah memeriksa bahwa hal berikut sudah ada:',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'ekstensi toko, yang diinstal dan dicantumkan oleh `crossbind add @crossbind/extension-google-play`;',
     '`app.id`, the package name, which Play keeps for good;':
         '`app.id`, nama paket (package), yang disimpan Play secara permanen;',
     'an [upload key](#upload-key);': '[kunci unggahan](#upload-key);',

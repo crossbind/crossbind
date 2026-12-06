@@ -1,13 +1,14 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { configFileOf } from '../utils/configFile.js';
 import { writeExtension } from '../utils/configWriter.js';
 import { isUnderBase } from '../utils/replaceBasePathForDocker.js';
-import { ownPackages } from '../utils/appExtensions.js';
 import { packagesOfCrossbind } from '../utils/packageSources.js';
-import { assertAppProject } from '../utils/appProject.js';
-import resolveAppHostRoot from '../utils/resolveAppHost.js';
+import { isAppProject } from '../utils/appProject.js';
+import { OPT_IN_PLATFORMS, PLATFORMS, TARGETS } from '../utils/targets.js';
+import { inWords, libraryPackages } from '../utils/extensionGraph.js';
 
 // The lockfiles by which a project names the package manager it is installed with.
 const LOCKFILES = [
@@ -85,9 +86,10 @@ const commonFolder = (a, b) => {
     return partsA.slice(0, length === -1 ? partsA.length : length).join(path.sep) || path.sep;
 };
 
-// Installs the spec into the project with its package manager, as its owner would at a terminal.
-function install(manager, spec, project, platform, spawn) {
-    const args = [manager === 'npm' ? 'install' : 'add', spec];
+// Installs the specs into the project with its package manager, in one call, as its owner would at a terminal.
+function install(manager, specs, project, platform, spawn) {
+    const spec = specs.join(' ');
+    const args = [manager === 'npm' ? 'install' : 'add', ...specs];
     const command = [manager, ...args].join(' ');
     console.log(`crossbind: ${command}`);
     // On Windows npm, pnpm and yarn are .cmd files, which a shell alone runs; WINDOWS_SPEC keeps what it reads out of the
@@ -111,21 +113,12 @@ function assertSpec(spec, platform) {
     }
 }
 
-// An extension a project has by having crossbind, or an app by having the host, is none to add. A project without a
-// host yet has none of the host's.
+// An extension a project has by having crossbind is none to add. One an app has by having the host is added to set it,
+// as shell({ openPath }) is.
 function assertNotOwn(spec) {
     const name = registryName(spec);
     if (packagesOfCrossbind().includes(name)) {
         throw new Error(`crossbind: every project has ${name} by having crossbind, which brings it, so there is nothing to add.`);
-    }
-    let root;
-    try {
-        root = resolveAppHostRoot();
-    } catch {
-        return;
-    }
-    if (ownPackages(root).includes(name)) {
-        throw new Error(`crossbind: an app has ${name} by having @crossbind/core-app-host, which brings it, so there is nothing to add; an extension takes its place with replaces, as extensions.md says.`);
     }
 }
 
@@ -141,12 +134,40 @@ function installedName(spec, before, after, manifest) {
     return { name, isAdded: added.length === 1 };
 }
 
-// Installs an extension's package into an app and lists it in crossbind.config.js's extensions; a package that
-// package.json has already, given by its name alone, is listed without installing it again.
-export default function addExtension(spec, {
-    config, env = process.env, platform = process.platform, spawn = spawnSync,
+// The platforms a project builds, which a library's platform packages are installed for: an app's web build and each
+// platform it builds, else a plain build's.
+const APP_PLATFORMS = new Set(['wasm', ...TARGETS.filter((target) => target.runtimeEnv === 'app').map((target) => target.platform)]);
+const projectPlatforms = (config) => (isAppProject(config)
+    ? PLATFORMS.filter((platform) => APP_PLATFORMS.has(platform))
+    : PLATFORMS.filter((platform) => !OPT_IN_PLATFORMS.includes(platform)));
+
+// A library's platform packages for the platforms asked, those not installed yet in one call, at the family's version or
+// from the workspace as the family was. The platforms it has a package for are those its builds link it into.
+function installPlatformPackages(descriptor, {
+    spec, name, version, asked, manager, project, platform, spawn,
 }) {
-    assertAppProject(config, 'an extension builds into an app');
+    const packages = libraryPackages(descriptor);
+    const missing = asked.filter((p) => !packages[p]);
+    if (missing.length > 0) {
+        console.log(`crossbind: ${name} has no package for ${inWords(missing)}: a build for ${missing.length > 1 ? 'them' : 'it'} stops, naming ${descriptor.name}.`);
+    }
+    const platforms = asked.filter((p) => packages[p]);
+    const unnamed = platforms.find((p) => typeof packages[p] !== 'string' || registryName(packages[p]) !== packages[p]);
+    if (unnamed) {
+        throw new Error(`crossbind: ${name} names ${JSON.stringify(packages[unnamed])} as its package for ${unnamed}, which is no package name, so crossbind.config.js lists nothing new.`);
+    }
+    const range = spec.includes('@workspace:') ? 'workspace:^' : version;
+    const wanted = [...new Set(platforms.map((p) => packages[p]))].filter((pkg) => !packageDir(project, pkg));
+    if (wanted.length > 0) install(manager, wanted.map((pkg) => `${pkg}@${range}`), project, platform, spawn);
+    return platforms;
+}
+
+// Installs an extension's package into the project and lists it in crossbind.config.js's extensions, with a library's
+// platform packages for the platforms the project builds, or those platforms names; a package that package.json has
+// already, given by its name alone, is listed without installing it again.
+export default async function addExtension(spec, {
+    config, platforms: named, env = process.env, platform = process.platform, spawn = spawnSync,
+}) {
     assertSpec(spec, platform);
     assertNotOwn(spec);
     const { project, base } = config.paths;
@@ -155,7 +176,7 @@ export default function addExtension(spec, {
     const manager = packageManagerOf(project, env.npm_config_user_agent);
     const before = dependencyNames(manifest);
     if (registryName(spec) === spec && before.has(spec)) console.log(`crossbind: package.json has ${spec} already.`);
-    else install(manager, spec, project, platform, spawn);
+    else install(manager, [spec], project, platform, spawn);
     const { name, isAdded } = installedName(spec, before, dependencyNames(manifest), manifest);
     const dir = packageDir(project, name);
     if (!dir) throw new Error(`crossbind: ${name} is in package.json, but not installed: run ${manager} install.`);
@@ -182,6 +203,12 @@ export default function addExtension(spec, {
         const above = path.relative(home, commonFolder(home, real)).split(path.sep).join('/') || '.';
         throw new Error(`crossbind: ${name} is in ${real}, outside paths.base, ${base}, which is all a build sees, so crossbind.config.js lists nothing new: set paths: { base: '${above}' } in it, a folder above both, and run crossbind add ${name} again.`);
     }
+    const descriptor = (await import(pathToFileURL(path.join(dir, entry)).href)).default();
+    const linked = descriptor?.library
+        ? installPlatformPackages(descriptor, {
+            spec, name, version: own.version, asked: named ?? projectPlatforms(config), manager, project, platform, spawn,
+        })
+        : null;
     const specifier = `${name}/${entry.slice(2)}`;
     const identifier = importNameOf(name);
     const written = writeExtension(project, specifier, identifier);
@@ -189,8 +216,9 @@ export default function addExtension(spec, {
         throw new Error(`crossbind: ${name} is installed, but ${path.basename(configFileOf(project) ?? 'crossbind.config.js')} is no config crossbind can list it in safely: write import ${identifier} from '${specifier}' and extensions: [${identifier}()] into it yourself.`);
     }
     const file = path.basename(written.file);
-    console.log(written.isListed
-        ? `crossbind: ${file} lists ${name} already, as ${written.identifier}().`
-        : `crossbind: listed ${name} in ${file} as ${written.identifier}(), which crossbind app build builds in.`);
-    return { name, ...written };
+    const listed = written.isListed ? `crossbind: ${file} lists ${name} already, as ${written.identifier}()` : `crossbind: listed ${name} in ${file} as ${written.identifier}()`;
+    if (linked) console.log(`${listed}, linked into the builds for ${inWords(linked)}; crossbind add ${name} -p <platforms> installs others.`);
+    else if (written.isListed) console.log(`${listed}.`);
+    else console.log(isAppProject(config) ? `${listed}, which crossbind app build builds in.` : `${listed}.`);
+    return { name, ...written, ...(linked ? { platforms: linked } : {}) };
 }

@@ -8,8 +8,8 @@ export default {
     'Set up': '設定',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         '把執行階段套件安裝為依賴，讓 React Native 自動連結它們；把 `crossbind` 安裝為開發依賴。',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Android 建置需要 Docker 或[遠端執行器](/guide/remote-builds/)；iOS 建置在 Mac 上執行。兩者都需要[必要條件](/guide/quick-start/#prerequisites)中列出的行動裝置工具。在專案根目錄加入 `crossbind.config.mjs`；port 需要安裝並列出它的 `-android` 和 `-ios` 套件：',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Android 建置需要 Docker 或[遠端執行器](/guide/remote-builds/)；iOS 建置在 Mac 上執行。兩者都需要[必要條件](/guide/quick-start/#prerequisites)中的行動裝置工具。在專案根目錄加入 `crossbind.config.mjs`；`crossbind add @crossbind/port-zlib` 會連同 `-android` 和 `-ios` 套件一起安裝 port 並把它列出：',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         '你的 C++ 程式碼放在 `src/native` 中。在元件中匯入它的標頭檔，並在 `initNative()` 完成後呼叫它（`Native` 是 `src/native/native.h` 中的一個類別）：',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 函式庫直接在 Mac 上用 `/Applications/Xcode.app` 中的 Xcode 建置，支援 iOS 15.1 及更新版本。安裝 pod，然後執行應用程式：',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install` 會把你的 C++ 編譯進 `react-native-crossbind` pod，而 `crossbind` 建置階段會在每次 Xcode 建置之前重新建置有變更的部分。`packages.conan` 變更時，請再執行一次 `pod install`。',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install` 會把你的 C++ 編譯進 `react-native-crossbind` pod，而 `crossbind` 建置階段會在每次 Xcode 建置之前重新建置有變更的部分。`conan({ … })` 變更時，請再執行一次 `pod install`。',
     'Xcode cannot find Node.js': 'Xcode 找不到 Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         '`crossbind` 建置階段會依名稱執行 `node`，使用的是 Xcode 的環境，而不是你的 shell 環境。如果在那裡找不到它，請建立一次連結：`ln -s $(which node) /usr/local/bin/node`。',

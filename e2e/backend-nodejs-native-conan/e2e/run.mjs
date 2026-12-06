@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import config from '../crossbind.config.mjs';
+import { name, packages } from '../addon.mjs';
 
 // Runs each addon where Node.js loads it: the glibc one on Debian, the musl one on Alpine, the
 // Windows and macOS ones on such a host. Every host also reads the Linux and Windows addons: the
@@ -20,8 +20,8 @@ const PE_MACHINE = { x64: 0x8664, arm64: 0xaa64 };
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-const addonOf = (platform, addonArch = arch) => `${config.general.name}.${platform}-${addonArch}.node`;
-const { zlib, libpng, libcurl } = config.packages.conan;
+const addonOf = (platform, addonArch = arch) => `${name}.${platform}-${addonArch}.node`;
+const { zlib, libpng, libcurl } = packages;
 const markers = [
     `zlib ${zlib}`, `libpng ${libpng}`, `libcurl ${libcurl.version}`,
     'crc32: PASS', 'fmt: PASS', 'exceptions: PASS', 'file fetch: PASS',
@@ -113,7 +113,7 @@ function checkGlibc() {
 }
 
 const addons = ['linux', 'linuxmusl', 'win32'].flatMap((platform) => ARCHS.map((addonArch) => addonOf(platform, addonArch)));
-for (const file of [...addons, `${config.general.name}.native.cjs`]) {
+for (const file of [...addons, `${name}.native.cjs`]) {
     if (!existsSync(join(dist, file))) fail(`${file} missing - run \`pnpm build\` first.`);
 }
 ARCHS.forEach((addonArch) => {

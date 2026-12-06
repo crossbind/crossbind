@@ -1,4 +1,4 @@
-// The user activities of app.activityTypes, the app's own, whose types the build gives this extension: the page hears
+// The user activities of activities({ types }), the app's own, whose types the build gives this extension: the page hears
 // of each the system continues the app with as the held event user-activity, and makes one current, for its user's other
 // devices to continue, with crossbind/app's app.setUserActivity(), which takes those types alone.
 #import <Foundation/Foundation.h>
@@ -66,7 +66,7 @@ void crossbind_extension_activities(crossbind::Registry &registry) {
             if (!options["type"].isNull()) {
                 const std::string &name = options["type"].asString();
                 if (std::find(types.begin(), types.end(), name) == types.end()) {
-                    throw std::invalid_argument("crossbind: app.setUserActivity takes a type app.activityTypes in crossbind.config.js lists; " + name + " is none");
+                    throw std::invalid_argument("crossbind: app.setUserActivity takes a type activities({ types }) in crossbind.config.js lists; " + name + " is none");
                 }
                 type = stringOf(name);
                 const Value &info = options["userInfo"];

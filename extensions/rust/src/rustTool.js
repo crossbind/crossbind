@@ -1,11 +1,14 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { cratesOf } from './marks.js';
+import { cratesOf, isRustPackage } from './marks.js';
 import services from './services.js';
 
 // Rust's toolchain as a tool image for each platform image (tooling/docker/rust.Dockerfile): rustc and cargo with that
 // platform's std, the web one with the wasm sysroots, all over one toolchain layer, which Docker downloads and keeps
-// once. Until the digest table pins them, the platform images carry Rust themselves.
+// once. Their pins and the toolchain's version are Rust's own table, which pin-docker-image.js writes beside crossbind's,
+// as the tool images are built and published with the platform images.
+export const RUST_DIGESTS = createRequire(import.meta.url)('./toolchain-digests.json');
 export const RUST_TOOL_ROOT = '/opt/crossbind/tools/rust/rust';
 export const RUST_TOOL_BIN = `${RUST_TOOL_ROOT}/toolchain/bin`;
 export const RUST_TOOL_SYSROOT = `${RUST_TOOL_ROOT}/sysroot/current`;
@@ -15,7 +18,7 @@ export const RUST_TOOL_NOTICES = '/toolchain/share/doc/rust';
 // An Android app's cargo runs in the android image's tool.
 const toolNameOf = (role) => `rust-${role === 'android-app' ? 'android' : role}`;
 
-export const rustTool = (role) => services().toolPin(toolNameOf(role));
+export const rustTool = (role) => services().toolPin(toolNameOf(role), RUST_DIGESTS);
 export const rustToolImage = (role, image) => services().toolImage(rustTool(role), image);
 
 // Rust's tool as the list of a build's tools (buildTools.js) holds it; `rust` is the name --without takes.
@@ -43,8 +46,8 @@ const hasRustFile = (dir) => fs.existsSync(dir) && fs.readdirSync(dir, { withFil
 
 // A project with Rust of its own: a cargo package, a cargo dependency or crate import, or a .rs file in its native code.
 export function projectHasRust(config) {
-    return config.export?.type === 'cargo'
+    return isRustPackage(config)
         || Object.keys(cratesOf(config)).length > 0
-        || (config.allDependencies ?? []).some((dependency) => dependency.export?.type === 'cargo')
+        || (config.allDependencies ?? []).some(isRustPackage)
         || (config.paths?.native ?? []).some(hasRustFile);
 }

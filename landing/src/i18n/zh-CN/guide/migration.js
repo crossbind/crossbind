@@ -33,15 +33,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind 需要 **Node.js 24.20 或更高版本**；cpp.js 需要的是 18。Docker、移动端所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都没有变化。在第一个稳定版本发布之前，crossbind 的包位于 npm 的 `{tag}` 标签下，因此安装命令要带上 `{suffix}`。',
     '2. Replace the packages': '2. 替换包',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        '1.x 的包同时包含 Web、Android 和 iOS 的二进制文件。2.x 的库按平台拆分：`-wasm` 用于浏览器、Node.js 和边缘运行环境，`-android` 和 `-ios` 用于 React Native，`-wasi` 用于 WASI。为你构建的每个平台各安装一个变体；元包 `@crossbind/port-gdal` 会随每个变体一起安装。',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        '1.x 的包把 Web、Android 和 iOS 的二进制文件放在一起。2.x 的库按平台拆分：`-wasm` 用于浏览器、Node.js 和边缘环境，`-android` 和 `-ios` 用于 React Native，`-wasi` 用于 WASI。`crossbind add` 会安装元包 `@crossbind/port-gdal`，以及你构建的每个平台的变体。',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         '1.x 的全部十一个库（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP 和 zlib）都已发布，另外还有新的库；[库](/ports/)页面列出了它们。',
     '3. Rename and update the config': '3. 重命名并更新配置',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        '把 `cppjs.config.js` 重命名为 `crossbind.config.js`。`general`、`paths`、`ext`、`dependencies` 和 `export` 的结构保持不变；内部有两处变化。',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**依赖的导入指向平台变体。**`@cpp.js/package-proj/cppjs.config.js` 变为 `@crossbind/port-proj-wasm/crossbind.config.js`，你构建的每个平台各一个导入。',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        '把 `cppjs.config.js` 重命名为 `crossbind.config.js`。`general`、`paths`、`ext` 和 `export` 保持原有结构；内部有两处变化。',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**库变成扩展。** `dependencies: [proj]` 变为 `extensions: [proj()]`，从 `@crossbind/port-proj/crossbind.extension.js` 导入；`crossbind add @crossbind/port-proj` 会连同你构建的平台对应的包一起安装它。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**按平台的设置换了位置。**`platform` 变为 `targetSpecs`：它在 1.x 中的键 `Emscripten-x86_64`、`Android-arm64-v8a` 和 `iOS-iphoneos` 变为筛选条件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`，以及可选的 `arch`、`runtime`、`buildType` 和 `runtimeEnv`），`data`、`env` 和 `ignoreLibName` 则移到 `specs` 下。",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -73,8 +73,8 @@ export default {
     'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
         'iOS framework 的标识符从 `org.js.cpp.<name>` 变为 `dev.crossbind.<name>`。在 React Native 项目中，请再次运行 `pod install` 并重新构建两个平台；JavaScript 部分除第 5 步之外无需其他改动。',
     'What you gain, optional': '你可以获得的新功能（可选）',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/)：`export.type: 'cargo'` 和 `packages.cargo`。",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/)：`.rs` 导入、`cargo({ … })` 和 `rust({ crate })` 包。',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[可执行文件](/guide/executables/)：`platform: 'wasi'` 构建和 `-standalone-wasi` 命令行工具。",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

@@ -68,7 +68,7 @@ export function firstSubmissionFinish(api, settings) {
 // Partner Center alone takes: the app's name, the application its API takes, and the rest of the first submission.
 export function msStoreGuide(api) {
     const { listings, settings, problems } = readAll(api.project.root);
-    const identity = api.config.app.windows?.msix;
+    const identity = api.parametersOf('msix');
     const uploads = [
         "the app's MSIX packages, x64 and arm64, with the page --send sends, in a submission left for the release",
         "the app's first submission likewise, committed for Partner Center to take its files, which stops it at its age ratings for Partner Center to finish",
@@ -85,7 +85,7 @@ export function msStoreGuide(api) {
     const steps = [
         { text: `Apps and games › New product › MSIX or PWA app: reserve the app's name, as ${api.app.name}.`, url: PARTNER_CENTER },
         ...(identity?.name && identity.publisher && identity.publisherDisplayName ? [] : [{
-            text: 'Product management › Product identity: copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName into crossbind.config.js, as app.windows.msix: { name, publisher, publisherDisplayName }.',
+            text: 'Product management › Product identity: copy Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName into crossbind.config.js, as msix({ name, publisher, publisherDisplayName }).',
         }]),
         {
             text: `Account settings › Tenants, as the account's owner: associate the Microsoft Entra tenant of an application, then Account settings › User management › Microsoft Entra applications: add it with the Manager role and make a key, which ${STORE_ENV.tenant}, ${STORE_ENV.client} and ${STORE_ENV.secret} name, or an upload on a terminal asks for once.`,

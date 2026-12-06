@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload app-store -p ios` (hoặc `crossbind app upload -p ios`) build ứng dụng iOS trên máy Mac có Xcode và tải nó lên App Store Connect; TestFlight trao nó cho người kiểm thử khi Apple đã xử lý xong, thường trong vòng 5 đến 30 phút. Không có `-p`, `crossbind app upload app-store` gửi tiếp ứng dụng macOS sau đó. Sau đó `crossbind app release app-store` trao phiên bản cho App Review, kèm trang ứng dụng và không kèm bản build.',
     'What it needs': 'Những gì nó cần',
     'Before the build, the upload checks that it has:': 'Trước khi build, lần tải lên kiểm tra rằng nó có:',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        'extension của cửa hàng, được `crossbind add @crossbind/extension-app-store` cài và khai báo;',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`, bundle id, thứ App Store Connect giữ vĩnh viễn;',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

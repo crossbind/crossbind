@@ -36,7 +36,8 @@ Use `pnpm run scaffold:port -- <name>` and compare the result with `ports/zlib/`
 ```text
 ports/<name>/
 ├── base/                     # @crossbind/port-<name>
-│   ├── package.json          # family metadata, nativeVersion, upstream license
+│   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension
+│   ├── crossbind.extension.js  # the library's descriptor: its package for each platform
 │   ├── build.mjs             # shared source acquisition and build recipe
 │   ├── mergeConfig.mjs       # merges the recipe into a platform config
 │   ├── README.md
@@ -67,23 +68,24 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 - Pin `nativeVersion` to the upstream stable release.
 - Declare `crossbind.upstream.license` according to `ports/README.md`.
 - Give `crossbind.upstream.name` the upstream project's own name, and `cpe` its NVD `vendor:product` when the dictionary lists one.
+- Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/port-<name>` installs its packages for the app's platforms.
 - Keep family metadata here instead of duplicating it across variants.
 
 ### Platform-variant `package.json`
 
 - Name it `@crossbind/port-<name>-<platform>`.
 - Depend on `@crossbind/port-<name>` with a workspace range.
-- Declare every native dependency using its matching platform variant. For example, a wasm consumer of zlib depends on `@crossbind/port-zlib-wasm`, while its iOS sibling depends on `@crossbind/port-zlib-ios`.
+- Declare every native dependency using its matching platform variant. For example, a wasm consumer of zlib depends on `@crossbind/port-zlib-wasm`, while its iOS sibling depends on `@crossbind/port-zlib-ios`. List them in the order they link.
 - Keep the `crossbind build -p <platform>` script aligned with the directory name.
 
-These dependencies are load-bearing: pnpm's package graph determines native build order, and crossbind uses the same graph for link inputs.
+These dependencies are load-bearing: pnpm's package graph determines native build order, and crossbind links what they name, in their order. The platform config imports none of them.
 
 ### Build and config files
 
 - `base/build.mjs` owns the upstream URL, `sha256`, patches and common configure/build options.
 - `base/mergeConfig.mjs` applies family defaults without erasing variant-specific target data.
 - `<platform>/crossbind.build.js` re-exports or extends the base recipe.
-- `<platform>/crossbind.config.js` declares the relevant target specs, exported libraries, data and environment.
+- `<platform>/crossbind.config.js` declares the relevant target specs, exported libraries, data and environment; what it links comes from its `package.json`.
 - `standalone-wasi/package.json` owns the npm `bin` map; its E2E must execute the published command surface.
 
 ### Published files

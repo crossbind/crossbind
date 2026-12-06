@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Indonesian from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'Handoff di iOS dan macOS, untuk aktivitas pengguna yang diatur dan dilanjutkan halaman.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'Mengunggah aplikasi iOS atau macOS ke App Store Connect, untuk TestFlight dan App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Teks clipboard sistem, dibaca dan ditulis kapan pun sistem mengizinkan aplikasi.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'Ekstensi crossbind: aplikasi React Native dan Expo: modul native dan build aplikasi tersebut, serta "plugins": ["crossbind"] di konfigurasi Expo.',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'Pod iOS dari ekstensi React Native crossbind: modul yang memasang binding crossbind di runtime JavaScript aplikasi.',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Mengirim bundel Android ke jalur Google Play, sebagai draf atau peluncuran bertahap.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Mengirim paket MSIX dan listingan aplikasi Windows ke Microsoft Store melalui API pengiriman Partner Center.',
+    "The quick actions of a phone app's icon.": 'Tindakan cepat pada ikon aplikasi ponsel.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Pembaruan mandiri aplikasi desktop, masing-masing diperiksa dengan tanda tangan Ed25519.',
 };

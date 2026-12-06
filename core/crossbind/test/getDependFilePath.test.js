@@ -70,3 +70,23 @@ describe('getDependFilePath for a header of an npm dependency', () => {
         expect(() => resolve('my-cmake-lib/sample/sample.h')).toThrow(/my-cmake-lib ships its sources.*include it in the app's native code/);
     });
 });
+
+describe('getDependFilePath for an import by a scheme no extension of the project takes', () => {
+    async function resolver() {
+        h.config = { allDependencies: [], packageSources: [], ext: { header: ['h'], module: ['i'] } };
+        const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
+        return (source) => getDependFilePath(source, TARGET);
+    }
+
+    test('a header by an unlisted scheme stops, naming the package that takes it', async () => {
+        const resolve = await resolver();
+        expect(() => resolve('conan:zlib/zlib.h')).toThrow(/conan:zlib\/zlib\.h .*crossbind add @crossbind\/extension-conan/);
+    });
+
+    test('a JS module by a scheme is the tool\'s, as is a path with a drive', async () => {
+        const resolve = await resolver();
+        expect(resolve('virtual:pwa-register')).toBeNull();
+        expect(resolve('node:fs')).toBeNull();
+        expect(resolve('c:/work/native/a.h')).toBeNull();
+    });
+});

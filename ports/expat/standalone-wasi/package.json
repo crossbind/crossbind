@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-expat": "workspace:^",
-        "@crossbind/port-expat-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

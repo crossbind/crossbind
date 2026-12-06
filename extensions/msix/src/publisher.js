@@ -49,7 +49,7 @@ export function signingCertificate(api) {
     const certfile = process.env[CERTFILE];
     if (certfile) return certificateOf(fs.readFileSync(certfile), certfile);
     if (!['PKCS12', 'JKS', 'JCEKS'].includes(process.env.CROSSBIND_WINDOWS_SIGNING_STORETYPE?.toUpperCase())) {
-        throw new Error(`crossbind: an MSIX package names its publisher as the certificate that signs it does, which crossbind reads from ${CERTFILE} or a keystore file. Set ${CERTFILE} to the certificate of the cloud's key, or give the Store's identity in app.windows.msix.`);
+        throw new Error(`crossbind: an MSIX package names its publisher as the certificate that signs it does, which crossbind reads from ${CERTFILE} or a keystore file. Set ${CERTFILE} to the certificate of the cloud's key, or give the Store's identity in msix({ name, publisher, publisherDisplayName }).`);
     }
     fs.mkdirSync(api.workDir, { recursive: true });
     const listing = path.join(api.workDir, 'signing-certificate.txt');

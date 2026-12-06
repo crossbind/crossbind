@@ -12,16 +12,16 @@ export default {
         'paths.config değerini her zaman belirleyin',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'Göreli yollar bu dosyadan çözümlenir. O olmadan, başka bir klasörden başlatılan bir derleme kaynaklarınızı yanlış yerde arar.',
-    'Identity and dependencies':
-        'Kimlik ve bağımlılıklar',
+    'Identity and extensions':
+        'Kimlik ve uzantılar',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Çıktının (`lib<name>.a`) ve tarayıcı klasörünün (`/opfs/<name>/`) adını belirler.',
     'your package name':
         'paketinizin adı',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        "Diğer paketlerin yapılandırmaları; her biri `@crossbind/port-*-wasm/crossbind.config.js` gibi bir platform varyantından, derlediğiniz her platform için bir tane olacak şekilde içe aktarılır. Onların kendi bağımlılıkları da gelir; çok iş parçacıklı bir bağımlılık derlemenizi `mt` yapar ([İş parçacıkları ve worker'lar](/guide/threading/#mt)).",
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        "Projenin npm dışından aldıkları: `packages.cargo`, `cargo:` içe aktarmalarının crate'lerini (crate adı ve Cargo bağımlılık tanımı), `packages.conan` da `conan:` içe aktarmalarının paketlerini tutar. Bkz. [Rust](/guide/rust/) ve [Conan](/guide/conan/).",
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        "Kütüphaneler, paket kaynakları, diller ve bir uygulamanın uzantıları; her biri kendi paketinin seçenekleriyle çağrılan `crossbind.extension.js` dosyasıdır ve `crossbind add` onları kurar ve listeler. Bir kütüphanenin kendi kütüphaneleri de gelir; çok iş parçacıklı biri derlemenizi `mt` yapar ([İş parçacıkları ve worker'lar](/guide/threading/#mt)). `cargo({ … })`, `cargo:` içe aktarmalarının crate'lerini, `conan({ … })` da `conan:` içe aktarmalarının paketlerini tutar: bkz. [Rust](/guide/rust/) ve [Conan](/guide/conan/).",
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'Başka bayraklarla kaynaktan yeniden derlenen bir kütüphane ile dışarıda bırakılan kütüphaneler ve uzantılar; yalnızca derlenen projede okunur: bkz. [Kaynaktan yeniden derleme](/guide/libraries/#rebuild).',
     'Paths':
         'Yollar',
     'Always `import.meta.url`.':
@@ -60,22 +60,18 @@ export default {
         'En yaygın kullanımının, veri dosyası göndermenin, kendi sayfası var: [Veri dosyaları](/guide/assets/).',
     'App':
         'Uygulama',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` bir uygulamayı tanımlar (`target: { runtimeEnv: 'app' }`): adını, kimliğini, simgesini ve penceresini, onu açan bağlantıları, cihazlar için verdiği gerekçeleri ve güncellemelerini. Her anahtarı [Uygulamalar](/guide/apps/#config) listeler. `extensions` ise uygulamanın uzantılarını, her birini kendi paketinin `crossbind.extension.js` dosyasından listeler.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` bir uygulamayı tanımlar (`target: { runtimeEnv: 'app' }`): adını, kimliğini, simgesini ve penceresini, onu açan bağlantıları ve cihazlar için verdiği gerekçeleri. Her anahtarı [Uygulamalar](/guide/apps/#config) listeler. `extensions` uygulamanın uzantılarını da, her birini `updater({ url, publicKey })` gibi kendi seçenekleriyle çağrılmış olarak listeler.",
     'Export':
         'Dışa aktarım',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` yalnızca bir paket yayınladığınızda önemlidir: paketin kullanıcılarının ne aldığını tanımlar.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "C ve C++ için `'cmake'`, her platform için derlenen bir Rust crate'i için `'cargo'`.",
-    '`cargo` only: the folder that holds `Cargo.toml`.':
-        'Yalnızca `cargo`: `Cargo.toml` dosyasını tutan klasör.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "C ve C++ için `'cmake'`. Bir Rust crate'i bunun yerine `extensions` alanında `rust({ crate: '.' })` listeler ([Yayınlama](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.':
         'Derlemenin ürettiği `.a` taban adları; her girdi için bir tane.',
     'The include and library folder names inside `dist`.':
         '`dist` içindeki include ve kütüphane klasörlerinin adları.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'Rust kaynağına dokunmadan sunulacak ek `Vec<T>` sınıfları.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'Kullanılmayan kodu atmak yerine her arşivi bütün olarak bağlar. Yalnızca üyeler kendilerini statik başlatıcılardan kaydediyorsa kullanın.',
     'TypeScript output':

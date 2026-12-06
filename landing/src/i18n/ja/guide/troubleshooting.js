@@ -9,8 +9,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         '依存関係がまだビルドされていません。グラフ全体をビルドする（`npm install && npm run build`）か、先にその依存関係をビルドしてください：1 つのパッケージに絞ったビルドは、その依存関係をスキップします。',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**依存関係の不足。** シンボルを提供するパッケージが `dependencies` にありません：`crossbind.config.js` と `package.json` の両方に追加してください。',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**ライブラリが見つからない。** `extensions` 内のどのライブラリもそのシンボルを提供していないか、このプラットフォーム向けのパッケージがインストールされていません：`crossbind add` で追加し、プロジェクトがデフォルトでビルドしないプラットフォームには `-p` を付けます。',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**シンボルの衝突。** 2 つのライブラリが同じ名前をエクスポートしています（典型的なのは `iconv`）。`crossbind.build.js` の `replaceList` のエントリで一方の名前を変えるか、`targetSpecs[].specs.ignoreLibName` で重複するアーカイブを除外してください。',
     'cannot find -l<libname>': 'cannot find -l<libname>',

@@ -62,15 +62,14 @@ module.exports = crossbind(getDefaultConfig(__dirname));
 `crossbind.config.{js,mjs}` at project root:
 
 ```js
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
-// or any other prebuilt, one variant per platform:
-// import gdalAndroid from '@crossbind/port-gdal-android/crossbind.config.js';
-// import gdalIos from '@crossbind/port-gdal-ios/crossbind.config.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
+// or any other library, which `crossbind add @crossbind/port-gdal` installs with its Android and iOS packages:
+// import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
-    dependencies: [
-        Matrix,
-        // Gdal,
+    extensions: [
+        matrix(),
+        // gdal(),
     ],
     paths: {
         config: import.meta.url,

@@ -3,11 +3,11 @@ export default {
     Updates: 'アップデート',
     'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
         '自身を更新するデスクトップアプリ：鍵ペア、ビルドが書き出す署名済みのアップデート、アップデートを確認してインストールするページのコード。',
-    'A desktop app can update itself from the address in `app.updater`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'デスクトップアプリは、`app.updater` のアドレスから自身を更新できます。アップデートには、自分だけが持つ鍵で署名します。ビルドが各アップデートをアプリの隣に書き出し、いつインストールするかはページが決めます。iOS と Android のアプリはストアを通して、MSIX パッケージからインストールした Windows アプリは Windows を通して更新されます。そこでは `updater.check()` は拒否されます。',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
+        'デスクトップアプリは、`updater({ url })` のアドレスから自身を更新できます。アップデートには、自分だけが持つ鍵で署名します。ビルドが各アップデートをアプリの隣に書き出し、いつインストールするかはページが決めます。iOS と Android のアプリはストアを通して、MSIX パッケージからインストールした Windows アプリは Windows を通して更新されます。そこでは `updater.check()` は拒否されます。',
     'The key': '鍵',
-    "`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`, beside the address of the update's manifest:":
-        '`crossbind app key updater` で鍵ペアを作ります。公開鍵は、アップデートのマニフェストのアドレスと並べて `app.updater.publicKey` に入れます：',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        '`crossbind add @crossbind/extension-updater` はアップデーターをインストールして登録し、`crossbind app key updater` は鍵ペアを作成します。公開鍵は、アップデートのマニフェストのアドレスとともにその呼び出しに書きます：',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         '秘密鍵は、アプリをビルドする場所の `CROSSBIND_UPDATER_PRIVATE_KEY` に入れ、それ以外の場所には置きません。それを持つ人は誰でも、アプリがインストールするアップデートに署名できてしまいます。',
     'What the build writes': 'ビルドが書き出すもの',
@@ -17,8 +17,8 @@ export default {
         'マニフェスト `dist/<name>-<platform>-<arch>.update.json`：`package.json` のバージョン、アップデートのファイル、その署名。',
     'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
         'アップデートのファイル：macOS では署名と公証を済ませたアプリ `dist/<name>-darwin-<arch>.app.zip`、Linux では `tar-gz` インストーラーの `.tar.gz`、Windows では `nsis` インストーラーのセットアッププログラム。そのため、`app.installers` はこの 2 つを残しておく必要があります。',
-    'Upload both where `app.updater.url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
-        '両方を `app.updater.url` が指す場所に、ファイルをマニフェストの隣にしてアップロードします。`{platform}` は `darwin`、`linux`、`win32` のいずれかで、`{arch}` は `x64` か `arm64` です。GitHub Release はそのまま使えます。[GitHub Releases](/guide/github-releases/#updates) がそれらをアップロードし、アドレスを示します。',
+    'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
+        '両方を `url` が指す場所に、ファイルをマニフェストの隣にしてアップロードします。`{platform}` は `darwin`、`linux`、`win32` のいずれかで、`{arch}` は `x64` か `arm64` です。GitHub Release はそのまま使えます。[GitHub Releases](/guide/github-releases/#updates) がそれらをアップロードし、アドレスを示します。',
     'Checking from the page': 'ページからの確認',
     'The page checks for an update and installs it when it decides to, such as after its user agrees; the app never asks on its own:':
         'ページは、ユーザーが同意した後などに、自分で決めたタイミングでアップデートを確認してインストールします。アプリが自分から尋ねることはありません：',
@@ -50,8 +50,8 @@ export default {
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         '更新した証明書はチームとコモンネームを保つので、そのアップデートはインストールされます。アドホック署名のアプリや署名のないアプリ、Linux のアプリは、鍵が署名したどのアップデートも受け付けます。自己署名のように Windows が信頼しない証明書で署名した Windows アプリは、アップデートをインストールせず、その理由を示します。',
     'What the build checks': 'ビルドが確認すること',
-    "`crossbind app build` stops before compiling unless `app.updater.url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        '`crossbind app build` は、`app.updater.url` が https（localhost なら http）でマニフェストを指していること、公開鍵が有効であること、`package.json` のバージョンが semver であること、秘密鍵が公開鍵のペアであることのすべてを満たさない限り、コンパイルの前に止まります。',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only with `app.updater`. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'これらはすべて[アップデーター](/extensions/updater/)の拡張機能が行います。デスクトップアプリにそれが入るのは `app.updater` がある場合だけです。完全なリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)。',
+    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        '`crossbind app build` は、`url` が https（localhost なら http）でマニフェストを指していること、公開鍵が有効であること、`package.json` のバージョンが semver であること、秘密鍵が公開鍵のペアであることのすべてを満たさない限り、コンパイルの前に止まります。',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
+        'これはすべて [updater](/extensions/updater/) 拡張機能が行います。デスクトップアプリに入るのは、その設定がこれを登録している場合だけです。詳しいリファレンス：[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)。',
 };

@@ -8,7 +8,7 @@ import upath from 'upath';
 import { parseSourceImport, sourceImportOfHeader, sourceOfImport } from '../src/utils/packageSourceImport.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
-import { getFilledConfig } from '../src/state/loadConfig.js';
+import { conanProject } from './listedConan.js';
 import refreshPackageSources from '../src/state/refreshPackageSources.js';
 
 const HEADERS = ['h', 'hpp', 'hxx', 'hh'];
@@ -77,7 +77,7 @@ describe("getDependFilePath for a package source's imports", () => {
     let work;
     const stage = () => upath.join(work, 'app', '.crossbind', 'conan');
     const header = () => upath.join(stage(), 'packages', 'zlib', 'dist', 'prebuilt', TARGET.path, 'include', 'zlib.h');
-    const loadConfig = () => getFilledConfig({ paths: { project: upath.join(work, 'app') }, packages: { conan: { zlib: '1.3.2' } } });
+    const loadConfig = () => conanProject({ paths: { project: upath.join(work, 'app') } }, { zlib: '1.3.2' });
 
     function stageZlib(config) {
         fs.mkdirSync(upath.dirname(header()), { recursive: true });
@@ -113,14 +113,14 @@ describe("getDependFilePath for a package source's imports", () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('conan:libpng/png.h', TARGET)).toThrow("crossbind: 'conan:libpng/png.h' is not declared - add 'libpng' to packages.conan in crossbind.config.");
+        expect(() => getDependFilePath('conan:libpng/png.h', TARGET)).toThrow("crossbind: 'conan:libpng/png.h' is not declared - add 'libpng' to conan({ … }) in crossbind.config.");
     });
 
     test('a declared package that is not staged yet says when crossbind installs it', async () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(() => getDependFilePath('conan:zlib/zlib.h', TARGET)).toThrow(/declared in packages\.conan but not installed; crossbind installs conan packages when a build starts/);
+        expect(() => getDependFilePath('conan:zlib/zlib.h', TARGET)).toThrow(/declared in conan\(\{ … \}\) but not installed; crossbind installs conan packages when a build starts/);
     });
 
     test('packages staged after state loaded are picked up, as a Metro server needs', async () => {
@@ -141,10 +141,10 @@ describe("getDependFilePath for a package source's imports", () => {
         expect(() => getDependFilePath('conan:zlib/zconf.h', TARGET)).toThrow(/has no zconf\.h[\s\S]*prebuilt\/wasm-wasm32-st-release\/include\/zconf\.h/);
     });
 
-    test('a scheme no source of the project has is no import of one', async () => {
+    test('a header by a scheme no source of the project has stops, naming the package that would take it', async () => {
         h.config = loadConfig();
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
 
-        expect(getDependFilePath('vcpkg:fmt/fmt/core.h', TARGET)).toBeNull();
+        expect(() => getDependFilePath('vcpkg:fmt/fmt/core.h', TARGET)).toThrow(/crossbind add @crossbind\/extension-vcpkg/);
     });
 });

@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { familyDir, portDir, portName } from './lib/ports.js';
+import { familyDir, identifierOf, portDir, portName } from './lib/ports.js';
 import { SBOM_FILE } from './release/node-packages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,7 +74,7 @@ function nodeManifest(family, base) {
             prepack: PREPACK,
         },
         optionalDependencies: Object.fromEntries(ADDON_TARGETS.map((target) => [portName(family, targetOf(target)), 'workspace:*'])),
-        devDependencies: devDependenciesOf(family),
+        devDependencies: { ...devDependenciesOf(family), [portName(family)]: 'workspace:^' },
         keywords: [...(base.keywords ?? []).filter((keyword) => !PLATFORM_KEYWORDS.has(keyword)), 'node', 'node-api', 'prebuilt'],
     };
 }
@@ -108,12 +108,11 @@ export default { ...bindings, paths: { ...bindings.paths, config: import.meta.ur
 }
 
 function nodeConfig(family) {
-    const imports = SOURCE_PLATFORMS.map((platform) => `import ${platform} from '${portName(family, platform)}/crossbind.config.js';`);
-    return `${imports.join('\n')}
+    return `import ${identifierOf(family)} from '${portName(family)}/crossbind.extension.js';
 
 export default {
     general: { name: '${family}-${NODE_TARGET}' },
-    dependencies: [${SOURCE_PLATFORMS.join(', ')}],
+    extensions: [${identifierOf(family)}()],
     export: {
         bindings: { headers: ['${portName(family)}'] },
     },

@@ -27,8 +27,8 @@ export default {
         '배포한 앱이 시작할 때 쓰는 빌드는 [Node.js]({href}#wasm)에 있습니다.',
     'With C++ of your own': '내 C++와 함께',
     'Build the addon': '애드온 빌드하기',
-    'Your own headers and the library build into one addon. Install the platform packages you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        '내 헤더 파일과 라이브러리가 하나의 애드온으로 빌드됩니다. 배포할 플랫폼 패키지를 설치하세요. 애드온과 그 로더 `dist/<name>.native.cjs`는 `dist`에 놓입니다.',
+    'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
+        '직접 작성한 헤더 파일과 라이브러리는 하나의 애드온으로 빌드됩니다. `-p`로 배포할 플랫폼을 지정하며, 애드온과 로더 `dist/<name>.native.cjs`는 `dist`에 놓입니다.',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host`는 이 컴퓨터의 플랫폼용으로 빌드합니다. 전체 흐름은 [Node.js]({href}#addon)에 있습니다.',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

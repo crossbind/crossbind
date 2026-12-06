@@ -1,9 +1,9 @@
 import { describe, test, expect } from 'vitest';
 import {
-    normalizeConanDependencies, conanRequires, conanOptionArgs, assertRecipeOptions,
+    normalizeConanDependencies, conanRequires, conanOptionArgs, assertRecipeOptions, combineConanDeclarations,
 } from '../../../extensions/conan/src/dependencies.js';
 
-describe('what a project declares under packages.conan', () => {
+describe('what a project declares in conan({ … })', () => {
     test('a version string is the whole spec', () => {
         expect(normalizeConanDependencies({ zlib: '1.3.1' })).toEqual({ zlib: { version: '1.3.1', options: {} } });
     });
@@ -23,7 +23,7 @@ describe('what a project declares under packages.conan', () => {
 
     test('refuses anything but a map of packages', () => {
         for (const bad of [[], 'zlib', 3, null]) {
-            expect(() => normalizeConanDependencies(bad), JSON.stringify(bad)).toThrow(/must be an object/);
+            expect(() => normalizeConanDependencies(bad), JSON.stringify(bad)).toThrow(/takes an object of Conan packages/);
         }
     });
 
@@ -36,22 +36,22 @@ describe('what a project declares under packages.conan', () => {
             expect(() => normalizeConanDependencies({ zlib: spec }), JSON.stringify(spec)).toThrow(/version/);
         }
         expect(() => normalizeConanDependencies({ zlib: '' }))
-            .toThrow("crossbind: packages.conan.zlib needs a version such as '1.3.1' or a range such as '[>=1.3 <2]' (got \"\").");
+            .toThrow("crossbind: conan({ … }): zlib needs a version such as '1.3.1' or a range such as '[>=1.3 <2]' (got \"\").");
     });
 
     test('refuses a key a package spec does not take, such as a misspelt options', () => {
         expect(() => normalizeConanDependencies({ sqlite3: { version: '3.53.4', option: { enable_fts5: true } } }))
-            .toThrow("crossbind: packages.conan.sqlite3 takes version and options, not 'option'.");
+            .toThrow("crossbind: conan({ … }): sqlite3 takes version and options, not 'option'.");
         expect(() => normalizeConanDependencies({ zlib: { version: '1.3.1', '': true } })).toThrow("not ''.");
     });
 
     test('names a misspelt version rather than asking for one', () => {
         expect(() => normalizeConanDependencies({ zlib: { vesion: '1.3.1' } }))
-            .toThrow("crossbind: packages.conan.zlib takes version and options, not 'vesion'.");
+            .toThrow("crossbind: conan({ … }): zlib takes version and options, not 'vesion'.");
     });
 
     test('refuses option values that are not plain scalars', () => {
-        expect(() => normalizeConanDependencies({ zlib: { version: '1.3.1', options: { minizip: [] } } })).toThrow(/options/);
+        expect(() => normalizeConanDependencies({ zlib: { version: '1.3.1', options: { minizip: [] } } })).toThrow(/option minizip must be a string/);
     });
 
     test('refuses the shared option, since every package links into one static module', () => {
@@ -88,7 +88,7 @@ describe('the options a project declares, against the recipes conan read', () =>
 
         expect(() => assertRecipeOptions(declared({ enable_fts5: true }), nodes)).not.toThrow();
         expect(() => assertRecipeOptions(declared({ enable_fts5: true, enable_fts: true }), nodes))
-            .toThrow("crossbind: packages.conan.sqlite3.options - sqlite3/3.53.4 has no option 'enable_fts'. It has: enable_fts4, enable_fts5, fPIC, shared.");
+            .toThrow("crossbind: conan({ … }): sqlite3's options - sqlite3/3.53.4 has no option 'enable_fts'. It has: enable_fts4, enable_fts5, fPIC, shared.");
     });
 
     // zlib's recipe deletes fPIC on Windows, where conan skips it, and one config serves every target.
@@ -138,8 +138,29 @@ describe('the options a project declares, against the recipes conan read', () =>
         const rapidjson = { ...CONSUMER, name: 'rapidjson' };
 
         expect(() => assertRecipeOptions({ libpng: { version: '[>=1.6 <2]', options: { simd: true } } }, { 1: libpng }))
-            .toThrow("crossbind: packages.conan.libpng.options - libpng/[>=1.6 <2] has no option 'simd'. It has: sse.");
+            .toThrow("crossbind: conan({ … }): libpng's options - libpng/[>=1.6 <2] has no option 'simd'. It has: sse.");
         expect(() => assertRecipeOptions({ rapidjson: { version: '1.1.0', options: { simd: true } } }, { 1: rapidjson }))
             .toThrow("rapidjson/1.1.0 has no option 'simd'. It has none.");
+    });
+});
+
+describe('one Conan package the graph declares more than once', () => {
+    const declared = (...specs) => specs.map((spec, i) => ({ spec, via: `d${i}`, isRoot: false }));
+
+    test("is the root's declaration where the root declares it", () => {
+        const declarations = [...declared('1.3.2'), { spec: { version: '1.3.1', options: { minizip: true } }, via: 'crossbind.config.js', isRoot: true }];
+        expect(combineConanDeclarations('zlib', declarations)).toEqual({ version: '1.3.1', options: { minizip: true } });
+    });
+
+    test('is the highest version, as declared, where every declaration asks for the same options', () => {
+        expect(combineConanDeclarations('zlib', declared('1.3.2', '1.3.10', { version: '1.3.9' }))).toBe('1.3.10');
+        const sqlite3 = (version, options) => ({ version, options });
+        expect(combineConanDeclarations('sqlite3', declared(sqlite3('3.53.4', { enable_fts5: true, enable_rtree: false }), sqlite3('3.54.0', { enable_rtree: false, enable_fts5: true }))))
+            .toEqual(sqlite3('3.54.0', { enable_rtree: false, enable_fts5: true }));
+    });
+
+    test('is refused where the options differ, or a range leaves no highest version', () => {
+        expect(() => combineConanDeclarations('zlib', declared('1.3.2', { version: '1.3.2', options: { minizip: true } }))).toThrow('their options differ');
+        expect(() => combineConanDeclarations('zlib', declared('1.3.2', '[>=1.3 <2]'))).toThrow('[>=1.3 <2] is no version to take the highest of, as 1.3.2 is');
     });
 });

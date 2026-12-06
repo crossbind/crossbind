@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import state from '../state/index.js';
 import createCompanionResolver from './resolveCompanionPackage.js';
+import { assertCompanion } from './companions.js';
 
 const PKG = '@crossbind/core-embind-napi';
 
@@ -20,5 +21,7 @@ export default resolveEmbindNapiRoot;
 // package, so it resolves from there.
 export function resolveEmbindJsiRoot() {
     const req = createRequire(path.join(resolveEmbindNapiRoot(), 'package.json'));
-    return path.dirname(fs.realpathSync(req.resolve('@crossbind/core-embind-jsi/package.json')));
+    const root = path.dirname(fs.realpathSync(req.resolve('@crossbind/core-embind-jsi/package.json')));
+    assertCompanion(root);
+    return root;
 }

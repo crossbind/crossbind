@@ -24,8 +24,8 @@ crossbind expected a `dist/` from a dependency that hasn't been built yet.
 
 The linker can't find a symbol your code references.
 
-- **Cause A — missing dep:** `dependencies: []` in `crossbind.config.js` doesn't list the package providing this symbol.
-  **Fix:** add the family dependency and its matching platform-variant dependency in `package.json`. See ADR-0002.
+- **Cause A — missing library:** `extensions` in `crossbind.config.js` lists no library that provides this symbol, or its package for this platform is not installed.
+  **Fix:** `crossbind add @crossbind/port-<name>`, which lists the library and installs its platform packages; `-p` names a platform the project does not build by default. See ADR-0002.
 - **Cause B — symbol clash:** two libs export the same symbol. Common with `iconv` (gdal renames it to `libiconv` to avoid clash).
   **Fix:** `crossbind.build.js` `replaceList` to rename one set of symbols, or `targetSpecs[].specs.ignoreLibName` to suppress the duplicate.
 

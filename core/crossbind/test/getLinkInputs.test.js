@@ -26,7 +26,7 @@ describe('getLinkInputs', () => {
         const project = `${work}/${name}`;
         fs.mkdirSync(`${project}/crate/src`, { recursive: true });
         fs.writeFileSync(`${project}/crate/src/lib.rs`, libRs);
-        return { export: { type: 'cargo', libName: [name] }, paths: { project } };
+        return { export: { type: 'rust', options: { crate: 'crate' }, libName: [name] }, paths: { project } };
     };
 
     const withDepends = (depends) => {
@@ -64,12 +64,18 @@ describe('getLinkInputs', () => {
     });
 
     // No crate there reads as "none declared", and every crate bridge of the cache is pruned before the link.
-    test("builds the app's Rust with the crates the project declares under packages.cargo", () => {
-        state.config.packages = { cargo: { uuid: '1' } };
+    test("builds the app's Rust with the crates the project's graph declares to cargo, each as Cargo.toml takes it", () => {
+        state.config.packages = {
+            cargo: {
+                uuid: { version: '1', features: ['v4'] }, geo: { version: '0.29', defaultFeatures: false }, wkt: '0.11', semver: { version: '1' },
+            },
+        };
 
         getLinkInputs(target, { keepFlag });
 
-        expect(appRustLibs.asked.at(-1)).toEqual([target, `${work}/cache`, { uuid: '1' }]);
+        expect(appRustLibs.asked.at(-1)).toEqual([target, `${work}/cache`, {
+            uuid: '{ version = "1", features = ["v4"] }', geo: '{ version = "0.29", default-features = false }', wkt: '0.11', semver: '1',
+        }]);
     });
 
     // An app host's bridges compile against another JSI than an addon's, into an archive of their own.

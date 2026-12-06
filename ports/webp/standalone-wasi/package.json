@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-webp": "workspace:^",
-        "@crossbind/port-webp-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

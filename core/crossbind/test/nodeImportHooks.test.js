@@ -163,6 +163,17 @@ describe('writeImportHooks', () => {
         expect(runApp('src/acme.mjs').stderr).toContain('crossbind: acme:fmt/format, imported from');
     });
 
+    test('a build of no scheme leaves an import that opens with a colon to Node', () => {
+        write('src/native/native.h');
+        writeBuild([bound('src/native/native.h', ['Native'])], new Map(), 'dist', []);
+        write('src/colon.mjs', "import ':x';\n");
+
+        const { stderr, status } = runApp('src/colon.mjs');
+
+        expect(status).not.toBe(0);
+        expect(stderr).not.toContain('crossbind:');
+    });
+
     // A build's two formats share hooks.mjs, and building one leaves the other's register file as an older build wrote it.
     test('a register file that names no scheme, as an older build wrote it, still serves its imports', () => {
         write('src/native/native.h');

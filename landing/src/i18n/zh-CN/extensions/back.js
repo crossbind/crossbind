@@ -15,8 +15,8 @@ export default {
     "Android, for pages of the role `app`: a page of another role, as a project's in the crossbind app, is refused in the host's words for a role. macOS, iOS, Linux and Windows have no Back: there `back.take` resolves with a function that does nothing, asks the app for nothing, and never calls `listener`.":
         'Android，适用于角色为 `app` 的页面：其他角色的页面（例如 crossbind 应用中某个项目的页面）会被拒绝，宿主会给出关于角色的提示。macOS、iOS、Linux 和 Windows 没有返回键：在这些平台上，`back.take` 会以一个什么也不做的函数完成，不向应用请求任何东西，也永远不会调用 `listener`。',
     'Replace or leave out': '替换或去掉',
-    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `app: { without: ['back'] }` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它承担 `back` 角色。带有 `replaces: 'back'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `app: { without: ['back'] }` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
+    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "它承担 `back` 角色。带有 `replaces: 'back'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['back']` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
     "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has the app's other functions.":
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) 介绍了应用的其他函数。',
 };

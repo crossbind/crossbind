@@ -9,13 +9,14 @@ import { getFilledConfig } from '../src/state/loadConfig.js';
 import refreshPackageSources from '../src/state/refreshPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
+import { conanProject } from './listedConan.js';
 
 const TARGET = 'android-arm64-v8a-mt-release';
 const DEPENDENCIES = { zlib: '1.3.2' };
 
 let project;
 const stageDir = () => upath.join(project, '.crossbind', 'conan');
-const loadConfig = (conan = DEPENDENCIES) => getFilledConfig({ paths: { project }, packages: { conan } });
+const loadConfig = (conan = DEPENDENCIES) => conanProject({ paths: { project } }, conan);
 const packageNames = (config) => config.allDependencies.filter((d) => d.general.packageSource).map((d) => d.general.packageSource.package.name);
 
 function stageZlib() {

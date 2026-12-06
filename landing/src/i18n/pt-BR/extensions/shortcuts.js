@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'As ações rápidas do ícone de um app de celular.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'Isso a instala com o gerenciador de pacotes do app e a lista no `crossbind.config.js` do app, com as ações rápidas do ícone do app:',
     Use: 'Uso',
-    Options: 'Opções',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "`app.shortcutItems` lista as ações rápidas do ícone do app, como `[{ type: 'new-note', title: 'New note' }]`. O app só tem esta extensão quando alguma está listada.",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "Uma página TypeScript obtém os tipos do evento com `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.",
     Platforms: 'Plataformas',
     'iOS and Android.': 'iOS e Android.',
-    'Replace or leave out': 'Substituir ou deixar de fora',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ela ocupa o papel `shortcuts`. Uma extensão com `replaces: 'shortcuts'` o assume; `app: { without: ['shortcuts'] }` no `crossbind.config.js` a deixa de fora. Deixá-la de fora enquanto `app.shortcutItems` está definido interrompe a compilação. [O guia](/guide/extensions/#replace) mostra como, e [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), o que uma substituta responde.",
+    'Its own quick actions alone': 'Só as próprias ações rápidas',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        'Ela declara as ações rápidas que sua chamada lista e recebe os toques nelas. Outra extensão que declara ações rápidas próprias recebe os seus, e duas que declaram o mesmo tipo interrompem a compilação.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) tem o que um item aceita.',
 };

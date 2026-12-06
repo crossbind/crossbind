@@ -8,6 +8,8 @@ export default {
     'What it needs': 'Những gì nó cần',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Trước khi build, việc mất vài phút, lần tải lên kiểm tra rằng nó có:',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'extension của cửa hàng, được `crossbind add @crossbind/extension-google-play` cài và khai báo;',
     '`app.id`, the package name, which Play keeps for good;': '`app.id`, tên package, thứ Play giữ vĩnh viễn;',
     'an [upload key](#upload-key);': 'một [khóa tải lên](#upload-key);',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':

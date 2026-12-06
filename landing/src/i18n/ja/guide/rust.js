@@ -8,16 +8,16 @@ export default {
     Setup: 'セットアップ',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         '既定の Docker ランナーでは、Web、Android、Linux、Windows 向けのビルドにマシン上の Rust は不要です。cargo はツールチェーンイメージの中で動きます。iOS と macOS のビルドは、`RUNNER=LOCAL` でのすべてのビルドと同じように Mac 上で cargo を実行するので、`cargo` とプラットフォームのターゲットが必要です。変更されていないコードは再ビルドされません。',
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        'バインディング層は 1 つの開発依存関係です。Vite、Rollup、Webpack、React Native のプラグインがすでにそれを含むので、ほとんどのプロジェクトには入っています：',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'Rust の拡張機能は 1 つのパッケージで、`crossbind add` がインストールして設定に登録します：',
     'Two limits': '2 つの制限',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'` は Rust を扱いません。`wasm32-wasip3` の Rust ターゲットがまだないからです。また `RUNNER=LOCAL` では、wasm の `mt` ランタイムに atomics 付きでビルドされた std が必要です。固定された `rustc` なら crossbind がそれをダウンロードし、それ以外では nightly で std を再ビルドします。そのためには一度 `rustup toolchain install nightly --component rust-src` を実行する必要があります。",
     'Import a .rs file': '.rs ファイルをインポートする',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         '`src/native` で C++ の隣に Rust を書き、ヘッダーファイルと同じようにファイルをインポートします：',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        'ブリッジはそのファイルの公開アイテムを読みます。ファイルが使うクレートは `crossbind.config.js` の `packages.cargo` に入れます。クレートを直接インポートできるようにするのと同じマップです（[crates.io](/guide/crates-io/)）：',
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        'ブリッジはそのファイルの公開アイテムを読み取ります。ファイルが使うクレートは `cargo({ … })` に書きます。これは Rust を連れてくる呼び出しで、クレートを直接インポートできるようにするものと同じです（[crates.io](/guide/crates-io/)）：',
     'What plain Rust maps to': '通常の Rust の対応先',
     JavaScript: 'JavaScript',
     '`struct` + `impl` methods': '`struct` + `impl` のメソッド',

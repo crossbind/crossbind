@@ -179,6 +179,16 @@ describe('what a native import becomes', () => {
         expect(api.transform('/project/src/main.js', release)).toBeNull();
     });
 
+    test('a file of the native folders that no language builds stops, as a tool would read it as JavaScript', () => {
+        const api = integrationApi();
+        expect(() => api.transform(`${work}/src/native/hull.zig`, release)).toThrow(
+            'crossbind: src/native/hull.zig: no extension of this project builds .zig files. List the one that does in crossbind.config.js (crossbind add <its package>); crossbind.dev/extensions lists them.',
+        );
+        expect(api.transform(`${work}/src/native/notes.md?raw`, release)).toBeNull();
+        expect(api.transform(`${work}/src/native/glue.ts`, release)).toBeNull();
+        expect(api.transform(`${work}/src/lib.zig`, release)).toBeNull();
+    });
+
     test("resolves a dependency's file, and nothing else", () => {
         const api = integrationApi();
         expect(api.resolve('dep/x.h', release)).toBe('/deps/x.h');
@@ -527,8 +537,8 @@ describe('what a tool watches', () => {
         fs.mkdirSync(`${work}/rust/crate/src`, { recursive: true });
         fs.writeFileSync(`${work}/rust/crate/src/lib.rs`, '');
         holder.config.allDependencies = [
-            { package: { name: '@demo/rust' }, export: { type: 'cargo' }, paths: { project: `${work}/rust` } },
-            { package: { name: '@demo/gone' }, export: { type: 'cargo' }, paths: { project: `${work}/gone` } },
+            { package: { name: '@demo/rust' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: `${work}/rust` } },
+            { package: { name: '@demo/gone' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: `${work}/gone` } },
             { package: { name: '@demo/cpp' }, export: { type: 'cmake' }, paths: { project: `${work}/cpp` } },
         ];
         expect(integrationApi().rustPackages()).toEqual([{ name: '@demo/rust', entry: `${work}/rust/crate/src/lib.rs` }]);

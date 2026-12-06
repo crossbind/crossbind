@@ -32,14 +32,14 @@
         "@crossbind/port-geotiff-ios": "workspace:^",
         "@crossbind/port-iconv-ios": "workspace:^",
         "@crossbind/port-jpegturbo-ios": "workspace:^",
+        "@crossbind/port-zstd-ios": "workspace:^",
+        "@crossbind/port-lerc-ios": "workspace:^",
         "@crossbind/port-proj-ios": "workspace:^",
         "@crossbind/port-spatialite-ios": "workspace:^",
         "@crossbind/port-sqlite3-ios": "workspace:^",
         "@crossbind/port-tiff-ios": "workspace:^",
         "@crossbind/port-webp-ios": "workspace:^",
-        "@crossbind/port-zlib-ios": "workspace:^",
-        "@crossbind/port-zstd-ios": "workspace:^",
-        "@crossbind/port-lerc-ios": "workspace:^"
+        "@crossbind/port-zlib-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

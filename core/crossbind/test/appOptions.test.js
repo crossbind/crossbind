@@ -306,13 +306,8 @@ describe("the header a desktop app's host builds with", () => {
         ].join('\n'));
     });
 
-    test("leaves a desktop app's updates to the updater's options", () => {
-        const updater = { url: 'https://example.com/{platform}-{arch}.json', publicKey: Buffer.alloc(32, 7).toString('base64') };
-        expect(appHeader(config({ updater }), 'linux')).not.toContain('UPDATER');
-    });
-
     test("leaves the app's URL schemes to its extensions' registration, and one instance to the instance's options", () => {
-        expect(appHeader(config({ urlSchemes: ['myapp'], singleInstance: true }), 'win32')).not.toMatch(/URL_SCHEMES|SINGLE_INSTANCE/);
+        expect(appHeader(config({ urlSchemes: ['myapp'] }), 'win32')).not.toMatch(/URL_SCHEMES|SINGLE_INSTANCE/);
     });
 
     test('names the icon a Windows executable carries, which the build writes beside the header', () => {

@@ -50,16 +50,16 @@ export default {
         "crossbind **Node.js 24.20 ya da daha yenisini** gerektirir; cpp.js 18 gerektiriyordu. Docker, mobil için CMake 3.28+ ve iOS için CocoaPods'lu Xcode değişmedi. İlk kararlı sürüme kadar crossbind paketleri npm'deki `{tag}` etiketindedir; bu yüzden kurulum komutları `{suffix}` taşır.",
     '2. Replace the packages':
         '2. Paketleri değiştirin',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        'Bir 1.x paketi Web, Android ve iOS ikililerini birlikte taşıyordu. Bir 2.x kütüphanesi platforma göre bölünür: tarayıcı, Node.js ve edge için `-wasm`, React Native için `-android` ve `-ios`, WASI için `-wasi`. Derlediğiniz her platform için bir varyant kurun; meta paket `@crossbind/port-gdal` her biriyle birlikte gelir.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        'Bir 1.x paketi Web, Android ve iOS ikililerini birlikte taşıyordu. Bir 2.x kütüphanesi platforma göre bölünür: tarayıcı, Node.js ve edge için `-wasm`, React Native için `-android` ve `-ios`, WASI için `-wasi`. `crossbind add`, meta paket `@crossbind/port-gdal` paketini derlediğiniz her platformun varyantıyla birlikte kurar.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         'On bir 1.x kütüphanesinin hepsi (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP ve zlib) yanlarında yenileriyle birlikte yayınlandı; [Kütüphaneler](/ports/) onları listeler.',
     '3. Rename and update the config':
         '3. Yapılandırmayı yeniden adlandırın ve güncelleyin',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        '`cppjs.config.js` dosyasının adını `crossbind.config.js` yapın. `general`, `paths`, `ext`, `dependencies` ve `export` biçimlerini korur; içeride iki şey değişir.',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**Bağımlılık içe aktarmaları bir platform varyantını gösterir.** `@cpp.js/package-proj/cppjs.config.js`, derlediğiniz her platform için bir içe aktarma olacak şekilde `@crossbind/port-proj-wasm/crossbind.config.js` olur.',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        '`cppjs.config.js` dosyasının adını `crossbind.config.js` yapın. `general`, `paths`, `ext` ve `export` biçimlerini korur; içeride iki şey değişir.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**Kütüphaneler uzantı olur.** `dependencies: [proj]`, `@crossbind/port-proj/crossbind.extension.js` dosyasından içe aktarılarak `extensions: [proj()]` olur; `crossbind add @crossbind/port-proj` onu derlediğiniz platformların paketleriyle birlikte kurar.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Platforma özel ayarlar taşınır.** `platform`, `targetSpecs` olur: 1.x anahtarları `Emscripten-x86_64`, `Android-arm64-v8a` ve `iOS-iphoneos` süzgeçlere dönüşür (isteğe bağlı `arch`, `runtime`, `buildType` ve `runtimeEnv` ile birlikte `platform: 'wasm' | 'android' | 'ios' | 'wasi'`); `data`, `env` ve `ignoreLibName` de `specs` altına taşınır.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -100,8 +100,8 @@ export default {
         "iOS framework'leri `org.js.cpp.<name>` yerine `dev.crossbind.<name>` olarak tanımlanır. Bir React Native projesinde `pod install` komutunu yeniden çalıştırın ve iki platformu da yeniden derleyin; JavaScript tarafının 5. adımdan ötesine ihtiyacı yoktur.",
     'What you gain, optional':
         'Kazandıklarınız, isteğe bağlı',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/): `export.type: 'cargo'` ve `packages.cargo`.",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/): `.rs` içe aktarmaları, `cargo({ … })` ve `rust({ crate })` paketleri.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Programlar](/guide/executables/): `platform: 'wasi'` derlemeleri ve `-standalone-wasi` komut araçları.",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

@@ -266,7 +266,7 @@ export default function appStore() {
 
             // The store updates the macOS app it installs from the installer package the upload makes, and takes it
             // sandboxed.
-            build: (api) => (api.platform === 'macos' ? { app: { updater: null, installers: [], macos: { sandbox: true, minimumVersion: minimumMacos(api) } } } : null),
+            build: (api) => (api.platform === 'macos' ? { without: ['updater'], app: { installers: [], macos: { sandbox: true, minimumVersion: minimumMacos(api) } } } : null),
 
             async check(api) {
                 const platform = PLATFORMS[api.platform];

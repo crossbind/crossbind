@@ -132,7 +132,7 @@ npx crossbind build -p host -e node -b release`,
         },
         {
             type: 'p',
-            text: 'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, installed and listed in `dependencies`; see [crossbind ports](/guide/libraries/).',
+            text: 'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).',
         },
         {
             type: 'code',

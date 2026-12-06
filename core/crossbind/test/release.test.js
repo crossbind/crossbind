@@ -15,6 +15,8 @@ const { checkedExtension } = await import('../src/utils/appExtensions.js');
 const { publishersOf } = await import('../src/actions/publish.js');
 const { default: release, releaseStores, rolloutPercent } = await import('../src/actions/release.js');
 const { appStores } = await import('../src/utils/appOptions.js');
+const { ownStores } = await import('./ownTools.js');
+const googlePlay = (await ownStores()).find(({ name }) => name === 'google-play');
 
 let released;
 // An app's extension with a publisher of a store, whose release says what it got and answers as given, and stages where
@@ -49,15 +51,16 @@ describe('the stores crossbind app release puts the app out on', () => {
     test('are those of the platform -p names, of app.stores, else the one that goes first for it', () => {
         const publishers = publishersOf(state.config.extensions);
         expect(names(releaseStores(publishers, { platform: 'ios', stores: ['demo-store', 'fruit-store'] }))).toEqual(['fruit-store']);
-        expect(names(releaseStores(publishers, { envPlatform: 'android' }))).toEqual(['google-play']);
+        expect(names(releaseStores(publishersOf([...state.config.extensions, googlePlay]), { envPlatform: 'android' }))).toEqual(['google-play']);
     });
 
     test('refuse a store no publisher is, one whose publisher puts nothing out, and none named', () => {
         const publishers = publishersOf([...state.config.extensions, checkedExtension({ name: 'mute-store', publisher: { platform: 'linux', upload: async () => {} } }, os.tmpdir(), 'extensions[mute-store]')]);
-        expect(() => releaseStores(publishers, { store: 'winget' })).toThrow('crossbind: crossbind app release puts the app out on');
-        expect(() => releaseStores(publishers, { store: 'winget' })).toThrow(', not winget.');
+        expect(() => releaseStores(publishers, { store: 'winget' })).toThrow("crossbind: no extension of this app puts it out on winget: it puts it out on demo-store or fruit-store. Add the one that does, as crossbind add @crossbind/extension-winget adds crossbind's own where it has one.");
         expect(() => releaseStores(publishers, { store: 'mute-store' })).toThrow("crossbind: mute-store's publisher puts nothing out, as it has no release.");
-        expect(() => releaseStores(publishers, {})).toThrow('or app.stores in crossbind.config.js names them.');
+        expect(() => releaseStores(publishers, {})).toThrow('crossbind: crossbind app release takes the store it puts the app out on: demo-store or fruit-store, or app.stores in crossbind.config.js names them.');
+        expect(() => releaseStores([], { store: 'github' })).toThrow('crossbind: no extension of this app puts it out on github: it lists no store. Add the one that does');
+        expect(() => releaseStores([], {})).toThrow("crossbind: crossbind app release takes the store it puts the app out on, of those the app's extensions bring, and it lists none: crossbind add @crossbind/extension-<store> adds one of crossbind's own.");
     });
 });
 

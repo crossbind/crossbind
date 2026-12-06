@@ -161,9 +161,15 @@ export const TARGETS = [
         .map((target) => ({ ...target, runtimeEnv: 'app' })),
 ];
 
-// Built only when named with -p: a plain `crossbind build` keeps producing what it did before
-// native Node.js addons existed.
-export const OPT_IN_PLATFORMS = ['darwin', 'linux', 'linuxmusl', 'win32'];
+// Every platform crossbind builds for, in the matrix's order.
+export const PLATFORMS = [...new Set(BASE_TARGETS.map((target) => target.platform))];
+
+// The desktop platforms, where a library's build makes the archives apps link into Node.js addons and executables.
+export const DESKTOP_PLATFORMS = ['darwin', 'linux', 'linuxmusl', 'win32'];
+
+// Built only when named with -p: a plain `crossbind build` keeps producing what it did before native Node.js addons
+// existed, and builds no WASI command, which a project's libraries and extensions need not build.
+export const OPT_IN_PLATFORMS = [...DESKTOP_PLATFORMS, 'wasi'];
 
 // Built on the host itself: Apple's linker and SDKs exist in no toolchain image.
 export const HOST_BUILT_PLATFORMS = ['ios', 'darwin'];

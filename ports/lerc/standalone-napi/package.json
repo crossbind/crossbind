@@ -44,7 +44,8 @@
         "@crossbind/port-lerc-darwin": "workspace:^",
         "@crossbind/port-lerc-linux": "workspace:^",
         "@crossbind/port-lerc-linuxmusl": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^"
+        "@crossbind/port-lerc-win32": "workspace:^",
+        "@crossbind/port-lerc": "workspace:^"
     },
     "keywords": [
         "lerc",

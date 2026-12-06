@@ -38,6 +38,48 @@ describe('appSourceFiles', () => {
         } finally { fs.rmSync(work, { recursive: true, force: true }); }
     });
 
+    test("reads no crossbind config, whose imports are extensions' code, nor what it imports", () => {
+        const work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-app-sources-'))));
+        try {
+            const sources = {
+                'package.json': JSON.stringify({ dependencies: { 'acme-extension': '1' } }),
+                'crossbind.config.mjs': 'import acme from "acme-extension/crossbind.extension.js";\nexport default { extensions: [acme()] };',
+                'src/main.js': 'import { add } from "./native/add.h";',
+                'node_modules/acme-extension/package.json': JSON.stringify({ exports: { './crossbind.extension.js': './crossbind.extension.js' } }),
+                'node_modules/acme-extension/crossbind.extension.js': 'import "./build.js";\nexport default () => ({});',
+                'node_modules/acme-extension/build.js': 'export const run = 1;',
+            };
+            for (const [relative, text] of Object.entries(sources)) {
+                const file = upath.join(work, relative);
+                fs.mkdirSync(upath.dirname(file), { recursive: true });
+                fs.writeFileSync(file, text);
+            }
+            expect(appSourceFiles(work).map((file) => upath.relative(work, upath.normalize(fs.realpathSync(file))))).toEqual(['src/main.js']);
+        } finally { fs.rmSync(work, { recursive: true, force: true }); }
+    });
+
+    // An e2e script reads the config's values, and a Rust library's descriptor brings rust, whose own code holds an
+    // import in a template literal.
+    test('follows no import into a crossbind config or an extension descriptor, which load extensions\' code', () => {
+        const work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-app-sources-'))));
+        try {
+            const sources = {
+                'package.json': JSON.stringify({ dependencies: { 'acme-library': '1' } }),
+                'crossbind.config.mjs': 'import acme from "acme-library/crossbind.extension.js";\nexport default { extensions: [acme()] };',
+                'e2e/run.mjs': 'import config from "../crossbind.config.mjs";\nimport acme from "acme-library/crossbind.extension.js";',
+                'node_modules/acme-library/package.json': JSON.stringify({ exports: { './crossbind.extension.js': './crossbind.extension.js' } }),
+                'node_modules/acme-library/crossbind.extension.js': 'import "./build.js";\nexport default () => ({});',
+                'node_modules/acme-library/build.js': 'const line = `import type { T } from \'cargo:${name}\';`;',
+            };
+            for (const [relative, text] of Object.entries(sources)) {
+                const file = upath.join(work, relative);
+                fs.mkdirSync(upath.dirname(file), { recursive: true });
+                fs.writeFileSync(file, text);
+            }
+            expect(appSourceFiles(work).map((file) => upath.relative(work, upath.normalize(fs.realpathSync(file))))).toEqual(['e2e/run.mjs']);
+        } finally { fs.rmSync(work, { recursive: true, force: true }); }
+    });
+
     test('follows optional dependencies and import/browser export branches, including wildcard subpaths', () => {
         const work = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-app-exports-'));
         try {

@@ -2,7 +2,23 @@
 
 The quick actions of a phone app's icon.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+## Install
+
+```sh
+npx crossbind add @crossbind/extension-shortcuts
+```
+
+That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions
+of the app's icon:
+
+```js
+import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
+
+export default {
+    target: { runtimeEnv: 'app' },
+    extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note' }] })],
+};
+```
 
 ## Use
 
@@ -13,17 +29,15 @@ events.on('shortcut-item', ({ type }) => start(type));
 for (const { type } of await events.held('shortcut-item')) start(type);
 ```
 
-## Options
-
-`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app
-has this extension only where one is listed.
+A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.
 
 ## Platforms
 
 iOS and Android.
 
-## Replace or leave out
+## Its own quick actions alone
 
-It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
+It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its
+own gets theirs, and two that declare one type stop the build.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.

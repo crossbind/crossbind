@@ -21,33 +21,35 @@ export default {
             text: 'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.',
         },
 
-        { type: 'h2', id: 'identity', text: 'Identity and dependencies' },
+        { type: 'h2', id: 'identity', text: 'Identity and extensions' },
         {
             type: 'entries',
             items: [
                 { name: '`general.name`', text: 'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.', default: 'your package name' },
                 {
-                    name: '`dependencies`',
-                    text: "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).",
+                    name: '`extensions`',
+                    text: "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).",
                 },
                 {
-                    name: '`packages`',
-                    text: 'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).',
+                    name: '`overrides`, `without`',
+                    text: 'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).',
                 },
             ],
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js';
+            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import conan from '@crossbind/extension-conan/crossbind.extension.js';
+import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-geo-app' },
-    dependencies: [gdal],
-    packages: {
-        cargo: { uuid: '{ version = "1", features = ["v4"] }' },
-        conan: { zlib: '1.3.2' },
-    },
+    extensions: [
+        gdal(),
+        cargo({ uuid: { version: '1', features: ['v4'] } }),
+        conan({ zlib: '1.3.2' }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
@@ -124,7 +126,7 @@ export default {
         { type: 'h2', id: 'app', text: 'App' },
         {
             type: 'p',
-            text: "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.",
+            text: "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.",
         },
         {
             type: 'code',
@@ -144,11 +146,9 @@ export default {
         {
             type: 'entries',
             items: [
-                { name: '`type`', text: "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.", default: "`'cmake'`" },
-                { name: '`crate`', text: '`cargo` only: the folder that holds `Cargo.toml`.' },
+                { name: '`type`', text: "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).", default: "`'cmake'`" },
                 { name: '`libName`', text: 'The `.a` basenames the build makes, one per entry.' },
                 { name: '`header`, `libPath`', text: 'The include and library folder names inside `dist`.' },
-                { name: '`bindings.vectors`', text: 'Extra `Vec<T>` classes to expose without touching the Rust source.' },
                 { name: '`wholeArchive`', text: 'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.' },
             ],
         },

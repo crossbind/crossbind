@@ -32,7 +32,7 @@ afterEach(() => {
 function configOf(type) {
     return {
         general: { name: 'demo' },
-        export: { type, libName: ['demo'] },
+        export: { type, ...(type === 'rust' ? { options: { crate: 'crate' } } : {}), libName: ['demo'] },
         paths: { project: work, output: `${work}/dist`, build: `${work}/build`, module: [], cli },
         dependencies: [],
         targetSpecs: [],
@@ -44,7 +44,7 @@ const stamp = () => `${work}/dist/prebuilt/${TARGET.path}/crossbind-embind-rs.fi
 describe('buildLib', () => {
     // An app links a cargo package's archive only while it comes from the embind-rs the app links.
     test('stamps a cargo package prebuilt with the embind-rs it was built from', () => {
-        holder.config = configOf('cargo');
+        holder.config = configOf('rust');
 
         buildLib({}, { skipXcframework: true });
 

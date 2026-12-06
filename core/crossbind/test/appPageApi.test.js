@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import * as pageApi from '../../app-host/js/app.js';
+import { app as activities } from '../../../extensions/activities/page.js';
+import { updater } from '../../../extensions/updater/page.js';
 import * as coreApi from '../src/app/index.js';
 import { ownPackages } from '../src/utils/appExtensions.js';
 import { resolveAppPageApi } from '../src/utils/resolveAppHost.js';
@@ -26,9 +28,9 @@ describe("crossbind/app as an app's page imports it", () => {
 
     test("holds crossbind/app/core's, with each extension's", () => {
         expect(Object.keys(pageApi).sort()).toEqual([
-            ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray', 'updater']),
+            ...new Set([...Object.keys(coreApi), 'back', 'dialog', 'menu', 'notification', 'shell', 'tray']),
         ].sort());
-        expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit', 'setUserActivity']);
+        expect(Object.keys(pageApi.app).sort()).toEqual(['launchArgs', 'launchFiles', 'launchUrls', 'paths', 'quit', 'relaunch', 'requestQuit']);
     });
 
     test('leaves crossbind/app/core with none of the functions of an extension', () => {
@@ -37,26 +39,26 @@ describe("crossbind/app as an app's page imports it", () => {
     });
 });
 
-describe('a function of an extension an app does not have', () => {
+describe('a function of an extension an app lists but does not have on its platform', () => {
     const absent = (name) => {
         globalThis.Crossbind = { app: async () => { throw new Error(`crossbind: an app has no function ${name}`); } };
     };
 
     test('names what the updater needs', async () => {
         absent('updater.check');
-        await expect(pageApi.updater.check()).rejects.toThrow('crossbind: this app does not update itself: a desktop app does with app.updater');
+        await expect(updater.check()).rejects.toThrow('crossbind: this app does not update itself: a desktop app does with updater({ url, publicKey })');
         delete globalThis.Crossbind;
     });
 
     test('names what a user activity needs', async () => {
         absent('activities.set');
-        await expect(pageApi.app.setUserActivity({ type: 'com.example.edit' })).rejects.toThrow('crossbind: an iOS or macOS app alone sets a user activity');
+        await expect(activities.setUserActivity({ type: 'com.example.edit' })).rejects.toThrow('crossbind: an iOS or macOS app alone sets a user activity');
         delete globalThis.Crossbind;
     });
 
     test('tells any other failure as it is', async () => {
         globalThis.Crossbind = { app: async () => { throw new Error('crossbind: the download failed'); } };
-        await expect(pageApi.updater.install()).rejects.toThrow(/^crossbind: the download failed$/);
+        await expect(updater.install()).rejects.toThrow(/^crossbind: the download failed$/);
         delete globalThis.Crossbind;
     });
 });

@@ -8,6 +8,8 @@ export default {
     'What it needs': 'Ce qu’il faut',
     'Before the build, the upload checks that it has:':
         'Avant le build, l’envoi vérifie qu’il dispose des éléments suivants\u00a0:',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        'l’extension du store, que `crossbind add @crossbind/extension-app-store` installe et liste\u202f;',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`, l’identifiant de bundle, qu’App Store Connect conserve définitivement\u202f;',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

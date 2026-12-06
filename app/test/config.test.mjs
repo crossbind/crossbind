@@ -11,7 +11,7 @@ const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snaps
 function configIn(env) {
     const script = `import config from './crossbind.config.js';
 const preview = config.extensions.find((extension) => extension.name === 'preview');
-console.log(JSON.stringify({ app: config.app, cloud: preview.fromApp({ app: { version: '1.0.0' } }) }));`;
+console.log(JSON.stringify({ app: config.app, extensions: config.extensions.map(({ name }) => name), cloud: preview.fromApp({ app: { version: '1.0.0' } }) }));`;
     const {
         CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
     } = process.env;
@@ -75,7 +75,9 @@ test('the app is dev.crossbind.app, sandboxed on macOS, with no updater, and pri
     assert.equal(app.id, 'dev.crossbind.app');
     assert.equal(configIn({ CROSSBIND_APP_PLATFORM: 'android' }).app.id, 'dev.crossbind.app');
     assert.equal(app.macos.sandbox, true);
-    assert.deepEqual(app.without, ['updater', 'activities', 'shortcuts']);
+    // The updater, Handoff's activities and a phone's shortcuts come to an app that lists them alone.
+    const { extensions } = configIn({});
+    assert.deepEqual(extensions.filter((name) => ['updater', 'activities', 'shortcuts'].includes(name)), []);
     const manifest = JSON.parse(readFileSync(new URL('package.json', APP), 'utf8'));
     assert.equal(manifest.private, true);
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);

@@ -14,7 +14,7 @@ constexpr guint IDLE_TIMEOUT = 60;
 
 }  // namespace
 
-// Linux signs no apps, so an update is the app's when app.updater's key signed it.
+// Linux signs no apps, so an update is the app's when updater's key signed it.
 void checkSigner(const std::filesystem::path &) {}
 
 // libsoup, which WebKitGTK loads anyway. Its blocking calls run off the main thread in a context of their own, and

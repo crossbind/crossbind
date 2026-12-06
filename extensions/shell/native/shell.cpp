@@ -150,7 +150,7 @@ Done answered(Call call) {
     };
 }
 
-// The places app.openPath lists, which the build checked.
+// The places shell({ openPath }) lists, which the build checked.
 std::vector<std::string> placesOf(const Value &list) {
     std::vector<std::string> out;
     if (list.isNull()) return out;
@@ -179,7 +179,7 @@ void crossbind_extension_shell(crossbind::Registry &registry) {
     registry.function("shell.openPath", [openPlaces](Call call) {
         const std::string path = pathIn(call, "openPath");
         if (call.isFromPage()) {
-            checkScope(path, "shell.openPath", openPlaces, "opens what app.openPath in crossbind.config.js lists of data, cache, logs and picked");
+            checkScope(path, "shell.openPath", openPlaces, "opens what shell({ openPath }) in crossbind.config.js lists of data, cache, logs and picked");
         }
         openFile(path, answered(call));
     });

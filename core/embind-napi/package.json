@@ -13,6 +13,9 @@
     "dependencies": {
         "@crossbind/core-embind-jsi": "workspace:^"
     },
+    "peerDependencies": {
+        "crossbind": "workspace:^"
+    },
     "keywords": [
         "embind",
         "node-api",

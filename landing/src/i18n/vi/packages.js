@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Vietnamese from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'Handoff trên iOS và macOS, cho các user activity mà trang đặt và tiếp tục.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'Tải ứng dụng iOS hoặc macOS lên App Store Connect, cho TestFlight và App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Văn bản trong clipboard của hệ thống, đọc và ghi bất cứ khi nào hệ thống cho phép ứng dụng.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'Extension của crossbind: ứng dụng React Native và Expo: module native, các bản build và "plugins": ["crossbind"] trong cấu hình của Expo.',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'Pod iOS của extension React Native của crossbind: module cài binding của crossbind vào runtime JavaScript của ứng dụng.',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'Đưa trình cài đặt và bản cập nhật của ứng dụng desktop lên một bản phát hành trên GitHub.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Gửi bundle Android lên một kênh Google Play, dưới dạng bản nháp hoặc phát hành theo giai đoạn.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Gửi các package MSIX và trang ứng dụng của một ứng dụng Windows lên Microsoft Store qua API gửi xét duyệt của Partner Center.',
+    "The quick actions of a phone app's icon.": 'Thao tác nhanh trên biểu tượng của ứng dụng điện thoại.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Cơ chế tự cập nhật của ứng dụng desktop, mỗi bản cập nhật được kiểm tra bằng chữ ký Ed25519.',
 };

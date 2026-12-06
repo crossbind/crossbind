@@ -1,4 +1,4 @@
-// The quick actions of app.shortcutItems, the app's own, which the build gives this extension: the page hears of each
+// The quick actions of shortcuts({ items }), the app's own, which the build gives this extension: the page hears of each
 // tap of one as the held event shortcut-item, the launch's own among them.
 #include "crossbind/app.h"
 #include "crossbind/extension.h"

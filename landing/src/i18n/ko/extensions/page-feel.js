@@ -34,6 +34,6 @@ export default {
     Platforms: '플랫폼',
     'macOS, iOS, Android, Linux and Windows.': 'macOS, iOS, Android, Linux, Windows.',
     'Replace or leave out': '대체하거나 빼기',
-    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `app: { without: ['page-feel'] }` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
-        "`page-feel` 역할을 맡습니다. `replaces: 'page-feel'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `app: { without: ['page-feel'] }` 설정으로 이 확장을 뺄 수 있으며, 그러면 페이지가 브라우저에서처럼 동작합니다.",
+    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `without: ['page-feel']` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
+        "`page-feel` 역할을 맡습니다. `replaces: 'page-feel'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['page-feel']` 설정으로 이 확장을 뺄 수 있으며, 그러면 페이지가 브라우저에서처럼 동작합니다.",
 };

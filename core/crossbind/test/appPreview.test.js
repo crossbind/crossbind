@@ -11,6 +11,7 @@ import {
     appHeaderBlocker, previewedTool, projectIdOf, projectPageApi, qrLines,
 } from '../src/actions/appPreview.js';
 import { halfBlocks, qrMatrix } from '../src/utils/qrMatrix.js';
+import { writePort } from './libraryTree.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 const TOKEN = `cbt_${'a'.repeat(43)}`;
@@ -180,14 +181,11 @@ describe('crossbind app preview', () => {
     });
 
     test("stops at a dependency none of whose packages serves the web build's target", () => {
-        const dependency = upath.join(dir, 'dep');
-        fs.mkdirSync(dependency);
-        fs.writeFileSync(upath.join(dependency, 'package.json'), JSON.stringify({ name: '@acme/port-x-android', version: '1.0.0', type: 'module' }));
-        fs.writeFileSync(upath.join(dependency, 'crossbind.config.mjs'), "export default { general: { name: 'acme-x' }, export: { type: 'cmake' }, paths: { config: import.meta.url, output: 'dist' } };\n");
-        projectWith("import dependency from './dep/crossbind.config.mjs';\nexport default { dependencies: [dependency] };\n");
+        writePort(dir, 'x', { platforms: ['android'], scope: '@acme' });
+        projectWith("import x from '@acme/port-x/crossbind.extension.js';\nexport default { extensions: [x()] };\n");
         const { status, stdout, stderr } = preview();
         expect(status).toBe(1);
-        expect(stderr).toContain("crossbind: crossbind app preview runs the project's web build, and @acme/port-x-android has no WebAssembly build: list its wasm package beside the native ones, or run crossbind app dev.");
+        expect(stderr).toContain("crossbind: crossbind app preview runs the project's web build, and @acme/port-x-android has no WebAssembly build: install its wasm package, or run crossbind app dev.");
         expect(stdout).not.toContain('VITE');
     });
 

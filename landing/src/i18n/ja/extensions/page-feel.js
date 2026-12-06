@@ -34,6 +34,6 @@ export default {
     Platforms: 'プラットフォーム',
     'macOS, iOS, Android, Linux and Windows.': 'macOS、iOS、Android、Linux、Windows。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `app: { without: ['page-feel'] }` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
-        "この拡張機能は `page-feel` の役割を担います。`replaces: 'page-feel'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `app: { without: ['page-feel'] }` で除外すると、ページはブラウザーと同じように振る舞います。",
+    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `without: ['page-feel']` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
+        "この拡張機能は `page-feel` の役割を担います。`replaces: 'page-feel'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['page-feel']` で除外すると、ページはブラウザーと同じように振る舞います。",
 };

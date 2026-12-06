@@ -1,14 +1,72 @@
-import { languagesOfCrossbind } from './crossbindExtensions.js';
+import logger from './logger.js';
+import { C_TYPES } from './packageType.js';
 
-// The languages crossbind binds beside C and C++: those its own extensions give, by what marks a file, an import, a
-// package and a key of packages as theirs. A language's code reaches no state, so modules that read imports load it.
-export const languages = languagesOfCrossbind;
+// The languages crossbind binds beside C and C++, by what marks a file, an import and a package as theirs: those the
+// project's extensions give, listed or brought; crossbind brings none. A language's code reaches no state, so modules
+// that read imports load it; the project's state chooses them once its config is loaded.
+
+let chosen = [];
+let services = null;
+export const languages = () => chosen;
+
+const CPP_ENDINGS = [['header', 'binds as C and C++ headers'], ['source', 'compiles as C and C++ sources'], ['module', 'binds as SWIG modules']];
+
+function assertOneEach(listed) {
+    listed.forEach((language, i) => language.files.forEach((ending) => {
+        const other = listed.slice(i + 1).find(({ files }) => files.includes(ending));
+        if (other) throw new Error(`crossbind: ${language.name} and ${other.name} both build .${ending} files: leave one out, as without: ['${other.name}'] does.`);
+    }));
+}
+
+function assertFreeSchemes(sources, all) {
+    sources.forEach(({ name }) => {
+        const language = all.find(({ schemes }) => schemes.includes(name));
+        if (language) throw new Error(`crossbind: the package source ${name} is named as the scheme of ${language.name}'s imports, ${name}:, which would take its imports: leave one out.`);
+    });
+}
+
+// A dependency a language builds, as rust({ crate: '.' }) makes a package Rust's, links through that language.
+function assertBuilt(dependencies, all) {
+    dependencies.forEach(({ general, export: exported }) => {
+        if (C_TYPES.includes(exported?.type) || all.some(({ name }) => name === exported?.type)) return;
+        throw new Error(`crossbind: ${general.name} is built by ${exported.type}, which no extension of this project gives: list it in extensions, or update the library that brings it.`);
+    });
+}
+
+// The languages of a project's config, checked: no two of its extensions build files of one ending, no package source
+// is named as a language's import scheme, and each package a language builds has it.
+export function languagesOf(config) {
+    const listed = config.extensions.flatMap(({ language }) => language ?? []);
+    assertOneEach(listed);
+    assertFreeSchemes(config.packageSources ?? [], listed);
+    assertBuilt(config.allDependencies ?? [], listed);
+    return listed;
+}
+
+// What a language takes that crossbind's own C and C++ build would take otherwise, a line each.
+const takenEndings = (config) => languagesOf(config).flatMap((language) => language.files.flatMap((ending) => {
+    const cpp = CPP_ENDINGS.find(([kind]) => config.ext[kind].includes(ending));
+    return cpp ? [`crossbind: ${language.name} builds .${ending} files, which crossbind ${cpp[1]} otherwise.`] : [];
+}));
+
+// The project's languages, as its state loads its config: each takes crossbind's services, once given.
+export function useLanguages(config) {
+    chosen = languagesOf(config);
+    takenEndings(config).forEach((line) => logger.info(line));
+    if (services) chosen.forEach((language) => language.connect(services));
+}
+
+export function connectLanguages(given) {
+    services = given;
+    languages().forEach((language) => language.connect(given));
+}
 
 const hasEnding = (file, endings) => endings.some((ending) => file.endsWith(`.${ending}`));
 
 export const languageOfFile = (file) => languages().find(({ files }) => hasEnding(file, files)) ?? null;
 export const languageOfScheme = (specifier) => languages().find(({ schemes }) => schemes.some((scheme) => specifier.startsWith(`${scheme}:`))) ?? null;
-export const languageOfPackage = (pkg) => languages().find(({ exportTypes }) => exportTypes.includes(pkg?.export?.type)) ?? null;
+// A package a language builds, its type the language's name (loadConfig.js).
+export const languageOfPackage = (pkg) => languages().find(({ name }) => name === pkg?.export?.type) ?? null;
 // A language's package stages its archive alone, which the consuming app links and bundles: a build's other steps skip
 // it, saying so.
 export const packageStepSkip = (config, target, step) => (languageOfPackage(config)
@@ -16,3 +74,7 @@ export const packageStepSkip = (config, target, step) => (languageOfPackage(conf
     : null);
 export const languageFileEndings = () => languages().flatMap(({ files }) => files);
 export const languageSchemes = () => languages().flatMap(({ schemes }) => schemes);
+// The notices of the languages that copy one beside a build, as Rust's standard library's.
+export const languageNotices = () => languages().flatMap(({ notices }) => (notices ? [notices] : []));
+// Files no language of the project builds: the C and C++ headers a header step binds.
+export const withoutLanguageFiles = (files) => files.filter((file) => !languageOfFile(file));

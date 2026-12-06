@@ -38,7 +38,8 @@ For PRs touching `ports/`:
 ### `crossbind.config.js`
 
 - [ ] `general.name` matches the lib short name.
-- [ ] `dependencies: []` lists every transitive C++ dep at workspace level (`workspace:^`).
+- [ ] Each platform package's `package.json` lists every C++ library it links, as that platform's package at workspace level (`workspace:^`); its `crossbind.config.js` names none.
+- [ ] The family's `crossbind.extension.js` names each platform's package under `library.platforms`.
 - [ ] `targetSpecs[]` filters are tight — overrides apply only to the targets that need them.
 - [ ] `target.runtime: 'mt'` is set only when the upstream library requires threading; otherwise leave default.
 - [ ] `export.libName: []` matches the actual `.a` files produced by the build.

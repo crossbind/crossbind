@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload app-store -p ios`（または `crossbind app upload -p ios`）は、Xcode がある Mac で iOS アプリをビルドし、App Store Connect にアップロードします。Apple の処理が終わると（通常 5～30 分以内）、TestFlight がテスターに配布します。`-p` を付けない `crossbind app upload app-store` は、その後に macOS アプリも送ります。続いて `crossbind app release app-store` が、ビルドを行わずに、掲載情報とともにそのバージョンを App Review に提出します。',
     'What it needs': '必要なもの',
     'Before the build, the upload checks that it has:': 'ビルドの前に、アップロードは次のものがあることを確認します：',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        'ストアの拡張機能。`crossbind add @crossbind/extension-app-store` がインストールして登録します。',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`：Bundle ID。App Store Connect はこれを永久に保持します。',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import buildCargo from './buildCargo.js';
 import buildAppRustCrates from './appRustCrates.js';
 import { parseCargoImport, writeCargoMarker } from './cargoImport.js';
@@ -11,15 +12,15 @@ import { CONTAINER_CARGO_HOME, cargoHome } from './runCargo.js';
 import { prepareRustSysroot } from './rustSysroot.js';
 import { rustBuildTool } from './rustTool.js';
 import { licenses, missingTexts } from './licenses.js';
-import marks, { cratesOf } from './marks.js';
+import marks, { crateDirOf, cratesOf, isRustPackage } from './marks.js';
 import surface from './surface.js';
 
-// `cargo:<crate>[/<module>...]` names a crate of packages.cargo and resolves to a generated marker .rs, whose surface
+// `cargo:<crate>[/<module>...]` names a crate cargo({ … }) declares and resolves to a generated marker .rs, whose surface
 // is the crate's: the scheme is unambiguous, so an npm name never collides, and an undeclared crate stops the import.
 function resolve(specifier, { config }) {
     const cargoImport = parseCargoImport(specifier);
     if (!Object.hasOwn(cratesOf(config), cargoImport.crateName)) {
-        throw new Error(`crossbind: '${specifier}' is not declared - add '${cargoImport.crateName}' to packages.cargo in crossbind.config.`);
+        throw new Error(`crossbind: '${specifier}' is not declared - add '${cargoImport.crateName}' to cargo({ … }) in crossbind.config.`);
     }
     return writeCargoMarker(config.paths.cache, cargoImport);
 }
@@ -37,7 +38,7 @@ const isPrebuiltStale = (dir, target) => isEmbindRsFingerprintStale(dir, getEmbi
 // two of them whole duplicates thousands of std symbols); a crate bound by hand (bindings!) has no keep symbol and
 // loads whole, safe only while it is the single Rust archive loaded in the app.
 function linkMode(pkg) {
-    const crateLibRs = `${pkg.paths.project}/${pkg.export.crate ?? 'crate'}/src/lib.rs`.replace('/./', '/');
+    const crateLibRs = path.join(crateDirOf(pkg), 'src/lib.rs');
     return fs.existsSync(crateLibRs) && fs.readFileSync(crateLibRs, 'utf8').includes('bindings!') ? 'force' : 'keep';
 }
 
@@ -53,7 +54,7 @@ const APP_SUPER = 'crossbind_app_super';
 // bridge, through its keep symbol.
 function link(target, { config, depends }) {
     const archives = buildAppRustCrates(target, config.paths.cache, cratesOf(config));
-    const packages = depends.filter((dep) => dep.export.type === 'cargo').map((dep) => ({ dep, isWhole: linkMode(dep) === 'force' }));
+    const packages = depends.filter(isRustPackage).map((dep) => ({ dep, isWhole: linkMode(dep) === 'force' }));
     const keepsSuper = archives.length > 0 && target.platform === 'win32';
     const libsOf = (isWhole) => packages.filter((pkg) => pkg.isWhole === isWhole).flatMap(({ dep }) => dep.export.libName || []);
     const whole = [...(archives.length > 0 && !keepsSuper ? [APP_SUPER] : []), ...libsOf(true)];
@@ -71,9 +72,8 @@ function link(target, { config, depends }) {
         // Rust code expects a native-sized stack (rustc's own wasm targets reserve 1 MiB) where emscripten reserves
         // 64 KiB, and a wasm stack has no guard page: an overflow overwrites static data without a trap.
         stack: '1MB',
-        // The adapter TU of the flat crossbind_embind_* C ABI, in @crossbind/core-embind-rust, which the consumer
-        // declares: typeid getters and passthroughs to emscripten's embind on the web, to embind-jsi in an addon or an app.
-        sources: (kind) => [`${resolveEmbindRustRoot()}/adapters/${kind === 'wasm' ? 'web' : 'jsi'}.cpp`],
+        // The flat ABI's adapter is crossbind's, which a link of any language that speaks it compiles once.
+        sources: () => [],
         systemLibs: rustStdLibsFor(target),
     };
 }
@@ -83,6 +83,8 @@ function link(target, { config, depends }) {
 export default Object.freeze({
     ...marks,
     runtime: 'embind-rs',
+    // The flat binding ABI's version embind-rs is written for (crate/src/lib.rs calls its marker).
+    abi: 1,
     prepare: prepareRustSysroot,
     resolve,
     surface,

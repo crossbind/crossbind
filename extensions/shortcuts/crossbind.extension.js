@@ -1,14 +1,14 @@
-export default function shortcuts() {
+// The shortcuts extension as an app's crossbind.config.js lists it, with the quick actions of the app's icon:
+// extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note' }] })].
+export default function shortcuts({ items = [] } = {}) {
     return {
         name: 'shortcuts',
         contract: 1,
         root: import.meta.dirname,
-        reads: ['shortcutItems'],
         // A phone with quick actions of its own.
-        fromApp(api) {
-            return ['ios', 'android'].includes(api.platform) && api.config.app.shortcutItems?.length > 0 ? {} : null;
-        },
+        fromApp: (api) => (['ios', 'android'].includes(api.platform) && items.length > 0 ? {} : null),
         app: {
+            shortcutItems: items,
             ios: { sources: ['native/shortcuts.cpp'] },
             android: { sources: ['native/shortcuts.cpp'] },
         },

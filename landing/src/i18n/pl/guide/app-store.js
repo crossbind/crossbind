@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload app-store -p ios` (lub `crossbind app upload -p ios`) buduje aplikację iOS na komputerze Mac w środowisku Xcode i przesyła ją do serwisu App Store Connect; TestFlight udostępnia ją testerom, gdy Apple ją przetworzy, zwykle w ciągu 5–30 minut. Bez `-p` polecenie `crossbind app upload app-store` wysyła po niej aplikację dla systemu macOS. `crossbind app release app-store` przekazuje potem wersję do weryfikacji App Review, razem z informacjami o aplikacji i bez budowania.',
     'What it needs': 'Czego potrzebuje',
     'Before the build, the upload checks that it has:': 'Przed budowaniem przesyłanie sprawdza, czy ma:',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        'rozszerzenia sklepu, które `crossbind add @crossbind/extension-app-store` instaluje i wpisuje na listę;',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`, czyli Bundle ID, który App Store Connect zachowuje na zawsze;',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

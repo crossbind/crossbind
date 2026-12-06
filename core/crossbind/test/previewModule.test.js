@@ -22,7 +22,7 @@ const fn = async () => {};
 // The project's own crossbind/app, as Node imports it: one name and one member more.
 const projectApi = {
     app: {
-        paths: fn, launchArgs: fn, quit: fn, requestQuit: fn, relaunch: fn, setUserActivity: fn,
+        paths: fn, launchArgs: fn, quit: fn, requestQuit: fn, relaunch: fn,
     },
     device: Object.freeze({ get platform() { return 'never read'; } }),
     dialog: {
@@ -36,7 +36,6 @@ const projectApi = {
         openExternal: fn, openPath: fn, revealInFolder: fn, trash: fn,
     },
     tray: { set: fn },
-    updater: { check: fn },
     windows: { set: fn, open: fn },
 };
 // What a page that imports the module gets of it, read where Node links modules as a web view does.
@@ -64,7 +63,6 @@ console.log(JSON.stringify({
     refused: {
         'app.paths': await failure(module.app.paths()),
         'app.launchArgs': await failure(module.app.launchArgs()),
-        'app.setUserActivity': await failure(module.app.setUserActivity({})),
         'app.quit': await failure(module.app.quit()),
         'app.requestQuit': await failure(module.app.requestQuit()),
         'app.relaunch': await failure(module.app.relaunch()),
@@ -78,7 +76,6 @@ console.log(JSON.stringify({
         'menu.set': await failure(module.menu.set([])),
         'notification.show': await failure(module.notification.show({ title: 'x' })),
         'tray.set': await failure(module.tray.set({})),
-        'updater.check': await failure(module.updater.check()),
     },
     passed: {
         openExternal: module.shell.openExternal === app.shell.openExternal,
@@ -110,7 +107,7 @@ describe('the module of the project side', () => {
         expect(status).toBe(0);
         const older = "crossbind: the crossbind app on this device is older than this project's crossbind: update the app to use ";
         expect(JSON.parse(stdout)).toEqual({
-            names: ['app', 'device', 'dialog', 'haptics', 'invoke', 'menu', 'notification', 'shell', 'tray', 'updater', 'windows'],
+            names: ['app', 'device', 'dialog', 'haptics', 'invoke', 'menu', 'notification', 'shell', 'tray', 'windows'],
             isAppsInvoke: true,
             isAppsMessage: true,
             message: 'message',
@@ -136,7 +133,6 @@ describe('the module of the project side', () => {
             refused: {
                 'app.paths': built('app.paths'),
                 'app.launchArgs': built('app.launchArgs'),
-                'app.setUserActivity': built('app.setUserActivity'),
                 'app.quit': ends('app.quit'),
                 'app.requestQuit': ends('app.requestQuit'),
                 'app.relaunch': ends('app.relaunch'),
@@ -150,7 +146,6 @@ describe('the module of the project side', () => {
                 'menu.set': built('menu.set'),
                 'notification.show': built('notification.show'),
                 'tray.set': built('tray.set'),
-                'updater.check': built('updater.check'),
             },
             passed: { openExternal: true, message: true },
             then: ['undefined', 'undefined'],

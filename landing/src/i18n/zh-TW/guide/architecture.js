@@ -36,8 +36,8 @@ export default {
     iOS: 'iOS',
     'the host': '主機',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'cargo 工具鏈',
+    "Rust's tool image beside the platform's; the host for iOS and macOS": '與平台映像檔並列的 Rust 工具映像檔；iOS 和 macOS 則使用主機',
+    'Docker; on a Mac, the cargo toolchain': 'Docker；在 Mac 上使用 cargo 工具鏈',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker 看不到專案資料夾以上的任何內容；在 monorepo 中，請設定 `paths.base`（[設定](/guide/configuration/#paths)）。',
     'Cache and rebuilds': '快取與重新建置',
@@ -62,8 +62,8 @@ export default {
         '縮小要建置的目標範圍：`target.{platform, arch, runtime, buildType}`。',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         '以宣告的方式設定每個目標的選項和資料：`targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`。',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        '整個專案：`dependencies`、`functions.isEnabled`、`paths.cmake`。',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        '整個專案：`extensions`、`overrides`、`without`、`functions.isEnabled`、`paths.cmake`。',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         '製作套件：`crossbind.build.js` hook——取得原始碼、修補程式、建置參數、額外的函式庫。',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

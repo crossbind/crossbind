@@ -193,12 +193,12 @@
                 "literal": "fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],"
             },
             {
-                "claim": "Keeps one instance with `app.singleInstance`, or says its file types already keep a Windows or Linux app to one",
+                "claim": "Keeps one instance with `instance({ single: true })`, or says its file types already keep a Windows or Linux app to one",
                 "doc": "docs/api/app.md",
-                "literal": "singleInstance: true,"
+                "literal": "extensions: [instance({ single: true })],"
             },
             {
-                "claim": "Points `app.updater` at the GitHub release's update manifest and asks `updater.check()` as the app starts",
+                "claim": "Points `updater({ url })` at the GitHub release's update manifest and asks `updater.check()` as the app starts",
                 "doc": "docs/api/app.md",
                 "literal": "url: 'https://github.com/<owner>/<repo>/releases/latest/download/<name>-{platform}-{arch}.update.json',"
             },

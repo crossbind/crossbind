@@ -48,12 +48,12 @@ export default {
         '**Dosyalar:** her yerde açma ve mesaj pencereleri, masaüstünde kaydetme pencereleri ve uygulamanın kendi veri, önbellek ve günlük klasörleri.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**Nerede çalıştığı:** Sayfa başlarken `device`, sayfaya platformunu, mimarisini, cihazın telefon, tablet ya da masaüstü olup olmadığını ve sistemin sürümünü söyler.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**Kabuk:** bir bağlantıyı varsayılan tarayıcıda açmak, `app.openPath` izin veriyorsa bir dosyayı varsayılan uygulamasında açmak, bir dosyayı klasöründe göstermek, çöp kutusuna taşımak.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**Kabuk:** bir bağlantıyı varsayılan tarayıcıda açmak, `shell({ openPath })` izin veriyorsa bir dosyayı varsayılan uygulamasında açmak, bir dosyayı klasöründe göstermek, çöp kutusuna taşımak.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         'Masaüstünde **menüler, bir tepsi simgesi ve bildirimler**. Bunlara yapılan tıklamalar sayfaya olay olarak ulaşır; uygulamanın C++ kodunun yaydığı olaylar da öyle.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**Bağlantılar ve tek örnek:** `app.urlSchemes` uygulamayı kendi bağlantılarından açar; `app.singleInstance` ise ikinci bir açılışı çalışan uygulamaya devreder.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Bağlantılar ve tek örnek:** `app.urlSchemes` uygulamayı kendi bağlantılarından açar; `instance({ single: true })` ise ikinci bir açılışı çalışan uygulamaya devreder.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         "**Cihazlar:** `app.permissions` her biri için gerekçeyi verdikten sonra kamera, mikrofon ve konum sayfaya webin kendi API'leri üzerinden ulaşır.",
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -82,22 +82,16 @@ export default {
         'macOS ve Linux menülerinin uygulamayı listelediği kategori ve Hakkında panelinin gösterdiği satır.',
     'The schemes whose links open the app.':
         'Bağlantıları uygulamayı açan şemalar.',
-    'Hands a second launch to the app that runs.':
-        'İkinci bir açılışı çalışan uygulamaya devreder.',
     'The reason the app gives for the camera, the microphone and the location.':
         'Uygulamanın kamera, mikrofon ve konum için verdiği gerekçe.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'Sayfanın `shell.openPath` fonksiyonunun dosyaları nerede açabileceği: `data`, `cache` ve `logs` (uygulamanın klasörleri) ile `picked` (bir pencerenin seçtiği).',
-    'nowhere':
-        'hiçbir yerde',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'Bir masaüstü uygulamasının güncellemelerini nerede bulduğu ve onları denetleyen açık anahtar.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "Bir uzantının seçenekleri `extensions` içindeki çağrısına yazılır: `instance({ single: true })` bir masaüstü uygulamasını tek örnekte tutar, `shell({ openPath: ['data', 'picked'] })` sayfanın `shell.openPath` fonksiyonunun dosyaları nerede açabileceğini, `updater({ url, publicKey })` de bir masaüstü uygulamasının güncellemelerini nerede bulacağını söyler.",
     'The Apple team that signs an iOS app.':
         'Bir iOS uygulamasını imzalayan Apple ekibi.',
     'Distribute':
         'Dağıtım',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        "`crossbind app build`, bir masaüstü uygulamasını kuracak dosyaları onun yanına yazar; `crossbind app upload <store>` ise uygulamayı derler ve bir mağazanın test kullanıcılarına gönderir: `app-store` App Store Connect ve TestFlight'a, `google-play` bir Google Play test kanalına, `github` de bir masaüstü uygulamasının yükleyicilerini ve güncellemesini taslak bir GitHub release'ine. Ardından `crossbind app release <store>` onu herkese açar. Her birinin kendi sayfası var:",
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        "`crossbind app build`, bir masaüstü uygulamasını kuracak dosyaları onun yanına yazar; `crossbind app upload <store>` ise uygulamayı derler ve bir mağazanın test kullanıcılarına gönderir: `app-store` App Store Connect ve TestFlight'a, `google-play` bir Google Play test kanalına, `github` de bir masaüstü uygulamasının yükleyicilerini ve güncellemesini taslak bir GitHub release'ine. Ardından `crossbind app release <store>` onu herkese açar. `crossbind add @crossbind/extension-<store>` uygulamaya bir mağaza ekler. Her birinin kendi sayfası var:",
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Yükleyiciler ve imzalama](/guide/installers/): disk imajı, Debian paketi ve kurulum programı ile bir macOS ya da Windows uygulamasını imzalayan anahtarlar.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

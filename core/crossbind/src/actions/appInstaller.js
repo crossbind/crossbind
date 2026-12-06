@@ -15,7 +15,7 @@ import resolveAppHostRoot from '../utils/resolveAppHost.js';
 const listed = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
 
 // crossbind's own installers, which the host brings as it brings its other extensions.
-export const builtInInstallers = () => withoutNamed(ownExtensions(resolveAppHostRoot()), state.config?.app).filter(({ installer }) => installer);
+export const builtInInstallers = () => withoutNamed(ownExtensions(resolveAppHostRoot()), state.config).filter(({ installer }) => installer);
 
 // The installers an app has: crossbind's own, but for those whose role the app's extensions take, each in the place of the
 // app's extension of its name that has an installer, then those of the app's other extensions.

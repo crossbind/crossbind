@@ -10,8 +10,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         'Una dipendenza non è ancora stata compilata. Compila l’intero grafo (`npm install && npm run build`), o prima quella dipendenza: una build filtrata di un solo pacchetto salta le sue dipendenze.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**Una dipendenza mancante.** Il pacchetto che fornisce il simbolo non è in `dependencies`: aggiungilo sia a `crossbind.config.js` sia a `package.json`.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**Una libreria mancante.** Nessuna libreria in `extensions` fornisce il simbolo, oppure il suo pacchetto per questa piattaforma non è installato: aggiungila con `crossbind add`, con `-p` per una piattaforma che il progetto non compila di default.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**Un conflitto di simboli.** Due librerie esportano lo stesso nome (il caso classico è `iconv`). Rinomina un gruppo con una voce `replaceList` in `crossbind.build.js`, oppure escludi l’archivio duplicato con `targetSpecs[].specs.ignoreLibName`.',
     'cannot find -l<libname>': 'cannot find -l<libname>',

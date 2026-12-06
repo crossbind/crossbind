@@ -24,7 +24,9 @@
     },
     "dependencies": {
         "@crossbind/port-geotiff": "workspace:^",
-        "@crossbind/port-geotiff-wasi": "workspace:^",
+        "@crossbind/port-proj-wasi": "workspace:^",
+        "@crossbind/port-tiff-wasi": "workspace:^",
+        "@crossbind/port-zlib-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

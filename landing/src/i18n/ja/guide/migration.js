@@ -33,15 +33,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind には **Node.js 24.20 以降**が必要です（cpp.js は 18 でした）。Docker、モバイル向けの CMake 3.28 以降、iOS 向けの Xcode と CocoaPods は変わりません。最初の安定版のリリースまで、crossbind のパッケージは npm の `{tag}` タグにあるので、インストールコマンドには `{suffix}` が付きます。',
     '2. Replace the packages': '2. パッケージを置き換える',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        '1.x のパッケージは、Web、Android、iOS のバイナリをまとめて持っていました。2.x のライブラリはプラットフォームごとに分かれています：ブラウザー、Node.js、エッジ向けの `-wasm`、React Native 向けの `-android` と `-ios`、WASI 向けの `-wasi`。ビルドするプラットフォームごとにバリアントを 1 つインストールしてください。メタパッケージ `@crossbind/port-gdal` はそれぞれと一緒にインストールされます。',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        '1.x のパッケージは Web、Android、iOS のバイナリをまとめて持っていました。2.x のライブラリはプラットフォームごとに分かれています：ブラウザー、Node.js、エッジ向けの `-wasm`、React Native 向けの `-android` と `-ios`、WASI 向けの `-wasi`。`crossbind add` は、メタパッケージ `@crossbind/port-gdal` を、ビルドする各プラットフォームのバリアントとともにインストールします。',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         '1.x の 11 個のライブラリ（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP、zlib）はすべて公開されており、新しいライブラリも加わっています。[ライブラリ](/ports/)に一覧があります。',
     '3. Rename and update the config': '3. 設定の名前を変えて更新する',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        '`cppjs.config.js` の名前を `crossbind.config.js` に変えます。`general`、`paths`、`ext`、`dependencies`、`export` の形は変わりませんが、中で 2 つのことが変わります。',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**依存関係のインポートはプラットフォームのバリアントを指します。** `@cpp.js/package-proj/cppjs.config.js` は `@crossbind/port-proj-wasm/crossbind.config.js` になり、ビルドするプラットフォームごとに 1 つインポートします。',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        '`cppjs.config.js` を `crossbind.config.js` にリネームします。`general`、`paths`、`ext`、`export` の形はそのままで、中身が 2 点変わります。',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**ライブラリが拡張機能になります。** `dependencies: [proj]` は、`@crossbind/port-proj/crossbind.extension.js` からインポートする `extensions: [proj()]` になります。`crossbind add @crossbind/port-proj` は、ビルドするプラットフォーム向けのパッケージとともにこれをインストールします。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**プラットフォームごとの設定が移動します。** `platform` は `targetSpecs` になります：1.x のキー `Emscripten-x86_64`、`Android-arm64-v8a`、`iOS-iphoneos` は絞り込みの条件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`、省略可能な `arch`、`runtime`、`buildType`、`runtimeEnv`）になり、`data`、`env`、`ignoreLibName` は `specs` の下に移ります。",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -73,8 +73,8 @@ export default {
     'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
         'iOS のフレームワークは、`org.js.cpp.<name>` ではなく `dev.crossbind.<name>` で識別されます。React Native のプロジェクトでは `pod install` をもう一度実行し、両方のプラットフォームを再ビルドしてください。JavaScript 側には手順 5 以上のことは必要ありません。',
     'What you gain, optional': '得られるもの（任意）',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/)：`export.type: 'cargo'` と `packages.cargo`。",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/)：`.rs` のインポート、`cargo({ … })`、`rust({ crate })` パッケージ。',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[実行可能ファイル](/guide/executables/)：`platform: 'wasi'` のビルドと、`-standalone-wasi` のコマンドツール。",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

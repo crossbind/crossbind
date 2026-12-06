@@ -10,8 +10,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         'لم تُبنَ إحدى التبعيات بعد. يُبنى المخطط كاملًا (`npm install && npm run build`)، أو تلك التبعية أولًا: فالبناء المصفّى لحزمة واحدة يتخطى تبعياتها.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**تبعية مفقودة.** الحزمة التي توفر الرمز ليست في `dependencies`: تُضاف إلى `crossbind.config.js` و `package.json` كليهما.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**مكتبة مفقودة.** لا توفّر أي مكتبة في `extensions` الرمز، أو حزمتها لهذه المنصة غير مثبّتة: أضفها بـ `crossbind add`، مع `-p` لمنصة لا يبنيها المشروع افتراضيًا.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**تعارض في الرموز.** تصدّر مكتبتان الاسم نفسه (والمثال المعتاد `iconv`). تُعاد تسمية إحدى المجموعتين بإدخال `replaceList` في `crossbind.build.js`، أو يُستبعد الأرشيف المكرر باستخدام `targetSpecs[].specs.ignoreLibName`.',
     'cannot find -l<libname>': 'cannot find \u200e-l<libname>',

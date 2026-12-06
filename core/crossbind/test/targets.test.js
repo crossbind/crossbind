@@ -33,9 +33,9 @@ describe('TARGETS', () => {
         expect([...new Set(app.map((t) => t.platform))].sort()).toEqual(['android', 'darwin', 'ios', 'linux', 'win32']);
     });
 
-    test('Node-API addon platforms build only when named, so a plain build keeps its output', () => {
+    test('Node-API addon platforms and WASI build only when named, so a plain build keeps its output', () => {
         const platforms = new Set(TARGETS.map((t) => t.platform));
-        expect(OPT_IN_PLATFORMS).toEqual(['darwin', 'linux', 'linuxmusl', 'win32']);
+        expect(OPT_IN_PLATFORMS).toEqual(['darwin', 'linux', 'linuxmusl', 'win32', 'wasi']);
         for (const platform of OPT_IN_PLATFORMS) {
             expect(platforms.has(platform)).toBe(true);
         }

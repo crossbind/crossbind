@@ -40,7 +40,7 @@ function dependencyBlockers(config, target) {
         .filter((family) => !family.some((dependency) => dependency.functions?.isEnabled?.(target) !== false))
         .map((family) => {
             const names = family.map((dependency) => dependency.package?.name ?? dependency.general.name);
-            return `crossbind: crossbind app preview runs the project's web build, and ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} no WebAssembly build: list its wasm package beside the native ones, or run crossbind app dev.`;
+            return `crossbind: crossbind app preview runs the project's web build, and ${names.join(' and ')} ${names.length > 1 ? 'have' : 'has'} no WebAssembly build: install its wasm package, or run crossbind app dev.`;
         });
 }
 
@@ -56,8 +56,6 @@ export function identityLine({ app = {} }) {
     const items = [
         isGiven(app.urlSchemes) && `app.urlSchemes (links of ${app.urlSchemes.join(', ')} open nothing of this project)`,
         isGiven(app.links) && `app.links (${app.links.join(', ')} open nothing of this project)`,
-        isGiven(app.activityTypes) && 'app.activityTypes',
-        isGiven(app.shortcutItems) && 'app.shortcutItems',
         isGiven(app.name) && 'app.name',
         isGiven(app.icon) && 'app.icon',
     ].filter(Boolean);

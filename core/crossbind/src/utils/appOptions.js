@@ -23,6 +23,23 @@ const APP_CATEGORIES = {
     utilities: 'Utility', video: 'Video;AudioVideo', weather: 'Utility', ...Object.fromEntries(GAMES.map((category) => [category, 'Game'])),
 };
 
+// The options of an app crossbind reads itself: an extension takes its own in its call, and those of the app it reads
+// beside them it names in reads.
+const APP_KEYS = ['build', 'category', 'copyright', 'encryption', 'fileTypes', 'files', 'icon', 'id', 'installers', 'ios', 'links', 'macos', 'name',
+    'permissions', 'privacy', 'stores', 'team', 'urlSchemes', 'window'];
+
+// The app section of crossbind.config.js, whose every option crossbind or an extension the config lists reads: one no one
+// would read stops the build, as an option of an extension's own once under app does.
+export function checkedAppKeys(app, extensions) {
+    if ('without' in app) throw new Error('crossbind: app.without in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
+    const read = new Set([...APP_KEYS, ...extensions.flatMap(({ reads = [] }) => reads.map((option) => option.split('.')[0]))]);
+    const unread = Object.keys(app).find((key) => !read.has(key));
+    if (unread) {
+        throw new Error(`crossbind: app.${unread} in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${APP_KEYS.join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`);
+    }
+    return app;
+}
+
 // The command crossbind app build runs for a tool no integration finds by its config file, as an esbuild or Bun script:
 // app.build, its program and arguments, or none.
 export function appBuildCommand(config) {

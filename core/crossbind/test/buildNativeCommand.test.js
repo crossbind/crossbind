@@ -139,7 +139,7 @@ describe('buildNativeCommand', () => {
     });
 
     test('skips cargo packages, which ship only their staticlib', async () => {
-        state.config.export = { type: 'cargo' };
+        state.config.export = { type: 'rust', options: { crate: 'crate' } };
 
         expect(await buildNativeCommand(targetOf('linux'), { force: true })).toBe(false);
         expect(run).not.toHaveBeenCalled();

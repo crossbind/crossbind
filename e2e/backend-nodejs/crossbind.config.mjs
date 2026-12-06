@@ -1,44 +1,46 @@
-import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
-import sourceSample from '@crossbind/example-lib-source/crossbind.config.js';
-import cmakeSample from '@crossbind/example-lib-cmake/crossbind.config.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
+import libSource from '@crossbind/example-lib-source/crossbind.extension.js';
+import libCmake from '@crossbind/example-lib-cmake/crossbind.extension.js';
+import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
+import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
+import curl from '@crossbind/port-curl/crossbind.extension.js';
+import expat from '@crossbind/port-expat/crossbind.extension.js';
+import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import geos from '@crossbind/port-geos/crossbind.extension.js';
+import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
+import iconv from '@crossbind/port-iconv/crossbind.extension.js';
+import openssl from '@crossbind/port-openssl/crossbind.extension.js';
+import proj from '@crossbind/port-proj/crossbind.extension.js';
+import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
+import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';
+import tiff from '@crossbind/port-tiff/crossbind.extension.js';
+import webp from '@crossbind/port-webp/crossbind.extension.js';
+import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 import { conformanceExport } from '@crossbind/conformance/config.mjs';
-import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.config.mjs';
-import conformanceRust from '@crossbind/conformance-rust/crossbind.config.mjs';
-import curl from '@crossbind/port-curl-wasm/crossbind.config.js';
-import expat from '@crossbind/port-expat-wasm/crossbind.config.js';
-import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js';
-import geos from '@crossbind/port-geos-wasm/crossbind.config.js';
-import geotiff from '@crossbind/port-geotiff-wasm/crossbind.config.js';
-import iconv from '@crossbind/port-iconv-wasm/crossbind.config.js';
-import openssl from '@crossbind/port-openssl-wasm/crossbind.config.js';
-import proj from '@crossbind/port-proj-wasm/crossbind.config.js';
-import spatialite from '@crossbind/port-spatialite-wasm/crossbind.config.js';
-import sqlite3 from '@crossbind/port-sqlite3-wasm/crossbind.config.js';
-import tiff from '@crossbind/port-tiff-wasm/crossbind.config.js';
-import webp from '@crossbind/port-webp-wasm/crossbind.config.js';
-import zlib from '@crossbind/port-zlib-wasm/crossbind.config.js';
 
 export default {
     general: {
         name: 'crossbind-example-backend-nodejs-wasm',
     },
-    dependencies: [
-        matrix,
-        sourceSample, cmakeSample,
-        embindRustDemo, conformanceRust,
-        curl,
-        expat,
-        gdal,
-        geos,
-        geotiff,
-        iconv,
-        openssl,
-        proj,
-        spatialite,
-        sqlite3,
-        tiff,
-        webp,
-        zlib,
+    extensions: [
+        matrix(),
+        libSource(),
+        libCmake(),
+        embindRustDemo(),
+        conformanceRust(),
+        curl(),
+        expat(),
+        gdal(),
+        geos(),
+        geotiff(),
+        iconv(),
+        openssl(),
+        proj(),
+        spatialite(),
+        sqlite3(),
+        tiff(),
+        webp(),
+        zlib(),
     ],
     // The conformance kit's headers need a prelude and an ignored declaration on every leg.
     export: conformanceExport,

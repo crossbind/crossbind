@@ -29,7 +29,20 @@
         "@crossbind/conformance-rust": "workspace:^",
         "@crossbind/conformance": "workspace:^",
         "ws": "8.23.1",
-        "xhr2": "^0.2.1"
+        "xhr2": "^0.2.1",
+        "@crossbind/port-curl": "workspace:^",
+        "@crossbind/port-expat": "workspace:^",
+        "@crossbind/port-gdal": "workspace:^",
+        "@crossbind/port-geos": "workspace:^",
+        "@crossbind/port-geotiff": "workspace:^",
+        "@crossbind/port-iconv": "workspace:^",
+        "@crossbind/port-openssl": "workspace:^",
+        "@crossbind/port-proj": "workspace:^",
+        "@crossbind/port-spatialite": "workspace:^",
+        "@crossbind/port-sqlite3": "workspace:^",
+        "@crossbind/port-tiff": "workspace:^",
+        "@crossbind/port-webp": "workspace:^",
+        "@crossbind/port-zlib": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

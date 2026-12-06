@@ -1,9 +1,14 @@
-import { describe, test, expect, beforeEach, afterEach } from 'vitest';
+import {
+    describe, test, expect, beforeEach, afterEach, vi,
+} from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import loadConfig, { getFilledConfig, assertBinarySelection, exportOf } from '../src/state/loadConfig.js';
+import { getOverrideKey, mergeBuildOverride } from '../src/utils/overrideDependency.js';
+import logger from '../src/utils/logger.js';
+import { makeRoot, writeFiles, writePort } from './libraryTree.js';
 
 describe('excludedDependencies', () => {
     let tmpDir;
@@ -119,23 +124,122 @@ describe('excludedDependencies', () => {
         expect(depNames(fill(config, ['@myorg/zlib']))).toEqual(['jpeg']);
     });
 
-    test('loadConfig prunes via crossbind.overrides (exclude)', async () => {
-        const appDir = project('app');
-        const zDir = project('z');
-        const jpegDir = project('jpeg');
-        fs.writeFileSync(path.join(appDir, 'crossbind.config.mjs'), `export default {
-  general: { name: 'app' },
-  paths: { project: ${JSON.stringify(appDir)} },
-  dependencies: [
-    { general: { name: 'z' }, paths: { project: ${JSON.stringify(zDir)} } },
-    { general: { name: 'jpeg' }, paths: { project: ${JSON.stringify(jpegDir)} } },
-  ],
-};
-`);
-        fs.writeFileSync(path.join(appDir, 'crossbind.overrides.mjs'), 'export default { z: { exclude: true } };\n');
+    test("loadConfig links the libraries crossbind.config.js lists but those its without names", async () => {
+        const root = makeRoot();
+        writePort(root, 'zlib');
+        writePort(root, 'jpeg');
+        const appDir = upath.join(root, 'app');
+        writeFiles(appDir, {
+            'package.json': { name: 'app', version: '1.0.0' },
+            'crossbind.config.mjs': "import zlib from '@t/port-zlib/crossbind.extension.js';\nimport jpeg from '@t/port-jpeg/crossbind.extension.js';\n"
+                + "export default { general: { name: 'app' }, extensions: [zlib(), jpeg()], without: ['zlib'] };\n",
+        });
         const cfg = await loadConfig(appDir);
         expect(depNames(cfg)).toEqual(['jpeg']);
-        expect(cfg.excludedDependencies).toEqual(['z']);
+        expect(cfg.excludedDependencies).toEqual(['zlib']);
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    test('loadConfig takes a library in without and overrides by its extension name, which its config may not have', async () => {
+        const root = makeRoot();
+        writePort(root, 'lerc', { libraryName: 'Lerc' });
+        writePort(root, 'jpegturbo', { libraryName: 'jpeg' });
+        writePort(root, 'zlib');
+        const appDir = upath.join(root, 'app');
+        writeFiles(appDir, {
+            'package.json': { name: 'app', version: '1.0.0' },
+            'crossbind.config.mjs': ['lerc', 'jpegturbo', 'zlib'].map((name) => `import ${name} from '@t/port-${name}/crossbind.extension.js';\n`).join('')
+                + "export default { general: { name: 'app' }, extensions: [lerc(), jpegturbo(), zlib()], without: ['lerc'], overrides: { jpegturbo: { rebuild: true } } };\n",
+        });
+        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
+        const cfg = await loadConfig(appDir);
+        expect(depNames(cfg)).toEqual(['jpeg', 'zlib']);
+        expect(cfg.allDependencies.find((d) => d.general.name === 'jpeg').rebuild).toBe(true);
+        expect(info).not.toHaveBeenCalledWith(expect.stringContaining('name no library the project links'));
+        info.mockRestore();
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    test("loadConfig says nothing of a name in without that is one of the host's own extensions, which it leaves out of an app", async () => {
+        const root = makeRoot();
+        writePort(root, 'zlib');
+        writeFiles(upath.join(root, 'node_modules', '@crossbind', 'core-app-host'), {
+            'package.json': { name: '@crossbind/core-app-host', version: '1.0.0', dependencies: { '@crossbind/extension-menu': '1.0.0', '@crossbind/core-embind-jsi': '1.0.0' } },
+        });
+        const appDir = upath.join(root, 'app');
+        writeFiles(appDir, {
+            'package.json': { name: 'app', version: '1.0.0' },
+            'crossbind.config.mjs': "import zlib from '@t/port-zlib/crossbind.extension.js';\n"
+                + "const acme = { name: 'acme', contract: 1, root: import.meta.dirname, app: {} };\n"
+                + "export default { general: { name: 'app' }, paths: { base: import.meta.dirname }, extensions: [zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
+        });
+        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
+        await loadConfig(appDir);
+        expect(info).toHaveBeenCalledWith('crossbind: overrides and without in crossbind.config.js name no library the project links: nothing. It links @t/port-zlib-wasm, zlib.');
+        info.mockRestore();
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    // gdal's descriptor with a feature its prebuilt is built without, asked as `asked`, beside the config's `rest`.
+    const featuredApp = (asked, rest = '', { hasRecipe = true } = {}) => {
+        const root = makeRoot();
+        writePort(root, 'gdal');
+        if (hasRecipe) writeFiles(upath.join(root, 'node_modules', '@t/port-gdal-wasm'), { 'crossbind.build.js': 'export default {};\n' });
+        const appDir = upath.join(root, 'app');
+        writeFiles(appDir, {
+            'package.json': { name: 'app', version: '1.0.0' },
+            'crossbind.config.mjs': "import gdal from '@t/port-gdal/crossbind.extension.js';\n"
+                + "const jp2 = { getBuildParams: () => ['-DJP2=ON'] };\n"
+                + `export default { general: { name: 'app' }, extensions: [{ ...gdal(), features: { jp2 }${asked ? `, options: { features: ${asked} }` : ''} }]${rest} };\n`,
+        });
+        return { root, appDir };
+    };
+    const gdalOf = (cfg) => cfg.allDependencies.find((d) => d.general.name === 'gdal');
+
+    test("loadConfig builds a library from source where its features differ from its prebuilt's, keyed by them", async () => {
+        const { root, appDir } = featuredApp("['jp2']");
+        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
+        const gdal = gdalOf(await loadConfig(appDir));
+        info.mockRestore();
+
+        expect(gdal.rebuild).toBe(true);
+        expect(gdal.overrideBuild.features).toEqual({ jp2: true });
+        expect(mergeBuildOverride({ getBuildParams: () => ['-DRECIPE'] }, gdal.overrideBuild).getBuildParams({}, {})).toEqual(['-DRECIPE', '-DJP2=ON']);
+        expect(getOverrideKey(gdal)).not.toBe(getOverrideKey({ ...gdal, overrideBuild: { ...gdal.overrideBuild, features: { jp2: false } } }));
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    test("loadConfig builds what the app overrides of a featured library over its features, and features alone override nothing", async () => {
+        const own = ", overrides: { gdal: { getBuildParams: (base, ...rest) => [...base(...rest), '-DAPP=ON'] } }";
+        const { root, appDir } = featuredApp("['jp2']", own);
+        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
+        const gdal = gdalOf(await loadConfig(appDir));
+        expect(mergeBuildOverride({ getBuildParams: () => ['-DRECIPE'] }, gdal.overrideBuild).getBuildParams({}, {})).toEqual(['-DRECIPE', '-DJP2=ON', '-DAPP=ON']);
+        fs.rmSync(root, { recursive: true, force: true });
+
+        const defined = featuredApp(undefined, ", overrides: { gdal: { features: { gps: { getBuildParams: () => ['-DGPS=ON'] } } } }");
+        const unasked = gdalOf(await loadConfig(defined.appDir));
+        info.mockRestore();
+        expect(unasked.rebuild).toBeFalsy();
+        expect(unasked.overrideBuild).toBeUndefined();
+        fs.rmSync(defined.root, { recursive: true, force: true });
+    });
+
+    test('loadConfig stops on a featured library whose package has no recipe to build it from source with', async () => {
+        const { root, appDir } = featuredApp("['jp2']", '', { hasRecipe: false });
+        const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
+        await expect(loadConfig(appDir)).rejects.toThrow(
+            'crossbind: gdal: jp2 on needs gdal built from source, and @t/port-gdal-wasm has no recipe (crossbind.build.js) to build it with.',
+        );
+        info.mockRestore();
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    test('loadConfig stops on dependencies, which extensions replaced', async () => {
+        const appDir = project('app');
+        fs.writeFileSync(upath.join(appDir, 'package.json'), '{ "name": "app" }');
+        fs.writeFileSync(upath.join(appDir, 'crossbind.config.mjs'), 'export default { dependencies: [] };\n');
+        await expect(loadConfig(appDir)).rejects.toThrow('crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions');
     });
 });
 
@@ -227,10 +331,13 @@ describe('binary selection', () => {
 
     // Published port packages still carry it, and dependency builds load their configs as well.
     test('loadConfig keeps loading a config that sets export.bundle', async () => {
-        const depDir = path.join(tmpDir, 'dep');
-        fs.mkdirSync(depDir);
-        writeConfig({ dependencies: [{ general: { name: 'dep' }, paths: { project: depDir }, export: { bundle: false } }] });
-        await expect(loadConfig(tmpDir)).resolves.toBeTruthy();
+        const descriptor = writePort(tmpDir, 'dep');
+        writeFiles(upath.join(tmpDir, 'node_modules', '@t/port-dep-wasm'), {
+            'crossbind.config.js': "export default { general: { name: 'dep' }, paths: { config: import.meta.url }, export: { bundle: false } };\n",
+        });
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `import dep from ${JSON.stringify(descriptor)};\nexport default { general: { name: 'app' }, extensions: [dep()] };\n`);
+        const config = await loadConfig(tmpDir);
+        expect(config.dependencies[0].export.bundle).toBe(false);
     });
 
     test('the project being built may not set export.bundle, which a build no longer reads', async () => {
@@ -277,6 +384,68 @@ describe('extensions', () => {
         expect(() => fill([{ loadConfig: { after: () => {} } }])).toThrow('crossbind: extensions[0] has the hooks loadConfig, which crossbind no longer runs');
         expect(() => fill({ name: 'clipboard' })).toThrow('crossbind: "extensions" must be a list of extensions');
     });
+
+    test('leave out those without names, as a store whose build leaves out updater does', () => {
+        const root = upath.join(project, 'clipboard');
+        const listed = [{ contract: 1, name: 'clipboard', root, app: {} }, { contract: 1, name: 'updater', root, app: {} }];
+        const filled = getFilledConfig(
+            { general: { name: 'app' }, paths: { project }, extensions: listed, without: ['updater', 'Lerc'] },
+            { isDepend: false, exclude: [], seen: new Set() },
+        );
+        expect(filled.extensions.map(({ name }) => name)).toEqual(['clipboard']);
+    });
+
+    test("take an app section of crossbind's options and those an extension it lists reads, and stop on any other", () => {
+        const root = upath.join(project, 'clipboard');
+        const fillApp = (app, extensions = []) => getFilledConfig(
+            { general: { name: 'app' }, paths: { project }, app, extensions },
+            { isDepend: false, exclude: [], seen: new Set() },
+        ).app;
+        const app = {
+            build: ['node', 'build.mjs'], category: 'utilities', copyright: '2026 Example', encryption: false, fileTypes: [], files: [], icon: 'icon.png',
+            id: 'com.example.app', installers: [], ios: {}, links: [], macos: {}, name: 'App', permissions: {}, privacy: {}, stores: [], team: 'ABCDE12345',
+            urlSchemes: [], window: {},
+        };
+        expect(fillApp(app)).toEqual(app);
+        expect(fillApp({ flags: { beta: true } }, [{ contract: 10, name: 'clipboard', root, app: {}, reads: ['flags.beta'] }])).toEqual({ flags: { beta: true } });
+        expect(() => fillApp({ updater: {} })).toThrow(
+            `crossbind: app.updater in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
+        );
+        // The options of the host's extensions are their calls', as shell({ openPath }).
+        for (const key of ['openPath', 'navigation', 'singleInstance', 'windows', 'activityTypes', 'shortcutItems']) {
+            expect(() => fillApp({ [key]: {} })).toThrow(`crossbind: app.${key} in crossbind.config.js is none of app's options`);
+        }
+        expect(() => fillApp({ without: ['menu'] }))
+            .toThrow('crossbind: app.without in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
+    });
+
+    // A language that builds packages, as rust({ crate: '.' }) makes its config one of rust's.
+    const toy = {
+        name: 'toy', files: ['toy'], schemes: [], surface: () => '', link: () => ({}), isPackage: (options) => options?.crate !== undefined,
+    };
+    const toyOf = (options) => ({
+        contract: 10, name: 'toy', root: upath.join(project, 'clipboard'), language: toy, ...(options ? { options } : {}),
+    });
+    const fillDep = (config) => getFilledConfig({ general: { name: 'dep' }, paths: { project }, ...config }, { isDepend: true, exclude: [], seen: new Set() });
+
+    test("make a package the language's its config lists it with, with the options it was listed with", () => {
+        const pkg = fill([toyOf({ crate: '.' })]);
+        expect(pkg.export.type).toBe('toy');
+        expect(pkg.export.options).toEqual({ crate: '.' });
+        expect(fill([toyOf()]).export.type).toBe('cmake');
+    });
+
+    test("of a dependency serve its own build alone, and the export.type a language says stops written", () => {
+        const dep = fillDep({ extensions: [toyOf({ crate: '.' })] });
+        expect(dep.export.type).toBe('toy');
+        expect(dep.extensions).toEqual([]);
+        expect(() => fillDep({ export: { type: 'cargo' } })).toThrow(
+            "crossbind: dep's export.type 'cargo' is no longer read: a package another language builds lists that language's extension in extensions, with what makes the package its own.",
+        );
+        expect(() => fillDep({ export: { type: 'cmake' }, extensions: [toyOf({ crate: '.' })] })).toThrow(
+            'crossbind: dep is built by toy, as its extensions say: remove export.type.',
+        );
+    });
 });
 
 describe('specs.cmake shape', () => {
@@ -299,7 +468,7 @@ describe("a publisher's changes to the config", () => {
 
     beforeEach(() => {
         tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-config-changes-'));
-        const config = { general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo', updater: { url: 'https://example.com/u.json' }, window: { width: 800 } } };
+        const config = { general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo', links: ['example.com/notes'], window: { width: 800 } } };
         fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default ${JSON.stringify(config)};\n`);
     });
 
@@ -315,23 +484,33 @@ describe("a publisher's changes to the config", () => {
 
     // A package crossbind builds from source loads as the project it then is, so the developer of the app that
     // depends on it reads whose config still has the key.
-    test('a declaration under the key it once had is refused with the config that holds it', async () => {
-        const written = `{ general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, cargoDependencies: { uuid: '1' } }`;
-        fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default ${written};\n`);
+    test('a declaration under a key it once had is refused with the config that holds it and the call that takes it', async () => {
+        const written = (key) => `{ general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, ${key} }`;
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default ${written("cargoDependencies: { uuid: '1' }")};\n`);
+        await expect(loadConfig(tmpDir)).rejects.toThrow(`crossbind: cargoDependencies in ${tmpDir}/crossbind.config is no longer read: write cargo({ … }) in extensions instead, with what it held.`);
 
-        await expect(loadConfig(tmpDir)).rejects.toThrow(`crossbind: cargoDependencies is now packages.cargo: write packages: { cargo: { … } } in ${tmpDir}/crossbind.config.`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default ${written("packages: { conan: { zlib: '1.3.2' }, cargo: { uuid: '1' } }")};\n`);
+        await expect(loadConfig(tmpDir, undefined, { isFresh: true })).rejects.toThrow(`crossbind: packages in ${tmpDir}/crossbind.config is no longer read: write conan({ … }) and cargo({ … }) in extensions instead, each with what packages held for it.`);
+    });
+
+    test('what the graph declares to an extension is the config\'s packages of it', async () => {
+        const acme = `{ name: 'acme', contract: 10, root: ${JSON.stringify(tmpDir)}, packages: { zlib: '1.3.2' } }`;
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(upath.normalize(tmpDir))} }, extensions: [${acme}] };\n`);
+        const config = await loadConfig(tmpDir);
+        expect(config.packages.acme).toEqual({ zlib: '1.3.2' });
+        expect(config.extensions.find(({ name }) => name === 'acme').packages).toBeUndefined();
     });
 
     test('merge into the export before crossbind reads it, null removing a key', async () => {
-        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { updater: null, name: 'Demo for the store', window: { height: 600 } } } });
+        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { links: null, name: 'Demo for the store', window: { height: 600 } } } });
         expect(changed.app).toEqual({ name: 'Demo for the store', window: { width: 800, height: 600 } });
-        expect((await loadConfig(tmpDir)).app).toEqual({ name: 'Demo', updater: { url: 'https://example.com/u.json' }, window: { width: 800 } });
+        expect((await loadConfig(tmpDir)).app).toEqual({ name: 'Demo', links: ['example.com/notes'], window: { width: 800 } });
     });
 
     test("leave the export an extension's api reads as the build took it, not as crossbind filled it in", async () => {
         const changed = await loadConfig(tmpDir, undefined, { changes: { app: { name: 'Demo for the store' } } });
         expect(exportOf(changed)).toEqual({
-            general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo for the store', updater: { url: 'https://example.com/u.json' }, window: { width: 800 } },
+            general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo for the store', links: ['example.com/notes'], window: { width: 800 } },
         });
         expect(changed.paths.build).toBeTruthy();
         expect(exportOf({ ...changed })).toBeNull();

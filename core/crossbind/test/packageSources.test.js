@@ -9,12 +9,13 @@ import { getFilledConfig } from '../src/state/loadConfig.js';
 import {
     checkedDependencies, declaredSources, dependenciesKey, dependenciesOf, importSchemesOf, packageSourceInputsOf, packageSourcesOf, sourceNamesOf,
 } from '../src/utils/packageSources.js';
+import { listedConan } from './listedConan.js';
 
 let project;
 const sourceOf = (name, packageSource = {}) => ({
     name, contract: 2, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }), ...packageSource },
 });
-const loadConfig = (config = {}) => getFilledConfig({ paths: { project }, ...config });
+const loadConfig = (config = {}, declared = undefined) => getFilledConfig({ paths: { project }, ...config }, { isDepend: false, declared });
 
 beforeEach(() => {
     project = upath.normalize(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-sources-')));
@@ -26,52 +27,39 @@ afterEach(() => {
 });
 
 describe("a project's package sources", () => {
-    test('conan comes with crossbind, as the extension package among its dependencies gives it', () => {
-        const [conan, ...others] = packageSourcesOf([]);
+    test('are those it lists, as conan: crossbind brings none of its own', () => {
+        const config = loadConfig({ extensions: [listedConan(project), sourceOf('vcpkg')] });
 
-        expect(others).toEqual([]);
-        expect(conan.name).toBe('conan');
-        expect(conan.root).toBe(path.resolve(import.meta.dirname, '../../../extensions/conan'));
-        expect(conan.packageSource).toMatchObject({ storeUnits: ['p/*/p', 'b/*/p'] });
-        // One source for every config of the process: it keeps what it asked its tool.
-        expect(packageSourcesOf([])[0]).toBe(conan);
-    });
-
-    test('a source crossbind.config.js lists joins conan, and one named conan takes its place', () => {
-        const config = loadConfig({ extensions: [sourceOf('vcpkg')] });
-        const replaced = loadConfig({ extensions: [sourceOf('conan')] });
-
+        expect(packageSourcesOf([])).toEqual([]);
         expect(sourceNamesOf(config)).toEqual(['conan', 'vcpkg']);
         expect(importSchemesOf(config)).toEqual(['cargo', 'conan', 'vcpkg']);
-        expect(sourceNamesOf(replaced)).toEqual(['conan']);
-        expect(replaced.packageSources[0].root).toBe(project);
+        expect(config.packageSources[0].packageSource).toMatchObject({ storeUnits: ['p/*/p', 'b/*/p'] });
     });
 
     test('an extension that gives no package source is none', () => {
         const config = loadConfig({ extensions: [{ name: 'acme-menu', contract: 1, root: project }] });
 
-        expect(sourceNamesOf(config)).toEqual(['conan']);
+        expect(sourceNamesOf(config)).toEqual([]);
     });
 });
 
-describe("what a project declares of its sources' packages", () => {
-    test("is under packages by each source's name, as its imports open with it, read by the source's own check", () => {
+describe("what a project's graph declares of its sources' packages", () => {
+    test("is the config's packages by each source's name, as its imports open with it, read by the source's own check", () => {
         const config = loadConfig({
-            extensions: [sourceOf('vcpkg', { check: (declared = {}) => Object.fromEntries(Object.entries(declared).map(([name, version]) => [name, { version }])) })],
-            packages: { conan: { zlib: '1.3.2' }, vcpkg: { fmt: '12.2.0' } },
-        });
+            extensions: [listedConan(project), sourceOf('vcpkg', { check: (declared = {}) => Object.fromEntries(Object.entries(declared).map(([name, version]) => [name, { version }])) })],
+        }, { conan: { zlib: '1.3.2' }, vcpkg: { fmt: '12.2.0' } });
 
-        expect(config.packages).toEqual({ cargo: {}, conan: { zlib: { version: '1.3.2', options: {} } }, vcpkg: { fmt: { version: '12.2.0' } } });
+        expect(config.packages).toEqual({ conan: { zlib: { version: '1.3.2', options: {} } }, vcpkg: { fmt: { version: '12.2.0' } } });
         expect(dependenciesOf(config, 'vcpkg')).toEqual({ fmt: { version: '12.2.0' } });
         expect(declaredSources(config).map(({ name }) => name)).toEqual(['conan', 'vcpkg']);
     });
 
     test('a source nothing is declared of has none, and a project that names no packages declares none', () => {
-        const config = loadConfig({ extensions: [sourceOf('vcpkg')], packages: { conan: { zlib: '1.3.2' } } });
+        const config = loadConfig({ extensions: [listedConan(project), sourceOf('vcpkg')] }, { conan: { zlib: '1.3.2' } });
 
         expect(config.packages.vcpkg).toEqual({});
         expect(declaredSources(config).map(({ name }) => name)).toEqual(['conan']);
-        expect(loadConfig().packages).toEqual({ cargo: {}, conan: {} });
+        expect(loadConfig().packages).toEqual({});
         expect(declaredSources(loadConfig())).toEqual([]);
     });
 
@@ -80,87 +68,47 @@ describe("what a project declares of its sources' packages", () => {
         const spying = (name) => sourceOf(name, { check: (declared) => { taken.push(declared); return declared ?? {}; } });
 
         loadConfig({ extensions: [spying('vcpkg')] });
-        loadConfig({ extensions: [spying('vcpkg')], packages: { vcpkg: { fmt: '12.2.0' } } });
+        loadConfig({ extensions: [spying('vcpkg')] }, { vcpkg: { fmt: '12.2.0' } });
         // Every object has a constructor: only what the project wrote counts.
         loadConfig({ extensions: [spying('constructor')] });
 
         expect(taken).toEqual([undefined, { fmt: '12.2.0' }, undefined]);
     });
 
-    test("an extension listed under conan's name checks packages.conan in its place", () => {
+    test("an extension listed under conan's name checks what is declared to conan in its place", () => {
         const taken = [];
         const config = loadConfig({
             extensions: [sourceOf('conan', { check: (declared) => { taken.push(declared); return {}; } })],
-            packages: { conan: { zlib: 'a spelling of its own' } },
-        });
+        }, { conan: { zlib: 'a spelling of its own' } });
 
         expect(taken).toEqual([{ zlib: 'a spelling of its own' }]);
-        expect(config.packages).toEqual({ cargo: {}, conan: {} });
+        expect(config.packages).toEqual({ conan: {} });
     });
 
-    test('a config loads the same twice and keeps what was written in it', () => {
-        const written = { paths: { project }, packages: { cargo: { uuid: '1' }, conan: { zlib: '1.3.2' } } };
+    test('a config loads the same twice and keeps what was declared', () => {
+        const declared = { cargo: { uuid: '1' }, conan: { zlib: '1.3.2' } };
 
-        expect(getFilledConfig(written).packages).toEqual(getFilledConfig(written).packages);
-        expect(getFilledConfig(written).packages.cargo).not.toBe(written.packages.cargo);
-        expect(written.packages).toEqual({ cargo: { uuid: '1' }, conan: { zlib: '1.3.2' } });
+        expect(loadConfig({}, declared).packages).toEqual(loadConfig({}, declared).packages);
+        expect(loadConfig({}, declared).packages.cargo).not.toBe(declared.cargo);
+        expect(declared).toEqual({ cargo: { uuid: '1' }, conan: { zlib: '1.3.2' } });
     });
 
-    test('the key cargo and each source once had of its own is refused, with where its packages are declared now', () => {
-        expect(() => loadConfig({ conanDependencies: { zlib: '1.3.2' } }))
-            .toThrow('crossbind: conanDependencies is now packages.conan: write packages: { conan: { … } } in crossbind.config.');
-        expect(() => loadConfig({ cargoDependencies: { uuid: '1' } }))
-            .toThrow('crossbind: cargoDependencies is now packages.cargo: write packages: { cargo: { … } } in crossbind.config.');
-        expect(() => loadConfig({ cargoDependencies: {} })).toThrow(/cargoDependencies is now packages\.cargo/);
-        expect(() => loadConfig({ extensions: [sourceOf('vcpkg')], vcpkgDependencies: {} })).toThrow(/vcpkgDependencies is now packages\.vcpkg/);
-    });
-
-    test('a name under packages that is neither cargo nor a source of the project is refused, so that a misspelt one is not left unread', () => {
-        expect(() => loadConfig({ packages: { connan: { zlib: '1.3.2' } } }))
-            .toThrow('crossbind: packages.connan names neither cargo nor a package source of this project, which has conan. List its extension in extensions, or fix the name.');
-        expect(() => loadConfig({ extensions: [sourceOf('vcpkg')], packages: { acme: {} } }))
-            .toThrow(/packages\.acme names neither cargo nor a package source of this project, which has conan, vcpkg\./);
-        expect(() => loadConfig({ packages: { crates: { uuid: '1' } } })).toThrow(/packages\.crates names neither cargo nor a package source/);
-        expect(() => loadConfig({ packages: { '': { zlib: '1.3.2' } } })).toThrow(/names neither cargo nor a package source of this project/);
-    });
-
-    test("crates are declared under cargo, beside the sources' packages, as Cargo.toml takes each", () => {
-        const crates = { uuid: '1', geo: '{ version = "0.29", default-features = false }' };
-        const config = loadConfig({ packages: { cargo: crates, conan: { zlib: '1.3.2' } } });
+    // cargo is no package source: Rust builds its crates into the app, and no source installs them.
+    test('what is declared to an extension that is no source, as crates to cargo, is its as declared', () => {
+        const crates = { uuid: '1', geo: { version: '0.29', defaultFeatures: false } };
+        const config = loadConfig({ extensions: [listedConan(project)] }, { cargo: crates, conan: { zlib: '1.3.2' } });
 
         expect(dependenciesOf(config, 'cargo')).toEqual(crates);
         expect(dependenciesOf(loadConfig(), 'cargo')).toEqual({});
-        // cargo is the core's own: no source of the project, and nothing a source installs.
         expect(sourceNamesOf(config)).toEqual(['conan']);
         expect(declaredSources(config).map(({ name }) => name)).toEqual(['conan']);
     });
 
-    test('crates that are no object of them are refused', () => {
-        for (const cargo of [['uuid'], 'uuid', null, 1]) {
-            expect(() => loadConfig({ packages: { cargo } }), JSON.stringify(cargo))
-                .toThrow("crossbind: packages.cargo must be an object of crates, such as { uuid: '1' }.");
-        }
-    });
 
-    // Beside packages.conan, whose packages take { version, options }: a crate takes text, and a number would lose a
-    // trailing zero, 0.10 becoming 0.1.
-    test('a crate that is no text is refused, with what Cargo.toml takes', () => {
-        for (const spec of [{ version: '1' }, 1, 0.10, null, ['1']]) {
-            expect(() => loadConfig({ packages: { cargo: { semver: '1', uuid: spec } } }), JSON.stringify(spec))
-                .toThrow('crossbind: packages.cargo.uuid must be text as Cargo.toml takes it: a version such as \'1\', or a table such as \'{ version = "1", features = ["v4"] }\'.');
-        }
-    });
-
-    test('packages that is no object of sources is refused', () => {
-        for (const packages of [['conan'], 'conan', null, 3]) {
-            expect(() => loadConfig({ packages }), JSON.stringify(packages))
-                .toThrow("crossbind: \"packages\" must be an object of each package source's packages, such as { conan: { zlib: '1.3.2' } }.");
-        }
-    });
 
     test("a declaration its source refuses stops the config, in the source's own words", () => {
-        expect(() => loadConfig({ packages: { conan: { ZLib: '1.3.2' } } })).toThrow("crossbind: packages.conan key 'ZLib' is not a Conan package name (lower-case letters, digits and _ + . -).");
-        expect(() => loadConfig({ packages: { conan: ['zlib'] } })).toThrow("crossbind: packages.conan must be an object such as { zlib: '1.3.1' }.");
+        expect(() => loadConfig({ extensions: [listedConan(project)] }, { conan: { ZLib: '1.3.2' } })).toThrow("crossbind: conan({ … }): 'ZLib' is not a Conan package name (lower-case letters, digits and _ + . -).");
+        expect(() => loadConfig({ extensions: [listedConan(project)] }, { conan: ['zlib'] })).toThrow("crossbind: conan({ … }) takes an object of Conan packages, as conan({ zlib: '1.3.1' }) does.");
     });
 
     // A package installs nothing for the project that depends on it, and one published before the move still loads.
@@ -170,7 +118,7 @@ describe("what a project declares of its sources' packages", () => {
         };
         const dependency = getFilledConfig(written, { isDepend: true });
 
-        expect(dependency.packages).toEqual({ cargo: {}, conan: {} });
+        expect(dependency.packages).toEqual({});
     });
 
     test('a check that fails without saying whose it is, is named', () => {
@@ -187,7 +135,7 @@ describe("what a project declares of its sources' packages", () => {
         ['an upper-case name', { Fmt: '1.0' }],
         ['what is no JSON', { fmt: () => '1.0' }],
     ])('a check that gives %s is refused, as its result names folders and is kept as JSON', (title, given) => {
-        expect(() => checkedDependencies(sourceOf('vcpkg', { check: () => given }), {})).toThrow(/vcpkg's check gives no packages\.vcpkg crossbind can use/);
+        expect(() => checkedDependencies(sourceOf('vcpkg', { check: () => given }), {})).toThrow(/vcpkg's check gives no packages crossbind can use/);
     });
 });
 

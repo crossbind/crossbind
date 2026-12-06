@@ -8,16 +8,16 @@ export default {
     Setup: 'Configurazione',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         'Con il runner Docker predefinito, le build per il web, Android, Linux e Windows non richiedono Rust sulla tua macchina: cargo gira nell’immagine della toolchain. Le build iOS e macOS eseguono cargo sul tuo Mac, come ogni build con `RUNNER=LOCAL`, quindi richiedono `cargo` e i target delle piattaforme. Il codice invariato non viene ricompilato.',
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        'Il livello dei binding è una sola dipendenza di sviluppo. I plugin per Vite, Rollup, Webpack e React Native la includono già, quindi la maggior parte dei progetti ce l’ha:',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'L’estensione di Rust è un unico pacchetto, che `crossbind add` installa ed elenca nella tua configurazione:',
     'Two limits': 'Due limiti',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'` salta Rust: non esiste ancora un target Rust `wasm32-wasip3`. Inoltre con `RUNNER=LOCAL` il runtime `mt` di wasm richiede una std compilata con il supporto alle operazioni atomiche: con il `rustc` fissato, crossbind ne scarica una; con qualsiasi altro, ricompila la std su nightly, il che richiede una volta `rustup toolchain install nightly --component rust-src`.",
     'Import a .rs file': 'Importare un file .rs',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         'Scrivi Rust accanto al tuo C++ in `src/native` e importa il file come un file di intestazione:',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        'Il bridge legge gli elementi pubblici di quel file. I crate che il file usa vanno in `packages.cargo` in `crossbind.config.js`, la stessa mappa che ti permette di importare direttamente un crate ([crates.io](/guide/crates-io/)):',
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        'Il bridge legge gli elementi pubblici di quel file. I crate che il file usa vanno in `cargo({ … })`, che porta con sé Rust ed è la stessa chiamata che ti permette di importare un crate direttamente ([crates.io](/guide/crates-io/)):',
     'What plain Rust maps to': 'A cosa corrisponde il Rust puro',
     JavaScript: 'JavaScript',
     '`struct` + `impl` methods': '`struct` + metodi `impl`',

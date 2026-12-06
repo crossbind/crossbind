@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import state from '../state/index.js';
-import { languageOfPackage, languageOfScheme } from '../utils/languages.js';
+import { languageOfFile, languageOfPackage, languageOfScheme } from '../utils/languages.js';
+import { schemeOf, unlistedScheme } from '../utils/nativeImports.js';
 import { roleOf } from '../utils/languageRoles.js';
 import { sourceOfImport, resolveSourceHeader } from '../utils/packageSourceImport.js';
 import refreshPackageSources from '../state/refreshPackageSources.js';
@@ -65,6 +66,11 @@ function getMatchingPackages(source) {
     return matches;
 }
 
+function isNativeFile(source) {
+    const ext = getExtRegex();
+    return ext.header.test(source) || ext.module.test(source) || Boolean(languageOfFile(source));
+}
+
 function getLayoutSubdir(source) {
     const ext = getExtRegex();
     if (ext.header.test(source)) return LAYOUT.header;
@@ -97,6 +103,11 @@ export default function getDependFilePath(source, target) {
         refreshPackageSources(state.config);
         return resolveSourceHeader(state.config, packageSource.name, source, target ?? state.targets.find((t) => t.platform === 'wasm'));
     }
+
+    // A native file by a scheme no extension takes, as conan: where conan is not listed, stops; a JS module's, as
+    // virtual:, is the tool's.
+    const scheme = schemeOf(source);
+    if (scheme && isNativeFile(source)) throw unlistedScheme(source, scheme);
 
     const matches = getMatchingPackages(source);
     if (matches.length === 0) return null;

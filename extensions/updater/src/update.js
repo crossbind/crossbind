@@ -33,28 +33,28 @@ const SMALL_ORDER_KEYS = [
 const isSmallOrder = (key) => SMALL_ORDER_KEYS.some((point) => key.subarray(0, 31).equals(point.subarray(0, 31)) && (key[31] & 0x7f) === point[31]);
 
 // Where a desktop app finds its updates, the key their signatures are checked with, and the version they are newer than:
-// package.json's, which semver orders. Null without app.updater.
+// package.json's, which semver orders. Null where the app lists no updater({ url, publicKey }), as github reads it.
 export function appUpdater(api) {
-    const { updater } = api.config.app;
-    if (updater === undefined) return null;
+    const updater = api.parametersOf('updater');
+    if (updater === null) return null;
     const keys = 'url and publicKey';
-    if (updater === null || typeof updater !== 'object' || Array.isArray(updater)) {
-        throw new Error(`crossbind: app.updater ${JSON.stringify(updater)} is no object of ${keys}, as { url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json', publicKey: '…' } is.`);
+    if (typeof updater !== 'object' || Array.isArray(updater)) {
+        throw new Error(`crossbind: updater(${JSON.stringify(updater)}) takes no object of ${keys}, as updater({ url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json', publicKey: '…' }) does.`);
     }
     const unknown = Object.keys(updater).filter((key) => !['url', 'publicKey'].includes(key));
-    if (unknown.length > 0) throw new Error(`crossbind: app.updater takes ${keys}; ${unknown.join(', ')} is none of them.`);
+    if (unknown.length > 0) throw new Error(`crossbind: updater() takes ${keys}; ${unknown.join(', ')} is none of them.`);
     const url = URL.canParse(updater.url) ? new URL(updater.url) : null;
     const isLocal = url?.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     // The host takes the address as a C string, as it is written, and the update's file from beside the manifest.
     if (!url || !(url.protocol === 'https:' || isLocal) || /[^\x21-\x7e]|["\\]/.test(updater.url) || url.pathname.endsWith('/')) {
-        throw new Error(`crossbind: app.updater.url ${JSON.stringify(updater.url)} is no https address of a manifest, as https://example.com/updates/<name>-{platform}-{arch}.update.json is; http serves localhost alone.`);
+        throw new Error(`crossbind: updater's url ${JSON.stringify(updater.url)} is no https address of a manifest, as https://example.com/updates/<name>-{platform}-{arch}.update.json is; http serves localhost alone.`);
     }
     const publicKey = Buffer.from(typeof updater.publicKey === 'string' ? updater.publicKey : '', 'base64');
     if (publicKey.length !== 32 || publicKey.toString('base64') !== updater.publicKey) {
-        throw new Error(`crossbind: app.updater.publicKey ${JSON.stringify(updater.publicKey)} is no Ed25519 public key, which \`crossbind app key updater\` prints.`);
+        throw new Error(`crossbind: updater's publicKey ${JSON.stringify(updater.publicKey)} is no Ed25519 public key, which \`crossbind app key updater\` prints.`);
     }
     if (isSmallOrder(publicKey)) {
-        throw new Error(`crossbind: app.updater.publicKey ${JSON.stringify(updater.publicKey)} is a key anyone can forge signatures for, which no key pair has. Use the one \`crossbind app key updater\` prints.`);
+        throw new Error(`crossbind: updater's publicKey ${JSON.stringify(updater.publicKey)} is a key anyone can forge signatures for, which no key pair has. Use the one \`crossbind app key updater\` prints.`);
     }
     const { version } = api.app;
     if (typeof version !== 'string' || !SEMVER.test(version)) {
@@ -68,7 +68,7 @@ export function appUpdater(api) {
 
 const publicKeyOf = (privateKey) => crypto.createPublicKey(privateKey).export({ format: 'der', type: 'spki' }).subarray(PUBLIC_DER.length);
 
-// A new key pair: the public key for app.updater.publicKey, the private one for CROSSBIND_UPDATER_PRIVATE_KEY.
+// A new key pair: the public key for updater's publicKey, the private one for CROSSBIND_UPDATER_PRIVATE_KEY.
 export function newUpdaterKey() {
     const { privateKey } = crypto.generateKeyPairSync('ed25519');
     return {
@@ -77,19 +77,17 @@ export function newUpdaterKey() {
     };
 }
 
-// The key a build signs updates with, or null without CROSSBIND_UPDATER_PRIVATE_KEY, or where a publisher's build removed
-// app.updater. It has to be the private half of app.updater.publicKey, or the app would refuse what it signs.
+// The key a build signs updates with, or null without CROSSBIND_UPDATER_PRIVATE_KEY. It has to be the private half of
+// updater's publicKey, or the app would refuse what it signs. A store whose build leaves out updater has none of this.
 export function updaterSigning(api, env = process.env) {
     if (!env[UPDATER_KEY]) return null;
     const updater = appUpdater(api);
-    const changes = api.publisherChanges;
-    if (!updater && changes && (changes.app === null || changes.app?.updater === null)) return null;
-    if (!updater) throw new Error(`crossbind: ${UPDATER_KEY} is set, but crossbind.config.js has no app.updater, which tells an app where its updates are.`);
+    if (!updater) throw new Error(`crossbind: ${UPDATER_KEY} is set, but updater() in crossbind.config.js names no url and publicKey, which tell an app where its updates are.`);
     const seed = Buffer.from(env[UPDATER_KEY], 'base64');
     if (seed.length !== 32) throw new Error(`crossbind: ${UPDATER_KEY} is no Ed25519 private key, which \`crossbind app key updater\` prints.`);
     const privateKey = crypto.createPrivateKey({ key: Buffer.concat([PRIVATE_DER, seed]), format: 'der', type: 'pkcs8' });
     if (!publicKeyOf(privateKey).equals(Buffer.from(updater.publicKey, 'base64'))) {
-        throw new Error(`crossbind: ${UPDATER_KEY} is not the private key of app.updater.publicKey, so the app would refuse the updates it signs.`);
+        throw new Error(`crossbind: ${UPDATER_KEY} is not the private key of updater's publicKey, so the app would refuse the updates it signs.`);
     }
     return { privateKey, version: updater.version };
 }
@@ -107,13 +105,13 @@ export function checkUpdate(api, { installers }) {
     updaterSigning(api);
     const needed = UPDATE_INSTALLERS[api.platform];
     if (!needed || !appUpdater(api) || installers.includes(needed)) return;
-    const updates = `a ${PLATFORM_NAMES[api.platform]} app with app.updater updates itself from what its ${needed} installer makes`;
-    if (api.config.app.without?.includes(needed)) throw new Error(`crossbind: ${updates}, which app.without leaves out: take ${needed} out of it, or remove app.updater.`);
+    const updates = `a ${PLATFORM_NAMES[api.platform]} app that lists updater() updates itself from what its ${needed} installer makes`;
+    if (api.config.without?.includes(needed)) throw new Error(`crossbind: ${updates}, which without leaves out: take ${needed} out of it, or updater out of extensions.`);
     // A publisher's build may narrow the installers its store takes.
     if (api.publisherChanges?.app?.installers !== undefined) {
-        throw new Error(`crossbind: ${updates}, which the publisher's build leaves out of app.installers: its build lists ${needed} too, or removes app.updater with { app: { updater: null } }.`);
+        throw new Error(`crossbind: ${updates}, which the publisher's build leaves out of app.installers: its build lists ${needed} too, or leaves out updater with { without: ['updater'] }.`);
     }
-    throw new Error(`crossbind: ${updates}, which app.installers leaves out: list ${needed} in it, or remove app.updater.`);
+    throw new Error(`crossbind: ${updates}, which app.installers leaves out: list ${needed} in it, or take updater out of extensions.`);
 }
 
 // The file a desktop app updates itself from, beside it: a macOS app as a zip, which keeps its signature and Apple's
@@ -131,7 +129,7 @@ function updateFile(api, app, arch, made) {
     return zip;
 }
 
-// With a key in the environment, the update a desktop app finds at app.updater.url, beside the app: its file, and after
+// With a key in the environment, the update a desktop app finds at updater's url, beside the app: its file, and after
 // it, as a publisher puts them up in this order, the manifest that gives its version, the file's name and its signature,
 // <name>-<platform>-<arch>.update.json. Without a key, none.
 export function makeUpdate(api, { app, arch, made }) {

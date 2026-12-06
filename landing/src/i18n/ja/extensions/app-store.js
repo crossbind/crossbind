@@ -5,8 +5,8 @@ export default {
         'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロードします。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'これはアプリのパッケージマネージャーでインストールし、アプリの `crossbind.config.js` に登録します：',
     Use: '使い方',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         'アップロードは iOS アプリを送り、次に macOS アプリを送ります。`-p` を付けると一方だけを送り、ストア名なしの `crossbind app upload -p ios` もこの拡張機能が担当します。`crossbind app store` は Apple のサイトでしか受け付けない項目を一覧表示し、`crossbind app store app-store --send` は、ビルドなしで `store/app-store` の掲載情報だけを、App Store Connect API キーを使って `package.json` の番号のバージョンに送ります。',
@@ -19,9 +19,6 @@ export default {
     Platforms: 'プラットフォーム',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Mac 上の Xcode でビルドする iOS アプリと、macOS 上でビルドしてアップロードする macOS アプリ。',
-    'Replace or leave out': '置き換えと除外',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "パブリッシャーを持つ `app-store` という名前の拡張機能がこれを置き換え、`crossbind.config.js` の `app: { without: ['app-store'] }` で除外できます。パブリッシャーが提供するものは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) にあります。",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         'ビルド前に必要なものと、足りないものをどう尋ねるかは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) に、App Sandbox で何が変わるかはその [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) のセクションにあります。',
 };

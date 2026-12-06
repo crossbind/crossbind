@@ -1,8 +1,18 @@
 <!-- GENERATED from docs/api/extensions.md by scripts/build-agent-skill.mjs. Do not edit. -->
 
-# App extensions
+# Extensions
 
-An app extension adds native code to an app (`target.runtimeEnv: 'app'`), which the app's host builds in. It can give:
+An extension is a package a project lists in `extensions` of its `crossbind.config.js`, called with its options.
+Everything a project builds with is one, of one role or more:
+
+- a library, which the project links, as `@crossbind/port-gdal` is ([Libraries](#libraries));
+- a package source, which gives a project the packages of another package manager, as `conan` gives ConanCenter's
+  ([Package sources](#package-sources));
+- a language, which builds the files of its endings, as `rust` builds `.rs` ([Languages](#languages));
+- an integration, which teaches `crossbind()` a tool, as a bundler ([Integrations](#integrations));
+- an app extension, which adds native code to an app (`target.runtimeEnv: 'app'`) that the app's host builds in.
+
+An app extension can give:
 
 - functions the page calls by name, and URLs its route serves the page;
 - files the app carries;
@@ -11,28 +21,28 @@ An app extension adds native code to an app (`target.runtimeEnv: 'app'`), which 
   asks for what it uses.
 
 A package of its own carries it, as [`@crossbind/extension-clipboard`](../../extensions/clipboard/README.md) carries the
-system clipboard's text on macOS, iOS, Android, Windows and Linux, which an app lists. An extension may also add a store
-the app is published to ([Publishers](#publishers)), what installs a desktop app ([Installers](#installers)) and
-commands of `crossbind app` ([Commands](#commands)). Two kinds of extension belong to no app: a package source, which
-gives any project the packages of another package manager ([Package sources](#package-sources)), and an integration,
-which teaches `crossbind()` a tool, as a bundler ([Integrations](#integrations)).
+system clipboard's text on macOS, iOS, Android, Windows and Linux, which an app lists. An app extension may also add a
+store the app is published to ([Publishers](#publishers)), what installs a desktop app ([Installers](#installers)) and
+commands of `crossbind app` ([Commands](#commands)). An extension names the extensions it needs, which come with it: one
+graph from the project's list, as [The graph](#the-graph) says.
 
-crossbind's own are packages of the same kind, in its repository's `extensions/`: the host's, `activities`, `back`, `dialog`,
-`files`, `instance`, `links`, `menu`, `page-dialogs`, `page-feel`, `page-files`, `page-downloads`, `page-drops`,
-`page-location`, `page-navigation`, `page-permissions`, `power`, `shell`, `shortcuts` and `updater`; the stores, `google-play`, `app-store`,
-`microsoft-store` and `github`; and the installers, `dmg`, `deb`, `tar-gz`, `nsis`, `zip` and `msix`. An app has them without installing or listing
-them, as `@crossbind/core-app-host` has them as its dependencies, and an app's extension takes the place of one, or of
-one of its roles, as [The host's own extensions](#the-hosts-own-extensions) says. The package source `conan` is
-crossbind's own too, and a dependency of `crossbind` itself, so every project has it, as are the integrations `vite`,
-`rollup`, `webpack` and `metro`. The React Native extension, which a React Native app installs for its native module,
-gives one as well.
+crossbind's own are packages of the same kind, in its repository's `extensions/`. The host's, `back`, `dialog`, `files`,
+`instance`, `links`, `menu`, `page-dialogs`, `page-feel`, `page-files`, `page-downloads`, `page-drops`, `page-location`,
+`page-navigation`, `page-permissions`, `power` and `shell`, and the installers, `dmg`, `deb`, `tar-gz`, `nsis`, `zip`
+and `msix`, an app has without installing or listing them, as `@crossbind/core-app-host` has them as its dependencies.
+An app installs and lists one to set its options, as `shell({ openPath: ['logs'] })`, and an app's extension takes the
+place of one, or of one of its roles, as [The host's own extensions](#the-hosts-own-extensions) says. The rest a project
+adds as it adds any other: `activities`, `shortcuts` and `updater`, which few apps use; the stores, `google-play`,
+`app-store`, `microsoft-store` and `github`; the package sources `conan` and `cargo`; and the language `rust`, which
+`cargo` brings. The integrations `vite`, `rollup`, `webpack` and `metro` are dependencies of `crossbind` itself. The
+React Native extension, which a React Native app installs for its native module, gives one as well.
 
 An extension names the version of this contract it is written for, as [Versions](#versions) says.
 
 ## Using an extension
 
 Install the package and list it in `crossbind.config.js`, which `crossbind add @crossbind/extension-clipboard` does with
-the project's package manager, then import its functions in the page:
+the project's package manager in a project of any kind, then import its functions in the page:
 
 ```js
 // crossbind.config.js
@@ -53,16 +63,18 @@ await initNative();
 await writeText('Copied from the app');
 ```
 
-Only the extensions `extensions` lists are built in, with the host's own, and nothing loads at run time. A build checks
-each one as the config loads, before anything compiles, and what the extensions give together, as their Info.plist
-keys and Android manifests, as it writes each platform's project (see [crossbind-config.md](./crossbind-config.md)), and sees the project's
-`paths.base` alone: a package linked in from beside the project, as a workspace's, takes `paths.base` set above both.
+Only the extensions `extensions` lists are built in, with those they bring and the host's own, and nothing loads at run
+time. An extension's options are its call's, as `clipboard()` takes none and `shell({ openPath: ['logs'] })` one. A
+build checks each one as the config loads, before anything compiles, and what the extensions give together, as their
+Info.plist keys and Android manifests, as it writes each platform's project (see
+[crossbind-config.md](./crossbind-config.md)), and sees the project's `paths.base` alone: a package linked in from
+beside the project, as a workspace's, takes `paths.base` set above both.
 [`new-extension.md`](../playbooks/new-extension.md) is the order of the work of writing one.
 
 ## Versions
 
 An extension names the versions of the contract it is written for: `contract: 1`, or a list, as `[1, 2]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `9`
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `10`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
@@ -96,6 +108,13 @@ did.
 Version 9 added an extension's [`doctor`](#doctor), which `crossbind doctor` runs, and changed nothing else: an
 extension written for 1 to 8 builds as it did, and one that gives a `doctor` names 9.
 
+Version 10 added [libraries](#libraries), an extension's own `extensions`, `platforms` and `features`, the
+[language](#languages) role to an extension a project lists, and to one a project lists its `reads`, its `holds` and the
+`parameters` of its call, which the app's other extensions read with the api's `parametersOf`; one that gives any of
+them names 10. It changed one thing for a package source: the packages a project declares to it are its call's, as
+`conan({ zlib: '1.3.2' })` declares them, where they were `packages.<name>` in `crossbind.config.js`, so a source
+written for 2 to 9 is updated to take them from its options.
+
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
 extension of the host's holds. A change that breaks an extension raises the oldest version too, so that an extension
@@ -114,7 +133,8 @@ The contract is what this page gives, with `<crossbind/extension.h>` and `<cross
 A package with:
 
 - `crossbind.extension.js`, whose default export is a function that gives the extension, as `crossbind.config.js`
-  lists it; its arguments are the extension's options, which the app sets;
+  lists it; its arguments are the extension's options, which the project sets, and its `package.json` names it as
+  `"crossbind": { "extension": "./crossbind.extension.js" }`, as `crossbind add` reads it;
 - the page's module, whose functions call the extension's by name, and its types;
 - the native sources, for every platform or for each;
 - a README of what it does on each platform.
@@ -162,11 +182,11 @@ The extension the function gives:
   Android, as [`app.links`](./app.md#the-apps-sites)' rules take them: an extension that declares them has native code
   there, and on the desktop calls `onOpenUrl` or not. Two owners of one entry stop the build, naming both.
 - `app.shortcutItems`: The quick actions of the app's icon whose taps the extension's native code gets through
-  `onShortcutItem` on iOS and Android, as [`app.shortcutItems`](./app.md#quick-actions)' rules take them: an extension
+  `onShortcutItem` on iOS and Android, as [Quick actions](./app.md#quick-actions)' rules take them: an extension
   that declares them has native code there, and on the desktop calls `onShortcutItem` or not. The app lists them beside
   its own, and two owners of one type stop the build, naming both.
 - `app.activityTypes`: The types of the user activities the extension's native code gets through `onUserActivity` on
-  iOS and macOS, as [`app.activityTypes`](./app.md#user-activities)' rules take them: an extension that declares them
+  iOS and macOS, as [User activities](./app.md#user-activities)' rules take them: an extension that declares them
   has native code there, and elsewhere calls `onUserActivity` or not. The app's Info.plist lists them beside the app's
   own, and two owners of one type stop the build, naming both.
 - `app.licenses`: The code of others the extension carries, which the app's license report lists beside the extension's
@@ -183,6 +203,20 @@ The extension the function gives:
 - `commands`: The commands it adds under `crossbind app`, as [Commands](#commands) says.
 - `packageSource`: The packages of another package manager it gives a project, as [Package sources](#package-sources)
   says.
+- `packages`, `combine`: The packages it declares to a package source of its name, as `conan({ zlib: '1.3.2' })` gives
+  them, and how that source merges the graph's declarations, as [Package sources](#package-sources) says.
+- `language`: The files of the endings it builds, as [Languages](#languages) says.
+- `library`, `features`: Its platform packages, of a library, and its optional parts, as [Libraries](#libraries) says.
+- `extensions`: A function that gives the extensions it needs, called as a config calls them, as
+  `extensions: () => [rust()]`: they come with it, as [The graph](#the-graph) says. Its package has each as a
+  dependency.
+- `platforms`: The platforms it builds for, of `wasm`, `wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl` and
+  `win32`. A build that `-p` asks for another stops, naming it and what brought it. Without it, every one, and a
+  library's those its packages are installed for.
+- `parameters`: What its call took that the app's other extensions read, as `updater({ url, publicKey })` gives github
+  the address its update goes to: a JSON value, which they read with the api's `parametersOf(name)`.
+- `reads`, `holds`: The options of the app it reads, by their paths in `app`, beside its call's, and the roles it holds
+  where they are more than its name, as [The host's own extensions](#the-hosts-own-extensions) says.
 - `doctor`: What `crossbind doctor` says of the extension's needs on this machine and in the project, as
   [Doctor](#doctor) says.
 
@@ -671,8 +705,8 @@ asks its pages' source with, and an extension a server of its own, from any thre
 ## Launches and links
 
 The host's `instance` keeps a desktop app to one instance through `onLaunch`, `onQuit` and `launchedAgain()`, where
-`app.singleInstance` asks for it (see [app.md](./app.md#one-instance)). An app sets `app.singleInstance` to `false` for
-an extension of its own to take the launches instead, with the same hooks, or lists one that takes the role
+`instance({ single })` asks for it (see [app.md](./app.md#one-instance)). An app lists `instance({ single: false })`
+for an extension of its own to take the launches instead, with the same hooks, or lists one that takes the role
 `instance`, in the host's place.
 
 An extension gets the links of a scheme of its own, as a sign-in's redirect, without the page:
@@ -701,9 +735,9 @@ The files of a type of its own reach an extension as the links of a scheme do, t
 On iOS and Android the https links of an extension's `app.links` reach its `onOpenUrl` beside its schemes'.
 
 A user activity of a type of its own reaches an extension on iOS and macOS through `onUserActivity`, as the links of a
-scheme do, and the host's `activities` holds those of `app.activityTypes` for the page as the event `user-activity`.
-The taps of a quick action of its own reach it on iOS and Android through `onShortcutItem`, and the host's `shortcuts`
-holds those of `app.shortcutItems` for the page as the event `shortcut-item`.
+scheme do, and `activities` holds those of `activities({ types })` for the page as the event `user-activity`. The
+taps of a quick action of its own reach it on iOS and Android through `onShortcutItem`, and `shortcuts` holds those of
+`shortcuts({ items })` for the page as the event `shortcut-item`.
 
 ## Notifications and push
 
@@ -908,10 +942,10 @@ POST loads only where the rule loads it by itself, and a page of another origin'
 any other origin, `page-navigation` decides it as a link: `load` sends it, `openOutside` opens it outside, and any
 other answer, or none in time, leaves the page where it is.
 
-The host's own `page-navigation` loads the origins `app.navigation.load` lists, opens any other link its user follows
-outside and refuses the rest. As the holder of `page-authentication` it takes neither authentications nor certificate
-errors, which the app then cancels and refuses. A page of another origin that loads gets no token, so it reaches none of the app's functions, nor reads any of
-its files.
+The host's own `page-navigation` loads the origins `pageNavigation({ load })` lists, opens any other link its user
+follows outside and refuses the rest. As the holder of `page-authentication` it takes neither authentications nor
+certificate errors, which the app then cancels and refuses. A page of another origin that loads gets no token, so it
+reaches none of the app's functions, nor reads any of its files.
 
 ## Downloads
 
@@ -1190,22 +1224,25 @@ Each is a package of the repository's `extensions/`, `@crossbind/extension-<name
 finds them through it, as `pnpm` shows them to the host alone. The host's `package.json` is the one list of them, with its
 `js/app.js` and `app.d.ts`, which put together what each gives the page. Each says the rest of itself in its own
 `crossbind.extension.js`: `holds`, the roles it holds where they are more than its name; `reads`, the options of the app it
-reads, by their paths in `app`; and `fromApp`, which takes them, and leaves out of an app one that has nothing to do there.
+reads, by their paths in `app`, where it reads any; and `fromApp`, which takes them, or its call's, and leaves out of an
+app one that has nothing to do there. An app sets one's options by installing its package and listing it with them, as
+`crossbind add @crossbind/extension-shell` lists `shell()`, whose call then takes `{ openPath: ['logs'] }`: the one
+listed takes the place of the host's, saying nothing, as it is the same.
 
 The page calls them through `crossbind/app`, whose functions serve any extension that holds their role. An app's bundler
 plugin takes it from the host: `crossbind/app/core`'s functions, with what each package's `page.js` gives. A TypeScript page
 reads its types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`'s.
 
-`app.without` leaves out those it names, of every kind, with their commands, stores and installers:
+`without` leaves out those it names, of every kind, with their commands, stores and installers:
 
 ```js
 // crossbind.config.js
-export default { app: { without: ['menu', 'power'] } };
+export default { without: ['menu', 'power'] };
 ```
 
-A page that calls one of their functions then hears that the app has no such function. A name that is none of crossbind's
-own stops the build, and so does one whose option the app's config sets to something, as `without: ['updater']` with
-`app.updater`, as nothing would honor it. An extension may still take a role of one it leaves out.
+A page that calls one of their functions then hears that the app has no such function. One whose option the app's config
+sets to something stops the build, as `without: ['links']` with `app.urlSchemes`, as nothing would honor it. An
+extension may still take a role of one it leaves out.
 
 Each of the host's own extensions holds roles, which an app's extension takes with `replaces`: `menu` holds `menu`,
 `tray` and `notification`, `page-navigation` holds `page-navigation` and `page-authentication`, and each other one the
@@ -1226,9 +1263,9 @@ export default function acmeTray() {
 Windows shows a notification as a balloon of a tray icon, so where an app's extension takes `tray` alone, the host's
 `notification.show()` shows an icon of the app's of its own beside that extension's until the notification goes; one
 that takes both shows them from its own. Two extensions that take one role stop the build, and one that takes several
-takes each, as `['page-navigation', 'page-downloads']`. An extension in a role's place gets its own options alone, as `crossbind.config.js` lists it or
-its `fromApp` gives them, and the host's `fromApp` does not run, so that the app's options the host's took, as `app.navigation` is `page-navigation`'s and
-`app.updater` the `updater`'s, are its own to read, and it reads the app's id with `appId()`.
+takes each, as `['page-navigation', 'page-downloads']`. An extension in a role's place gets its own options alone, as
+its call takes them or its `fromApp` gives them, and the host's `fromApp` does not run, so that the app's options the
+host's read, as `app.urlSchemes` is `links`', are its own to read, and it reads the app's id with `appId()`.
 
 An extension named as one of the host's own takes its place with the roles it held, saying so at each build, as a later
 crossbind may add one of a name an app has already. One named as a role that another of the host's holds, as `tray`, stops
@@ -1242,8 +1279,7 @@ the build.
 - `dialog`: `dialog.open`, `dialog.save` and `dialog.message`, with the page's options; `dialog.message` for pages of
   the role `project` as well, as [Origins](#origins) tells.
 - `shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with
-  `{ path }`.
-- `updater`: `updater.check` and `updater.install`, with none.
+  `{ path }`, in the places `shell({ openPath })` names.
 - `menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`,
   which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options,
   `tray.remove` with none, and `notification.show` with the page's options; it sends the page The events of
@@ -1254,21 +1290,25 @@ the build.
   `open-url`, `{ url }`, as [Links](./app.md#links) tells.
 - `files`: `onOpenFiles`, for the files of `app.fileTypes` and of a type no extension owns; it sends the page The held
   event `open-files`, `{ paths }`, as [Files](./app.md#files) tells.
-- `activities`: `activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `{ types }`, the types
-  of `app.activityTypes`, as its options, and `onUserActivity`, for the user activities of those types; it sends the
-  page The held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](./app.md#user-activities)
-  tells.
-- `shortcuts`: `onShortcutItem`, for the taps of the quick actions of `app.shortcutItems`; it sends the page The held
-  event `shortcut-item`, `{ type }`, as [Quick actions](./app.md#quick-actions) tells.
-- `instance`: `onLaunch` and `onQuit`, with `launchedAgain()`.
+- `instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.
 - `page-dialogs`, `page-permissions`, `page-files`: The hooks of [the page's requests](#the-pages-requests).
 - `page-navigation`, holding `page-navigation` and `page-authentication`: The hooks of [Navigation](#navigation), with
-  `app.navigation` as its options.
+  `pageNavigation({ load })` as its options.
 - `page-downloads`: The hook of [Downloads](#downloads).
 - `page-drops`: The hook of [Drops](#drops); it sends the page The event `drop`, `{ paths, x, y }`.
 - `page-feel`: `onWindow`, or on Android `onCreate`, where it has the page behave as [How the page
   behaves](./app.md#how-the-page-behaves) tells.
 - `page-location`: `onWindow`, where it gives a macOS page its `navigator.geolocation`, and `askPagePermission()`.
+
+crossbind's `activities`, `shortcuts` and `updater` are no host's: an app that uses one adds its package, as
+`crossbind add @crossbind/extension-updater`, and lists it with its options.
+
+- `activities`: `activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })`
+  as its options, and `onUserActivity`, for the user activities of those types; it sends the page The held event
+  `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](./app.md#user-activities) tells.
+- `shortcuts`: `onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page The held
+  event `shortcut-item`, `{ type }`, as [Quick actions](./app.md#quick-actions) tells.
+- `updater`: `updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.
 
 ## The page side
 
@@ -1420,7 +1460,7 @@ store `app.stores` names, as a release does.
 - `ios`: `{ project }`: the Xcode project, which a store archives.
 - `macos`, `linux`, `windows`: `{ apps }`, one `{ app, arch, installers }` for each arch: the app, and what each
   installer that made any made, as `[{ name: 'dmg', files: ['…/demo.dmg'] }]`, in the order they ran. Where
-  `app.updater` and its key made an update, `updater`'s files are its file and its manifest, the file one that an
+  `updater()` and its key made an update, `updater`'s files are its file and its manifest, the file one that an
   installer before it made on Linux and Windows.
 
 ## Installers
@@ -1478,12 +1518,12 @@ and a publisher's `build` may narrow them for its own build, as `{ app: { instal
 that takes a package. Those with `isLast` run after the others, whatever it names. A name that is no installer stops the
 build. The build's output gives each one's files to the publishers, in the order they ran.
 
-A Linux or Windows app with `app.updater` updates itself from an installer's first file: a Linux app from `tar-gz`'s,
-which it unpacks with tar, and a Windows app from `nsis`'s, a setup program it runs with `/S /UPDATE /D=<its folder>`.
-Its build takes that installer: one where `app.installers` leaves it out stops, naming it; an extension's installer in
-its place makes a file of the same kind. A macOS app's update is a zip of its own. `updater` makes the update last, with
-the key `CROSSBIND_UPDATER_PRIVATE_KEY` gives, beside the app: its file, and `<name>-<platform>-<arch>.update.json`, the
-manifest that signs it. Without the key it makes none.
+A Linux or Windows app that lists `updater()` updates itself from an installer's first file: a Linux app from
+`tar-gz`'s, which it unpacks with tar, and a Windows app from `nsis`'s, a setup program it runs with
+`/S /UPDATE /D=<its folder>`. Its build takes that installer: one where `app.installers` leaves it out stops, naming it;
+an extension's installer in its place makes a file of the same kind. A macOS app's update is a zip of its own. `updater`
+makes the update last, with the key `CROSSBIND_UPDATER_PRIVATE_KEY` gives, beside the app: its file, and
+`<name>-<platform>-<arch>.update.json`, the manifest that signs it. Without the key it makes none.
 
 ## Commands
 
@@ -1538,7 +1578,7 @@ keys: {
             // makes the pair and prints where each half goes
         },
         state(api) {
-            return [api.config.app.updater?.publicKey ? 'app.updater.publicKey in crossbind.config.js' : 'none yet'];
+            return [api.parametersOf('updater')?.publicKey ? "updater's publicKey in crossbind.config.js" : 'none yet'];
         },
     },
 },
@@ -1552,15 +1592,92 @@ keys: {
 A name `crossbind app key` has already, `upload` or another extension's, stops `crossbind app` in the project, naming
 both, and an extension that takes the place of one of crossbind's own takes the place of its keys too.
 
+## Libraries
+
+A library is an extension whose `library` names its platform packages: what a build links for each platform, its
+headers, archives and the licenses of what it carries, built as a port builds them. `@crossbind/port-gdal` is one:
+
+```js
+// crossbind.extension.js
+import conan from '@crossbind/extension-conan/crossbind.extension.js';
+
+export default function gdal(options) {
+    return {
+        name: 'gdal',
+        contract: 10,
+        root: import.meta.dirname,
+        library: {
+            platforms: {
+                wasm: '@crossbind/port-gdal-wasm',
+                android: '@crossbind/port-gdal-android',
+                ios: '@crossbind/port-gdal-ios',
+            },
+        },
+        features: {
+            default: ['curl'],
+            jpeg2000: {
+                extensions: () => [conan({ openjpeg: '2.5.3' })],
+                getBuildParams: (target, depPaths) => [
+                    '-DGDAL_USE_OPENJPEG=ON',
+                    `-DOPENJPEG_LIBRARY=${depPaths.openjp2.lib}`,
+                ],
+            },
+            curl: { getOffBuildParams: () => ['-DGDAL_USE_CURL=OFF'] },
+        },
+        ...(options === undefined ? {} : { options }),
+    };
+}
+```
+
+- `library.platforms`: The platform package of each platform it builds, by its npm name, or `library.package`, one
+  package serving every platform. Its `package.json` names it in `"crossbind": { "extension": … }`, as any extension's
+  does.
+- What a platform package links is what its `package.json` lists among its `dependencies` that has a crossbind config:
+  pnpm installs and builds them in that order ([ADR-0002](../adr/0002-pnpm-topological-build-order.md)), and
+  the graph brings each one's library. A linked package outside the range the one that links it was built against is
+  said in a line, naming what to rebuild.
+- `crossbind add @crossbind/port-gdal` installs the library and its platform packages for the project's platforms: an
+  app's web build and those it builds, else every platform but the desktop ones and WASI, which `-p` adds, as
+  `crossbind add @crossbind/port-gdal -p wasm,darwin`. A library builds the platforms its packages are installed for:
+  a build `-p` asks for another stops, naming the package to install.
+- `features`: Its optional parts. `default` lists those its prebuilts are built with; each other key names one, with
+  `extensions`, a function that gives what it brings, as a source with the packages it needs, `getBuildParams(target,
+  depPaths)`, the params that build the library with it, and `getOffBuildParams`, those that build it without one of
+  `default`. A project turns them on and off in the library's call, as `gdal({ features: ['jpeg2000'] })` or
+  `gdal({ features: { jpeg2000: true, curl: false } })`: a library whose features the graph asks otherwise than its
+  prebuilt is built builds from source in the project, once, with what every declarer asked for, and says so. One that
+  any declarer asks on stays on, said in a line. A feature the library's author left out the project defines in
+  `overrides.<name>.features` with the same keys and turns on in the call, said at each build, and over the library's
+  own where the library defines one of that name.
+- A library's call takes `features` alone. Its own `crossbind.config.js`, with the `extensions` its own build lists,
+  serves that build: a project that links it reads its descriptor.
+
+## The graph
+
+The extensions a build has are a graph from the project's list: each brings those its descriptor's `extensions` give,
+and a library those its platform packages link, breadth first. Its rules:
+
+- One extension of a name: the project's own listing wins, and a name it lists twice stops the build. Others of one
+  package are one, the highest version, which a line says where they differ; two packages that give one name stop the
+  build unless the project lists the one to use. The package manager's `overrides` forces an older one.
+- Extensions that bring each other stop the build, naming the way round: a static link has no order for them.
+- `without` leaves out those it names, wherever the graph reaches them, and `overrides` changes how a library builds:
+  both are read in the project being built alone. In a library's own build, one that changes a dependency is said, and
+  stops the build npm runs before publishing (`prepublishOnly` or `prepack`), which would publish what was never tested.
+- What the graph declares to a package source is merged, as [Package sources](#package-sources) says, and the features
+  it asks of a library, as [Libraries](#libraries) says.
+
+An extension that brings another has its package as a dependency, as `cargo` has `rust`, so that it installs with it.
+
 ## Package sources
 
 An extension's `packageSource` gives a project the packages of another package manager: the project declares them and
 imports their headers, and crossbind installs them with the source's tool for each target of a build, checks what the
-tool reports and links them like a port. crossbind's own `conan` is one, for ConanCenter's packages
-([conan.md](./conan.md)); `crossbind` has it as a dependency, so a project has it without installing or listing it. A
-source needs no app, so every kind of project takes one, and one `extensions` lists under the name of crossbind's own
-takes its place. It names `contract: 2`, the version that added package sources. `crossbind add` adds to an app only: a
-project of another kind installs a source's package with its package manager and lists it in `extensions` itself.
+tool reports and links them like a port. crossbind's own are `conan`, for ConanCenter's packages
+([conan.md](./conan.md)), and `cargo`, for crates.io's ([rust.md](./rust.md)), which a project adds as any extension,
+`crossbind add @crossbind/extension-conan`, and calls with its packages. A source needs no app, so every kind of project
+takes one. It names `contract: 2`, the version that added package sources, or later: one whose call takes packages
+names 10, as [Versions](#versions) says.
 
 The extension's `name` is the source's: one word of lowercase letters and digits, and none that means something
 already, which a build names: an import scheme of a bundler or a runtime, as `node`, `npm` or `bun`, a folder of
@@ -1568,30 +1685,39 @@ crossbind's, or a device's name on Windows. All that is the source's goes by it,
 
 | What | Where |
 |---|---|
-| The packages a project declares | `packages.conan` in `crossbind.config.js` |
+| The packages a project declares | `conan({ … })` in `crossbind.config.js`, and in the descriptors of the libraries and extensions that need them |
 | An import of a package's header | `conan:<package>/<header>` |
 | The versions it resolved | `conan.lock`, beside `crossbind.config.js` |
 | What a build staged, its logs and the editor's types | `.crossbind/conan/` |
 | Its store, which every project of the machine shares | `~/.crossbind/cache/conan/`, and `~/.crossbind/cache/conan-local/` where its tool runs on the machine itself |
 
-`packages` takes a source's packages under the source's name, beside the crates of crossbind's own `cargo`
-([rust.md](./rust.md)), and no other name: one that is neither stops the config as it loads, where a misspelt one would
-be left unread. So does `<name>Dependencies`, where `conan`'s packages and cargo's crates were declared once, with where
-they are declared now. A dependency's own `packages` are not read: a package installs nothing for the project that
-depends on it.
+A header imported by a scheme no extension of the project takes, as `conan:zlib/zlib.h` where conan is not listed, stops
+the build, naming `@crossbind/extension-<scheme>`, crossbind's own where it has one; an import of a JS module by a scheme,
+as `virtual:`, is the bundler's.
+
+The packages are the source's call's: its function takes them and gives them back as the extension's `packages`. A
+library or an extension declares its own the same way, as `gdal`'s feature `jpeg2000` brings
+`conan({ openjpeg: '2.5.3' })`, and the source gets what the whole graph declares to it, one entry a package. Where two
+declarers ask for one package otherwise, the source's `combine(pkg, declarations)` settles it from each declaration,
+`{ spec, via, isRoot }`, where `via` names the declarer and `isRoot` is true for the project's own, and what it throws
+stops the build: `conan` takes the project's own where it declares the package, else the highest version where the
+options agree, and `cargo` the project's version, else the highest one caret meets, with every feature any declarer
+turns on. A source without `combine` takes the project's, and stops the build where the project declares none, naming
+each declarer. Each settled package is said in a line. The `packages` key of `crossbind.config.js` and
+`crossbind.overrides.js` are no longer read, and stop the config as it loads, naming where they go now.
 
 ```js
-// crossbind.extension.js
-export default function acme() {
+// crossbind.extension.js, which a project lists as acme({ zlib: '1.3.2' })
+export default function acme(packages) {
     return {
         name: 'acme',
-        contract: 2,
+        contract: 10,
         root: import.meta.dirname,
+        ...(packages === undefined ? {} : { packages }),
         packageSource: {
-            // packages: { acme: { zlib: '1.3.2' } }
             check(declared = {}) {
                 const bad = Object.entries(declared).find(([, version]) => typeof version !== 'string');
-                if (bad) throw new Error(`crossbind: packages.acme.${bad[0]} needs a version such as '1.3.2'.`);
+                if (bad) throw new Error(`crossbind: acme({ ${bad[0]} }) needs a version such as '1.3.2'.`);
                 return { ...declared };
             },
             install(api, { dependencies, toolchain }) {
@@ -1608,10 +1734,11 @@ export default function acme() {
 }
 ```
 
-- `check(declared)`: Takes what the project's `packages.<name>` holds, undefined where it has none, and returns the
-  packages to install: a map of package names to what each asks for, in plain JSON. A package's name is of lowercase
-  letters, digits and `_ + . -`, the first of them a letter, a digit or `_`, which crossbind checks; what each asks for
-  is the source's to check, as a version its tool would take for an option. What it throws stops the config as it loads.
+- `check(declared)`: Takes what the graph declares to the source, settled, undefined where nothing declares any, and
+  returns the packages to install: a map of package names to what each asks for, in plain JSON. A package's name is of
+  lowercase letters, digits and `_ + . -`, the first of them a letter, a digit or `_`, which crossbind checks; what each
+  asks for is the source's to check, as a version its tool would take for an option. What it throws stops the config as
+  it loads.
 - `install(api, { dependencies, toolchain, lock })`: Installs one target's packages with the source's tool and returns
   `{ packages, lock }`, or a promise of it. `dependencies` is what `check` returned, `toolchain` what crossbind builds
   the target with, and `lock` the text of `<name>.lock`, or null without one. The `lock` it returns is the text
@@ -1633,8 +1760,8 @@ The `toolchain` is what crossbind builds the target's own archives with, which a
 the same module:
 
 - `platform`, `arch`, `runtime`: The target: `wasm`, `android`, `ios`, `linux`, `linuxmusl`, `darwin` or `win32`, its
-  architecture as crossbind names it, and `st` or `mt`. A build that would also build for WASI stops while a source's
-  packages are declared.
+  architecture as crossbind names it, and `st` or `mt`. A source names the platforms it builds in its `platforms`, as
+  `conan` names every one but `wasi`: a build that `-p` asks for another stops before anything installs.
 - `cppStandard`: The C++ standard the project's own sources compile as, `'20'`.
 - `flags`: What every archive of the target compiles and links with, as `-fwasm-exceptions`, `-pthread` and `-fPIC`.
 - `compilers`: `{ c, cpp }`, and `rc` on Windows, as the image or the machine has them. None on iOS, where Xcode's are
@@ -1703,6 +1830,90 @@ true, and elsewhere takes an image of your own that has it, which `DOCKER_IMAGE_
 directory, not the project. The editor's types of a source's imports are ambient modules under
 `.crossbind/<name>/types/`: `@crossbind/typescript-config` includes `conan`'s, and a project with another source adds
 that folder to its own `include`.
+
+## Languages
+
+An extension's `language` lets a project import files of another language as it imports C and C++ headers. crossbind
+asks the language what a file gives JavaScript, links what the language builds into the module with the project's own
+native code, and adds the adapter of its flat binding ABI, through which the language's code registers what it binds,
+once to every link of a language that speaks it. crossbind's own `rust` is one ([rust.md](./rust.md)), which a project
+that uses Rust adds. [`e2e/language-toy`](../../e2e/language-toy/) holds a made-up one, `toy`, a language of functions
+of ints, which its project lists from a folder of its own: a start for another. A language needs no app, so every kind
+of project takes one. It names `contract: 10`, the version that opened the role to an extension a project lists.
+
+```js
+// crossbind.extension.js
+import language from './language.js';
+
+export default function toy() {
+    return { name: 'toy', contract: 10, root: import.meta.dirname, language };
+}
+```
+
+A language gives `name`, `files`, `schemes`, `surface` and `link`; what else it leaves out does nothing.
+
+- `name`: its extension's.
+- `files`: the endings of its files, as `['toy']`, each a word of lowercase letters and digits. An import of such a file
+  is the language's, and two languages of one ending stop the config, which `without` settles. A language may take an
+  ending crossbind builds as C and C++ otherwise, as `h`: every import of such a file is then the language's, and a
+  build says so in a line.
+- `schemes`: the schemes of its imports, as Rust's `cargo:`, or none; one that is a package source's name stops the
+  config. `resolve(specifier, { config })` gives the file an import of one names.
+- `abi`: the version of crossbind's flat binding ABI its code speaks, as `1`. crossbind takes any up to its own and
+  stops on a newer one, saying to update crossbind.
+- `connect(api)`: the [language api](#the-language-api), once a project's state loads.
+- `scan(config)`: runs as the state loads, before a bundler starts, for what a resolver has to find made, as Rust's
+  crate markers.
+- `surface(file, { config })`: the names a file gives JavaScript, which its module exports. The language may write here
+  what its link takes, as toy writes the C of a `.toy` file.
+- `link(target, { config, depends })`: what the final link of a target takes of the language: `{ isPresent: false }`,
+  or `{ isPresent: true, archives, whole, keep, wasmFlags, stack, sources, systemLibs }`, the archives it built, the
+  libraries of them to load whole and the symbols to keep of the rest, flags of a wasm link, the stack its code needs,
+  as `'1MB'`, or null, `sources(kind)`, files the link compiles with the target's own compiler, `kind` `'wasm'` or
+  `'native'`, and the system libraries it links.
+- `prepare(targets)`: runs before a build's dependencies build, as Rust readies its sysroot.
+- `inputs({ roots, cache, runtime })`: the files a cached result of the language is made from, for a build outside
+  crossbind's own steps, as React Native's Xcode build: its files under `roots`, what it wrote in the `cache` folder,
+  and with `runtime` its runtime's.
+- `tool(role)`: the tool its steps run in a container of a platform image's role, as `{ name, pin, root, bins,
+  isNeededBy(config) }`: `pin` is `api.toolPin(name, table)` of the extension's own digest table, which a step's
+  container mounts read-only at `root`, its `bins` first on `PATH`. The table names in `builtFor` the toolchains of the
+  platform images it was built for, as `{ "emscripten": "6.0.13" }`, or `{}` for none: a build stops before it mounts
+  the tool where crossbind's images hold others, or where crossbind names its own and the table none.
+- `containerMounts()`: what a container a developer keeps (`RUNNER=DOCKER_EXEC`) mounts for the language, each
+  `{ source, target }`.
+- `licenses(platform, api)`, `missingTexts(rows)` and `notices`, `{ dir, script(dir) }`: the license rows of what the
+  language links, the rows whose texts it adds, and the notices it copies beside a build.
+
+A language that builds packages of its own, as Rust a crate published as a prebuilt, gives `isPackage(options)`, true
+for the options of its call that make a project such a package, as `rust({ crate: '.' })`'s, and the package's steps:
+`buildPackage(target, libdir)`, `packageSkip(target)`, the line a build says for a target it builds none for, or null,
+`stampPrebuilt(libdir, target)` and `isPrebuiltStale(dir, target)`, what a prebuilt was built against and whether a
+project builds it again, `linkMode(pkg)` and `keepSymbol(lib)`, how a link takes its archive, `runtime`, the name of
+what its prebuilts are built against, `entry(pkg)`, the file a bare import of the package is, and `serverOnly`, what of
+its build stays on a remote runner.
+
+The flat binding ABI is `crossbind_embind.h`, which reads as C and as C++: the functions that register with the
+module's runtime a function, a class and its members, a value object, a constant, an enum, an optional and a smart
+pointer, one that raises an error, and the ids of the primitive types. A language's code includes it
+from `api.embindAbi.include`, the folder of the header crossbind holds, or from a copy beside the files it generates,
+which a container reaches where it reaches the project: a container sees `paths.base` alone. It calls
+`crossbind_embind_abi_v1()`, the marker of the version it speaks, which a link with no adapter of that version fails at,
+then registers what it binds from `crossbind_embind_register_bindings(init)`. The versions add to each other: a
+function, once in the header, never changes.
+
+The repository's conformance kit (`e2e/conformance`, not published) has the section a language runs, `language`: four
+functions of ints, `add`, `mul`, `square` and `answer`, called on each runtime, and a call short of an argument refused.
+`e2e/language-toy` runs it on wasm and in the Node-API addons of Linux, Windows and macOS.
+
+### The language api
+
+`connect(api)` gives the language `config`, the project's as it stands, and crossbind's services: `logger`,
+`writeIfChanged`, `findFiles`, `appSourceFiles`, `getContentHash`, `getFileHash`, `EXCLUDED_DIRS`, `cacheDir`,
+`withDirLock`, `fetchOciLayer`, `HOST_BUILT_PLATFORMS`, `TARGETS`, `targetPathOf`, `isCopyleft`, `toolchainNoticesDir`;
+for tool images `toolPin`, `toolImage`, `toolsRunArgs`, `copyToolFolder`, `imageRoleFor` and `imageOf`; where a step
+runs, `runnerOf(target)`, `hostPathOf(containerPath, mounts)` and `runTool(target, options)`; and `embindAbi`,
+`{ version, include }`, the ABI's version and the folder of its header.
 
 ## Integrations
 
@@ -1882,7 +2093,7 @@ export default function acme() {
         doctor(api) {
             if (api.config.packages?.acme === undefined) return [];
             const { status, stdout } = spawnSync('acme', ['--version'], { encoding: 'utf8' });
-            return status === 0 ? [{ ok: stdout.trim() }] : [{ fail: 'acme-tool installs the packages of packages.acme: brew install acme-tool.' }];
+            return status === 0 ? [{ ok: stdout.trim() }] : [{ fail: 'acme-tool installs the packages of acme({ … }): brew install acme-tool.' }];
         },
         packageSource: { /* ... */ },
     };
@@ -1892,7 +2103,7 @@ export default function acme() {
 ```text
 This project (demo)
   ✓ crossbind.config.js loads
-  ✗ acme: acme-tool installs the packages of packages.acme: brew install acme-tool.
+  ✗ acme: acme-tool installs the packages of acme({ … }): brew install acme-tool.
 ```
 
 - `api.project`: The project's `root` and `name`.
@@ -1932,6 +2143,9 @@ extension and its run, and frozen. A package source's steps get [their own](#pac
   `app.encryption` or `app.privacy` into it once the user says yes on a terminal, and fails without one. A value the
   build would refuse fails with `isInvalid` set, for the publisher to ask again; one the config sets already is the
   user's to change.
+- `parametersOf(name)`: What the call of the extension of that name took that it gives as its `parameters`, as
+  `updater({ url, publicKey })` gives github the address its update goes to: a frozen copy, or null where the config
+  lists no such extension or its call took none.
 - `publisherChanges`: An installer's: the changes a publisher's `build` made to this build's config, as its JSON merge
   patch, or null.
 - `log(text)`, `warn(text)`: A line of crossbind's output.

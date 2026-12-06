@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-sqlite3": "workspace:^",
-        "@crossbind/port-sqlite3-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

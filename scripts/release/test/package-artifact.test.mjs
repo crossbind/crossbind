@@ -93,6 +93,8 @@ test('the packages crossbind is published with are installed from the tarballs b
     }
 });
 
+const COMPANIONS = { '@crossbind/core-embind-jsi': '^9.9.9-beta.40' };
+
 test('crossbind is packed with the packages of the workspace it depends on beside it', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
     const artifactDirectory = path.join(root, 'artifacts');
@@ -110,11 +112,13 @@ test('crossbind is packed with the packages of the workspace it depends on besid
             dependencies: { '@crossbind/extension-conan': 'workspace:*', upath: '^2.0.1' },
             // npm leaves out an optional dependency it cannot get, and this one installs on a Mac alone.
             optionalDependencies: { '@crossbind/bridge-tools': 'workspace:*' },
+            crossbind: { companions: COMPANIONS },
         }),
     );
     const packed = [];
     const run = (command, args) => {
-        if (command === 'tar') return JSON.stringify({ name: fs.readFileSync(args[1], 'utf8'), version: '9.9.9-beta.41' });
+        if (command === 'tar')
+            return JSON.stringify({ name: fs.readFileSync(args[1], 'utf8'), version: '9.9.9-beta.41', crossbind: { companions: COMPANIONS } });
         const folder = path.relative(root, args[1]).split(path.sep).join('/');
         const filename = path.join(args.at(-1), `${names[folder].replace('@', '').replace('/', '-')}-9.9.9-beta.41.tgz`);
         fs.writeFileSync(filename, names[folder]);
@@ -130,6 +134,41 @@ test('crossbind is packed with the packages of the workspace it depends on besid
         assert.throws(
             () => packCrossbind({ root, artifactDirectory, workspace: [], run }),
             /depends on @crossbind\/extension-conan of the workspace/,
+        );
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+// A field of crossbind's own, which pnpm pack leaves as it is: a build checks each companion against it.
+test("crossbind's tarball names a caret range of each companion its source names, or is refused", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-package-artifact-test-'));
+    const artifactDirectory = path.join(root, 'artifacts');
+    fs.mkdirSync(path.join(root, 'core', 'crossbind'), { recursive: true });
+    fs.writeFileSync(
+        path.join(root, 'core', 'crossbind', 'package.json'),
+        JSON.stringify({
+            name: 'crossbind',
+            version: '9.9.9-beta.41',
+            crossbind: { companions: { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/core-app-host': '^9.9.9-beta.41' } },
+        }),
+    );
+    const packWith = (companions) => (command, args) => {
+        if (command === 'tar') return JSON.stringify({ name: 'crossbind', version: '9.9.9-beta.41', crossbind: { companions } });
+        const filename = path.join(args.at(-1), 'crossbind-9.9.9-beta.41.tgz');
+        fs.writeFileSync(filename, 'crossbind');
+        return JSON.stringify({ name: 'crossbind', version: '9.9.9-beta.41', filename });
+    };
+    try {
+        const ranges = { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/core-app-host': '^9.9.9-beta.41' };
+        assert.doesNotThrow(() => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith(ranges) }));
+        assert.throws(
+            () => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith({ '@crossbind/core-embind-jsi': '^9.9.9-beta.40' }) }),
+            /crossbind-9\.9\.9-beta\.41\.tgz: crossbind\.companions names no caret range of @crossbind\/core-app-host/,
+        );
+        assert.throws(
+            () => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith({ ...ranges, '@crossbind/core-app-host': 'workspace:^' }) }),
+            /names no caret range of @crossbind\/core-app-host/,
         );
     } finally {
         fs.rmSync(root, { recursive: true, force: true });

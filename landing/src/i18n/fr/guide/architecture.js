@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'la machine',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'la toolchain cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'L’image d’outils de Rust à côté de celle de la plateforme\u202f; l’hôte pour iOS et macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker\u202f; sur un Mac, la toolchain cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker ne voit rien au-dessus du dossier du projet\u202f; dans un monorepo, définissez `paths.base` ([Configuration](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Cache et recompilations',
@@ -65,8 +66,8 @@ export default {
         'Restreindre les cibles compilées\u00a0: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flags et données par cible, de façon déclarative\u00a0: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'À l’échelle du projet\u00a0: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'À l’échelle du projet\u00a0: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Création de paquets\u00a0: les hooks de `crossbind.build.js` – récupération des sources, correctifs, paramètres de build, bibliothèques supplémentaires.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

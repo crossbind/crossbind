@@ -8,8 +8,8 @@ export default {
         "JavaScript ortamı olmayan programlar için crossbind, `main()` fonksiyonunuzu ve kullandığı portları macOS, Linux ve Windows için native bir programa ya da wasmtime için bir WASI komutuna bağlar. {count} portun komut satırı araçlarını doğrudan npm'den çalıştırabilir ya da portların arşivlerini kendi derlemenize bağlayabilirsiniz.",
     'Native executables':
         'Native programlar',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
-        '`-e native`, `src/native` içindeki `main(int, char**)` fonksiyonunu bir programa bağlar. Bir port, derlediğiniz her platform için bir tane olmak üzere masaüstü paketleriyle katılır:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native`, `src/native` içindeki `main(int, char**)` fonksiyonunu bir programa bağlar. Bir port, masaüstü paketleriyle katılır; derlediğiniz platformlar için bunları `crossbind add -p` kurar:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '`dist/<name>.linux-<arch>` yazar. glibc 2.28 ya da sonrasında çalışır ve yalnızca libc, libm, libdl, libpthread ve libgcc_s gerektirir.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -24,14 +24,14 @@ export default {
         'Kendi arşiviniz bütünüyle bağlanır; bir portun arşivinden yalnızca `main` fonksiyonunun ulaştıkları kalır.',
     "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Bir portun verileri, örneğin `GDAL_DATA` ve `proj.db`, `dist/data` içine kopyalanır, ama programı oraya yönlendiren bir şey yoktur: çalıştırmadan önce `GDAL_DATA` ve `PROJ_DATA` değişkenlerini belirleyin.',
-    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
-        "`-e node,native`, eklentiyi ve programı aynı arşivlerden üretir. Bir Rust paketi (`export.type: 'cargo'`) program üretmez.",
+    '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-e node,native`, eklentiyi ve programı aynı arşivlerden üretir. Bir Rust paketi (`rust({ crate })`) program üretmez.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         "Bir program araç zinciri kodu da taşır: Linux ve Windows'ta LLVM'in C++ çalışma zamanı, Windows'ta mingw-w64 çalışma zamanının parçaları ve musl derlemesinde musl'ın C kütüphanesi. `npx crossbind licenses --platform <platform> -e native --notices` bunların bildirimlerini paketlerinkilerle birlikte yazar.",
     'WASI commands':
         'WASI komutları',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` aynı türden bir programı JavaScript olmadan bir `wasm32-wasip3` komutuna derler. Wasm 3.0 istisnalarını destekleyen bir WASI 0.3 çalışma ortamında, örneğin wasmtime 47 ya da sonrasında çalışır. Portlar `-wasi` paketlerinden bağlanır; `-wasm` paketleri burada bağlanmaz.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` aynı türden bir programı JavaScript olmadan bir `wasm32-wasip3` komutuna derler. Wasm 3.0 istisnalarını destekleyen bir WASI 0.3 çalışma ortamında, örneğin wasmtime 47 ya da sonrasında çalışır. Portlar, `crossbind add -p wasi` komutunun kurduğu `-wasi` paketlerinden bağlanır; `-wasm` paketleri burada bağlanmaz.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Komut ve bağımlılıklarının `data/` klasörü `paths.output` içine düşer. Program yalnızca `--dir` ile önceden açtığınız klasörleri ve `--env` ile verdiğiniz değişkenleri görür; soketler `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` ile izin verildiğinde çalışır. Programın tamamı [PROJ sayfasında](/ports/proj/#wasi-program); her kütüphane sayfası da buna benzer bir programla biter.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':

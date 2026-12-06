@@ -45,13 +45,11 @@
         "vitest": "^5.0.1"
     },
     "dependencies": {
-        "@crossbind/extension-conan": "workspace:*",
         "@crossbind/extension-esbuild": "workspace:*",
         "@crossbind/extension-metro": "workspace:*",
         "@crossbind/extension-next": "workspace:*",
         "@crossbind/extension-rollup": "workspace:*",
         "@crossbind/extension-rsbuild": "workspace:*",
-        "@crossbind/extension-rust": "workspace:*",
         "@crossbind/extension-vite": "workspace:*",
         "@crossbind/extension-webpack": "workspace:*",
         "@rollup/plugin-commonjs": "^29.0.3",
@@ -66,6 +64,7 @@
         "pngjs": "^7.0.0",
         "replace": "^1.2.2",
         "rollup": "^4.63.4",
+        "semver": "^7.8.5",
         "spdx-expression-parse": "^5.0.0",
         "upath": "^3.0.8"
     },
@@ -83,5 +82,13 @@
         "android",
         "ios",
         "mobile"
-    ]
+    ],
+    "crossbind": {
+        "companions": {
+            "@crossbind/core-app-host": "^2.0.0-beta.86",
+            "@crossbind/core-embind-jsi": "^2.0.0-beta.79",
+            "@crossbind/core-embind-napi": "^2.0.0-beta.79",
+            "@crossbind/extension-react-native": "^2.0.0-beta.85"
+        }
+    }
 }

@@ -37,8 +37,8 @@ export default {
     iOS: 'iOS',
     'the host': '호스트',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'cargo 툴체인',
+    "Rust's tool image beside the platform's; the host for iOS and macOS": '플랫폼 이미지 옆의 Rust 도구 이미지, iOS와 macOS에서는 호스트',
+    'Docker; on a Mac, the cargo toolchain': 'Docker, Mac에서는 cargo 툴체인',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker는 프로젝트 폴더 위쪽을 보지 못합니다. 모노레포에서는 `paths.base`를 설정하세요([설정](/guide/configuration/#paths)).',
     'Cache and rebuilds': '캐시와 재빌드',
@@ -63,8 +63,8 @@ export default {
         '빌드할 타깃 좁히기: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         '타깃별 플래그와 데이터를 선언적으로: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        '프로젝트 전체: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        '프로젝트 전체: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         '패키지 작성: `crossbind.build.js` 훅. 소스 가져오기, 패치, 빌드 매개변수, 추가 라이브러리.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

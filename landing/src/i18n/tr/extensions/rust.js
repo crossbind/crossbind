@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Turkish, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, `cargo:` imports, `packages.cargo` and cargo packages.':
-        "crossbind'ın JavaScript'e açtığı haliyle Rust: `.rs` dosyaları, `cargo:` içe aktarmaları, `packages.cargo` ve cargo paketleri.",
+    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
+        "crossbind'ın JavaScript'e açtığı haliyle Rust: `.rs` dosyaları, [`@crossbind/extension-cargo`](../cargo/README.md) uzantısının bildirdiği crate'ler, `cargo:` içe aktarmaları ve cargo paketleri.",
     npm: 'npm',
     Source: 'Kaynak',
     'crossbind has it as a dependency: there is nothing to install or list.':
@@ -15,4 +15,6 @@ export default {
         "Web, Android ve iOS derlemeleri ile Linux, macOS ve Windows için Node.js eklentileri; `platform: 'wasi'` Rust'ı atlar. Araç zinciri imajında yapılan bir derleme, Rust'ın araç imajını yanında çalıştırır; iOS ve macOS derlemeleri ise `RUNNER=LOCAL` altındaki her derleme gibi makinenizdeki Rust'ı kullanır. Bunun neler gerektirdiğini [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) söyler.",
     "Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.":
         "Bir dili yalnızca crossbind'ın kendi uzantıları verir; bu yüzden `crossbind.config.js` içinde listelenen hiçbir uzantı bunun yerine geçmez.",
+    'A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:':
+        "`src/native` altındaki bir `.rs` dosyası olduğu gibi JavaScript'e açılır. Crate'ler `cargo({ … })` çağrısından gelir:",
 };

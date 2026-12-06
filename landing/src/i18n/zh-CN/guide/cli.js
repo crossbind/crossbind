@@ -14,8 +14,7 @@ export default {
     'deletes the dependencies built from source': '删除从源码构建的依赖',
     'manages the toolchain containers': '管理工具链容器',
     'starts, removes or scaffolds build runners': '启动、删除构建运行器，或生成其部署文件',
-    'checks this machine and the project for what a build needs':
-        '检查本机和项目是否具备构建所需的条件',
+    'checks this machine and the project for what a build needs': '检查本机和项目是否具备构建所需的条件',
     'your crossbind cloud account': '你的 crossbind cloud 账号',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json` 中的本机设置',
     'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
@@ -38,8 +37,8 @@ export default {
     'Builds `all` dependencies, or the ones named (comma-separated), from source into `.crossbind/deps/`. `CROSSBIND_REBUILD_DEPS` does the same.':
         '从源码构建全部依赖（`all`）或指定的依赖（以逗号分隔），放入 `.crossbind/deps/`。`CROSSBIND_REBUILD_DEPS` 的作用相同。',
     'the prebuilt dependencies': '预编译的依赖',
-    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this. Rust without a bundler needs `@crossbind/core-embind-rust` in the app's dependencies.":
-        '同时把应用的 JavaScript 所导入的内容绑定到 `browser` 模块中，并写入 `browser/imports.json`，供自行解析导入的页面使用，演练场就是这样做的。使用打包工具时，由插件完成这一步。不使用打包工具的 Rust 项目，需要在应用的依赖中加入 `@crossbind/core-embind-rust`。',
+    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this.":
+        '还会把应用的 JavaScript 导入的内容绑定到 `browser` 模块中，并写出 `browser/imports.json`，供自行解析导入的页面使用，playground 就是这样做的。使用打包工具时，由插件完成这项工作。',
     'a `browser` module binds only the headers in `paths.native`': '`browser` 模块只绑定 `paths.native` 中的头文件',
     'A list option takes commas or repeats: `-p darwin,linux` or `-p darwin -p linux`. Not every combination exists: `android`, `ios` and the desktop platforms build `mt` only, `wasi` and `edge` are single-threaded, and `ios` and `darwin` build only on a Mac (elsewhere they are skipped).':
         '列表类选项可以用逗号分隔，也可以重复使用：`-p darwin,linux` 或 `-p darwin -p linux`。并非所有组合都存在：`android`、`ios` 和桌面平台只构建 `mt`，`wasi` 和 `edge` 是单线程的，`ios` 和 `darwin` 只能在 Mac 上构建（在其他机器上会被跳过）。',
@@ -70,8 +69,8 @@ export default {
     'Opens an iOS app on the connected iPhone or iPad, or the one named, instead of the Simulator.':
         '在已连接的 iPhone 或 iPad（或指定的设备）上打开 iOS 应用，而不是在模拟器中打开。',
     'Builds the page and the host and writes the app to `dist/`.': '构建页面和宿主，并把应用写入 `dist/`。',
-    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `app.updater.publicKey`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
-        '说明哪些密钥为应用签名，以及每个密钥保存在哪里。`app key upload` 会生成本机用于 Google Play 的上传密钥；`app key updater` 会为桌面应用的更新输出一个新的密钥对：公钥填入 `app.updater.publicKey`，私钥填入构建应用之处的 `CROSSBIND_UPDATER_PRIVATE_KEY`。',
+    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `updater({ publicKey })`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
+        '说明哪些密钥为应用签名，以及每个密钥保存在哪里。`app key upload` 会生成本机用于 Google Play 的上传密钥；`app key updater` 会为桌面应用的更新输出一个新的密钥对：公钥填入 `updater({ publicKey })`，私钥填入构建应用之处的 `CROSSBIND_UPDATER_PRIVATE_KEY`。',
     "`app` runs the project's tool, with `crossbind()` in its config: Vite, Rsbuild, Rspack, webpack, Next.js, Rollup or Rolldown, or the command `app.build` names in `crossbind.config.js`, as an esbuild or Bun script. `-p` is `macos`, `linux`, `windows`, `ios` or `android`; without it, crossbind takes `CROSSBIND_APP_PLATFORM`, else this machine's desktop platform. The tool's own options, such as `--port` or `--mode`, pass through to it.":
         '`app` 会运行项目所用的工具（其配置中有 `crossbind()`）：Vite、Rsbuild、Rspack、webpack、Next.js、Rollup 或 Rolldown，或者 `crossbind.config.js` 中 `app.build` 指定的命令（例如 esbuild 或 Bun 脚本）。`-p` 可以是 `macos`、`linux`、`windows`、`ios` 或 `android`；未指定时，crossbind 使用 `CROSSBIND_APP_PLATFORM`，否则使用本机的桌面平台。工具自己的选项（例如 `--port` 或 `--mode`）会原样传给它。',
     "What each platform's build writes is listed in [Apps](/guide/apps/#develop). `app build -p android` signs with this machine's debug key, or with the upload key `CROSSBIND_ANDROID_KEYSTORE`, `CROSSBIND_ANDROID_KEY_ALIAS` and `CROSSBIND_ANDROID_KEYSTORE_PASSWORD` name, and then also writes `dist/<name>-android.aab`, the bundle Google Play takes.":
@@ -79,8 +78,8 @@ export default {
     "**What it touches:** Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`. Android's Gradle caches stay in `~/.crossbind/cache/android/` and its debug key in `~/.crossbind/android/`. An Android app opens through this machine's `adb`, which crossbind does not install. With `--device`, Xcode signs the app for its team with an account Xcode is signed in to, and registers the device with that team.":
         '**影响范围：**Linux、Windows 和 Android 应用在固定版本的 Docker 镜像中构建，因此需要 `RUNNER=DOCKER_RUN` 或 `DOCKER_EXEC`。Android 的 Gradle 缓存保存在 `~/.crossbind/cache/android/` 中，调试密钥保存在 `~/.crossbind/android/` 中。Android 应用通过本机的 `adb` 打开，crossbind 不会安装它。使用 `--device` 时，Xcode 会用已登录 Xcode 的账号为其团队签名应用，并把设备注册到该团队。',
     add: 'add',
-    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
-        '用项目的包管理器安装扩展包（名称、`name@version` 或路径），并把它添加到 `crossbind.config.js` 的 `extensions` 中。对同一个包再次运行不会有任何改变。在 Windows 上，名称或路径中不能包含空格、引号或其他会被 shell 解析的字符。',
+    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. A library comes with its packages for the platforms the project builds, or those `-p` names. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
+        '用项目的包管理器安装一个扩展包（名称、`name@version` 或路径），并把它添加到 `crossbind.config.js` 的 `extensions` 中。库会连同项目所构建平台（或 `-p` 指定的平台）的包一起安装。对同一个包再次运行不会改变任何内容。在 Windows 上，名称或路径不能包含空格、引号或其他 shell 会解析的字符。',
     licenses: 'licenses',
     'Prints each bundled native dependency with its SPDX license, native version and source URL, and marks the copyleft ones with `!`. It writes a file only when an option asks for one.':
         '输出每个打包进来的原生依赖，以及它的 SPDX 许可证、原生版本和源码 URL，并用 `!` 标记采用 copyleft 许可证的依赖。只有在选项要求时，它才会写入文件。',

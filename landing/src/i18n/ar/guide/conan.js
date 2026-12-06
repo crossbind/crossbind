@@ -3,20 +3,20 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'استيراد مكتبة C أو C++\u200e من ConanCenter باستخدام مخطط conan:\u200e فيبنيها crossbind من المصدر.',
-    "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'تُعلن حزمة ConanCenter في `crossbind.config.js` وتُستورد ملفات الرأس الخاصة بها بالبادئة `conan:`. ويبني crossbind الحزمة من المصدر، ويربطها ربطًا ثابتًا، ويتيح ملف الرأس في JavaScript كما يتيح ملف رأس مكتبة منقولة.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
+        'أعلن حزمة من ConanCenter في `conan({ … })` في `crossbind.config.js` واستورد ملفات الرأس الخاصة بها بالبادئة `conan:`. يبني crossbind الحزمة من المصدر، ويربطها ربطًا ثابتًا، ويتيح ملف الرأس كما يتيح ملف مكتبة منقولة.',
     'What you need': 'ما يلزم',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'مع مشغّل Docker الافتراضي، لا تحتاج عمليات البناء للويب و Android و Linux و Windows إلى تثبيت أي شيء: فالصور تحمل Conan. أما حزم iOS و macOS فتُبنى على جهاز Mac لديك باستخدام Xcode مع أي مشغّل، لذا تحتاج إلى Conan 2.19 أو أحدث و CMake في `PATH`. ويحتاج البناء الأول للحزمة إلى الشبكة.',
     'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
         'مع `RUNNER=LOCAL`، تحتاج عمليات بناء الويب إلى Conan 2.19 أو أحدث، و Emscripten، و CMake في `PATH`؛ ولا يمكن بناء حزم Android و Linux و Windows هناك.',
     'Declare the package': 'إعلان الحزمة',
-    "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
-        'يحمل `packages.conan` ما يستورده `conan:`. والمفتاح اسم حزمة Conan؛ والقيمة إصدار، أو نطاق إصدارات Conan، أو `{ version, options }` مع خيارات الوصفة كسلاسل نصية أو أعداد أو قيم منطقية.',
+    "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
+        'يثبّت `crossbind add @crossbind/extension-conan` الملحق conan ويدرجه؛ ويحمل استدعاؤه ما يستورده `conan:`. والمفتاح هو اسم حزمة Conan؛ والقيمة إصدار، أو نطاق إصدارات Conan، أو `{ version, options }` مع خيارات الوصفة كنصوص أو أرقام أو قيم منطقية.',
     '`shared` cannot be set: every package links statically.': 'لا يمكن تعيين `shared`: فكل حزمة تُربط ربطًا ثابتًا.',
     'Import a header': 'استيراد ملف رأس',
-    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.":
-        'يسمّي `conan:<package>/<header>` ملف رأس في مجلد التضمين (include) للحزمة، بما في ذلك المجلدات الفرعية: `conan:libxml2/libxml/parser.h`. واستيراد حزمة لا يعلنها `packages.conan` يُفشل البناء. والحزمة التي تتطلبها حزمة أخرى (zlib تحت libpng) تُبنى وتُربط في كل الأحوال؛ ولاستيرادها أيضًا، تُعلن.',
+    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
+        'يسمّي `conan:<package>/<header>` ملف رأس في مجلد include الخاص بالحزمة، بما في ذلك المجلدات الفرعية: `conan:libxml2/libxml/parser.h`. واستيراد حزمة لا يعلنها `conan({ … })` يُفشل البناء. والحزمة التي تتطلبها حزمة أخرى (zlib تحت libpng) تُبنى وتُربط في كل الأحوال؛ أعلنها لتستوردها أيضًا. ويمكن أيضًا لمكتبة يدرجها مشروعك أن تعلن حزمًا لـ conan: تُبنى كل منها مرة واحدة، كما يعلنها مشروعك، وإلا فبأعلى إصدار تتوافق فيه الخيارات.',
     'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         'يُتاح ملف الرأس كأي [ملف رأس مكتبة](/guide/bindings/#imports). ودون أداة تجميع، يحل Node.js عمليات استيراد `conan:` عبر الخطافات التي يكتبها `crossbind build -e node` ([Node.js](/guide/node/)).',
     'Through your own header': 'عبر ملف رأس خاص بك',
@@ -25,13 +25,13 @@ export default {
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'الاستثناء الذي يُرمى داخل حزمة، مثل `fmt::format_error` في libfmt، يصل إلى `catch` لديك. وتُحوَّل مصادرك برمجيًا مع التعريفات (defines) التي تعلنها الوصفة لمستخدميها، مثل `CURL_STATICLIB` في libcurl على Windows.',
     'React Native and Node.js': 'React Native و Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.':
-        'تعمل عمليات الاستيراد نفسها في تطبيق React Native على Android و iOS. وتُبنى حزم Android لمستوى API 33: ففي تطبيق قيمة `minSdkVersion` فيه أقل، تفشل في الربط الحزمة التي تستدعي دالة libc أحدث. وتُبنى حزم iOS لنظام iOS 15.1، للجهاز والمحاكي؛ ويُعاد تشغيل `pod install` بعد تغيير `packages.conan`.',
+    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
+        'تعمل عمليات الاستيراد نفسها في تطبيق React Native على Android و iOS. وتُبنى حزم Android لمستوى API 33: ففي تطبيق قيمة `minSdkVersion` فيه أقل، تفشل في الربط الحزمة التي تستدعي دالة libc أحدث. وتُبنى حزم iOS لنظام iOS 15.1، للجهاز والمحاكي؛ ويُعاد تشغيل `pod install` بعد تغيير `conan({ … })`.',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'تربط [إضافة Node.js](/guide/node/#addon) لنظام macOS أو Linux أو Windows الحزم الخاصة بهدفها، مع مكتبات النظام التي تطلبها وصفاتها. وتبقى رموزها (symbols) داخل الإضافة، فلا تتعارض أبدًا مع zlib و OpenSSL اللتين يصدّرهما Node.js.',
     'What a build does': 'ما يفعله البناء',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.':
-        'لا ينشر ConanCenter ملفات ثنائية لسلاسل الأدوات هذه، لذا يحوّل البناء الأول للحزمة برمجيًا من المصدر. وتبقى الحزم المبنية في `~/.crossbind/cache/conan/store`، مشتركة بين كل المشروعات (`~/.crossbind/cache/conan-local/store` من أجل iOS و macOS و `RUNNER=LOCAL`). ولا يُعاد التثبيت لهدف ما إلا حين يتغير `packages.conan` أو سلسلة الأدوات أو `conan.lock`. ويربط بناء debug أرشيفات release.',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'لا ينشر ConanCenter ملفات ثنائية لسلاسل الأدوات هذه، لذا يترجم البناء الأول للحزمة شيفرتها من المصدر. وتبقى الحزم المبنية في `~/.crossbind/cache/conan/store`، مشتركة بين كل المشاريع (`~/.crossbind/cache/conan-local/store` لـ iOS و macOS و `RUNNER=LOCAL`). ولا يعيد الهدف التثبيت إلا عند تغيّر الحزم المعلنة لـ conan أو سلسلة الأدوات أو `conan.lock`. ويربط بناء التصحيح أرشيفات الإصدار.',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         'يكتب كل تثبيت سجل Conan كاملًا في `.crossbind/conan/logs/<target>.log`؛ ويطبع التثبيت الفاشل نهايته أيضًا.',
     'What a recipe can reach': 'ما يمكن أن تصل إليه الوصفة',
@@ -55,8 +55,8 @@ export default {
     '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
         'يسرد `crossbind licenses` كل حزمة Conan في البناء مع ترخيصها ومصدرها ونصوص تراخيصها. ويقرأ ما ثبّته آخر بناء، لذا يُبنى المشروع أولًا في نسخة جديدة من المستودع ([CLI](/guide/cli/#licenses)).',
     Limits: 'القيود',
-    'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.':
-        'لا WASI: إذ لا يوجد في Conan هدف WASI. وما دام `packages.conan` يعلن حزمة، تُذكر المنصات باستخدام `-p` ليتخطى `crossbind build` هدف WASI.',
+    'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
+        'لا دعم لـ WASI: ليس لدى Conan هدف WASI، لذا يتوقف `crossbind build -p wasi` ما دام conan مدرجًا.',
     "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.":
         'الوصفة التي لا تُبنى لأداة Emscripten أو NDK أو iOS أو macOS أو sysroot لنظام Linux أو llvm-mingw تفشل بخطأ Conan نفسه؛ وكثيرًا ما تستطيع خياراتها تعطيل الجزء الفاشل.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":

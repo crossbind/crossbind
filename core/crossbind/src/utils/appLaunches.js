@@ -148,14 +148,10 @@ export function checkedActivityTypes(types, where) {
     return types;
 }
 
-// The types of the user activities the app continues, app.activityTypes's, then its extensions', each with the extension
-// that declared it, or null, whose activities the host's activities hands the page. Two owners of one stop the build,
-// naming both.
+// The types of the user activities the app continues, its extensions', as activities({ types }) declares those it hands
+// the page, each with the extension that declared it. Two owners of one stop the build, naming both.
 export function activityTypeOwners(config) {
-    const owned = [
-        ...checkedActivityTypes(config.app.activityTypes ?? [], 'app.activityTypes').map((type) => ({ type, extension: null })),
-        ...(config.extensions ?? []).flatMap(({ name, app }) => (app.activityTypes ?? []).map((type) => ({ type, extension: name }))),
-    ];
+    const owned = (config.extensions ?? []).flatMap(({ name, app }) => (app.activityTypes ?? []).map((type) => ({ type, extension: name })));
     owned.forEach(({ type, extension }, index) => {
         const first = owned.findIndex((other) => other.type === type);
         if (first !== index) {
@@ -207,13 +203,10 @@ export function checkedShortcutItems(items, where) {
     return checked;
 }
 
-// The quick actions of the app's icon, app.shortcutItems's, then its extensions', each with the extension that declared
-// it, or null, whose taps the host's shortcuts hands the page. Two owners of one type stop the build, naming both.
+// The quick actions of the app's icon, its extensions', as shortcuts({ items }) declares those whose taps it hands the
+// page, each with the extension that declared it. Two owners of one type stop the build, naming both.
 export function shortcutItemOwners(config) {
-    const owned = [
-        ...checkedShortcutItems(config.app.shortcutItems ?? [], 'app.shortcutItems').map((item) => ({ ...item, extension: null })),
-        ...(config.extensions ?? []).flatMap(({ name, app }) => (app.shortcutItems ?? []).map((item) => ({ ...item, extension: name }))),
-    ];
+    const owned = (config.extensions ?? []).flatMap(({ name, app }) => (app.shortcutItems ?? []).map((item) => ({ ...item, extension: name })));
     owned.forEach(({ type, extension }, index) => {
         const first = owned.findIndex((other) => other.type === type);
         if (first !== index) {

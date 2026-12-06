@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import logger from '../utils/logger.js';
-import { languageOfPackage } from '../utils/languages.js';
+import { isBuiltByLanguage } from '../utils/packageType.js';
 
 export default function calculateDependencyParameters(config) {
     const sourceFilter = (d) => d === config || d.export.type === 'source';
@@ -28,7 +28,7 @@ export default function calculateDependencyParameters(config) {
 
     // A language's packages expose the same generated dist/prebuilt CMakeLists as cmake packages, so
     // they join the cmake depends graph (this is how their .a reaches the android link).
-    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || languageOfPackage(d)) && d.paths.cmake !== config.paths.cliCMakeListsTxt;
+    const cmakeFilter = (d) => d !== config && (d.export.type === 'cmake' || isBuiltByLanguage(d)) && d.paths.cmake !== config.paths.cliCMakeListsTxt;
     let cmakeDepends = [];
     setPath(cmakeDepends, config, 'this', cmakeFilter);
     cmakeDepends = [...new Set(cmakeDepends)];
@@ -44,7 +44,7 @@ export default function calculateDependencyParameters(config) {
     // it produces a binary that builds clean and dies at init.
     const assertDependsBuilt = (target, variants) => {
         cmakeDepends.filter((d) => !d.functions.isEnabled(target, variants)).forEach((d) => {
-            if (languageOfPackage(d)) {
+            if (isBuiltByLanguage(d)) {
                 throw new Error(`crossbind: dependency "${d.general.name}" has no prebuilt for ${target.path} `
                     + `(looked in ${d.paths.cmakeDir}). Build it for this target before building the app.`);
             }

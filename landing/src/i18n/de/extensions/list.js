@@ -71,9 +71,11 @@ export default {
     'Package sources': 'Paketquellen',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         'C- und C++-Pakete aus ConanCenter, jedes mit der Toolchain des Ziels gebaut, in das es gelinkt wird',
+    "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
+        'Crates von crates.io, die der Rust-Code eines Projekts nutzt und mit dem Präfix cargo: importiert',
     Languages: 'Sprachen',
-    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
-        'Rust, wie crossbind es verfügbar macht: .rs-Dateien, cargo:-Importe, packages.cargo und Cargo-Pakete',
+    'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
+        'Rust, wie crossbind es in JavaScript verfügbar macht: .rs-Dateien, die Crates, die cargo deklariert, cargo:-Importe und cargo-Pakete',
     Integrations: 'Integrationen',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         'crossbind() in der Plugin-Liste von Vite, für einen Web-Build, den einer App und eine Vorschau',

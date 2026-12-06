@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'Tindakan cepat pada ikon aplikasi ponsel.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'Perintah itu menginstalnya dengan pengelola paket aplikasi dan mencantumkannya di `crossbind.config.js` aplikasi, beserta tindakan cepat ikon aplikasi:',
     Use: 'Penggunaan',
-    Options: 'Opsi',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "`app.shortcutItems` mencantumkan tindakan cepat pada ikon aplikasi, seperti `[{ type: 'new-note', title: 'New note' }]`. Aplikasi hanya memiliki ekstensi ini jika ada tindakan yang dicantumkan.",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "Halaman TypeScript mendapatkan tipe event-nya dengan `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.",
     Platforms: 'Platform',
     'iOS and Android.': 'iOS dan Android.',
-    'Replace or leave out': 'Mengganti atau mengecualikan',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ekstensi ini memegang peran `shortcuts`. Ekstensi dengan `replaces: 'shortcuts'` mengambil alih peran tersebut; `app: { without: ['shortcuts'] }` di `crossbind.config.js` mengecualikannya. Build berhenti jika ekstensi ini dikecualikan sementara `app.shortcutItems` diatur. [Panduan](/guide/extensions/#replace) menunjukkan caranya, dan [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) menjelaskan apa yang dijawab ekstensi pengganti.",
+    'Its own quick actions alone': 'Hanya tindakan cepatnya sendiri',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        'Ekstensi ini mendeklarasikan tindakan cepat yang dicantumkan pemanggilannya dan menerima ketukannya. Ekstensi lain yang mendeklarasikan tindakan cepatnya sendiri menerima ketukannya sendiri, dan dua ekstensi yang mendeklarasikan satu jenis yang sama menghentikan build.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) menjelaskan apa yang diterima sebuah item.',
 };

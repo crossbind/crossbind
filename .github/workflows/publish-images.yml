@@ -620,8 +620,26 @@ jobs:
                     echo "rust-sysroot.Dockerfile has no exact RUST_VERSION"
                     exit 1
                   }
+                  # The toolchains the platform images hold, and the emscripten Rust's wasm std is built against: a
+                  # build compares what a tool image was built for with what crossbind's platform images hold.
+                  arg() { sed -n "s/^$2=//p" "tooling/docker/$1" | head -1; }
+                  emscripten=$(arg web.Dockerfile 'ARG EMSDK_VERSION')
+                  ndk=$(arg android.Dockerfile 'ENV NDK_VERSION')
+                  llvm=$(arg linux.Dockerfile 'ARG LLVM_VERSION')
+                  mingw=$(arg windows.Dockerfile 'ARG LLVM_MINGW_VERSION')
+                  rust_emscripten=$(arg rust-sysroot.Dockerfile 'ARG EMSDK_VERSION')
+                  for toolchain in "$emscripten" "$ndk" "$llvm" "$mingw" "$rust_emscripten"; do
+                    [[ "$toolchain" =~ ^[0-9][0-9A-Za-z.-]*$ ]] || {
+                      echo "a Dockerfile names no toolchain version the digest table records"
+                      exit 1
+                    }
+                  done
                   jq -n --arg version "$RELEASE" --arg registry "$GHCR" --arg rust "$rust" \
-                    '{version: $version, registry: $registry, toolchains: {rust: $rust}, images: {}}' > digests.json
+                    --arg emscripten "$emscripten" --arg ndk "$ndk" --arg llvm "$llvm" --arg mingw "$mingw" \
+                    --arg rust_emscripten "$rust_emscripten" \
+                    '{version: $version, registry: $registry,
+                      toolchains: {rust: $rust, emscripten: $emscripten, ndk: $ndk, llvm: $llvm, "llvm-mingw": $mingw},
+                      builtFor: {rust: {emscripten: $rust_emscripten}}, images: {}}' > digests.json
                   for image in rust-sysroot rust rust-web rust-android rust-linux rust-windows base web android android-app linux windows; do
                     docker buildx imagetools inspect "${GHCR}/${image}:${V}" --raw > "raw-${image}.json"
                     index="sha256:$(sha256sum "raw-${image}.json" | cut -d' ' -f1)"

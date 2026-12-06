@@ -32,12 +32,15 @@
 //   rustKit:      the exports of @crossbind/conformance-rust (any leg - prebuilt package);
 //                   constructs the generator does not carry yet are `todo` entries, reported
 //                   as TODO lines and counted apart from the pass/run figures
+//   language:     { add, mul, square, answer }, the functions a language that speaks the flat binding ABI binds in its
+//                   own syntax (e2e/language-toy)
 //   coverage:     { exports, seen } from spec/bridgeExports.mjs + spec/coverage.mjs (legs that build the bridges)
 
 import { callbackChecks } from './sections/callbacks.mjs';
 import { constantChecks } from './sections/constants.mjs';
 import { extendChecks } from './sections/extend.mjs';
 import { extrasChecks } from './sections/extras.mjs';
+import { languageChecks } from './sections/language.mjs';
 import { packageFieldChecks } from './sections/packageFields.mjs';
 import { pointerChecks } from './sections/pointers.mjs';
 import { stringChecks } from './sections/strings.mjs';
@@ -525,6 +528,7 @@ export function buildChecks(s) {
         rustSurfaceChecks({ add, todo, skip }, s.rustKit, { worker });
         rustParityChecks({ add, todo, skip }, s.rustKit, { worker, jsi: Boolean(s.caps?.jsiNative), nodeAddon: Boolean(s.caps?.nodeAddon) });
     }));
+    section(list, 'language', 'no language of the flat ABI wired on this leg', s.language && (() => languageChecks({ add }, s.language)));
     // Last on purpose: it reads what every earlier check touched.
     section(list, 'coverage', 'no export list wired on this leg', s.coverage && (() => add('coverage:everyExportTouched', () => untouchedExports(s.coverage.exports, s.coverage.seen), [])));
     return list;

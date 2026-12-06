@@ -9,7 +9,7 @@ import {
 import { firstSubmissionFinish, msStoreGuide } from './src/msStoreGuide.js';
 
 const PARTNER_CENTER = 'https://partner.microsoft.com/dashboard/apps-and-games/overview';
-const NO_IDENTITY = "crossbind: the Microsoft Store takes the package of the app Partner Center reserved, whose identity app.windows.msix gives: copy { name, publisher, publisherDisplayName } from the app's Product identity page in Partner Center into crossbind.config.js.";
+const NO_IDENTITY = "crossbind: the Microsoft Store takes the package of the app Partner Center reserved, whose identity msix({ name, publisher, publisherDisplayName }) gives: copy them from the app's Product identity page in Partner Center into crossbind.config.js, listing msix as crossbind add @crossbind/extension-msix does.";
 const NO_CREDENTIALS = `crossbind: Partner Center's submission API takes an Entra ID application its account has with the Manager role: set ${STORE_ENV.tenant}, ${STORE_ENV.client} and ${STORE_ENV.secret} to its tenant id, client id and key, or upload once on a terminal, which asks for them; app.md's Microsoft Store says how to make one.`;
 const VERSION = /^\d+\.\d+\.\d+$/;
 const firstWaits = (app, pending) => `crossbind: Partner Center has ${app.primaryName}'s first submission, ${pending.id}, in progress: one that waits for its age ratings is finished and submitted there, as crossbind app store microsoft-store lists, and later versions go with an upload and a release once it is out.`;
@@ -61,7 +61,7 @@ async function reservedApp(api, call, identity) {
     for (;;) {
         const app = await storeApp(call, identity.name);
         if (app) return app;
-        const missing = `crossbind: Partner Center has no app whose package identity is ${identity.name}, as app.windows.msix names it: reserve the app's name there as an MSIX or PWA app, and copy its Product identity into app.windows.msix.`;
+        const missing = `crossbind: Partner Center has no app whose package identity is ${identity.name}, as msix() names it: reserve the app's name there as an MSIX or PWA app, and copy its Product identity into msix({ name, publisher, publisherDisplayName }).`;
         if (!api.isGuided) throw new Error(missing);
         api.log(missing);
         api.log(`crossbind: opening ${PARTNER_CENTER}.`);
@@ -84,7 +84,7 @@ function pageOf(root) {
 // which a terminal asks for; else what is missing of them, after what Partner Center would refuse of the page.
 async function accessOf(api, problems) {
     const missing = [...problems];
-    const identity = api.config.app.windows?.msix;
+    const identity = api.parametersOf('msix');
     if (!isIdentity(identity)) missing.push(NO_IDENTITY);
     const credentials = await credentialsOf(api);
     if (!credentials) missing.push(NO_CREDENTIALS);
@@ -97,7 +97,7 @@ async function accessOf(api, problems) {
 // app, or of an app another submission is in progress of, which a terminal may delete unless it is the app's first.
 async function assertSubmittable(api, call, app, identity) {
     if (app.publisherName && app.publisherName !== identity.publisher) {
-        throw new Error(`crossbind: app.windows.msix names the publisher ${identity.publisher}, and Partner Center's app ${app.primaryName} has ${app.publisherName}: copy its Product identity into app.windows.msix again.`);
+        throw new Error(`crossbind: msix() names the publisher ${identity.publisher}, and Partner Center's app ${app.primaryName} has ${app.publisherName}: copy its Product identity into msix() again.`);
     }
     const pending = app.pendingApplicationSubmission;
     if (!pending) return;
@@ -146,12 +146,12 @@ export default function microsoftStore() {
             canStage: true,
 
             // The Store updates the apps it installs, and takes their MSIX packages alone.
-            build: () => ({ app: { updater: null, installers: ['msix'] } }),
+            build: () => ({ without: ['updater'], app: { installers: ['msix'] } }),
 
             async check(api) {
                 const page = pageOf(api.project.root);
                 const missing = [...page.problems];
-                const identity = api.config.app.windows?.msix;
+                const identity = api.parametersOf('msix');
                 if (!isIdentity(identity)) missing.push(NO_IDENTITY);
                 if (!VERSION.test(api.app.version)) {
                     missing.push(`crossbind: the Microsoft Store takes ${api.app.version} as no version of a package, which is three numbers, as 1.2.3, with no prerelease, which it cannot tell from its release.`);
@@ -242,8 +242,8 @@ export default function microsoftStore() {
             // What Partner Center has of the app, asking for nothing: the submission in progress, as its status reads,
             // and the last one out.
             async state(api) {
-                const identity = api.config.app.windows?.msix;
-                if (!isIdentity(identity)) return ["Copy the app's Product identity into app.windows.msix, and the Microsoft Store tells what it has of the app."];
+                const identity = api.parametersOf('msix');
+                if (!isIdentity(identity)) return ["Copy the app's Product identity into msix({ name, publisher, publisherDisplayName }), and the Microsoft Store tells what it has of the app."];
                 const credentials = storeCredentials(process.env, api.settings, api.secrets);
                 if (lacks(credentials)) return [`Set ${STORE_ENV.tenant}, ${STORE_ENV.client} and ${STORE_ENV.secret}, or upload once on a terminal, to see what the Microsoft Store has.`];
                 const call = partnerCenterCaller(credentials);

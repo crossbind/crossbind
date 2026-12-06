@@ -43,10 +43,10 @@ export default {
     'Package registries': 'Registry package',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'Các port crossbind: {count} thư viện C và C++, build sẵn từ mã nguồn gốc đã ghim phiên bản',
-    'Crates declared in `packages.cargo` and imported with `cargo:`':
-        'Crate được khai báo trong `packages.cargo` và import bằng `cargo:`',
-    'Packages declared in `packages.conan`, built from source for each target':
-        'Package được khai báo trong `packages.conan`, build từ mã nguồn cho từng target',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`':
+        'Crate được khai báo trong `cargo({ … })` và import bằng `cargo:`',
+    'Packages declared in `conan({ … })`, built from source for each target':
+        'Package được khai báo trong `conan({ … })`, build từ mã nguồn cho từng target',
     'Coding agents': 'Coding agent',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         'Dạy coding agent kiểm tra mức độ phù hợp, chọn tích hợp và kiểm tra bản build',

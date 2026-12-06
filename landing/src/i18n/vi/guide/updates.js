@@ -3,11 +3,11 @@ export default {
     Updates: 'Cập nhật',
     'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.':
         'Một ứng dụng desktop tự cập nhật: cặp khóa, bản cập nhật đã ký mà bản build ghi ra, và code của trang kiểm tra rồi cài đặt bản cập nhật.',
-    'A desktop app can update itself from the address in `app.updater`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
-        'Một ứng dụng desktop có thể tự cập nhật từ địa chỉ trong `app.updater`, với các bản cập nhật được ký bằng một khóa chỉ bạn giữ. Bản build ghi mỗi bản cập nhật bên cạnh ứng dụng, và trang của bạn quyết định khi nào cài đặt. Ứng dụng iOS và Android cập nhật qua cửa hàng của chúng, và ứng dụng Windows cài từ package MSIX cập nhật qua Windows: `updater.check()` reject ở đó.',
+    'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
+        'Một ứng dụng desktop có thể tự cập nhật từ địa chỉ trong `updater({ url })`, với các bản cập nhật được ký bằng một khóa chỉ bạn giữ. Bản build ghi mỗi bản cập nhật bên cạnh ứng dụng, và trang của bạn quyết định khi nào cài đặt. Ứng dụng iOS và Android cập nhật qua cửa hàng của chúng, và ứng dụng Windows cài từ package MSIX cập nhật qua Windows: `updater.check()` reject ở đó.',
     'The key': 'Khóa',
-    "`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`, beside the address of the update's manifest:":
-        '`crossbind app key updater` tạo cặp khóa. Khóa công khai được đặt trong `app.updater.publicKey`, bên cạnh địa chỉ manifest của bản cập nhật:',
+    "`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update's manifest:":
+        '`crossbind add @crossbind/extension-updater` cài trình cập nhật và khai báo nó, còn `crossbind app key updater` tạo cặp khóa. Khóa công khai được đặt trong lời gọi của nó, cạnh địa chỉ manifest của bản cập nhật:',
     'The private key goes in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else: whoever has it can sign an update the app installs.':
         'Khóa bí mật được đặt trong `CROSSBIND_UPDATER_PRIVATE_KEY` ở nơi ứng dụng được build, và không ở đâu khác: ai có nó đều có thể ký một bản cập nhật mà ứng dụng sẽ cài.',
     'What the build writes': 'Những gì bản build ghi ra',
@@ -17,8 +17,8 @@ export default {
         '`dist/<name>-<platform>-<arch>.update.json`, manifest: phiên bản của `package.json`, file cập nhật và chữ ký của nó.',
     'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
         'File cập nhật: trên macOS là `dist/<name>-darwin-<arch>.app.zip`, ứng dụng đã ký và notarize; trên Linux là file `.tar.gz` của trình cài đặt `tar-gz`; trên Windows là chương trình cài đặt của trình cài đặt `nsis`. Vì vậy `app.installers` phải giữ hai trình cài đặt đó.',
-    'Upload both where `app.updater.url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
-        'Tải cả hai lên nơi `app.updater.url` trỏ tới, file cập nhật bên cạnh manifest; `{platform}` là `darwin`, `linux` hoặc `win32`, và `{arch}` là `x64` hoặc `arm64`. Một bản phát hành trên GitHub dùng được ngay: [GitHub Releases](/guide/github-releases/#updates) tải chúng lên và cho biết địa chỉ.',
+    'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
+        'Tải cả hai lên nơi `url` trỏ tới, file cập nhật bên cạnh manifest; `{platform}` là `darwin`, `linux` hoặc `win32`, và `{arch}` là `x64` hoặc `arm64`. Một bản phát hành trên GitHub dùng được ngay: [GitHub Releases](/guide/github-releases/#updates) tải chúng lên và cho biết địa chỉ.',
     'Checking from the page': 'Kiểm tra từ trang',
     'The page checks for an update and installs it when it decides to, such as after its user agrees; the app never asks on its own:':
         'Trang kiểm tra bản cập nhật và cài đặt nó khi trang quyết định, chẳng hạn sau khi người dùng đồng ý; ứng dụng không bao giờ tự hỏi:',
@@ -51,8 +51,8 @@ export default {
     'A renewed certificate keeps the team and the common name, so its updates install. An app signed ad hoc or not at all, and a Linux app, accept any update the key signed. A Windows app signed with a certificate Windows does not trust, such as a self-signed one, installs no update and says why.':
         'Một chứng chỉ được gia hạn giữ nguyên team và common name, nên các bản cập nhật của nó vẫn được cài. Một ứng dụng được ký ad hoc hoặc không được ký, và một ứng dụng Linux, nhận mọi bản cập nhật mà khóa đã ký. Một ứng dụng Windows được ký bằng chứng chỉ mà Windows không tin tưởng, như chứng chỉ tự ký, sẽ không cài bản cập nhật nào và cho biết lý do.',
     'What the build checks': 'Những gì bản build kiểm tra',
-    "`crossbind app build` stops before compiling unless `app.updater.url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
-        '`crossbind app build` dừng lại trước khi biên dịch trừ khi `app.updater.url` là https (hoặc http trên localhost) và nêu một manifest, khóa công khai hợp lệ, phiên bản trong `package.json` là semver, và khóa riêng tư là cặp của khóa công khai.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only with `app.updater`. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'Extension [updater](/extensions/updater/) làm tất cả những việc này; một ứng dụng desktop chỉ có nó khi có `app.updater`. Tài liệu tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
+        '`crossbind app build` dừng lại trước khi biên dịch trừ khi `url` là https (hoặc http trên localhost) và nêu một manifest, khóa công khai hợp lệ, phiên bản trong `package.json` là semver, và khóa riêng tư là cặp của khóa công khai.',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
+        'Extension [updater](/extensions/updater/) làm tất cả việc này; một ứng dụng desktop chỉ có nó khi cấu hình của ứng dụng khai báo nó. Tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
 };

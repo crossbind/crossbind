@@ -14,8 +14,8 @@ export default {
         'Bir bağımlılık henüz derlenmemiş. Tüm grafiği (`npm install && npm run build`) ya da önce o bağımlılığı derleyin: tek bir paketin süzülmüş derlemesi onun bağımlılıklarını atlar.',
     'undefined symbol: <name>':
         'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**Eksik bir bağımlılık.** Sembolü sağlayan paket `dependencies` içinde değil: onu hem `crossbind.config.js` hem de `package.json` dosyasına ekleyin.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**Eksik bir kütüphane.** `extensions` içindeki hiçbir kütüphane sembolü sağlamıyor ya da onun bu platform için paketi kurulu değil: onu `crossbind add` ile ekleyin; projenin varsayılan olarak derlemediği bir platform için `-p` ile.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**Sembol çakışması.** İki kütüphane aynı adı dışa aktarıyor (klasik örnek `iconv`). Birinin adlarını `crossbind.build.js` içindeki bir `replaceList` girdisiyle değiştirin ya da yinelenen arşivi `targetSpecs[].specs.ignoreLibName` ile çıkarın.',
     'cannot find -l<libname>':

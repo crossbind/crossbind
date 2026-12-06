@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload google-play`(또는 `crossbind app upload -p android`)는 Android 앱을 빌드하고, 다른 트랙을 지정하지 않으면 내부 테스트 트랙의 테스터에게 릴리스 노트와 함께 출시합니다. 그다음 `crossbind app release google-play`가 프로덕션에 출시합니다. 내 컴퓨터에서는 Google 계정으로, CI에서는 서비스 계정으로 로그인합니다.',
     'What it needs': '필요한 것',
     'Before the build, which takes minutes, the upload checks that it has:': '몇 분이 걸리는 빌드 전에 업로드는 다음이 있는지 확인합니다.',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        '스토어의 확장. `crossbind add @crossbind/extension-google-play`가 설치하고 나열합니다.',
     '`app.id`, the package name, which Play keeps for good;': 'Play가 영구히 보관하는 패키지 이름 `app.id`,',
     'an [upload key](#upload-key);': '[업로드 키](#upload-key),',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);': '[로그인](#sign-in)으로 얻은, Play가 업로드를 받는 자격 증명,',

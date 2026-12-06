@@ -15,10 +15,10 @@ const store = {
     platform: 'desktop',
     store: "the probe's store",
     options: { note: { help: 'a note the store records', value: '<note>' } },
-    build: () => ({ app: { name: 'crossbind probe store', updater: null, installers: ['probe'] } }),
+    build: () => ({ without: ['updater'], app: { name: 'crossbind probe store', installers: ['probe'] } }),
     check: (api) => ({
         session: {
-            note: api.options.note, platform: api.platform, name: api.app.name, hasUpdater: api.config.app.updater !== undefined,
+            note: api.options.note, platform: api.platform, name: api.app.name, hasUpdater: api.parametersOf('updater') !== null,
         },
     }),
     upload(api, session, output) {

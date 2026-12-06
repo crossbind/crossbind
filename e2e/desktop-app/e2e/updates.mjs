@@ -9,7 +9,7 @@ const PRIVATE_KEY = crypto.createPrivateKey({
 });
 export const UPDATE_PORT = 47380;
 
-// app.updater of crossbind.config.mjs.
+// updater() of crossbind.config.mjs.
 export const UPDATER = {
     url: `http://127.0.0.1:${UPDATE_PORT}/{platform}-{arch}.update.json`,
     publicKey: crypto.createPublicKey(PRIVATE_KEY).export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64'),

@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-jpegturbo": "workspace:^",
-        "@crossbind/port-jpegturbo-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

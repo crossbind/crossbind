@@ -5,8 +5,8 @@ export default {
         '把 iOS 或 macOS 應用程式上傳到 App Store Connect，用於 TestFlight 和 App Review。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        '這會用應用程式的套件管理工具安裝它，並把它列在應用程式的 `crossbind.config.js` 中：',
     Use: '用法',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         '上傳會先送出 iOS 應用程式，再送出 macOS 應用程式；`-p` 只會送出其中一個，而沒有指定商店名稱的 `crossbind app upload -p ios` 也會使用這個擴充功能。`crossbind app store` 會列出只能在 Apple 網站上完成的事項，`crossbind app store app-store --send` 則會透過 App Store Connect API 金鑰，在不需要建置的情況下，把 `store/app-store` 中的商店資訊頁單獨送到與 `package.json` 版本號對應的版本中。',
@@ -19,9 +19,6 @@ export default {
     Platforms: '平台',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'iOS 應用程式（在 Mac 上用 Xcode 建置），以及 macOS 應用程式（在 macOS 上建置並上傳）。',
-    'Replace or leave out': '取代或移除',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "名為 `app-store` 且帶有發布器的擴充功能會取代它，`crossbind.config.js` 中的 `app: { without: ['app-store'] }` 則會移除它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) 說明了這類擴充功能要提供什麼。",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) 說明了建置前需要準備什麼，以及它如何詢問缺少的項目；其中的 [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) 一節則說明了 App Sandbox 會帶來哪些改變。',
 };

@@ -2,10 +2,20 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Turkish from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        "iOS ve macOS'ta, sayfanın ayarladığı ve sürdürdüğü kullanıcı etkinlikleri için Handoff.",
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        "Bir iOS ya da macOS uygulamasını TestFlight ve App Review için App Store Connect'e yükler.",
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Sistem panosundaki metin; sistem bir uygulamaya izin verdiği her an okunur ve yazılır.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'crossbind uzantısı: React Native ve Expo uygulamaları için native modülleri, derlemeleri ve Expo yapılandırmasındaki "plugins": ["crossbind"].',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        "crossbind'ın React Native uzantısının iOS pod'u: crossbind'ın binding'lerini uygulamanın JavaScript çalışma ortamına kuran modül.",
+    "Puts a desktop app's installers and update on a GitHub release.":
+        "Bir masaüstü uygulamasının yükleyicilerini ve güncellemesini bir GitHub release'ine koyar.",
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        "Bir Android bundle'ını taslak olarak ya da aşamalı kullanıma sunmayla bir Google Play kanalına gönderir.",
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        "Bir Windows uygulamasının MSIX paketlerini ve mağaza sayfasını Partner Center'ın gönderim API'si üzerinden Microsoft Store'a gönderir.",
+    "The quick actions of a phone app's icon.":
+        'Bir telefon uygulamasının simgesindeki hızlı işlemler.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Bir masaüstü uygulamasının kendi güncellemeleri; her biri Ed25519 imzasıyla denetlenir.',
 };

@@ -2,9 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { assertCompanion } from './companions.js';
 
 // crossbind's own folder, whose own extensions may declare a companion as well.
 const CORE_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+// A companion that is not installed, which a command that does without it passes over; one of a release that does not
+// go with this crossbind stops every command that reads it.
+const MISSING = 'CROSSBIND_COMPANION_MISSING';
+export const isCompanionMissing = (error) => error?.code === MISSING;
 
 // The binding runtimes ship as their own packages and the ENGINE never depends on them: the
 // consumer declares one - directly, or transitively through a platform package or one of
@@ -47,8 +53,9 @@ export default function createCompanionResolver({
             if (fs.existsSync(`${sibling}/${siblingMarker}`)) root = sibling;
         }
         if (!root) {
-            throw new Error(missingMessage);
+            throw Object.assign(new Error(missingMessage), { code: MISSING });
         }
+        assertCompanion(root);
         cached = root;
         return root;
     };

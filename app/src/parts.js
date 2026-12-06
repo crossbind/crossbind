@@ -1,6 +1,7 @@
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
+import { hasRustSource } from '../../tooling/cloud/compiler/packages.js';
 import { DEVICE_STEPS } from './device.js';
 
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
@@ -70,7 +71,7 @@ export const PROTOCOLS = Object.freeze({ least: 1, most: 1 });
 export const protocolLine = ({ least, most }) => (least === most ? `Preview protocol ${least}` : `Preview protocols ${least} to ${most}`);
 
 // A bench's files in the order of its tabs: the native files, headers first, main.js, the project's other scripts, and
-// the config the compiler writes from the packages, for a project with any.
+// the config the compiler writes, for a project with packages or Rust of its own.
 export const MAIN = 'main.js';
 export const CONFIG = 'crossbind.config.js';
 const isHeader = (name) => /\.(?:h|hh|hpp|hxx)$/.test(name);
@@ -79,7 +80,8 @@ export function filesOf(project) {
     const natives = names.filter((name) => name.startsWith('native/'))
         .sort((a, b) => Number(isHeader(b)) - Number(isHeader(a)) || a.localeCompare(b));
     const scripts = names.filter((name) => name !== MAIN && !name.startsWith('native/')).sort();
-    return [...natives, ...(MAIN in project.files ? [MAIN] : []), ...scripts, ...(project.packages.length ? [CONFIG] : [])];
+    const hasConfig = project.packages.length > 0 || hasRustSource(names);
+    return [...natives, ...(MAIN in project.files ? [MAIN] : []), ...scripts, ...(hasConfig ? [CONFIG] : [])];
 }
 export const shortName = (name) => name.replace(/^native\//, '');
 

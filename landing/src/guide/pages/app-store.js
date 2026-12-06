@@ -51,6 +51,7 @@ export default {
         {
             type: 'ul',
             items: [
+                "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;",
                 "`app.id`, the bundle id, which App Store Connect keeps for good;",
                 'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;',
                 '`app.icon`, as App Store Connect takes no app without one.',
@@ -59,9 +60,12 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
+    extensions: [appStore()],
     app: {
         id: 'com.example.myapp',
         icon: 'icon.png',

@@ -6,20 +6,22 @@ import { hasTerminal } from '../utils/ask.js';
 import { extensionStep, ownExtensions, withoutNamed } from '../utils/appExtensions.js';
 import { isAppProject } from '../utils/appProject.js';
 import resolveAppHostRoot from '../utils/resolveAppHost.js';
+import { isCompanionMissing } from '../utils/resolveCompanionPackage.js';
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 // crossbind's own extensions a project has, none where its host is not installed, which each command that needs it says:
-// the commands of those app.without leaves out, and of those whose role or name another takes, go with them.
-function ownOf(listed, app) {
+// the commands of those without leaves out, and of those whose role or name another takes, go with them.
+function ownOf(listed, config) {
     let root;
     try {
         root = resolveAppHostRoot();
-    } catch {
+    } catch (error) {
+        if (!isCompanionMissing(error)) throw error;
         return [];
     }
     const taken = new Set(listed.flatMap(({ name, replaces }) => [name, ...(replaces ?? [])]));
-    return withoutNamed(ownExtensions(root), app).filter(({ name }) => !taken.has(name));
+    return withoutNamed(ownExtensions(root), config).filter(({ name }) => !taken.has(name));
 }
 
 // Gives a command an extension adds its help, its options and the step it runs, which a failure names.
@@ -41,7 +43,7 @@ export default function addExtensionCommands(parent, config = state.config) {
     const keyCommand = parent.commands.find((command) => command.name() === 'key');
     const keyOwners = new Map((keyCommand?.commands ?? []).map((command) => [command.name(), 'crossbind']));
     const keys = [];
-    for (const { name: extension, commands = {}, keys: own = {} } of [...ownOf(listed, config.app), ...listed]) {
+    for (const { name: extension, commands = {}, keys: own = {} } of [...ownOf(listed, config), ...listed]) {
         for (const [name, command] of Object.entries(commands)) {
             if (owners.has(name)) throw new Error(`crossbind: ${extension} adds the command crossbind app ${name}, which ${owners.get(name)} has.`);
             owners.set(name, extension);

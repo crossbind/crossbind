@@ -15,9 +15,9 @@ std::string originOf(const std::string &url) {
 
 }  // namespace
 
-// The host's page-navigation: the origins app.navigation.load lists load in the app, a link to another its user follows
-// opens outside, and the rest loads nothing. An authentication and a certificate error get no owner, so the host
-// cancels each.
+// The host's page-navigation: the origins pageNavigation({ load }) lists load in the app, a link to another its user
+// follows opens outside, and the rest loads nothing. An authentication and a certificate error get no owner, so the
+// host cancels each.
 void crossbind_extension_page_navigation(crossbind::Registry &registry) {
     std::vector<std::string> loads;
     const crossbind::Value options = registry.options();

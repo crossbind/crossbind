@@ -41,6 +41,7 @@ const {
 } = await import('../src/actions/buildApp.js');
 const { shipApp } = await import('../src/actions/appInstaller.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
+const { listedOwn } = await import('./ownTools.js');
 
 // An app as the bundler's plugin publishes it: with its page, then with what installs it.
 async function ship(target, options) {
@@ -272,7 +273,7 @@ describe("a desktop app's page", () => {
         const x64 = { platform: 'linux', arch: 'x64', runtimeEnv: 'app', appName: 'demo.linux-x64' };
         const { publicKey, privateKey } = newUpdaterKey();
         state.config.paths = { base: root, build: path.join(root, 'build') };
-        state.config.app = { updater: { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey } };
+        state.config.extensions = [await listedOwn('updater', { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey })];
         state.targets = [x64];
         vi.stubEnv('CROSSBIND_UPDATER_PRIVATE_KEY', privateKey);
         fs.mkdirSync(path.join(root, 'build', x64.appName, 'resources'), { recursive: true });
@@ -286,7 +287,7 @@ describe("a desktop app's page", () => {
             expect(JSON.parse(fs.readFileSync(manifest, 'utf8')).file).toBe('demo-linux-x64.tar.gz');
         } finally {
             vi.unstubAllEnvs();
-            state.config.app = {};
+            state.config.extensions = [];
             state.targets = [];
             fs.rmSync(root, { recursive: true, force: true });
         }

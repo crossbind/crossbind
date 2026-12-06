@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'الإجراءات السريعة لأيقونة تطبيق الهاتف.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'يثبّته ذلك بمدير حزم التطبيق ويدرجه في `crossbind.config.js` الخاص بالتطبيق، مع الإجراءات السريعة لأيقونة التطبيق:',
     Use: 'الاستخدام',
-    Options: 'الخيارات',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "يسرد `app.shortcutItems` الإجراءات السريعة لأيقونة التطبيق، مثل `[{ type: 'new-note', title: 'New note' }]`. ولا يحتوي التطبيق على هذا الملحق إلا إذا أُدرج إجراء.",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "تحصل صفحة TypeScript على أنواع الحدث عبر `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.",
     Platforms: 'المنصات',
     'iOS and Android.': 'iOS و Android.',
-    'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `shortcuts`. ويأخذه ملحق فيه `replaces: 'shortcuts'`؛ ويستبعده `app: { without: ['shortcuts'] }` في `crossbind.config.js`. واستبعاده مع تعيين `app.shortcutItems` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
+    'Its own quick actions alone': 'إجراءاته السريعة الخاصة وحدها',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        'يعلن الإجراءات السريعة التي يدرجها استدعاؤه ويتلقى النقرات عليها. ويتلقى ملحق آخر يعلن إجراءات سريعة خاصة به نقراته، ويوقف ملحقان يعلنان النوع نفسه البناء.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         'يوضح [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) ما يقبله العنصر.',
 };

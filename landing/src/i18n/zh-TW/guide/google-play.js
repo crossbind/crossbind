@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload google-play`（或 `crossbind app upload -p android`）會建置 Android 應用程式，並連同版本資訊一起推出給 Google Play 某個測試群組的測試人員（除非你指定其他測試群組，否則為內部測試群組）；之後 `crossbind app release google-play` 會把它推出到正式版。在你的電腦上，它會以你的 Google 帳戶登入；在 CI 中，則以服務帳戶登入。',
     'What it needs': '需要的條件',
     'Before the build, which takes minutes, the upload checks that it has:': '建置需要幾分鐘，在那之前，上傳會檢查是否具備以下條件：',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        '商店的擴充功能，由 `crossbind add @crossbind/extension-google-play` 安裝並列出；',
     '`app.id`, the package name, which Play keeps for good;': '`app.id`，也就是套件名稱，Play 會永久保留它；',
     'an [upload key](#upload-key);': '一個[上傳金鑰](#upload-key)；',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);': '透過[登入](#sign-in)取得的登入資訊，Play 會用它接受上傳；',

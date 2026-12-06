@@ -22,15 +22,22 @@ llvm-mingw.
 
 ## Declare, then import
 
+`crossbind add @crossbind/extension-conan` installs the source and lists it in `crossbind.config.js`, whose call takes
+the packages:
+
 ```js
-// crossbind.config.js — top level, next to `dependencies`
-packages: {
-  conan: {
-    zlib: '1.3.2',
-    libpng: '[>=1.6 <2]',
-    sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
-  },
-},
+// crossbind.config.js
+import conan from '@crossbind/extension-conan/crossbind.extension.js';
+
+export default {
+  extensions: [
+    conan({
+      zlib: '1.3.2',
+      libpng: '[>=1.6 <2]',
+      sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
+    }),
+  ],
+};
 ```
 
 ```js
@@ -41,15 +48,21 @@ await initNative();
 zlibVersion(); // '1.3.2'
 ```
 
-- `packages.conan` holds what `conan:` imports. A key is the Conan package name. Its value is a
+- `conan({ … })` holds what `conan:` imports. A key is the Conan package name. Its value is a
   version, a Conan version range, or `{ version, options }` with options the recipe defines.
+- A library or an extension the project uses may declare packages of its own the same way, as
+  gdal's `jpeg2000` feature declares openjpeg. Each package is installed once: the project's own
+  declaration wins, else the highest version where their options agree, which a line says; options
+  that differ stop the build until the project declares the package.
 - An option the recipe does not have stops the build after `conan install`. A default option the
   recipe drops for a target, as zlib drops `fPIC` on Windows, is skipped there.
 - `conan:<package>/<header>` names a header under the package's include directory,
   subdirectories included: `conan:libxml2/libxml/parser.h`.
-- Importing a package that `packages.conan` does not declare fails the build. A package that
+- Importing a package that `conan({ … })` does not declare fails the build. A package that
   another one requires (zlib under libpng) is built and linked either way, and importable once it
   is declared.
+- A `conan:` import in a project that does not list conan stops the build, naming
+  `crossbind add @crossbind/extension-conan`.
 - `shared` is not an option you can set: every package links statically into the module.
 
 ## Through your own header
@@ -93,7 +106,7 @@ lower, a package that calls a newer libc function fails to link, as such a port 
 iOS packages are built for the device and the simulator SDK, arm64 and iOS 15.1 like the ports,
 and each library becomes an xcframework that the `react-native-crossbind` pod vendors. CocoaPods
 links what it finds at `pod install`, so run `pod install` again after you change
-`packages.conan`.
+`conan({ … })`.
 
 ## Node.js addons
 
@@ -144,15 +157,15 @@ addons on x64 and arm64 Windows.
 3. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`,
    the layout a port ships, and links it like one. A debug build links the release archives. For
    iOS, each library also gets an xcframework in `.crossbind/conan/packages/<package>/`.
-4. A target is installed again only when its inputs change: `packages.conan`, the toolchain
+4. A target is installed again only when its inputs change: the declared packages, the toolchain
    (the image; on the host, `conan` with `emcc` under `RUNNER=LOCAL` or with Xcode's clang for
    iOS and macOS), crossbind's profile or `conan.lock`.
 
 Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also
 prints the end of it.
 
-A `crossbind build` that would also build for WASI fails while `packages.conan` declares a
-package; leave WASI out with `-p`.
+WASI builds only where `-p wasi` asks for it, and stops at once while conan is listed, naming it:
+Conan has no WASI target.
 
 ## What a recipe can reach
 
@@ -205,7 +218,7 @@ checkout build first; until then it stops with an error instead of leaving the p
 
 ## Limits
 
-- No WASI builds: Conan has no WASI target at all.
+- No WASI builds: Conan has no WASI target at all, so `-p wasi` stops while conan is listed.
 - A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw
   fails the build with Conan's own error. The recipe's options can often switch the failing part off.
 - Web and React Native builds link a package's own archives only: the system libraries and Apple
@@ -218,7 +231,7 @@ checkout build first; until then it stops with an error instead of leaving the p
 ## See also
 
 - [`rust.md`](./rust.md) — the `cargo:` scheme this one mirrors.
-- [`crossbind-config.md`](./crossbind-config.md) — `packages` next to the other fields.
-- [`extensions.md`](./extensions.md#package-sources) — Conan is a package source, an extension crossbind brings:
+- [`crossbind-config.md`](./crossbind-config.md) — `extensions` next to the other fields.
+- [`extensions.md`](./extensions.md#package-sources) — Conan is a package source, an extension a project adds:
   another package manager is one of the same kind.
 - ADR-0013 — why the scheme, the declaration and the staging look the way they do.

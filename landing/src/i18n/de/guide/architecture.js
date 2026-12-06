@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'dem eigenen Rechner',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'der cargo-Toolchain',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'Rusts Tool-Image neben dem der Plattform; für iOS und macOS der Host',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; auf einem Mac die cargo-Toolchain',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker sieht nichts oberhalb des Projektordners; setze in einem Monorepo `paths.base` ([Konfiguration](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Cache und erneute Builds',
@@ -65,8 +66,8 @@ export default {
         'Eingrenzen, welche Ziele gebaut werden: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flags und Daten je Ziel, deklarativ: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Projektweit: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'Projektweit: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Paketerstellung: Hooks in `crossbind.build.js` – Abruf des Quellcodes, Patches, Build-Parameter, zusätzliche Bibliotheken.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

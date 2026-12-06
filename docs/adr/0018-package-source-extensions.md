@@ -1,6 +1,6 @@
 # ADR-0018: Make package sources an extension role, with Conan the first
 
-- **Status:** Proposed
+- **Status:** Proposed; its `packages` key and Conan as a dependency of `crossbind` superseded by ADR-0019
 - **Date:** 2026-11-10
 - **Affects:** `core/crossbind/src/utils/{packageSources,packageSourceImport,packageSourceInstall,packageSourceApi,packageSourceStage,runPackageSource,targetToolchain}.js`, `src/state/{attach,refresh}PackageSources.js`, `src/actions/preparePackageSources.js`, `extensions/conan/`, the extension contract (version 2), `packages.<name>` and `<name>:` imports, `tooling/cloud/scripts/node-modules.mjs`
 

@@ -16,12 +16,10 @@ jobs:
           installers-regex: '-win32-(x64|arm64)-setup\\.exe$'
           token: \${{ secrets.WINGET_TOKEN }}`;
 
-const STORE_IDENTITY = `app: {
-    icon: 'icon.png',
-    windows: {
-        msix: { name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' },
-    },
-},`;
+const STORE_IDENTITY = `extensions: [
+    microsoftStore(),
+    msix({ name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' }),
+],`;
 
 export default {
     slug: 'winget-microsoft-store',
@@ -53,7 +51,7 @@ export default {
         { type: 'h2', id: 'microsoft-store', text: 'Microsoft Store' },
         {
             type: 'p',
-            text: "The Microsoft Store takes a Windows app as its MSIX package ([Installers](/guide/installers/)), which it signs, hosts and updates. Reserve the app's name in Partner Center as an \"MSIX or PWA app\", and copy the identity its Product identity page shows into `crossbind.config.js`:",
+            text: "The Microsoft Store takes a Windows app as its MSIX package ([Installers](/guide/installers/)), which it signs, hosts and updates. Reserve the app's name in Partner Center as an \"MSIX or PWA app\", and copy the identity its Product identity page shows into the call of `msix` in `crossbind.config.js`, beside the store, which `crossbind add @crossbind/extension-microsoft-store` installs:",
         },
         { type: 'code', file: 'crossbind.config.js', code: STORE_IDENTITY },
         {

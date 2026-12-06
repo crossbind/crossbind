@@ -40,12 +40,12 @@ export default {
         '**파일:** 모든 곳에서 열기 및 메시지 대화 상자, 데스크톱에서 저장 대화 상자, 그리고 앱 자체의 데이터, 캐시, 로그 폴더.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**실행되는 곳:** `device`는 페이지가 시작될 때 플랫폼, 아키텍처, 기기가 휴대폰인지 태블릿인지 데스크톱인지, 그리고 시스템의 버전을 페이지에 알려 줍니다.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**셸:** 기본 브라우저에서 링크 열기, `app.openPath`가 허용하는 곳에서 기본 앱으로 파일 열기, 폴더에서 파일 보기, 휴지통으로 옮기기.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**셸:** 기본 브라우저에서 링크 열기, `shell({ openPath })`가 허용하는 곳에서 기본 앱으로 파일 열기, 폴더에서 파일 보기, 휴지통으로 옮기기.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '데스크톱의 **메뉴, 트레이 아이콘, 알림**. 클릭은 이벤트로 페이지에 전달되며, 앱의 C++가 내보내는 이벤트도 마찬가지입니다.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**링크와 단일 인스턴스:** `app.urlSchemes`는 앱 자체의 링크로 앱을 열고, `app.singleInstance`는 두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**링크와 단일 인스턴스:** `app.urlSchemes`는 앱 자체의 링크로 앱을 열고, `instance({ single: true })`는 두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**기기:** `app.permissions`가 각각의 사유를 밝히면 카메라, 마이크, 위치가 웹 자체의 API를 통해 페이지에 전달됩니다.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -70,17 +70,13 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'macOS와 Linux 메뉴가 앱을 나열하는 카테고리와 About 패널에 표시되는 줄.',
     'The schemes whose links open the app.': '링크가 앱을 여는 스킴.',
-    'Hands a second launch to the app that runs.': '두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
     'The reason the app gives for the camera, the microphone and the location.': '앱이 카메라, 마이크, 위치에 대해 밝히는 사유.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        '페이지의 `shell.openPath`가 파일을 열 수 있는 곳: `data`, `cache`, `logs`(앱의 폴더), `picked`(대화 상자에서 고른 것).',
-    nowhere: '없음',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        '데스크톱 앱이 업데이트를 찾는 곳과 업데이트를 확인하는 공개 키.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "확장의 옵션은 `extensions` 안의 호출에 씁니다. `instance({ single: true })`는 데스크톱 앱을 인스턴스 하나로 유지하고, `shell({ openPath: ['data', 'picked'] })`는 페이지의 `shell.openPath`가 파일을 열 수 있는 곳을, `updater({ url, publicKey })`는 데스크톱 앱이 업데이트를 찾는 곳을 지정합니다.",
     'The Apple team that signs an iOS app.': 'iOS 앱에 서명하는 Apple 팀.',
     Distribute: '배포',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build`는 데스크톱 앱 옆에 설치 파일을 작성하고, `crossbind app upload <store>`는 앱을 빌드해 스토어의 테스터에게 보냅니다. `app-store`는 App Store Connect와 TestFlight로, `google-play`는 Google Play 테스트 트랙으로, `github`는 데스크톱 앱의 설치 파일과 업데이트를 GitHub 초안 릴리스로 보냅니다. 그다음 `crossbind app release <store>`가 모든 사람에게 공개합니다. 각각 페이지가 있습니다.',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build`는 데스크톱 앱을 설치하는 파일을 앱 옆에 쓰고, `crossbind app upload <store>`는 앱을 빌드해 스토어의 테스터에게 보냅니다. `app-store`는 App Store Connect와 TestFlight로, `google-play`는 Google Play 테스트 트랙으로, `github`는 데스크톱 앱의 설치 프로그램과 업데이트를 GitHub Release 초안으로 보냅니다. 그다음 `crossbind app release <store>`가 모두에게 출시합니다. `crossbind add @crossbind/extension-<store>`로 앱에 스토어를 추가합니다. 각 스토어에는 페이지가 있습니다.',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[설치 프로그램과 서명](/guide/installers/): 디스크 이미지, Debian 패키지, 설치 프로그램, 그리고 macOS 또는 Windows 앱에 서명하는 키.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

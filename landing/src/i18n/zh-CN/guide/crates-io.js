@@ -3,17 +3,17 @@ export default {
     'crates.io': 'crates.io',
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         '用 cargo: 前缀把 crates.io 上的 Rust crate 导入 JavaScript，无需编写 Rust。',
-    "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        '在 `crossbind.config.js` 中声明 crate，然后用 `cargo:` 前缀导入它。crossbind 会读取 crate 的源码并生成桥接层：你无需编写 Rust，也无需编写胶水代码。',
+    "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
+        '在 `crossbind.config.js` 的 `cargo({ … })` 中声明一个 crate，并用 `cargo:` 前缀导入它。crossbind 会读取 crate 的源码并生成桥接层：你既不用写 Rust，也不用写胶水代码。',
     'What you need': '所需环境',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         '与 [Rust](/guide/rust/#setup) 相同：使用默认的 Docker 运行器时，只有 iOS 和 macOS 构建才需要在你的机器上安装 Rust。首次构建某个 crate 时需要联网访问 crates.io。',
     'Declare the crate': '声明 crate',
-    'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':
-        '在 `crossbind.config.js` 的 `packages.cargo` 下列出 crate（`packages` 位于顶层，与 `dependencies` 并列）。键是 crate 名称；值是 `Cargo.toml` 中 `<crate> =` 后面的内容，以字符串形式书写：版本要求或内联表。',
+    '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
+        '`crossbind add @crossbind/extension-cargo` 会安装 cargo（它会带来 Rust）并把它列出。在它的调用中声明 crate：键是 crate 名；值是版本要求，写法与 `Cargo.toml` 相同，或者是 `{ version, features, defaultFeatures }`。',
     'Import it': '导入',
-    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.':
-        '与 `node:` 一样，这个前缀把 crate 与同名的 npm 包区分开。一次 `initNative()` 即可绑定所有模块。导入 `packages.cargo` 中未声明的 crate 会导致构建失败。',
+    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
+        '与 `node:` 一样，这个前缀把 crate 与同名的 npm 包区分开。一次 `initNative()` 即可绑定所有模块。导入 `cargo({ … })` 中未声明的 crate 会导致构建失败。',
     'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         '在浏览器中，模块默认在 worker 中运行，因此每次调用都会返回 Promise（[浏览器](/guide/browser/#runtime)）。不使用打包工具时，Node.js 通过 `crossbind build -e node` 生成的钩子解析 `cargo:` 导入（[Node.js](/guide/node/)）。',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
@@ -50,8 +50,8 @@ export default {
         "对于 worker 模式，请设置 `dts: 'promise'`；参见 [Runtime API](/guide/runtime-api/#types)。",
     Limits: '限制',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': '不支持 WASI 构建：目前还没有 `wasm32-wasip3` 的 Rust target。',
-    '`crossbind licenses` does not list the crates in `packages.cargo`.':
-        '`crossbind licenses` 不会列出 `packages.cargo` 中的 crate。',
+    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
+        '`crossbind licenses` 不会列出 `cargo({ … })` 中的 crate。',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         '在 React Native 中，Metro 在启动时扫描你的源码来获知 `cargo:<crate>/<module>` 导入，因此在运行时拼接出来的模块说明符无法被找到。',
 };

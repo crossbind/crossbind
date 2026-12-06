@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Japanese, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, `cargo:` imports, `packages.cargo` and cargo packages.':
-        'crossbind がバインドする形の Rust：`.rs` ファイル、`cargo:` インポート、`packages.cargo`、cargo のパッケージ。',
+    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
+        'crossbind が JavaScript にバインドする Rust：`.rs` ファイル、[`@crossbind/extension-cargo`](../cargo/README.md) が宣言するクレート、`cargo:` インポート、cargo パッケージ。',
     npm: 'npm',
     Source: 'ソース',
     'crossbind has it as a dependency: there is nothing to install or list.':
@@ -15,4 +15,6 @@ export default {
         "Web、Android、iOS のビルドと、Linux、macOS、Windows 向けの Node.js アドオン。`platform: 'wasi'` では Rust を飛ばします。ツールチェーンイメージでのビルドは、その横で Rust のツールイメージを実行します。iOS と macOS のビルドは、`RUNNER=LOCAL` でのすべてのビルドと同じく、手元のマシンの Rust を使います。必要なものは [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) にあります。",
     "Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.":
         '言語を提供できるのは crossbind 自身の拡張機能だけなので、`crossbind.config.js` に記載した拡張機能がこれを置き換えることはありません。',
+    'A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:':
+        '`src/native` にある `.rs` ファイルは、そのまま JavaScript にバインドされます。クレートは `cargo({ … })` から取り込みます：',
 };

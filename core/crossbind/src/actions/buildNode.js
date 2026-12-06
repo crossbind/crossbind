@@ -17,6 +17,7 @@ import { packageStepSkip } from '../utils/languages.js';
 import logger from '../utils/logger.js';
 import { getContentHash, getFilesFingerprint } from '../utils/hash.js';
 import { buildLinkLibArgs } from '../utils/linkLayout.js';
+import { EMBIND_ABI_DIR } from '../utils/embindAbi.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from '../utils/resolveEmbindNapi.js';
 import scopedEmbind from '../utils/scopedEmbind.js';
 import copyNativeNotices from './nativeNotices.js';
@@ -161,8 +162,9 @@ export default async function buildNode(target, options = {}) {
             return { lib, size: stat ? stat.size : null, mtimeMs: stat ? stat.mtimeMs : null };
         }),
         loaderConfig,
+        // The flat ABI's folder too: its adapter, a source of the link, includes its header.
         runtime: getFilesFingerprint(filesUnder([
-            `${napiRoot}/cpp`, `${napiRoot}/js`, `${napiRoot}/third_party`, `${jsiRoot}/cpp/src`, `${jsiRoot}/js`,
+            `${napiRoot}/cpp`, `${napiRoot}/js`, `${napiRoot}/third_party`, `${jsiRoot}/cpp/src`, `${jsiRoot}/js`, EMBIND_ABI_DIR,
         ])),
         extraSources: getFilesFingerprint(extraSources),
     }));

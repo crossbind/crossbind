@@ -34,16 +34,13 @@ test('the catalog leaves out the extensions an app has by having the host', (t) 
     );
 });
 
-test('the catalog leaves out what every project has by having crossbind, as its package sources', (t) => {
+test("the catalog lists app extensions alone: a package source, a language or an integration a project adds is no app's", (t) => {
     const root = treeOf(t, [
         { name: '@crossbind/extension-clipboard', description: 'crossbind app extension: the clipboard.' },
         { name: '@crossbind/extension-conan', description: 'crossbind extension: packages from ConanCenter.' },
+        { name: '@crossbind/extension-rust', description: 'crossbind extension: Rust.' },
+        { name: '@crossbind/extension-react-native-ios', description: "The iOS pod of crossbind's React Native extension." },
     ]);
-    fs.mkdirSync(path.join(root, 'core', 'crossbind'), { recursive: true });
-    fs.writeFileSync(
-        path.join(root, 'core', 'crossbind', 'package.json'),
-        JSON.stringify({ dependencies: { '@crossbind/extension-conan': 'workspace:^', rollup: '^4.0.0' } }),
-    );
 
     assert.deepEqual(
         readExtensionsTree(root).map(({ name }) => name),

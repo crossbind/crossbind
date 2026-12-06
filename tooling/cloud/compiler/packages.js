@@ -14,6 +14,7 @@ const port = (name, summary, [wasmIntegrity, baseIntegrity], use) => ({
     version: PORT_VERSION,
     summary,
     package: `@crossbind/port-${name}-wasm`,
+    extension: `@crossbind/port-${name}/crossbind.extension.js`,
     tarballs: [
         { name: `@crossbind/port-${name}-wasm`, integrity: wasmIntegrity },
         { name: `@crossbind/port-${name}`, integrity: baseIntegrity },
@@ -64,7 +65,7 @@ export const PACKAGES = Object.freeze([
         name: 'uuid',
         version: '1.28.0',
         summary: 'Generate and parse UUIDs',
-        spec: '{ version = "=1.28.0", features = ["v4"] }',
+        spec: { version: '=1.28.0', features: ['v4'] },
         use: { import: 'cargo:uuid', names: ['Uuid'] },
     },
     {
@@ -133,25 +134,49 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 export const bindingOf = (name) => name.replace(/\W/g, '_');
 const keyOf = (name) => (IDENTIFIER.test(name) ? name : `'${name}'`);
 const quoted = (text) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+const literal = (value) => {
+    if (typeof value === 'string') return quoted(value);
+    if (Array.isArray(value)) return `[${value.map(literal).join(', ')}]`;
+    return `{ ${Object.entries(value).map(([key, item]) => `${keyOf(key)}: ${literal(item)}`).join(', ')} }`;
+};
+// The sources a project's crates and Conan packages come from: each an extension that takes them in its call.
+const SOURCES = Object.freeze([
+    { source: 'crate', binding: 'cargo', extension: '@crossbind/extension-cargo/crossbind.extension.js', value: ({ spec }) => spec },
+    { source: 'conan', binding: 'conan', extension: '@crossbind/extension-conan/crossbind.extension.js', value: ({ version }) => version },
+]);
+
+const RUST = { binding: 'rust', extension: '@crossbind/extension-rust/crossbind.extension.js' };
+// A project with Rust sources of its own, by its files' names: its config lists rust, the language they are written in.
+export const hasRustSource = (names) => names.some((name) => name.endsWith('.rs'));
 
 // The project's crossbind.config.js, written by the compiler and never sent by a visitor: a config is JavaScript the
 // build would run. The playground shows it as it is, so it reads like one a person wrote.
-export function configSource(ids) {
+export function configSource(ids, names = []) {
     const chosen = packagesFor(ids);
+    const languages = hasRustSource(names) ? [RUST] : [];
     const ports = chosen.filter(({ source }) => source === 'port');
-    const indented = (lines) => lines.map((line) => `    ${line}`);
-    const block = (field, lines) => (lines.length ? [`${field}: {`, ...indented(lines), '},'] : []);
-    const entries = (source, value) => chosen.filter((pkg) => pkg.source === source).map((pkg) => `${keyOf(pkg.name)}: ${quoted(value(pkg))},`);
+    const sources = SOURCES.map((source) => ({ ...source, packages: chosen.filter((pkg) => pkg.source === source.source) }))
+        .filter(({ packages }) => packages.length > 0);
+    const calls = [
+        ...languages.map(({ binding }) => [`${binding}(),`]),
+        ...ports.map((pkg) => [`${bindingOf(pkg.name)}(),`]),
+        ...sources.map(({ binding, packages, value }) => [
+            `${binding}({`,
+            ...packages.map((pkg) => `    ${keyOf(pkg.name)}: ${literal(value(pkg))},`),
+            '}),',
+        ]),
+    ];
+    const imports = [
+        ...languages.map(({ binding, extension }) => `import ${binding} from '${extension}';`),
+        ...ports.map((pkg) => `import ${bindingOf(pkg.name)} from '${pkg.extension}';`),
+        ...sources.map(({ binding, extension }) => `import ${binding} from '${extension}';`),
+    ];
     return [
-        ...ports.map((pkg) => `import ${bindingOf(pkg.name)} from '${pkg.package}/crossbind.config.js';`),
-        ...(ports.length ? [''] : []),
+        ...imports,
+        ...(imports.length ? [''] : []),
         'export default {',
         "    general: { name: 'playground' },",
-        ...(ports.length ? [`    dependencies: [${ports.map((pkg) => bindingOf(pkg.name)).join(', ')}],`] : []),
-        ...indented(block('packages', [
-            ...block('cargo', entries('crate', ({ spec }) => spec)),
-            ...block('conan', entries('conan', ({ version }) => version)),
-        ])),
+        ...(calls.length ? ['    extensions: [', ...calls.flat().map((line) => `        ${line}`), '    ],'] : []),
         '    paths: { config: import.meta.url },',
         '};',
         '',

@@ -40,12 +40,12 @@ export default {
         '**File:** finestre di apertura e di messaggio ovunque, finestre di salvataggio sul desktop, e le cartelle dei dati, della cache e dei log dell’app.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**Dove gira:** `device` comunica alla pagina, al suo avvio, la piattaforma, l’architettura, se il dispositivo è un telefono, un tablet o un desktop, e la versione del sistema.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**La shell:** aprire un link nel browser predefinito, aprire un file nella sua app predefinita dove `app.openPath` lo consente, mostrare un file nella sua cartella, spostarne uno nel cestino.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**La shell:** aprire un link nel browser predefinito, aprire un file nella sua app predefinita dove `shell({ openPath })` lo consente, mostrare un file nella sua cartella, spostarne uno nel cestino.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menu, un’icona nell’area di notifica e notifiche** sul desktop. I loro clic raggiungono la pagina come eventi, e così anche gli eventi emessi dal C++ dell’app.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**Link e istanza unica:** `app.urlSchemes` apre l’app dai suoi link, e `app.singleInstance` passa un secondo avvio all’app in esecuzione.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Link e istanza unica:** `app.urlSchemes` apre l’app dai suoi link, e `instance({ single: true })` passa un secondo avvio all’app in esecuzione.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**Dispositivi:** la fotocamera, il microfono e la posizione raggiungono la pagina tramite le API del web stesso, una volta che `app.permissions` indica il motivo di ciascuno.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -71,18 +71,14 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'La categoria in cui i menu di macOS e Linux elencano l’app, e la riga che mostra il suo pannello Informazioni.',
     'The schemes whose links open the app.': 'Gli schemi i cui link aprono l’app.',
-    'Hands a second launch to the app that runs.': 'Passa un secondo avvio all’app in esecuzione.',
     'The reason the app gives for the camera, the microphone and the location.':
         'Il motivo che l’app indica per la fotocamera, il microfono e la posizione.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'Dove `shell.openPath` della pagina può aprire file: `data`, `cache` e `logs` (le cartelle dell’app), e `picked` (ciò che ha scelto una finestra di dialogo).',
-    nowhere: 'da nessuna parte',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'Dove un’app desktop trova i suoi aggiornamenti, e la chiave pubblica che li verifica.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "Le opzioni di un’estensione vanno nella sua chiamata in `extensions`: `instance({ single: true })` limita un’app desktop a una sola istanza, `shell({ openPath: ['data', 'picked'] })` indica dove `shell.openPath` della pagina può aprire file, e `updater({ url, publicKey })` dove un’app desktop trova i suoi aggiornamenti.",
     'The Apple team that signs an iOS app.': 'Il team Apple che firma un’app iOS.',
     Distribute: 'Distribuzione',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` scrive accanto a un’app desktop ciò che la installa, e `crossbind app upload <store>` compila l’app e la invia a chi la testa su uno store: `app-store` ad App Store Connect e TestFlight, `google-play` a un canale di test di Google Play, e `github` gli installer e l’aggiornamento di un’app desktop in una bozza di release GitHub; `crossbind app release <store>` la rende poi disponibile a tutti. Ognuno ha la sua pagina:',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` scrive accanto a un’app desktop ciò che la installa, e `crossbind app upload <store>` compila l’app e la invia ai tester di uno store: `app-store` ad App Store Connect e TestFlight, `google-play` a un canale di test di Google Play e `github` gli installer e l’aggiornamento di un’app desktop a una bozza di release GitHub; `crossbind app release <store>` la rilascia poi a tutti. `crossbind add @crossbind/extension-<store>` aggiunge uno store all’app. Ognuno ha la sua pagina:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Installer e firma](/guide/installers/): l’immagine disco, il pacchetto Debian e il programma di installazione, e le chiavi che firmano un’app macOS o Windows.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

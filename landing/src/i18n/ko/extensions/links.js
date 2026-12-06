@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'URL 스킴은 macOS, Linux, Windows, iOS, Android에서, https 링크는 iOS와 Android에서 쓸 수 있습니다.',
     'Replace or leave out': '대체하거나 빼기',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `app: { without: ['links'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.urlSchemes` or `app.links` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "`links` 역할을 맡습니다. `replaces: 'links'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `app: { without: ['links'] }` 설정으로 이 확장을 뺄 수 있습니다. `app.urlSchemes`나 `app.links`가 설정된 상태에서 이 확장을 빼면 빌드가 멈춥니다. 방법은 [가이드](/guide/extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions)에 있습니다.",
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app.urlSchemes` or `app.links` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "`links` 역할을 맡습니다. `replaces: 'links'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['links']` 설정으로 이 확장을 뺄 수 있습니다. `app.urlSchemes`나 `app.links`가 설정된 상태에서 이 확장을 빼면 빌드가 멈춥니다. 방법은 [가이드](/guide/extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions)에 있습니다.",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
         '각각의 규칙은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links)에 있습니다.',
 };

@@ -6,7 +6,7 @@ const ACTIVITY = { type: 'string', userInfo: { isFitting: (value) => value !== n
 function checkedActivity(activity) {
     if (activity === null) return {};
     checkedOptions('app.setUserActivity', activity, ACTIVITY);
-    if (!activity.type) throw new TypeError('crossbind: app.setUserActivity takes a type, one of app.activityTypes.');
+    if (!activity.type) throw new TypeError('crossbind: app.setUserActivity takes a type, one of activities({ types }).');
     const page = activity.webpageUrl;
     if (page !== undefined && !(URL.canParse(page) && ['http:', 'https:'].includes(new URL(page).protocol))) {
         throw new TypeError("crossbind: app.setUserActivity's webpageUrl is no http or https address.");
@@ -14,11 +14,11 @@ function checkedActivity(activity) {
     return activity;
 }
 
-const NOT_CURRENT = 'crossbind: an iOS or macOS app alone sets a user activity, of a type app.activityTypes in crossbind.config.js lists';
+const NOT_CURRENT = 'crossbind: an iOS or macOS app alone sets a user activity, of a type activities({ types }) in crossbind.config.js lists';
 
 export const app = {
     // Makes this user activity the app's current one on iOS and macOS, for its user's other devices to continue, as
-    // Handoff does: { type, userInfo, webpageUrl }, its type one of app.activityTypes. null makes none current.
+    // Handoff does: { type, userInfo, webpageUrl }, its type one of activities({ types }). null makes none current.
     setUserActivity: async (activity) => {
         const checked = checkedActivity(activity);
         try {

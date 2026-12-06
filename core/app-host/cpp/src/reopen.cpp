@@ -8,8 +8,8 @@
 #if defined(_WIN32)
 #include "windows/com.h"
 
-// The app starts at once: one that app.singleInstance keeps to one instance waits for this one to end, and becomes the
-// next.
+// The app starts at once: one that instance({ single: true }) keeps to one instance waits for this one to end, and
+// becomes the next.
 Failure openAnew() {
     const std::wstring executable = crossbind::windows::executablePath();
     std::wstring command = L"\"" + executable + L"\"";

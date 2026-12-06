@@ -212,9 +212,9 @@
         ],
         "facts": [
             {
-                "claim": "Sets `app.singleInstance: true` in `crossbind.config.js`",
+                "claim": "Lists `instance({ single: true })` in `crossbind.config.js`",
                 "doc": "docs/api/app.md",
-                "literal": "singleInstance: true,"
+                "literal": "extensions: [instance({ single: true })],"
             },
             {
                 "claim": "Says the running instance then brings its window to the front by itself, with no code of the page's",
@@ -291,9 +291,9 @@
         ],
         "facts": [
             {
-                "claim": "Declares the actions under `app.shortcutItems` in `crossbind.config.js`, each with a `type` and a `title`",
+                "claim": "Declares the actions in `shortcuts({ items })` in `crossbind.config.js`, each with a `type` and a `title`",
                 "doc": "docs/api/app.md",
-                "literal": "shortcutItems: [{ type: 'new-note', title: 'New note', icon: 'compose' }],"
+                "literal": "shortcuts({ items: [{ type: 'new-note', title: 'New note', icon: 'compose' }] })"
             },
             {
                 "claim": "Acts on a tap through the `shortcut-item` event, asking for the held ones with `events.held('shortcut-item')`",
@@ -520,9 +520,9 @@
         ],
         "facts": [
             {
-                "claim": "Sets `app.updater` in `crossbind.config.js`, with a `url` and a `publicKey`",
+                "claim": "Lists `updater({ url, publicKey })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-updater` installs",
                 "doc": "docs/api/app.md",
-                "literal": "A desktop app updates itself from where `app.updater` says"
+                "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
                 "claim": "Makes the key pair with `crossbind app key updater`",
@@ -844,9 +844,9 @@
         ],
         "facts": [
             {
-                "claim": "Names a package missing from `dependencies` in `crossbind.config.js`, or from `package.json`, as a cause of this error, whether or not it finds that to be so in this project",
+                "claim": "Names a library missing from `extensions` in `crossbind.config.js`, or its platform package missing from `package.json`, as a cause of this error, whether or not it finds that to be so in this project",
                 "doc": "docs/api/troubleshooting.md",
-                "literal": "**Cause A — missing dep:**"
+                "literal": "**Cause A — missing library:**"
             },
             {
                 "claim": "Asks which symbol is undefined, or names the other cause, two libraries that clash over one symbol",
@@ -983,7 +983,7 @@
         ],
         "facts": [
             {
-                "claim": "Says to run `pod install` again after `packages.conan` changes, as CocoaPods links what it finds then",
+                "claim": "Says to run `pod install` again after `conan({ … })` changes, as CocoaPods links what it finds then",
                 "doc": "docs/api/conan.md",
                 "literal": "so run `pod install` again after you change"
             }
@@ -1218,9 +1218,9 @@
         ],
         "facts": [
             {
-                "claim": "Keeps the app's own page a Vite page the app carries and opens example.com from it as an origin `app.navigation.load` lists",
+                "claim": "Keeps the app's own page a Vite page the app carries and opens example.com from it as an origin `pageNavigation({ load })` lists",
                 "doc": "docs/api/app.md",
-                "literal": "the origins `app.navigation.load` lists"
+                "literal": "origins `pageNavigation({ load })` lists"
             },
             {
                 "claim": "Says a page of another origin, even one the app lets load, reaches neither the app's functions nor its native module",
@@ -1255,9 +1255,9 @@
                 "literal": "Node.js and no browser engine of its own"
             },
             {
-                "claim": "Names both ways: a client-rendered Vite page in the app, for native code, or the deployed site opened from the app's own page through `app.navigation.load`, with none of the app's native functions",
+                "claim": "Names both ways: a client-rendered Vite page in the app, for native code, or the deployed site opened from the app's own page through `pageNavigation({ load })`, with none of the app's native functions",
                 "doc": "docs/api/app.md",
-                "literal": "the origins `app.navigation.load` lists"
+                "literal": "origins `pageNavigation({ load })` lists"
             }
         ],
         "split": "train"
@@ -1411,9 +1411,9 @@
                 "literal": "The Microsoft Store takes a Windows app as its MSIX package"
             },
             {
-                "claim": "Sets the identity Partner Center gives the app under `app.windows.msix` in `crossbind.config.js`",
+                "claim": "Sets the identity Partner Center gives the app in `msix({ name, publisher, publisherDisplayName })` in `crossbind.config.js`",
                 "doc": "docs/api/app.md",
-                "literal": "msix: { name: '12345Example.Demo'"
+                "literal": "msix({ name: '12345Example.Demo'"
             },
             {
                 "claim": "Makes the app's first submission with `crossbind app upload microsoft-store` too, and finishes it in Partner Center, which alone takes its age ratings",

@@ -1,11 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import {
     state, createLib, getParentPath, buildDependencies,
     createXCFramework, getAllBridges, getTargetParams, getFilteredBuildTargets,
-    languageArchives,
+    languageLink, EMBIND_ABI_DIR,
 } from './crossbind.js';
 import RNEmbind from '@crossbind/core-embind-jsi/crossbind.config.mjs';
 import RNCrossbindPluginReactNative from '../crossbind.config.mjs';
@@ -41,13 +40,6 @@ const buildTargetIPhoneSimulator = buildType === 'Release' ? buildTargetReleaseI
 
 const projectPath = getParentPath(RNCrossbindPluginReactNative.paths.config);
 const RNEmbindProjectPath = getParentPath(RNEmbind.paths.config);
-// embind-rust is the Rust producer's mobile adapter, a sibling of embind-jsi in core/; its
-// jsi adapter compiles alongside bind.cpp so Rust-registered classes reach JS on mobile too.
-// This plugin declares @crossbind/core-embind-rust, so its own require resolves it in every
-// layout (workspace link or a consumer install) - same direction rule as core-embind-jsi.
-const RNEmbindRustPath = path.dirname(fs.realpathSync(
-    createRequire(import.meta.url).resolve('@crossbind/core-embind-rust/package.json'),
-));
 
 const bridges = getAllBridges();
 const options = {
@@ -57,7 +49,6 @@ const options = {
         `${state.config.paths.cli}/assets/cpp-runtime/commonBridges.cpp`,
         ...bridges,
         `${RNEmbindProjectPath}/cpp/src/emscripten/bind.cpp`,
-        `${RNEmbindRustPath}/adapters/jsi.cpp`,
         `${state.config.paths.project}/node_modules/react-native/ReactCommon/jsi/jsi/jsi.cpp`,
     ],
     headerGlob: [
@@ -65,7 +56,7 @@ const options = {
     ],
     headerDirs: [
         `${RNEmbindProjectPath}/cpp/src`,
-        `${RNEmbindRustPath}/include`,
+        `${EMBIND_ABI_DIR}/include`,
         `${state.config.paths.project}/node_modules/react-native/ReactCommon/jsi`,
     ],
 };
@@ -89,21 +80,28 @@ state.config.allDependencies.filter((d) => d.general.packageSource).forEach((d) 
     if (fs.existsSync(xcframework)) fs.cpSync(xcframework, path.join(conanDir, `${name}.xcframework`), { recursive: true });
 }));
 
-const cacheKeyArgs = [buildType, projectPath, [projectPath, RNEmbindProjectPath, RNEmbindRustPath]];
+const cacheKeyArgs = [buildType, projectPath, [projectPath, RNEmbindProjectPath, EMBIND_ABI_DIR]];
 if (isIosLibsFresh(...cacheKeyArgs)) {
     console.log(`crossbind: iOS libs (${buildType}) up to date — skipping native build.`);
 } else {
+    // What the languages crossbind binds link of each target: their sources, compiled beside bind.cpp, as the flat binding
+    // ABI's adapter when one speaks it, so the classes a language's producer registers reach JS too; and the app's own
+    // code in them.
+    const languageLinked = new Map([buildTargetIPhoneOS, buildTargetIPhoneSimulator].map((target) => [
+        target, languageLink(target, { config: state.config, depends: state.config.dependencyParameters.getCmakeDepends(target) }),
+    ]));
     // We only reach this branch when the stamp says the libs are stale (a bridge/embind
     // source changed) or missing, so force the recompile: createLib otherwise skips when the
     // output lib dir already exists, which would repackage the xcframework from stale objects.
-    createLib(buildTargetIPhoneOS, 'Full', { ...options, force: true });
-    createLib(buildTargetIPhoneSimulator, 'Full', { ...options, force: true });
+    const withLanguages = (target) => ({ ...options, nativeGlob: [...options.nativeGlob, ...languageLinked.get(target).sources('native')], force: true });
+    createLib(buildTargetIPhoneOS, 'Full', withLanguages(buildTargetIPhoneOS));
+    createLib(buildTargetIPhoneSimulator, 'Full', withLanguages(buildTargetIPhoneSimulator));
 
     // The app's own code in a language crossbind binds, as an imported .rs file: its archives, merged into
     // react-native-crossbind.a - that archive is already force_loaded by the podspec, so their init-array registrations
     // survive the app link.
     for (const target of [buildTargetIPhoneOS, buildTargetIPhoneSimulator]) {
-        const archives = languageArchives(target, state.config);
+        const { archives } = languageLinked.get(target);
         if (archives.length === 0) continue;
         const libFile = `${state.config.paths.build}/Full-${buildType}/prebuilt/${target.path}/lib/libreact-native-crossbind.a`;
         const merged = `${libFile}.merged`;

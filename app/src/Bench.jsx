@@ -11,7 +11,7 @@ import { leftWords } from './projects.js';
 
 const LINE = '20px';
 const LINE_PX = 20;
-const textOf = (project, name) => (name === CONFIG ? configSource([...project.packages].sort()) : project.files[name] ?? '');
+const textOf = (project, name) => (name === CONFIG ? configSource([...project.packages].sort(), Object.keys(project.files)) : project.files[name] ?? '');
 
 // Where a project is read, run and answered: its files' tabs, the open file's editor, Run and Reset, why Run is off, and
 // the output. A project runs while the sample's prebuilt module serves it, and one that needs a compile compiles with

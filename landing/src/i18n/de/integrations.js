@@ -42,10 +42,10 @@ export default {
     'Package registries': 'Paket-Registrys',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'Die crossbind-Ports: {count} C- und C++-Bibliotheken, vorkompiliert aus festgelegten Upstream-Quellen',
-    'Crates declared in `packages.cargo` and imported with `cargo:`':
-        'Crates, deklariert in `packages.cargo` und importiert mit `cargo:`',
-    'Packages declared in `packages.conan`, built from source for each target':
-        'Pakete, deklariert in `packages.conan`, für jedes Ziel aus dem Quellcode gebaut',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`':
+        'Crates, deklariert in `cargo({ … })` und importiert mit `cargo:`',
+    'Packages declared in `conan({ … })`, built from source for each target':
+        'Pakete, deklariert in `conan({ … })`, für jedes Ziel aus dem Quellcode gebaut',
     'Coding agents': 'Coding-Agenten',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         'Bringt einem Coding-Agenten bei, die Eignung zu prüfen, die Integration auszuwählen und den Build zu verifizieren',

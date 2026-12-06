@@ -1,11 +1,8 @@
-import darwin from '@crossbind/port-geos-darwin/crossbind.config.js';
-import linux from '@crossbind/port-geos-linux/crossbind.config.js';
-import linuxmusl from '@crossbind/port-geos-linuxmusl/crossbind.config.js';
-import win32 from '@crossbind/port-geos-win32/crossbind.config.js';
+import geos from '@crossbind/port-geos/crossbind.extension.js';
 
 export default {
     general: { name: 'geos-standalone-napi' },
-    dependencies: [darwin, linux, linuxmusl, win32],
+    extensions: [geos()],
     export: {
         bindings: { headers: ['@crossbind/port-geos'] },
     },

@@ -3,17 +3,17 @@ export default {
     'crates.io': 'crates.io',
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         'Importa in JavaScript un crate Rust da crates.io con lo schema cargo:, senza scrivere Rust.',
-    "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        'Dichiara un crate in `crossbind.config.js` e importalo con il prefisso `cargo:`. crossbind legge i sorgenti del crate e genera il bridge: non scrivi né Rust né codice di raccordo.',
+    "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
+        'Dichiara un crate in `cargo({ … })` in `crossbind.config.js` e importalo con il prefisso `cargo:`. crossbind legge i sorgenti del crate e genera il bridge: non scrivi né Rust né codice di collegamento.',
     'What you need': 'Cosa ti serve',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         'Lo stesso che per [Rust](/guide/rust/#setup): con il runner Docker predefinito, Rust sulla tua macchina serve solo per le build iOS e macOS. La prima build di un crate richiede la rete per raggiungere crates.io.',
     'Declare the crate': 'Dichiarare il crate',
-    'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':
-        'Elenca i crate in `packages.cargo` in `crossbind.config.js` (`packages` sta al livello principale, accanto a `dependencies`). La chiave è il nome del crate; il valore è ciò che seguirebbe `<crate> =` in un `Cargo.toml`, come stringa: un requisito di versione o una tabella inline.',
+    '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
+        '`crossbind add @crossbind/extension-cargo` installa cargo, che porta con sé Rust, e lo elenca. Dichiara i crate nella sua chiamata: la chiave è il nome del crate; il valore è un requisito di versione, come lo scrive un `Cargo.toml`, oppure `{ version, features, defaultFeatures }`.',
     'Import it': 'Importarlo',
-    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.':
-        'Il prefisso distingue un crate da un pacchetto npm con lo stesso nome, come fa `node:`. Un solo `initNative()` avvia tutti i moduli. Importare un crate che `packages.cargo` non dichiara fa fallire la build.',
+    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
+        'Il prefisso distingue un crate da un pacchetto npm con lo stesso nome, come fa `node:`. Un solo `initNative()` avvia tutti i moduli. Importare un crate che `cargo({ … })` non dichiara fa fallire la build.',
     'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         'In un browser il modulo gira per impostazione predefinita in un worker, quindi ogni chiamata restituisce una Promise ([Browser](/guide/browser/#runtime)). Node.js senza un bundler risolve gli import `cargo:` tramite gli hook che scrive `crossbind build -e node` ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
@@ -51,8 +51,8 @@ export default {
     Limits: 'Limiti',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Nessuna build WASI: non esiste ancora un target Rust `wasm32-wasip3`.',
-    '`crossbind licenses` does not list the crates in `packages.cargo`.':
-        '`crossbind licenses` non elenca i crate di `packages.cargo`.',
+    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
+        '`crossbind licenses` non elenca i crate di `cargo({ … })`.',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'In React Native, Metro riconosce gli import `cargo:<crate>/<module>` analizzando i tuoi sorgenti all’avvio, quindi uno specificatore composto in fase di esecuzione non viene trovato.',
 };

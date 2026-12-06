@@ -261,7 +261,7 @@ export function sampleSourceHash(sample, dir) {
     Object.keys(files)
         .sort()
         .forEach((name) => hash.update(`${name}\0${files[name]}\0`));
-    hash.update(`${JSON.stringify(packagesFor(ids))}\0${configSource(ids)}\0`);
+    hash.update(`${JSON.stringify(packagesFor(ids))}\0${configSource(ids, Object.keys(files))}\0`);
     TEMPLATE_LOCKS.forEach((file) => hash.update(fs.readFileSync(file)));
     return hash.digest('hex');
 }
@@ -272,12 +272,13 @@ const BUILDER_INPUTS = ['scripts/site/build-example-demos.mjs', 'scripts/site/na
 // carries them, the lockfile and settings they deploy with, the compiler's packages and the playground's runner.
 const SAMPLE_INPUTS = [
     'core/crossbind',
+    'extensions/cargo',
     'extensions/conan',
     'extensions/metro',
     'extensions/rollup',
+    'extensions/rust',
     'extensions/vite',
     'extensions/webpack',
-    'core/embind-rust',
     'tooling/cloud/compiler',
     'tooling/cloud/scripts/node-modules.mjs',
     'landing/demos/sample',
@@ -345,7 +346,7 @@ function writeSampleProject(sample, project, { cli, modules }, dir) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, text);
     });
-    fs.writeFileSync(path.join(project, 'crossbind.config.js'), configSource([...packages].sort()));
+    fs.writeFileSync(path.join(project, 'crossbind.config.js'), configSource([...packages].sort(), Object.keys(files)));
 }
 
 // crossbind and every package the compiler image carries, set up once for all the samples; a port's config reaches

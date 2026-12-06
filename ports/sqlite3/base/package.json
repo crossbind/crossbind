@@ -32,6 +32,7 @@
                 "copyright": null,
                 "notes": "Public domain (SQLite blessing); the amalgamation tarball ships no license file."
             }
-        }
+        },
+        "extension": "./crossbind.extension.js"
     }
 }

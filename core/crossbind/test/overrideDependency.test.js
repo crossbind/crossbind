@@ -198,4 +198,12 @@ describe('getOverrideKey', () => {
         const b = dep({ getBuildParams: () => ['-DB'] });
         expect(getOverrideKey(a)).not.toBe(getOverrideKey(b));
     });
+
+    test('changes with what the libraries it links are, as a rebuild links them, down to theirs', () => {
+        const linking = (zlib) => ({ ...dep({ rebuild: true }), dependencies: [{ general: { name: 'tiff' }, package: { version: '1.0.0' }, dependencies: [zlib] }] });
+        const zlib = (version, overrideBuild) => ({ general: { name: 'zlib' }, package: { version }, overrideBuild, dependencies: [] });
+        expect(getOverrideKey(linking(zlib('1.0.0')))).toBe(getOverrideKey(linking(zlib('1.0.0'))));
+        expect(getOverrideKey(linking(zlib('1.0.0')))).not.toBe(getOverrideKey(linking(zlib('1.1.0'))));
+        expect(getOverrideKey(linking(zlib('1.0.0')))).not.toBe(getOverrideKey(linking(zlib('1.0.0', { rebuild: true, getBuildParams: () => ['-DZ'] }))));
+    });
 });

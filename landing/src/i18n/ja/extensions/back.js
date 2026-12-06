@@ -16,8 +16,8 @@ export default {
     "Android, for pages of the role `app`: a page of another role, as a project's in the crossbind app, is refused in the host's words for a role. macOS, iOS, Linux and Windows have no Back: there `back.take` resolves with a function that does nothing, asks the app for nothing, and never calls `listener`.":
         'Android で、役割が `app` のページが対象です。crossbind アプリの中のプロジェクトのページなど、ほかの役割のページは、役割についてのホストの文言で拒否されます。macOS、iOS、Linux、Windows には戻るボタンがありません。そこでは `back.take` は、何もせず、アプリに何も求めず、`listener` を決して呼ばない関数で解決されます。',
     'Replace or leave out': '置き換えと除外',
-    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `app: { without: ['back'] }` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `back` の役割を担います。`replaces: 'back'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `app: { without: ['back'] }` で除外できます。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
+    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "この拡張機能は `back` の役割を担います。`replaces: 'back'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `without: ['back']` で除外できます。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
     "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has the app's other functions.":
         'アプリのほかの関数は [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) にあります。',
 };

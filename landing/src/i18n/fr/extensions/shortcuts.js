@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'Les actions rapides de l’icône d’une app mobile.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'Cela l’installe avec le gestionnaire de paquets de l’app et la liste dans le `crossbind.config.js` de l’app, avec les actions rapides de l’icône de l’app\u00a0:',
     Use: 'Utilisation',
-    Options: 'Options',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "`app.shortcutItems` liste les actions rapides de l’icône de l’app, comme `[{ type: 'new-note', title: 'New note' }]`. L’app n’inclut cette extension que si une action y figure.",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "Une page TypeScript obtient les types de l’événement avec `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.",
     Platforms: 'Plateformes',
     'iOS and Android.': 'iOS et Android.',
-    'Replace or leave out': 'Remplacer ou omettre',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Elle tient le rôle `shortcuts`. Une extension avec `replaces: 'shortcuts'` le prend\u202f; `app: { without: ['shortcuts'] }` dans `crossbind.config.js` l’omet. L’omettre alors que `app.shortcutItems` est défini arrête le build. [Le guide](/guide/extensions/#replace) montre comment procéder, et [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ce à quoi répond un remplaçant.",
+    'Its own quick actions alone': 'Ses propres actions rapides seulement',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        'Elle déclare les actions rapides que liste son appel et reçoit leurs touchers. Une autre extension qui déclare ses propres actions rapides reçoit les siens, et deux qui déclarent un même type arrêtent le build.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) décrit ce qu’accepte un élément.',
 };

@@ -34,15 +34,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind cần **Node.js 24.20 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi. Cho đến bản ổn định đầu tiên, các package crossbind nằm trên tag npm `{tag}`, nên các lệnh cài đặt có `{suffix}`.',
     '2. Replace the packages': '2. Thay thế các package',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        'Một package 1.x mang cùng lúc binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. Hãy cài một biến thể cho mỗi nền tảng bạn build; meta package `@crossbind/port-gdal` đi kèm mỗi biến thể.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        'Một package 1.x mang chung binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. `crossbind add` cài package meta, `@crossbind/port-gdal`, cùng biến thể của mỗi nền tảng bạn build.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         'Cả mười một thư viện 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP và zlib) đều đã được phát hành, cùng các thư viện mới bên cạnh; [Thư viện](/ports/) liệt kê chúng.',
     '3. Rename and update the config': '3. Đổi tên và cập nhật cấu hình',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` và `export` giữ nguyên cấu trúc; hai thứ bên trong thay đổi.',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**Import dependency trỏ tới một biến thể nền tảng.** `@cpp.js/package-proj/cppjs.config.js` trở thành `@crossbind/port-proj-wasm/crossbind.config.js`, một import cho mỗi nền tảng bạn build.',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. `general`, `paths`, `ext` và `export` giữ nguyên dạng; có hai thay đổi bên trong.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Thiết lập theo nền tảng được chuyển đi.** `platform` trở thành `targetSpecs`: các key 1.x `Emscripten-x86_64`, `Android-arm64-v8a` và `iOS-iphoneos` trở thành bộ lọc (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, với `arch`, `runtime`, `buildType` và `runtimeEnv` tùy chọn), và `data`, `env` và `ignoreLibName` được chuyển vào dưới `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -74,8 +74,8 @@ export default {
     'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
         'Framework iOS được định danh là `dev.crossbind.<name>` thay vì `org.js.cpp.<name>`. Trong một dự án React Native, hãy chạy lại `pod install` và build lại cả hai nền tảng; phía JavaScript không cần gì thêm ngoài bước 5.',
     'What you gain, optional': 'Những gì bạn có thêm, tùy chọn',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/): `export.type: 'cargo'` và `packages.cargo`.",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/): import `.rs`, `cargo({ … })` và package `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[File thực thi](/guide/executables/): bản build `platform: 'wasi'` và các công cụ lệnh `-standalone-wasi`.",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

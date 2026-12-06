@@ -44,7 +44,8 @@
         "@crossbind/port-sqlite3-darwin": "workspace:^",
         "@crossbind/port-sqlite3-linux": "workspace:^",
         "@crossbind/port-sqlite3-linuxmusl": "workspace:^",
-        "@crossbind/port-sqlite3-win32": "workspace:^"
+        "@crossbind/port-sqlite3-win32": "workspace:^",
+        "@crossbind/port-sqlite3": "workspace:^"
     },
     "keywords": [
         "sqlite",

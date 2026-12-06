@@ -8,8 +8,8 @@ export default {
     'Set up': 'الإعداد',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'تُثبَّت حزم وقت التشغيل كتبعيات، ليربطها React Native تلقائيًا (autolinking)، ويُثبَّت `crossbind` كتبعية تطوير.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'تحتاج عمليات بناء Android إلى Docker أو [مشغّل بعيد](/guide/remote-builds/)؛ وتعمل عمليات بناء iOS على جهاز Mac. وتحتاج الاثنتان إلى أدوات الأجهزة المحمولة الواردة في [المتطلبات المسبقة](/guide/quick-start/#prerequisites). ويُضاف `crossbind.config.mjs` في جذر المشروع؛ وتحتاج المكتبة المنقولة إلى حزمتي `-android` و `-ios` الخاصتين بها، مثبَّتتين ومدرجتين:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'تحتاج عمليات بناء Android إلى Docker أو [مشغّل بعيد](/guide/remote-builds/)؛ وتعمل عمليات بناء iOS على جهاز Mac. وتحتاج الاثنتان إلى أدوات الأجهزة المحمولة الواردة في [المتطلبات المسبقة](/guide/quick-start/#prerequisites). ويُضاف `crossbind.config.mjs` في جذر المشروع؛ ويثبّت `crossbind add @crossbind/port-zlib` مكتبة منقولة مع حزمتي `-android` و `-ios` الخاصتين بها ويدرجها:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'يوضع كود C++\u200e لديك في `src/native`. ويُستورد ملف الرأس الخاص به من مكوّن ويُستدعى بعد اكتمال `initNative()` (والفئة `Native` موجودة في `src/native/native.h`):',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'تُبنى مكتبات iOS على جهاز Mac نفسه، باستخدام Xcode الموجود في `/Applications/Xcode.app`، لنظام iOS 15.1 وما بعده. تُثبَّت حزم pods، ثم يُشغَّل التطبيق:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        'يحوّل `pod install` كود C++\u200e لديك برمجيًا في الحزمة `react-native-crossbind`، وتعيد مرحلة البناء `crossbind` بناء ما تغيّر قبل كل بناء في Xcode. ويُعاد تشغيل `pod install` حين يتغير `packages.conan`.',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        'يحوّل `pod install` كود C++\u200e لديك برمجيًا في الحزمة `react-native-crossbind`، وتعيد مرحلة البناء `crossbind` بناء ما تغيّر قبل كل بناء في Xcode. ويُعاد تشغيل `pod install` حين يتغير `conan({ … })`.',
     'Xcode cannot find Node.js': 'لا يجد Xcode بيئة Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         'تشغّل مرحلة البناء `crossbind` الأمر `node` باسمه، من بيئة Xcode لا من بيئة الطرفية لديك. وإذا لم يُعثر عليه هناك، يُنشأ رابط له مرة واحدة: `ln -s $(which node) /usr/local/bin/node`.',

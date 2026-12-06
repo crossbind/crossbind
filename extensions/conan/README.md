@@ -2,18 +2,27 @@
 
 C and C++ packages from ConanCenter, each built with the toolchain of the target it links into.
 
-crossbind has it as a dependency: there is nothing to install or list.
+## Install
 
-## Use
+```sh
+npx crossbind add @crossbind/extension-conan
+```
+
+That installs it with the project's package manager and lists it in `crossbind.config.js`, where it takes the packages
+the project uses:
 
 ```js
-// crossbind.config.js
+import conan from '@crossbind/extension-conan/crossbind.extension.js';
+
 export default {
-    packages: {
-        conan: { zlib: '1.3.2' },
-    },
+    extensions: [conan({ zlib: '1.3.2' })],
 };
 ```
+
+A library may declare Conan packages too. The build takes each package once: at the version the project declares, else
+at the highest one declared, while their options agree.
+
+## Use
 
 ```js
 import { initNative, zlibVersion } from 'conan:zlib/zlib.h';
@@ -26,8 +35,4 @@ A build installs the packages for each of its targets with crossbind's compilers
 
 ## Platforms
 
-Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows. The toolchain images carry Conan; iOS and macOS packages build on your Mac, with the Conan on its `PATH`. [conan.md](https://github.com/crossbind/crossbind/blob/main/docs/api/conan.md#requirement) says which Conan that takes.
-
-## Replace
-
-An extension named `conan` that `crossbind.config.js` lists with a package source of its own takes its place. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#package-sources) says what one gives.
+Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows. The toolchain images carry Conan; iOS and macOS packages build on your Mac, with the Conan on its `PATH`. [conan.md](https://github.com/crossbind/crossbind/blob/main/docs/api/conan.md#requirement) says which Conan that takes. No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.

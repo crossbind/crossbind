@@ -49,8 +49,8 @@ export default {
     'Your own addon': '내 애드온',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "앱에 자체 C++ 코드가 있으면 직접 빌드하세요. `crossbind` 옆에 Node-API 호스트를 설치하고, 설정에 `output: 'dist'`를 유지한 채 `-p host`로 이 컴퓨터의 플랫폼용으로 빌드하세요.",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, installed and listed in `dependencies`; see [crossbind ports](/guide/libraries/).':
-        '그러면 아키텍처별 애드온(예: `dist/my-app.darwin-arm64.node`), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름을 담은 `dist/node/napi.mjs`, 그리고 `dist/data`의 라이브러리 데이터 파일이 작성됩니다. 포트를 쓰려면 `@crossbind/port-zlib-linux` 같은 데스크톱 패키지를 설치하고 `dependencies`에 나열해야 합니다. [crossbind 포트](/guide/libraries/)를 참고하세요.',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
+        '이 명령은 아키텍처마다 애드온(`dist/my-app.darwin-arm64.node` 등), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름이 담긴 `dist/node/napi.mjs`, `dist/data`의 라이브러리 데이터 파일을 씁니다. 포트에는 `@crossbind/port-zlib-linux` 같은 데스크톱 패키지가 필요하며, 이는 `crossbind add -p`가 설치합니다. [crossbind 포트](/guide/libraries/)를 참고하세요.',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'import 훅도 같은 방식으로 동작합니다. `@crossbind/core-embind-napi`가 설치되어 있으면 `crossbind/node/dev`가 wasm 대신 애드온을 빌드하고, 배포된 앱은 `--import ./dist/node/napi.register.mjs`로 시작합니다.',
     Platform: '플랫폼',

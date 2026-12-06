@@ -2,6 +2,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import rust from '../../../extensions/rust/src/language.js';
 
 // The markers back bare crate imports (`import { Uuid } from 'cargo:uuid'`). Metro resolves
 // against the file map it builds at startup, so a marker first written mid-resolution is
@@ -21,7 +22,9 @@ const loadStateModule = async (crates, project = undefined) => {
         system: {},
         general: { name: 'app' },
         paths: { cache: tmpDir, project },
+        ext: { header: ['h'], source: ['cpp'], module: ['i'] },
         packages: { cargo: crates },
+        extensions: [{ name: 'rust', language: rust }],
         allDependencies: [],
     };
     vi.resetModules();

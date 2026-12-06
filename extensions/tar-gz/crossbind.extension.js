@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 // crossbind's installer of a Linux app as one archive beside its folder, which unpacks anywhere its user can write and
-// registers nothing: a Linux app with app.updater updates itself from it. macOS's tar adds no AppleDouble files of
+// registers nothing: a Linux app that lists updater() updates itself from it. macOS's tar adds no AppleDouble files of
 // extended attributes with COPYFILE_DISABLE, and no pax headers of them with --no-xattrs, which GNU tar warns about on
 // every file it unpacks.
 export default function tarGz() {

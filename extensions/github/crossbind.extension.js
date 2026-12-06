@@ -10,7 +10,7 @@ const UPDATER_KEY = 'CROSSBIND_UPDATER_PRIVATE_KEY';
 const UPDATE_INSTALLER = 'updater';
 const NO_REPOSITORY = 'crossbind: GitHub Releases takes the app to a repository of GitHub\'s, which neither CROSSBIND_GITHUB_REPOSITORY, GITHUB_REPOSITORY nor package.json\'s repository names: set repository to owner/name.';
 const NO_TOKEN = 'crossbind: GitHub takes a release from a token with write access to the repository\'s contents: set GH_TOKEN or GITHUB_TOKEN, as a workflow does with its own, or sign in with `gh auth login`.';
-const NO_UPDATE_KEY = `crossbind: app.updater has the app update from where it says, so its release takes the update ${UPDATER_KEY} signs: set it, as app.md's Updates says.`;
+const NO_UPDATE_KEY = `crossbind: updater() has the app update from where it says, so its release takes the update ${UPDATER_KEY} signs: set it, as app.md's Updates says.`;
 
 const isSame = (one, other) => typeof one === 'string' && one.toLowerCase() === other.toLowerCase();
 const git = (api, args) => {
@@ -55,11 +55,11 @@ function macosName(api, app, arch, file) {
 }
 
 // The files of an app's release, under the names the release gives them: what each of its installers made, among them
-// with app.updater the update's. A Linux or Windows app's update is one of its installers' files, which goes up once.
+// with updater() the update's. A Linux or Windows app's update is one of its installers' files, which goes up once.
 function releaseFiles(api, { app, arch, installers }, hasUpdate) {
     if (!installers.some(({ name }) => name !== UPDATE_INSTALLER)) throw new Error(`crossbind: the build made no installer of ${app}, so nothing went to GitHub Releases.`);
     if (hasUpdate && !installers.some(({ name }) => name === UPDATE_INSTALLER)) {
-        throw new Error(`crossbind: the build made no update of ${app}, which app.updater takes, so nothing went to GitHub Releases.`);
+        throw new Error(`crossbind: the build made no update of ${app}, which updater() takes, so nothing went to GitHub Releases.`);
     }
     const files = [...new Set(installers.flatMap(({ files: made }) => made.map((file) => path.resolve(file))))];
     return files.map((file) => ({ file, name: api.platform === 'macos' ? macosName(api, app, arch, file) : path.basename(file) }));
@@ -70,14 +70,14 @@ function releaseFiles(api, { app, arch, installers }, hasUpdate) {
 async function warnUpdates(api, call, repository, updater) {
     const latest = `https://github.com/${repository}/releases/latest/download/${api.project.name}-{platform}-{arch}.update.json`;
     if (!isSame(updater.url, latest)) {
-        api.warn(`crossbind: app.updater.url is ${updater.url}, not ${latest}, so the app does not update from the newest of ${repository}'s releases.`);
+        api.warn(`crossbind: updater's url is ${updater.url}, not ${latest}, so the app does not update from the newest of ${repository}'s releases.`);
         return;
     }
     if (isPrerelease(api.app.version)) api.warn(`crossbind: ${api.app.version} is a prerelease, which GitHub never makes the latest release, so no app updates to it.`);
     if ((await call('GET', '')).private) api.warn(`crossbind: ${repository} is private, whose releases GitHub gives no app without a token, so none updates from them.`);
 }
 
-// The publisher of a desktop app's installers, and its update with app.updater, to a draft GitHub release of its
+// The publisher of a desktop app's installers, and its update with updater(), to a draft GitHub release of its
 // version, as its tag v<version> names it, made or taken as it is, where an asset of the same name gives way; the release
 // puts the draft out. It puts out the release's page and each file's address, for a publisher after it.
 export default function github() {
@@ -91,7 +91,7 @@ export default function github() {
 
             async check(api) {
                 const access = accessOf(api);
-                const { updater } = api.config.app;
+                const updater = api.parametersOf('updater');
                 const missing = [...(access.missing ?? []), ...(updater && !process.env[UPDATER_KEY] ? [NO_UPDATE_KEY] : [])];
                 if (missing.length > 0) return { missing };
                 const { call, repository } = access;

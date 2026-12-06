@@ -38,11 +38,13 @@ export async function extensionLines({ name, doctor }, api) {
     });
 }
 
-// What an extension's doctor reads: the project, crossbind.config.js's export, where toolchain steps run, and the
-// platforms the config names, else null.
-const doctorApi = (config, { exportOf, runner, platforms }) => Object.freeze({
+// What an extension's doctor reads: the project, crossbind.config.js's export, what the project's graph declares to
+// the extension, as conan({ zlib: '1.3.2' }) does, where toolchain steps run, and the platforms the config names, else
+// null.
+export const doctorApi = (config, { exportOf, runner, platforms }, name) => Object.freeze({
     project: Object.freeze({ root: config.paths.project, name: config.general.name }),
     config: exportOf(config) ?? {},
+    packages: config.packages?.[name] ?? {},
     runner,
     platforms,
 });
@@ -148,9 +150,8 @@ async function projectSection(cwd, system) {
         // The machine's section says the runner is invalid.
     }
     const { exportOf } = await import('../state/loadConfig.js');
-    const api = doctorApi(config, { exportOf, runner, platforms });
     for (const extension of [...listed, ...own, ...host].filter(({ doctor }) => doctor)) {
-        lines.push(...await extensionLines(extension, api));
+        lines.push(...await extensionLines(extension, doctorApi(config, { exportOf, runner, platforms }, extension.name)));
     }
     return {
         lines, platforms, isApp, name: config.general.name,

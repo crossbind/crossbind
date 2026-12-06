@@ -1,6 +1,6 @@
 # ADR-0006: Bind plain Rust through a flat C ABI; the engine never depends on the binding layer
 
-- **Status:** Accepted
+- **Status:** Accepted; where the flat ABI lives and its dependency direction superseded by ADR-0019
 - **Date:** 2026-08-02 (architecture), 2026-08-05 (dependency direction)
 - **Affects:** `core/embind-rust/`, `core/crossbind/src/utils/{rustBridgeGen,resolveEmbindRust,cargoTarget}.js`, `src/actions/buildCargo.js`, bundler plugins
 

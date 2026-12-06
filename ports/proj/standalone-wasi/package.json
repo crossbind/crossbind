@@ -24,7 +24,8 @@
     },
     "dependencies": {
         "@crossbind/port-proj": "workspace:^",
-        "@crossbind/port-proj-wasi": "workspace:^",
+        "@crossbind/port-tiff-wasi": "workspace:^",
+        "@crossbind/port-sqlite3-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

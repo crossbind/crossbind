@@ -102,9 +102,11 @@ functions: {
 }
 ```
 
-#### 8. `dependencies: [...]`
+#### 8. `extensions: [...]`, `without` and `overrides`
 
-Each entry is another resolved crossbind config. Affects build order (pnpm topological per ADR-0002), and the dep's `target.runtime: 'mt'` auto-promotes you to `mt`.
+`extensions` lists what the project builds with: libraries, package sources, languages and an app's extensions, each called with its options, as `gdal({ features: ['jpeg2000'] })` ([`extensions.md`](./extensions.md#the-graph)). A library's platform packages link in the order their `package.json` files give (pnpm topological per ADR-0002), and a library of the graph whose `target.runtime` is `'mt'` auto-promotes you to `mt`.
+
+`without: ['lerc']` leaves out a library or an extension the graph would bring, and `overrides: { proj: { getBuildParams } }` rebuilds a library from source with other flags ([`override-dependencies.md`](../playbooks/override-dependencies.md)). Both are read in the project being built alone.
 
 #### 9. `paths.cmake`
 

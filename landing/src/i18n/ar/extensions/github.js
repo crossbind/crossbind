@@ -5,16 +5,13 @@ export default {
         'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'يثبّته ذلك بمدير حزم التطبيق ويدرجه في `crossbind.config.js` الخاص بالتطبيق:',
     Use: 'الاستخدام',
-    "An upload builds the desktop app and puts its installers, and with `app.updater` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
-        'يبني الرفع تطبيق سطح المكتب ويضع مثبِّتاته، ومع `app.updater` تحديثه وبيان التحديث (manifest)، في مسودة إصدار GitHub للنسخة التي يحددها `package.json`. أما طرح الإصدار فينشر المسودة، دون بناء.',
+    "An upload builds the desktop app and puts its installers, and with `updater()` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
+        'يبني الرفع تطبيق سطح المكتب ويضع مثبِّتاته، ومع `updater()` تحديثه وبيان التحديث (manifest)، في مسودة إصدار GitHub للنسخة التي يحددها `package.json`. أما طرح الإصدار فينشر المسودة، دون بناء.',
     Platforms: 'المنصات',
     'macOS, Linux and Windows apps.': 'تطبيقات macOS و Linux و Windows.',
-    'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "An extension named `github` with a publisher takes its place, and `app: { without: ['github'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "ويحل محله ملحق اسمه `github` فيه ناشر، ويستبعده `app: { without: ['github'] }` في `crossbind.config.js`. ويوضح [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) ما يقدمه الناشر.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address `app.updater.url` points at.':
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) الرمز المميز الذي يحتاج إليه والعنوان الذي يشير إليه `app.updater.url`.',
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
+        'يوضح [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) الرمز المميز الذي يحتاجه والعنوان الذي يشير إليه `url` الخاص بأداة التحديث.',
 };

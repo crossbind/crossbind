@@ -9,6 +9,7 @@ import upath from 'upath';
 import { targetToolchain } from '../src/utils/targetToolchain.js';
 import { normalizeConanDependencies } from '../../../extensions/conan/src/dependencies.js';
 import { hostProfile } from '../../../extensions/conan/src/profile.js';
+import { conanSource } from './listedConan.js';
 
 const h = vi.hoisted(() => ({
     result: null, lock: null, graph: undefined, seen: [], onRun: null, identity: null,
@@ -30,7 +31,7 @@ const LOCK_TEXT = `${JSON.stringify(LOCK, null, 4)}\n`;
 
 let scratch;
 let project;
-// crossbind's own sources, loaded again for each test: the conan source keeps what it asked its tool.
+// conan as the project lists it, made again for each test: it keeps what it asked its tool.
 let sources;
 const storeOf = (source) => upath.join(scratch, 'home', '.crossbind', 'cache', `${source}-local`, 'store');
 const stageOf = (source) => upath.join(project, '.crossbind', source);
@@ -101,7 +102,7 @@ async function importFresh() {
     [run, runProbe, assertRunsOnHost].forEach((mock) => mock.mockReset());
     run.mockImplementation(conanInstall);
     runProbe.mockImplementation(() => ({ status: 0, stdout: 'Conan version 2.33.0\n', stderr: '' }));
-    sources = (await import('../src/utils/packageSources.js')).packageSourcesOf([]);
+    sources = (await import('../src/utils/packageSources.js')).packageSourcesOf([conanSource(project)]);
     const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
     return {
         installPackageSources, run, runProbe, assertRunsOnHost,
@@ -224,7 +225,7 @@ describe('installing the declared Conan packages', () => {
         expect(h.seen[0].inputLock).toBe(LOCK_TEXT);
     });
 
-    test('a changed packages.conan stages again', async () => {
+    test('a changed conan({ … }) stages again', async () => {
         const { installPackageSources, run } = await importFresh();
 
         await installPackageSources(configWith({ libpng: '1.6.58' }), [TARGET]);
@@ -352,7 +353,7 @@ describe('installing the declared Conan packages', () => {
         };
 
         await expect(installPackageSources(configWith({ libpng: '1.6.58' }), [wasi])).rejects.toThrow(
-            'crossbind: conan: imports build for wasm, android, ios, linux, linuxmusl, darwin and win32 so far; wasi is not supported yet, so its build cannot use packages.conan.',
+            'crossbind: conan: imports build for wasm, android, ios, linux, linuxmusl, darwin and win32 so far; wasi is not supported yet, so its build cannot use conan({ … }).',
         );
         expect(run).not.toHaveBeenCalled();
     });

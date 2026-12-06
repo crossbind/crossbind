@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': '一定要設定 paths.config',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         '相對路徑會以這個檔案為基準解析。沒有它，從其他資料夾啟動的建置會到錯誤的位置尋找你的原始碼。',
-    'Identity and dependencies': '識別資訊與依賴套件',
+    'Identity and extensions': '身分與擴充功能',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '決定產物的名稱（`lib<name>.a`）和瀏覽器中的資料夾 `/opfs/<name>/`。',
     'your package name': '你的套件名稱',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        '其他套件的設定，每個都從平台變體匯入，例如 `@crossbind/port-*-wasm/crossbind.config.js`，你建置的每個平台各一個。它們自己的依賴套件也會一併帶入，其中只要有一個是多執行緒的，你的建置就會變成 `mt`（[執行緒與 worker](/guide/threading/#mt)）。',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        '專案從 npm 以外取得的內容：`packages.cargo` 保存 `cargo:` 匯入的 crate（crate 名稱和 Cargo 依賴規格），`packages.conan` 保存 `conan:` 匯入的套件。請參閱 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        '函式庫、套件來源、語言和應用程式的擴充功能，每一項都是其套件的 `crossbind.extension.js` 以選項呼叫的結果，由 `crossbind add` 安裝並列出。函式庫自己的函式庫會隨之而來，多執行緒的函式庫會讓你的建置成為 `mt`（[執行緒與 worker](/guide/threading/#mt)）。`cargo({ … })` 寫的是 `cargo:` 匯入的 crate，`conan({ … })` 寫的是 `conan:` 匯入的套件：請參閱 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        '以其他選項從原始碼重新建置的函式庫，以及被移除的函式庫和擴充功能，只會在正在建置的專案中讀取：請參閱[從原始碼重新建置](/guide/libraries/#rebuild)。',
     Paths: '路徑',
     'Always `import.meta.url`.': '一律為 `import.meta.url`。',
     'The project root.': '專案根目錄。',
@@ -41,17 +41,15 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '它最常見的用途是附上資料檔案，這部分有專門的頁面：[資料檔案](/guide/assets/)。',
     App: '應用程式',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` 描述一個應用程式（`target: { runtimeEnv: 'app' }`）：它的名稱、id、圖示和視窗、可以開啟它的連結、它使用裝置功能時提供的理由，以及它的更新。[應用程式](/guide/apps/#config)列出了所有鍵。`extensions` 列出應用程式的擴充功能，每個都來自它的套件中的 `crossbind.extension.js`。",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` 描述一個應用程式（`target: { runtimeEnv: 'app' }`）：它的名稱、id、圖示和視窗、開啟它的連結，以及它對裝置說明的理由。[應用程式](/guide/apps/#config)列出了每個鍵。`extensions` 也會列出應用程式的擴充功能，每個都以其選項呼叫，例如 `updater({ url, publicKey })`。",
     Export: '匯出',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` 只在你發布套件時才有意義：它描述套件的使用者會得到什麼。',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` 用於 C 和 C++，`'cargo'` 用於依平台建置的 Rust crate。",
-    '`cargo` only: the folder that holds `Cargo.toml`.': '僅限 `cargo`：含有 `Cargo.toml` 的資料夾。',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "C 和 C++ 使用 `'cmake'`。Rust crate 則在其 `extensions` 中列出 `rust({ crate: '.' })`（[發布套件](/guide/publishing/#rust)）。",
     'The `.a` basenames the build makes, one per entry.': '建置產生的 `.a` 檔案的主檔名，每個項目一個。',
     'The include and library folder names inside `dist`.': '`dist` 中 include 資料夾和函式庫資料夾的名稱。',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.': '不必修改 Rust 原始碼就能額外公開的 `Vec<T>` 類別。',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         '完整連結每個封存檔，而不是捨棄未使用的程式碼。只有在成員透過靜態初始設定式自行註冊時才使用它。',
     'TypeScript output': 'TypeScript 輸出',

@@ -5,18 +5,15 @@ export default {
         'Handoff unter iOS und macOS, für die Benutzeraktivitäten, die die Seite setzt und fortsetzt.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the types of the user activities the app sets and continues:":
+        'Das installiert sie mit dem Paketmanager der App und listet sie in der `crossbind.config.js` der App, mit den Typen der Benutzeraktivitäten, die die App setzt und fortsetzt:',
     Use: 'Verwendung',
-    Options: 'Optionen',
-    "`app.activityTypes` lists the types of user activities the app sets and continues, as `['com.example.notes.edit']`. The app has this extension only where a type is listed.":
-        "`app.activityTypes` listet die Typen der Benutzeraktivitäten auf, die die App setzt und fortsetzt, etwa `['com.example.notes.edit']`. Die App hat diese Erweiterung nur, wenn ein Typ aufgelistet ist.",
     Platforms: 'Plattformen',
     'iOS and macOS. Elsewhere `app.setUserActivity` rejects.':
         'iOS und macOS. Anderswo lehnt `app.setUserActivity` ab.',
-    'Replace or leave out': 'Ersetzen oder weglassen',
-    "It holds the role `activities`. An extension with `replaces: 'activities'` takes it; `app: { without: ['activities'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.activityTypes` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Sie hat die Rolle `activities`. Eine Erweiterung mit `replaces: 'activities'` übernimmt sie; `app: { without: ['activities'] }` in `crossbind.config.js` lässt sie weg. Sie wegzulassen, während `app.activityTypes` gesetzt ist, stoppt den Build. [Der Leitfaden](/guide/extensions/#replace) zeigt, wie, und [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), was ein Ersatz beantwortet.",
+    'Its own types alone': 'Nur die eigenen Typen',
+    'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
+        'Sie deklariert die Typen, die ihr Aufruf listet, und erhält deren Aktivitäten. Eine andere Erweiterung, die eigene Typen deklariert, erhält ihre, und zwei, die denselben Typ deklarieren, stoppen den Build.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) enthält die Regeln für einen Typ.',
 };

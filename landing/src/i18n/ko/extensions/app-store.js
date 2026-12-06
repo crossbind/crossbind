@@ -5,8 +5,8 @@ export default {
         'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        '이 명령은 앱의 패키지 관리자로 확장을 설치하고 앱의 `crossbind.config.js`에 나열합니다.',
     Use: '사용',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         '업로드는 iOS 앱을 보낸 다음 macOS 앱을 보냅니다. `-p`는 하나만 보내며, 스토어 이름 없이 실행한 `crossbind app upload -p ios`도 이 확장으로 옵니다. `crossbind app store`는 Apple 사이트에서만 받는 것을 나열하고, `crossbind app store app-store --send`는 App Store Connect API 키로, 빌드 없이, `store/app-store`의 스토어 등록정보만 `package.json`의 번호에 해당하는 버전으로 보냅니다.',
@@ -19,9 +19,6 @@ export default {
     Platforms: '플랫폼',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Xcode가 있는 Mac에서 빌드하는 iOS 앱, 그리고 macOS에서 빌드하고 업로드하는 macOS 앱.',
-    'Replace or leave out': '대체하거나 빼기',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "게시자를 가진, 이름이 `app-store`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `app: { without: ['app-store'] }` 설정으로 이 확장을 뺄 수 있습니다. 게시자가 제공해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers)에 있습니다.",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         '빌드 전에 필요한 것과 빠진 것을 묻는 방식은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect)에, App Sandbox가 바꾸는 것은 그 문서의 [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) 섹션에 있습니다.',
 };

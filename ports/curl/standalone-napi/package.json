@@ -44,7 +44,8 @@
         "@crossbind/port-curl-darwin": "workspace:^",
         "@crossbind/port-curl-linux": "workspace:^",
         "@crossbind/port-curl-linuxmusl": "workspace:^",
-        "@crossbind/port-curl-win32": "workspace:^"
+        "@crossbind/port-curl-win32": "workspace:^",
+        "@crossbind/port-curl": "workspace:^"
     },
     "keywords": [
         "curl",

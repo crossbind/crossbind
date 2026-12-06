@@ -506,9 +506,9 @@
         ],
         "facts": [
             {
-                "claim": "Sets `app.updater` in `crossbind.config.js`, with a `url` and a `publicKey`",
+                "claim": "Lists `updater({ url, publicKey })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-updater` installs",
                 "doc": "docs/api/app.md",
-                "literal": "A desktop app updates itself from where `app.updater` says"
+                "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
                 "claim": "Makes the key pair with `crossbind app key updater`",

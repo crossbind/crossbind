@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'スマートフォンアプリのアイコンのクイックアクション。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'これはアプリのパッケージマネージャーでインストールし、アプリアイコンのクイックアクションとともに、アプリの `crossbind.config.js` に登録します：',
     Use: '使い方',
-    Options: 'オプション',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "`app.shortcutItems` には、アプリのアイコンのクイックアクションを `[{ type: 'new-note', title: 'New note' }]` のように挙げます。1 つでも挙げられている場合にだけ、アプリにこの拡張機能が入ります。",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "TypeScript のページは `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';` でイベントの型を得られます。",
     Platforms: 'プラットフォーム',
     'iOS and Android.': 'iOS と Android。',
-    'Replace or leave out': '置き換えと除外',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `shortcuts` の役割を担います。`replaces: 'shortcuts'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `app: { without: ['shortcuts'] }` で除外できます。`app.shortcutItems` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
+    'Its own quick actions alone': '独自のクイックアクションだけ',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        '呼び出しに並べたクイックアクションを宣言し、そのタップを受け取ります。独自のクイックアクションを宣言する別の拡張機能は自分のものを受け取り、同じ種類を宣言する拡張機能が 2 つあるとビルドは停止します。',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         '項目に指定できるものは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) にあります。',
 };

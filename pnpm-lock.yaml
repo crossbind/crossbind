@@ -56,7 +56,6 @@ overrides:
   '@expo/cli>zod': ^4.6.6
 
 importers:
-
   .:
     devDependencies:
       '@eslint/js':
@@ -120,12 +119,6 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../embind-jsi
-      '@crossbind/extension-activities':
-        specifier: workspace:^
-        version: link:../../extensions/activities
-      '@crossbind/extension-app-store':
-        specifier: workspace:^
-        version: link:../../extensions/app-store
       '@crossbind/extension-back':
         specifier: workspace:^
         version: link:../../extensions/back
@@ -141,12 +134,6 @@ importers:
       '@crossbind/extension-files':
         specifier: workspace:^
         version: link:../../extensions/files
-      '@crossbind/extension-github':
-        specifier: workspace:^
-        version: link:../../extensions/github
-      '@crossbind/extension-google-play':
-        specifier: workspace:^
-        version: link:../../extensions/google-play
       '@crossbind/extension-instance':
         specifier: workspace:^
         version: link:../../extensions/instance
@@ -156,9 +143,6 @@ importers:
       '@crossbind/extension-menu':
         specifier: workspace:^
         version: link:../../extensions/menu
-      '@crossbind/extension-microsoft-store':
-        specifier: workspace:^
-        version: link:../../extensions/microsoft-store
       '@crossbind/extension-msix':
         specifier: workspace:^
         version: link:../../extensions/msix
@@ -195,15 +179,9 @@ importers:
       '@crossbind/extension-shell':
         specifier: workspace:^
         version: link:../../extensions/shell
-      '@crossbind/extension-shortcuts':
-        specifier: workspace:^
-        version: link:../../extensions/shortcuts
       '@crossbind/extension-tar-gz':
         specifier: workspace:^
         version: link:../../extensions/tar-gz
-      '@crossbind/extension-updater':
-        specifier: workspace:^
-        version: link:../../extensions/updater
       '@crossbind/extension-zip':
         specifier: workspace:^
         version: link:../../extensions/zip
@@ -214,9 +192,6 @@ importers:
 
   core/crossbind:
     dependencies:
-      '@crossbind/extension-conan':
-        specifier: workspace:*
-        version: link:../../extensions/conan
       '@crossbind/extension-esbuild':
         specifier: workspace:*
         version: link:../../extensions/esbuild
@@ -232,9 +207,6 @@ importers:
       '@crossbind/extension-rsbuild':
         specifier: workspace:*
         version: link:../../extensions/rsbuild
-      '@crossbind/extension-rust':
-        specifier: workspace:*
-        version: link:../../extensions/rust
       '@crossbind/extension-vite':
         specifier: workspace:*
         version: link:../../extensions/vite
@@ -277,6 +249,9 @@ importers:
       rollup:
         specifier: ^4.63.4
         version: 4.69.3
+      semver:
+        specifier: ^7.8.5
+        version: 7.8.5
       spdx-expression-parse:
         specifier: ^5.0.0
         version: 5.0.0
@@ -303,6 +278,9 @@ importers:
       '@babel/runtime':
         specifier: '*'
         version: 7.29.7
+      crossbind:
+        specifier: workspace:^
+        version: link:../crossbind
       react-native:
         specifier: 0.88.1
         version: 0.88.1(@babel/core@8.0.6)(@react-native-community/cli@21.1.1(supports-color@10.2.2)(typescript@7.0.2))(@react-native/metro-config@0.88.1(@babel/core@8.0.6)(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2)
@@ -312,17 +290,9 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../embind-jsi
-
-  core/embind-rust: {}
-
-  core/embind-rust/demo:
-    devDependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:..
       crossbind:
         specifier: workspace:^
-        version: link:../../crossbind
+        version: link:../crossbind
 
   core/store-kit: {}
 
@@ -396,6 +366,13 @@ importers:
         version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
 
   e2e/app-publish:
+    dependencies:
+      '@crossbind/extension-app-store':
+        specifier: workspace:^
+        version: link:../../extensions/app-store
+      '@crossbind/extension-google-play':
+        specifier: workspace:^
+        version: link:../../extensions/google-play
     devDependencies:
       '@crossbind/core-app-host':
         specifier: workspace:^
@@ -468,7 +445,7 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-cmake':
         specifier: workspace:^
         version: link:../../examples/lib-cmake
@@ -478,42 +455,81 @@ importers:
       '@crossbind/example-lib-source':
         specifier: workspace:^
         version: link:../../examples/lib-source
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -537,6 +553,12 @@ importers:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
+      '@crossbind/extension-conan':
+        specifier: workspace:^
+        version: link:../../extensions/conan
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -551,43 +573,82 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -612,14 +673,14 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
     devDependencies:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
-      '@crossbind/core-embind-rust':
+      '@crossbind/extension-cargo':
         specifier: workspace:^
-        version: link:../../core/embind-rust
+        version: link:../../extensions/cargo
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -629,12 +690,18 @@ importers:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/extension-conan':
+        specifier: workspace:^
+        version: link:../../extensions/conan
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   e2e/cli-native:
     dependencies:
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-darwin':
         specifier: workspace:^
         version: link:../../ports/zlib/darwin
@@ -668,40 +735,76 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -725,10 +828,11 @@ importers:
   e2e/conformance: {}
 
   e2e/conformance-rust:
-    devDependencies:
-      '@crossbind/core-embind-rust':
+    dependencies:
+      '@crossbind/extension-rust':
         specifier: workspace:^
-        version: link:../../core/embind-rust
+        version: link:../../extensions/rust
+    devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -743,23 +847,61 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
+      '@crossbind/extension-activities':
+        specifier: workspace:^
+        version: link:../../extensions/activities
       '@crossbind/extension-clipboard':
         specifier: workspace:^
         version: link:../../extensions/clipboard
+      '@crossbind/extension-instance':
+        specifier: workspace:^
+        version: link:../../extensions/instance
+      '@crossbind/extension-shell':
+        specifier: workspace:^
+        version: link:../../extensions/shell
+      '@crossbind/extension-shortcuts':
+        specifier: workspace:^
+        version: link:../../extensions/shortcuts
+      '@crossbind/extension-updater':
+        specifier: workspace:^
+        version: link:../../extensions/updater
     devDependencies:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
-      '@crossbind/core-embind-rust':
+      '@crossbind/extension-cargo':
         specifier: workspace:^
-        version: link:../../core/embind-rust
+        version: link:../../extensions/cargo
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
       vite:
         specifier: ^8.3.3
         version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
+
+  e2e/embind-rust-demo:
+    dependencies:
+      '@crossbind/extension-rust':
+        specifier: workspace:^
+        version: link:../../extensions/rust
+    devDependencies:
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
+
+  e2e/language-toy:
+    dependencies:
+      '@crossbind/conformance':
+        specifier: workspace:^
+        version: link:../conformance
+    devDependencies:
+      '@crossbind/core-embind-napi':
+        specifier: workspace:^
+        version: link:../../core/embind-napi
+      crossbind:
+        specifier: workspace:^
+        version: link:../../core/crossbind
 
   e2e/mobile-reactnative-cli:
     dependencies:
@@ -774,7 +916,7 @@ importers:
         version: link:../../core/embind-jsi
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
@@ -784,78 +926,117 @@ importers:
       '@crossbind/extension-react-native-ios':
         specifier: workspace:^
         version: link:../../extensions/react-native-ios
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-android':
         specifier: workspace:^
         version: link:../../ports/curl/android
       '@crossbind/port-curl-ios':
         specifier: workspace:^
         version: link:../../ports/curl/ios
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-android':
         specifier: workspace:^
         version: link:../../ports/expat/android
       '@crossbind/port-expat-ios':
         specifier: workspace:^
         version: link:../../ports/expat/ios
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-android':
         specifier: workspace:^
         version: link:../../ports/gdal/android
       '@crossbind/port-gdal-ios':
         specifier: workspace:^
         version: link:../../ports/gdal/ios
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-android':
         specifier: workspace:^
         version: link:../../ports/geos/android
       '@crossbind/port-geos-ios':
         specifier: workspace:^
         version: link:../../ports/geos/ios
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-android':
         specifier: workspace:^
         version: link:../../ports/geotiff/android
       '@crossbind/port-geotiff-ios':
         specifier: workspace:^
         version: link:../../ports/geotiff/ios
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-android':
         specifier: workspace:^
         version: link:../../ports/iconv/android
       '@crossbind/port-iconv-ios':
         specifier: workspace:^
         version: link:../../ports/iconv/ios
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-android':
         specifier: workspace:^
         version: link:../../ports/openssl/android
       '@crossbind/port-openssl-ios':
         specifier: workspace:^
         version: link:../../ports/openssl/ios
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-android':
         specifier: workspace:^
         version: link:../../ports/proj/android
       '@crossbind/port-proj-ios':
         specifier: workspace:^
         version: link:../../ports/proj/ios
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-android':
         specifier: workspace:^
         version: link:../../ports/spatialite/android
       '@crossbind/port-spatialite-ios':
         specifier: workspace:^
         version: link:../../ports/spatialite/ios
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-android':
         specifier: workspace:^
         version: link:../../ports/sqlite3/android
       '@crossbind/port-sqlite3-ios':
         specifier: workspace:^
         version: link:../../ports/sqlite3/ios
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-android':
         specifier: workspace:^
         version: link:../../ports/tiff/android
       '@crossbind/port-tiff-ios':
         specifier: workspace:^
         version: link:../../ports/tiff/ios
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-android':
         specifier: workspace:^
         version: link:../../ports/webp/android
       '@crossbind/port-webp-ios':
         specifier: workspace:^
         version: link:../../ports/webp/ios
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-android':
         specifier: workspace:^
         version: link:../../ports/zlib/android
@@ -884,6 +1065,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.7
         version: 7.29.17
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -940,50 +1124,92 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
     devDependencies:
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1007,46 +1233,85 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1060,6 +1325,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1080,46 +1348,85 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1130,6 +1437,9 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1153,46 +1463,85 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1203,6 +1552,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1247,46 +1599,85 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1311,43 +1702,79 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../../examples/lib-prebuilt-matrix
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1355,6 +1782,9 @@ importers:
         specifier: ^3.5.43
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
+      '@crossbind/extension-cargo':
+        specifier: workspace:^
+        version: link:../../extensions/cargo
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -1373,6 +1803,9 @@ importers:
 
   e2e/web-vite-conan:
     devDependencies:
+      '@crossbind/extension-conan':
+        specifier: workspace:^
+        version: link:../../extensions/conan
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1393,43 +1826,82 @@ importers:
         version: link:../conformance-rust
       '@crossbind/embind-rust-demo':
         specifier: workspace:^
-        version: link:../../core/embind-rust/demo
+        version: link:../embind-rust-demo
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../../ports/curl/base
       '@crossbind/port-curl-wasm':
         specifier: workspace:^
         version: link:../../ports/curl/wasm
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../../ports/expat/base
       '@crossbind/port-expat-wasm':
         specifier: workspace:^
         version: link:../../ports/expat/wasm
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../../ports/gdal/base
       '@crossbind/port-gdal-wasm':
         specifier: workspace:^
         version: link:../../ports/gdal/wasm
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../../ports/geos/base
       '@crossbind/port-geos-wasm':
         specifier: workspace:^
         version: link:../../ports/geos/wasm
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../../ports/geotiff/base
       '@crossbind/port-geotiff-wasm':
         specifier: workspace:^
         version: link:../../ports/geotiff/wasm
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../../ports/iconv/base
       '@crossbind/port-iconv-wasm':
         specifier: workspace:^
         version: link:../../ports/iconv/wasm
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../../ports/openssl/base
       '@crossbind/port-openssl-wasm':
         specifier: workspace:^
         version: link:../../ports/openssl/wasm
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../../ports/proj/base
       '@crossbind/port-proj-wasm':
         specifier: workspace:^
         version: link:../../ports/proj/wasm
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../../ports/spatialite/base
       '@crossbind/port-spatialite-wasm':
         specifier: workspace:^
         version: link:../../ports/spatialite/wasm
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../../ports/sqlite3/base
       '@crossbind/port-sqlite3-wasm':
         specifier: workspace:^
         version: link:../../ports/sqlite3/wasm
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../../ports/tiff/base
       '@crossbind/port-tiff-wasm':
         specifier: workspace:^
         version: link:../../ports/tiff/wasm
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../../ports/webp/base
       '@crossbind/port-webp-wasm':
         specifier: workspace:^
         version: link:../../ports/webp/wasm
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../../ports/zlib/base
       '@crossbind/port-zlib-wasm':
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
@@ -1918,6 +2390,12 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
+  extensions/cargo:
+    dependencies:
+      '@crossbind/extension-rust':
+        specifier: workspace:^
+        version: link:../rust
+
   extensions/clipboard:
     devDependencies:
       crossbind:
@@ -2040,9 +2518,6 @@ importers:
       '@crossbind/core-embind-jsi':
         specifier: workspace:^
         version: link:../../core/embind-jsi
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -2077,11 +2552,7 @@ importers:
         specifier: ^2.3.4
         version: 2.3.7
 
-  extensions/rust:
-    dependencies:
-      '@crossbind/core-embind-rust':
-        specifier: workspace:^
-        version: link:../../core/embind-rust
+  extensions/rust: {}
 
   extensions/shell:
     devDependencies:
@@ -2223,6 +2694,9 @@ importers:
 
   ports/curl/standalone-napi:
     devDependencies:
+      '@crossbind/port-curl':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-curl-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -2413,9 +2887,9 @@ importers:
       '@crossbind/port-curl':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-curl-wasi':
+      '@crossbind/port-openssl-wasi':
         specifier: workspace:^
-        version: link:../wasi
+        version: link:../../openssl/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -2513,6 +2987,9 @@ importers:
 
   ports/expat/standalone-napi:
     devDependencies:
+      '@crossbind/port-expat':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-expat-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -2703,9 +3180,6 @@ importers:
       '@crossbind/port-expat':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-expat-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -2792,7 +3266,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/gdal/base: {}
+  ports/gdal/base:
+    dependencies:
+      '@crossbind/extension-conan':
+        specifier: workspace:^
+        version: link:../../../extensions/conan
 
   ports/gdal/darwin:
     dependencies:
@@ -3004,6 +3482,9 @@ importers:
 
   ports/gdal/standalone-napi:
     devDependencies:
+      '@crossbind/port-gdal':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-gdal-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -3405,6 +3886,9 @@ importers:
 
   ports/geos/standalone-napi:
     devDependencies:
+      '@crossbind/port-geos':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-geos-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -3595,9 +4079,6 @@ importers:
       '@crossbind/port-geos':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-geos-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -3746,6 +4227,9 @@ importers:
 
   ports/geotiff/standalone-napi:
     devDependencies:
+      '@crossbind/port-geotiff':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-geotiff-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -3936,9 +4420,15 @@ importers:
       '@crossbind/port-geotiff':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-geotiff-wasi':
+      '@crossbind/port-proj-wasi':
         specifier: workspace:^
-        version: link:../wasi
+        version: link:../../proj/wasi
+      '@crossbind/port-tiff-wasi':
+        specifier: workspace:^
+        version: link:../../tiff/wasi
+      '@crossbind/port-zlib-wasi':
+        specifier: workspace:^
+        version: link:../../zlib/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -4060,6 +4550,9 @@ importers:
 
   ports/iconv/standalone-napi:
     devDependencies:
+      '@crossbind/port-iconv':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-iconv-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -4329,6 +4822,9 @@ importers:
 
   ports/jpegturbo/standalone-napi:
     devDependencies:
+      '@crossbind/port-jpegturbo':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-jpegturbo-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -4519,9 +5015,6 @@ importers:
       '@crossbind/port-jpegturbo':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-jpegturbo-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -4610,6 +5103,9 @@ importers:
 
   ports/lerc/standalone-napi:
     devDependencies:
+      '@crossbind/port-lerc':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-lerc-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -4879,6 +5375,9 @@ importers:
 
   ports/openssl/standalone-napi:
     devDependencies:
+      '@crossbind/port-openssl':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-openssl-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -5069,9 +5568,6 @@ importers:
       '@crossbind/port-openssl':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-openssl-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -5190,6 +5686,9 @@ importers:
 
   ports/proj/standalone-napi:
     devDependencies:
+      '@crossbind/port-proj':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-proj-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -5380,9 +5879,12 @@ importers:
       '@crossbind/port-proj':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-proj-wasi':
+      '@crossbind/port-sqlite3-wasi':
         specifier: workspace:^
-        version: link:../wasi
+        version: link:../../sqlite3/wasi
+      '@crossbind/port-tiff-wasi':
+        specifier: workspace:^
+        version: link:../../tiff/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -5564,6 +6066,9 @@ importers:
 
   ports/spatialite/standalone-napi:
     devDependencies:
+      '@crossbind/port-spatialite':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-spatialite-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -5878,6 +6383,9 @@ importers:
 
   ports/sqlite3/standalone-napi:
     devDependencies:
+      '@crossbind/port-sqlite3':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-sqlite3-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -6068,9 +6576,6 @@ importers:
       '@crossbind/port-sqlite3':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-sqlite3-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -6219,6 +6724,9 @@ importers:
 
   ports/tiff/standalone-napi:
     devDependencies:
+      '@crossbind/port-tiff':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-tiff-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -6409,9 +6917,9 @@ importers:
       '@crossbind/port-tiff':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-tiff-wasi':
+      '@crossbind/port-zlib-wasi':
         specifier: workspace:^
-        version: link:../wasi
+        version: link:../../zlib/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -6527,6 +7035,9 @@ importers:
 
   ports/webp/standalone-napi:
     devDependencies:
+      '@crossbind/port-webp':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-webp-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -6717,9 +7228,6 @@ importers:
       '@crossbind/port-webp':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-webp-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -6808,6 +7316,9 @@ importers:
 
   ports/zlib/standalone-napi:
     devDependencies:
+      '@crossbind/port-zlib':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-zlib-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -7077,6 +7588,9 @@ importers:
 
   ports/zstd/standalone-napi:
     devDependencies:
+      '@crossbind/port-zstd':
+        specifier: workspace:^
+        version: link:../base
       '@crossbind/port-zstd-darwin':
         specifier: workspace:^
         version: link:../darwin
@@ -7267,9 +7781,6 @@ importers:
       '@crossbind/port-zstd':
         specifier: workspace:^
         version: link:../base
-      '@crossbind/port-zstd-wasi':
-        specifier: workspace:^
-        version: link:../wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind

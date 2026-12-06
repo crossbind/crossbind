@@ -689,9 +689,9 @@ public:
     void onPushTokenFailure(std::function<void(const PushTokenFailure &failure)> fn);
     void onPushMessage(std::function<void(const Value &payload, PushDone done)> fn);
     // Takes the page's navigations beyond the app's origins, as the holder of the page-navigation role alone does: the
-    // host's own loads the origins app.navigation.load lists, opens a link its user follows elsewhere outside and
-    // refuses the rest. fn answers each on the main thread as it returns. Without an owner, the app loads nothing beyond
-    // its origins.
+    // host's own loads the origins pageNavigation({ load }) lists, opens a link its user follows elsewhere outside and
+    // refuses the rest. fn answers each on the main thread as it returns. Without an owner, the app loads nothing
+    // beyond its origins.
     void onNavigation(std::function<NavigationAnswer(const Navigation &navigation)> fn);
     // Take the HTTP authentications and certificate errors of the page's requests, as the holder of the
     // page-authentication role alone does: the host's own takes neither. fn gets each on the main thread. Without an
@@ -816,9 +816,9 @@ void registerForPush();
 void addNotificationCategories(void *categories);
 #endif
 
-// The page may reach this file or folder, and what is in a folder, through crossbind/app's shell functions from now
-// on, as what its user picked: openPath() where app.openPath lists picked, revealInFolder() and trash(). A path that is
-// not absolute is left out.
+// The page may reach this file or folder, and what is in a folder, through crossbind/app's shell functions from now on,
+// as what its user picked: openPath() where shell({ openPath }) lists picked, revealInFolder() and trash(). A path that
+// is not absolute is left out.
 void allowPath(const std::string &path);
 // What allowPath() was given so far, as it was given.
 std::vector<std::string> allowedPaths();

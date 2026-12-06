@@ -34,6 +34,6 @@ export default {
     Platforms: '平台',
     'macOS, iOS, Android, Linux and Windows.': 'macOS、iOS、Android、Linux 和 Windows。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `app: { without: ['page-feel'] }` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
-        "它擔任 `page-feel` 角色。帶有 `replaces: 'page-feel'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `app: { without: ['page-feel'] }` 則會移除它，頁面會表現得和在瀏覽器中一樣。",
+    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `without: ['page-feel']` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
+        "它擔任 `page-feel` 角色。帶有 `replaces: 'page-feel'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['page-feel']` 則會移除它，頁面會表現得和在瀏覽器中一樣。",
 };

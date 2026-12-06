@@ -60,6 +60,10 @@ skips (search `KNOWN ENGINE GAP` in `spec/run.mjs`).
   gates stay green until the generator learns them; a todo that passes says so (promote it).
   `spec/sections/rust/parity.mjs` holds the napi.rs parity list (what napi-rs binds and ours
   does not yet), with the JS shapes napi.rs documents as the expected values.
+- `spec/sections/language.mjs` — the section a language that speaks crossbind's flat binding ABI
+  (`crossbind_embind.h`) runs: four functions of ints it binds in its own syntax and hands over as
+  `language`, called on each runtime, and a call short of an argument refused. `../language-toy/`
+  is such a language, made up, which a project lists as an extension of its own folder.
 - `spec/coverage.mjs` — `trackExports(module)` records what the checks touch, so the
   `coverage` section fails when a kit export goes untested (a leg that hands a section the names
   of a header import tracks them into the same set, `trackExports(names, seen)`); `spec/bridgeExports.mjs` reads the
@@ -79,6 +83,7 @@ skips (search `KNOWN ENGINE GAP` in `spec/run.mjs`).
 | browser ×3 (no plugin, CLI standalone, mt) | `crossbind-e2e-web-vanilla` | `pnpm build && pnpm e2e:prod` |
 | edge (cloudflare worker, direct module) | `crossbind-e2e-cloud-cloudflare-worker` | `pnpm build && playwright test --config playwright.dev.config.cjs` |
 | Android + iOS (jsi) | `crossbind-e2e-mobile-reactnative-cli` | `pnpm run:android` / `pnpm run:ios` — the screen prints `CONFORMANCE pass/run` |
+| made-up language: wasm on node, Node-API addon (Linux, Windows, macOS arm64) | `@crossbind/e2e-language-toy` | `pnpm build && pnpm e2e:prod` (wasm, Linux and Windows addons), `pnpm build:darwin && pnpm e2e:prod` on a Mac |
 
 Integration coverage: the legs exercise every integration crossbind has — vite st and mt (the
 vite plugin runs the rollup one inside, so the rollup core rides along), webpack/rspack,

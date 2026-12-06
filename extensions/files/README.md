@@ -24,6 +24,6 @@ macOS, Linux, Windows, iOS and Android.
 
 ## Replace or leave out
 
-It holds the role `files`. An extension with `replaces: 'files'` takes it; `app: { without: ['files'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.fileTypes` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
+It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app.fileTypes` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) has each platform's rules.

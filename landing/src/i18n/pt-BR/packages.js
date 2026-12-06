@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Brazilian Portuguese from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'O Handoff no iOS e no macOS, para as atividades do usuário que a página define e continua.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'Envia um app de iOS ou de macOS ao App Store Connect, para o TestFlight e o App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'O texto da área de transferência do sistema, lido e escrito sempre que o sistema permite a um app.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'Extensão do crossbind para apps React Native e Expo: o módulo nativo, as compilações e "plugins": ["crossbind"] na configuração do Expo.',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'O pod iOS da extensão React Native do crossbind: o módulo que instala os bindings do crossbind no ambiente de execução JavaScript do app.',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'Coloca os instaladores e a atualização de um app de desktop em uma release do GitHub.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Envia um bundle de Android a uma faixa do Google Play, como rascunho ou como lançamento gradual.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Envia os pacotes MSIX e a página da loja de um app de Windows à Microsoft Store pela API de envios do Partner Center.',
+    "The quick actions of a phone app's icon.": 'As ações rápidas do ícone de um app de celular.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'As atualizações próprias de um app de desktop, cada uma verificada pela assinatura Ed25519 dela.',
 };

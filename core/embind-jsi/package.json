@@ -8,6 +8,7 @@
     "main": "js/embind.js",
     "peerDependencies": {
         "@babel/runtime": "*",
+        "crossbind": "workspace:^",
         "react-native": "*"
     },
     "peerDependenciesMeta": {

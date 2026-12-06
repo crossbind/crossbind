@@ -55,15 +55,21 @@ async function upstreamSource(root, family, nativeVersion) {
 }
 
 // Whether the wasi build of a family brings data files or environment, its own or a dependency's: a command's
-// runner provides them, the host of an HTTP component does not.
-async function hasWasiData(root, family) {
-    const file = path.join(portDir(root, family, 'wasi'), 'crossbind.config.js');
-    if (!fs.existsSync(file)) return false;
+// runner provides them, the host of an HTTP component does not. A wasi package links the wasi packages its
+// package.json depends on.
+async function hasWasiData(root, family, seen = new Set()) {
+    const folder = portDir(root, family, 'wasi');
+    const file = path.join(folder, 'crossbind.config.js');
+    if (seen.has(family) || !fs.existsSync(file)) return false;
     const { default: config } = await import(pathToFileURL(file).href);
-    const carries = (entry) =>
-        (entry.targetSpecs ?? []).some((spec) => (!spec.platform || spec.platform === 'wasi') && (spec.specs?.data || spec.specs?.env)) ||
-        (entry.dependencies ?? []).some(carries);
-    return carries(config);
+    const carries = (config.targetSpecs ?? []).some((spec) => (!spec.platform || spec.platform === 'wasi') && (spec.specs?.data || spec.specs?.env));
+    if (carries) return true;
+    const linked = Object.keys(readJson(path.join(folder, 'package.json')).dependencies ?? {})
+        .map((name) => name.match(/^@crossbind\/port-(.+)-wasi$/)?.[1])
+        .filter(Boolean);
+    const next = new Set([...seen, family]);
+    for (const dependency of linked) if (await hasWasiData(root, dependency, next)) return true;
+    return false;
 }
 
 // The license text the library's packages ship: every port keeps it in its wasm variant, upstream's own file or, for

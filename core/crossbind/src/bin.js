@@ -39,6 +39,8 @@ import { publishNativeCommand, publishNodeAddon, publishWasiBin, publishWasiComm
 import runCrossbindApp from './actions/run.js';
 import { getBuildTargets, getFilteredBuildTargets } from './actions/target.js';
 import { OPT_IN_PLATFORMS, selectRuntimeEnvs } from './utils/targets.js';
+import { assertPlatforms } from './utils/projectGraph.js';
+import { platformSupportOf } from './state/loadConfig.js';
 import { resolveHostPlatform } from './utils/hostPlatform.js';
 import resolveEmbindNapiRoot, { resolveEmbindJsiRoot } from './utils/resolveEmbindNapi.js';
 
@@ -59,6 +61,7 @@ import collectLicenseRows, { missingNotices, missingTexts, vendoringLibraries } 
 import { formatNoticesMarkdown, formatCycloneDxSbom, validateSpdx } from './utils/licenseReport.js';
 import { SBOM_FILE, nodePackageMeta, shippedRows, writeNodePackageLicense } from './utils/packageLicense.js';
 import findFiles from './utils/findFiles.js';
+import { identityNames } from './utils/overrideDependency.js';
 
 const platforms = [...new Set(state.targets.map(target => target.platform).filter(t => t))];
 const archs = [...new Set(state.targets.map(target => target.arch).filter(t => t))];
@@ -91,6 +94,7 @@ program.command('build')
             targetParams.buildType = ['release'];
         }
 
+        if (rest.platform) assertPlatforms(rest.platform, platformSupportOf(state.config));
         targetParams.platform = targetParams.platform || platforms.filter((item) => !OPT_IN_PLATFORMS.includes(item));
         targetParams.arch = targetParams.arch || archs;
         targetParams.runtime = targetParams.runtime || runtimes;
@@ -233,10 +237,11 @@ commandApp.command('store')
 if (process.argv[2] === 'app') addExtensionCommands(commandApp);
 
 program.command('add')
-    .description("install an app extension's package with the project's package manager and list it in crossbind.config.js's extensions")
+    .description("install an extension's package with the project's package manager and list it in crossbind.config.js's extensions, with a library's packages for the project's platforms")
     .argument('<package>', "the package as a package manager takes it: its name, name@version or a path to it")
-    .action((spec) => {
-        addExtension(spec, { config: state.config });
+    .addOption(new Option('-p, --platform <platform>', "the platforms to install a library's packages for (without it, those the project builds)").argParser(createListParser(platforms)))
+    .action(async (spec, { platform }) => {
+        await addExtension(spec, { config: state.config, platforms: platform });
     });
 
 program.command('licenses')
@@ -310,12 +315,10 @@ program.command('licenses')
 
 program.command('clean-deps')
     .description('remove the source-rebuilt dependency cache (all, or only the named dependencies)')
-    .argument('[names...]', 'dependency names (general name, package name or alias)')
+    .argument('[names...]', 'dependency names (general name, package name, alias or extension name)')
     .action((names) => {
         const dirNames = names.length === 0 ? undefined : names.map((given) => {
-            const match = state.config.allDependencies.find((d) => [
-                d.general?.name, d.package?.name, d.general?.alias?.package,
-            ].filter(Boolean).includes(given));
+            const match = state.config.allDependencies.find((d) => identityNames(d).includes(given));
             return match ? match.general.name : given;
         });
         const removed = cleanDepsCache(state.config.paths.cache, dirNames);

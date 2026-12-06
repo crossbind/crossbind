@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import services from './services.js';
+import { crateDirOf, vectorsOf } from './marks.js';
 import { cargoTripleFor } from './cargoTarget.js';
 import { isMtWasm, assertMtRustToolchain, cargoTargetDirFor, cargoBuildInvocation } from './rustMt.js';
 import generateRustBridge from './rustBridgeGen.js';
@@ -17,7 +18,7 @@ export default function buildCargo(target, libdir) {
         throw new Error(`crossbind: buildType 'cargo' does not support platform '${target.platform}/${target.arch}'.`);
     }
     const { paths, export: exp, general } = services().config;
-    const crateDir = path.resolve(paths.project, exp.crate ?? 'crate');
+    const crateDir = crateDirOf(services().config);
     const libName = exp.libName?.[0] ?? general.name;
 
     const probe = runCargo(['--version'], { capture: true, target });
@@ -37,7 +38,7 @@ export default function buildCargo(target, libdir) {
         ? crateDir
         : generateRustBridge({
             crateDir,
-            vectors: exp.bindings?.vectors ?? [],
+            vectors: vectorsOf(services().config),
             dtsFile: `${paths.project}/dist/js/index.d.ts`,
             dtsMode: services().config.dts,
             keepName: libName,

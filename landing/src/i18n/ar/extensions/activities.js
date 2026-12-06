@@ -5,17 +5,14 @@ export default {
         'ميزة Handoff على iOS و macOS، لأنشطة المستخدم التي تعيّنها الصفحة وتواصلها.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the types of the user activities the app sets and continues:":
+        'يثبّته ذلك بمدير حزم التطبيق ويدرجه في `crossbind.config.js` الخاص بالتطبيق، مع أنواع أنشطة المستخدم التي يضبطها التطبيق ويواصلها:',
     Use: 'الاستخدام',
-    Options: 'الخيارات',
-    "`app.activityTypes` lists the types of user activities the app sets and continues, as `['com.example.notes.edit']`. The app has this extension only where a type is listed.":
-        "يسرد `app.activityTypes` أنواع أنشطة المستخدم التي يعيّنها التطبيق ويواصلها، مثل `['com.example.notes.edit']`. ولا يحتوي التطبيق على هذا الملحق إلا إذا أُدرج نوع.",
     Platforms: 'المنصات',
     'iOS and macOS. Elsewhere `app.setUserActivity` rejects.': 'iOS و macOS. وفي غيرهما يفشل `app.setUserActivity`.',
-    'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `activities`. An extension with `replaces: 'activities'` takes it; `app: { without: ['activities'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.activityTypes` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `activities`. ويأخذه ملحق فيه `replaces: 'activities'`؛ ويستبعده `app: { without: ['activities'] }` في `crossbind.config.js`. واستبعاده مع تعيين `app.activityTypes` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
+    'Its own types alone': 'أنواعه الخاصة وحدها',
+    'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
+        'يعلن الأنواع التي يدرجها استدعاؤه ويتلقى أنشطتها. ويتلقى ملحق آخر يعلن أنواعًا خاصة به أنشطته، ويوقف ملحقان يعلنان النوع نفسه البناء.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
         'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) قواعد كل نوع.',
 };

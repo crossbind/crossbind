@@ -49,8 +49,8 @@ export default {
     'Your own addon': '你自己的附加元件',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "當應用程式有自己的 C++ 程式碼時，就建置一個附加元件。在 `crossbind` 旁安裝 Node-API 宿主，在設定中保留 `output: 'dist'`，然後用 `-p host` 為這台機器的平台建置：",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, installed and listed in `dependencies`; see [crossbind ports](/guide/libraries/).':
-        '這會為每個架構寫出一個附加元件（例如 `dist/my-app.darwin-arm64.node`），以及載入器 `dist/my-app.native.cjs`、包含所有已綁定名稱的 `dist/node/napi.mjs`，和 `dist/data` 中的函式庫資料檔案。使用 port 時，需要安裝它的桌面平台套件（例如 `@crossbind/port-zlib-linux`），並在 `dependencies` 中列出；請參閱 [crossbind port](/guide/libraries/)。',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
+        '這會為每個架構寫出一個附加元件（例如 `dist/my-app.darwin-arm64.node`）、載入器 `dist/my-app.native.cjs`、包含每個綁定名稱的 `dist/node/napi.mjs`，以及 `dist/data` 中的函式庫資料檔。port 需要它的桌面套件，例如 `@crossbind/port-zlib-linux`，由 `crossbind add -p` 安裝；請參閱 [crossbind port](/guide/libraries/)。',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         '匯入 hook 的運作方式相同：安裝了 `@crossbind/core-embind-napi` 後，`crossbind/node/dev` 會建置附加元件而不是 wasm，已部署的應用程式則用 `--import ./dist/node/napi.register.mjs` 啟動。',
     Platform: '平台',

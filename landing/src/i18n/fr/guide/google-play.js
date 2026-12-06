@@ -8,6 +8,8 @@ export default {
     'What it needs': 'Ce qu’il faut',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Avant le build, qui prend plusieurs minutes, l’envoi vérifie qu’il dispose des éléments suivants\u00a0:',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'l’extension du store, que `crossbind add @crossbind/extension-google-play` installe et liste\u202f;',
     '`app.id`, the package name, which Play keeps for good;':
         '`app.id`, le nom de package, que Play conserve définitivement\u202f;',
     'an [upload key](#upload-key);': 'une [clé d’importation](#upload-key)\u202f;',

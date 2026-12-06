@@ -4,8 +4,8 @@ export default {
         'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         "ConanCenter'daki bir C ya da C++ kütüphanesini conan: şemasıyla içe aktarın; crossbind onu kaynaktan derler.",
-    "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        "Bir ConanCenter paketini `crossbind.config.js` içinde bildirin ve başlık dosyalarını (header) `conan:` önekiyle içe aktarın. crossbind paketi kaynaktan derler, statik olarak bağlar ve başlık dosyasını bir portunki gibi JavaScript'e açar.",
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
+        "Bir ConanCenter paketini `crossbind.config.js` içinde `conan({ … })` çağrısında bildirin ve başlık dosyalarını (header) `conan:` önekiyle içe aktarın. crossbind paketi kaynaktan derler, statik olarak bağlar ve başlık dosyasını bir portunki gibi JavaScript'e açar.",
     'What you need':
         'Gerekenler',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
@@ -14,14 +14,14 @@ export default {
         '`RUNNER=LOCAL` altında web derlemeleri `PATH` üzerinde Conan 2.19 ya da sonrası, Emscripten ve CMake gerektirir; Android, Linux ve Windows paketleri orada derlenemez.',
     'Declare the package':
         'Paketi bildirin',
-    "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
-        '`packages.conan`, `conan:` ile içe aktarılanları tutar. Anahtar Conan paketinin adıdır; değer bir sürüm, bir Conan sürüm aralığı ya da tarifin seçeneklerini string, sayı veya boolean olarak veren `{ version, options }` nesnesidir.',
+    "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
+        "`crossbind add @crossbind/extension-conan` conan'ı kurar ve listeler; onun çağrısı `conan:` ile içe aktarılanları tutar. Anahtar Conan paketinin adıdır; değer bir sürüm, bir Conan sürüm aralığı ya da tarifin seçeneklerini string, sayı veya boolean olarak veren `{ version, options }` nesnesidir.",
     '`shared` cannot be set: every package links statically.':
         '`shared` belirlenemez: her paket statik olarak bağlanır.',
     'Import a header':
         'Bir başlık dosyasını içe aktarın',
-    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.":
-        "`conan:<package>/<header>`, paketin include klasöründeki bir başlık dosyasını alt klasörleri dahil adlandırır: `conan:libxml2/libxml/parser.h`. `packages.conan` içinde bildirilmemiş bir paketi içe aktarmak derlemeyi başarısız kılar. Başka bir paketin gerektirdiği bir paket (libpng'nin altındaki zlib) her durumda derlenir ve bağlanır; onu da içe aktarmak için bildirin.",
+    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
+        "`conan:<package>/<header>`, paketin include klasöründeki bir başlık dosyasını alt klasörleri dahil adlandırır: `conan:libxml2/libxml/parser.h`. `conan({ … })` içinde bildirilmemiş bir paketi içe aktarmak derlemeyi başarısız kılar. Başka bir paketin gerektirdiği bir paket (libpng'nin altındaki zlib) her durumda derlenir ve bağlanır; onu da içe aktarmak için bildirin. Projenizin listelediği bir kütüphane de conan'a paket bildirebilir: her paket bir kez derlenir; projeniz bildiriyorsa onun bildirdiği gibi, bildirmiyorsa seçeneklerin uyuştuğu en yüksek sürümde.",
     'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         "Başlık dosyası, herhangi bir [kütüphanenin başlık dosyası](/guide/bindings/#imports) gibi JavaScript'e açılır. Paketleyici olmadan Node.js, `conan:` içe aktarmalarını `crossbind build -e node` komutunun yazdığı hook'lar üzerinden çözer ([Node.js](/guide/node/)).",
     'Through your own header':
@@ -32,14 +32,14 @@ export default {
         "Bir paketin içinde fırlatılan bir istisna, örneğin libfmt'nin `fmt::format_error` istisnası, sizin `catch` bloğunuza ulaşır. Kaynaklarınız, bir tarifin kullanıcıları için bildirdiği define'larla derlenir; örneğin Windows'ta libcurl'ün `CURL_STATICLIB` define'ı.",
     'React Native and Node.js':
         'React Native ve Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.':
-        "Aynı içe aktarmalar Android ve iOS'taki bir React Native uygulamasında da çalışır. Android paketleri API düzeyi 33 için derlenir: `minSdkVersion` değeri daha düşük bir uygulamada, daha yeni bir libc fonksiyonunu çağıran bir paket bağlanamaz. iOS paketleri cihaz ve simülatör için iOS 15.1'e derlenir; `packages.conan` alanını değiştirdikten sonra `pod install` komutunu yeniden çalıştırın.",
+    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
+        "Aynı içe aktarmalar Android ve iOS'taki bir React Native uygulamasında da çalışır. Android paketleri API düzeyi 33 için derlenir: `minSdkVersion` değeri daha düşük bir uygulamada, daha yeni bir libc fonksiyonunu çağıran bir paket bağlanamaz. iOS paketleri cihaz ve simülatör için iOS 15.1'e derlenir; `conan({ … })` çağrısını değiştirdikten sonra `pod install` komutunu yeniden çalıştırın.",
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         "macOS, Linux ya da Windows için bir [Node.js eklentisi](/guide/node/#addon), kendi hedefinin paketlerini tariflerinin istediği sistem kütüphaneleriyle birlikte bağlar. Bunların sembolleri eklentinin içinde kalır; böylece Node.js'in dışa aktardığı zlib ve OpenSSL ile asla çakışmazlar.",
     'What a build does':
         'Bir derleme ne yapar',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.':
-        'ConanCenter bu araç zincirleri için ikili dosya yayınlamaz; bu yüzden bir paketin ilk derlemesi onu kaynaktan derler. Derlenen paketler her projenin paylaştığı `~/.crossbind/cache/conan/store` içinde kalır (iOS, macOS ve `RUNNER=LOCAL` için `~/.crossbind/cache/conan-local/store`). Bir hedef yalnızca `packages.conan`, araç zinciri ya da `conan.lock` değiştiğinde yeniden kurulur. Bir debug derlemesi release arşivlerini bağlar.',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        "ConanCenter bu araç zincirleri için ikili dosya yayınlamaz; bu yüzden bir paketin ilk derlemesi onu kaynaktan derler. Derlenen paketler her projenin paylaştığı `~/.crossbind/cache/conan/store` içinde kalır (iOS, macOS ve `RUNNER=LOCAL` için `~/.crossbind/cache/conan-local/store`). Bir hedef yalnızca conan'a bildirilen paketler, araç zinciri ya da `conan.lock` değiştiğinde yeniden kurulur. Bir debug derlemesi release arşivlerini bağlar.",
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         "Her kurulum Conan'ın bütün günlüğünü `.crossbind/conan/logs/<target>.log` dosyasına yazar; başarısız olan bir kurulum ayrıca günlüğün sonunu ekrana basar.",
     'What a recipe can reach':
@@ -68,8 +68,8 @@ export default {
         "`crossbind licenses`, derlemedeki her Conan paketini lisansı, kaynağı ve lisans metinleriyle listeler. Son derlemenin kurduğunu okur; bu yüzden yeni bir checkout'ta önce derleyin ([CLI](/guide/cli/#licenses)).",
     'Limits':
         'Sınırlar',
-    'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.':
-        "WASI yok: Conan'ın WASI hedefi yok. `packages.conan` bir paket bildirdiği sürece platformlarınızı `-p` ile belirtin ki `crossbind build` WASI'yi atlasın.",
+    'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
+        "WASI yok: Conan'ın WASI hedefi yok; bu yüzden conan listelendiği sürece `crossbind build -p wasi` durur.",
     "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.":
         "Emscripten, NDK, iOS, macOS, bir Linux sysroot'u ya da llvm-mingw için derlenmeyen bir tarif Conan'ın kendi hatasıyla başarısız olur; çoğu zaman tarifin seçenekleriyle sorunlu kısım kapatılabilir.",
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":

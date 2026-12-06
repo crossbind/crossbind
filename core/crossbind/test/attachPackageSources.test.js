@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import { getFilledConfig } from '../src/state/loadConfig.js';
 import attachPackageSources from '../src/state/attachPackageSources.js';
 import { dependenciesKey } from '../src/utils/packageSources.js';
 import { writeSourceManifest } from '../src/utils/packageSourceStage.js';
 import { filterTargetSpecs } from '../src/utils/targets.js';
+import { conanProject } from './listedConan.js';
 
 const TARGET = { platform: 'wasm', path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release' };
 const PACKAGES = [
@@ -23,7 +23,7 @@ const PACKAGES = [
 
 let project;
 const stageDir = (source = 'conan') => upath.join(project, '.crossbind', source);
-const appConfig = (conan, { packages = {}, ...rest } = {}) => getFilledConfig({ paths: { project }, ...rest, packages: { conan, ...packages } });
+const appConfig = (conan, { packages = {}, ...rest } = {}) => conanProject({ paths: { project }, ...rest }, conan, packages);
 
 // Staged for what the config makes of the declaration, as an install stages them.
 function stage(conan, packages = PACKAGES) {
@@ -129,7 +129,7 @@ describe('attaching the staged packages of package sources', () => {
         });
     });
 
-    test('packages staged for what packages.conan declared before are left out', () => {
+    test('packages staged for what conan({ … }) declared before are left out', () => {
         stage({ libpng: '1.6.57' });
         const config = appConfig({ libpng: '1.6.58' });
 

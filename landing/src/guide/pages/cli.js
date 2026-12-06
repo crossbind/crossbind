@@ -57,7 +57,7 @@ export default {
                 },
                 {
                     name: '`--bind-imports`',
-                    text: "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this. Rust without a bundler needs `@crossbind/core-embind-rust` in the app's dependencies.",
+                    text: "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this.",
                     default: 'a `browser` module binds only the headers in `paths.native`',
                 },
             ],
@@ -107,7 +107,7 @@ crossbind app build -p android`,
                 { name: '`app build [-p platform]`', text: 'Builds the page and the host and writes the app to `dist/`.' },
                 {
                     name: '`app key [upload|updater]`',
-                    text: "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `app.updater.publicKey`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.",
+                    text: "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `updater({ publicKey })`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.",
                 },
             ],
         },
@@ -129,11 +129,12 @@ crossbind app build -p android`,
             type: 'code',
             file: 'shell',
             code: `crossbind add @crossbind/extension-clipboard
+crossbind add @crossbind/port-gdal -p wasm,darwin
 crossbind add ./crossbind-extension-greeter-0.1.0.tgz`,
         },
         {
             type: 'p',
-            text: "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.",
+            text: "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. A library comes with its packages for the platforms the project builds, or those `-p` names. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.",
         },
 
         { type: 'h2', id: 'licenses', text: 'licenses' },

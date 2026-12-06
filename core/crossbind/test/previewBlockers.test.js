@@ -37,7 +37,7 @@ describe('what a preview cannot run', () => {
         const native = (name) => packageOf(name, (target) => target.platform !== 'wasm');
         const allDependencies = [native('@acme/port-x-android'), native('@acme/port-x-ios')];
         expect(previewBlockers(project({ allDependencies }), web)).toEqual([
-            "crossbind: crossbind app preview runs the project's web build, and @acme/port-x-android and @acme/port-x-ios have no WebAssembly build: list its wasm package beside the native ones, or run crossbind app dev.",
+            "crossbind: crossbind app preview runs the project's web build, and @acme/port-x-android and @acme/port-x-ios have no WebAssembly build: install its wasm package, or run crossbind app dev.",
         ]);
         const withWasm = [...allDependencies, packageOf('@acme/port-x-wasm', (target) => target.platform === 'wasm')];
         expect(previewBlockers(project({ allDependencies: withWasm }), web)).toEqual([]);
@@ -57,9 +57,9 @@ describe('what a preview cannot run', () => {
 describe("what is the crossbind app's in a preview", () => {
     test('names what of the app its identity holds, and stops nothing', () => {
         const app = {
-            urlSchemes: ['acme'], links: ['acme.example/open'], activityTypes: ['dev.acme.view'], shortcutItems: [{ type: 'dev.acme.new' }], name: 'Acme', icon: 'icon.png',
+            urlSchemes: ['acme'], links: ['acme.example/open'], name: 'Acme', icon: 'icon.png',
         };
-        expect(identityLine(project({ app }))).toBe("in a preview these are the crossbind app's: app.urlSchemes (links of acme open nothing of this project), app.links (acme.example/open open nothing of this project), app.activityTypes, app.shortcutItems, app.name, app.icon");
+        expect(identityLine(project({ app }))).toBe("in a preview these are the crossbind app's: app.urlSchemes (links of acme open nothing of this project), app.links (acme.example/open open nothing of this project), app.name, app.icon");
         expect(previewBlockers(project({ app }), web)).toEqual([]);
     });
 

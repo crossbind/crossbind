@@ -19,21 +19,21 @@ export function msixVersion(version) {
     return `${numbers.join('.')}.0`;
 }
 
-// app.windows.msix: the identity Partner Center's Product identity page gives the app, which its package for the Store
-// carries as it is, or null.
+// msix({ name, publisher, publisherDisplayName }): the identity Partner Center's Product identity page gives the app,
+// which its package for the Store carries as it is, or null.
 export function storeIdentity(api) {
-    const identity = api.config.app.windows?.msix;
-    if (identity === undefined) return null;
+    const identity = api.parametersOf('msix');
+    if (identity === null) return null;
     if (!isPlainObject(identity)) {
-        throw new Error(`crossbind: app.windows.msix ${JSON.stringify(identity)} is no object of ${IDENTITY.join(', ')}, which Partner Center's Product identity page gives.`);
+        throw new Error(`crossbind: msix() takes an object of ${IDENTITY.join(', ')}, which Partner Center's Product identity page gives, not ${JSON.stringify(identity)}.`);
     }
     const unknown = Object.keys(identity).filter((key) => !IDENTITY.includes(key));
-    if (unknown.length > 0) throw new Error(`crossbind: app.windows.msix takes ${IDENTITY.join(', ')}; ${unknown.join(', ')} is none of them.`);
+    if (unknown.length > 0) throw new Error(`crossbind: msix() takes ${IDENTITY.join(', ')}; ${unknown.join(', ')} is none of them.`);
     const missing = IDENTITY.filter((key) => typeof identity[key] !== 'string' || !identity[key].trim());
     if (missing.length > 0) {
-        throw new Error(`crossbind: app.windows.msix has no ${missing.join(' or ')}, which Partner Center's Product identity page gives as Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName.`);
+        throw new Error(`crossbind: msix() has no ${missing.join(' or ')}, which Partner Center's Product identity page gives as Package/Identity/Name, Package/Identity/Publisher and Package/Properties/PublisherDisplayName.`);
     }
-    return { name: packageName(identity.name, 'app.windows.msix.name'), publisher: identity.publisher, publisherDisplayName: identity.publisherDisplayName };
+    return { name: packageName(identity.name, "msix's name"), publisher: identity.publisher, publisherDisplayName: identity.publisherDisplayName };
 }
 
 function packageName(name, where) {
@@ -47,25 +47,28 @@ function identityOf(api) {
     const store = storeIdentity(api);
     if (store) return { ...store, isSigned: false };
     if (!api.windows.signer) {
-        throw new Error("crossbind: an MSIX package the Store does not sign is signed with the app's key, which no CROSSBIND_WINDOWS_SIGNING_STORETYPE names, so Windows would install none: set the key, or give the Store's identity in app.windows.msix.");
+        throw new Error("crossbind: an MSIX package the Store does not sign is signed with the app's key, which no CROSSBIND_WINDOWS_SIGNING_STORETYPE names, so Windows would install none: set the key, or give the Store's identity in msix({ name, publisher, publisherDisplayName }).");
     }
     const { subject } = signingCertificate(api);
     return { name: packageName(api.app.id, "the app's id"), publisher: windowsPublisher(subject), publisherDisplayName: commonName(subject), isSigned: true };
 }
 
-// A build makes the app's package for the Store with app.windows.msix, and one handed out where app.installers names
+// A build makes the app's package for the Store with msix()'s identity, and one handed out where app.installers names
 // msix.
-const isWanted = (api) => api.config.app.windows?.msix !== undefined || (api.config.app.installers ?? []).includes('msix');
+const isWanted = (api) => api.parametersOf('msix') !== null || (api.config.app.installers ?? []).includes('msix');
 
 // crossbind's installer of a Windows app as an MSIX package beside its folder, which the Microsoft Store takes, signs and
 // updates, or which its developer hands out signed with the app's key. Windows starts the app from it with the package's
 // identity, through its alias as well, and registers its URL schemes and file types.
-export default function msix() {
+// The MSIX installer, as the host has it, or as an app's crossbind.config.js lists it with the identity Partner Center's
+// Product identity page gives its package for the Store: extensions: [msix({ name, publisher, publisherDisplayName })].
+// The Microsoft Store's publisher reads that identity.
+export default function msix(identity) {
     return {
         name: 'msix',
-        contract: 1,
+        contract: 10,
         root: import.meta.dirname,
-        reads: ['windows.msix'],
+        ...(identity === undefined ? {} : { parameters: identity }),
         installer: {
             platform: 'windows',
             check(api) {

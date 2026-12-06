@@ -10,6 +10,8 @@ export default {
         'Neler gerekir',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Yükleme, dakikalar süren derlemeden önce şunların olduğunu denetler:',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        '`crossbind add @crossbind/extension-google-play` komutunun kurup listelediği mağaza uzantısı;',
     '`app.id`, the package name, which Play keeps for good;':
         "Play'in kalıcı olarak tuttuğu paket adı olan `app.id`;",
     'an [upload key](#upload-key);':

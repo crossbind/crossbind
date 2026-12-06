@@ -3,7 +3,22 @@
 Sends an Android bundle to a Google Play testing track, puts what the testers have out on production, at a staged
 rollout's share, and sends the app's listing alone.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+## Install
+
+```sh
+npx crossbind add @crossbind/extension-google-play
+```
+
+That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:
+
+```js
+import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
+
+export default {
+    target: { runtimeEnv: 'app' },
+    extensions: [googlePlay()],
+};
+```
 
 ## Use
 
@@ -22,9 +37,5 @@ release, or alone with `crossbind app store google-play --send`; an upload sends
 ## Platforms
 
 An Android app.
-
-## Replace or leave out
-
-An extension named `google-play` with a publisher takes its place, and `app: { without: ['google-play'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.
