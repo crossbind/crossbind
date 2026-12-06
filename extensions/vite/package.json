@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-vite",
-    "version": "2.0.0-beta.85",
+    "version": "2.0.0-beta.87",
     "description": "crossbind extension: crossbind() in Vite's plugin list, for a web build, an app's and a preview.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/vite#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
