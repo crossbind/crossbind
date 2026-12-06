@@ -111,7 +111,7 @@
         "prepare": "node scripts/hooks/install.mjs"
     },
     "devDependencies": {
-        "cross-spawn": "^7.1.0",
+        "cross-spawn": "^8.0.0",
         "crossbind": "workspace:^",
         "prettier": "^3.9.6",
         "@eslint/js": "^10.0.1",
