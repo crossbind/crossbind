@@ -50,8 +50,6 @@ export default {
         "在 worker 模式下，請設定 `dts: 'promise'`；請參閱 [Runtime API](/guide/runtime-api/#types)。",
     Limits: '限制',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': '不支援 WASI 建置：目前還沒有 `wasm32-wasip3` 的 Rust target。',
-    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
-        '`crossbind licenses` 不會列出 `cargo({ … })` 中的 crate。',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         '在 React Native 中，Metro 會在啟動時掃描你的原始碼來得知 `cargo:<crate>/<module>` 匯入，因此在執行時才組出來的匯入路徑無法被找到。',
 };

@@ -49,8 +49,6 @@ export default {
         "워커 모드에서는 `dts: 'promise'`를 설정하세요. [Runtime API](/guide/runtime-api/#types)를 참고하세요.",
     Limits: '제한',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': 'WASI 빌드 없음: 아직 `wasm32-wasip3` Rust 타깃이 없습니다.',
-    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
-        '`crossbind licenses`는 `cargo({ … })`의 크레이트를 나열하지 않습니다.',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'React Native에서 Metro는 시작할 때 소스를 스캔해 `cargo:<crate>/<module>` import를 파악하므로, 실행 시점에 조합한 모듈 지정자는 찾지 못합니다.',
 };
