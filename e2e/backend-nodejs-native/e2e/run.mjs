@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import config from '../crossbind.config.mjs';
+import { name } from '../addon.mjs';
 
 // Runs the shared conformance suite where Node.js loads each addon this host can reach: the glibc one
 // on Debian and the musl one on Alpine wherever docker runs, the Windows and macOS ones on such a host.
@@ -18,7 +18,7 @@ const root = resolve(import.meta.dirname, '..');
 // The suite imports the workspace's conformance kit, so a container sees the whole repository.
 const repo = resolve(root, '../..');
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-const hasAddon = (platform) => existsSync(join(root, 'dist', `${config.general.name}.${platform}-${arch}.node`));
+const hasAddon = (platform) => existsSync(join(root, 'dist', `${name}.${platform}-${arch}.node`));
 
 function fail(message) {
     console.error(`FAIL: ${message}`);

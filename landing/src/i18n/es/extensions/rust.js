@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Spanish, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        'Rust tal como crossbind lo expone a JavaScript: archivos `.rs`, los crates que declara [`@crossbind/extension-cargo`](../cargo/README.md), importaciones `cargo:` y paquetes cargo.',
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        'Rust tal como crossbind lo expone a JavaScript: archivos `.rs`, los crates que declara `@crossbind/extension-cargo`, importaciones `cargo:` y paquetes cargo.',
     npm: 'npm',
     Source: 'Código fuente',
     'crossbind has it as a dependency: there is nothing to install or list.':

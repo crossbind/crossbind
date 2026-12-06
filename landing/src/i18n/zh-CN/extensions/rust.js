@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Chinese (China), keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        'crossbind 绑定到 JavaScript 的 Rust：`.rs` 文件、[`@crossbind/extension-cargo`](../cargo/README.md) 声明的 crate、`cargo:` 导入和 cargo 包。',
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        'crossbind 绑定到 JavaScript 的 Rust：`.rs` 文件、`@crossbind/extension-cargo` 声明的 crate、`cargo:` 导入和 cargo 包。',
     npm: 'npm',
     Source: '来源',
     'crossbind has it as a dependency: there is nothing to install or list.': 'crossbind 已把它作为依赖：无需安装，也无需列出。',

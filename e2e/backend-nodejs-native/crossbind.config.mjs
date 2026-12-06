@@ -2,10 +2,11 @@ import { conformanceExport } from '@crossbind/conformance/config.mjs';
 import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
 import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
 import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import { name } from './addon.mjs';
 
 export default {
     general: {
-        name: 'crossbind-e2e-backend-nodejs-native',
+        name,
     },
     extensions: [
         embindRustDemo(),

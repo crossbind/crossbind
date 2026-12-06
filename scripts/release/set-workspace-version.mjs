@@ -30,7 +30,7 @@ function replaceCompanionRanges(source, versionOf, manifestPath) {
             Object.keys(companions).reduce((text, name) => {
                 const version = versionOf(name);
                 if (!version) throw new Error(`${manifestPath}: crossbind.companions names ${name}, which is no public workspace package.`);
-                return text.replace(new RegExp(`("${name.replace(/[/@.-]/g, '\\$&')}"\\s*:\\s*")[^"]*(")`), `$1^${version}$2`);
+                return text.replace(new RegExp(`("${RegExp.escape(name)}"\\s*:\\s*")[^"]*(")`), `$1^${version}$2`);
             }, body) +
             close,
     );

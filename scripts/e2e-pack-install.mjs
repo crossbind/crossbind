@@ -8,6 +8,7 @@
 // Names the platforms to build for as well, with pnpm; --keep leaves the projects to look at, as a failure does.
 
 import { spawnCommandSync } from './lib/command.mjs';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,8 +16,10 @@ import path from 'node:path';
 const REPOSITORY = path.resolve(import.meta.dirname, '..');
 const NAME = 'pack-install';
 const WHERE_PACKAGES_ARE = ['core', 'extensions'];
-const WHAT_AN_APP_INSTALLS = ['crossbind', '@crossbind/core-app-host'];
+// The updater and the stores, which an app adds.
 const STORES = ['app-store', 'github', 'google-play'];
+const WHAT_AN_APP_INSTALLS = ['crossbind', '@crossbind/core-app-host', '@crossbind/extension-updater', ...STORES.map((store) => `@crossbind/extension-${store}`)];
+const UPDATER_KEY = crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64');
 // Three of the host's extensions, each by a text of its own code too long for a string held in place, which a compiler
 // keeps whole: a short name, as dialog.open, it may build in registers, as Linux x64's build does.
 const BUILD_MARKERS = {
@@ -91,10 +94,21 @@ function pack() {
 const canBind = run('docker', ['info'], root).isOk;
 
 const FILES = {
-    'crossbind.config.js': `export default {
+    'crossbind.config.js': `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+import github from '@crossbind/extension-github/crossbind.extension.js';
+import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
+
+export default {
     general: { name: '${NAME}' },
     target: { runtimeEnv: 'app' },
     app: { id: 'dev.crossbind.packinstall' },
+    extensions: [
+        updater({ url: 'https://example.com/updates/${NAME}-{platform}-{arch}.update.json', publicKey: '${UPDATER_KEY}' }),
+        appStore(),
+        github(),
+        googlePlay(),
+    ],
     paths: { config: import.meta.url },
 };
 `,
@@ -136,7 +150,8 @@ public:
 `,
     } : {}),
     'src/types.ts': `/// <reference types="@crossbind/core-app-host/app" />
-import { app, dialog, events, updater, type FileFilter, type MenuClick } from 'crossbind/app';
+import { app, dialog, events, type FileFilter, type MenuClick } from 'crossbind/app';
+import { updater } from '@crossbind/extension-updater/page';
 
 const filters: FileFilter[] = [{ name: 'Text', extensions: ['txt'] }];
 
@@ -215,9 +230,14 @@ function checkProject(manager, project) {
     const key = inProject('crossbind', 'app', 'key', 'updater');
     report("runs an extension's command", key.isOk && key.text.includes('CROSSBIND_UPDATER_PRIVATE_KEY'), key.text);
     const help = inProject('crossbind', 'app', 'upload', '--help');
-    report("lists crossbind's own stores", help.isOk && STORES.every((store) => help.text.includes(`  ${store}: `)), help.text);
-    const add = inProject('crossbind', 'add', '@crossbind/extension-dialog');
-    report('refuses to add what the host brings', !add.isOk && add.text.includes('there is nothing to add'), add.text);
+    report('lists the stores the app lists', help.isOk && STORES.every((store) => help.text.includes(`  ${store}: `)), help.text);
+    // npm refuses a dependency of the app's own beside the override that points the host's at its tarball (EOVERRIDE),
+    // which an app installed from npm has none of.
+    if (manager === 'pnpm') {
+        const add = inProject('crossbind', 'add', '@crossbind/extension-dialog');
+        const config = fs.readFileSync(path.join(project, 'crossbind.config.js'), 'utf8');
+        report("adds one of the host's extensions, to set it", add.isOk && config.includes('dialog()'), add.text);
+    }
 
     const json = path.join(project, 'licenses.json');
     const platform = process.platform === 'darwin' ? 'darwin' : 'linux';
