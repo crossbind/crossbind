@@ -7323,6 +7323,12 @@ importers:
 
   tooling/learn: {}
 
+  tooling/mta-sts:
+    devDependencies:
+      wrangler:
+        specifier: 4.170.0
+        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+
   tooling/typescript-config: {}
 
 packages:

@@ -31,6 +31,7 @@ crossbind/
 │   ├── bridge-tools/                 ← the image's SWIG as WebAssembly + em++'s headers: macOS and iOS bridges on a Mac without Docker
 │   ├── cloud/                        ← crossbind cloud on api.crossbind.dev: the playground compiler, the accounts `crossbind login` signs in to, a runner per user and image
 │   ├── learn/                        ← the tutorial and the playground that crossbind.dev and the crossbind app share
+│   ├── mta-sts/                      ← crossbind.dev's MTA-STS mail policy on mta-sts.crossbind.dev, a Worker deployed by hand; its README has the DNS records
 │   └── typescript-config/            ← shared tsconfig
 ├── extensions/                       ← extensions: the app's, which app-host has as dependencies, clipboard, the package source conan and the integrations behind crossbind() (vite, rollup, webpack, rsbuild, esbuild, metro, next), which crossbind has, and react-native with its iOS pod (react-native-ios), which a React Native app adds
 ├── ports/                            ← native libraries built for crossbind's targets
