@@ -44,28 +44,30 @@ function installPackage(name, manifest = EXTENSION, dir = path.join(project, 'no
     }
 }
 
-// A package whose crossbind.extension.js is the source given.
-function installWithDescriptor(name, manifest, source) {
+// A library's family package, whose descriptor names the platform packages its platforms.json lists.
+function installLibrary(name, manifest, platforms) {
     const dir = upath.join(project, 'node_modules', name);
     installPackage(name, manifest, dir);
-    fs.writeFileSync(upath.join(dir, 'crossbind.extension.js'), source);
+    fs.writeFileSync(upath.join(dir, 'platforms.json'), JSON.stringify(platforms));
+    fs.writeFileSync(upath.join(dir, 'crossbind.extension.js'), LIBRARY_DESCRIPTOR);
 }
+const LIBRARY_DESCRIPTOR = "import platforms from './platforms.json' with { type: 'json' };\n\n"
+    + "export default () => ({ name: 'tiff', contract: 10, root: import.meta.dirname, library: { platforms } });\n";
 
 // A library's family package, whose descriptor names a platform package per platform, as a registry would give it.
 const libraryManifests = (family, platforms, version = '1.0.0') => ({
     [family]: {
         manifest: { version, ...EXTENSION },
-        source: `export default () => ({ name: 'tiff', contract: 10, root: import.meta.dirname, library: { platforms: ${JSON.stringify(Object.fromEntries(platforms.map((p) => [p, `${family}-${p}`])))} } });\n`,
+        platforms: Object.fromEntries(platforms.map((p) => [p, `${family}-${p}`])),
     },
     ...Object.fromEntries(platforms.map((p) => [`${family}-${p}`, { manifest: { version } }])),
 });
 
-// A package manager that installs every package a call names, from those given, into node_modules and package.json.
 const registry = (packages) => vi.fn((command, args) => {
     (Array.isArray(args) ? args : command.split(' ').slice(1)).slice(1).forEach((spec) => {
         const name = spec.replace(/(.)@.*$/, '$1');
-        const { manifest = EXTENSION, source } = packages[name];
-        if (source) installWithDescriptor(name, manifest, source);
+        const { manifest = EXTENSION, platforms } = packages[name];
+        if (platforms) installLibrary(name, manifest, platforms);
         else installPackage(name, manifest);
         addDependency(name);
     });
@@ -296,7 +298,7 @@ describe('crossbind add of a library', () => {
 
     test('stops on a platform package its descriptor names that is no package name, before a shell could read it', async () => {
         const packages = libraryManifests('@t/port-tiff', ['wasm']);
-        packages['@t/port-tiff'].source = packages['@t/port-tiff'].source.replace('"@t/port-tiff-wasm"', '"x & calc"');
+        packages['@t/port-tiff'].platforms = { wasm: 'x & calc' };
         const spawn = registry(packages);
 
         await expect(addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'win32', env: {} }))
