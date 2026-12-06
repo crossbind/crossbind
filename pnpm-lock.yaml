@@ -2144,6 +2144,9 @@ importers:
       openpgp:
         specifier: 6.3.3
         version: 6.3.3
+      tar:
+        specifier: 8.0.4
+        version: 8.0.4
       vite:
         specifier: ^8.3.3
         version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)

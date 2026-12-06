@@ -8,8 +8,8 @@ export default {
     'Install the skill': 'Cài skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         'Dán dòng này vào agent: agent sẽ cài skill, thêm crossbind vào dự án và kiểm tra một lời gọi từ JavaScript, theo [hướng dẫn này](/agent/prompt.md).',
-    'Or install the skill yourself with the Skills CLI, straight from the repository tree:':
-        'Hoặc tự cài skill bằng Skills CLI, trực tiếp từ cây thư mục của repository:',
+    'Or install the skill yourself with the Skills CLI:':
+        'Hoặc tự cài skill bằng Skills CLI:',
     'Drop `--global` to install it into the current project only:': 'Bỏ `--global` để chỉ cài vào dự án hiện tại:',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         'Bản cài đặt không có máy chủ chạy nền, plugin riêng cho từng client, lớp slash command hay giao thức công cụ nào. Agent đọc file, sửa dự án và chạy các lệnh package manager và `crossbind` thông thường trong phạm vi quyền sẵn có.',

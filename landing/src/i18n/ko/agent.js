@@ -8,8 +8,8 @@ export default {
     'Install the skill': '스킬 설치',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         '이 한 줄을 에이전트에 붙여 넣으세요. 스킬을 설치하고 프로젝트에 crossbind를 추가한 다음, [이 안내](/agent/prompt.md)에 따라 JavaScript에서 호출 하나를 확인합니다.',
-    'Or install the skill yourself with the Skills CLI, straight from the repository tree:':
-        '또는 Skills CLI로 저장소 트리에서 바로 스킬을 직접 설치하세요.',
+    'Or install the skill yourself with the Skills CLI:':
+        '또는 Skills CLI로 스킬을 직접 설치하세요.',
     'Drop `--global` to install it into the current project only:': '현재 프로젝트에만 설치하려면 `--global`을 빼세요.',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         '설치에는 백그라운드 서버, 클라이언트 전용 플러그인, 슬래시 명령 계층, 도구 프로토콜이 없습니다. 에이전트는 기존 권한 안에서 파일을 읽고, 프로젝트를 편집하고, 일반적인 패키지 관리자 명령과 `crossbind` 명령을 실행합니다.',

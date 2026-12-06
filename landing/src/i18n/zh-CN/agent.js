@@ -8,8 +8,8 @@ export default {
     'Install the skill': '安装 skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         '把这一行粘贴给智能体：它会按照[这些说明](/agent/prompt.md)安装 skill，把 crossbind 添加到项目中，并从 JavaScript 验证一次调用。',
-    'Or install the skill yourself with the Skills CLI, straight from the repository tree:':
-        '也可以用 Skills CLI 直接从仓库目录自己安装 skill：',
+    'Or install the skill yourself with the Skills CLI:':
+        '也可以用 Skills CLI 自己安装 skill：',
     'Drop `--global` to install it into the current project only:': '去掉 `--global`，即可只安装到当前项目：',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         '安装内容不包含后台服务器、特定客户端的插件、斜杠命令层或工具协议。智能体在现有权限范围内读取文件、编辑项目，并运行普通的包管理器命令和 `crossbind` 命令。',
