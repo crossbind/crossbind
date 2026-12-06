@@ -1,4 +1,3 @@
-import { HERO_LEDE } from '../../data.js';
 import agent from './agent.js';
 import appUi from './app-ui/index.js';
 import apps from './apps.js';
@@ -22,11 +21,7 @@ import samples from './samples.js';
 import support from './support.js';
 import terms from './terms.js';
 import tutorial from './tutorial/index.js';
-import uiSource from './ui.js';
-
-// Newlines mark the lede's BudouX phrase boundaries. The share image and other plain-text consumers read whole sentences.
-const heroLedePhrases = HERO_LEDE.map((key) => uiSource[key].split('\n'));
-const ui = { ...uiSource, ...Object.fromEntries(HERO_LEDE.map((key, i) => [key, heroLedePhrases[i].join('')])) };
+import ui from './ui.js';
 
 // Each page in Japanese by its path, with its catalog; a page is listed once every string on it is in Japanese. A path
 // ending in /* stands for that page and every page under it, which share the catalog: /packages/ and each package's.
@@ -46,7 +41,6 @@ export default {
     messages: Object.assign({}, ...Object.values(pageCatalogs), packages, playgroundPackages, samples, apps, appUi, playgroundService, portSummaries, ui),
     sections,
     ui,
-    heroLedePhrases,
     guide,
     pageCatalogs,
     packages,

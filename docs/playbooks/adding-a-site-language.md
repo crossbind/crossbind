@@ -42,7 +42,7 @@ key for key. `scripts/site/i18n.mjs` does the bookkeeping; the translation and i
   `landing/src/i18n/index.js`: between a list's items, between the parts of one description, where English puts a
   semicolon, between a label and its value, after a sentence that another follows, and between two words. A language
   whose marks differ from English's gives its own there: Chinese writes 、，；：。 and no space, so its hero headline's
-  two lines join with none, and French puts a narrow no-break space (U+202F) before its semicolon and a no-break space
+  two parts join with none, and French puts a narrow no-break space (U+202F) before its semicolon and a no-break space
   (U+00A0) before its colon. A demo joins what it shows by `separatorsOf(lang)`, never by a written `', '` or `': '`;
   a landing test fails on one.
 - **Direction.** A language whose script runs from the right, as Arabic, Hebrew and Persian do, takes `dir: 'rtl'` in
@@ -171,18 +171,18 @@ each with an example:
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
   Korean puts the noun first and joins the counter to the number (파일 3개, 12줄, 결과 3건), and with one plural form
   too, its singular entry reads as the plural;
-- the headline: two sentences, as the English's, which the hero keeps whole, so a line breaks between them first;
-  worded to take as many lines as the English, measured with `scripts/site/check-overflow.mjs`. Where the language puts
-  no spaces between words, a part breaks only at a space, and a part wider than a 320px phone's line caps the
-  headline's size for the language (`HEADLINE_SIZE` in `landing/src/sections/Hero.jsx`: 10.4vw for Japanese);
-- where a line may break in the hero's lede, for a language without spaces: a browser breaks Japanese between almost
-  any two characters, inside a word too (モ|バイル), which body text accepts and a short display line does not. The
-  Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
-  (`npx budoux '<sentence>'` prints one phrase per line; BudouX is not a dependency), and stay in the catalog as `\n`
-  marks, which the hero prints as `<wbr>` under `word-break: keep-all`. Body text keeps the browser's breaks. Korean
-  spaces its words, yet a browser breaks it between any two syllables too (데스|크톱), so its pages break at spaces
-  alone, as Apple's Korean site does: `word-break: keep-all` under `:lang(ko)` in `landing/src/styles.css`, where a
-  word wider than its box still breaks;
+- the headline: one sentence in two parts, as the English's, which the hero keeps whole, so a line breaks between them
+  first; in the language's own word order, where the accent falls on whichever part comes second, never inverted to
+  keep the English's; worded so that the hero's platform band stays on the first screen at 1280 × 800 and 1366 × 768,
+  measured with `scripts/site/check-overflow.mjs`, and each part fits one line in the share image, which draws a long
+  one smaller, down to 52 px. Where the language puts no spaces between words, a part breaks only at a space, and a
+  part wider than a phone's line caps the headline's size for the language (`HEADLINE_SIZE` in
+  `landing/src/sections/Hero.jsx`: 9.6vw for Japanese);
+- where a line may break, for a language without spaces: a browser breaks Japanese between almost any two characters,
+  inside a word too (モ|バイル), which body text accepts and a short display line does not, so the hero's headline
+  breaks at its spaces alone (`word-break: keep-all`). Korean spaces its words, yet a browser breaks it between any
+  two syllables too (데스|크톱), so its pages break at spaces alone, as Apple's Korean site does: `word-break: keep-all`
+  under `:lang(ko)` in `landing/src/styles.css`, where a word wider than its box still breaks;
 - upper case through the page's language (`toLocaleUpperCase(lang)`): German's ß becomes SS (SCHLIESSEN), and French
   keeps its accents (ÉTAPE, À CÔTÉ). Arabic has no letter case, so an English label in capitals is plain Arabic
   (المستند for THE DOCUMENT);
@@ -210,7 +210,8 @@ nothing. It writes a no-break space or another character a reader cannot see as 
   word order breaks the line.
 - A tight spot is written to its space, not word for word: buttons, menu items, the playground's Samples menu (21
   characters at most, which a test holds; a full-width character takes the room of two, which the test does not count,
-  so check the menu open in a screenshot), and the hero lede's first line, which the share image draws on one line.
+  so check the menu open in a screenshot), and the hero's headline, each part of which the share image draws on one
+  line.
 
 ## 4. Translate the release notes
 
@@ -242,7 +243,7 @@ commit (`releasing-crossbind.md`).
 - The share image, once the site is prepared (`pnpm --filter @crossbind/landing dev` or `build`):
   `node scripts/site/render-share-image.mjs <code>` writes `landing/public/<code>/og.png` and fails when the words do
   not fit.
-- `landing/test/i18n.test.mjs` holds each language's headline, page title, description and share image text to one
+- `landing/test/i18n.test.mjs` holds each language's headline, page title and share image text to one
   wording: add the language to the Spanish and Turkish test, where the title and the share image text read the
   headline as written, as French is, with its no-break space before the share image text's colon, or give it a test of
   its own, as Chinese has.

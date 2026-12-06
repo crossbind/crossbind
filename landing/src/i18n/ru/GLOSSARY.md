@@ -65,17 +65,16 @@ glossary's Колбэк-функция, the Playground).
   ("Web, Android и iOS"). Where the code joins what it shows, Russian writes as English does: ", " between a list's
   items and a description's parts, "; " where English puts a semicolon, ": " between a label and its value, ". " after a
   sentence and a space between words (`separatorsOf` in src/i18n/index.js).
-- The headline is "Один код на JavaScript.\nВсе платформы.": two sentences, as the English's, the line break where the
-  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
-  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. "Одно приложение на JavaScript." took three lines at 1280 px and pushed the band below an 800 px
-  screen; один код is how Russian names one codebase. The page title and the share image's text read it as written:
-  "crossbind · Один код на JavaScript. Все платформы.", "crossbind: Один код на JavaScript. Все платформы."
-- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own:
-  "Создавайте для веба, iOS, Android, macOS, Windows и Linux." and "Когда JavaScript недостаточно, используйте
-  библиотеки на C++ и Rust." Создавайте keeps the lede's first line to two lines at 1280 px, where Разрабатывайте took
-  three.
+- The headline is "Приложения на JavaScript\nс C++ и Rust без биндингов": one sentence in two parts, as the English's,
+  the line break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the
+  eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 2 2 2
+  2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. It is a noun phrase: "Создавайте приложения на JavaScript" took four lines at 1366 px and pushed the platform
+  band below the first screen. The page title and the share image's text read it as written: "crossbind · Приложения на
+  JavaScript с C++ и Rust без биндингов", "crossbind: Приложения на JavaScript с C++ и Rust без биндингов".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Любой фреймворк", "Все
+  платформы" and "Все магазины приложений": one line with a dot between each two where they fit, and a claim that does
+  not fit starts the next line whole. The share image draws them on one line.
 - The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
   executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
   "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.

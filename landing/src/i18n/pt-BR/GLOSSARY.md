@@ -50,12 +50,17 @@ Portuguesa (VOLP) sets the spelling.
   case. A version keeps its points: WASI 0.3, 2.0.0-beta.85.
 - Quotation marks are “these”, with ‘these’ inside them, as Brazil writes them; never « », which are Portugal's.
 - A heading or a title capitalizes its first word and names alone: "Início rápido", "Threads e workers".
-- The headline is "Um app em JavaScript.\nTodas as plataformas.": two sentences, as the English's, the line break where
-  the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
-  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  4 3 2 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Um app em JavaScript.
-  Todas as plataformas.", "crossbind: Um app em JavaScript. Todas as plataformas."
+- The headline is "Crie apps em JavaScript\ncom C++ e Rust sem bindings": one sentence in two parts, as the English's,
+  the line break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the
+  eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 2 2 2
+  2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. The accent says it without bindings, as the English's zero-binding does: "sem escrever bindings", without writing
+  them, took a third line in the share image (`render-share-image.mjs`). The page title and the share image's text read
+  it as written: "crossbind · Crie apps em JavaScript com C++ e Rust sem bindings", "crossbind: Crie apps em JavaScript
+  com C++ e Rust sem bindings".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Qualquer framework", "Todas as
+  plataformas" and "Todas as lojas de apps": one line with a dot between each two where they fit, and a claim that does
+  not fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Portuguese capitals keep their
   accents: VERSÃO, PÁGINAS.
 - A link to a guide page names the page as its Brazilian Portuguese title does: "[Threads e

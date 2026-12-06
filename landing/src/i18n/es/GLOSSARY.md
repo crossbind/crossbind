@@ -39,12 +39,15 @@ wording; the RAE's Ortografía sets numbers, quotation marks and capitals.
 - Quotation marks are angular, «así», with “these” inside them and ‘these’ innermost, as the RAE's Ortografía
   recommends. A question opens with ¿ and an exclamation with ¡.
 - A heading or a title capitalizes its first word and names alone: "Inicio rápido", "Hilos y workers".
-- The headline is "Una app de JavaScript.\nTodas las plataformas.": two sentences, as the English's, the line break
-  where the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no
-  no-break space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px)
-  it takes 4 4 2 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at
-  1280 × 800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Una app de
-  JavaScript. Todas las plataformas.", "crossbind: Una app de JavaScript. Todas las plataformas."
+- The headline is "Crea apps de JavaScript\ncon C++ y Rust sin bindings": one sentence in two parts, as the English's,
+  the line break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the
+  eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 4 2 2 2 2 2
+  2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. The page title and the share image's text read it as written: "crossbind · Crea apps de JavaScript con C++ y Rust
+  sin bindings", "crossbind: Crea apps de JavaScript con C++ y Rust sin bindings".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Cualquier framework", "Todas
+  las plataformas" and "Todas las tiendas de apps": one line with a dot between each two where they fit, and a claim
+  that does not fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Spanish capitals keep their accents:
   ATRÁS, VERSIÓN.
 - A link to a guide page names the page as its Spanish title does: "[Hilos y workers](/guide/threading/)".

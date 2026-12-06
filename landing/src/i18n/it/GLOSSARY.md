@@ -60,12 +60,17 @@ documentation addresses its reader and which developer terms stay English.
   too, so Italian keeps the two forms and is not in `PLURAL_FORMS`. A loanword has one form: "1 file", "3 file".
 - Place names in sample data: the Italian name where Italian has one (Pechino, Mosca, Londra, Parigi, Il Cairo,
   Monaco di Baviera), every other as written (Tokyo, Singapore, Mumbai, New York).
-- The headline is "Un’app JavaScript.\nOgni piattaforma.": two sentences, as the English's, the line break where the
-  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
-  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  3 2 1 1 2 2 1 1 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. It takes the English's lines at all eight. The page title and the share image's text read it as
-  written: "crossbind · Un’app JavaScript. Ogni piattaforma.", "crossbind: Un’app JavaScript. Ogni piattaforma."
+- The headline is "Crea app JavaScript\ncon C++ e Rust senza binding": one sentence in two parts, as the English's, the
+  line break where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the eight
+  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 3 2 2 2 2 2 2
+  lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. The accent says it without bindings, as the English's zero-binding does: "senza scrivere binding", without
+  writing them, took a third line in the share image (`render-share-image.mjs`). The page title and the share image's
+  text read it as written: "crossbind · Crea app JavaScript con C++ e Rust senza binding", "crossbind: Crea app
+  JavaScript con C++ e Rust senza binding".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Ogni framework", "Ogni
+  piattaforma" and "Ogni app store": one line with a dot between each two where they fit, and a claim that does not fit
+  starts the next line whole. The share image draws them on one line.
 - A link to a guide page names the page as its Italian title does: "[Thread e worker](/guide/threading/)".
 - Product UI labels stay as the product shows them in English, in « »: «Settings» › «Accounts», «Release apps to
   testing tracks».

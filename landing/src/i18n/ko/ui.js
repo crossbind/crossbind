@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · 하나의 JavaScript 앱. 모든 플랫폼.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        '웹, iOS, Android, macOS, Windows, Linux용으로 만드세요. 앱 스토어에 게시하세요. JavaScript로 부족할 때는 C++와 Rust 라이브러리를 사용하세요.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: 하나의 JavaScript 앱. 모든 플랫폼.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · 바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        '바인딩 코드 없이 C++와 Rust로 JavaScript 앱을 만드세요. 모든 프레임워크, 모든 플랫폼, 모든 앱 스토어를 지원합니다.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: 바인딩 없이 C++와 Rust로 JavaScript 앱을 만드세요',
     'Skip to content': '본문으로 건너뛰기',
     'Search the site': '사이트 검색',
     'Search (⌘K)': '검색(⌘K)',
@@ -60,10 +62,10 @@ export default {
     'Read the instructions': '안내 읽기',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '{url}에 있는 안내를 읽고 그대로 따라서 이 프로젝트에 crossbind를 추가해 줘.',
-    'One JavaScript app.\nEvery platform.': '하나의 JavaScript 앱.\n모든 플랫폼.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        '웹, iOS, Android, macOS, Windows, Linux용으로 만드세요. 앱 스토어에 게시하세요.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.": 'JavaScript로 부족할 때는 C++와 Rust 라이브러리를 사용하세요.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust': '바인딩 없이 C++와 Rust로\nJavaScript 앱을 만드세요',
+    'Any framework': '모든 프레임워크',
+    'Every platform': '모든 플랫폼',
+    'Every app store': '모든 앱 스토어',
     'Package manager': '패키지 관리자',
     Files: '파일',
     'Try in Playground': '플레이그라운드에서 해 보기',

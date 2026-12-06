@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Satu aplikasi JavaScript. Semua platform.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Bangun untuk web, iOS, Android, macOS, Windows, dan Linux. Terbitkan ke toko aplikasi. Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Satu aplikasi JavaScript. Semua platform.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Buat aplikasi JavaScript dengan C++ dan Rust tanpa menulis binding, untuk kerangka kerja apa pun, semua platform, dan semua toko aplikasi.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding',
     'Skip to content': 'Langsung ke konten',
     'Search the site': 'Cari di situs',
     'Search (⌘K)': 'Cari (⌘K)',
@@ -60,11 +62,11 @@ export default {
     'Read the instructions': 'Baca petunjuk',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Baca dan ikuti petunjuk di {url} untuk menambahkan crossbind ke proyek ini.',
-    'One JavaScript app.\nEvery platform.': 'Satu aplikasi JavaScript.\nSemua platform.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Bangun untuk web, iOS, Android, macOS, Windows, dan Linux. Terbitkan ke toko aplikasi.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Buat aplikasi JavaScript\ndengan C++ dan Rust tanpa binding',
+    'Any framework': 'Kerangka kerja apa pun',
+    'Every platform': 'Semua platform',
+    'Every app store': 'Semua toko aplikasi',
     'Package manager': 'Pengelola paket',
     Files: 'File',
     'Try in Playground': 'Coba di Playground',

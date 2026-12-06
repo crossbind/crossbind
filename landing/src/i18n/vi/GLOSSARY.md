@@ -65,12 +65,17 @@ of finished translations).
   (`separatorsOf` in src/i18n/index.js).
 - Geist's Vietnamese subset (Sans and Mono) is self-hosted in src/fonts.css with its unicode-range, so a page fetches it
   only where it shows Vietnamese letters (ă, ơ, ư, đ and the tone marks of U+1EA0–1EF9), about 4 kB a weight.
-- The headline is "Một ứng dụng JavaScript.\nMọi nền tảng.": two sentences, as the English's, the line break where the
-  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
-  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Một ứng dụng
-  JavaScript. Mọi nền tảng.", "crossbind: Một ứng dụng JavaScript. Mọi nền tảng."
+- The headline is "Tạo ứng dụng JavaScript\nvới C++ và Rust, không cần binding": one sentence in two parts, as the
+  English's, the line break where the accent starts. The hero keeps each part whole, so a line breaks between them
+  first. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  4 4 2 2 3 3 2 2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The accent says it without bindings, as the English's zero-binding does: "mà không cần viết
+  binding", without writing them, took a third line in the share image (`render-share-image.mjs`). The page title and
+  the share image's text read it as written: "crossbind · Tạo ứng dụng JavaScript với C++ và Rust, không cần binding",
+  "crossbind: Tạo ứng dụng JavaScript với C++ và Rust, không cần binding".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Mọi framework", "Mọi nền tảng"
+  and "Mọi cửa hàng ứng dụng": one line with a dot between each two where they fit, and a claim that does not fit starts
+  the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
 - A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threading/)".
 - The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its

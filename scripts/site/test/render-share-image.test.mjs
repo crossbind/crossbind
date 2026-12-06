@@ -14,7 +14,7 @@ test('the share images drawn are the languages named, wherever --out stands, or 
 });
 
 test("a right-to-left language's share image lays out from the right, and its command reads left to right", () => {
-    const copy = { lead: 'Lead', accent: 'Accent', lede: ['First.', 'Second.'], command: 'npm create crossbind@latest' };
+    const copy = { lead: 'Lead', accent: 'Accent', claims: ['One', 'Two', 'Three'], command: 'npm create crossbind@latest' };
 
     assert.match(shareImageHtml('ar', copy, 'rtl'), /<html lang="ar" dir="rtl">/);
     assert.match(shareImageHtml('ar', copy, 'rtl'), /\.command \{[^}]*direction: ltr;/);
@@ -22,17 +22,29 @@ test("a right-to-left language's share image lays out from the right, and its co
 });
 
 test('a share image draws Arabic letters in Readex Pro and every other in Geist', () => {
-    const html = shareImageHtml('ar', { lead: 'Lead', accent: 'Accent', lede: ['First.', 'Second.'], command: 'npm create crossbind@latest' }, 'rtl');
+    const html = shareImageHtml(
+        'ar',
+        { lead: 'Lead', accent: 'Accent', claims: ['One', 'Two', 'Three'], command: 'npm create crossbind@latest' },
+        'rtl',
+    );
 
     assert.match(html, /<link rel="stylesheet" href="file:[^"]*\/@fontsource-variable\/readex-pro\/wght\.css">/);
     assert.match(html, /body \{[^}]*font-family: 'Geist', 'Readex Pro Variable', sans-serif;/);
 });
 
-test("an Arabic share image's headline takes the site's Arabic line-height and starts higher by what that adds", () => {
-    const html = shareImageHtml('ar', { lead: 'Lead', accent: 'Accent', lede: ['First.', 'Second.'], command: 'npm create crossbind@latest' }, 'rtl');
+test("an Arabic share image's headline takes none of the site's tracking", () => {
+    const html = shareImageHtml(
+        'ar',
+        { lead: 'Lead', accent: 'Accent', claims: ['One', 'Two', 'Three'], command: 'npm create crossbind@latest' },
+        'rtl',
+    );
     const rule = html.match(/h1:lang\(ar\) \{([^}]*)\}/)?.[1] ?? '';
 
-    assert.match(rule, /line-height: 1\.2;/);
     assert.match(rule, /letter-spacing: 0;/);
-    assert.match(rule, /margin-top: 38px;/);
+});
+
+test('a headline that does not fit is drawn at the smaller size asked for', () => {
+    const copy = { lead: 'Lead', accent: 'Accent', claims: ['One', 'Two', 'Three'], command: 'npm create crossbind@latest' };
+
+    assert.match(shareImageHtml('de', copy, undefined, 52), /h1 \{[^}]*font-size: 52px;/);
 });

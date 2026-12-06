@@ -1,9 +1,11 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · One JavaScript app. Every platform.': 'crossbind · Un’app JavaScript. Ogni piattaforma.',
-    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Crea app per web, iOS, Android, macOS, Windows e Linux. Pubblica sugli app store. Quando JavaScript non basta, usa librerie C++ e Rust.',
-    'crossbind: One JavaScript app. Every platform.': 'crossbind: Un’app JavaScript. Ogni piattaforma.',
+    'crossbind · Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind · Crea app JavaScript con C++ e Rust senza binding',
+    'Create JavaScript applications with zero-binding C++ and Rust, for any framework, every platform and every app store.':
+        'Crea app JavaScript con C++ e Rust senza scrivere binding, per ogni framework, ogni piattaforma e ogni app store.',
+    'crossbind: Create JavaScript applications with zero-binding C++ and Rust':
+        'crossbind: Crea app JavaScript con C++ e Rust senza binding',
     'Skip to content': 'Vai al contenuto',
     'Search the site': 'Cerca nel sito',
     'Search (⌘K)': 'Cerca (⌘K)',
@@ -60,11 +62,11 @@ export default {
     'Read the instructions': 'Leggi le istruzioni',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Recupera e segui le istruzioni su {url} per aggiungere crossbind a questo progetto.',
-    'One JavaScript app.\nEvery platform.': 'Un’app JavaScript.\nOgni piattaforma.',
-    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
-        'Crea app per web, iOS, Android, macOS, Windows e Linux. Pubblica sugli app store.',
-    "When JavaScript isn't enough, use C++ and Rust libraries.":
-        'Quando JavaScript non basta, usa librerie C++ e Rust.',
+    'Create JavaScript applications\nwith zero-binding C++ and Rust':
+        'Crea app JavaScript\ncon C++ e Rust senza binding',
+    'Any framework': 'Ogni framework',
+    'Every platform': 'Ogni piattaforma',
+    'Every app store': 'Ogni app store',
     'Package manager': 'Gestore di pacchetti',
     Files: 'File',
     'Try in Playground': 'Prova nel Playground',

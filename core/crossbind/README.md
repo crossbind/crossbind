@@ -5,7 +5,7 @@
 
   <h1>crossbind</h1>
 
-  <p><strong>One JavaScript app. Every platform.</strong></p>
+  <p><strong>Create JavaScript applications with zero-binding C++ and Rust</strong></p>
 
   <p>
     <a href="https://www.npmjs.com/package/crossbind/v/beta"><img src="https://img.shields.io/npm/v/crossbind/beta?style=flat-square&label=npm%20beta" alt="npm beta version"></a>

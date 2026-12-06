@@ -480,6 +480,40 @@ h1:lang(ar) {
     align-content: center;
 }
 
+/* The three claims under the hero's headline, a dot before each, which a screen reader skips. A claim that does not
+   fit wraps whole to the next line, and the dot that starts a line sits outside the box, clipped. */
+.hero-claims {
+    overflow: hidden;
+    margin: 0 0 36px;
+    font-size: 19px;
+    line-height: 1.45;
+}
+
+.hero-claims ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    margin-inline-start: -1em;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-claims li {
+    position: relative;
+    margin-inline-start: 1em;
+    white-space: nowrap;
+}
+
+.hero-claims li::before {
+    content: '·';
+    content: '·' / '';
+    position: absolute;
+    inset-inline-end: 100%;
+    width: 1em;
+    text-align: center;
+    color: var(--claim-dot);
+}
+
 /* The hero's Turbo C++ menu: a tab has no inline background unless it is selected, so a hovered
    one can light up. The colour comes in as a custom property. */
 .turbo-menu [role="tab"],

@@ -26,16 +26,20 @@ base for terms where they overlap.
 - Numbers keep half-width digits and the zh-CN grouping, as Intl writes them: 1,234.5, 1.2 MB, 65.4%. Dates read
   2026年11月30日. Punctuation is full-width (，。：；？！（）), quotation marks are “” with ‘’ inside, the items of a list
   are separated by 、 and the last by 和 (Web、Android 和 iOS), a dash is —— and an ellipsis …….
-- The headline is "一个 JavaScript 应用。\n全平台。": two sentences, as the English's, the line break where the accent starts.
-  The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break space. At the eight
-  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 3 3 1 1 2 1 1 1
-  lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
-  768. Chinese puts no space between words, so its two parts meet with no space (Hero.jsx) and a part breaks only at its
-  spaces. The page title and the share image's text read it as written: "crossbind · 一个 JavaScript 应用。全平台。",
-  "crossbind：一个 JavaScript 应用。全平台。"
-- The lede's first line is two sentences, as the English's, so the share image (`render-share-image.mjs`) draws the
-  first alone on its one line; "为 Web、iOS、Android、macOS、Windows 和 Linux 构建应用，并上架应用商店。", one sentence, took two lines
-  there.
+- The headline is "无需绑定，用 C++ 和 Rust \n创建 JavaScript 应用": one sentence in two parts, as the English's, the line break
+  where the accent starts. The hero keeps each part whole, so a line breaks between them first. At the eight widths
+  `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 4 3 2 2 2 2 2 2 lines, the
+  English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 × 768. It keeps
+  Chinese word order, so the accent falls on the app, not on C++ and Rust as in the English. Chinese puts no space
+  between words, so its two parts meet with the space the first ends with, beside the Latin Rust (Hero.jsx), and a part
+  breaks only at its spaces. The page title and the share image's text read it as written: "crossbind · 无需绑定，用 C++ 和
+  Rust 创建 JavaScript 应用", "crossbind：无需绑定，用 C++ 和 Rust 创建 JavaScript 应用".
+- The three claims under it, for Any framework, Every platform and Every app store, are "任意框架", "全平台" and "所有应用商店": one
+  line with a dot between each two where they fit, and a claim that does not fit starts the next line whole. The share
+  image draws them on one line.
+- The three claims under it, for Any framework, Every platform and Every app store, are "任意框架", "全平台" and "所有应用商店": one
+  line with a dot between each two where they fit, and a claim that does not fit starts the next line whole. The share
+  image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
 - A link to a guide page names the page as its Chinese title does: [线程与 worker](/guide/threading/).

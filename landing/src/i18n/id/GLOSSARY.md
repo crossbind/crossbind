@@ -73,14 +73,17 @@ legal code (creativecommons.org/licenses/by/4.0/legalcode.id).
   the en dash, unspaced (2024–2026). Where the code joins what it shows, Indonesian writes as English does: ", "
   between a list's items and a description's parts, "; " where English puts a semicolon, ": " between a label and its
   value, ". " after a sentence and a space between words (`separatorsOf` in src/i18n/index.js).
-- The headline is "Satu aplikasi JavaScript.\nSemua platform.": two sentences, as the English's, the line break where
-  the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
-  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
-  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
-  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Satu aplikasi
-  JavaScript. Semua platform.", "crossbind: Satu aplikasi JavaScript. Semua platform."
-- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own: "Bangun
-  untuk web, iOS, Android, macOS, Windows, dan Linux." and "Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust."
+- The headline is "Buat aplikasi JavaScript\ndengan C++ dan Rust tanpa binding": one sentence in two parts, as the
+  English's, the line break where the accent starts. The hero keeps each part whole, so a line breaks between them
+  first. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  5 4 2 2 3 3 2 2 lines, the English 4 4 2 2 3 2 2 2, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The accent says it without bindings, as the English's zero-binding does: "tanpa menulis binding",
+  without writing them, took a third line in the share image (`render-share-image.mjs`). The page title and the share
+  image's text read it as written: "crossbind · Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding", "crossbind:
+  Buat aplikasi JavaScript dengan C++ dan Rust tanpa binding".
+- The three claims under it, for Any framework, Every platform and Every app store, are "Kerangka kerja apa pun", "Semua
+  platform" and "Semua toko aplikasi": one line with a dot between each two where they fit, and a claim that does not
+  fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase('id')`); Indonesian has no letter of its own to
   case: "SUMBER ANDA", "YANG ANDA RILIS".
 - A link to a guide page names the page as its Indonesian title does: "[Thread dan worker](/guide/threading/)".
