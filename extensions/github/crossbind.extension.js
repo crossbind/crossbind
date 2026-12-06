@@ -83,7 +83,7 @@ async function warnUpdates(api, call, repository, updater) {
 export default function github() {
     return {
         name: 'github',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: 'desktop',

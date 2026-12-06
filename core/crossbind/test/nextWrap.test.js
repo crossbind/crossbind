@@ -10,6 +10,7 @@ import upath from 'upath';
 const { default: wrap } = await import('../../../extensions/next/src/wrap.js');
 const { default: nextExtension } = await import('../../../extensions/next/crossbind.extension.js');
 const { default: platformLoader } = await import('../../../extensions/next/src/platform.cjs');
+const { default: licensesLoader } = await import('../../../extensions/next/src/licenses.cjs');
 const { appSourceImports } = await import('../src/utils/appSources.js');
 
 const BUILD = 'phase-production-build';
@@ -30,8 +31,13 @@ class DefinePlugin {
         this.definitions = definitions;
     }
 }
-const webpackContext = { webpack: { NormalModuleReplacementPlugin, DefinePlugin } };
 let project;
+// What Next hands the config's webpack hook besides webpack: the project and the config.
+const webpackContext = {
+    webpack: { NormalModuleReplacementPlugin, DefinePlugin },
+    get dir() { return project; },
+    config: { distDir: '.next' },
+};
 
 function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
     const release = target('release', runtime);
@@ -63,8 +69,27 @@ function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
         link: vi.fn(async () => {}),
         writeOutputs: vi.fn(),
         serve: vi.fn(() => (req, res, next) => (req.url === '/crossbind.js' ? res.end('glue') : next())),
+        licenses: vi.fn(async () => null),
+        licensesModule: vi.fn(() => upath.join(project, '.crossbind', 'build', 'licenses.mjs')),
     };
     return { api, release, debug };
+}
+
+// A compiler of Next's webpack, as far as a plugin that waits for its compilation's assets uses it.
+function compilerOf() {
+    const compiler = { webpack: { Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 } }, compile: null };
+    compiler.hooks = {
+        thisCompilation: {
+            tap: (name, onCompilation) => {
+                compiler.compile = async (compilation) => {
+                    let processAssets;
+                    onCompilation({ ...compilation, hooks: { processAssets: { tapPromise: (options, fn) => { processAssets = fn; } } } });
+                    await processAssets();
+                };
+            },
+        },
+    };
+    return compiler;
 }
 
 beforeEach(() => {
@@ -100,13 +125,16 @@ describe('crossbind(nextConfig)', () => {
 
         expect(config.reactStrictMode).toBe(true);
         expect(api.prepare).toHaveBeenCalledWith(release);
-        expect(Object.keys(config.turbopack.rules)).toEqual(['*.h', '*.i', '*.rs']);
+        expect(Object.keys(config.turbopack.rules)).toEqual(['*.h', '*.i', '*.rs', 'core.js']);
         const [loader] = config.turbopack.rules['*.h'].loaders;
         expect(config.turbopack.rules['*.h'].as).toBe('*.js');
         expect(loader.options).toEqual({ workerModule: api.workerModule, base: '/_next/static/crossbind/' });
         // Turbopack takes a target relative to the project; a relative import names a file already.
         expect(config.turbopack.resolveAlias).toEqual({
-            'cargo:uuid': './.crossbind/rust-crates/uuid.rs', 'dep/x.h': './node_modules/dep/include/x.h', rusty: './rusty/src/lib.rs',
+            'cargo:uuid': './.crossbind/rust-crates/uuid.rs',
+            'dep/x.h': './node_modules/dep/include/x.h',
+            rusty: './rusty/src/lib.rs',
+            'crossbind/licenses': './.crossbind/build/licenses.mjs',
         });
         expect(config.rewrites).toBeUndefined();
         expect(config.headers).toBeUndefined();
@@ -139,7 +167,10 @@ describe('crossbind(nextConfig)', () => {
         const config = await wrap(api, {})(BUILD, {});
 
         expect(config.turbopack.resolveAlias).toEqual({
-            'cargo:uuid': './.crossbind/rust-crates/uuid.rs', 'dep/x.h': './node_modules/dep/include/x.h', rusty: './rusty/src/lib.rs',
+            'cargo:uuid': './.crossbind/rust-crates/uuid.rs',
+            'dep/x.h': './node_modules/dep/include/x.h',
+            rusty: './rusty/src/lib.rs',
+            'crossbind/licenses': './.crossbind/build/licenses.mjs',
         });
     });
 
@@ -277,6 +308,56 @@ describe('crossbind(nextConfig)', () => {
 
         expect((await wrap(api, {})(BUILD, {})).output).toBe('export');
         await expect(wrap(api, { output: 'standalone' })(BUILD, {})).rejects.toThrow("crossbind: an app's page is Next's static export, and the Next config sets output to \"standalone\"");
+    });
+
+    test.each([
+        ['`next build`, at the base Next serves its static files from', BUILD, { basePath: '/docs' }, '/docs/_next/static/crossbind/'],
+        ['`next build`, at the asset prefix', BUILD, { basePath: '/docs', assetPrefix: 'https://cdn.example.org/' }, 'https://cdn.example.org/_next/static/crossbind/'],
+        ['`next dev`, at the dev glue, which has no list', DEV, { basePath: '/docs' }, '/docs/_crossbind/'],
+    ])('takes crossbind/licenses from the module crossbind writes, which reads them where the glue is, under %s', async (_, phase, own, base) => {
+        const { api } = fakeApi();
+
+        const config = await wrap(api, own)(phase, {});
+
+        expect(api.licensesModule).toHaveBeenCalledWith({ base, atBase: true });
+        expect(config.turbopack.resolveAlias['crossbind/licenses']).toBe('./.crossbind/build/licenses.mjs');
+        const request = { request: 'crossbind/licenses' };
+        config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).plugins[0].replace(request);
+        expect(request.request).toBe(upath.join(project, '.crossbind', 'build', 'licenses.mjs'));
+    });
+
+    // In the browser's compilation, which a build worker of Next's may run apart from the after-compile step.
+    test("under webpack, lists the licenses of what the browser's chunks hold beside the glue, as the browser's compilation ends", async () => {
+        const { api } = fakeApi();
+        const config = await wrap(api, {})(BUILD, {});
+        const core = upath.join(project, 'node_modules', 'crossbind', 'src', 'licenses', 'core.js');
+        const chunks = (resources) => ({ chunks: new Set([{}]), chunkGraph: { getChunkModulesIterable: () => resources.map((resource) => ({ resource })) } });
+
+        const client = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: false }).plugins;
+        const server = config.webpack({ module: { rules: [] }, plugins: [] }, { ...webpackContext, isServer: true }).plugins;
+        const [collector] = client.filter((plugin) => !(plugin instanceof NormalModuleReplacementPlugin));
+        expect(server.filter((plugin) => !(plugin instanceof NormalModuleReplacementPlugin))).toEqual([]);
+        const compiler = compilerOf();
+        collector.apply(compiler);
+        await compiler.compile(chunks([core, upath.join(project, 'node_modules', 'react', 'index.js')]));
+
+        const [[files, { dir }]] = api.licenses.mock.calls;
+        expect(files).toEqual([core, upath.join(project, 'node_modules', 'react', 'index.js')]);
+        expect(upath.normalize(dir)).toBe(upath.join(project, '.next', 'static', 'crossbind'));
+    });
+
+    test('stops a `next build` under Turbopack whose page reads its licenses, which Turbopack cannot say, naming --webpack, and leaves `next dev` to run', async () => {
+        const { api } = fakeApi();
+
+        const built = await wrap(api, {})(BUILD, {});
+        const dev = await wrap(api, {})(DEV, {});
+
+        const rule = built.turbopack.rules['core.js'];
+        expect(['node_modules/crossbind/src/licenses/core.js', '../../core/crossbind/src/licenses/core.js', 'src/core.js'].map((file) => rule.condition.path.test(file)))
+            .toEqual([true, true, false]);
+        expect(upath.basename(rule.loaders[0])).toBe('licenses.cjs');
+        expect(() => licensesLoader.call({}, '')).toThrow("crossbind: crossbind/licenses lists the licenses of what a build of the page holds, which Turbopack does not say: build the page with webpack, with next build --webpack or crossbind app build --webpack.");
+        expect(dev.turbopack.rules['core.js']).toBeUndefined();
     });
 
     test('defines nothing in a web build of a project without the app host', async () => {

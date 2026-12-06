@@ -37,7 +37,7 @@ Compare with `extensions/clipboard/`:
 ```text
 <name>/
 ├── package.json              # @<scope>/extension-<name>, crossbind.extension, the crossbind-extension keyword
-├── crossbind.extension.js    # default export: (options) => ({ name, contract: 1, root, app, options })
+├── crossbind.extension.js    # default export: (options) => ({ name, contract: 11, root, app, options })
 ├── index.js                  # the page's functions, each through invoke('<name>.<function>')
 ├── index.d.ts
 ├── README.md                 # install, use, and what each platform does
@@ -86,7 +86,7 @@ hook. What the host keeps for itself, [What the host keeps](../api/extensions.md
    first, so two extensions do not take one name, which stops an app that lists both: crossbind keeps `app`, `events`, `windows`,
    `crossbind` and those that start with `page-`, one named as a role of the host's stops the build, and one named as an
    extension of the host's takes its place. Give it
-   `contract: 1`, the version of the contract it is written for, and `replaces` for each role of the host's it takes.
+   `contract: 11`, the version of the contract it is written for, and `replaces` for each role of the host's it takes.
 2. **Write the shared C++.** The entry registers each function as `<name>.<function>`, which the app checks as it
    starts, checks the options, and hands the call to the platform's code. A function that waits, as one that reads a
    file, goes `inBackground()`; one that calls the platform's UI goes `onMainThread()`, which runs it after what waits

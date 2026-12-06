@@ -4,7 +4,7 @@ export default function served(options) {
     const native = { sources: ['served.cpp'] };
     return {
         name: 'e2e-served',
-        contract: 4,
+        contract: 11,
         root: import.meta.dirname,
         options,
         app: { macos: native, linux: native, windows: native },

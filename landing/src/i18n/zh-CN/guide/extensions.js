@@ -41,8 +41,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`、`publisher`、`commands`，各自获得一个 `api`，用来代替 crossbind 自己的模块',
     'The contract': '约定',
-    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '扩展会写明它所针对的约定版本（`contract: 1`），遇到不支持的版本时构建会停止。约定包括 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不属于约定。',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '扩展会写明它所针对的约定版本（`contract: 11`），遇到不支持的版本时构建会停止。约定包括 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不属于约定。',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '新增内容会提高最新版本号，为旧版本编写的扩展仍能继续构建。破坏性变更还会提高最旧版本号：在 crossbind 2.0.0 之前，它可能出现在任何版本中，并在发布说明中标为破坏性变更；从 2.0.0 起，只会出现在主版本中。',
     'Good to know': '值得了解',

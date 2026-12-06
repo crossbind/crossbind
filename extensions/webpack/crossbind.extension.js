@@ -6,7 +6,7 @@ import webpackTool from './src/tool.js';
 export default function webpack() {
     return {
         name: 'webpack',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             calls: ['apply'],

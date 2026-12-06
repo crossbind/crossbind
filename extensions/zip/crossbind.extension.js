@@ -6,7 +6,7 @@ import path from 'node:path';
 export default function zip() {
     return {
         name: 'zip',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'windows',

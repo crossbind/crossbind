@@ -6,7 +6,7 @@ const OPENJPEG = '2.5.3';
 export default function gdal(options) {
     return {
         name: 'gdal',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

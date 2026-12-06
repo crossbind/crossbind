@@ -140,7 +140,7 @@ describe('attaching the staged packages of package sources', () => {
 
     test('the packages of a source the project lists join beside conan\'s, each under its source\'s name', () => {
         const vcpkg = {
-            name: 'vcpkg', contract: 2, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }) },
+            name: 'vcpkg', contract: 11, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }) },
         };
         const rest = { extensions: [vcpkg], packages: { vcpkg: { fmt: '12.2.0' } } };
         stage({ zlib: '1.3.2' }, [PACKAGES[1]]);

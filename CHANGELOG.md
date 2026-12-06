@@ -5,7 +5,7 @@
 
 ## 2.0.0-beta.87
 
-A project lists everything it builds with in extensions, libraries included, and each extension may bring others; crossbind doctor; app preview on every tool; Node 24.20.
+A project lists everything it builds with in extensions, libraries included, and each extension may bring others; crossbind doctor; app preview and license lists on every tool; Node 24.20.
 
 ### Highlights
 
@@ -33,11 +33,13 @@ A project lists everything it builds with in extensions, libraries included, and
   It changes nothing and exits 1 on a problem, so it runs in CI too. An extension adds its own checks with
   `doctor(api)`; conan's says whether the Conan on the `PATH` builds the project's packages.
 - `crossbind app preview` runs on every tool: Vite, Rsbuild, webpack, Rspack, Next, Rollup, Rolldown, esbuild and Bun.
+- A page lists the licenses of what it carries with `crossbind/licenses`, on every tool that builds it: Vite, Rollup,
+  Rolldown, Rsbuild, Rspack, webpack, esbuild, Bun, and Next with `--webpack`. The list sits beside crossbind's glue,
+  where the page finds it from any route, under a subfolder too.
 - crossbind, create-crossbind, `@crossbind/bridge-tools` and the React Native CLI template need Node 24.20.0, where
   they needed Node 26.
-- Extension contract 9 adds `doctor(api)`; 10 adds the library role, the language role for an extension a project
-  lists and `api.parametersOf(name)`, another extension's parameters. An extension written for an earlier version
-  builds as it did.
+- Extension contract 9 adds `doctor(api)`; 10 adds the library role, the language role for an extension a project lists
+  and `api.parametersOf(name)`, another extension's parameters; 11 changes an integration's `api.licenses()`.
 
 ### Breaking changes
 
@@ -59,6 +61,13 @@ A project lists everything it builds with in extensions, libraries included, and
   `@crossbind/extension-activities/page`, no longer from `crossbind/app`.
 - `crossbind build` builds WASI only where `-p wasi` asks for it, and an extension that cannot build a platform asked
   for stops the build, saying which.
+- crossbind takes extension contract 11 alone: an extension written for 1 to 10 stops the build, which names the package
+  to update, and one a project writes itself names `contract: 11`, as every extension of this release does. An
+  integration's `api.licenses(files, { dir })` takes the files the page's output holds, where it took Rollup's bundle,
+  and an integration calls `api.packageEntries()` where it called `api.rustPackages()`.
+- A Next page that imports `crossbind/licenses` builds with webpack: `next build` with Turbopack stops, naming
+  `next build --webpack` and `crossbind app build --webpack`, and `next dev` runs as before. A React Native app that
+  imports it stops at Metro.
 
 ### Migration notes
 
@@ -95,6 +104,7 @@ export default {
   extension with `crossbind add` and list it with them.
 - A project with Rust sources runs `crossbind add @crossbind/extension-rust`.
 - A script that built WASI with a plain `crossbind build` adds `-p wasi`.
+- An extension the project writes itself names `contract: 11`.
 
 ### Fixes
 
@@ -103,10 +113,14 @@ export default {
   project's `node_modules` and Playwright load two copies of `@playwright/test`. create-crossbind tells a pnpm user
   `pnpm exec expo prebuild`, as `npx` misses a pnpm project's commands on Windows. The React Native CLI template's e2e
   scripts use `npm run`, as Expo's do.
+- A Rollup or Rolldown page routed with the History API asked for its license list beside its route, as
+  `/settings/crossbind-licenses.json`: it asks where the glue is.
 
 ### Known limitations
 
 - A `cargo:` import in a project that lists neither rust nor cargo stops with the bundler's own error, not crossbind's.
+- A Next page's list names Next's own copies of React, Scheduler, path-to-regexp and process without a version, and
+  React's by the names Next gives them, as `react-builtin`.
 
 ## 2.0.0-beta.86
 

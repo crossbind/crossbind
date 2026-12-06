@@ -25,7 +25,7 @@ function checkedOpenPath(options) {
 export default function shell(options = {}) {
     return {
         name: 'shell',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         fromApp: () => ({ openPath: checkedOpenPath(options) }),
         app: {

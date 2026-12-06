@@ -65,7 +65,7 @@ export default {
             code: `export default function mylib(options) {
     return {
         name: 'mylib',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: { package: 'mylib' },
         ...(options === undefined ? {} : { options }),

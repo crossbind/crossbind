@@ -2,7 +2,7 @@
 export default function lerc(options) {
     return {
         name: 'lerc',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

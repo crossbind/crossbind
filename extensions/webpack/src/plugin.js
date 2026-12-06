@@ -6,6 +6,24 @@ const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
 const LOADED = ['header'];
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
+// What the page's output holds: the modules of its chunks, each one of a module webpack or Rspack concatenated, and the
+// files of its asset modules, as the font a stylesheet's url() takes.
+const modulesOf = (module) => (module.modules ? [...module.modules].flatMap(modulesOf) : [module]);
+const bundledFiles = (compilation) => [...compilation.chunks]
+    .flatMap((chunk) => [...compilation.chunkGraph.getChunkModulesIterable(chunk)].flatMap(modulesOf))
+    .map((module) => module.resource)
+    .filter(Boolean);
+
+// Hands `collect` the files the page's output holds once each compilation's chunks are final, in the process that
+// compiles: their licenses are the ones a page that reads them with crossbind/licenses finds beside the glue.
+export function collectPageFiles(compiler, collect) {
+    compiler.hooks.thisCompilation.tap(NAME, (compilation) => {
+        compilation.hooks.processAssets.tapPromise({ name: NAME, stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE }, async () => {
+            await collect(bundledFiles(compilation));
+        });
+    });
+}
+
 // webpack-dev-server 6 is a plugin that webpack-cli 7 makes from the config's devServer before any plugin runs, and it
 // reads its options only as it sets up; getFreePort is the static webpack-cli calls on it.
 const isDevServerPlugin = (plugin) => typeof plugin?.constructor?.getFreePort === 'function' && typeof plugin.options === 'object';
@@ -82,6 +100,10 @@ export default function webpackPlugin(api) {
                     if (pageApi) resource.request = pageApi;
                     return;
                 }
+                if (request === 'crossbind/licenses') {
+                    resource.request = api.licensesModule();
+                    return;
+                }
                 const file = schemes.some((scheme) => request.startsWith(`${scheme}:`)) || api.kindOf(request) === 'header' ? api.resolve(request, targets.release) : entries.get(request);
                 if (file) resource.request = file;
             }).apply(compiler);
@@ -96,6 +118,8 @@ export default function webpackPlugin(api) {
             };
             compiler.hooks.beforeRun.tapPromise(NAME, prepare);
             compiler.hooks.watchRun.tapPromise(NAME, prepare);
+            let pageFiles = [];
+            collectPageFiles(compiler, (files) => { pageFiles = files; });
             compiler.hooks.afterCompile.tapPromise(NAME, async (compilation) => {
                 await ready();
                 api.nativeDirs().forEach((dir) => compilation.contextDependencies.add(dir));
@@ -108,18 +132,20 @@ export default function webpackPlugin(api) {
                 if (api.app && isDev) return;
                 // An app build makes the app's host and puts the page, once written, into the app beside it, unless the page
                 // failed to build.
+                // crossbind.config.js may name where the page's files go; else they go beside webpack's.
+                const dir = api.dirs.output ?? compilation.options.output.path;
                 if (api.app) {
                     if (compilation.errors.length > 0) return;
                     await api.app.build();
-                    const dir = api.dirs.output ?? compilation.options.output.path;
                     api.writeOutputs(target, dir);
+                    await api.licenses(pageFiles, { dir });
                     await api.app.publish(dir);
                     return;
                 }
                 await api.link(target);
                 if (isDev) return;
-                // crossbind.config.js may name where the page's files go; else they go beside webpack's.
-                api.writeOutputs(target, api.dirs.output ?? compilation.options.output.path);
+                api.writeOutputs(target, dir);
+                await api.licenses(pageFiles, { dir });
             });
 
             if (compiler.options.devServer !== false) compiler.options.devServer = served(api, compiler.options.devServer);

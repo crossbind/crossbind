@@ -4,7 +4,7 @@ import wrap from './src/wrap.js';
 export default function metro() {
     return {
         name: 'metro',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             wraps: (config) => typeof config?.transformer === 'object' && typeof config?.resolver === 'object',

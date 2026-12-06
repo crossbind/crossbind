@@ -404,6 +404,9 @@ importers:
       '@rspack/dev-server':
         specifier: ^2.2.1
         version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -425,6 +428,9 @@ importers:
       rollup:
         specifier: ^4.68.8
         version: 4.69.3
+      vite:
+        specifier: ^8.3.3
+        version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
       webpack:
         specifier: ^5.113.0
         version: 5.113.0(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@24.19.1))(webpack-cli@7.3.1)
@@ -2468,6 +2474,9 @@ importers:
 
   extensions/next:
     dependencies:
+      '@crossbind/extension-webpack':
+        specifier: workspace:^
+        version: link:../webpack
       next:
         specifier: '>=16.0.0'
         version: 16.4.6(@babel/core@8.0.6)(@playwright/test@1.65.2)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

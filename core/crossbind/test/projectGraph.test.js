@@ -64,7 +64,7 @@ describe('projectGraph', () => {
         writeFiles(upath.join(root, 'node_modules', 'geo-helper'), {
             'package.json': { name: 'geo-helper', version: '1.0.0', crossbind: { extension: './crossbind.extension.js' } },
             'crossbind.extension.js': "import tiff from '@t/port-tiff/crossbind.extension.js';\nimport zlib from '@t/port-zlib/crossbind.extension.js';\n"
-                + "export default () => ({ name: 'geo-helper', contract: 10, root: import.meta.dirname, extensions: () => [zlib(), tiff()] });\n",
+                + "export default () => ({ name: 'geo-helper', contract: 11, root: import.meta.dirname, extensions: () => [zlib(), tiff()] });\n",
         });
         const { dependencies, extensions } = await projectGraph({ extensions: await listed(upath.join(root, 'node_modules', 'geo-helper', 'crossbind.extension.js')) }, app);
         expect(tree(dependencies)).toEqual([['@t/port-tiff-wasm', [['@t/port-zlib-wasm', []]]]]);
@@ -90,7 +90,7 @@ describe('projectGraph', () => {
     test('places a package serving every platform from one config once', async () => {
         writeFiles(upath.join(root, 'node_modules', 'matrix'), {
             'package.json': { name: 'matrix', version: '1.0.0', crossbind: { extension: './crossbind.extension.js' } },
-            'crossbind.extension.js': "export default () => ({ name: 'matrix', contract: 10, root: import.meta.dirname, library: { package: 'matrix' } });\n",
+            'crossbind.extension.js': "export default () => ({ name: 'matrix', contract: 11, root: import.meta.dirname, library: { package: 'matrix' } });\n",
             'crossbind.config.js': "export default { general: { name: 'matrix' }, paths: { config: import.meta.url } };\n",
         });
         const { dependencies } = await projectGraph({ extensions: await listed(upath.join(root, 'node_modules', 'matrix', 'crossbind.extension.js')) }, app);
@@ -99,8 +99,8 @@ describe('projectGraph', () => {
 
     test('gives what the graph declares to each extension, combined, apart from the extension', async () => {
         const combine = (pkg, declarations) => declarations.find(({ isRoot }) => !isRoot).spec;
-        const source = (packages) => ({ name: 'acme-source', contract: 10, root: app, packages, combine });
-        const helper = { name: 'helper', contract: 10, root: app, extensions: () => [source({ zlib: '1.3.1', png: '1.6.0' })] };
+        const source = (packages) => ({ name: 'acme-source', contract: 11, root: app, packages, combine });
+        const helper = { name: 'helper', contract: 11, root: app, extensions: () => [source({ zlib: '1.3.1', png: '1.6.0' })] };
         const { extensions, declared } = await projectGraph({ extensions: [source({ zlib: '1.3.2' }), helper] }, app);
         expect(declared).toEqual({ 'acme-source': { zlib: '1.3.1', png: '1.6.0' } });
         expect(extensions.map(({ name }) => name)).toEqual(['acme-source', 'helper']);
@@ -169,8 +169,8 @@ describe('assertPlatforms', () => {
     });
 
     test('stops on a platform -p names that an extension says it builds none of, naming who brought it', async () => {
-        const source = { name: 'acme-source', contract: 10, root: app, platforms: ['wasm', 'android'] };
-        const helper = { name: 'helper', contract: 10, root: app, extensions: () => [source] };
+        const source = { name: 'acme-source', contract: 11, root: app, platforms: ['wasm', 'android'] };
+        const helper = { name: 'helper', contract: 11, root: app, extensions: () => [source] };
         const { platforms } = await projectGraph({ extensions: [helper] }, app);
         expect(() => assertPlatforms(['android'], platforms)).not.toThrow();
         expect(() => assertPlatforms(['wasi'], platforms)).toThrow('crossbind: -p wasi: acme-source builds no WASI (from helper). Leave out -p wasi, or acme-source.');

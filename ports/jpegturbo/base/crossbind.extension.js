@@ -2,7 +2,7 @@
 export default function jpegturbo(options) {
     return {
         name: 'jpegturbo',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

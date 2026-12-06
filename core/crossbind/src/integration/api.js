@@ -19,7 +19,7 @@ import {
 import { PREVIEW_MODULE_ID, PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
 import appDevSession from './appDevSession.js';
 import bindHeaderImports from './bindHeaderImports.js';
-import getCrossbindScript, { getLanguageScript } from './getCrossbindScript.js';
+import getCrossbindScript, { getLanguageScript, getLicensesScript } from './getCrossbindScript.js';
 import getDependFilePath from './getDependFilePath.js';
 import {
     ISOLATION_HEADERS, createLinker, devChange, outputsOf, serveOutputs, writeOutputs,
@@ -66,6 +66,16 @@ function filesUnder(dir) {
 // run in other directories. One it gives absolute stays as it is: on Windows, resolving /dist would put a drive in it.
 const fromTool = (dir) => (upath.isAbsolute(dir) ? dir : upath.resolve(dir));
 
+// A module crossbind writes into its build folder for a tool that resolves an import to a file alone, written anew only
+// as it changes, which a tool's watch would take as an edit.
+function writtenModule(file, source) {
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== source) {
+        fs.mkdirSync(upath.dirname(file), { recursive: true });
+        fs.writeFileSync(file, source);
+    }
+    return file;
+}
+
 // A language's package ships no JS entry, so a tool that resolves a bare import as Node does finds the entry its language
 // gives instead.
 function packageEntries() {
@@ -93,15 +103,10 @@ function previewApi(preview) {
             return previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href));
         },
         // The module as a file in crossbind's build folder, for a tool that resolves an import to a file alone: it loads
-        // the page API as the page runs. It is written anew only as it changes, which a tool's watch would take as an edit.
+        // the page API as the page runs.
         async moduleFile() {
-            const file = upath.join(state.config.paths.build, 'preview', 'app.mjs');
             const source = previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href), { isLoadedAtRun: true });
-            if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== source) {
-                fs.mkdirSync(upath.dirname(file), { recursive: true });
-                fs.writeFileSync(file, source);
-            }
-            return file;
+            return writtenModule(upath.join(state.config.paths.build, 'preview', 'app.mjs'), source);
         },
         // What the page reads of its platform, as code a define takes.
         platform: PREVIEW_PLATFORM,
@@ -247,10 +252,19 @@ export default function integrationApi() {
         nativeDirs: () => [...state.config.paths.native],
         nativeFiles: () => state.config.paths.native.filter((dir) => fs.existsSync(dir)).flatMap(filesUnder),
         packageEntries,
-        // packageEntries' name in contract 5.
-        rustPackages: packageEntries,
         changed: (file) => devChange(file, { kindOf, bridges, ...pageTargets() }),
-        // A page that reads its licenses with crossbind/licenses finds them beside it.
-        licenses: (bundle, { root }) => pageLicensesAsset(bundle, { root, platform: pageTargets().release.platform, runtimeEnv: isApp ? 'app' : null }),
+        // A page that reads its licenses with crossbind/licenses finds them beside the glue: the list of the files the
+        // page's output holds, which `dir`, where the glue goes, gets when given.
+        async licenses(files, { dir = null } = {}) {
+            if (!Array.isArray(files)) throw new Error("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
+            const asset = await pageLicensesAsset(files, { platform: pageTargets().release.platform, runtimeEnv: isApp ? 'app' : null });
+            if (asset && dir) {
+                fs.mkdirSync(fromTool(dir), { recursive: true });
+                fs.writeFileSync(upath.join(fromTool(dir), asset.fileName), asset.source);
+            }
+            return asset;
+        },
+        // crossbind/licenses for the page, which reads the list at the base the page loads the glue from.
+        licensesModule: (options) => writtenModule(upath.join(state.config.paths.build, 'licenses.mjs'), getLicensesScript(options)),
     });
 }

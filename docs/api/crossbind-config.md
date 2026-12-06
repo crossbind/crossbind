@@ -377,7 +377,7 @@ export default {
   extensions: [
     {
       name: 'clipboard',                     // lowercase letters and digits, from a letter, dashes between
-      contract: 1,                           // the version of the contract it is written for, or a list, as [1, 2]
+      contract: 11,                          // the version of the contract it is written for, or a list, as [11, 12]
       replaces: 'tray',                      // the roles of the host's extensions it takes, one or a list
       root: '/abs/path/to/the/extension',    // the folder its files are in, under paths.base
       app: {

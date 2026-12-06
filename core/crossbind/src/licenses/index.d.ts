@@ -12,5 +12,5 @@ export interface License {
     text: string | null;
 }
 
-/** The components the page and its app carry, by name, from the crossbind-licenses.json a build with crossbind's Vite or Rollup plugin writes beside the page. Rejects on a dev server, which has none. */
+/** The components the page and its app carry, by name, from the crossbind-licenses.json a build of the page writes beside crossbind's glue. Rejects on a dev server, which has none. */
 export function licenses(): Promise<License[]>;

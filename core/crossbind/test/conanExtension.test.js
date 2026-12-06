@@ -124,7 +124,7 @@ describe('the conan package source', () => {
     test('is a package source named conan, of the contract that has the role', () => {
         const extension = conan();
 
-        expect(extension).toMatchObject({ name: 'conan', contract: 10 });
+        expect(extension).toMatchObject({ name: 'conan', contract: 11 });
         expect(upath.normalize(extension.root)).toBe(upath.resolve(import.meta.dirname, '../../../extensions/conan'));
         // Downloaded binaries sit in p/<ref>/p of the store, ones conan built in b/<ref>/p.
         expect(extension.packageSource.storeUnits).toEqual(['p/*/p', 'b/*/p']);

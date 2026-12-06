@@ -4,7 +4,7 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
+- `crossbind.extension.js` — the descriptor: contract 11, an `integration` that claims Rollup's and Rolldown's read of the `options` hook, which they make before any other.
 - `src/tool.js` — what `crossbind app` runs: `rolldown -c` for a project with a `rolldown.config.*`, else `rollup -c`
   for one with a `rollup.config.*`; neither has a dev server, so `crossbind app dev` and `crossbind app preview` run the
   watch below. `previews` names Rollup or Rolldown by its version.

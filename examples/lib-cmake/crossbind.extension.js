@@ -2,7 +2,7 @@
 export default function libCmake(options) {
     return {
         name: 'lib-cmake',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: { package: '@crossbind/example-lib-cmake' },
         ...(options === undefined ? {} : { options }),

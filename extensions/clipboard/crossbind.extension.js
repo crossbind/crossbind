@@ -2,7 +2,7 @@
 export default function clipboard() {
     return {
         name: 'clipboard',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             sources: ['native/clipboard.cpp'],

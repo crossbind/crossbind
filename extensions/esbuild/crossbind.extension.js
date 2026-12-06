@@ -5,7 +5,7 @@ import esbuildPlugin from './src/plugin.js';
 export default function esbuild() {
     return {
         name: 'esbuild',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             calls: ['setup'],

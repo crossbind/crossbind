@@ -1,7 +1,7 @@
 export default function pageLocation() {
     return {
         name: 'page-location',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         reads: ['permissions.location'],
         // WKWebView gives a macOS page no location of its own.

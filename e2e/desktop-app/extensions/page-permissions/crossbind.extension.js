@@ -3,7 +3,7 @@
 export default function pagePermissions() {
     return {
         name: 'e2e-page-permissions',
-        contract: 3,
+        contract: 11,
         replaces: 'page-permissions',
         root: import.meta.dirname,
         app: {

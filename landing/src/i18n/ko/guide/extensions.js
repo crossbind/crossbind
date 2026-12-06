@@ -41,8 +41,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`, `publisher`, `commands`. 각각 crossbind 자체 모듈 대신 `api`와 함께',
     'The contract': '계약',
-    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '확장은 대상으로 하는 계약 버전 `contract: 1`을 밝히며, 빌드는 받아들이지 않는 버전에서 멈춥니다. 계약은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>`, 그리고 Android의 `dev.crossbind.app.Extension`과 `ExtensionHost`이며, 그 밖의 crossbind 코드는 계약에 포함되지 않습니다.',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '확장은 대상으로 하는 계약 버전 `contract: 11`을 밝히며, 빌드는 받아들이지 않는 버전에서 멈춥니다. 계약은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>`, 그리고 Android의 `dev.crossbind.app.Extension`과 `ExtensionHost`이며, 그 밖의 crossbind 코드는 계약에 포함되지 않습니다.',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '추가는 최신 버전을 올리며, 이전 버전용으로 작성된 확장은 계속 빌드됩니다. 호환성이 깨지는 변경은 가장 오래된 버전도 올립니다. crossbind 2.0.0 전까지는 릴리스 노트에 호환성이 깨진다고 표시한 채 어느 릴리스에서든 나올 수 있고, 2.0.0부터는 메이저 버전에서만 나옵니다.',
     'Good to know': '알아 두면 좋은 것',

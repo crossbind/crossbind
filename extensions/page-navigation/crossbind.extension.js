@@ -22,7 +22,7 @@ function checkedNavigation(navigation) {
 export default function pageNavigation(options = {}) {
     return {
         name: 'page-navigation',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         holds: ['page-authentication', 'page-navigation'],
         fromApp: () => checkedNavigation(options),

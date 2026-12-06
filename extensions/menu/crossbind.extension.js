@@ -1,7 +1,7 @@
 export default function menu() {
     return {
         name: 'menu',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         holds: ['menu', 'notification', 'tray'],
         // A Linux tray names itself by the app's id on the session bus.

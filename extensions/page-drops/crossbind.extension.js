@@ -1,7 +1,7 @@
 export default function pageDrops() {
     return {
         name: 'page-drops',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             macos: { sources: ['native/drops.cpp'] },

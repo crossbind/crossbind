@@ -16,6 +16,9 @@
     "crossbind": {
         "extension": "./crossbind.extension.js"
     },
+    "dependencies": {
+        "@crossbind/extension-webpack": "workspace:^"
+    },
     "peerDependencies": {
         "next": ">=16.0.0"
     },

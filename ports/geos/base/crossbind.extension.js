@@ -2,7 +2,7 @@
 export default function geos(options) {
     return {
         name: 'geos',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

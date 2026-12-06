@@ -1,7 +1,7 @@
 export default function files() {
     return {
         name: 'files',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         reads: ['fileTypes'],
         // An app that opens files of any owner, whose files no extension owns it hands the page.

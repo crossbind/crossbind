@@ -2,7 +2,7 @@
 export default function libSource(options) {
     return {
         name: 'lib-source',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: { package: '@crossbind/example-lib-source' },
         ...(options === undefined ? {} : { options }),

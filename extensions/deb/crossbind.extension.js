@@ -87,7 +87,7 @@ export function mimePackage(fileTypes) {
 export default function deb() {
     return {
         name: 'deb',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'linux',

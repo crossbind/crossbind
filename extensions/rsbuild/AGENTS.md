@@ -6,7 +6,7 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` with `calls: ['apply', 'setup']` and `tool`.
+- `crossbind.extension.js` — the descriptor: contract 11, an `integration` with `calls: ['apply', 'setup']` and `tool`.
 - `src/plugin.js` — `rsbuildPlugin(api)`, whose `apply` answers true for each action.
 - `src/tool.js` — what `crossbind app` runs for a project with an `rsbuild.config.*`: `rsbuild dev`, on the port of
   crossbind's own app session (`devArgs`: `--port`, `--strict-port`, `--host` for an iPhone or iPad), and

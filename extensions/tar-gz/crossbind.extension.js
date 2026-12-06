@@ -8,7 +8,7 @@ import path from 'node:path';
 export default function tarGz() {
     return {
         name: 'tar-gz',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'linux',

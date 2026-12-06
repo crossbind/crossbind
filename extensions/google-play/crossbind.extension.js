@@ -107,7 +107,7 @@ function releaseLine(track, {
 export default function googlePlay() {
     return {
         name: 'google-play',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: 'android',

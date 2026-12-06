@@ -41,8 +41,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`、`publisher`、`commands`。それぞれ crossbind 自身のモジュールの代わりに `api` とともに',
     'The contract': '契約',
-    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '拡張機能は、対象とする契約のバージョンを `contract: 1` のように示し、ビルドは対応しないバージョンでは止まります。契約とは、[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`、Android の `dev.crossbind.app.Extension` と `ExtensionHost` のことで、crossbind のほかの部分は含まれません。',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '拡張機能は、対象とする契約のバージョンを `contract: 11` のように示し、ビルドは対応しないバージョンでは止まります。契約とは、[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`、Android の `dev.crossbind.app.Extension` と `ExtensionHost` のことで、crossbind のほかの部分は含まれません。',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '追加は最新のバージョンを上げ、古いバージョン向けに書かれた拡張機能は引き続きビルドできます。破壊的変更は最も古いバージョンも上げます。crossbind 2.0.0 までは、リリースノートで破壊的変更と明記したうえで、どのリリースでも入る可能性があります。2.0.0 以降はメジャーバージョンでのみ入ります。',
     'Good to know': '知っておくと便利なこと',

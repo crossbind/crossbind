@@ -6,7 +6,7 @@ import viteTool from './src/tool.js';
 export default function vite() {
     return {
         name: 'vite',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             calls: ['apply'],

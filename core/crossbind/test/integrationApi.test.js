@@ -39,9 +39,10 @@ vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }
 vi.mock('../src/actions/isSourceNewer.js', () => ({ default: vi.fn(() => false) }));
 vi.mock('../src/actions/getAllBridges.js', () => ({ default: vi.fn(() => ['on-disk.i.cpp']) }));
 vi.mock('../src/actions/pageLicenses.js', () => ({ default: vi.fn(async () => ({ fileName: 'licenses.json', source: '[]' })) }));
-vi.mock('../src/integration/getCrossbindScript.js', () => ({
+vi.mock('../src/integration/getCrossbindScript.js', async (importOriginal) => ({
     default: vi.fn((target, bridge) => `module of ${bridge}`),
     getLanguageScript: vi.fn((target, file) => `rust module of ${file}`),
+    getLicensesScript: (await importOriginal()).getLicensesScript,
 }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn((source) => (source === 'dep/x.h' ? '/deps/x.h' : undefined)) }));
 vi.mock('../src/integration/bindHeaderImports.js', () => ({ default: vi.fn(() => []) }));
@@ -155,11 +156,10 @@ describe('what a native import becomes', () => {
             .toEqual(['header', 'header', 'module', 'source', 'rust', null, null]);
     });
 
-    test("names the languages it binds and the one a file is, so a tool names none, and keeps contract 5's rustPackages", () => {
-        const { languages, languageOf, packageEntries, rustPackages } = integrationApi();
+    test('names the languages it binds and the one a file is, so a tool names none', () => {
+        const { languages, languageOf } = integrationApi();
         expect(languages()).toEqual([{ name: 'rust', files: ['rs'], schemes: ['cargo'] }]);
         expect(['e.rs', 'a.h', 'f.js'].map(languageOf)).toEqual(['rust', null, null]);
-        expect(rustPackages).toBe(packageEntries);
     });
 
     test('a header binds for the target and becomes its module, its bridge kept for the link', async () => {
@@ -453,11 +453,50 @@ describe("an app's build", () => {
         expect(publishApp).toHaveBeenCalledTimes(1);
     });
 
-    test("finds the page's licenses for the app's platform", async () => {
+    test("finds the page's licenses for the app's platform, from the files the page's output holds", async () => {
         holder.isApp = true;
         holder.app = apps;
-        expect(await integrationApi().licenses({}, { root: '/project' })).toEqual({ fileName: 'licenses.json', source: '[]' });
-        expect(pageLicensesAsset).toHaveBeenCalledWith({}, { root: '/project', platform: 'darwin', runtimeEnv: 'app' });
+        expect(await integrationApi().licenses(['/project/src/main.js'])).toEqual({ fileName: 'licenses.json', source: '[]' });
+        expect(pageLicensesAsset).toHaveBeenCalledWith(['/project/src/main.js'], { platform: 'darwin', runtimeEnv: 'app' });
+    });
+});
+
+describe("the page's licenses", () => {
+    test('are written into the folder the glue goes to, which a tool may give as its working directory does', async () => {
+        const cwd = process.cwd();
+        process.chdir(work);
+        try {
+            expect(await integrationApi().licenses([`${work}/src/main.js`], { dir: 'dist/page' })).toEqual({ fileName: 'licenses.json', source: '[]' });
+        } finally {
+            process.chdir(cwd);
+        }
+        expect(fs.readFileSync(`${work}/dist/page/licenses.json`, 'utf8')).toBe('[]');
+        expect(pageLicensesAsset).toHaveBeenCalledWith([`${work}/src/main.js`], { platform: 'wasm', runtimeEnv: null });
+    });
+
+    test('write nothing for a page that does not read them', async () => {
+        pageLicensesAsset.mockResolvedValueOnce(null);
+        expect(await integrationApi().licenses([`${work}/src/main.js`], { dir: `${work}/dist` })).toBeNull();
+        expect(fs.existsSync(`${work}/dist`)).toBe(false);
+    });
+
+    test('are found from a list of files alone, which the api names', async () => {
+        await expect(integrationApi().licenses({ 'main.js': { type: 'chunk' } }, { root: work }))
+            .rejects.toThrow("crossbind: api.licenses(files) takes the files the page's output holds, a list of their paths as the tool names them.");
+        expect(pageLicensesAsset).not.toHaveBeenCalled();
+    });
+
+    test('are read by the crossbind/licenses crossbind writes for the page, at the base the page loads the glue from, anew only as it changes', async () => {
+        const file = integrationApi().licensesModule({ base: '/geosmith/' });
+        expect(file).toBe(`${work}/build/licenses.mjs`);
+        expect(fs.readFileSync(file, 'utf8')).toBe("import { licensesAt } from 'crossbind/licenses/core';\n\n"
+            + 'export const licenses = () => licensesAt((typeof __webpack_public_path__ === \'string\' ? __webpack_public_path__ : "/geosmith/"));\n');
+        const written = fs.statSync(file).mtimeMs;
+        await new Promise((resolve) => { setTimeout(resolve, 20); });
+        integrationApi().licensesModule({ base: '/geosmith/' });
+        expect(fs.statSync(file).mtimeMs).toBe(written);
+        integrationApi().licensesModule({ base: '/_next/static/crossbind/', atBase: true });
+        expect(fs.readFileSync(file, 'utf8')).toContain('licensesAt("/_next/static/crossbind/")');
     });
 });
 
@@ -541,6 +580,6 @@ describe('what a tool watches', () => {
             { package: { name: '@demo/gone' }, export: { type: 'rust', options: { crate: 'crate' } }, paths: { project: `${work}/gone` } },
             { package: { name: '@demo/cpp' }, export: { type: 'cmake' }, paths: { project: `${work}/cpp` } },
         ];
-        expect(integrationApi().rustPackages()).toEqual([{ name: '@demo/rust', entry: `${work}/rust/crate/src/lib.rs` }]);
+        expect(integrationApi().packageEntries()).toEqual([{ name: '@demo/rust', entry: `${work}/rust/crate/src/lib.rs` }]);
     });
 });

@@ -2,7 +2,7 @@
 export default function proj(options) {
     return {
         name: 'proj',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

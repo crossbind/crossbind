@@ -14,7 +14,7 @@
     {
       "source": "docs/playbooks/new-extension.md",
       "output": "extension.md",
-      "sha256": "3340dbb1ccd8d99c627b38e3faa762c810fa79feb8fdd1f67b4a952cc6fc5cb0"
+      "sha256": "fc0892695e9f3cc90ffee8f55f796e5f24e924c36d6c1342df7d37a6c88b4b2a"
     },
     {
       "source": "docs/api/README.md",
@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "a6b65ab651cf5df8877ce3dc623bb6aef0a749d8ea89281cb27afe9e4da85838"
+      "sha256": "eeb8adcaeeb87a065b3058b1ff883cc24a051cdcde60f8365edc65cccf9f3fb7"
     },
     {
       "source": "docs/api/build-state.md",
@@ -49,12 +49,12 @@
     {
       "source": "docs/api/crossbind-config.md",
       "output": "api/crossbind-config.md",
-      "sha256": "243985084c61976f5fd998731fec731b3dc81ee5235aedbfd3e0ac6257694dd2"
+      "sha256": "e79eb1f7f29b2fcfe50f6d895fa47c455f2bccf16c9392cf47d6a3f3cf4271b3"
     },
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "63e358a740b65ab7f3264d5f78235bd26314cefd12c7237c1dc1e94db802d561"
+      "sha256": "0b4e67cc30ada3fe840a6d280cc2e31c8150b128a4b87407760921070f7813bd"
     },
     {
       "source": "docs/api/filesystem.md",

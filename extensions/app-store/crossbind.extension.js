@@ -256,7 +256,7 @@ async function pageState(api) {
 export default function appStore() {
     return {
         name: 'app-store',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: ['ios', 'macos'],

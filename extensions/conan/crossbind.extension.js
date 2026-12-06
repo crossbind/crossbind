@@ -126,7 +126,7 @@ export default function conan(packages) {
 
     return {
         name: 'conan',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         platforms: [...PROFILED_PLATFORMS],
         ...(packages === undefined ? {} : { packages }),

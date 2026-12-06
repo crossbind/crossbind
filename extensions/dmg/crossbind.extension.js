@@ -31,7 +31,7 @@ async function create(api, args, image, cwd) {
 export default function dmg() {
     return {
         name: 'dmg',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'macos',

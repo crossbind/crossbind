@@ -141,12 +141,12 @@ describe('crossbind doctor', () => {
     test('names a config that does not load as a problem, and exits 1', () => {
         projectWith(`{ extensions: [{ name: 'acme', contract: 8, root: ${root()}, doctor: () => [] }] }`);
         const { status, stdout } = doctor();
-        expect(stdout).toContain("✗ the project's config does not load: extensions[0] gives doctor, which crossbind's extension contract has from its version 9 on, and is written for 8: name contract: 9.");
+        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11: update it to a version written for this crossbind.");
         expect(status).toBe(1);
     });
 
     test("shows each extension's own lines under its name, a fail among them a problem", () => {
-        projectWith(`{ extensions: [{ name: 'acme', contract: 9, root: ${root()}, doctor: (api) => [{ ok: 'ready for ' + api.project.name + ' on ' + api.runner }, { fail: 'no acme-tool on the PATH' }] }] }`);
+        projectWith(`{ extensions: [{ name: 'acme', contract: 11, root: ${root()}, doctor: (api) => [{ ok: 'ready for ' + api.project.name + ' on ' + api.runner }, { fail: 'no acme-tool on the PATH' }] }] }`);
         const { status, stdout } = doctor();
         expect(stdout).toContain('This project (demo)\n  ✓ crossbind.config.mjs loads\n  ✓ extensions: acme\n');
         expect(stdout).toContain('  ✓ acme: ready for demo on LOCAL\n  ✗ acme: no acme-tool on the PATH\n');
@@ -195,7 +195,7 @@ setInterval(() => {}, 1000);
         fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default {
     target: { runtimeEnv: 'app' },
     extensions: [{
-        name: 'alpha', contract: 5, root: import.meta.dirname,
+        name: 'alpha', contract: 11, root: import.meta.dirname,
         integration: { calls: ['apply'], claims: () => false, plugin: () => ({}), tool: { owns: () => true, command: () => ({ script: 'alpha.js', args: [] }) } },
     }],
 };
@@ -315,7 +315,7 @@ describe("crossbind app's commands of extensions", () => {
         appWith(`updater()${extensions}`, "import updater from '@crossbind/extension-updater/crossbind.extension.js';\n");
     };
     const root = () => JSON.stringify(fs.realpathSync(dir));
-    const hello = (name) => `{ name: 'acme', contract: 1, root: ${root()}, commands: { '${name}': { help: 'says hello', options: { to: { help: 'whom', value: '<name>', default: 'you' }, loud: { help: 'louder' } }, run: (api) => api.log(\`hello \${api.options.to} \${api.options.loud === true} \${api.project.name}\`) } } }`;
+    const hello = (name) => `{ name: 'acme', contract: 11, root: ${root()}, commands: { '${name}': { help: 'says hello', options: { to: { help: 'whom', value: '<name>', default: 'you' }, loud: { help: 'louder' } }, run: (api) => api.log(\`hello \${api.options.to} \${api.options.loud === true} \${api.project.name}\`) } } }`;
 
     test("gives the updater's key updater where the app lists it, which prints a key pair", () => {
         appWithUpdater();
@@ -354,7 +354,7 @@ describe("crossbind app's commands of extensions", () => {
     });
 
     test('names the extension where a command fails', () => {
-        appWith(`{ name: 'acme', contract: 1, root: ${root()}, commands: { boom: { help: 'fails', run() { throw new Error('no key'); } } } }`);
+        appWith(`{ name: 'acme', contract: 11, root: ${root()}, commands: { boom: { help: 'fails', run() { throw new Error('no key'); } } } }`);
         const { status, stderr } = crossbind('app', 'boom');
         expect(status).toBe(1);
         expect(stderr).toContain("crossbind: acme's boom failed: no key");
@@ -406,7 +406,7 @@ describe('crossbind app upload', () => {
     target: { runtimeEnv: 'app' },
     extensions: [{
         name: 'demo-store',
-        contract: 1,
+        contract: 11,
         root: ${JSON.stringify(fs.realpathSync(dir))},
         publisher: {
             platform: 'desktop',
@@ -428,7 +428,7 @@ describe('crossbind app upload', () => {
     });
 
     test("refuses another store's option, a store named after the options, and an option named as crossbind's own", () => {
-        const fruit = `{ name: 'fruit-store', contract: 1, root: ${JSON.stringify(fs.realpathSync(dir))}, publisher: { platform: 'android', options: { track: { help: 'the track', value: '<track>' } }, upload: async () => {} } }`;
+        const fruit = `{ name: 'fruit-store', contract: 11, root: ${JSON.stringify(fs.realpathSync(dir))}, publisher: { platform: 'android', options: { track: { help: 'the track', value: '<track>' } }, upload: async () => {} } }`;
         appWithStore('{}', `, ${fruit}`);
         expect(crossbind('app', 'upload', 'demo-store', '--track', 'beta').stderr).toContain("crossbind: --track is fruit-store's, which demo-store takes none of.");
         expect(crossbind('app', 'upload', '-p', 'linux', '--draft', 'demo-store').stderr).toContain('crossbind: crossbind app upload takes the store first, before the options');

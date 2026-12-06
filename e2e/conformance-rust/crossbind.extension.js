@@ -4,7 +4,7 @@ import rust from '@crossbind/extension-rust/crossbind.extension.js';
 export default function conformanceRust(options) {
     return {
         name: 'conformance-rust',
-        contract: 10,
+        contract: 11,
         // Rust builds no WASI yet.
         platforms: ['wasm', 'android', 'ios', 'darwin', 'linux', 'linuxmusl', 'win32'],
         root: import.meta.dirname,

@@ -185,3 +185,19 @@ Back, so that their keyboard is on the screen.
   prints a line.
 - Remove when that case's first Back ends the preview, and the first Back on the app's own page and for a taker is
   Back too; then make `keyboardOffScreen()` in `e2e/app-projects/e2e/keyboard.mjs` expect that end.
+
+## A Next page's licenses list Next's own copies without a version
+
+Next carries copies of React, ReactDOM, React's server DOM for webpack, Scheduler, path-to-regexp and process in
+`next/dist/compiled/`, each with a `package.json` of its own that names no version: React's are named `react-builtin`,
+`react-dom-builtin`, `react-server-dom-webpack-builtin` and `scheduler-builtin`, and name no license either. A page Next
+builds with webpack holds them, so its `crossbind-licenses.json` lists them as those manifests give them: by those names,
+without a version, and the `-builtin` ones without a license, though each row carries its license's text. Measured on 6
+Dec 2026 with Next 16.5.0 in `e2e/app-tools`'s next fixture.
+
+- Seen: 2026-12-06
+- Check: on a Mac, `node e2e/app-tools/run.mjs next`, then
+  `node -e "JSON.parse(require('fs').readFileSync('e2e/app-tools/next/.next/static/crossbind/crossbind-licenses.json', 'utf8')).filter((row) => row.version === null).forEach((row) => console.log(row.name))"`
+  prints a line.
+- Remove when each of Next's copies is listed with the version and license of the package it copies; then make
+  `NEXT_RUNTIME` in `e2e/app-tools/run.mjs` name the rows the list gives.

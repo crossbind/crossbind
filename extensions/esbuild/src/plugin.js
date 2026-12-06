@@ -8,8 +8,18 @@ const PREVIEW_PLATFORM = 'globalThis.__crossbind_device.platform';
 // What the plugin turns into a module, beside a language's files.
 const LOADED = ['header', 'module'];
 
+// An input of a plugin's own namespace, which no file holds; a drive is no namespace.
+const NAMESPACED = /^(?![a-z]:[\\/])[\w-]+:/i;
+
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const endingIn = (extensions) => `\\.(${extensions.map(escaped).join('|')})$`;
+
+// What the page's output holds: the inputs whose code went into an output, which the metafile names from the working
+// directory.
+const bundledFiles = (metafile, workingDir) => Object.values(metafile?.outputs ?? {})
+    .flatMap((output) => Object.entries(output.inputs))
+    .filter(([input, { bytesInOutput }]) => bytesInOutput > 0 && !NAMESPACED.test(input))
+    .map(([input]) => path.resolve(workingDir, input));
 
 // crossbind's plugin for esbuild and Bun, on the api crossbind() hands it: Bun's builds take the same setup(build).
 export default function esbuildPlugin(api) {
@@ -42,6 +52,10 @@ export default function esbuildPlugin(api) {
                 options.define = { ...options.define, [PLATFORM]: platform };
                 if (build.config) build.config.define = { ...build.config.define, [PLATFORM]: platform };
             }
+            // The metafile says what the page's output holds, whose licenses a page that reads them finds beside the glue.
+            options.metafile ||= true;
+            if (build.config) build.config.metafile ||= true;
+            build.onResolve({ filter: /^crossbind\/licenses$/ }, () => ({ path: api.licensesModule({ base }) }));
             if (preview) {
                 const previewModule = await preview.moduleFile();
                 build.onResolve({ filter: /^crossbind\/app(\/core)?$/ }, () => ({ path: previewModule }));
@@ -49,6 +63,12 @@ export default function esbuildPlugin(api) {
             // crossbind.config.js may name where the page's files go; else they go beside the build's.
             const dir = api.dirs.output ?? outdir;
             if (app && !dir) throw new Error('crossbind: an app build puts the page into the app from the folder the build writes it to: give the build an outdir or an outfile.');
+            // Bun has no working directory of its own.
+            const workingDir = options.absWorkingDir ?? process.cwd();
+            async function listLicenses(metafile) {
+                const asset = await api.licenses(bundledFiles(metafile, workingDir), { dir });
+                if (asset && !dir) throw new Error("crossbind: the page reads its licenses with crossbind/licenses, which the build lists beside crossbind's glue: give the build an outdir or an outfile.");
+            }
             // An app build puts each app beside what installs it, whose names, signing keys and installers stop the build
             // here if they cannot be, before the dependencies compile. A dev run of crossbind's own session builds the page
             // alone, and leaves the host, its runtime and the app to the session.
@@ -74,6 +94,7 @@ export default function esbuildPlugin(api) {
             build.onEnd(async (result) => {
                 if (result.errors?.length || result.success === false) return;
                 if (app?.isDev) {
+                    await listLicenses(result.metafile);
                     app.served(dir);
                     return;
                 }
@@ -81,11 +102,13 @@ export default function esbuildPlugin(api) {
                 if (app) {
                     await app.build();
                     api.writeOutputs(release, dir);
+                    await listLicenses(result.metafile);
                     await app.publish(dir);
                     return;
                 }
                 await api.link(release);
                 if (dir) api.writeOutputs(release, dir);
+                await listLicenses(result.metafile);
                 // crossbind app preview serves the page, or uploads it, from where the build wrote it.
                 if (preview && dir) preview.served(dir);
             });

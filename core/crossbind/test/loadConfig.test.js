@@ -170,7 +170,7 @@ describe('excludedDependencies', () => {
         writeFiles(appDir, {
             'package.json': { name: 'app', version: '1.0.0' },
             'crossbind.config.mjs': "import zlib from '@t/port-zlib/crossbind.extension.js';\n"
-                + "const acme = { name: 'acme', contract: 1, root: import.meta.dirname, app: {} };\n"
+                + "const acme = { name: 'acme', contract: 11, root: import.meta.dirname, app: {} };\n"
                 + "export default { general: { name: 'app' }, paths: { base: import.meta.dirname }, extensions: [zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
         });
         const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
@@ -379,7 +379,7 @@ describe('extensions', () => {
 
     test('are what an app builds in beside its host\'s own, checked as the config loads', () => {
         const root = path.join(project, 'clipboard');
-        expect(fill([{ contract: 1, name: 'clipboard', root, app: {} }]).extensions).toEqual([{ name: 'clipboard', root, app: {} }]);
+        expect(fill([{ contract: 11, name: 'clipboard', root, app: {} }]).extensions).toEqual([{ name: 'clipboard', root, app: {} }]);
         expect(fill(undefined).extensions).toEqual([]);
         expect(() => fill([{ loadConfig: { after: () => {} } }])).toThrow('crossbind: extensions[0] has the hooks loadConfig, which crossbind no longer runs');
         expect(() => fill({ name: 'clipboard' })).toThrow('crossbind: "extensions" must be a list of extensions');
@@ -387,7 +387,7 @@ describe('extensions', () => {
 
     test('leave out those without names, as a store whose build leaves out updater does', () => {
         const root = upath.join(project, 'clipboard');
-        const listed = [{ contract: 1, name: 'clipboard', root, app: {} }, { contract: 1, name: 'updater', root, app: {} }];
+        const listed = [{ contract: 11, name: 'clipboard', root, app: {} }, { contract: 11, name: 'updater', root, app: {} }];
         const filled = getFilledConfig(
             { general: { name: 'app' }, paths: { project }, extensions: listed, without: ['updater', 'Lerc'] },
             { isDepend: false, exclude: [], seen: new Set() },
@@ -407,7 +407,7 @@ describe('extensions', () => {
             urlSchemes: [], window: {},
         };
         expect(fillApp(app)).toEqual(app);
-        expect(fillApp({ flags: { beta: true } }, [{ contract: 10, name: 'clipboard', root, app: {}, reads: ['flags.beta'] }])).toEqual({ flags: { beta: true } });
+        expect(fillApp({ flags: { beta: true } }, [{ contract: 11, name: 'clipboard', root, app: {}, reads: ['flags.beta'] }])).toEqual({ flags: { beta: true } });
         expect(() => fillApp({ updater: {} })).toThrow(
             `crossbind: app.updater in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
         );
@@ -424,7 +424,7 @@ describe('extensions', () => {
         name: 'toy', files: ['toy'], schemes: [], surface: () => '', link: () => ({}), isPackage: (options) => options?.crate !== undefined,
     };
     const toyOf = (options) => ({
-        contract: 10, name: 'toy', root: upath.join(project, 'clipboard'), language: toy, ...(options ? { options } : {}),
+        contract: 11, name: 'toy', root: upath.join(project, 'clipboard'), language: toy, ...(options ? { options } : {}),
     });
     const fillDep = (config) => getFilledConfig({ general: { name: 'dep' }, paths: { project }, ...config }, { isDepend: true, exclude: [], seen: new Set() });
 
@@ -477,7 +477,7 @@ describe("a publisher's changes to the config", () => {
     });
 
     test('come with extensions of one name each, whatever each gives', async () => {
-        const store = `{ name: 'store', contract: 1, root: ${JSON.stringify(tmpDir)}, publisher: { platform: 'android', upload: async () => {} } }`;
+        const store = `{ name: 'store', contract: 11, root: ${JSON.stringify(tmpDir)}, publisher: { platform: 'android', upload: async () => {} } }`;
         fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, extensions: [${store}, ${store}] };\n`);
         await expect(loadConfig(tmpDir)).rejects.toThrow('crossbind: "extensions" lists two extensions named store.');
     });
@@ -494,7 +494,7 @@ describe("a publisher's changes to the config", () => {
     });
 
     test('what the graph declares to an extension is the config\'s packages of it', async () => {
-        const acme = `{ name: 'acme', contract: 10, root: ${JSON.stringify(tmpDir)}, packages: { zlib: '1.3.2' } }`;
+        const acme = `{ name: 'acme', contract: 11, root: ${JSON.stringify(tmpDir)}, packages: { zlib: '1.3.2' } }`;
         fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(upath.normalize(tmpDir))} }, extensions: [${acme}] };\n`);
         const config = await loadConfig(tmpDir);
         expect(config.packages.acme).toEqual({ zlib: '1.3.2' });

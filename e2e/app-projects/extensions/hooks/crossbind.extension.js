@@ -7,7 +7,7 @@
 export default function hooks({ endpoint }) {
     return {
         name: 'e2e-hooks',
-        contract: 4,
+        contract: 11,
         root: import.meta.dirname,
         options: { endpoint },
         app: {

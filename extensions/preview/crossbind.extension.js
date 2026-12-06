@@ -42,7 +42,7 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
     };
     return {
         name: 'preview',
-        contract: 8,
+        contract: 11,
         root: import.meta.dirname,
         ...(projects ? { replaces: ['page-permissions', 'page-drops'] } : {}),
         fromApp: (api) => ({ ...asked, version: api.app.version, ...(projects ? {} : { projects }) }),

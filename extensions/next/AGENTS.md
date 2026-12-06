@@ -5,7 +5,7 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` whose `wraps` takes an object or function
+- `crossbind.extension.js` — the descriptor: contract 11, an `integration` whose `wraps` takes an object or function
   config while Next's CLI runs (`NEXT_RUNTIME` is set before Next loads its config), and whose `wrap` is `src/wrap.js`.
 - `src/wrap.js` — returns the config Next calls with its phase (`config(phase, { defaultConfig })`, awaited).
 - `src/loader.cjs` — the loader for headers and `.rs` files under both bundlers.
@@ -22,8 +22,9 @@
 |-------|--------------|
 | `turbopack.rules` | `*.h`, `*.i`, `*.rs` (and the config's own extensions) through the loader, `as: '*.js'` |
 | `turbopack.rules` (preview) | Sources that read `process.env.CROSSBIND_APP_PLATFORM` (a `content` condition) through `src/platform.cjs` |
-| `turbopack.resolveAlias` | Each `cargo:` import, dependency header and Rust package the app's sources name, to its file, relative to the project, and `crossbind/app` to the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` to the preview's module (`api.preview.moduleFile()`) |
-| `webpack(config, context)` | The same loader in `module.rules`, and a `NormalModuleReplacementPlugin` that replaces named imports, `crossbind/app` among them, as they come; in a preview the client's `DefinePlugin` of the device's platform |
+| `turbopack.rules` (not `next dev`) | `core.js` under `crossbind/src/licenses/` through `src/licenses.cjs`, which stops the build naming `next build --webpack`: Turbopack says nothing of the modules a build holds |
+| `turbopack.resolveAlias` | Each `cargo:` import, dependency header and Rust package the app's sources name, to its file, relative to the project, and `crossbind/app` to the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` to the preview's module (`api.preview.moduleFile()`); `crossbind/licenses` to the module that reads the list where the glue is (`api.licensesModule({ base, atBase: true })`) |
+| `webpack(config, context)` | The same loader in `module.rules`, and a `NormalModuleReplacementPlugin` that replaces named imports, `crossbind/app` and `crossbind/licenses` among them, as they come; in a preview the client's `DefinePlugin` of the device's platform; in a build the client's `collectPageFiles` (`@crossbind/extension-webpack/plugin`), which writes `crossbind-licenses.json` into `<distDir>/static/crossbind/` as the client's compilation ends, in the process that compiles, which a build worker may be |
 | `rewrites` (dev only) | `/_crossbind/:file` to crossbind's own server, which links and serves the debug glue as the page asks; an app's glue it serves unlinked, as the app's session builds the host |
 | `headers` (mt only) | COOP/COEP on every route, but in an app's run, whose page the app host serves |
 | `output` (app build, preview build) | `'export'`; another `output`, or a `distDir` of the config's own, which would move the export, stops the build naming the fix |
