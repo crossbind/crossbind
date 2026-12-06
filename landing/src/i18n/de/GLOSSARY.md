@@ -53,16 +53,15 @@ plural where it lists the word.
   "1 Datei", "0 Dateien", "1,5 Stunden".
 - A heading or a title capitalizes its first word and every noun, as German spelling does: "Schnellstart", "Threads
   und Worker", "Zeiger und Speicher".
-- The headline is worded to take as many lines as the English, measured, not translated word for word, and keeps its
-  last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "Die
-  App-Plattform\nder Agenten-Ära", the line break where the accent starts, "der" as the Turkish "Ajan çağının" holds
-  the era. It takes the English's lines at 11 of 12 widths from 320 to 1920 px, two lines at 1366 px where the English
-  takes one, and starts with its article, so the page title reads it with its first letter in lower case ("crossbind
-  · die App-Plattform der Agenten-Ära"). "für das Agentenzeitalter", its last two words held together, ran 331 px in a
-  296 px line at 320 px; "für die Agenten-Ära" took three lines at 320 px.
-- The lede's first line fits one line of the share image (`render-share-image.mjs`): "Baue und veröffentliche
-  JavaScript-Apps für Web, Mobilgeräte und Desktop." runs 999 of its 1044 px, with the glossary's bauen for build;
-  "Entwickle und veröffentliche …" ran 1061 px and wrapped.
+- The headline is "Eine JavaScript-App.\nJede Plattform.": two sentences, as the English's, the line break where the
+  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 2 1 1 2 2 2 1 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Eine JavaScript-App.
+  Jede Plattform.", "crossbind: Eine JavaScript-App. Jede Plattform."
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own: "Baue Apps
+  für Web, iOS, Android, macOS, Windows und Linux." and "Wenn JavaScript nicht reicht, nutze C++- und
+  Rust-Bibliotheken." Bauen for build, as the glossary has it.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`): ß becomes SS, umlauts stay: SCHLIESSEN,
   ÜBERSICHT.
 - A link to a guide page names the page as its German title does: "[Threads und Worker](/guide/threading/)".
@@ -89,7 +88,6 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | About panel (macOS) | Fenster „Über“ |
 | addon (Node-API) | Add-on (das), Add-ons: Node-API-Add-on |
 | agent (coding) | Coding-Agent (der), Coding-Agenten; Agent |
-| agent era | Agenten-Ära (die): "Die App-Plattform der Agenten-Ära" |
 | allowlist | Allowlist (die): "Eine URL-Allowlist mit dem eigenen Parser von libcurl" |
 | amplification (XML entities) | Verstärkung: Verstärkungsgrenze |
 | app | App (die), Apps: "die App", "eine Desktop-App" |

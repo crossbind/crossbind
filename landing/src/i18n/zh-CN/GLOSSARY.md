@@ -26,9 +26,16 @@ base for terms where they overlap.
 - Numbers keep half-width digits and the zh-CN grouping, as Intl writes them: 1,234.5, 1.2 MB, 65.4%. Dates read
   2026年11月30日. Punctuation is full-width (，。：；？！（）), quotation marks are “” with ‘’ inside, the items of a list
   are separated by 、 and the last by 和 (Web、Android 和 iOS), a dash is —— and an ellipsis …….
-- The headline: Chinese puts no space between words, so it carries no no-break space, and its two parts meet with no
-  space (Hero.jsx); the `\n` sits where the accent starts, by Chinese word order: 智能体时代的\n应用平台. It is worded
-  to fit as many lines as the English, and measured.
+- The headline is "一个 JavaScript 应用。\n全平台。": two sentences, as the English's, the line break where the accent starts.
+  The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break space. At the eight
+  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 3 3 1 1 2 1 1 1
+  lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. Chinese puts no space between words, so its two parts meet with no space (Hero.jsx) and a part breaks only at its
+  spaces. The page title and the share image's text read it as written: "crossbind · 一个 JavaScript 应用。全平台。",
+  "crossbind：一个 JavaScript 应用。全平台。"
+- The lede's first line is two sentences, as the English's, so the share image (`render-share-image.mjs`) draws the
+  first alone on its one line; "为 Web、iOS、Android、macOS、Windows 和 Linux 构建应用，并上架应用商店。", one sentence, took two lines
+  there.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
 - A link to a guide page names the page as its Chinese title does: [线程与 worker](/guide/threading/).
@@ -50,7 +57,6 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 |---|---|
 | addon (Node-API) | 插件：Node-API 插件 |
 | agent (coding) | 编程智能体；智能体 |
-| agent era | 智能体时代：“智能体时代的应用平台” |
 | amplification (XML entities) | 放大：放大上限 |
 | app | 应用 |
 | area of use (a CRS's) | 适用范围 |

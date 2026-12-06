@@ -35,8 +35,11 @@ test('a language without typesetting of its own reads as written', () => {
 
 test('the Polish catalog is typeset as it loads, while its files keep plain spaces and English pages none', () => {
     const [line] = HERO_LEDE;
-    assert.equal(polishUi[line], 'Twórz i publikuj aplikacje JavaScript: webowe, mobilne i desktopowe.');
-    assert.equal(translate('pl', line), 'Twórz i\u00a0publikuj aplikacje JavaScript: webowe, mobilne i\u00a0desktopowe.');
+    assert.equal(polishUi[line], 'Twórz aplikacje na web, iOS, Androida, macOS, Windows i Linuksa. Publikuj w sklepach z aplikacjami.');
+    assert.equal(
+        translate('pl', line),
+        'Twórz aplikacje na web, iOS, Androida, macOS, Windows i\u00a0Linuksa. Publikuj w\u00a0sklepach z\u00a0aplikacjami.',
+    );
     assert.equal(translate('en', line), line);
 });
 

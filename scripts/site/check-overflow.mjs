@@ -41,11 +41,19 @@ const measure = () => {
         if (spill > 1) spills.push(`${element.tagName.toLowerCase()} "${element.textContent.trim().slice(0, 50)}" by ${spill}px`);
     }
     const h1 = document.querySelector('h1');
+    // Its text's lines, counted from the text alone: a sentence the hero keeps whole is an inline-block, whose own box
+    // starts a little above its first line.
     let lines = null;
     if (h1) {
-        const range = document.createRange();
-        range.selectNodeContents(h1);
-        lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top))).size;
+        const tops = [];
+        const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            tops.push(...[...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => rect.top));
+        }
+        const lineHeight = parseFloat(getComputedStyle(h1).lineHeight);
+        lines = tops.sort((a, b) => a - b).filter((top, index) => index === 0 || top - tops[index - 1] > lineHeight / 2).length;
     }
     return { sideways: doc.scrollWidth - doc.clientWidth, spills: spills.slice(0, 8), lines };
 };

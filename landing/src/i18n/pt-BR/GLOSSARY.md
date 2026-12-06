@@ -50,13 +50,12 @@ Portuguesa (VOLP) sets the spelling.
   case. A version keeps its points: WASI 0.3, 2.0.0-beta.85.
 - Quotation marks are “these”, with ‘these’ inside them, as Brazil writes them; never « », which are Portugal's.
 - A heading or a title capitalizes its first word and names alone: "Início rápido", "Threads e workers".
-- The headline is worded to take as many lines as the English, measured, not translated word for word, and keeps its
-  last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "Plataforma de
-  apps\nda era agêntica", the line break where the accent starts, "da" as the Turkish "Ajan çağının" holds the era.
-  It takes the English's lines from 360 to 1330 px and from 1440 px up; a third at 320 px, as the Turkish and the
-  Spanish do ("Plataforma de apps" is 310 px wide, the line 296), and a second at 1366 px (595 px in a 580 px line).
-  "Plataforma de apps para a era dos agentes", the word-for-word one, took three lines up to 375 px and two on every
-  desktop.
+- The headline is "Um app em JavaScript.\nTodas as plataformas.": two sentences, as the English's, the line break where
+  the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  4 3 2 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Um app em JavaScript.
+  Todas as plataformas.", "crossbind: Um app em JavaScript. Todas as plataformas."
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Portuguese capitals keep their
   accents: VERSÃO, PÁGINAS.
 - A link to a guide page names the page as its Brazilian Portuguese title does: "[Threads e
@@ -80,7 +79,6 @@ log, string, wrapper.
 | About panel (macOS) | painel Sobre |
 | addon (Node-API) | addon (m): "um addon de Node-API" |
 | agent (coding) | agente de programação; agente |
-| agent era | era agêntica: "Plataforma de apps da era agêntica" |
 | amplification (XML entities) | amplificação: limite de amplificação |
 | app | app (m), apps: "o app", "um app de desktop", as Apple and Google write it |
 | area of use (a CRS's) | área de uso |

@@ -39,11 +39,12 @@ wording; the RAE's Ortografía sets numbers, quotation marks and capitals.
 - Quotation marks are angular, «así», with “these” inside them and ‘these’ innermost, as the RAE's Ortografía
   recommends. A question opens with ¿ and an exclamation with ¡.
 - A heading or a title capitalizes its first word and names alone: "Inicio rápido", "Hilos y workers".
-- The headline is worded to take as many lines as the English, measured, not translated word for word, and keeps its
-  last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "Plataforma de
-  apps\npara la era agéntica", the line break where the accent starts. It takes the English's lines from 360 to 768
-  px and a third at 320 px, as the Turkish does; a desktop gives it two, as no wording that keeps both the platform
-  and the apps fits one ("La plataforma de apps para la era de los agentes" took three up to 414 px).
+- The headline is "Una app de JavaScript.\nTodas las plataformas.": two sentences, as the English's, the line break
+  where the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no
+  no-break space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px)
+  it takes 4 4 2 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at
+  1280 × 800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Una app de
+  JavaScript. Todas las plataformas.", "crossbind: Una app de JavaScript. Todas las plataformas."
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Spanish capitals keep their accents:
   ATRÁS, VERSIÓN.
 - A link to a guide page names the page as its Spanish title does: "[Hilos y workers](/guide/threading/)".
@@ -65,7 +66,6 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | About panel (macOS) | panel Acerca de |
 | addon (Node-API) | complemento: complemento de Node-API |
 | agent (coding) | agente de programación; agente |
-| agent era | era agéntica: "Plataforma de apps para la era agéntica" |
 | amplification (XML entities) | amplificación: límite de amplificación |
 | app | app (f), apps: "la app", "una app de escritorio", as Apple and Google write it |
 | area of use (a CRS's) | área de uso |

@@ -171,10 +171,10 @@ each with an example:
   for lines and 2 個 for files and packages, and as it has one plural form, its singular entry reads as the plural;
   Korean puts the noun first and joins the counter to the number (파일 3개, 12줄, 결과 3건), and with one plural form
   too, its singular entry reads as the plural;
-- the headline: worded to take as many lines as the English, its last two words held together with a no-break space
-  where the language puts spaces between words. Where it puts none, a part never breaks, and a part wider than a 320px
-  phone's line caps the headline's size for the language (`HEADLINE_SIZE` in `landing/src/sections/Hero.jsx`: 10.4vw
-  for Japanese);
+- the headline: two sentences, as the English's, which the hero keeps whole, so a line breaks between them first;
+  worded to take as many lines as the English, measured with `scripts/site/check-overflow.mjs`. Where the language puts
+  no spaces between words, a part breaks only at a space, and a part wider than a 320px phone's line caps the
+  headline's size for the language (`HEADLINE_SIZE` in `landing/src/sections/Hero.jsx`: 10.4vw for Japanese);
 - where a line may break in the hero's lede, for a language without spaces: a browser breaks Japanese between almost
   any two characters, inside a word too (モ|バイル), which body text accepts and a short display line does not. The
   Japanese lede's phrases come from BudouX's default Japanese parser, run on the final wording outside the project
@@ -243,9 +243,9 @@ commit (`releasing-crossbind.md`).
   `node scripts/site/render-share-image.mjs <code>` writes `landing/public/<code>/og.png` and fails when the words do
   not fit.
 - `landing/test/i18n.test.mjs` holds each language's headline, page title, description and share image text to one
-  sentence: add the language to the Spanish and Turkish test where its headline turns into the sentence by its first
-  letter in lower case, as French is, with its no-break space before the share image text's colon, or give it a test
-  of its own, as Chinese has.
+  wording: add the language to the Spanish and Turkish test, where the title and the share image text read the
+  headline as written, as French is, with its no-break space before the share image text's colon, or give it a test of
+  its own, as Chinese has.
 - `node scripts/site/i18n.mjs status <code>`: every box ticked.
 
 ## 6. Check

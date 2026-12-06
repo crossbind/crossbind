@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · nền tảng ứng dụng thời AI agent',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Xây dựng và phát hành ứng dụng JavaScript cho web, di động và desktop. Thêm C++ và Rust khi cần. Với extension, bạn có thể kết nối công cụ bên thứ ba và phát hành lên các cửa hàng ứng dụng.',
-    'crossbind: the app platform for the agent era': 'crossbind: nền tảng ứng dụng thời AI agent',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · Một ứng dụng JavaScript. Mọi nền tảng.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Xây dựng cho web, iOS, Android, macOS, Windows và Linux. Phát hành lên các cửa hàng ứng dụng. Khi JavaScript chưa đủ, hãy dùng thư viện C++ và Rust.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: Một ứng dụng JavaScript. Mọi nền tảng.',
     'Skip to content': 'Chuyển đến nội dung',
     'Search the site': 'Tìm kiếm trên trang',
     'Search (⌘K)': 'Tìm kiếm (⌘K)',
@@ -60,11 +60,11 @@ export default {
     'Read the instructions': 'Đọc hướng dẫn',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Đọc và làm theo hướng dẫn tại {url} để thêm crossbind vào dự án này.',
-    'The app platform\nfor the agent\u00a0era': 'Nền tảng ứng dụng\nthời AI\u00a0agent',
-    'Build and ship JavaScript apps for web, mobile and desktop.':
-        'Xây dựng và phát hành ứng dụng JavaScript cho web, di động và desktop.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Thêm C++ và Rust khi cần. Với extension, bạn có thể kết nối công cụ bên thứ ba và phát hành lên các cửa hàng ứng dụng.',
+    'One JavaScript app.\nEvery platform.': 'Một ứng dụng JavaScript.\nMọi nền tảng.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Xây dựng cho web, iOS, Android, macOS, Windows và Linux. Phát hành lên các cửa hàng ứng dụng.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Khi JavaScript chưa đủ, hãy dùng thư viện C++ và Rust.',
     'Package manager': 'Trình quản lý package',
     Files: 'File',
     'Try in Playground': 'Thử trong Playground',

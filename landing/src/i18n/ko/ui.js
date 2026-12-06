@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · 에이전트 시대를 위한 앱 플랫폼',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        '웹, 모바일, 데스크톱용 JavaScript 앱을 만들고 출시하세요. 필요하면 C++와 Rust를 추가하세요. 확장으로 서드 파티 도구를 연결하고 앱 스토어에 게시할 수 있습니다.',
-    'crossbind: the app platform for the agent era': 'crossbind: 에이전트 시대를 위한 앱 플랫폼',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · 하나의 JavaScript 앱. 모든 플랫폼.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        '웹, iOS, Android, macOS, Windows, Linux용으로 만드세요. 앱 스토어에 게시하세요. JavaScript로 부족할 때는 C++와 Rust 라이브러리를 사용하세요.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: 하나의 JavaScript 앱. 모든 플랫폼.',
     'Skip to content': '본문으로 건너뛰기',
     'Search the site': '사이트 검색',
     'Search (⌘K)': '검색(⌘K)',
@@ -60,10 +60,10 @@ export default {
     'Read the instructions': '안내 읽기',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '{url}에 있는 안내를 읽고 그대로 따라서 이 프로젝트에 crossbind를 추가해 줘.',
-    'The app platform\nfor the agent\u00a0era': '에이전트 시대를\u00a0위한\n앱\u00a0플랫폼',
-    'Build and ship JavaScript apps for web, mobile and desktop.': '웹, 모바일, 데스크톱용 JavaScript 앱을 만들고 출시하세요.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        '필요하면 C++와 Rust를 추가하세요. 확장으로 서드 파티 도구를 연결하고 앱 스토어에 게시할 수 있습니다.',
+    'One JavaScript app.\nEvery platform.': '하나의 JavaScript 앱.\n모든 플랫폼.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        '웹, iOS, Android, macOS, Windows, Linux용으로 만드세요. 앱 스토어에 게시하세요.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.": 'JavaScript로 부족할 때는 C++와 Rust 라이브러리를 사용하세요.',
     'Package manager': '패키지 관리자',
     Files: '파일',
     'Try in Playground': '플레이그라운드에서 해 보기',

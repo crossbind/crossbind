@@ -262,9 +262,8 @@ for (const [code, language] of [['de', 'German'], ['es', 'Spanish'], ['fr', 'Fre
     test(`the ${language} headline, page title, description and share image text say the same thing`, () => {
         const messages = catalogOf(code).messages;
         const headline = messages[HERO_HEADLINE].replace(/\s/g, ' ');
-        const sentence = `${headline.charAt(0).toLocaleLowerCase(code)}${headline.slice(1)}`;
-        assert.equal(messages[SITE_TITLE], `crossbind · ${sentence}`);
-        assert.equal(messages[OG_IMAGE_ALT], `crossbind${code === 'fr' ? '\u00a0' : ''}: ${sentence}`);
+        assert.equal(messages[SITE_TITLE], `crossbind · ${headline}`);
+        assert.equal(messages[OG_IMAGE_ALT], `crossbind${code === 'fr' ? '\u00a0' : ''}: ${headline}`);
         assert.equal(messages[SITE_DESCRIPTION], HERO_LEDE.map((line) => messages[line]).join(' '));
     });
 }

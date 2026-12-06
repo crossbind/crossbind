@@ -65,14 +65,12 @@ of finished translations).
   (`separatorsOf` in src/i18n/index.js).
 - Geist's Vietnamese subset (Sans and Mono) is self-hosted in src/fonts.css with its unicode-range, so a page fetches it
   only where it shows Vietnamese letters (ă, ơ, ư, đ and the tone marks of U+1EA0–1EF9), about 4 kB a weight.
-- The headline is "Nền tảng ứng dụng\nthời AI agent", its last two words held together with a no-break space (U+00A0,
-  which the catalog shows as its escape), chosen by the maintainer on 4 Dec 2026. Thời before a noun is how a Vietnamese
-  headline says an era ("… thời AI"), and AI agent how Vietnamese technology writing names an agent. Its one line runs
-  511 px at 36 px in Geist 600, the English 539, and it takes the English's lines at the eight widths
-  `check-overflow.mjs` measures: two at 320, 375 and 1280 px, one at 768, 1024, 1366, 1440 and 1920 px. "… cho kỷ
-  nguyên AI agent" (680 px) took a line more at six of them, "… cho thời đại AI agent" (633 px) at five. The page title
-  and the share image's text read it with its first letter in lower case: "crossbind · nền tảng ứng dụng thời AI agent",
-  "crossbind: nền tảng ứng dụng thời AI agent".
+- The headline is "Một ứng dụng JavaScript.\nMọi nền tảng.": two sentences, as the English's, the line break where the
+  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Một ứng dụng
+  JavaScript. Mọi nền tảng.", "crossbind: Một ứng dụng JavaScript. Mọi nền tảng."
 - Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
 - A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threading/)".
 - The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its
@@ -92,7 +90,6 @@ as it is, in Vietnamese word order.
 |---|---|
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
 | agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
-| agent era | thời AI agent: "Nền tảng ứng dụng thời AI agent" |
 | amplification (XML entities) | khuếch đại: "giới hạn khuếch đại" |
 | app | ứng dụng (Microsoft, Vue) |
 | app store | cửa hàng ứng dụng; a store by its name: App Store, Google Play, Microsoft Store |

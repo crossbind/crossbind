@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · platforma aplikacji na erę agentów',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Twórz i publikuj aplikacje JavaScript: webowe, mobilne i desktopowe. Dodaj kod C++ i Rust w razie potrzeby. Rozszerzenia pozwalają podłączać narzędzia zewnętrzne i publikować w sklepach z aplikacjami.',
-    'crossbind: the app platform for the agent era': 'crossbind: platforma aplikacji na erę agentów',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · Jedna aplikacja JavaScript. Każda platforma.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Twórz aplikacje na web, iOS, Androida, macOS, Windows i Linuksa. Publikuj w sklepach z aplikacjami. Gdy JavaScript nie wystarcza, używaj bibliotek C++ i Rust.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: Jedna aplikacja JavaScript. Każda platforma.',
     'Skip to content': 'Przejdź do treści',
     'Search the site': 'Przeszukaj witrynę',
     'Search (⌘K)': 'Szukaj (⌘K)',
@@ -61,11 +61,11 @@ export default {
     'Read the instructions': 'Przeczytaj instrukcje',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Pobierz instrukcje spod adresu {url} i wykonaj je, aby dodać platformę crossbind do tego projektu.',
-    'The app platform\nfor the agent\u00a0era': 'Platforma aplikacji\nna erę\u00a0agentów',
-    'Build and ship JavaScript apps for web, mobile and desktop.':
-        'Twórz i publikuj aplikacje JavaScript: webowe, mobilne i desktopowe.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Dodaj kod C++ i Rust w razie potrzeby. Rozszerzenia pozwalają podłączać narzędzia zewnętrzne i publikować w sklepach z aplikacjami.',
+    'One JavaScript app.\nEvery platform.': 'Jedna aplikacja JavaScript.\nKażda platforma.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Twórz aplikacje na web, iOS, Androida, macOS, Windows i Linuksa. Publikuj w sklepach z aplikacjami.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Gdy JavaScript nie wystarcza, używaj bibliotek C++ i Rust.',
     'Package manager': 'Menedżer pakietów',
     Files: 'Pliki',
     'Try in Playground': 'Wypróbuj w Piaskownicy',

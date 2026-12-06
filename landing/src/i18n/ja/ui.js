@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · エージェント時代のアプリ基盤',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'JavaScript アプリを作り、Web、モバイル、デスクトップにリリースできます。必要に応じて C++ と Rust を加えられます。拡張機能を使えば、サードパーティのツールと連携し、アプリストアで公開できます。',
-    'crossbind: the app platform for the agent era': 'crossbind：エージェント時代のアプリ基盤',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · ひとつの JavaScript アプリ。あらゆる環境へ。',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Web、iOS、Android、macOS、Windows、Linux 向けに作れます。アプリストアで公開できます。JavaScript で足りないときは、C++ と Rust のライブラリを使えます。',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind：ひとつの JavaScript アプリ。あらゆる環境へ。',
     'Skip to content': 'コンテンツにスキップ',
     'Search the site': 'サイト内を検索',
     'Search (⌘K)': '検索（⌘K）',
@@ -60,10 +60,11 @@ export default {
     'Read the instructions': '手順を読む',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '{url} の手順を読み込み、それに従ってこのプロジェクトに crossbind を追加してください。',
-    'The app platform\nfor the agent\u00a0era': 'エージェント時代の\nアプリ基盤',
-    'Build and ship JavaScript apps for web, mobile and desktop.': 'JavaScript アプリを\n作り、\nWeb、\nモバイル、\nデスクトップに\nリリースできます。',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        '必要に\n応じて\n C++ と\n Rust を\n加えられます。\n拡張機能を\n使えば、\nサードパーティの\nツールと\n連携し、\nアプリストアで\n公開できます。',
+    'One JavaScript app.\nEvery platform.': 'ひとつの JavaScript アプリ。\nあらゆる環境へ。',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Web、\niOS、\nAndroid、\nmacOS、\nWindows、\nLinux 向けに\n作れます。\nアプリストアで\n公開できます。',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'JavaScript で\n足りない\nときは、\nC++ と\n Rust の\nライブラリを\n使えます。',
     'Package manager': 'パッケージマネージャー',
     Files: 'ファイル',
     'Try in Playground': 'プレイグラウンドで試す',
