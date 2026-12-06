@@ -8,6 +8,8 @@ export default {
     'What it needs': 'ما يحتاج إليه',
     'Before the build, which takes minutes, the upload checks that it has:':
         'قبل البناء، الذي يستغرق دقائق، يتحقق أمر الرفع من وجود:',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'ملحق المتجر، الذي يثبّته `crossbind add @crossbind/extension-google-play` ويدرجه؛',
     '`app.id`, the package name, which Play keeps for good;': '`app.id`، اسم الحزمة، الذي يحتفظ به Play إلى الأبد؛',
     'an [upload key](#upload-key);': '[مفتاح الرفع](#upload-key)؛',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':

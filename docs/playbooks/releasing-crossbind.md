@@ -152,7 +152,8 @@ writes their translations back with that hash ([`adding-a-site-language.md`](./a
 The release commit supplies the remaining canonical identities:
 
 - Package/version: `core/crossbind/package.json`.
-- Toolchain image digests: `core/crossbind/src/assets/toolchain-digests.json`.
+- Toolchain image digests: `core/crossbind/src/assets/toolchain-digests.json` (the Rust tool images'
+  are `extensions/rust/src/toolchain-digests.json`, which ships in `@crossbind/extension-rust`).
 - Git tag: `crossbind@<version>`.
 - GitHub Release title: `v<version>`.
 - Manifest schema: `releases/crossbind/manifest.schema.json`.
@@ -338,5 +339,6 @@ site from beta to stable is one deliberate change: set `channel: 'stable'` in
 fixture build (`CROSSBIND_SITE_RELEASE_FIXTURE`) is marked as such and refused by the deploy step.
 
 Toolchain image versions and digests remain canonical only in
-`core/crossbind/src/assets/toolchain-digests.json`; the npm train never republishes Docker images or
+`core/crossbind/src/assets/toolchain-digests.json` and, for the Rust tool images,
+`extensions/rust/src/toolchain-digests.json`; the npm train never republishes Docker images or
 duplicates their digest values.

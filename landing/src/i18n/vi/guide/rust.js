@@ -8,16 +8,16 @@ export default {
     Setup: 'Thiết lập',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         'Với runner Docker mặc định, các bản build cho web, Android, Linux và Windows không cần Rust trên máy của bạn: cargo chạy trong image toolchain. Bản build iOS và macOS chạy cargo trên máy Mac của bạn, như mọi bản build dưới `RUNNER=LOCAL`, nên chúng cần `cargo` và các target của nền tảng. Code không thay đổi thì không build lại.',
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        'Tầng binding là một dev dependency. Các plugin Vite, Rollup, Webpack và React Native đã mang theo nó, nên phần lớn dự án đã có sẵn:',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'Extension của Rust là một package, được `crossbind add` cài và khai báo trong cấu hình của bạn:',
     'Two limits': 'Hai giới hạn',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'` bỏ qua Rust: chưa có target Rust `wasm32-wasip3`. Và dưới `RUNNER=LOCAL`, runtime wasm `mt` cần một std được build với atomics: với `rustc` được ghim, crossbind tải về một bản; với bất kỳ phiên bản nào khác, nó build lại std trên nightly, việc này cần chạy `rustup toolchain install nightly --component rust-src` một lần.",
     'Import a .rs file': 'Import một file .rs',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         'Viết Rust bên cạnh code C++ trong `src/native` và import file như một file header:',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        'Bridge đọc các mục công khai của file đó. Các crate mà file dùng được đặt trong `packages.cargo` của `crossbind.config.js`, cũng chính map cho phép bạn import trực tiếp một crate ([crates.io](/guide/crates-io/)):',
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        'Cầu nối đọc các mục public của file đó. Các crate mà file dùng được đặt trong `cargo({ … })`, thứ mang theo Rust và cũng là lời gọi cho phép bạn import trực tiếp một crate ([crates.io](/guide/crates-io/)):',
     'What plain Rust maps to': 'Rust thuần được ánh xạ sang gì',
     JavaScript: 'JavaScript',
     '`struct` + `impl` methods': '`struct` + các phương thức `impl`',

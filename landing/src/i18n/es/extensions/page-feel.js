@@ -39,6 +39,6 @@ export default {
     Platforms: 'Plataformas',
     'macOS, iOS, Android, Linux and Windows.': 'macOS, iOS, Android, Linux y Windows.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `app: { without: ['page-feel'] }` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
-        "Tiene el rol `page-feel`. Una extensión con `replaces: 'page-feel'` lo asume; `app: { without: ['page-feel'] }` en `crossbind.config.js` la omite, y la página se comporta como en un navegador.",
+    "It holds the role `page-feel`. An extension with `replaces: 'page-feel'` takes it; `without: ['page-feel']` in `crossbind.config.js` leaves it out, and the page behaves as in a browser.":
+        "Tiene el rol `page-feel`. Una extensión con `replaces: 'page-feel'` lo asume; `without: ['page-feel']` en `crossbind.config.js` la omite, y la página se comporta como en un navegador.",
 };

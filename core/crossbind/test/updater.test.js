@@ -32,15 +32,17 @@ function folder() {
     return root;
 }
 
-// The api of a build of an app whose app.updater checks updates with publicKey, where a publisher's build made these changes.
+// The api of a build of an app whose updater({ url, publicKey }) checks updates with publicKey, which leaves out what without
+// names, where a publisher's build made these changes.
 const apiOf = ({
-    platform = 'linux', publicKey, version = '1.2.0', changes = null,
+    platform = 'linux', publicKey, version = '1.2.0', changes = null, without = [],
 } = {}) => ({
     platform,
     run,
     project: { name: 'demo' },
     publisherChanges: changes,
-    config: { app: publicKey ? { updater: { url: URL, publicKey } } : {} },
+    config: { app: {}, without },
+    parametersOf: (name) => (name === 'updater' && publicKey ? { url: URL, publicKey } : null),
     app: { id: 'dev.crossbind.demo', version },
 });
 
@@ -67,26 +69,17 @@ describe("a desktop app's update key", () => {
         expect(updaterSigning(apiOf({ publicKey: newUpdaterKey().publicKey }), {})).toBeNull();
     });
 
-    test('names app.without where it leaves out the installer an update comes from', () => {
+    test('names without where it leaves out the installer an update comes from', () => {
         const { publicKey } = newUpdaterKey();
-        const api = apiOf({ publicKey });
-        const leaving = { ...api, config: { app: { ...api.config.app, without: ['tar-gz'] } } };
-        expect(() => checkUpdate(leaving, { installers: ['deb', 'updater'] })).toThrow('which app.without leaves out: take tar-gz out of it, or remove app.updater.');
+        expect(() => checkUpdate(apiOf({ publicKey, without: ['tar-gz'] }), { installers: ['deb', 'updater'] }))
+            .toThrow('which without leaves out: take tar-gz out of it, or updater out of extensions.');
     });
 
-    test("signs nothing where a publisher's build removed app.updater", () => {
-        const { privateKey } = newUpdaterKey();
-        const env = { [UPDATER_KEY]: privateKey };
-        expect(updaterSigning(apiOf({ changes: { app: { updater: null } } }), env)).toBeNull();
-        expect(updaterSigning(apiOf({ changes: { app: null } }), env)).toBeNull();
-        expect(() => updaterSigning(apiOf({ changes: { app: { name: 'Store' } } }), env)).toThrow('crossbind.config.js has no app.updater');
-    });
-
-    test('is refused without app.updater, when it is no key, and when app.updater.publicKey is not its public half', () => {
+    test('is refused where updater() names no url and publicKey, when it is no key, and when it is not their public half', () => {
         const { publicKey, privateKey } = newUpdaterKey();
-        expect(() => updaterSigning(apiOf(), { [UPDATER_KEY]: privateKey })).toThrow('crossbind.config.js has no app.updater');
+        expect(() => updaterSigning(apiOf(), { [UPDATER_KEY]: privateKey })).toThrow('updater() in crossbind.config.js names no url and publicKey');
         expect(() => updaterSigning(apiOf({ publicKey }), { [UPDATER_KEY]: Buffer.from('short').toString('base64') })).toThrow('is no Ed25519 private key');
-        expect(() => updaterSigning(apiOf({ publicKey }), { [UPDATER_KEY]: newUpdaterKey().privateKey })).toThrow('is not the private key of app.updater.publicKey');
+        expect(() => updaterSigning(apiOf({ publicKey }), { [UPDATER_KEY]: newUpdaterKey().privateKey })).toThrow("is not the private key of updater's publicKey");
     });
 });
 
@@ -152,8 +145,8 @@ describe("a desktop app's update", () => {
 
     test('stops a build whose installers leave out the one a Linux or Windows app updates itself from, saying who left it out', () => {
         const { publicKey } = newUpdaterKey();
-        expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'updater'] })).toThrow('which app.installers leaves out: list tar-gz in it, or remove app.updater.');
-        expect(() => checkUpdate(apiOf({ publicKey, platform: 'windows' }), { installers: ['zip'] })).toThrow('a Windows app with app.updater updates itself from what its nsis installer makes');
+        expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'updater'] })).toThrow('which app.installers leaves out: list tar-gz in it, or take updater out of extensions.');
+        expect(() => checkUpdate(apiOf({ publicKey, platform: 'windows' }), { installers: ['zip'] })).toThrow('a Windows app that lists updater() updates itself from what its nsis installer makes');
         expect(() => checkUpdate(apiOf({ publicKey, changes: { app: { installers: ['deb'] } } }), { installers: ['deb'] })).toThrow("which the publisher's build leaves out of app.installers");
         expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'tar-gz'] })).not.toThrow();
         expect(() => checkUpdate(apiOf({ publicKey, platform: 'macos' }), { installers: [] })).not.toThrow();
@@ -162,12 +155,14 @@ describe("a desktop app's update", () => {
 });
 
 describe("a desktop app's updater", () => {
-    // The api of an app with this app section and package.json's version, named demo-app or as it says.
-    const config = (app = {}, version = '1.2.3', name = 'demo-app') => ({ config: { app }, project: { name }, app: { version } });
+    // The api of an app whose updater() took these parameters, with package.json's version, named demo-app or as it says.
+    const config = ({ updater } = {}, version = '1.2.3', name = 'demo-app') => ({
+        parametersOf: (other) => (other === 'updater' && updater !== undefined ? updater : null), project: { name }, app: { version },
+    });
     const publicKey = Buffer.alloc(32, 7).toString('base64');
     const url = 'https://example.com/updates/demo-app-{platform}-{arch}.update.json';
 
-    test('is none without app.updater', () => {
+    test('is none where the app lists no updater({ url, publicKey })', () => {
         expect(appUpdater(config())).toBeNull();
     });
 
@@ -207,8 +202,8 @@ describe("a desktop app's updater", () => {
 
     test('refuses an option it does not take', () => {
         expect(() => appUpdater(config({ updater: { url, publicKey, interval: 60 } }))).toThrow('interval is none of them');
-        expect(() => appUpdater(config({ updater: url }))).toThrow('is no object of url and publicKey');
-        expect(() => appUpdater(config({ updater: null }))).toThrow('is no object of url and publicKey');
+        expect(() => appUpdater(config({ updater: url }))).toThrow('takes no object of url and publicKey');
+        expect(() => appUpdater(config({ updater: [url] }))).toThrow('takes no object of url and publicKey');
     });
 
     test('needs a semver version in package.json to tell a newer one by', () => {

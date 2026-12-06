@@ -55,6 +55,7 @@ export default {
         {
             type: 'ul',
             items: [
+                "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;",
                 "`app.id`, the package name, which Play keeps for good;",
                 'an [upload key](#upload-key);',
                 'credentials Play takes uploads with, from a [sign-in](#sign-in);',

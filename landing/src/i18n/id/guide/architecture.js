@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'mesin host',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'toolchain cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'Image alat Rust di samping image platform; host untuk iOS dan macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; di Mac, toolchain cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker tidak melihat apa pun di atas folder proyek; di monorepo, atur `paths.base` ([Konfigurasi](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Cache dan build ulang',
@@ -65,8 +66,8 @@ export default {
         'Persempit target yang dibangun: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flag dan data per target, secara deklaratif: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Untuk seluruh proyek: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'Seluruh proyek: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Pembuatan paket: hook `crossbind.build.js` (pengambilan sumber, patch, parameter build, pustaka tambahan).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

@@ -55,7 +55,7 @@ beforeEach(() => {
     libdir = path.join(work, 'dist/prebuilt/wasm');
     holder.config = {
         paths: { project: work },
-        export: { type: 'cargo', libName: ['demo'] },
+        export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo'] },
         general: { name: 'demo' },
         system: { RUNNER: 'LOCAL' },
     };

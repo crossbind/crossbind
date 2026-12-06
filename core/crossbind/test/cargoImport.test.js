@@ -69,7 +69,7 @@ describe('getDependFilePath for cargo imports', () => {
 
     test('a module of an undeclared crate is refused like the crate itself', async () => {
         const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-        expect(() => getDependFilePath('cargo:uuid/fmt')).toThrow(/add 'uuid' to packages\.cargo/);
+        expect(() => getDependFilePath('cargo:uuid/fmt')).toThrow(/add 'uuid' to cargo\(\{ … \}\)/);
     });
 
     test('a module path that could leave the marker directory is refused', async () => {

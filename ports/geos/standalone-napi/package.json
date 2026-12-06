@@ -44,7 +44,8 @@
         "@crossbind/port-geos-darwin": "workspace:^",
         "@crossbind/port-geos-linux": "workspace:^",
         "@crossbind/port-geos-linuxmusl": "workspace:^",
-        "@crossbind/port-geos-win32": "workspace:^"
+        "@crossbind/port-geos-win32": "workspace:^",
+        "@crossbind/port-geos": "workspace:^"
     },
     "keywords": [
         "geos",

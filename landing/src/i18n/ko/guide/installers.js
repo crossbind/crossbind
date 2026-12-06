@@ -28,8 +28,8 @@ export default {
     'Choosing installers': '설치 프로그램 고르기',
     'A build runs every installer of its platform, unless `app.installers` names the ones to run:':
         '`app.installers`가 실행할 것을 지정하지 않으면 빌드는 해당 플랫폼의 모든 설치 프로그램을 실행합니다.',
-    "That ships only a disk image and a Debian package. With `app.updater`, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        '그러면 디스크 이미지와 Debian 패키지만 배포합니다. `app.updater`를 쓴다면 Linux용 `tar-gz`와 Windows용 `nsis`를 유지하세요. 이 둘이 앱의 [업데이트](/guide/updates/)를 담습니다. 각 설치 프로그램은 [확장](/guide/extensions/)이므로, 직접 만든 확장으로 AppImage 같은 형식을 추가할 수 있습니다.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
+        '이렇게 하면 디스크 이미지와 Debian 패키지만 배포됩니다. 업데이터가 나열되어 있으면 Linux용 `tar-gz`와 Windows용 `nsis`를 남겨 두세요. 앱의 [업데이트](/guide/updates/)를 실어 나르는 것이 이 둘입니다. 각 설치 프로그램은 [확장](/guide/extensions/)이므로, 직접 만든 확장으로 AppImage 같은 형식을 추가할 수 있습니다.',
     'Signing a macOS app': 'macOS 앱 서명하기',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         '키가 없으면 빌드는 macOS 앱에 애드혹 서명을 하며, 앱은 빌드한 Mac에서만 열립니다. Developer ID 인증서가 있으면 빌드는 강화된 런타임으로 앱에 서명합니다. App Store Connect API 키도 있으면 Apple이 앱을 공증하고, 빌드는 디스크 이미지를 만들기 전에 티켓을 앱에 붙이므로(staple) 앱이 오프라인에서도 모든 Mac에서 열립니다. 디스크 이미지 자체는 서명하지 않은 채로 둡니다.',

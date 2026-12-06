@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '或者，給擴充功能取一個和某個預設擴充功能（`page-*` 除外）相同的名稱：它會完全取代那個預設擴充功能，並發出警告。取代商店或安裝程式就是用這個方式，例如使用名為 `google-play`、`dmg` 等的擴充功能。',
     'Leave one out': '移除擴充功能',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "它的原生程式碼、指令、商店和安裝程式都會一起移除。沒有任何擴充功能能執行的設定會讓建置停止：在設定了 `app.updater` 的同時使用 `without: ['updater']` 會產生錯誤。若只想執行部分安裝程式，請在 `app.installers` 中列出它們。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "它的原生程式碼、指令、商店和安裝程式都會一起移除。沒有任何擴充功能能執行的設定會讓建置停止：在設定了 `app.urlSchemes` 的同時使用 `without: ['links']` 會產生錯誤。若只想執行部分安裝程式，請在 `app.installers` 中列出它們。",
     'Write one': '撰寫擴充功能',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '範本就是上面的擴充功能，改個名字就能使用；[操作手冊](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md)會帶你從命名一路走到發布。發布時請加上 npm 關鍵字 `crossbind-extension`，讓其他人能[找到它](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)。',
@@ -46,8 +46,8 @@ export default {
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '新增的內容會提高最新的版本號，為舊版本撰寫的擴充功能仍可繼續建置。破壞性變更也會提高最舊的版本號：在 crossbind 2.0.0 之前，它可能出現在任何版本中，並在版本資訊中標示為破壞性變更；從 2.0.0 起，只會出現在主要版本中。',
     'Good to know': '值得了解',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**有些擴充功能只在需要時才會加入。**更新程式以及開啟應用程式的擴充功能（例如 `links` 和 `files`），除非設定中要求，否則不會進入建置。',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**有些只在需要時才加入。** 會開啟應用程式的擴充功能，例如 `links` 和 `files`，除非設定要求，否則不會進入建置；更新程式、商店、快速動作和 Handoff 只有在你加入後才會加入。',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         '**留在宿主中的部分。**視窗、應用程式的資料夾、結束、事件、依名稱呼叫，以及把連結和檔案交給負責它們的處理者：頁面透過 `crossbind/app/core` 使用這些功能，所有擴充功能都建立在它之上。',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

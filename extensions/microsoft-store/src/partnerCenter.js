@@ -116,7 +116,7 @@ export function partnerCenterCaller(credentials) {
     };
 }
 
-// The app Partner Center knows by its package's identity name, as app.windows.msix names it, or null.
+// The app Partner Center knows by its package's identity name, as msix() names it, or null.
 export async function storeApp(call, identityName) {
     for (let skip = 0; ; skip += APPS_PAGE) {
         const { value = [], totalCount = Infinity } = await call('GET', `applications?$top=${APPS_PAGE}&$skip=${skip}`);

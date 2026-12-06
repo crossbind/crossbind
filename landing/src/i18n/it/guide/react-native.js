@@ -8,8 +8,8 @@ export default {
     'Set up': 'Configurazione',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Installa i pacchetti runtime come dipendenze, così React Native li collega automaticamente (autolinking), e `crossbind` come dipendenza di sviluppo.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Le build Android richiedono Docker o un [runner remoto](/guide/remote-builds/); le build iOS girano sul Mac. Entrambe richiedono gli strumenti per il mobile indicati in [Prerequisiti](/guide/quick-start/#prerequisites). Aggiungi un `crossbind.config.mjs` nella radice del progetto; un port richiede i suoi pacchetti `-android` e `-ios`, entrambi installati ed elencati:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Le build Android richiedono Docker o un [runner remoto](/guide/remote-builds/); le build iOS girano sul Mac. Entrambe richiedono gli strumenti mobile dei [Prerequisiti](/guide/quick-start/#prerequisites). Aggiungi un `crossbind.config.mjs` nella radice del progetto; `crossbind add @crossbind/port-zlib` installa un port con i suoi pacchetti `-android` e `-ios` e lo elenca:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'Il tuo C++ va in `src/native`. Importa il suo file di intestazione da un componente e chiamalo quando `initNative()` si risolve (`Native` è una classe in `src/native/native.h`):',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Le librerie iOS si compilano sul Mac stesso, con l’Xcode in `/Applications/Xcode.app`, per iOS 15.1 e versioni successive. Installa i pod, poi esegui l’app:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install` compila il tuo C++ nel pod `react-native-crossbind`, e una fase di build `crossbind` ricompila ciò che è cambiato prima di ogni build Xcode. Esegui di nuovo `pod install` quando cambia `packages.conan`.',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install` compila il tuo C++ nel pod `react-native-crossbind`, e una fase di build `crossbind` ricompila ciò che è cambiato prima di ogni build Xcode. Esegui di nuovo `pod install` quando cambia `conan({ … })`.',
     'Xcode cannot find Node.js': 'Xcode non trova Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         'La fase di build `crossbind` esegue `node` per nome, dall’ambiente di Xcode invece che da quello della tua shell. Se lì non viene trovato, crea una volta un collegamento: `ln -s $(which node) /usr/local/bin/node`.',

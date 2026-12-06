@@ -1,11 +1,9 @@
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
 import reactNative from '@crossbind/extension-react-native/crossbind.extension.js';
 
 export default {
-    dependencies: [
-        Matrix,
-    ],
     extensions: [
+        matrix(),
         reactNative(),
     ],
     paths: {

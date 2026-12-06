@@ -36,8 +36,8 @@ export default {
         'Ya da bir uzantıya `page-*` dışındaki bir varsayılanın adını verin: bir uyarıyla birlikte o varsayılanın yerini tamamen alır. Bir mağazayı ya da bir yükleyiciyi `google-play`, `dmg` gibi adlara sahip bir uzantıyla değiştirmenin yolu budur.',
     'Leave one out':
         'Dışarıda bırakın',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "Native kodu, komutları, mağazaları ve yükleyicileri de onunla gider. Hiçbir şeyin karşılamayacağı bir ayar derlemeyi durdurur: `app.updater` yanındaki `without: ['updater']` bir hatadır. Yükleyicilerin yalnızca bazılarını çalıştırmak için onları `app.installers` içinde listeleyin.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "Native kodu, komutları, mağazaları ve yükleyicileri de onunla gider. Hiçbir şeyin karşılamayacağı bir ayar derlemeyi durdurur: `app.urlSchemes` yanındaki `without: ['links']` bir hatadır. Yükleyicilerin yalnızca bazılarını çalıştırmak için onları `app.installers` içinde listeleyin.",
     'Write one':
         'Yazın',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
@@ -60,8 +60,8 @@ export default {
         "Eklemeler en yeni sürümü yükseltir; eski sürümler için yazılmış uzantılar derlenmeye devam eder. Geriye uyumsuz bir değişiklik en eski sürümü de yükseltir: crossbind 2.0.0'a kadar, sürüm notlarında geriye uyumsuz olarak işaretlenmiş şekilde herhangi bir sürümde gelebilir; 2.0.0'dan sonra yalnızca bir ana sürümde.",
     'Good to know':
         'Bilmekte yarar var',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**Bazıları yalnızca istendiğinde girer.** Güncelleyici ile `links` ve `files` gibi uygulamayı açanlar, yapılandırma onları istemedikçe derlemenin dışında kalır.',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**Bazıları yalnızca istendiğinde girer.** `links` ve `files` gibi uygulamayı açanlar, yapılandırma onları istemedikçe derlemenin dışında kalır; güncelleyici, mağazalar, hızlı eylemler ve Handoff ise ancak siz onları eklediğinizde girer.',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         "**Host'ta kalanlar.** Pencereler, uygulamanın klasörleri, çıkış, olaylar, adla yapılan çağrılar ve bağlantılarla dosyaları sahiplerine iletmek: sayfanın bundan aldığı `crossbind/app/core` modülüdür ve her uzantı onun üzerine kurulur.",
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

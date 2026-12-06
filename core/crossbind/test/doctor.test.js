@@ -1,10 +1,24 @@
 import { describe, test, expect } from 'vitest';
-import { extensionLines } from '../src/actions/doctor.js';
+import { doctorApi, extensionLines } from '../src/actions/doctor.js';
 
 const API = Object.freeze({ project: { root: '/app', name: 'demo' } });
 const linesOf = (doctor) => extensionLines({ name: 'acme', doctor }, API);
 
 describe("an extension's doctor", () => {
+    test('reads the project, its export and what the graph declares to the extension alone', () => {
+        const config = { paths: { project: '/app' }, general: { name: 'demo' }, packages: { conan: { zlib: { version: '1.3.2', options: {} } } } };
+        const options = { exportOf: () => ({ general: { name: 'demo' } }), runner: 'LOCAL', platforms: ['ios'] };
+
+        expect(doctorApi(config, options, 'conan')).toEqual({
+            project: { root: '/app', name: 'demo' },
+            config: { general: { name: 'demo' } },
+            packages: { zlib: { version: '1.3.2', options: {} } },
+            runner: 'LOCAL',
+            platforms: ['ios'],
+        });
+        expect(doctorApi(config, options, 'vite').packages).toEqual({});
+    });
+
     test('gives lines that crossbind doctor shows under its name, each at its level', async () => {
         const lines = await linesOf(async (api) => [{ ok: `ready for ${api.project.name}` }, { warn: 'crossbind: slow' }, { fail: 'no acme-tool' }]);
         expect(lines).toEqual([

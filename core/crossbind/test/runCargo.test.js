@@ -41,8 +41,8 @@ async function importFresh() {
 
 const envOf = (spawnSync) => spawnSync.mock.calls[0][2].env;
 
-// The Rust tool images the digest table pins, which a containerized cargo step mounts at TOOL_ROOT.
-const TABLE = JSON.parse(fs.readFileSync(new URL('../src/assets/toolchain-digests.json', import.meta.url), 'utf8'));
+// The Rust tool images Rust's digest table pins, which a containerized cargo step mounts at TOOL_ROOT.
+const TABLE = JSON.parse(fs.readFileSync(new URL('../../../extensions/rust/src/toolchain-digests.json', import.meta.url), 'utf8'));
 const pinnedTool = (name, arch) => `${TABLE.registry}/${name}@${TABLE.images[name].platforms[`linux/${arch}`]}`;
 const TOOL_ROOT = '/opt/crossbind/tools/rust/rust';
 const TOOL_BIN = `${TOOL_ROOT}/toolchain/bin`;

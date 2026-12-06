@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
 import findFiles from '../utils/findFiles.js';
+import { withoutLanguageFiles } from '../utils/languages.js';
 import writeIfChanged from '../utils/writeIfChanged.js';
 import { parseCppSurface, emitCppDts } from '../utils/cppDts.js';
 import logger from '../utils/logger.js';
@@ -24,7 +25,7 @@ export function packageTypesPath(projectDir, dtsFile) {
 export default function buildTypes() {
     if (state.config.types !== true) return;
     const exts = state.config.ext.header.join(',');
-    const headers = [...new Set(state.config.paths.header.flatMap((dir) => findFiles(`${dir}/**/*.{${exts}}`)))].sort();
+    const headers = withoutLanguageFiles([...new Set(state.config.paths.header.flatMap((dir) => findFiles(`${dir}/**/*.{${exts}}`)))].sort());
     if (headers.length === 0) return;
 
     const combined = headers.map((h) => fs.readFileSync(h, 'utf8')).join('\n');

@@ -2,7 +2,7 @@ export default {
     slug: 'crates-io',
     title: 'crates.io',
     description: 'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.',
-    lede: "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.",
+    lede: "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.",
     blocks: [
         { type: 'h2', id: 'requirement', text: 'What you need' },
         {
@@ -13,18 +13,20 @@ export default {
         { type: 'h2', id: 'declare', text: 'Declare the crate' },
         {
             type: 'p',
-            text: 'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.',
+            text: '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.',
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
-    packages: {
-        cargo: {
-            uuid: '{ version = "1", features = ["v4"] }',
+            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+
+export default {
+    extensions: [
+        cargo({
+            uuid: { version: '1', features: ['v4'] },
             semver: '1',
-        },
-    },
+        }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
@@ -43,7 +45,7 @@ const matches = VersionReq.parse('^1.2').matches(Version.parse('1.4.0'));`,
         },
         {
             type: 'p',
-            text: 'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.',
+            text: 'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.',
         },
         {
             type: 'p',
@@ -61,7 +63,7 @@ const matches = VersionReq.parse('^1.2').matches(Version.parse('1.4.0'));`,
         {
             type: 'code',
             file: 'src/index.mjs',
-            code: `// packages: { cargo: { 'xxhash-rust': '{ version = "0.8", features = ["xxh3"] }' } }
+            code: `// cargo({ 'xxhash-rust': { version: '0.8', features: ['xxh3'] } })
 import { xxh364, Xxh3 } from 'cargo:xxhash-rust/xxh3';
 
 const digest = xxh364(new TextEncoder().encode('crossbind'));`,
@@ -134,7 +136,7 @@ const digest = xxh364(new TextEncoder().encode('crossbind'));`,
             type: 'ul',
             items: [
                 'No WASI builds: there is no `wasm32-wasip3` Rust target yet.',
-                '`crossbind licenses` does not list the crates in `packages.cargo`.',
+                '`crossbind licenses` does not list the crates in `cargo({ … })`.',
                 'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.',
             ],
         },

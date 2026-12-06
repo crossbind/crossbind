@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'Ou dê a uma extensão o nome de uma padrão que não seja uma `page-*`: ela ocupa o lugar inteiro dessa padrão, com um aviso. É assim que se substitui uma loja ou um instalador, com uma extensão chamada `google-play`, `dmg` e assim por diante.',
     'Leave one out': 'Deixe uma de fora',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "O código nativo, os comandos, as lojas e os instaladores dela saem junto. Uma configuração que nada atenderia interrompe a compilação: `without: ['updater']` ao lado de `app.updater` é um erro. Para rodar só alguns instaladores, liste-os em `app.installers`.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "O código nativo, os comandos, as lojas e os instaladores dela saem junto. Uma configuração que nada atenderia interrompe a compilação: `without: ['links']` ao lado de `app.urlSchemes` é um erro. Para rodar só alguns instaladores, liste-os em `app.installers`.",
     'Write one': 'Escreva uma',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'O modelo é a extensão acima, pronta para renomear; [o playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) a leva de um nome até a publicação. Publique-a com a palavra-chave `crossbind-extension` do npm para que outras pessoas possam [encontrá-la](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
@@ -46,8 +46,8 @@ export default {
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         'Adições elevam a versão mais nova, e as extensões escritas para as mais antigas continuam compilando. Uma mudança incompatível também eleva a versão mais antiga: até o crossbind 2.0.0, ela pode vir em qualquer versão, marcada como incompatível nas notas; a partir da 2.0.0, só em uma versão major.',
     'Good to know': 'Bom saber',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**Algumas só entram quando pedidas.** O atualizador e as que abrem o app, como `links` e `files`, ficam fora de uma compilação a menos que a configuração as peça.',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**Algumas só entram quando pedidas.** As que abrem o app, como `links` e `files`, ficam fora de uma compilação a menos que a configuração as peça, e o atualizador, as lojas, as ações rápidas e o Handoff só depois que você os adiciona.',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         '**O que fica no host.** As janelas, as pastas do app, o encerramento, os eventos, as chamadas pelo nome e a entrega de links e arquivos aos donos deles: `crossbind/app/core` é o que uma página recebe disso, e toda extensão se apoia nele.',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

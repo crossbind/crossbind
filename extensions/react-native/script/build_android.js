@@ -1,8 +1,6 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { createRequire } from 'node:module';
 import {
-    state, getCmakeParameters, getParentPath, getAllBridges, languageArchives,
+    state, getCmakeParameters, getParentPath, getAllBridges, languageLink, EMBIND_ABI_DIR,
 } from './crossbind.js';
 import RNEmbind from '@crossbind/core-embind-jsi/crossbind.config.mjs';
 import RNCrossbindPluginReactNative from '../crossbind.config.mjs';
@@ -20,12 +18,10 @@ const buildTarget = resolveBuildTarget(arch, buildType);
 
 const projectPath = getParentPath(RNCrossbindPluginReactNative.paths.config);
 const RNEmbindProjectPath = getParentPath(RNEmbind.paths.config);
-// This plugin declares @crossbind/core-embind-rust, so its own require resolves it in every
-// layout (workspace link or a consumer install) - same direction rule as core-embind-jsi.
-const RNEmbindRustPath = path.dirname(fs.realpathSync(
-    createRequire(import.meta.url).resolve('@crossbind/core-embind-rust/package.json'),
-));
 
+// What the languages crossbind binds link of this target: their sources, as the flat binding ABI's adapter when one speaks
+// it, and the app's own code in them, as an imported .rs file.
+const languageLinked = languageLink(buildTarget, { config: state.config, depends: state.config.dependencyParameters.getCmakeDepends(buildTarget) });
 const bridges = getAllBridges();
 const options = {
     name: 'react-native-crossbind',
@@ -35,19 +31,18 @@ const options = {
         ...bridges,
         `${projectPath}/cpp/src/JSI_module.cpp`,
         `${RNEmbindProjectPath}/cpp/src/emscripten/bind.cpp`,
-        `${RNEmbindRustPath}/adapters/jsi.cpp`,
+        ...languageLinked.sources('native'),
     ],
     headerDirs: [
         `${projectPath}/cpp/src`,
         `${RNEmbindProjectPath}/cpp/src`,
-        `${RNEmbindRustPath}/include`,
+        `${EMBIND_ABI_DIR}/include`,
     ],
 };
 const params = getCmakeParameters(buildTarget, options);
 
-// The app's own code in a language crossbind binds, as an imported .rs file: its archives for this ABI, which CMake
-// links whole-archive (init-array survival).
-const archives = languageArchives(buildTarget, state.config);
+// Its archives for this ABI, which CMake links whole-archive (init-array survival).
+const { archives } = languageLinked;
 if (archives.length > 0) params.push(`-DCROSSBIND_LANGUAGE_LIBS=${archives.join(';')}`);
 
 // Written to a file (one parameter per line), not stdout: crossbind logging shares

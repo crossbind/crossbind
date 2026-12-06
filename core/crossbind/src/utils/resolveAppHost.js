@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import state from '../state/index.js';
-import createCompanionResolver from './resolveCompanionPackage.js';
+import createCompanionResolver, { isCompanionMissing } from './resolveCompanionPackage.js';
+import { assertCompanion } from './companions.js';
 
 const PKG = '@crossbind/core-app-host';
 
@@ -19,7 +20,9 @@ export default resolveAppHostRoot;
 // The embind runtime ships in @crossbind/core-embind-jsi, a dependency of the app host package.
 export function resolveAppEmbindJsiRoot() {
     const req = createRequire(path.join(resolveAppHostRoot(), 'package.json'));
-    return path.dirname(fs.realpathSync(req.resolve('@crossbind/core-embind-jsi/package.json')));
+    const root = path.dirname(fs.realpathSync(req.resolve('@crossbind/core-embind-jsi/package.json')));
+    assertCompanion(root);
+    return root;
 }
 
 // crossbind/app as an app's page imports it, which the app host assembles with what crossbind's own extensions give the page.
@@ -34,7 +37,8 @@ export function resolveAppPageApi() {
 export function findAppPageApi() {
     try {
         return resolveAppPageApi();
-    } catch {
+    } catch (error) {
+        if (!isCompanionMissing(error)) throw error;
         return null;
     }
 }

@@ -27,25 +27,22 @@ export default {
         { type: 'h2', id: 'native', text: 'Native executables' },
         {
             type: 'p',
-            text: '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:',
+            text: '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:',
         },
         {
             type: 'code',
             file: 'shell',
-            code: `npm install ${DESKTOP.map((platform) => `@crossbind/port-zlib-${platform}${tag}`).join(' \\\n    ')}
-npm install --save-dev crossbind${tag}`,
+            code: `npm install --save-dev crossbind${tag}
+npx crossbind add @crossbind/port-zlib${tag} -p ${DESKTOP.join(',')}`,
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import zlibLinux from '@crossbind/port-zlib-linux/crossbind.config.js';
-import zlibLinuxmusl from '@crossbind/port-zlib-linuxmusl/crossbind.config.js';
-import zlibDarwin from '@crossbind/port-zlib-darwin/crossbind.config.js';
-import zlibWin32 from '@crossbind/port-zlib-win32/crossbind.config.js';
+            code: `import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 
 export default {
     general: { name: 'mytool' },
-    dependencies: [zlibLinux, zlibLinuxmusl, zlibDarwin, zlibWin32],
+    extensions: [zlib()],
     paths: { config: import.meta.url, output: 'dist' },
 };`,
         },
@@ -84,7 +81,7 @@ int main(int argc, char **argv) {
             items: [
                 'Your own archive links whole; a port\'s archive keeps only what `main` reaches.',
                 'A port\'s data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.',
-                '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: \'cargo\'`) makes no executable.',
+                '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.',
                 'An executable also carries toolchain code: LLVM\'s C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl\'s C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages\'.',
             ],
         },
@@ -92,16 +89,16 @@ int main(int argc, char **argv) {
         { type: 'h2', id: 'wasi', text: 'WASI commands' },
         {
             type: 'p',
-            text: '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.',
+            text: '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.',
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import projWasi from '@crossbind/port-proj-wasi/crossbind.config.js';
+            code: `import proj from '@crossbind/port-proj/crossbind.extension.js';
 
 export default {
     general: { name: 'proj-tool' },
-    dependencies: [projWasi],
+    extensions: [proj()],
     paths: { config: import.meta.url, output: 'dist' },
 };`,
         },

@@ -9,8 +9,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         '某個依賴套件還沒有建置。請建置整個依賴關係圖（`npm install && npm run build`），或先建置該依賴套件：只篩選建置一個套件時，會略過它的依賴套件。',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**缺少依賴套件。**提供這個符號的套件不在 `dependencies` 中：請把它同時加入 `crossbind.config.js` 和 `package.json`。',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**缺少函式庫。** `extensions` 中沒有任何函式庫提供該符號，或者它在這個平台的套件沒有安裝：用 `crossbind add` 加入它，對於專案預設不建置的平台加上 `-p`。',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**符號衝突。**兩個函式庫匯出了同一個名稱（典型的例子是 `iconv`）。請用 `crossbind.build.js` 中的 `replaceList` 項目重新命名其中一組，或用 `targetSpecs[].specs.ignoreLibName` 移除重複的封存檔。',
     'cannot find -l<libname>': 'cannot find -l<libname>',

@@ -6,8 +6,8 @@ export default {
     "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
         'Per i programmi senza un host JavaScript, crossbind collega il tuo `main()` e i port che usa in un eseguibile nativo per macOS, Linux e Windows, o in un comando WASI per wasmtime. Puoi anche eseguire gli strumenti da riga di comando di {count} port direttamente da npm, o collegare gli archivi dei port in una tua build.',
     'Native executables': 'Eseguibili nativi',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
-        '`-e native` collega il `main(int, char**)` in `src/native` in un eseguibile. Un port si aggiunge tramite i suoi pacchetti desktop, uno per ogni piattaforma che compili:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` collega il `main(int, char**)` in `src/native` in un eseguibile. Un port si aggiunge tramite i suoi pacchetti desktop, che `crossbind add -p` installa per le piattaforme che compili:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         'Scrive `dist/<name>.linux-<arch>`. Gira su glibc 2.28 o versioni successive e richiede solo libc, libm, libdl, libpthread e libgcc_s.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -22,13 +22,13 @@ export default {
         'Il tuo archivio viene collegato per intero; l’archivio di un port mantiene solo ciò che `main` raggiunge.',
     "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'I dati di un port, come `GDAL_DATA` e `proj.db`, vengono copiati in `dist/data`, ma nulla indica all’eseguibile dove trovarli: imposta `GDAL_DATA` e `PROJ_DATA` prima di eseguirlo.',
-    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
-        "`-e node,native` crea l’addon e l’eseguibile dagli stessi archivi. Un pacchetto Rust (`export.type: 'cargo'`) non crea eseguibili.",
+    '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-e node,native` crea l’addon e l’eseguibile dagli stessi archivi. Un pacchetto Rust (`rust({ crate })`) non crea eseguibili.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         'Un eseguibile contiene anche codice della toolchain: il runtime C++ di LLVM su Linux e Windows, parti del runtime mingw-w64 su Windows e la libreria C di musl nella build musl. `npx crossbind licenses --platform <platform> -e native --notices` scrive i loro avvisi insieme a quelli dei pacchetti.',
     'WASI commands': 'Comandi WASI',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` compila lo stesso tipo di programma in un comando `wasm32-wasip3`, senza JavaScript. Gira su un runtime WASI 0.3 con le eccezioni di Wasm 3.0, come wasmtime 47 o versioni successive. I port vengono collegati dai loro pacchetti `-wasi`; quelli `-wasm` qui non si collegano.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` compila lo stesso tipo di programma in un comando `wasm32-wasip3`, senza JavaScript. Gira su un runtime WASI 0.3 con le eccezioni di Wasm 3.0, come wasmtime 47 o successivo. I port si collegano dai loro pacchetti `-wasi`, che `crossbind add -p wasi` installa; quelli `-wasm` qui non si collegano.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Il comando e la cartella `data/` delle sue dipendenze finiscono in `paths.output`. Il programma vede solo le cartelle che rendi accessibili con `--dir` e le variabili che passi con `--env`; i socket funzionano una volta concessi con `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [La pagina di PROJ](/ports/proj/#wasi-program) contiene il programma completo, e ogni pagina di libreria termina con uno simile.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':

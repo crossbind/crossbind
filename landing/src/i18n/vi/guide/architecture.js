@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'máy host',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'toolchain cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'Image công cụ của Rust bên cạnh image của nền tảng; máy host cho iOS và macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; trên máy Mac, toolchain cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker không thấy gì phía trên thư mục dự án; trong monorepo, hãy đặt `paths.base` ([Cấu hình](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Cache và build lại',
@@ -65,8 +66,8 @@ export default {
         'Thu hẹp các target được build: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flag và dữ liệu theo từng target, theo kiểu khai báo: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Toàn dự án: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'Cho cả dự án: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Tạo package: các hook trong `crossbind.build.js` - lấy mã nguồn, patch, tham số build, thư viện bổ sung.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

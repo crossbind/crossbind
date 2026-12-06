@@ -40,12 +40,12 @@ export default {
         '**ファイル：** どこでも使える開くダイアログとメッセージダイアログ、デスクトップの保存ダイアログ、アプリ自身のデータ、キャッシュ、ログのフォルダー。',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**動作環境：** `device` は、ページの起動時に、プラットフォーム、アーキテクチャ、端末がスマートフォン、タブレット、デスクトップのどれか、システムのバージョンをページに伝えます。',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**シェル：** 既定のブラウザーでリンクを開く、`app.openPath` が許す場所でファイルを既定のアプリで開く、ファイルをフォルダーで表示する、ファイルをゴミ箱に移す。',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**シェル：** 既定のブラウザーでリンクを開く、`shell({ openPath })` が許す場所でファイルを既定のアプリで開く、ファイルをフォルダーで表示する、ファイルをゴミ箱に移す。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**メニュー、トレイアイコン、通知**（デスクトップ）。それらのクリックはイベントとしてページに届き、アプリの C++ が発行するイベントも同様です。',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**リンクと単一インスタンス：** `app.urlSchemes` はアプリ独自のリンクからアプリを開き、`app.singleInstance` は 2 回目の起動を実行中のアプリに引き渡します。',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**リンクと単一インスタンス：** `app.urlSchemes` はアプリ独自のリンクからアプリを開き、`instance({ single: true })` は 2 回目の起動を実行中のアプリに引き渡します。',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**デバイス：** カメラ、マイク、位置情報は、`app.permissions` でそれぞれの理由を示せば、Web 自身の API を通してページに届きます。',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -71,17 +71,13 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'macOS と Linux のメニューでアプリが分類されるカテゴリと、About パネルに表示される 1 行。',
     'The schemes whose links open the app.': 'リンクでアプリを開くスキーム。',
-    'Hands a second launch to the app that runs.': '2 回目の起動を実行中のアプリに引き渡します。',
     'The reason the app gives for the camera, the microphone and the location.': 'カメラ、マイク、位置情報についてアプリが示す理由。',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'ページの `shell.openPath` がファイルを開ける場所：`data`、`cache`、`logs`（アプリのフォルダー）、`picked`（ダイアログで選ばれたもの）。',
-    nowhere: 'なし',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'デスクトップアプリがアップデートを見つける場所と、それを確認する公開鍵。',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "拡張機能のオプションは `extensions` 内の呼び出しに書きます。`instance({ single: true })` はデスクトップアプリを 1 つのインスタンスに保ち、`shell({ openPath: ['data', 'picked'] })` はページの `shell.openPath` がファイルを開ける場所を、`updater({ url, publicKey })` はデスクトップアプリがアップデートを見つける場所を指定します。",
     'The Apple team that signs an iOS app.': 'iOS アプリに署名する Apple のチーム。',
     Distribute: '配布',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` はデスクトップアプリのインストーラーをアプリの隣に書き出し、`crossbind app upload <store>` はアプリをビルドしてストアのテスターに送ります：`app-store` は App Store Connect と TestFlight に、`google-play` は Google Play のテストトラックに、`github` はデスクトップアプリのインストーラーとアップデートを GitHub Release の下書きに送ります。その後、`crossbind app release <store>` がそれを全員に公開します。それぞれにページがあります：',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` はデスクトップアプリをインストールするものをその横に書き出し、`crossbind app upload <store>` はアプリをビルドしてストアのテスターに送ります。`app-store` は App Store Connect と TestFlight へ、`google-play` は Google Play のテストトラックへ、`github` はデスクトップアプリのインストーラーとアップデートを GitHub Release の下書きへ送ります。その後 `crossbind app release <store>` で全員に公開します。`crossbind add @crossbind/extension-<store>` でアプリにストアを追加します。それぞれにページがあります：',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[インストーラーと署名](/guide/installers/)：ディスクイメージ、Debian パッケージ、セットアッププログラム、そして macOS や Windows のアプリに署名する鍵。',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

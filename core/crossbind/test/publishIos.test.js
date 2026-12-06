@@ -69,6 +69,7 @@ const opened = [];
 vi.mock('../src/utils/openUrl.js', () => ({ default: (url) => opened.push(url) }));
 
 const { default: runPublish } = await import('../src/actions/publish.js');
+const listedStore = await (await import('./ownTools.js')).listedOwn('app-store');
 const { default: release } = await import('../src/actions/release.js');
 
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
@@ -94,7 +95,7 @@ beforeEach(() => {
     state.config = {
         general: { name: 'demo' },
         app: { id: 'dev.example.demo', icon: 'icon.png', encryption: false },
-        extensions: [],
+        extensions: [listedStore],
         package: { version: '1.2.3' },
         paths: { project: base, build: path.join(base, '.crossbind', 'build') },
         system: { XCODE_DEVELOPMENT_TEAM: TEAM.id },

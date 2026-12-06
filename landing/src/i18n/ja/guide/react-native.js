@@ -8,8 +8,8 @@ export default {
     'Set up': 'セットアップ',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native が自動リンクできるよう、ランタイムのパッケージは dependencies として、`crossbind` は開発依存関係としてインストールします。',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Android のビルドには Docker か[リモートランナー](/guide/remote-builds/)が必要で、iOS のビルドは Mac で実行します。どちらにも[前提条件](/guide/quick-start/#prerequisites)にあるモバイル向けのツールが必要です。プロジェクトのルートに `crossbind.config.mjs` を追加します。ポートには `-android` と `-ios` のパッケージが必要で、両方をインストールして登録します：',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Android のビルドには Docker か[リモートランナー](/guide/remote-builds/)が必要で、iOS のビルドは Mac 上で動きます。どちらにも[前提条件](/guide/quick-start/#prerequisites)にあるモバイル向けツールが必要です。プロジェクトのルートに `crossbind.config.mjs` を追加します。`crossbind add @crossbind/port-zlib` は、ポートを `-android` と `-ios` のパッケージとともにインストールして登録します：',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'C++ は `src/native` に置きます。コンポーネントからそのヘッダーファイルをインポートし、`initNative()` が解決したら呼び出します（`Native` は `src/native/native.h` のクラスです）：',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS のライブラリは、`/Applications/Xcode.app` の Xcode を使って Mac 自身の上で、iOS 15.1 以降向けにビルドされます。pod をインストールしてから、アプリを実行します：',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install` は C++ を `react-native-crossbind` の pod にコンパイルし、`crossbind` のビルドフェーズが Xcode のビルドのたびに、その前に変更された部分を再ビルドします。`packages.conan` が変わったら、もう一度 `pod install` を実行してください。',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install` は C++ を `react-native-crossbind` の pod にコンパイルし、`crossbind` のビルドフェーズが Xcode のビルドのたびに、その前に変更された部分を再ビルドします。`conan({ … })` が変わったら、もう一度 `pod install` を実行してください。',
     'Xcode cannot find Node.js': 'Xcode が Node.js を見つけられない',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         '`crossbind` のビルドフェーズは、シェルではなく Xcode の環境から、名前で `node` を実行します。そこで見つからない場合は、一度だけリンクを作成してください：`ln -s $(which node) /usr/local/bin/node`。',

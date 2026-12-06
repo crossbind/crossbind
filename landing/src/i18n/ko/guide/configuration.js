@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'paths.config는 항상 설정하세요',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         '상대 경로는 이 파일을 기준으로 해석됩니다. 이 설정이 없으면 다른 폴더에서 시작한 빌드가 엉뚱한 곳에서 소스를 찾습니다.',
-    'Identity and dependencies': '이름과 의존성',
+    'Identity and extensions': 'ID와 확장',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '출력(`lib<name>.a`)과 브라우저 폴더 `/opfs/<name>/`의 이름을 정합니다.',
     'your package name': '패키지 이름',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        '다른 패키지의 설정. 각각 `@crossbind/port-*-wasm/crossbind.config.js` 같은 플랫폼 변형에서 가져오며, 빌드하는 플랫폼마다 하나씩 둡니다. 그 패키지의 의존성도 함께 따라오고, 멀티스레드 의존성이 있으면 빌드가 `mt`가 됩니다([스레드와 워커](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        '프로젝트가 npm 밖에서 가져오는 것: `packages.cargo`는 `cargo:`가 가져오는 크레이트(크레이트 이름과 Cargo 의존성 명세)를, `packages.conan`은 `conan:`이 가져오는 패키지를 담습니다. [Rust](/guide/rust/)와 [Conan](/guide/conan/)을 참고하세요.',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        '라이브러리, 패키지 소스, 언어, 앱의 확장입니다. 각각 해당 패키지의 `crossbind.extension.js`를 옵션과 함께 호출한 것이며, `crossbind add`가 설치하고 나열합니다. 라이브러리가 쓰는 라이브러리도 함께 들어오고, 멀티스레드 라이브러리가 있으면 빌드가 `mt`가 됩니다([스레드와 워커](/guide/threading/#mt)). `cargo({ … })`에는 `cargo:`가 가져오는 크레이트를, `conan({ … })`에는 `conan:`이 가져오는 패키지를 씁니다. [Rust](/guide/rust/)와 [Conan](/guide/conan/)을 참고하세요.',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        '다른 플래그로 소스에서 다시 빌드하는 라이브러리, 그리고 제외하는 라이브러리와 확장입니다. 빌드 중인 프로젝트에서만 읽습니다. [소스에서 다시 빌드하기](/guide/libraries/#rebuild)를 참고하세요.',
     Paths: '경로',
     'Always `import.meta.url`.': '항상 `import.meta.url`.',
     'The project root.': '프로젝트 루트.',
@@ -41,17 +41,15 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '가장 흔한 용도인 데이터 파일 배포는 별도 페이지에 있습니다: [데이터 파일](/guide/assets/).',
     App: '앱',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app`은 앱(`target: { runtimeEnv: 'app' }`)을 기술합니다. 이름, ID, 아이콘, 창, 앱을 여는 링크, 기기 접근에 대한 사유, 업데이트입니다. 모든 키는 [앱](/guide/apps/#config)에 나와 있습니다. `extensions`는 앱의 확장을 나열하며, 각각 패키지의 `crossbind.extension.js`에서 가져옵니다.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app`은 앱(`target: { runtimeEnv: 'app' }`)을 설명합니다. 이름, ID, 아이콘, 창, 앱을 여는 링크, 기기 사용에 대해 밝히는 이유입니다. 모든 키는 [앱](/guide/apps/#config)에 있습니다. `extensions`에는 앱의 확장도 `updater({ url, publicKey })`처럼 각각 옵션과 함께 나열합니다.",
     Export: '내보내기',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export`는 패키지를 게시할 때만 의미가 있으며, 사용자가 받는 것을 기술합니다.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "C와 C++는 `'cmake'`, 플랫폼별로 빌드하는 Rust 크레이트는 `'cargo'`.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': '`cargo` 전용: `Cargo.toml`이 있는 폴더.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "C와 C++에는 `'cmake'`. Rust 크레이트는 대신 `extensions`에 `rust({ crate: '.' })`를 나열합니다([패키지 게시](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.': '빌드가 만드는 `.a`의 기본 이름. 항목마다 하나씩.',
     'The include and library folder names inside `dist`.': '`dist` 안의 include 폴더와 라이브러리 폴더 이름.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.': 'Rust 소스를 건드리지 않고 노출할 추가 `Vec<T>` 클래스.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         '쓰지 않는 코드를 제거하지 않고 모든 아카이브를 통째로 링크합니다. 멤버가 정적 초기화자에서 스스로 등록할 때만 쓰세요.',
     'TypeScript output': 'TypeScript 출력',

@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-geos": "workspace:^",
-        "@crossbind/port-geos-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

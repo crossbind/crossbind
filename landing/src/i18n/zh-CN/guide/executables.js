@@ -6,8 +6,8 @@ export default {
     "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
         '对于没有 JavaScript 宿主的程序，crossbind 会把你的 `main()` 及其用到的 port 链接成面向 macOS、Linux 和 Windows 的原生可执行文件，或面向 wasmtime 的 WASI 命令。你还可以直接从 npm 运行 {count} 个 port 的命令行工具，或把 port 的归档链接进你自己的构建。',
     'Native executables': '原生可执行文件',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
-        '`-e native` 会把 `src/native` 中的 `main(int, char**)` 链接成可执行文件。port 通过它的桌面平台包加入构建，你构建的每个平台各一个：',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` 会把 `src/native` 中的 `main(int, char**)` 链接成可执行文件。port 通过其桌面包加入，这些包由 `crossbind add -p` 为你构建的平台安装：',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '生成 `dist/<name>.linux-<arch>`。可在 glibc 2.28 或更高版本上运行，只需要 libc、libm、libdl、libpthread 和 libgcc_s。',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -22,13 +22,13 @@ export default {
         '你自己的归档会被整体链接；port 的归档只保留 `main` 所涉及的部分。',
     "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'port 的数据（例如 `GDAL_DATA` 和 `proj.db`）会被复制到 `dist/data`，但不会有任何东西把可执行文件指向它：运行前请设置 `GDAL_DATA` 和 `PROJ_DATA`。',
-    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
-        "`-e node,native` 会用同一批归档生成插件和可执行文件。Rust 包（`export.type: 'cargo'`）不生成可执行文件。",
+    '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-e node,native` 会用同一批归档生成插件和可执行文件。Rust 包（`rust({ crate })`）不生成可执行文件。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         '可执行文件中还包含工具链代码：Linux 和 Windows 上的 LLVM C++ 运行时、Windows 上 mingw-w64 运行时的一部分，以及 musl 构建中的 musl C 库。`npx crossbind licenses --platform <platform> -e native --notices` 会把它们的许可声明与各个包的许可声明一起写出。',
     'WASI commands': 'WASI 命令',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` 会把同样的程序构建成 `wasm32-wasip3` 命令，不含 JavaScript。它运行在支持 Wasm 3.0 异常的 WASI 0.3 运行时上，例如 wasmtime 47 或更新版本。port 从它们的 `-wasi` 包链接；`-wasm` 包无法在这里链接。',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` 会把同类程序构建成一个 `wasm32-wasip3` 命令，不含 JavaScript。它运行在支持 Wasm 3.0 异常的 WASI 0.3 运行环境上，例如 wasmtime 47 或更新版本。port 从其 `-wasi` 包链接，这些包由 `crossbind add -p wasi` 安装；`-wasm` 包不会在这里链接。',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         '命令及其依赖的 `data/` 文件夹会放在 `paths.output` 中。程序只能看到你用 `--dir` 预先打开的文件夹，以及你用 `--env` 传入的变量；用 `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` 授权后，套接字即可使用。[PROJ 的页面](/ports/proj/#wasi-program)中有完整的程序，每个库页面的末尾也都有一个类似的程序。',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':

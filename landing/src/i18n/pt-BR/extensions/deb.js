@@ -13,8 +13,8 @@ export default {
     Platforms: 'Plataformas',
     'Linux, x64 and arm64.': 'Linux, x64 e arm64.',
     'Replace or leave out': 'Substituir ou deixar de fora',
-    "An extension named `deb` with an installer takes its place, and `app: { without: ['deb'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Uma extensão chamada `deb` com um instalador ocupa o lugar dela, e `app: { without: ['deb'] }` no `crossbind.config.js` a deixa de fora. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) diz o que um instalador oferece.",
+    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
+        "Uma extensão chamada `deb` com um instalador ocupa o lugar dela, e `without: ['deb']` no `crossbind.config.js` a deixa de fora. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) diz o que um instalador oferece.",
     "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
         "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) tem todos os instaladores, e `app.installers` indica os que uma compilação roda, como `['dmg']`.",
 };

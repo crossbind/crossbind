@@ -1,3 +1,6 @@
+import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
+
 export default {
     general: {
         name: 'crossbind-e2e-app-publish',
@@ -14,6 +17,7 @@ export default {
         encryption: false,
         team: '7ZZLDWBUVT',
     },
+    extensions: [appStore(), googlePlay()],
     paths: {
         config: import.meta.url,
         base: '../..',

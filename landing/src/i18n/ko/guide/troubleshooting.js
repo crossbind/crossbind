@@ -9,8 +9,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         '의존성이 아직 빌드되지 않았습니다. 그래프 전체를 빌드하거나(`npm install && npm run build`) 그 의존성을 먼저 빌드하세요. 패키지 하나만 골라 빌드하면 그 의존성은 건너뜁니다.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**의존성 누락.** 심벌을 제공하는 패키지가 `dependencies`에 없습니다. `crossbind.config.js`와 `package.json` 모두에 추가하세요.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**라이브러리 누락.** `extensions`의 어떤 라이브러리도 그 심볼을 제공하지 않거나, 이 플랫폼용 패키지가 설치되어 있지 않습니다. `crossbind add`로 추가하고, 프로젝트가 기본으로 빌드하지 않는 플랫폼에는 `-p`를 붙이세요.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**심벌 충돌.** 두 라이브러리가 같은 이름을 내보냅니다(대표적으로 `iconv`). `crossbind.build.js`의 `replaceList` 항목으로 한쪽 이름들을 바꾸거나, `targetSpecs[].specs.ignoreLibName`으로 중복된 아카이브를 빼세요.',
     'cannot find -l<libname>': 'cannot find -l<libname>',

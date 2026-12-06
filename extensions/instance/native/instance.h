@@ -1,7 +1,7 @@
 #pragma once
 
-// A desktop app that app.singleInstance keeps to one instance for each user: a later launch hands its arguments to the
-// instance that runs, before the app's module starts, and leaves.
+// A desktop app that instance({ single: true }) keeps to one instance for each user: a later launch hands its arguments
+// to the instance that runs, before the app's module starts, and leaves.
 #include "crossbind/extension.h"
 
 #include <chrono>

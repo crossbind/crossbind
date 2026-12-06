@@ -40,6 +40,7 @@ const {
 const { fileTypesMacro, publisherOf } = await import('../../../extensions/nsis/crossbind.extension.js');
 const { checkedExtension } = await import('../src/utils/appExtensions.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
+const { listedOwn } = await import('./ownTools.js');
 
 const roots = [];
 afterAll(() => roots.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
@@ -405,19 +406,19 @@ describe('the installers an app has', () => {
 
     test("are crossbind's and the app's of its platform, crossbind's first, or those alone app.installers names", () => {
         project({}, { extensions: [installer('appimage', 'linux'), installer('notes', 'desktop')] });
-        expect(names({ platform: 'linux' })).toEqual(['deb', 'tar-gz', 'appimage', 'notes', 'updater']);
-        expect(names({ platform: 'darwin' })).toEqual(['dmg', 'notes', 'updater']);
-        expect(names({ platform: 'win32' })).toEqual(['msix', 'nsis', 'zip', 'notes', 'updater']);
+        expect(names({ platform: 'linux' })).toEqual(['deb', 'tar-gz', 'appimage', 'notes']);
+        expect(names({ platform: 'darwin' })).toEqual(['dmg', 'notes']);
+        expect(names({ platform: 'win32' })).toEqual(['msix', 'nsis', 'zip', 'notes']);
         state.config.app = { installers: ['notes', 'deb'] };
-        expect(names({ platform: 'linux' })).toEqual(['deb', 'notes', 'updater']);
-        expect(names({ platform: 'win32' })).toEqual(['notes', 'updater']);
+        expect(names({ platform: 'linux' })).toEqual(['deb', 'notes']);
+        expect(names({ platform: 'win32' })).toEqual(['notes']);
         state.config.app = { installers: [] };
-        expect(names({ platform: 'darwin' })).toEqual(['updater']);
+        expect(names({ platform: 'darwin' })).toEqual([]);
     });
 
-    test('run those that run last after every other, of the app\'s too, whatever app.installers names', () => {
-        project({}, { appOptions: { installers: ['deb'] }, extensions: [installer('checksums', 'linux', { isLast: true }), installer('notes', 'linux')] });
-        expect(names({ platform: 'linux' })).toEqual(['deb', 'updater', 'checksums']);
+    test('run those that run last after every other, of the app\'s too, whatever app.installers names', async () => {
+        project({}, { appOptions: { installers: ['deb'] }, extensions: [installer('checksums', 'linux', { isLast: true }), installer('notes', 'linux'), await listedOwn('updater')] });
+        expect(names({ platform: 'linux' })).toEqual(['deb', 'checksums', 'updater']);
     });
 
     test('tell a check those that run and a make what those before it made, which it cannot change', async () => {
@@ -440,7 +441,7 @@ describe('the installers an app has', () => {
         await checkInstaller({ platform: 'linux', arch: 'x64' });
         const made = await writeInstallers(app, { platform: 'linux', arch: 'x64' });
 
-        expect(checked).toEqual([['first', 'nothing', 'updater', 'last']]);
+        expect(checked).toEqual([['first', 'nothing', 'last']]);
         expect(makes).toEqual([[{ name: 'first', files: [path.join(root, 'dist/first.bin')] }]]);
         expect(made.map(({ name }) => name)).toEqual(['first', 'last']);
     });
@@ -465,7 +466,7 @@ describe('the installers an app has', () => {
         const deb = installer('deb', 'linux');
         project({}, { extensions: [deb] });
         const installers = installersFor({ platform: 'linux' });
-        expect(installers.map(({ name }) => name)).toEqual(['deb', 'tar-gz', 'updater']);
+        expect(installers.map(({ name }) => name)).toEqual(['deb', 'tar-gz']);
         expect(installers[0]).toBe(deb);
     });
 
@@ -524,21 +525,21 @@ describe('what a desktop app ships with', () => {
         await expect(checkInstaller({ platform: 'darwin', arch: 'arm64' })).resolves.toBeUndefined();
     });
 
-    test('keeps the installer a Linux or Windows app with app.updater updates itself from', async () => {
-        const updater = { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey: newUpdaterKey().publicKey };
-        project({}, { appOptions: { updater, installers: ['deb'] } });
-        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow('crossbind: a Linux app with app.updater updates itself from what its tar-gz installer makes, which app.installers leaves out: list tar-gz in it, or remove app.updater.');
-        state.config.app = { updater, installers: ['zip'] };
-        await expect(checkInstaller({ platform: 'win32', arch: 'x64' })).rejects.toThrow('crossbind: a Windows app with app.updater updates itself from what its nsis installer makes, which app.installers leaves out: list nsis in it, or remove app.updater.');
+    test('keeps the installer a Linux or Windows app that lists updater() updates itself from', async () => {
+        const listed = await listedOwn('updater', { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey: newUpdaterKey().publicKey });
+        project({}, { appOptions: { installers: ['deb'] }, extensions: [listed] });
+        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow('crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which app.installers leaves out: list tar-gz in it, or take updater out of extensions.');
+        state.config.app = { installers: ['zip'] };
+        await expect(checkInstaller({ platform: 'win32', arch: 'x64' })).rejects.toThrow('crossbind: a Windows app that lists updater() updates itself from what its nsis installer makes, which app.installers leaves out: list nsis in it, or take updater out of extensions.');
         // A macOS app's update is a zip of its own.
-        state.config.app = { updater, installers: [] };
+        state.config.app = { installers: [] };
         await expect(checkInstaller({ platform: 'darwin', arch: 'arm64' })).resolves.toBeUndefined();
-        state.config.app = { updater, installers: ['deb', 'tar-gz'] };
+        state.config.app = { installers: ['deb', 'tar-gz'] };
         await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).resolves.toBeUndefined();
         // A publisher's build that narrows the installers its store takes keeps the one the update is too.
         vi.stubEnv('CROSSBIND_CONFIG_CHANGES', JSON.stringify({ app: { installers: ['deb'] } }));
-        state.config.app = { updater, installers: ['deb'] };
-        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow("crossbind: a Linux app with app.updater updates itself from what its tar-gz installer makes, which the publisher's build leaves out of app.installers: its build lists tar-gz too, or removes app.updater with { app: { updater: null } }.");
+        state.config.app = { installers: ['deb'] };
+        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow("crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which the publisher's build leaves out of app.installers: its build lists tar-gz too, or leaves out updater with { without: ['updater'] }.");
     });
 
     test('stops a Windows build whose key could not sign it, before anything compiles', async () => {
@@ -548,10 +549,10 @@ describe('what a desktop app ships with', () => {
     });
 
     test("stops a desktop build whose update key could not sign the app's updates, before anything compiles", async () => {
-        project({});
+        project({}, { extensions: [await listedOwn('updater')] });
         vi.stubEnv('CROSSBIND_UPDATER_PRIVATE_KEY', Buffer.alloc(32).toString('base64'));
         for (const platform of ['darwin', 'linux', 'win32']) {
-            await expect(checkInstaller({ platform, arch: 'x64' })).rejects.toThrow('crossbind.config.js has no app.updater');
+            await expect(checkInstaller({ platform, arch: 'x64' })).rejects.toThrow('updater() in crossbind.config.js names no url and publicKey');
         }
         await expect(checkInstaller({ platform: 'android', arch: 'arm64-v8a' })).resolves.toBeUndefined();
     });

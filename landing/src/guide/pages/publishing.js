@@ -8,7 +8,7 @@ export default {
     slug: 'publishing',
     title: 'Publishing packages',
     description: 'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.',
-    lede: 'A crossbind package is an npm package with a `crossbind.config.js` that apps list in their `dependencies`. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.',
+    lede: 'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.',
     blocks: [
         { type: 'h2', id: 'package-types', text: 'Package types' },
         {
@@ -21,7 +21,7 @@ export default {
                     type: "export.type: 'cmake'",
                     text: "Your own `CMakeLists.txt`, with `paths.output: '.'`: the app adds it with `add_subdirectory` and builds it. Name the library target after the `CROSSBIND_LIB_NAME` the app's build passes in, since only that target's `PUBLIC` include directories reach the app.",
                 },
-                { name: 'Cargo', type: "export.type: 'cargo'", text: 'A Rust crate built per platform; see [Rust crates](#rust).' },
+                { name: 'Rust', type: "rust({ crate: '.' })", text: 'A Rust crate built per platform; see [Rust crates](#rust).' },
             ],
         },
         {
@@ -53,6 +53,28 @@ export default {
         {
             type: 'p',
             text: "A package's `targetSpecs` reach every app that depends on it: the `data` and `env` it declares ([Data files](/guide/assets/#packages)), and flags such as `binary.addonFlags` for a system library a Node.js addon must link, or `cmake.compileOptions` for a define your headers expect.",
+        },
+
+        {
+            type: 'p',
+            text: "Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, and the package each platform links, here the package itself.",
+        },
+        {
+            type: 'code',
+            file: 'crossbind.extension.js',
+            code: `export default function mylib(options) {
+    return {
+        name: 'mylib',
+        contract: 10,
+        root: import.meta.dirname,
+        library: { package: 'mylib' },
+        ...(options === undefined ? {} : { options }),
+    };
+}`,
+        },
+        {
+            type: 'p',
+            text: 'Point `package.json`\'s `crossbind.extension` at it, as `"crossbind": { "extension": "./crossbind.extension.js" }`, so `crossbind add mylib` finds it, and give the package the npm keyword `crossbind-extension`.',
         },
 
         { type: 'h2', id: 'build', text: 'Build once per platform' },
@@ -95,11 +117,11 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
         { type: 'h2', id: 'family', text: 'One package, or a family' },
         {
             type: 'p',
-            text: `One package can carry every platform, as [lib-prebuilt-matrix](${REPO_URL}/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, \`@crossbind/port-zlib\`, with the shared recipe and config, and one package per platform (\`-wasm\`, \`-android\`, \`-ios\`, \`-darwin\`, \`-linux\`, \`-linuxmusl\`, \`-win32\`, \`-wasi\`), each depending on the meta package and built with its own \`crossbind build -p <platform>\`.`,
+            text: `One package can carry every platform, as [lib-prebuilt-matrix](${REPO_URL}/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, \`@crossbind/port-zlib\`, with the shared recipe and config and the \`crossbind.extension.js\` apps list, whose \`library.platforms\` names one package per platform (\`-wasm\`, \`-android\`, \`-ios\`, \`-darwin\`, \`-linux\`, \`-linuxmusl\`, \`-win32\`, \`-wasi\`), each depending on the meta package and built with its own \`crossbind build -p <platform>\`.`,
         },
         {
             type: 'p',
-            text: "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant in the app's `dependencies` that has libraries for the target. The config of zlib's wasm variant comes down to:",
+            text: "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:",
         },
         {
             type: 'code',
@@ -156,7 +178,7 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
         { type: 'h2', id: 'dependencies', text: 'Native dependencies' },
         {
             type: 'p',
-            text: "A package that links another declares it twice, each time with the variant that matches its own (a `-wasm` package depends on `-wasm` packages). The config's `dependencies` is what crossbind links and puts on the include path. The `dependencies` of `package.json` install it with your package and, in a workspace, build it before yours. Neither does the other's job.",
+            text: "A package that links another names it once, in the `dependencies` of its `package.json`, with the variant that matches its own (a `-wasm` package depends on `-wasm` packages). That installs it with your package, builds it before yours in a workspace, and is what crossbind links and puts on the include path: a dependency with a `crossbind.config.js` is a library it links. Its config names none.",
         },
         {
             type: 'code',
@@ -174,11 +196,8 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
             type: 'code',
             file: 'crossbind.config.js',
             code: `import mergeConfig from '@crossbind/port-gdal/mergeConfig.mjs';
-import projWasm from '@crossbind/port-proj-wasm/crossbind.config.js';
-import zlibWasm from '@crossbind/port-zlib-wasm/crossbind.config.js';
 
 export default mergeConfig({
-    dependencies: [projWasm, zlibWasm],
     paths: { config: import.meta.url },
 });`,
         },
@@ -186,21 +205,17 @@ export default mergeConfig({
         { type: 'h2', id: 'rust', text: 'Rust crates' },
         {
             type: 'p',
-            text: "A Rust crate ships as one package for every platform. Set `export.type: 'cargo'` and point `export.crate` at the folder holding `Cargo.toml`. The crate stays plain Rust: crossbind generates the bindings from the public items of its `src/lib.rs`.",
+            text: "A Rust crate ships as one package for every platform. List `rust({ crate: '.' })` in its config's `extensions`, with the folder holding `Cargo.toml`, and `rust()` in its `crossbind.extension.js`'s `extensions`, so the apps that link it bind Rust. The crate stays plain Rust: crossbind generates the bindings from the public items of its `src/lib.rs`.",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import rust from '@crossbind/extension-rust/crossbind.extension.js';
+
+export default {
     general: { name: 'demo' },
-    export: {
-        type: 'cargo',
-        libName: ['demo'],
-        crate: '.',
-        bindings: {
-            vectors: [{ of: 'i32', name: 'RustIntVector' }],
-        },
-    },
+    extensions: [rust({ crate: '.', vectors: [{ of: 'i32', name: 'RustIntVector' }] })],
+    export: { libName: ['demo'] },
     paths: {
         config: import.meta.url,
         output: 'dist',
@@ -209,7 +224,7 @@ export default mergeConfig({
         },
         {
             type: 'p',
-            text: '`crossbind build -p <platform>` builds the crate for each target and puts the static library in `dist/prebuilt/<target>/lib/`, like any prebuilt; WASI is skipped. Add `@crossbind/core-embind-rust` as a dev dependency. `bindings.vectors` declares standalone `Vec<T>` classes of `i32`, `f64` or `bool`.',
+            text: '`crossbind build -p <platform>` builds the crate for each target and puts the static library in `dist/prebuilt/<target>/lib/`, like any prebuilt; `-p wasi` stops, as Rust has no WASI target yet. `crossbind add @crossbind/extension-rust` installs Rust\'s extension. `vectors` declares standalone `Vec<T>` classes of `i32`, `f64` or `bool`.',
         },
         {
             type: 'p',

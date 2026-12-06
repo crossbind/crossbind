@@ -11,8 +11,8 @@ import { PACKAGES } from '../compiler/packages.js';
 
 const REPO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const CLI_DIR = path.join(REPO_DIR, 'core', 'crossbind');
-const EMBIND_RUST = '@crossbind/core-embind-rust';
-const EMBIND_RUST_DIR = path.join(REPO_DIR, 'core', 'embind-rust');
+// The extensions a project's config lists: cargo and conan for its crates and its Conan packages, rust for its Rust.
+const LISTED_EXTENSIONS = Object.freeze(['cargo', 'conan', 'rust']);
 // The lockfile and the settings it was resolved under: the overrides and the release-age policy.
 const WORKSPACE_FILES = ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'];
 // What pnpm records of an install, with timestamps: nothing needs it, and the image hash must not move with it.
@@ -23,7 +23,7 @@ export const IMAGE_PLATFORMS = Object.freeze(['--os', 'linux', '--cpu', 'x64', '
 const BRIDGE_TOOLS = '@crossbind/bridge-tools';
 const BRIDGE_TOOLS_DIR = path.join(REPO_DIR, 'tooling', 'bridge-tools');
 const BRIDGE_TOOLS_LOCK = `    optionalDependencies:\n      '${BRIDGE_TOOLS}':\n        specifier: workspace:*\n        version: link:../../tooling/bridge-tools\n`;
-// crossbind's dependencies on its own extensions, as the package source conan, which are packages of the workspace too.
+// crossbind's dependencies on its own extensions, as the integration vite, which are packages of the workspace too.
 const OWN_EXTENSION = /^@crossbind\/extension-(.+)$/;
 const CLI_IMPORTER = '\n  core/crossbind:\n';
 
@@ -68,12 +68,11 @@ function withoutOwnExtensions(workspace, cli, extensions) {
 }
 
 // One of them in the deployed crossbind, as npm would lay out what its package publishes, with its version. What it
-// depends on is another of them, which comes the same way, or @crossbind/core-embind-rust, which packModules puts beside
-// the ports, where crossbind looks for it first.
+// depends on is another of them, which comes the same way.
 function addOwnExtension(target, { name, folder }, own) {
     const source = path.join(REPO_DIR, folder);
     const manifest = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), 'utf8'));
-    const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => dependency !== EMBIND_RUST && !own.includes(dependency));
+    const others = Object.keys(manifest.dependencies ?? {}).filter((dependency) => !own.includes(dependency));
     if (others.length) throw new Error(`crossbind: ${name} depends on ${others.join(', ')}, which node-modules.mjs installs none of.`);
     ['package.json', 'LICENSE', 'README.md', ...(manifest.files ?? [])].filter((entry) => fs.existsSync(path.join(source, entry)))
         .forEach((entry) => fs.cpSync(path.join(source, entry), path.join(target, 'node_modules', name, entry), { recursive: true }));
@@ -118,8 +117,8 @@ export function deployCli(target, platforms = []) {
 }
 
 // The ports among `packages` (compiler/packages.js), packed from npm at their pinned version and refused unless npm's
-// integrity is the one the catalog pins, and @crossbind/core-embind-rust from this repository, which a build without a
-// bundler needs for Rust.
+// integrity is the one the catalog pins; from this repository, cargo, conan and rust, which the config lists (rust's
+// package holds embind-rs).
 export function packModules(target, packages = PACKAGES) {
     const packs = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-packs-'));
     const pack = (args, cwd) => JSON.parse(execCommandSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
@@ -141,7 +140,7 @@ export function packModules(target, packages = PACKAGES) {
             .flatMap((name) => Object.keys(JSON.parse(fs.readFileSync(path.join(target, name, 'package.json'), 'utf8')).dependencies ?? {}))
             .filter((dependency) => dependency.startsWith('@crossbind/port-') && !packed.has(dependency));
         if (missing.length) throw new Error(`compiler/packages.js lacks ${[...new Set(missing)].join(', ')}, which a port it lists depends on.`);
-        unpack(pack([], EMBIND_RUST_DIR).filename, '@crossbind/core-embind-rust');
+        LISTED_EXTENSIONS.forEach((name) => unpack(pack([], path.join(REPO_DIR, 'extensions', name)).filename, `@crossbind/extension-${name}`));
     } finally {
         fs.rmSync(packs, { recursive: true, force: true });
     }

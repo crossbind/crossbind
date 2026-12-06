@@ -15,8 +15,7 @@ export default {
     'deletes the dependencies built from source': '소스에서 빌드한 의존성을 삭제합니다',
     'manages the toolchain containers': '툴체인 컨테이너를 관리합니다',
     'starts, removes or scaffolds build runners': '빌드 러너를 시작, 제거, 스캐폴딩합니다',
-    'checks this machine and the project for what a build needs':
-        '빌드에 필요한 것이 이 컴퓨터와 프로젝트에 있는지 검사합니다',
+    'checks this machine and the project for what a build needs': '빌드에 필요한 것이 이 컴퓨터와 프로젝트에 있는지 검사합니다',
     'your crossbind cloud account': 'crossbind cloud 계정',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json`의 컴퓨터 설정',
     'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
@@ -39,8 +38,8 @@ export default {
     'Builds `all` dependencies, or the ones named (comma-separated), from source into `.crossbind/deps/`. `CROSSBIND_REBUILD_DEPS` does the same.':
         '`all` 의존성 또는 지정한 의존성(쉼표로 구분)을 소스에서 `.crossbind/deps/`로 빌드합니다. `CROSSBIND_REBUILD_DEPS`도 같은 일을 합니다.',
     'the prebuilt dependencies': '미리 빌드된 의존성',
-    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this. Rust without a bundler needs `@crossbind/core-embind-rust` in the app's dependencies.":
-        '앱의 JavaScript가 가져오는 것도 `browser` 모듈에 바인딩하고 `browser/imports.json`을 작성합니다. 플레이그라운드처럼 import를 직접 해석하는 페이지용입니다. 번들러가 있으면 플러그인이 이 일을 합니다. 번들러 없이 Rust를 쓰려면 앱의 의존성에 `@crossbind/core-embind-rust`가 있어야 합니다.',
+    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this.":
+        '앱의 JavaScript가 가져오는 것을 `browser` 모듈로 JavaScript에 바인딩하고 `browser/imports.json`을 씁니다. playground처럼 가져오기를 직접 해석하는 페이지를 위한 것입니다. 번들러를 쓰면 플러그인이 이 일을 합니다.',
     'a `browser` module binds only the headers in `paths.native`': '`browser` 모듈은 `paths.native`의 헤더 파일만 바인딩합니다',
     'A list option takes commas or repeats: `-p darwin,linux` or `-p darwin -p linux`. Not every combination exists: `android`, `ios` and the desktop platforms build `mt` only, `wasi` and `edge` are single-threaded, and `ios` and `darwin` build only on a Mac (elsewhere they are skipped).':
         '목록 옵션은 쉼표를 쓰거나 반복할 수 있습니다: `-p darwin,linux` 또는 `-p darwin -p linux`. 모든 조합이 있는 것은 아닙니다. `android`, `ios`, 데스크톱 플랫폼은 `mt`로만 빌드되고, `wasi`와 `edge`는 싱글 스레드이며, `ios`와 `darwin`은 Mac에서만 빌드됩니다(다른 곳에서는 건너뜁니다).',
@@ -71,8 +70,8 @@ export default {
     'Opens an iOS app on the connected iPhone or iPad, or the one named, instead of the Simulator.':
         'iOS 앱을 시뮬레이터 대신 연결된 iPhone이나 iPad, 또는 지정한 기기에서 엽니다.',
     'Builds the page and the host and writes the app to `dist/`.': '페이지와 호스트를 빌드하고 앱을 `dist/`에 작성합니다.',
-    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `app.updater.publicKey`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
-        '어떤 키가 앱에 서명하는지와 각 키가 보관된 곳을 알려 줍니다. `app key upload`는 Google Play용으로 이 컴퓨터의 업로드 키를 만들고, `app key updater`는 데스크톱 앱 업데이트용 새 키 쌍을 출력합니다. 공개 키는 `app.updater.publicKey`에, 개인 키는 앱을 빌드하는 곳의 `CROSSBIND_UPDATER_PRIVATE_KEY`에 둡니다.',
+    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `updater({ publicKey })`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
+        '어떤 키가 앱에 서명하는지와 각 키가 보관된 곳을 알려 줍니다. `app key upload`는 Google Play용으로 이 컴퓨터의 업로드 키를 만들고, `app key updater`는 데스크톱 앱 업데이트용 새 키 쌍을 출력합니다. 공개 키는 `updater({ publicKey })`에, 개인 키는 앱을 빌드하는 곳의 `CROSSBIND_UPDATER_PRIVATE_KEY`에 둡니다.',
     "`app` runs the project's tool, with `crossbind()` in its config: Vite, Rsbuild, Rspack, webpack, Next.js, Rollup or Rolldown, or the command `app.build` names in `crossbind.config.js`, as an esbuild or Bun script. `-p` is `macos`, `linux`, `windows`, `ios` or `android`; without it, crossbind takes `CROSSBIND_APP_PLATFORM`, else this machine's desktop platform. The tool's own options, such as `--port` or `--mode`, pass through to it.":
         '`app`은 설정에 `crossbind()`가 있는 프로젝트의 도구를 실행합니다. Vite, Rsbuild, Rspack, webpack, Next.js, Rollup, Rolldown, 또는 esbuild나 Bun 스크립트처럼 `crossbind.config.js`의 `app.build`가 지정하는 명령입니다. `-p`는 `macos`, `linux`, `windows`, `ios`, `android` 중 하나이며, 없으면 crossbind는 `CROSSBIND_APP_PLATFORM`을, 그것도 없으면 이 컴퓨터의 데스크톱 플랫폼을 씁니다. `--port`나 `--mode` 같은 도구 자체의 옵션은 도구로 그대로 전달됩니다.',
     "What each platform's build writes is listed in [Apps](/guide/apps/#develop). `app build -p android` signs with this machine's debug key, or with the upload key `CROSSBIND_ANDROID_KEYSTORE`, `CROSSBIND_ANDROID_KEY_ALIAS` and `CROSSBIND_ANDROID_KEYSTORE_PASSWORD` name, and then also writes `dist/<name>-android.aab`, the bundle Google Play takes.":
@@ -80,8 +79,8 @@ export default {
     "**What it touches:** Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`. Android's Gradle caches stay in `~/.crossbind/cache/android/` and its debug key in `~/.crossbind/android/`. An Android app opens through this machine's `adb`, which crossbind does not install. With `--device`, Xcode signs the app for its team with an account Xcode is signed in to, and registers the device with that team.":
         '**건드리는 것:** Linux, Windows, Android 앱은 고정된 Docker 이미지에서 빌드되므로 `RUNNER=DOCKER_RUN` 또는 `DOCKER_EXEC`가 필요합니다. Android의 Gradle 캐시는 `~/.crossbind/cache/android/`에, 디버그 키는 `~/.crossbind/android/`에 남습니다. Android 앱은 이 컴퓨터의 `adb`로 열리며, crossbind는 이를 설치하지 않습니다. `--device`를 쓰면 Xcode가 로그인된 계정으로 팀용 앱에 서명하고 기기를 그 팀에 등록합니다.',
     add: 'add',
-    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
-        '확장 패키지(이름, `name@version` 또는 경로)를 프로젝트의 패키지 관리자로 설치하고 `crossbind.config.js`의 `extensions`에 추가합니다. 같은 패키지로 다시 실행하면 아무것도 바뀌지 않습니다. Windows에서는 이름이나 경로에 공백, 따옴표, 셸이 해석하는 다른 문자를 쓸 수 없습니다.',
+    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. A library comes with its packages for the platforms the project builds, or those `-p` names. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
+        '확장 패키지(이름, `name@version` 또는 경로)를 프로젝트의 패키지 관리자로 설치하고 `crossbind.config.js`의 `extensions`에 추가합니다. 라이브러리는 프로젝트가 빌드하는 플랫폼, 또는 `-p`로 지정한 플랫폼용 패키지와 함께 설치됩니다. 같은 패키지로 다시 실행해도 아무것도 바뀌지 않습니다. Windows에서는 이름이나 경로에 공백, 따옴표, 셸이 해석하는 다른 문자를 쓸 수 없습니다.',
     licenses: 'licenses',
     'Prints each bundled native dependency with its SPDX license, native version and source URL, and marks the copyleft ones with `!`. It writes a file only when an option asks for one.':
         '번들된 각 네이티브 의존성을 SPDX 라이선스, 네이티브 버전, 소스 URL과 함께 출력하고, 카피레프트 라이선스에는 `!`를 표시합니다. 옵션이 요청할 때만 파일을 작성합니다.',

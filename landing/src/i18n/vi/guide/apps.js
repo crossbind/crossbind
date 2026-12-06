@@ -40,12 +40,12 @@ export default {
         '**File:** hộp thoại mở file và thông báo ở mọi nơi, hộp thoại lưu file trên desktop, và các thư mục dữ liệu, cache và log riêng của ứng dụng.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**Nơi nó chạy:** `device` cho trang biết nền tảng, kiến trúc, thiết bị là điện thoại, máy tính bảng hay desktop, và phiên bản của hệ thống, ngay khi trang khởi động.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**Shell:** mở một liên kết trong trình duyệt mặc định, mở một file trong ứng dụng mặc định của nó ở nơi `app.openPath` cho phép, hiện một file trong thư mục của nó, chuyển một file vào thùng rác.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**Shell:** mở một liên kết trong trình duyệt mặc định, mở một file trong ứng dụng mặc định của nó ở nơi `shell({ openPath })` cho phép, hiện một file trong thư mục của nó, chuyển một file vào thùng rác.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menu, biểu tượng khay hệ thống và thông báo** trên desktop. Các cú nhấp của chúng đến trang dưới dạng sự kiện, và các sự kiện mà code C++ của ứng dụng phát ra cũng vậy.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**Liên kết và một instance:** `app.urlSchemes` mở ứng dụng từ các liên kết riêng của nó, và `app.singleInstance` chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Liên kết và một instance:** `app.urlSchemes` mở ứng dụng từ các liên kết riêng của nó, và `instance({ single: true })` chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**Thiết bị:** camera, micro và vị trí đến được trang qua chính các API của web, khi `app.permissions` nêu lý do cho từng thứ.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -71,18 +71,14 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'Danh mục mà menu của macOS và Linux xếp ứng dụng vào, và dòng mà bảng About của nó hiển thị.',
     'The schemes whose links open the app.': 'Các scheme có liên kết mở ứng dụng.',
-    'Hands a second launch to the app that runs.': 'Chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
     'The reason the app gives for the camera, the microphone and the location.':
         'Lý do mà ứng dụng đưa ra cho camera, micro và vị trí.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'Những nơi mà `shell.openPath` của trang được mở file: `data`, `cache` và `logs` (các thư mục của ứng dụng), và `picked` (những gì một hộp thoại đã chọn).',
-    nowhere: 'không ở đâu cả',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'Nơi ứng dụng desktop tìm các bản cập nhật, và khóa công khai dùng để kiểm tra chúng.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "Tùy chọn của một extension nằm trong lời gọi của nó trong `extensions`: `instance({ single: true })` giữ một ứng dụng desktop ở một instance duy nhất, `shell({ openPath: ['data', 'picked'] })` cho biết `shell.openPath` của trang được mở file ở đâu, và `updater({ url, publicKey })` cho biết ứng dụng desktop tìm bản cập nhật ở đâu.",
     'The Apple team that signs an iOS app.': 'Team Apple ký ứng dụng iOS.',
     Distribute: 'Phân phối',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` ghi những gì cài đặt một ứng dụng desktop bên cạnh nó, và `crossbind app upload <store>` build ứng dụng và gửi nó tới người kiểm thử của một cửa hàng: `app-store` tới App Store Connect và TestFlight, `google-play` tới một kênh thử nghiệm của Google Play, và `github` gửi trình cài đặt và bản cập nhật của ứng dụng desktop tới một bản phát hành nháp trên GitHub; sau đó `crossbind app release <store>` đưa nó tới mọi người. Mỗi cửa hàng có trang riêng:',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` ghi những gì cài đặt một ứng dụng desktop bên cạnh nó, còn `crossbind app upload <store>` build ứng dụng và gửi nó cho người kiểm thử của một cửa hàng: `app-store` tới App Store Connect và TestFlight, `google-play` tới một kênh kiểm thử của Google Play, và `github` gửi trình cài đặt và bản cập nhật của ứng dụng desktop tới một bản nháp phát hành trên GitHub; sau đó `crossbind app release <store>` phát hành nó cho mọi người. `crossbind add @crossbind/extension-<store>` thêm một cửa hàng vào ứng dụng. Mỗi cửa hàng có trang riêng:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Trình cài đặt và ký số](/guide/installers/): ảnh đĩa, package Debian và chương trình cài đặt, và các khóa ký ứng dụng macOS hoặc Windows.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

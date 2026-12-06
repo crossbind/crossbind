@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import calculateDependencyParameters from '../src/state/calculateDependencyParameters.js';
+import { languages, useLanguages } from '../src/utils/languages.js';
 
 const target = { path: 'android-arm64-v8a-mt-debug', releasePath: 'android-arm64-v8a-mt-release', platform: 'android' };
 
@@ -48,10 +49,26 @@ describe('getCmakeDependsPathAndName', () => {
         expect(pathsOfCmakeDepends).toEqual(['/virtual/zlib/dist/prebuilt']);
     });
 
-    test('throws when a cargo dependency has no prebuilt for the target', () => {
-        // One cargo package carries every target, so a missing one was never built - linking
+    // A config's depends are reckoned as it loads, before the project's state chooses its languages.
+    test("links a language's package while no language is chosen yet, as its type names the language", () => {
+        const chosen = languages();
+        useLanguages({ ext: { header: [], source: [], module: [] }, extensions: [], packageSources: [] });
+        try {
+            const demo = dep('demo', 'rust', { enabled: true, cmakeDir: '/virtual/demo/dist/prebuilt' });
+            const zlib = dep('zlib', 'cmake', { enabled: true, cmakeDir: '/virtual/zlib/dist/prebuilt' });
+
+            const { nameOfCmakeDepends } = calculateDependencyParameters(app([demo, zlib])).getCmakeDependsPathAndName(target);
+
+            expect(nameOfCmakeDepends).toEqual(['demo', 'zlib']);
+        } finally {
+            useLanguages({ ext: { header: [], source: [], module: [] }, extensions: chosen.map((language) => ({ name: language.name, language })), packageSources: [] });
+        }
+    });
+
+    test('throws when a Rust dependency has no prebuilt for the target', () => {
+        // One Rust package carries every target, so a missing one was never built - linking
         // without it yields a binary that builds clean and dies at init.
-        const demo = dep('demo', 'cargo', { enabled: false, cmakeDir: '/virtual/demo/dist/prebuilt' });
+        const demo = dep('demo', 'rust', { enabled: false, cmakeDir: '/virtual/demo/dist/prebuilt' });
 
         const params = calculateDependencyParameters(app([demo]));
 

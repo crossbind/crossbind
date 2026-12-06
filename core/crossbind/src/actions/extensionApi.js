@@ -243,6 +243,11 @@ export default function extensionApi(name, {
         }),
         get workDir() { return path.join(state.config.paths.build, name); },
         config,
+        // What another extension of the app took in its call, as github reads updater's url: null without one.
+        parametersOf(other) {
+            const parameters = (state.config.extensions ?? []).find((extension) => extension.name === other)?.parameters;
+            return parameters === undefined ? null : deepFrozen(structuredClone(parameters));
+        },
         get publisherChanges() { return readOnly(configChangesOf()); },
         app: Object.freeze({
             get id() { return platform === 'android' ? androidAppId(state.config) : appId(state.config); },

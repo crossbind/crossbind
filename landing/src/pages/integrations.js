@@ -135,13 +135,13 @@ export const INTEGRATION_GROUPS = [
             {
                 id: 'crates-io',
                 name: 'crates.io',
-                summary: 'Crates declared in `packages.cargo` and imported with `cargo:`',
+                summary: 'Crates declared in `cargo({ … })` and imported with `cargo:`',
                 href: guide('crates-io', 'declare'),
             },
             {
                 id: 'conan',
                 name: 'ConanCenter',
-                summary: 'Packages declared in `packages.conan`, built from source for each target',
+                summary: 'Packages declared in `conan({ … })`, built from source for each target',
                 href: guide('conan', 'declare'),
             },
         ],

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { parseArguments, scaffoldPort } from '../../scripts/scaffold-port.mjs';
 
@@ -27,7 +28,7 @@ test('rejects malformed port options', () => {
     assert.throws(() => parseArguments(['demo', 'extra']), /unexpected argument/);
 });
 
-test('scaffolds a neutral port family without carrying zlib metadata', (t) => {
+test('scaffolds a neutral port family without carrying zlib metadata', async (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-scaffold-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -45,6 +46,12 @@ test('scaffolds a neutral port family without carrying zlib metadata', (t) => {
     assert.equal(wasm.dependencies['@crossbind/port-zlib'], undefined);
     assert.match(build, /sha256: 'TODO'/);
     assert.match(license, /replace this file with the complete upstream demo-lib license/);
+
+    assert.equal(base.crossbind.extension, './crossbind.extension.js');
+    const descriptor = (await import(pathToFileURL(path.join(destination, 'base', 'crossbind.extension.js')).href)).default();
+    assert.equal(descriptor.name, 'demo-lib');
+    assert.equal(descriptor.library.platforms.wasm, '@crossbind/port-demo-lib-wasm');
+    assert.equal(descriptor.library.platforms.win32, '@crossbind/port-demo-lib-win32');
 });
 
 test('rejects invalid or existing port names', (t) => {

@@ -33,14 +33,14 @@
         "@crossbind/port-geotiff-android": "workspace:^",
         "@crossbind/port-iconv-android": "workspace:^",
         "@crossbind/port-jpegturbo-android": "workspace:^",
+        "@crossbind/port-zstd-android": "workspace:^",
+        "@crossbind/port-lerc-android": "workspace:^",
         "@crossbind/port-proj-android": "workspace:^",
         "@crossbind/port-spatialite-android": "workspace:^",
         "@crossbind/port-sqlite3-android": "workspace:^",
         "@crossbind/port-tiff-android": "workspace:^",
         "@crossbind/port-webp-android": "workspace:^",
-        "@crossbind/port-zlib-android": "workspace:^",
-        "@crossbind/port-zstd-android": "workspace:^",
-        "@crossbind/port-lerc-android": "workspace:^"
+        "@crossbind/port-zlib-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -10,8 +10,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         'Sebuah dependensi belum dibangun. Bangun seluruh grafik dependensi (`npm install && npm run build`), atau dependensi tersebut terlebih dahulu: build terfilter untuk satu paket (package) melewati dependensinya.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**Dependensi yang hilang.** Paket yang menyediakan simbol tersebut tidak ada di `dependencies`: tambahkan paket itu ke `crossbind.config.js` dan `package.json` sekaligus.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**Pustaka yang tidak ada.** Tidak ada pustaka di `extensions` yang menyediakan simbol tersebut, atau paketnya untuk platform ini tidak terinstal: tambahkan dengan `crossbind add`, dengan `-p` untuk platform yang tidak di-build proyek secara default.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**Bentrokan simbol.** Dua pustaka (library) mengekspor nama yang sama (contoh klasiknya `iconv`). Ganti nama salah satu kelompok simbol dengan entri `replaceList` di `crossbind.build.js`, atau keluarkan arsip duplikat dengan `targetSpecs[].specs.ignoreLibName`.',
     'cannot find -l<libname>': 'cannot find -l<libname>',

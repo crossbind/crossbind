@@ -116,8 +116,8 @@ void runTask(const std::function<void()> &task);
 crossbind::app::Paths appPaths();
 // Ends the app on the main thread, as closing its window does.
 void quitApp();
-// Opens the app anew, with no arguments: on macOS and Linux once this process has ended, on Windows as it ends, where an
-// app that app.singleInstance keeps to one instance waits for this one to end. Why not when it cannot.
+// Opens the app anew, with no arguments: on macOS and Linux once this process has ended, on Windows as it ends, where
+// an app that instance({ single: true }) keeps to one instance waits for this one to end. Why not when it cannot.
 Failure openAnew();
 // Brings the desktop app's window in front to the front, restored if it was minimized; token is what lets a Linux window
 // take the front from another app. On any thread.

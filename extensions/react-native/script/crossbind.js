@@ -1,3 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { assertCompanion } from 'crossbind/src/utils/companions.js';
+
 // What the native builds take of crossbind, which Xcode and Gradle run as scripts of their own: crossbind's files, by
 // path, of the crossbind this package depends on, which is the app's.
 export { default as state } from 'crossbind/src/state/index.js';
@@ -12,4 +17,11 @@ export { default as buildDependencies, getDependenciesStamp } from 'crossbind/sr
 export { default as preparePackageSources } from 'crossbind/src/actions/preparePackageSources.js';
 export { default as findFiles } from 'crossbind/src/utils/findFiles.js';
 export { computeInputStamp } from 'crossbind/src/utils/inputStamp.js';
-export { languageArchives, languageInputs } from 'crossbind/src/utils/languageInputs.js';
+export { languageInputs, languageLink } from 'crossbind/src/utils/languageInputs.js';
+export { EMBIND_ABI_DIR } from 'crossbind/src/utils/embindAbi.js';
+
+// This package and the embind-jsi it compiles against are crossbind's companions: a native build stops when one of them
+// and this crossbind are of releases that do not go together.
+const root = path.join(import.meta.dirname, '..');
+assertCompanion(root);
+assertCompanion(path.dirname(fs.realpathSync(createRequire(path.join(root, 'package.json')).resolve('@crossbind/core-embind-jsi/package.json'))));

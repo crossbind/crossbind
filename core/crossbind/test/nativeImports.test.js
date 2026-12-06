@@ -40,4 +40,12 @@ describe('nativeSpecifierTest', () => {
         expect(['cargo:uuid', 'conan:zlib/zlib.h', 'vcpkg:fmt/format'].every(hasScheme)).toBe(true);
         expect(['./conan:zlib.h', 'conans:zlib/zlib.h', 'node:fs', 'conan'].some(hasScheme)).toBe(false);
     });
+
+    test('a project with no source and no language of a scheme takes no specifier by a scheme', () => {
+        const isAppNative = nativeSpecifierTest({ header: ['h'], module: ['i'] }, []);
+
+        expect([': return `import ', ':s=', 'conan:zlib/zlib.h', 'cargo:uuid'].some(schemeTest([]))).toBe(false);
+        expect([': return `import ', ':s=', 'cargo:uuid'].some(isAppNative)).toBe(false);
+        expect(isAppNative('./a.h')).toBe(true);
+    });
 });

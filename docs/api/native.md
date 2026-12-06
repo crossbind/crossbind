@@ -23,7 +23,7 @@ A debug build (`-b debug`) adds `.debug` before the extension.
 - `src/native` provides `main(int, char**)`. The project's own archive is linked whole; dependency archives keep only what `main` reaches. `binary.addonFlags` adds the system libraries a package needs, as it does for the addon.
 - There are no bindings, so no SWIG bridge: a macOS executable builds with Xcode alone, while Linux and Windows executables build in the same toolchain images as the addons.
 - A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.
-- `-e node,native` makes the addon and the executable from the same archives. Rust packages (`export.type: 'cargo'`) make no executable.
+- `-e node,native` makes the addon and the executable from the same archives. Rust packages (`rust({ crate })`) make no executable.
 
 An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime and winpthreads on Windows, and musl's C library in the static musl build; a macOS executable uses the system's C++ runtime. `crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages', to ship beside the executable. The mingw-w64 and musl licenses ask for their notice, so with `-e native`, `--check` fails until the executable is built.
 

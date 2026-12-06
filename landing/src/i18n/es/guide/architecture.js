@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'el equipo local',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'la cadena de herramientas de cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'La imagen de herramientas de Rust junto a la de la plataforma; el host para iOS y macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; en un Mac, la cadena de herramientas de cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker no ve nada por encima de la carpeta del proyecto; en un monorepo, define `paths.base` ([Configuración](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Caché y recompilaciones',
@@ -65,8 +66,8 @@ export default {
         'Limita qué destinos se compilan: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flags y datos por destino, de forma declarativa: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Para todo el proyecto: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'En todo el proyecto: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Creación de paquetes: los hooks de `crossbind.build.js` (descarga del código fuente, parches, parámetros de compilación, bibliotecas adicionales).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

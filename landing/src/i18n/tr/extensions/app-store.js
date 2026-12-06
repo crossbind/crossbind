@@ -5,8 +5,8 @@ export default {
         "Bir iOS ya da macOS uygulamasını TestFlight ve App Review için App Store Connect'e yükler.",
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'Bu, onu uygulamanın paket yöneticisiyle kurar ve uygulamanın `crossbind.config.js` dosyasında listeler:',
     Use: 'Kullanım',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         "Bir yükleme önce iOS uygulamasını, sonra macOS uygulamasını gönderir; `-p` yalnızca birini gönderir, mağaza adı verilmeyen `crossbind app upload -p ios` de buraya gelir. `crossbind app store` yalnızca Apple'ın sitelerinin kabul ettiklerini listeler; `crossbind app store app-store --send` ise derleme yapmadan, yalnızca `store/app-store` içindeki mağaza sayfasını App Store Connect API anahtarıyla `package.json` numarasındaki sürüme gönderir.",
@@ -19,9 +19,6 @@ export default {
     Platforms: 'Platformlar',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         "Bir Mac'te Xcode ile derlenen bir iOS uygulaması ve macOS'ta derlenip yüklenen bir macOS uygulaması.",
-    'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "Yayıncısı (publisher) olan `app-store` adlı bir uzantı onun yerini alır; `crossbind.config.js` içindeki `app: { without: ['app-store'] }` ise onu dışarıda bırakır. Böyle bir uzantının ne verdiğini [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) anlatır.",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         "Derlemeden önce neye ihtiyaç duyduğu ve eksik olanı nasıl sorduğu [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) içinde; App Sandbox'ın neyi değiştirdiği de oradaki [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) bölümünde.",
 };

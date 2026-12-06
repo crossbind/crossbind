@@ -44,7 +44,8 @@
         "@crossbind/port-expat-darwin": "workspace:^",
         "@crossbind/port-expat-linux": "workspace:^",
         "@crossbind/port-expat-linuxmusl": "workspace:^",
-        "@crossbind/port-expat-win32": "workspace:^"
+        "@crossbind/port-expat-win32": "workspace:^",
+        "@crossbind/port-expat": "workspace:^"
     },
     "keywords": [
         "expat",

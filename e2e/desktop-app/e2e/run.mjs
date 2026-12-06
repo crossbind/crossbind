@@ -629,7 +629,7 @@ function watchRelaunch() {
     }, RELAUNCH_POLL_MS);
 }
 
-// The update app.updater finds, which src/main.js installs twice: a newer version whose file its signature covers, which
+// The update updater() finds, which src/main.js installs twice: a newer version whose file its signature covers, which
 // unpacks to no app, then the same version with that file changed, as one tampered with would be.
 function serveUpdates() {
     const target = `${process.platform}-${process.arch}`;

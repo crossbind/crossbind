@@ -63,12 +63,12 @@ Mirror `examples/backend-nodejs-wasm/` (single-thread) or `e2e/backend-nodejs-mu
 
 ```js
 // If consuming prebuilt packages:
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
 
 export default {
     general: { name: 'my-node-service' },
-    dependencies: [
-        Matrix,
+    extensions: [
+        matrix(),
     ],
     paths: {
         config: import.meta.url,

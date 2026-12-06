@@ -27,7 +27,7 @@ const platform = { darwin: 'macos', linux: 'linux', win32: 'windows' }[process.p
 check(store.session.note === 'from e2e', `the store's --note: ${store.session.note}`);
 check(store.session.platform === platform, `the store's platform: ${store.session.platform}`);
 check(store.session.name === 'crossbind probe store' && store.name === 'crossbind probe store', `the app's name the store read: ${store.session.name}, ${store.name}`);
-check(store.session.hasUpdater === false, 'the store read app.updater its build removes');
+check(store.session.hasUpdater === false, 'the store read updater, which its build leaves out');
 check(store.output.apps.length > 0 && store.output.apps.every(({ app, installers }) => existsSync(app) && installers.every(({ name }) => name !== 'updater')), 'the apps the store got, each without an update');
 const files = store.output.apps.flatMap(({ installers }) => installers.flatMap(({ files: made }) => made));
 const kinds = store.output.apps.map(({ installers }) => installers.map(({ name }) => name).join(' '));

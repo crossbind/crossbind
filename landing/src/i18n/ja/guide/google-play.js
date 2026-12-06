@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload google-play`（または `crossbind app upload -p android`）は、Android アプリをビルドし、リリースノートとともに Google Play のテストトラック（指定しなければ内部テスト）のテスターに配布します。続いて `crossbind app release google-play` が製品版に公開します。手元のマシンでは Google アカウントで、CI ではサービスアカウントでサインインします。',
     'What it needs': '必要なもの',
     'Before the build, which takes minutes, the upload checks that it has:': '数分かかるビルドの前に、アップロードは次のものがあることを確認します：',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'ストアの拡張機能。`crossbind add @crossbind/extension-google-play` がインストールして登録します。',
     '`app.id`, the package name, which Play keeps for good;': '`app.id`：パッケージ名。Play はこれを永久に保持します。',
     'an [upload key](#upload-key);': '[アップロード鍵](#upload-key)。',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':

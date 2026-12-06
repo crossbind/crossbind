@@ -16,8 +16,8 @@ export default {
     Platforms: 'المنصات',
     'macOS alone.': 'macOS وحده.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `app: { without: ['page-location'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.permissions.location` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `page-location`. ويأخذه ملحق فيه `replaces: 'page-location'`؛ ويستبعده `app: { without: ['page-location'] }` في `crossbind.config.js`. واستبعاده مع تعيين `app.permissions.location` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
+    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app.permissions.location` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "يشغل الدور `page-location`. ويأخذه ملحق فيه `replaces: 'page-location'`؛ ويستبعده `without: ['page-location']` في `crossbind.config.js`. واستبعاده مع تعيين `app.permissions.location` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
     '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
         'يضم [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) الخطافات (hooks) التي يجيب عنها البديل.',
 };

@@ -44,7 +44,8 @@
         "@crossbind/port-proj-darwin": "workspace:^",
         "@crossbind/port-proj-linux": "workspace:^",
         "@crossbind/port-proj-linuxmusl": "workspace:^",
-        "@crossbind/port-proj-win32": "workspace:^"
+        "@crossbind/port-proj-win32": "workspace:^",
+        "@crossbind/port-proj": "workspace:^"
     },
     "keywords": [
         "proj",

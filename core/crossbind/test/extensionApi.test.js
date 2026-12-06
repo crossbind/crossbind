@@ -127,6 +127,22 @@ describe("an extension's api", () => {
         expect([android.app.buildNumber, android.app.versionCode]).toEqual([42, 42]);
     });
 
+    test("reads the parameters another extension of the app took in its call, read-only, and null where the app has none of that name", () => {
+        const api = extensionApi('github', { platform: 'macos' });
+        state.config.extensions = [
+            { name: 'updater', root: base, app: {}, parameters: { url: 'https://example.com/{platform}.json', publicKey: 'key' } },
+            { name: 'dialog', root: base, app: {} },
+        ];
+        expect(api.parametersOf('updater')).toEqual({ url: 'https://example.com/{platform}.json', publicKey: 'key' });
+        expect(() => {
+            api.parametersOf('updater').url = 'x';
+        }).toThrow(TypeError);
+        expect(api.parametersOf('dialog')).toBeNull();
+        expect(api.parametersOf('msix')).toBeNull();
+        delete state.config.extensions;
+        expect(api.parametersOf('updater')).toBeNull();
+    });
+
     test('reads the config, which it cannot change but through write', () => {
         const api = extensionApi('demo-store', { platform: 'ios' });
         const exported = { general: { name: 'demo' }, app: { privacy: { fileTimestamp: ['C617.1'] } } };

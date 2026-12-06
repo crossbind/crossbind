@@ -27,8 +27,8 @@ export default {
         'Yayına alınmış bir uygulamanın başladığı derleme [Node.js]({href}#wasm) sayfasında.',
     'With C++ of your own': 'Kendi C++ kodunuzla',
     'Build the addon': 'Eklentiyi derleyin',
-    'Your own headers and the library build into one addon. Install the platform packages you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        'Kendi başlık dosyalarınız ve kütüphane tek bir eklentide derlenir. Dağıttığınız platform paketlerini kurun; eklenti ve yükleyicisi `dist/<name>.native.cjs`, `dist` klasörüne yazılır.',
+    'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
+        'Kendi başlık dosyalarınız ve kütüphane tek bir eklentide derlenir. Dağıttığınız platformları `-p` belirtir; eklenti ve yükleyicisi `dist/<name>.native.cjs`, `dist` klasörüne yazılır.',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host` bu makinenin platformunu derler. Akışın tamamı [Node.js]({href}#addon) sayfasında.',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

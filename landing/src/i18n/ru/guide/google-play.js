@@ -8,7 +8,10 @@ export default {
     'What it needs': 'Что нужно',
     'Before the build, which takes minutes, the upload checks that it has:':
         'Перед сборкой, которая занимает несколько минут, загрузка проверяет, что у неё есть:',
-    '`app.id`, the package name, which Play keeps for good;': '`app.id`\u00a0— имя пакета, которое Play сохраняет навсегда;',
+    "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
+        'расширение магазина, которое `crossbind add @crossbind/extension-google-play` устанавливает и добавляет в список;',
+    '`app.id`, the package name, which Play keeps for good;':
+        '`app.id`\u00a0— имя пакета, которое Play сохраняет навсегда;',
     'an [upload key](#upload-key);': '[ключ загрузки](#upload-key);',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         'учётные данные, с которыми Play принимает загрузки, после [входа](#sign-in);',

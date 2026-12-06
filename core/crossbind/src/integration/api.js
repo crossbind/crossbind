@@ -40,6 +40,19 @@ function kindOf(file) {
     return null;
 }
 
+// A file of the native folders that is neither C nor C++ and no language of the project builds: a tool would read it as
+// JavaScript. What a tool asks with a query, as ?raw, or a script of its own, is none of crossbind's.
+const NOT_NATIVE = /\.(m?[jt]sx?|c[jt]s|css|json)$/;
+function assertBuilt(file) {
+    if (file.includes('?') || NOT_NATIVE.test(file)) return;
+    const isNative = state.config.paths.native.some((dir) => {
+        const inside = upath.relative(dir, file);
+        return inside && !inside.startsWith('..') && !upath.isAbsolute(inside);
+    });
+    if (!isNative) return;
+    throw new Error(`crossbind: ${upath.relative(state.config.paths.project, file)}: no extension of this project builds ${upath.extname(file)} files. List the one that does in crossbind.config.js (crossbind add <its package>); crossbind.dev/extensions lists them.`);
+}
+
 function filesUnder(dir) {
     return fs.readdirSync(dir).flatMap((name) => {
         const file = upath.join(dir, name);
@@ -215,6 +228,7 @@ export default function integrationApi() {
             // surface writes, and this emits only the JS proxy module.
             if (languageOfFile(file)) return getLanguageScript(target, file, { base, atBase });
             const kind = kindOf(file);
+            if (!kind) assertBuilt(file);
             if (kind !== 'header' && kind !== 'module') return null;
             const bridge = createBridgeFile(file, target);
             bridges.add(bridge);

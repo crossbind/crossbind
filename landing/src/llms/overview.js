@@ -38,7 +38,7 @@ export const ESSENTIALS = [
     'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, '
         + 'and no Rust yet.',
     'A prebuilt port skips compiling the upstream library; your own code, the generated bindings and the final link still go '
-        + 'through the build toolchain, and you install one platform variant per target you build.',
+        + 'through the build toolchain, and `crossbind add` installs its platform variant for each target you build.',
     '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and '
         + 'with `useWorker: true` await every call.',
     "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that "

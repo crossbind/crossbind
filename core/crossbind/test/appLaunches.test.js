@@ -123,11 +123,13 @@ describe("an Apple app's user activities", () => {
     });
 
     test('give each type one owner, and stop the build when two claim one, naming both', () => {
-        const app = config({ activityTypes: ['com.example.app.edit'] }, [{ name: 'notes', app: { activityTypes: ['com.example.notes.open'] } }]);
-        expect(activityTypeOwners(app)).toEqual([{ type: 'com.example.app.edit', extension: null }, { type: 'com.example.notes.open', extension: 'notes' }]);
+        const activities = { name: 'activities', app: { activityTypes: ['com.example.app.edit'] } };
+        const app = config({}, [activities, { name: 'notes', app: { activityTypes: ['com.example.notes.open'] } }]);
+        expect(activityTypeOwners(app)).toEqual([{ type: 'com.example.app.edit', extension: 'activities' }, { type: 'com.example.notes.open', extension: 'notes' }]);
         expect(activityTypeOwners(config())).toEqual([]);
-        expect(() => activityTypeOwners(config({ activityTypes: ['com.example.notes.open'] }, [{ name: 'notes', app: { activityTypes: ['com.example.notes.open'] } }])))
-            .toThrow('app.activityTypes and the extension notes both claim the user activities com.example.notes.open, which one alone continues.');
+        expect(activityTypeOwners(config({ activityTypes: ['com.example.app.edit'] }))).toEqual([]);
+        expect(() => activityTypeOwners(config({}, [{ name: 'activities', app: { activityTypes: ['com.example.notes.open'] } }, { name: 'notes', app: { activityTypes: ['com.example.notes.open'] } }])))
+            .toThrow('the extension activities and the extension notes both claim the user activities com.example.notes.open, which one alone continues.');
     });
 });
 
@@ -154,11 +156,13 @@ describe("a phone app's quick actions", () => {
     });
 
     test('give each type one owner, and stop the build when two claim one, naming both', () => {
-        const app = config({ shortcutItems: [newNote] }, [{ name: 'scanner', app: { shortcutItems: [{ type: 'scan', title: 'Scan', subtitle: null, icon: null }] } }]);
-        expect(shortcutItemOwners(app).map(({ type, extension }) => [type, extension])).toEqual([['com.example.app.new-note', null], ['scan', 'scanner']]);
+        const shortcuts = { name: 'shortcuts', app: { shortcutItems: [newNote] } };
+        const app = config({}, [shortcuts, { name: 'scanner', app: { shortcutItems: [{ type: 'scan', title: 'Scan', subtitle: null, icon: null }] } }]);
+        expect(shortcutItemOwners(app).map(({ type, extension }) => [type, extension])).toEqual([['com.example.app.new-note', 'shortcuts'], ['scan', 'scanner']]);
         expect(shortcutItemOwners(config())).toEqual([]);
-        expect(() => shortcutItemOwners(config({ shortcutItems: [{ type: 'scan', title: 'Scan' }] }, [{ name: 'scanner', app: { shortcutItems: [{ type: 'scan', title: 'Scan' }] } }])))
-            .toThrow('crossbind: app.shortcutItems and the extension scanner both claim the quick action scan, whose taps one alone gets.');
+        expect(shortcutItemOwners(config({ shortcutItems: [newNote] }))).toEqual([]);
+        expect(() => shortcutItemOwners(config({}, [{ name: 'shortcuts', app: { shortcutItems: [{ type: 'scan', title: 'Scan' }] } }, { name: 'scanner', app: { shortcutItems: [{ type: 'scan', title: 'Scan' }] } }])))
+            .toThrow('crossbind: the extension shortcuts and the extension scanner both claim the quick action scan, whose taps one alone gets.');
     });
 
     test("are an iOS app's Info.plist items, an icon by UIApplicationShortcutIconType's name", () => {

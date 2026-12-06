@@ -13,9 +13,9 @@ export default {
         },
         {
             type: 'p',
-            text: 'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:',
+            text: 'Rust\'s extension is one package, which `crossbind add` installs and lists in your config:',
         },
-        { type: 'code', file: 'shell', code: 'npm install -D @crossbind/core-embind-rust' },
+        { type: 'code', file: 'shell', code: 'npx crossbind add @crossbind/extension-rust' },
         {
             type: 'callout',
             tone: 'warn',
@@ -60,18 +60,15 @@ console.log(await counter.add(2));`,
         },
         {
             type: 'p',
-            text: "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):",
+            text: "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
-    packages: {
-        cargo: {
-            geo: '0.29',
-            wkt: '0.11',
-        },
-    },
+            code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+
+export default {
+    extensions: [cargo({ geo: '0.29', wkt: '0.11' })],
     paths: { config: import.meta.url },
 };`,
         },

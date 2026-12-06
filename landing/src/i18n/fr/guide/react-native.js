@@ -8,8 +8,8 @@ export default {
     'Set up': 'Mise en place',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Installez les paquets d’exécution comme dépendances, pour que l’autolinking de React Native les prenne en charge, et `crossbind` comme dépendance de développement.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Les builds Android ont besoin de Docker ou d’un [runner distant](/guide/remote-builds/)\u202f; les builds iOS s’exécutent sur le Mac. Les deux ont besoin des outils mobiles listés dans [Prérequis](/guide/quick-start/#prerequisites). Ajoutez un fichier `crossbind.config.mjs` à la racine du projet\u202f; un port a besoin de ses paquets `-android` et `-ios`, tous deux installés et déclarés\u00a0:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Les builds Android demandent Docker ou un [runner distant](/guide/remote-builds/)\u202f; les builds iOS s’exécutent sur le Mac. Les deux demandent les outils mobiles des [Prérequis](/guide/quick-start/#prerequisites). Ajoutez un `crossbind.config.mjs` à la racine du projet\u202f; `crossbind add @crossbind/port-zlib` installe un port avec ses paquets `-android` et `-ios` et le liste\u00a0:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'Votre C++ va dans `src/native`. Importez son fichier d’en-tête depuis un composant et appelez-le une fois la promesse de `initNative()` résolue (`Native` est une classe de `src/native/native.h`)\u00a0:',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Les bibliothèques iOS se compilent sur le Mac lui-même, avec le Xcode situé dans `/Applications/Xcode.app`, pour iOS 15.1 et versions ultérieures. Installez les pods, puis lancez l’app\u00a0:',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install` compile votre C++ dans le pod `react-native-crossbind`, et une phase de build `crossbind` recompile ce qui a changé avant chaque build Xcode. Relancez `pod install` quand `packages.conan` change.',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install` compile votre C++ dans le pod `react-native-crossbind`, et une phase de build `crossbind` recompile ce qui a changé avant chaque build Xcode. Relancez `pod install` quand `conan({ … })` change.',
     'Xcode cannot find Node.js': 'Xcode ne trouve pas Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         'La phase de build `crossbind` lance `node` par son nom, depuis l’environnement de Xcode et non celui de votre shell. S’il n’y est pas trouvé, créez une fois pour toutes un lien symbolique\u00a0: `ln -s $(which node) /usr/local/bin/node`.',

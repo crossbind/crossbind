@@ -1,0 +1,5 @@
+# the made-up toy language: functions of ints, which the conformance kit's language section calls
+fn add(a, b) = a + b
+fn mul(a, b) = a * b
+fn square(x) = x * x
+fn answer() = 6 * 7

@@ -6,8 +6,8 @@ export default {
     "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
         'JavaScript のホストを持たないプログラム向けに、crossbind は `main()` とそれが使うポートを、macOS、Linux、Windows のネイティブの実行可能ファイル、または wasmtime 向けの WASI コマンドにリンクします。{count} 個のポートのコマンドラインツールを npm から直接実行したり、ポートのアーカイブを独自のビルドにリンクしたりすることもできます。',
     'Native executables': 'ネイティブの実行可能ファイル',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
-        '`-e native` は、`src/native` の `main(int, char**)` を実行可能ファイルにリンクします。ポートは、ビルドするプラットフォームごとに 1 つ、デスクトップ向けパッケージを通して加わります：',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` は `src/native` の `main(int, char**)` を実行ファイルにリンクします。ポートはデスクトップ向けパッケージを通じて加わり、それらは `crossbind add -p` がビルドするプラットフォーム向けにインストールします：',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '`dist/<name>.linux-<arch>` を書き出します。glibc 2.28 以降で動き、必要なのは libc、libm、libdl、libpthread、libgcc_s だけです。',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -22,13 +22,13 @@ export default {
         '独自のアーカイブは全体がリンクされ、ポートのアーカイブは `main` が到達するものだけが残ります。',
     "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         '`GDAL_DATA` や `proj.db` のようなポートのデータは `dist/data` にコピーされますが、実行可能ファイルにその場所を伝えるものはありません。実行する前に `GDAL_DATA` と `PROJ_DATA` を設定してください。',
-    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
-        "`-e node,native` は、同じアーカイブからアドオンと実行可能ファイルを作ります。Rust のパッケージ（`export.type: 'cargo'`）は実行可能ファイルを作りません。",
+    '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-e node,native` は、同じアーカイブからアドオンと実行可能ファイルを作ります。Rust のパッケージ（`rust({ crate })`）は実行可能ファイルを作りません。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         '実行可能ファイルにはツールチェーンのコードも含まれます：Linux と Windows では LLVM の C++ ランタイム、Windows では mingw-w64 ランタイムの一部、musl のビルドでは musl の C ライブラリ。`npx crossbind licenses --platform <platform> -e native --notices` は、パッケージのものと一緒にそれらの通知を書き出します。',
     'WASI commands': 'WASI コマンド',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` は、同じ種類のプログラムを、JavaScript なしの `wasm32-wasip3` コマンドにビルドします。wasmtime 47 以降のような、Wasm 3.0 の例外に対応した WASI 0.3 のランタイムで動きます。ポートはその `-wasi` パッケージからリンクされ、`-wasm` のパッケージはここではリンクされません。',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` は同じ種類のプログラムを、JavaScript なしの `wasm32-wasip3` コマンドとしてビルドします。wasmtime 47 以降のような、Wasm 3.0 の例外をサポートする WASI 0.3 ランタイムで動きます。ポートは `-wasi` パッケージからリンクされ、それらは `crossbind add -p wasi` がインストールします。`-wasm` パッケージはここではリンクされません。',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'コマンドとその依存関係の `data/` フォルダーは `paths.output` に置かれます。プログラムに見えるのは `--dir` で事前に開いたフォルダーと `--env` で渡した変数だけで、ソケットは `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` で許可すれば使えます。[PROJ のページ](/ports/proj/#wasi-program)にプログラム全体があり、どのライブラリのページにも最後に同様のプログラムがあります。',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':

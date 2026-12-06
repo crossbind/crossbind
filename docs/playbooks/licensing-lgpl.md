@@ -31,7 +31,7 @@ crossbind licenses --platform wasm --notices --sbom
 
 ## Why the pattern works
 
-The shipped native artifact (wasm / `.so` / xcframework) contains only open code: the LGPL libraries, the crossbind runtime and bridges (MIT), and openly published wrapper packages. Your proprietary part is JS that calls the artifact's interface at runtime — analogous to a proprietary app dynamically linking an LGPL `.so` (LGPL-3.0 §4(d)(1)). A user can take the public package sources, modify the LGPL library (`crossbind.overrides.js` is exactly this — see [override-dependencies](./override-dependencies.md)), rebuild the artifact and swap the file, without ever touching your JS.
+The shipped native artifact (wasm / `.so` / xcframework) contains only open code: the LGPL libraries, the crossbind runtime and bridges (MIT), and openly published wrapper packages. Your proprietary part is JS that calls the artifact's interface at runtime — analogous to a proprietary app dynamically linking an LGPL `.so` (LGPL-3.0 §4(d)(1)). A user can take the public package sources, modify the LGPL library (`overrides` in `crossbind.config.js` is exactly this — see [override-dependencies](./override-dependencies.md)), rebuild the artifact and swap the file, without ever touching your JS.
 
 The package recipes make the "corresponding source + build scripts" obligation concrete: `getURL(nativeVersion)` pins the exact upstream tarball and `getBuildParams` documents the exact flags — both shown by `crossbind licenses`.
 

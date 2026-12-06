@@ -32,6 +32,7 @@
                 "copyright": null,
                 "notes": "Mixed X-style/MIT with public-domain parts; see LICENSE."
             }
-        }
+        },
+        "extension": "./crossbind.extension.js"
     }
 }

@@ -5,13 +5,14 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 const {
-    run, state, rollup, getData, appRustCrates,
+    run, state, rollup, getData, appRustCrates, abi,
 } = vi.hoisted(() => ({
     run: vi.fn(),
     state: { config: {}, targets: [] },
     rollup: vi.fn(),
     getData: vi.fn(),
     appRustCrates: vi.fn(),
+    abi: { dir: null },
 }));
 
 vi.mock('rollup', () => ({ rollup }));
@@ -22,16 +23,22 @@ vi.mock('../src/utils/resolveEmbindNapi.js', () => ({
     default: () => '/napi',
     resolveEmbindJsiRoot: () => '/jsi',
 }));
-vi.mock('../../../extensions/rust/src/resolveEmbindRust.js', () => ({ default: () => '/embind-rust' }));
 vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: appRustCrates }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
+vi.mock(import('../src/utils/embindAbi.js'), async (original) => ({
+    ...await original(),
+    get EMBIND_ABI_DIR() {
+        return abi.dir ?? '/nowhere';
+    },
+}));
 
 const {
     default: buildNode, addonsInPackages, bundleNodeLoader, filesUnder, nodeLoaderConfig, publishNodeData,
 } = await import('../src/actions/buildNode.js');
+const { embindAbiAdapter } = await import('../src/utils/embindAbi.js');
 
 const target = {
     platform: 'darwin',
@@ -159,13 +166,13 @@ describe('buildNode', () => {
 
     test('links Rust packages through the JSI adapter with their keep symbols pinned', async () => {
         state.config.dependencyParameters = {
-            getCmakeDepends: () => [{ export: { type: 'cargo', libName: ['demo_rs'] }, paths: { project: work } }],
+            getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
 
         await buildNode(target, { force: true });
 
         const [configure] = cmakeCalls();
-        expect(defineOf(configure, 'CROSSBIND_EXTRA_SOURCES')).toBe('/embind-rust/adapters/jsi.cpp');
+        expect(defineOf(configure, 'CROSSBIND_EXTRA_SOURCES')).toBe(embindAbiAdapter('native'));
         expect(defineOf(configure, 'CROSSBIND_LINK_ARGS').split(';')).toContain('-Wl,-u,_crossbind_keep_demo_rs');
     });
 
@@ -175,7 +182,7 @@ describe('buildNode', () => {
         };
         state.targets = [linux];
         state.config.dependencyParameters = {
-            getCmakeDepends: () => [{ export: { type: 'cargo', libName: ['demo_rs'] }, paths: { project: work } }],
+            getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
 
         await buildNode(linux, { force: true });
@@ -192,7 +199,7 @@ describe('buildNode', () => {
         };
         state.targets = [linux];
         state.config.dependencyParameters = {
-            getCmakeDepends: () => [{ export: { type: 'cargo', libName: ['demo_rs'] }, paths: { project: work } }],
+            getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
         appRustCrates.mockReturnValue([`${work}/libcrossbind_app_super.a`]);
 
@@ -209,7 +216,7 @@ describe('buildNode', () => {
         };
         state.targets = [linux];
         state.config.dependencyParameters = {
-            getCmakeDepends: () => [{ export: { type: 'cargo', libName: ['demo_rs'] }, paths: { project: work } }],
+            getCmakeDepends: () => [{ export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo_rs'] }, paths: { project: work } }],
         };
         getData.mockImplementation((kind) => (kind === 'binary' ? { addonFlags: ['-lxml2'] } : {}));
 
@@ -369,6 +376,22 @@ describe('buildNode', () => {
         expect(run).toHaveBeenCalledTimes(2);
     });
 
+    // The flat ABI's adapter, which the link compiles, includes its header.
+    test("relinks when the flat ABI's header changes", async () => {
+        abi.dir = upath.join(upath.normalize(work), 'abi');
+        fs.mkdirSync(upath.join(abi.dir, 'include'), { recursive: true });
+        fs.writeFileSync(upath.join(abi.dir, 'include', 'crossbind_embind.h'), '// v1\n');
+        await buildNode(target, { force: true });
+        run.mockClear();
+        fs.writeFileSync(upath.join(abi.dir, 'include', 'crossbind_embind.h'), '// v1, with one more declaration\n');
+
+        const built = await buildNode(target);
+
+        abi.dir = null;
+        expect(built).toBe(true);
+        expect(run).toHaveBeenCalledTimes(2);
+    });
+
     test('builds macOS addons only on a macOS host', async () => {
         const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('linux');
 
@@ -379,8 +402,9 @@ describe('buildNode', () => {
         expect(run).not.toHaveBeenCalled();
     });
 
-    test('leaves cargo packages to the consuming app', async () => {
-        state.config.export.type = 'cargo';
+    test('leaves Rust packages to the consuming app', async () => {
+        state.config.export.type = 'rust';
+        state.config.export.options = { crate: 'crate' };
 
         const built = await buildNode(target, { force: true });
 

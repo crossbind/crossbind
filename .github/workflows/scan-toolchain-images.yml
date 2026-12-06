@@ -24,14 +24,14 @@ jobs:
               name: Resolve the committed platform digests
               run: |
                   set -euo pipefail
-                  table=core/crossbind/src/assets/toolchain-digests.json
-                  matrix=$(jq -c '
-                    .registry as $registry |
-                    {include: [.images | to_entries[] as $image |
+                  # Rust's tool images are pinned in its own table, beside crossbind's platform images.
+                  tables=(extensions/rust/src/toolchain-digests.json core/crossbind/src/assets/toolchain-digests.json)
+                  matrix=$(jq -cs '
+                    {include: [.[] | .registry as $registry | .images | to_entries[] as $image |
                       $image.value.platforms | to_entries[] |
                       select(.key == "linux/amd64" or .key == "linux/arm64") |
                       {image: $image.key, platform: .key, ref: ($registry + "/" + $image.key + "@" + .value)}]}
-                  ' "$table")
+                  ' "${tables[@]}")
                   echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
                   echo "${matrix}" | jq .
 

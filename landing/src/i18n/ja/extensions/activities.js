@@ -5,18 +5,15 @@ export default {
         'ページが設定して引き継ぐユーザーアクティビティのための、iOS と macOS の Handoff。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the types of the user activities the app sets and continues:":
+        'これはアプリのパッケージマネージャーでインストールし、アプリが設定して継続するユーザーアクティビティの種類とともに、アプリの `crossbind.config.js` に登録します：',
     Use: '使い方',
-    Options: 'オプション',
-    "`app.activityTypes` lists the types of user activities the app sets and continues, as `['com.example.notes.edit']`. The app has this extension only where a type is listed.":
-        "`app.activityTypes` には、アプリが設定して引き継ぐユーザーアクティビティの種類を `['com.example.notes.edit']` のように挙げます。種類が挙げられている場合にだけ、アプリにこの拡張機能が入ります。",
     Platforms: 'プラットフォーム',
     'iOS and macOS. Elsewhere `app.setUserActivity` rejects.':
         'iOS と macOS。そのほかのプラットフォームでは `app.setUserActivity` は拒否されます。',
-    'Replace or leave out': '置き換えと除外',
-    "It holds the role `activities`. An extension with `replaces: 'activities'` takes it; `app: { without: ['activities'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.activityTypes` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "この拡張機能は `activities` の役割を担います。`replaces: 'activities'` を持つ拡張機能がこれを置き換え、`crossbind.config.js` の `app: { without: ['activities'] }` で除外できます。`app.activityTypes` を設定したまま除外すると、ビルドは停止します。方法は[ガイド](/guide/extensions/#replace)に、置き換える拡張機能が応えるべきことは [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) にあります。",
+    'Its own types alone': '独自の種類だけ',
+    'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
+        '呼び出しに並べた種類を宣言し、そのアクティビティを受け取ります。独自の種類を宣言する別の拡張機能は自分のものを受け取り、同じ種類を宣言する拡張機能が 2 つあるとビルドは停止します。',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
         '種類のルールは [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) にあります。',
 };

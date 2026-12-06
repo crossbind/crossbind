@@ -143,10 +143,13 @@ export function settingsUser(toolchain) {
     return ['clang', 'apple-clang'].includes(compiler) ? `compiler:\n  ${compiler}:\n    version: ["ANY"]\n` : null;
 }
 
+// The platforms conan has a profile for, which it builds.
+export const PROFILED_PLATFORMS = Object.freeze(Object.keys(PLATFORMS));
+
 export function hostProfile(toolchain) {
     const platform = PLATFORMS[toolchain.platform];
     if (!platform) {
-        throw new Error(`crossbind: conan has no profile for ${toolchain.platform} yet, so its build cannot use packages.conan.`);
+        throw new Error(`crossbind: conan has no profile for ${toolchain.platform} yet, so its build cannot use Conan packages.`);
     }
     const flags = list(toolchain.flags);
     const buildenv = envLines(toolchain.env);

@@ -5,20 +5,18 @@ export default {
         'Die eigenen Updates einer Desktop-App, jedes gegen seine Ed25519-Signatur geprüft.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the address of the manifest an update is listed in and the Ed25519 public key that checks it:":
+        'Das installiert sie mit dem Paketmanager der App und listet sie in der `crossbind.config.js` der App, mit der Adresse des Manifests, in dem ein Update gelistet ist, und dem öffentlichen Ed25519-Schlüssel, der es prüft:',
     Use: 'Verwendung',
     '`updater.install` downloads the version `updater.check` found, installs it once its signature holds, then quits the app and opens the new one.':
         '`updater.install` lädt die Version herunter, die `updater.check` gefunden hat, installiert sie, sobald ihre Signatur gültig ist, beendet dann die App und öffnet die neue.',
-    Options: 'Optionen',
-    "`app.updater` turns it on: `{ url, publicKey }`, the address of the manifest an update is listed in and the Ed25519 public key that checks it. `npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
-        '`app.updater` schaltet sie ein: `{ url, publicKey }`, die Adresse des Manifests, in dem ein Update aufgeführt ist, und der öffentliche Ed25519-Schlüssel, der es prüft. `npx crossbind app key updater` erzeugt das Schlüsselpaar; ein Build mit dem privaten Schlüssel in `CROSSBIND_UPDATER_PRIVATE_KEY` schreibt das Update jeder Plattform und sein signiertes Manifest neben die App.',
+    "`npx crossbind app key updater` makes the key pair; a build with the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` writes each platform's update and its signed manifest beside the app.":
+        '`npx crossbind app key updater` erzeugt das Schlüsselpaar; ein Build mit dem privaten Schlüssel in `CROSSBIND_UPDATER_PRIVATE_KEY` schreibt das Update jeder Plattform und sein signiertes Manifest neben die App.',
     Platforms: 'Plattformen',
     'macOS, Linux and Windows. A Linux app updates itself from what `tar-gz` makes, and a Windows app from what `nsis` makes. An iOS or Android app updates through its store, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.':
         'macOS, Linux und Windows. Eine Linux-App aktualisiert sich über das, was `tar-gz` erzeugt, und eine Windows-App über das, was `nsis` erzeugt. Eine iOS- oder Android-App wird über ihren Store aktualisiert und eine aus ihrem MSIX-Paket installierte Windows-App über Windows: Dort lehnt `updater.check()` ab.',
-    'Replace or leave out': 'Ersetzen oder weglassen',
-    "It holds the role `updater`. An extension with `replaces: 'updater'` takes it; `app: { without: ['updater'] }` in `crossbind.config.js` leaves it out. Its update goes with it. Leaving it out while `app.updater` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Sie hat die Rolle `updater`. Eine Erweiterung mit `replaces: 'updater'` übernimmt sie; `app: { without: ['updater'] }` in `crossbind.config.js` lässt sie weg. Mit ihr entfällt auch ihr Update. Sie wegzulassen, während `app.updater` gesetzt ist, stoppt den Build. [Der Leitfaden](/guide/extensions/#replace) zeigt, wie, und [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), was ein Ersatz beantwortet.",
+    "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
+        'Ein Store, dessen Build kein eigenes Update der App annimmt, wie der Microsoft Store und der Mac App Store, lässt den Updater aus dem Build weg, den er veröffentlicht. GitHub Releases liest seine url, um zu warnen, wo die App sich nicht vom neuesten Release aktualisieren würde.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) enthält das Manifest und wo es abgelegt wird.',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':

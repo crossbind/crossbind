@@ -39,7 +39,6 @@ export default {
         macos: { sandbox: true },
         // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
         installers: ['deb', 'tar-gz', 'msix'],
-        without: ['updater', 'activities', 'shortcuts'],
     },
     extensions: [preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }), clipboard()],
     paths: {

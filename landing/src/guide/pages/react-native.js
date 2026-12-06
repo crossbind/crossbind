@@ -30,16 +30,15 @@ npm install --save-dev crossbind${tag}`,
         },
         {
             type: 'p',
-            text: 'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:',
+            text: 'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:',
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import zlibAndroid from '@crossbind/port-zlib-android/crossbind.config.js';
-import zlibIos from '@crossbind/port-zlib-ios/crossbind.config.js';
+            code: `import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 
 export default {
-    dependencies: [zlibAndroid, zlibIos],
+    extensions: [zlib()],
     paths: { config: import.meta.url },
 };`,
         },
@@ -93,7 +92,7 @@ npm run ios`,
         },
         {
             type: 'p',
-            text: '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.',
+            text: '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.',
         },
         {
             type: 'callout',

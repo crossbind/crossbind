@@ -52,9 +52,11 @@ export default {
     'Package sources': '包来源',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         '来自 ConanCenter 的 C 和 C++ 包，每个包都用它所链接的目标的工具链构建',
+    "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
+        '来自 crates.io 的 crate，项目的 Rust 代码使用它们，并以 cargo: 前缀导入',
     Languages: '语言',
-    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
-        'crossbind 绑定的 Rust：.rs 文件、cargo: 导入、packages.cargo 和 cargo 包',
+    'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
+        'crossbind 绑定到 JavaScript 的 Rust：.rs 文件、cargo 声明的 crate、cargo: 导入和 cargo 包',
     Integrations: '集成',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         'Vite 插件列表中的 crossbind()，用于 Web 构建、应用构建和预览',

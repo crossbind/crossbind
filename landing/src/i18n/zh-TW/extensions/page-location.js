@@ -15,8 +15,8 @@ export default {
     Platforms: '平台',
     'macOS alone.': '只有 macOS。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `app: { without: ['page-location'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.permissions.location` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `page-location` 角色。帶有 `replaces: 'page-location'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `app: { without: ['page-location'] }` 則會移除它。在設定了 `app.permissions.location` 時移除它，會讓建置停止。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
+    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app.permissions.location` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "它擔任 `page-location` 角色。帶有 `replaces: 'page-location'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['page-location']` 則會移除它。在設定了 `app.permissions.location` 時移除它，會讓建置停止。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
     '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
         '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) 列出了替代者需要回應的 hook。',
 };

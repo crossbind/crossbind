@@ -16,11 +16,16 @@
         "@crossbind/conformance": "workspace:^",
         "@crossbind/conformance-rust": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
-        "@crossbind/extension-clipboard": "workspace:^"
+        "@crossbind/extension-activities": "workspace:^",
+        "@crossbind/extension-clipboard": "workspace:^",
+        "@crossbind/extension-instance": "workspace:^",
+        "@crossbind/extension-shell": "workspace:^",
+        "@crossbind/extension-shortcuts": "workspace:^",
+        "@crossbind/extension-updater": "workspace:^"
     },
     "devDependencies": {
         "@crossbind/core-app-host": "workspace:^",
-        "@crossbind/core-embind-rust": "workspace:^",
+        "@crossbind/extension-cargo": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"
     }

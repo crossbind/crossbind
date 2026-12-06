@@ -32,8 +32,8 @@ export default {
         'Yükleyicileri seçmek',
     'A build runs every installer of its platform, unless `app.installers` names the ones to run:':
         'Bir derleme, `app.installers` çalışacakları belirtmedikçe platformunun her yükleyicisini çalıştırır:',
-    "That ships only a disk image and a Debian package. With `app.updater`, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'Bu yalnızca bir disk imajı ve bir Debian paketi gönderir. `app.updater` ile Linux için `tar-gz`, Windows için `nsis` yükleyicisini tutun: uygulamanın [güncellemelerini](/guide/updates/) onlar taşır. Her yükleyici bir [uzantıdır](/guide/extensions/); böylece sizin bir uzantınız AppImage gibi bir biçim ekleyebilir.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
+        'Bu yalnızca bir disk imajı ve bir Debian paketi gönderir. Güncelleyici listelendiyse Linux için `tar-gz`, Windows için `nsis` yükleyicisini tutun: uygulamanın [güncellemelerini](/guide/updates/) onlar taşır. Her yükleyici bir [uzantıdır](/guide/extensions/); böylece sizin bir uzantınız AppImage gibi bir biçim ekleyebilir.',
     'Signing a macOS app':
         'Bir macOS uygulamasını imzalamak',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':

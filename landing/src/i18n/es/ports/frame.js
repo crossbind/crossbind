@@ -27,8 +27,8 @@ export default {
         '[Node.js]({href}#wasm) explica la compilación con la que arranca una app desplegada.',
     'With C++ of your own': 'Con C++ propio',
     'Build the addon': 'Compilar el complemento',
-    'Your own headers and the library build into one addon. Install the platform packages you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        'Tus propios archivos de encabezado y la biblioteca se compilan en un solo complemento. Instala los paquetes de plataforma que distribuyes; el complemento y su cargador, `dist/<name>.native.cjs`, quedan en `dist`.',
+    'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
+        'Tus propios archivos de encabezado y la biblioteca se compilan en un solo complemento. `-p` nombra las plataformas que distribuyes; el complemento y su cargador, `dist/<name>.native.cjs`, quedan en `dist`.',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host` compila la plataforma de este equipo. [Node.js]({href}#addon) explica todo el proceso.',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

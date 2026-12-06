@@ -107,7 +107,7 @@ function writeProject(workDir, { files, packages }) {
         fs.rmSync(path.join(src, 'main.js'), { force: true });
         fs.mkdirSync(path.join(src, 'native'), { recursive: true });
         Object.entries(files).forEach(([name, text]) => fs.writeFileSync(path.join(src, name), text));
-        fs.writeFileSync(path.join(workDir, 'crossbind.config.js'), configSource(packages));
+        fs.writeFileSync(path.join(workDir, 'crossbind.config.js'), configSource(packages, Object.keys(files)));
     } catch (error) {
         throw new WorkspaceError(`the project could not be written: ${error.message}`);
     }

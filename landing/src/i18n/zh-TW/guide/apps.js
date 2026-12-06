@@ -40,12 +40,12 @@ export default {
         '**檔案：**所有平台上的開啟對話框和訊息對話框、桌面上的儲存對話框，以及應用程式自己的資料、快取和日誌資料夾。',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**執行環境：**頁面啟動時，`device` 會告訴頁面它的平台、架構、裝置是手機、平板還是桌上型電腦，以及系統版本。',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**系統 shell：**在預設瀏覽器中開啟連結、在 `app.openPath` 允許的位置用預設應用程式開啟檔案、在資料夾中顯示檔案、把檔案移到垃圾桶。',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**系統 shell：**在預設瀏覽器中開啟連結、在 `shell({ openPath })` 允許的位置用預設應用程式開啟檔案、在資料夾中顯示檔案、把檔案移到垃圾桶。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '桌面上的**選單、系統匣圖示和通知**。對它們的點按會以事件的形式傳給頁面，應用程式的 C++ 發出的事件也是如此。',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**連結與單一實例：**`app.urlSchemes` 讓應用程式可以透過自己的連結開啟，`app.singleInstance` 會把第二次啟動交給正在執行的應用程式。',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**連結與單一實例：**`app.urlSchemes` 讓應用程式可以透過自己的連結開啟，`instance({ single: true })` 會把第二次啟動交給正在執行的應用程式。',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**裝置：**只要 `app.permissions` 為每一項說明理由，頁面就能透過 Web 本身的 API 使用相機、麥克風和位置資訊。',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -69,16 +69,13 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'macOS 和 Linux 選單中列出這個應用程式時所用的類別，以及其「關於」面板顯示的那一行文字。',
     'The schemes whose links open the app.': '其連結可以開啟這個應用程式的 URL scheme。',
-    'Hands a second launch to the app that runs.': '把第二次啟動交給正在執行的應用程式。',
     'The reason the app gives for the camera, the microphone and the location.': '應用程式為使用相機、麥克風和位置資訊所提出的理由。',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        '頁面的 `shell.openPath` 可以在哪些位置開啟檔案：`data`、`cache` 和 `logs`（應用程式的資料夾），以及 `picked`（對話框選取的檔案）。',
-    nowhere: '無',
-    'Where a desktop app finds its updates, and the public key that checks them.': '桌面應用程式取得更新的位置，以及用來驗證更新的公鑰。',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "擴充功能的選項寫在 `extensions` 中它的呼叫裡：`instance({ single: true })` 讓桌面應用程式只保持一個執行個體，`shell({ openPath: ['data', 'picked'] })` 指定頁面的 `shell.openPath` 可以在哪裡開啟檔案，`updater({ url, publicKey })` 指定桌面應用程式在哪裡尋找更新。",
     'The Apple team that signs an iOS app.': '簽署 iOS 應用程式的 Apple 團隊。',
     Distribute: '發布',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` 會在桌面應用程式旁寫出它的安裝檔，`crossbind app upload <store>` 會建置應用程式並送給商店的測試人員：`app-store` 送到 App Store Connect 和 TestFlight，`google-play` 送到 Google Play 的測試群組，`github` 則把桌面應用程式的安裝檔和更新送到 GitHub release 草稿；之後 `crossbind app release <store>` 會把它發布給所有人。每個商店都有自己的頁面：',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` 會在桌面應用程式旁寫出用來安裝它的檔案，`crossbind app upload <store>` 會建置應用程式並傳送給商店的測試人員：`app-store` 傳送到 App Store Connect 和 TestFlight，`google-play` 傳送到 Google Play 的測試群組，`github` 則把桌面應用程式的安裝程式和更新傳送到 GitHub Release 草稿；之後 `crossbind app release <store>` 會將它發布給所有人。`crossbind add @crossbind/extension-<store>` 會為應用程式加入一個商店。每個商店都有自己的頁面：',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[安裝程式與簽署](/guide/installers/)：磁碟映像、Debian 套件和安裝程式，以及簽署 macOS 或 Windows 應用程式的金鑰。',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

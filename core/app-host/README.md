@@ -68,19 +68,18 @@ defaults and current limits (macOS, Linux, Windows, iOS and Android for now).
   system goes to sleep and wakes: through NSWorkspace on macOS, logind on Linux and the window's messages on Windows,
   from the time the window opens. An app that lists `app.urlSchemes`, or a phone's `app.links`, has `links/`, which
   holds their links for the page as the event `open-url`, and one that opens files has `files/`, which holds those no
-  extension owns as the event `open-files`. A desktop app that `app.singleInstance` keeps to one instance
+  extension owns as the event `open-files`. A desktop app that `instance({ single: true })` keeps to one instance
   alone has `instance/`, which hands a later launch to the instance that runs: through a lock and a socket on macOS and
-  Linux (`posix.cpp`), a mutex and a message window on Windows (`windows.cpp`). A desktop app with `app.updater` alone
-  has `updater/`, which checks and installs its updates, each platform's file downloading them. A macOS app whose `app.permissions` lists the location has
+  Linux (`posix.cpp`), a mutex and a message window on Windows (`windows.cpp`). A macOS app whose `app.permissions`
+  lists the location has
   `page-location/`, which answers the page's `navigator.geolocation` from CoreLocation, as WKWebView gives a macOS page
   none, once `page-permissions` allows it. Every app has `page-navigation/`, which takes the page's navigations beyond
   the app's origins, and `page-downloads/`, which saves its downloads, and every desktop app `page-drops/`, which hands
   the page the files its user drops on it. Every app has `page-feel/`, which has the page behave as an app's own view.
   An Android app has `back/`, which holds Back for a page that takes it with `back.take()`, by a callback of its own on
-  the activity's dispatcher over the host's, and leaves Back to the host while none holds it. An
-  Apple app that lists `app.activityTypes` has `activities/`, which holds
-  their user activities for the page as the event `user-activity` and makes the page's one current, and a phone's that
-  lists `app.shortcutItems` has `shortcuts/`, which holds the taps of their quick actions as the event `shortcut-item`.
+  the activity's dispatcher over the host's, and leaves Back to the host while none holds it. An app adds the
+  extensions few apps use, as the updater, Handoff's activities, a phone's shortcuts and the stores, as it adds any
+  other: `crossbind add @crossbind/extension-updater`.
 - `third_party/webview/` — webview/webview (MIT), vendored at a pinned commit; provenance and the local patches are in
   its README.
 - `third_party/jsi/` — JSI's `jsi.cpp` (MIT) from the Hermes release the host links, and on Android its headers.

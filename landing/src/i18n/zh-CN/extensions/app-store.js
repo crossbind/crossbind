@@ -5,8 +5,8 @@ export default {
         '把 iOS 或 macOS 应用上传到 App Store Connect，用于 TestFlight 和 App Review。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它随 `@crossbind/core-app-host` 一起提供：无需安装，也无需列出。',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        '这会用应用的包管理器安装它，并把它列在应用的 `crossbind.config.js` 中：',
     Use: '用法',
     "An upload sends the iOS app, then the macOS one; `-p` sends one alone, and `crossbind app upload -p ios` with no store name comes here. `crossbind app store` lists what only Apple's sites take, and `crossbind app store app-store --send` sends the listing in `store/app-store` alone, with no build, into the version of `package.json`'s number, through the App Store Connect API key.":
         '上传会先发送 iOS 应用，再发送 macOS 应用；`-p` 只发送其中一个，不带商店名称的 `crossbind app upload -p ios` 也会使用这个扩展。`crossbind app store` 会列出只能在 Apple 网站上完成的事项，`crossbind app store app-store --send` 则会通过 App Store Connect API 密钥，在无需构建的情况下，把 `store/app-store` 中的商店详情页单独发送到与 `package.json` 版本号对应的版本中。',
@@ -19,9 +19,6 @@ export default {
     Platforms: '平台',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'iOS 应用（在 Mac 上用 Xcode 构建），以及 macOS 应用（在 macOS 上构建并上传）。',
-    'Replace or leave out': '替换或去掉',
-    "An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "名为 `app-store` 且带有发布器的扩展会取代它，`crossbind.config.js` 中的 `app: { without: ['app-store'] }` 则会去掉它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) 说明了发布器需要提供什么。",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) 介绍了构建前需要准备什么，以及它如何询问缺少的内容；其中的 [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) 一节介绍了 App Sandbox 会带来哪些变化。',
 };

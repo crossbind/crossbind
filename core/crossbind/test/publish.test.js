@@ -32,8 +32,10 @@ vi.mock('../src/utils/ask.js', () => ({ hasTerminal: () => terminal.isThere }));
 
 const { checkedExtension } = await import('../src/utils/appExtensions.js');
 const {
-    builtInPublishers, default: publish, publishChain, publishHelp, publishOptions, publishPlatforms, publishersOf, storeOf, uploadStores,
+    default: publish, publishChain, publishHelp, publishOptions, publishPlatforms, publishersOf, storeOf, uploadStores,
 } = await import('../src/actions/publish.js');
+const { ownStores } = await import('./ownTools.js');
+const stores = await ownStores();
 
 // An app's extension with a publisher, as crossbind takes it from crossbind.config.js.
 const extension = (name, publisher) => checkedExtension({ name, publisher: { upload: async () => {}, ...publisher } }, os.tmpdir(), `extensions[${name}]`);
@@ -46,7 +48,7 @@ describe('the store crossbind app upload sends an app to', () => {
     });
 
     test('is else the one of the platform -p or CROSSBIND_APP_PLATFORM names, and none without either', () => {
-        const publishers = builtInPublishers();
+        const publishers = publishersOf(stores);
         expect(storeOf(['--mode', 'staging'], 'ios', 'android', publishers)).toEqual({ store: 'app-store', rest: ['--mode', 'staging'] });
         expect(storeOf([], undefined, 'android', publishers).store).toBe('google-play');
         expect(storeOf([], 'linux', undefined, publishers).store).toBeNull();
@@ -69,22 +71,25 @@ describe('the store crossbind app upload sends an app to', () => {
     });
 
     test('is named before the options, as one named after them would go on to the tool', () => {
-        const publishers = builtInPublishers();
+        const publishers = publishersOf(stores);
         expect(() => storeOf(['--track', 'beta', 'google-play'], 'android', undefined, publishers))
             .toThrow('crossbind: crossbind app upload takes the store first, before the options: crossbind app upload google-play --track beta.');
         expect(storeOf(['--mode', 'staging'], 'android', undefined, publishers).store).toBe('google-play');
     });
 
-    test("is one of the app's publishers, which the command names when it names none of them", () => {
-        const publishers = builtInPublishers();
-        expect(() => publishChain(publishers, 'winget')).toThrow('crossbind: crossbind app upload takes the store it sends the app to first: app-store, github, google-play or microsoft-store, not winget.');
+    test("is one of the app's publishers, which the command names when it names none of them, or says how to add one", () => {
+        const publishers = publishersOf(stores);
+        expect(() => publishChain(publishers, 'winget')).toThrow("crossbind: no extension of this app sends it to winget: it sends it to app-store, github, google-play or microsoft-store. Add the one that does, as crossbind add @crossbind/extension-winget adds crossbind's own where it has one.");
         expect(() => publishChain(publishers, null)).toThrow('crossbind: crossbind app upload takes the store it sends the app to first: app-store, github, google-play or microsoft-store.');
+        expect(() => publishChain([], 'github')).toThrow("crossbind: no extension of this app sends it to github: it lists no store. Add the one that does, as crossbind add @crossbind/extension-github adds crossbind's own where it has one.");
+        expect(() => publishChain([], null)).toThrow("crossbind: crossbind app upload takes the store it sends the app to first, of those the app's extensions bring, and it lists none: crossbind add @crossbind/extension-<store> adds one of crossbind's own.");
     });
 });
 
 describe('the publishers an app has', () => {
-    test("are crossbind's own, each a publisher of its platforms with its options, from a folder of its own", () => {
-        const publishers = builtInPublishers();
+    test("are none an app does not list, and crossbind's own are each a publisher of its platforms with its options, from a folder of its own", () => {
+        expect(publishersOf([])).toEqual([]);
+        const publishers = publishersOf(stores);
         expect(publishers.map(({ name, publisher }) => [name, publisher.platforms, Object.keys(publisher.options)])).toEqual([
             ['app-store', ['ios', 'macos'], []],
             ['github', ['macos', 'linux', 'windows'], []],
@@ -96,17 +101,16 @@ describe('the publishers an app has', () => {
         ]);
     });
 
-    test("take an app's extension of one's name with a publisher in its place, and the app's others after them", () => {
+    test("are the app's extensions with a publisher, in its order", () => {
         const github = extension('github', { platform: 'macos' });
         const appOnly = checkedExtension({ name: 'google-play', app: {} }, os.tmpdir(), 'extensions[0]');
         const publishers = publishersOf([appOnly, extension('homebrew', { platform: 'macos', after: 'github' }), github]);
-        expect(names(publishers)).toEqual(['app-store', 'github', 'google-play', 'microsoft-store', 'homebrew']);
+        expect(names(publishers)).toEqual(['homebrew', 'github']);
         expect(publishers[1]).toBe(github);
-        expect(publishers[2].publisher.store).toBe('Google Play');
     });
 
     test('run those a store comes after first, and refuse one that is missing or a circle', () => {
-        const publishers = publishersOf([extension('homebrew', { platform: 'macos', after: 'github' }), extension('tap', { platform: 'macos', after: 'homebrew' })]);
+        const publishers = publishersOf([extension('github', { platform: 'macos' }), extension('homebrew', { platform: 'macos', after: 'github' }), extension('tap', { platform: 'macos', after: 'homebrew' })]);
         expect(names(publishChain(publishers, 'tap'))).toEqual(['github', 'homebrew', 'tap']);
         expect(() => publishChain(publishersOf([extension('homebrew', { platform: 'macos', after: 'nope' })]), 'homebrew'))
             .toThrow('crossbind: homebrew comes after nope, which no publisher is named.');
@@ -116,7 +120,7 @@ describe('the publishers an app has', () => {
 });
 
 describe('the platforms an upload builds for', () => {
-    const [, github, googlePlay] = builtInPublishers();
+    const [, github, googlePlay] = stores;
 
     test('are the one -p names, which every publisher of the upload takes', () => {
         expect(publishPlatforms([github], 'windows', 'linux', 'darwin')).toEqual(['windows']);
@@ -137,7 +141,7 @@ describe('the platforms an upload builds for', () => {
     });
 
     test("are else every one of a store that takes a phone's apps too, as App Store Connect keeps an app's iOS and macOS builds in one record", () => {
-        const [appStore] = builtInPublishers();
+        const [appStore] = stores;
         expect(publishPlatforms([appStore], undefined, undefined, 'darwin')).toEqual(['ios', 'macos']);
         expect(publishPlatforms([appStore], 'macos', undefined, 'darwin')).toEqual(['macos']);
         expect(publishPlatforms([appStore], undefined, 'ios', 'darwin')).toEqual(['ios']);
@@ -196,8 +200,9 @@ describe('the options of an upload', () => {
             .toThrow('crossbind: desk-store and notes both take --draft, one as a flag and one with a value: one of them names it otherwise.');
     });
 
-    test("are listed in the command's help, store by store", () => {
-        const help = publishHelp();
+    test("are listed in the command's help, store by store, which says how to add one where the app lists none", () => {
+        expect(publishHelp([])).toBe("\nThis app lists no store: crossbind add @crossbind/extension-<store> adds one of crossbind's own, and an app's extensions add stores of their own.");
+        const help = publishHelp(publishersOf(stores));
         expect(help).toContain('  google-play: Google Play, for android apps');
         expect(help).toContain('    --track <track>  the Google Play testing track the bundle goes on: internal, alpha, beta or one of your own (default: internal)');
         expect(help).toContain('  github: GitHub Releases, for macos, linux or windows apps');

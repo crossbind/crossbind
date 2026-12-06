@@ -6,7 +6,9 @@ import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
 import { getLanguageNames } from '../integration/getCrossbindScript.js';
 import { languageOfFile } from '../utils/languages.js';
-import { findNativeImportsIn, nativeSpecifierTest, schemeTest } from '../utils/nativeImports.js';
+import {
+    findNativeImportsIn, nativeSpecifierTest, schemeOf, schemeTest, unlistedScheme,
+} from '../utils/nativeImports.js';
 import { importSchemesOf } from '../utils/packageSources.js';
 
 const isBare = (specifier) => !specifier.startsWith('.') && !upath.isAbsolute(specifier);
@@ -51,6 +53,8 @@ export function findAppNativeImports(targets) {
     const schemes = importSchemesOf(state.config);
     const hasScheme = schemeTest(schemes);
     for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(state.config.ext, schemes))) {
+        const scheme = hasScheme(specifier) ? null : schemeOf(specifier);
+        if (scheme) throw unlistedScheme(specifier, scheme);
         const resolved = resolveImport(specifier, importer, targets, hasScheme);
         if (!resolved) {
             console.warn(`crossbind: ${upath.relative(projectDir, importer)} imports ${specifier}, which no dependency ships for ${targets.map((t) => t.path).join(', ')}.`);

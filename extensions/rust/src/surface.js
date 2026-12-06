@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseSurface, createRustBridgeCrate, createCrateImportBridge } from './rustBridgeGen.js';
 import { parseCargoMarkerName } from './cargoImport.js';
-import { cratesOf } from './marks.js';
+import { crateDirOf, cratesOf, isRustPackage, vectorsOf } from './marks.js';
 
 // The names a Rust import exports. An app-local file or a cargo: crate gets its bridge crate here, the way a header
 // gets its bridge from createBridgeFile.
@@ -10,7 +10,7 @@ export default function surface(rsFile, { config }) {
     // Compare real paths: dependency paths go through node_modules symlinks (pnpm workspaces)
     // while bundlers hand the transformer the resolved real file.
     const realCrateDir = (d) => {
-        try { return fs.realpathSync(path.resolve(d.paths.project, d.export.crate ?? 'crate')); } catch (e) { return null; }
+        try { return fs.realpathSync(crateDirOf(d)); } catch (e) { return null; }
     };
     const rsReal = fs.realpathSync(rsFile);
 
@@ -34,10 +34,10 @@ export default function surface(rsFile, { config }) {
         return exports;
     }
 
-    const pkg = config.allDependencies.find((d) => d.export?.type === 'cargo'
+    const pkg = config.allDependencies.find((d) => isRustPackage(d)
         && realCrateDir(d) && rsReal.startsWith(`${realCrateDir(d)}${path.sep}`));
     const model = parseSurface(fs.readFileSync(rsFile, 'utf8'), () => {});
-    const vectors = pkg ? (pkg.export?.bindings?.vectors ?? []) : (config.export?.bindings?.vectors ?? []);
+    const vectors = vectorsOf(pkg ?? config);
     if (!pkg) {
         // App-local .rs: synthesize its bridge crate on import (the C++ createBridgeFile analog);
         // the native builds pick every crate under .crossbind/rust-bridges up and link it.

@@ -8,7 +8,6 @@ on:
             - core/crossbind/**
             - core/app-host/**
             - core/embind-jsi/**
-            - core/embind-rust/**
             - core/store-kit/**
             - extensions/**
             - scripts/e2e-pack-install.mjs
@@ -22,7 +21,6 @@ on:
             - core/crossbind/**
             - core/app-host/**
             - core/embind-jsi/**
-            - core/embind-rust/**
             - core/store-kit/**
             - extensions/**
             - scripts/e2e-pack-install.mjs

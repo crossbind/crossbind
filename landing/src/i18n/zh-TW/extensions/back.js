@@ -15,8 +15,8 @@ export default {
     "Android, for pages of the role `app`: a page of another role, as a project's in the crossbind app, is refused in the host's words for a role. macOS, iOS, Linux and Windows have no Back: there `back.take` resolves with a function that does nothing, asks the app for nothing, and never calls `listener`.":
         'Android，適用於角色為 `app` 的頁面：其他角色的頁面（例如 crossbind 應用程式中某個專案的頁面）會被拒絕，並附上宿主關於角色的錯誤訊息。macOS、iOS、Linux 和 Windows 沒有返回鍵：在這些平台上，`back.take` 會解析為一個什麼也不做的函式，不會向應用程式要求任何東西，也永遠不會呼叫 `listener`。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `app: { without: ['back'] }` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `back` 角色。帶有 `replaces: 'back'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `app: { without: ['back'] }` 則會移除它。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
+    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "它擔任 `back` 角色。帶有 `replaces: 'back'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['back']` 則會移除它。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
     "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has the app's other functions.":
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) 列出了應用程式的其他函式。',
 };

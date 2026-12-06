@@ -8,7 +8,7 @@ export const PREVIEW_PLATFORM = 'globalThis.__crossbind_device?.platform';
 const OLDER = "crossbind: the crossbind app on this device is older than this project's crossbind: update the app to use ";
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 // What a preview refuses of crossbind/app: every member of these names, and these members of the others.
-const REFUSED_WHOLE = ['app', 'windows', 'menu', 'tray', 'updater', 'notification'];
+const REFUSED_WHOLE = ['app', 'windows', 'menu', 'tray', 'notification'];
 const REFUSED_MEMBERS = { shell: ['openPath', 'revealInFolder', 'trash'], dialog: ['open', 'save'] };
 const ENDING = ['app.quit', 'app.requestQuit', 'app.relaunch'];
 const PICKING = ['dialog.open', 'dialog.save'];

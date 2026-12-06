@@ -3,17 +3,17 @@ export default {
     'crates.io': 'crates.io',
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         'Import một crate Rust từ crates.io vào JavaScript bằng scheme cargo:, không cần viết Rust.',
-    "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        'Khai báo một crate trong `crossbind.config.js` và import nó với tiền tố `cargo:`. crossbind đọc mã nguồn của crate và tạo cầu nối: bạn không viết Rust và không viết code kết nối.',
+    "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
+        'Khai báo một crate trong `cargo({ … })` trong `crossbind.config.js` và import nó với tiền tố `cargo:`. crossbind đọc mã nguồn của crate và tạo cầu nối: bạn không viết Rust hay mã kết nối nào.',
     'What you need': 'Những gì bạn cần',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         'Giống như với [Rust](/guide/rust/#setup): với runner Docker mặc định, bạn chỉ cần Rust trên máy cho bản build iOS và macOS. Lần build đầu tiên của một crate cần mạng để truy cập crates.io.',
     'Declare the crate': 'Khai báo crate',
-    'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':
-        'Liệt kê các crate dưới `packages.cargo` trong `crossbind.config.js` (`packages` ở cấp cao nhất, bên cạnh `dependencies`). Key là tên crate; value là những gì đứng sau `<crate> =` trong một `Cargo.toml`, dưới dạng chuỗi: một yêu cầu phiên bản hoặc một inline table.',
+    '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
+        '`crossbind add @crossbind/extension-cargo` cài cargo, thứ mang theo Rust, và khai báo nó. Khai báo crate trong lời gọi của nó: khóa là tên crate; giá trị là một yêu cầu phiên bản, như cách `Cargo.toml` viết, hoặc `{ version, features, defaultFeatures }`.',
     'Import it': 'Import nó',
-    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.':
-        'Tiền tố giữ cho một crate tách biệt với một package npm cùng tên, như `node:` làm. Một lời gọi `initNative()` tạo binding cho mọi module. Import một crate mà `packages.cargo` không khai báo sẽ làm bản build lỗi.',
+    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
+        'Tiền tố giữ cho một crate tách biệt với một package npm cùng tên, như `node:` làm. Một lời gọi `initNative()` tạo binding cho mọi module. Import một crate mà `cargo({ … })` không khai báo sẽ làm bản build lỗi.',
     'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         'Trong trình duyệt, theo mặc định module chạy trong một worker, nên mỗi lời gọi trả về một promise ([Trình duyệt](/guide/browser/#runtime)). Node.js không có bundler resolve các import `cargo:` qua các hook mà `crossbind build -e node` ghi ra ([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
@@ -51,8 +51,8 @@ export default {
     Limits: 'Giới hạn',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Không có bản build WASI: chưa có target Rust `wasm32-wasip3`.',
-    '`crossbind licenses` does not list the crates in `packages.cargo`.':
-        '`crossbind licenses` không liệt kê các crate trong `packages.cargo`.',
+    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
+        '`crossbind licenses` không liệt kê các crate trong `cargo({ … })`.',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'Trong React Native, Metro biết các import `cargo:<crate>/<module>` bằng cách quét mã nguồn của bạn khi nó khởi động, nên một specifier được ghép lúc chạy sẽ không được tìm thấy.',
 };

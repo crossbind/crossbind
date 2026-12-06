@@ -69,7 +69,7 @@ Every consumer-facing field, every default, every constraint lives in [`docs/api
 - [`remote-runner.md`](./api/remote-runner.md) — `RUNNER=REMOTE` builds on remote runners at `REMOTE_URL_<IMAGE>` / `REMOTE_URL`; `crossbind runner start`, `runner init fly|cloudflare|cloudrun|azure`.
 - [`cpp-binding-rules.md`](./api/cpp-binding-rules.md) — what auto-binding handles + wrapper / SWIG escape patterns.
 - [`rust.md`](./api/rust.md) — Rust bindings: `cargo:` imports, app-local `.rs`, cargo-type packages, `crossbind.cargo.lock`.
-- [`conan.md`](./api/conan.md) — C/C++ packages from ConanCenter: `conan:` imports, `packages.conan`, `conan.lock`.
+- [`conan.md`](./api/conan.md) — C/C++ packages from ConanCenter: `conan({ … })`, `conan:` imports, `conan.lock`.
 - [`native.md`](./api/native.md) — desktop platforms beyond Node.js addons: native executables and prebuilt archives in your own C/C++ build.
 - [`wasi.md`](./api/wasi.md) — `platform: 'wasi'` command builds, HTTP components (`-e http`) + `-standalone-wasi` npm tool packages.
 - [`swig-escape.md`](./api/swig-escape.md) — manual `.i` files for the rare cases auto-gen doesn't fit.
@@ -85,7 +85,7 @@ Additional playbooks:
 
 - [`playbooks/code-review.md`](./playbooks/code-review.md) — review checklist for package + fix/feature PRs.
 - [`playbooks/verify-install.md`](./playbooks/verify-install.md) — verify the portable crossbind skill and its bundled inspector.
-- [`playbooks/override-dependencies.md`](./playbooks/override-dependencies.md) — rebuild/override dependencies from source via `crossbind.overrides.js` (all platforms), marker/stamp mechanics, `crossbind clean-deps`.
+- [`playbooks/override-dependencies.md`](./playbooks/override-dependencies.md) — rebuild/override libraries from source via `overrides` and `without` in crossbind.config.js (all platforms), marker/stamp mechanics, `crossbind clean-deps`.
 - [`playbooks/licensing-lgpl.md`](./playbooks/licensing-lgpl.md) — shipping closed-source apps with LGPL native deps; `crossbind licenses` (SPDX table, `--notices`, `--check`).
 
 ## "Why was X decided this way?" → architecture decisions
@@ -97,11 +97,12 @@ Load-bearing decisions live in `docs/adr/`. Read the relevant ADR before changin
 - [ADR-0003](./adr/0003-function-typed-env-values.md) — `env` values can be functions of `(state, target)`.
 - [ADR-0004](./adr/0004-three-layer-agent-distribution.md) — historical three-layer distribution decision, superseded.
 - [ADR-0005](./adr/0005-wasi-platform.md) — `platform: 'wasi'` command components (wasm32-wasip3, dual-mode toolchain).
-- [ADR-0006](./adr/0006-rust-bindings.md) — Rust via a flat C ABI; consumers declare the binding layer, never the engine.
+- [ADR-0006](./adr/0006-rust-bindings.md) — Rust via a flat C ABI; where the ABI lives is ADR-0019's.
 - [ADR-0007](./adr/0007-cargo-import-scheme.md) — `cargo:` prefix for direct crate imports (no npm-name collisions).
 - [ADR-0008](./adr/0008-bin-license-contract.md) — derived Bin & License Contract (K1-K4) for published binaries.
 - [ADR-0010](./adr/0010-skills-first-agent-architecture.md) — one portable agent skill, generated references and normal project tools.
 - [ADR-0017](./adr/0017-own-app-host.md) — apps on an own host: the system webview, Hermes and embind-jsi.
+- [ADR-0019](./adr/0019-libraries-languages-and-sources-as-extensions.md) — libraries, languages and package sources as extensions of one graph; the flat binding ABI in crossbind.
 
 Index + template: [`docs/adr/README.md`](./adr/README.md).
 
@@ -134,8 +135,8 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `crossbind/app`: as a page imports it, `core/app-host/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `core/app-host/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
 | WASI command and HTTP component link (single .wasm) | `src/actions/buildWasiCommand.js` |
-| Rust crate build (`export.type: 'cargo'`) | `extensions/rust/src/buildCargo.js` |
-| Install and attach the packages of package sources, as `packages.conan`, when a build starts | `src/actions/preparePackageSources.js` |
+| Rust crate build (`rust({ crate })`) | `extensions/rust/src/buildCargo.js` |
+| Install and attach the packages of package sources, as `conan({ … })` declares them, when a build starts | `src/actions/preparePackageSources.js` |
 | -bin tool derivations (commands, multicall, provenance, license) | `src/actions/buildBinTools.js` |
 | License/SBOM row collection (`crossbind licenses`) | `src/actions/licenses.js` |
 | Rollup config for runtime adapters | `src/actions/buildJs.js` |
@@ -150,9 +151,13 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Every bridge on a Mac but Android's: `@crossbind/bridge-tools`' SWIG in this process, Xcode's clang for the macro table | `src/utils/bridgeTools.js` |
 | Native version mtime check (force trigger) | `src/actions/isSourceNewer.js` |
 | Resolve transitive C++ deps | `src/actions/getDependLibs.js` |
+| The extension graph: walked from `extensions`, one per name, cycles; a library's platform packages and what they link | `src/utils/extensionGraph.js`, `src/utils/projectGraph.js` |
+| What the graph declares to a package source, merged by its `combine` | `src/utils/sourceDeclarations.js` |
+| A library's features asked otherwise than its prebuilt, built from source in the project | `src/utils/libraryFeatures.js` |
+| `without` and `overrides`, read at the root; the stop of a library's publish build | `src/utils/rootOverrides.js` |
 | Aggregate `env`/`data`/`cmake` per target | `src/actions/getData.js` |
 | Target matrix + filtering | `src/actions/target.js` |
-| App extensions: crossbind's own, which `@crossbind/core-app-host` has as its dependencies, less `app.without`, and `extensions` in crossbind.config.js; each own one's `holds`, `reads` and `fromApp` | `src/utils/appExtensions.js`, `src/utils/extensionSteps.js`, `src/actions/extensionsInApp.js` |
+| App extensions: crossbind's own, which `@crossbind/core-app-host` has as its dependencies, less `without`, and `extensions` in crossbind.config.js; each own one's `holds`, `reads` and `fromApp` | `src/utils/appExtensions.js`, `src/utils/extensionSteps.js`, `src/actions/extensionsInApp.js` |
 | The commands extensions add under `crossbind app` | `src/actions/extensionCommands.js` |
 | `crossbind add`: an extension's package installed and listed in crossbind.config.js | `src/actions/addExtension.js`, `src/utils/configWriter.js` |
 | `crossbind app upload`: the publishers an app has, crossbind's own and its extensions', their options on the command line, the platform, the first one's changes to the config, one build and each upload in turn | `src/actions/publish.js`, `src/utils/configChanges.js` |
@@ -217,7 +222,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | JS module loading | `src/utils/loadJs.js` |
 | Content-hash for cache keys | `src/utils/hash.js` |
 | Docker image pull (digest-pinned) | `src/utils/pullDockerImage.js` |
-| Canonical toolchain digest table | `src/assets/toolchain-digests.json` |
+| Canonical toolchain digest table (platform images; Rust's tool images in `extensions/rust/src/`) | `src/assets/toolchain-digests.json` |
 | Download + extract sources | `src/utils/downloadAndExtractFile.js` |
 | System config schema | `src/utils/systemKeys.js` |
 | Target inventory single source (TARGETS, targetPathOf) | `src/utils/targets.js` |
@@ -244,18 +249,18 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | What a source's steps get of crossbind: `run`, the work directory, the store and the log | `src/utils/packageSourceApi.js` |
 | What a source reports → checked, staged prebuilt packages and manifest | `src/utils/packageSourceStage.js` |
 | Every run of a source's tool (allowlisted env, a work directory per run, store and docker mounts) | `src/utils/runPackageSource.js` |
-| Conan as a package source: `packages.conan`, the host and build profiles, `conan install`, its graph and `conan.lock` | `extensions/conan/` |
+| Conan as a package source: `conan({ … })`, the host and build profiles, `conan install`, its graph and `conan.lock` | `extensions/conan/` |
 | Languages beside C and C++: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; Rust's in `extensions/rust/` |
 | `RUNNER=DOCKER_EXEC` container mount check (cargo and conan) | `src/utils/execContainer.js` |
 | Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/utils/selectRunner.js` |
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |
 | One remote step's client process (upload, streamed exec, write-back) | `src/utils/remoteClient.js` |
-| @crossbind/core-embind-rust resolution (consumer-declared) | `extensions/rust/src/resolveEmbindRust.js` |
+| embind-rs, the crate Rust's bridges link, as `@crossbind/extension-rust` carries it in `crate/` | `extensions/rust/src/resolveEmbindRust.js` |
 | @crossbind/core-embind-napi resolution (consumer-declared) | `src/utils/resolveEmbindNapi.js` |
 | @crossbind/core-app-host resolution (consumer-declared) | `src/utils/resolveAppHost.js` |
 | Hermes for apps: React Native's pinned release for macOS and iOS in `~/.crossbind/cache/hermes`, and the pins of the Android and source releases the android-app and linux images carry | `src/utils/hermes.js` |
 | Property lists: XML for an Info.plist, the text form for a project.pbxproj | `src/utils/plist.js` |
-| App options: the name an app shows and its desktop window from `crossbind.config.js`, as the header a desktop host compiles; its URL schemes with their owners, the app's and its extensions'; and the options of the host's own extensions, as the instance's where it keeps one and the updater's `app.updater` | `src/utils/appOptions.js` |
+| App options: the name an app shows and its desktop window from `crossbind.config.js`, as the header a desktop host compiles; its URL schemes with their owners, the app's and its extensions'; and the options of the host's own extensions, as the instance's where it keeps one, from their calls | `src/utils/appOptions.js` |
 | App icon: each platform's icon files from the PNG `app.icon` names | `src/utils/appIcon.js` |
 | wasi bin command runner (npm shims import this; an app's as `crossbind/wasi-run`) | `src/runtime/wasiRun.mjs` |
 | An app's own wasi command on npm: the `bin` map of `crossbind.config.js` laid out as a port's tools, with its stub | `src/actions/publishBinary.js` (`publishWasiBin`) |

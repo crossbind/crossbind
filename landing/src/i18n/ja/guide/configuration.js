@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'paths.config は常に設定する',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         '相対パスはこのファイルから解決されます。これがないと、別のフォルダーから開始したビルドは、間違った場所でソースを探します。',
-    'Identity and dependencies': '名前と依存関係',
+    'Identity and extensions': 'ID と拡張機能',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '出力（`lib<name>.a`）とブラウザーのフォルダー `/opfs/<name>/` の名前になります。',
     'your package name': 'パッケージの名前',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'ほかのパッケージの設定。それぞれ、`@crossbind/port-*-wasm/crossbind.config.js` のようなプラットフォームのバリアントから、ビルドするプラットフォームごとに 1 つずつインポートします。それらの依存関係も含まれ、マルチスレッドのものがあるとビルドは `mt` になります（[スレッドとワーカー](/guide/threading/#mt)）。',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'プロジェクトが npm の外から取り込むもの：`packages.cargo` は `cargo:` でインポートするクレート（クレート名と Cargo の依存関係の指定）を、`packages.conan` は `conan:` でインポートするパッケージを持ちます。[Rust](/guide/rust/) と [Conan](/guide/conan/) を参照してください。',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'ライブラリ、パッケージソース、言語、アプリの拡張機能。いずれもパッケージの `crossbind.extension.js` をオプション付きで呼び出したもので、`crossbind add` がインストールして登録します。ライブラリが使うライブラリも一緒に入り、マルチスレッドのライブラリがあるとビルドは `mt` になります（[スレッドとワーカー](/guide/threading/#mt)）。`cargo({ … })` には `cargo:` がインポートするクレートを、`conan({ … })` には `conan:` がインポートするパッケージを書きます：[Rust](/guide/rust/) と [Conan](/guide/conan/) を参照してください。',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        '別のフラグでソースから再ビルドするライブラリと、除外するライブラリや拡張機能。ビルド中のプロジェクトでのみ読み込まれます：[ソースからの再ビルド](/guide/libraries/#rebuild)を参照してください。',
     Paths: 'パス',
     'Always `import.meta.url`.': '常に `import.meta.url`。',
     'The project root.': 'プロジェクトのルート。',
@@ -41,17 +41,15 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '最もよくある用途であるデータファイルの同梱には、専用のページがあります：[データファイル](/guide/assets/)。',
     App: 'アプリ',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` はアプリ（`target: { runtimeEnv: 'app' }`）を記述します：名前、ID、アイコン、ウィンドウ、アプリを開くリンク、デバイスを使う理由、アップデート。すべてのキーは[アプリ](/guide/apps/#config)にあります。`extensions` には、アプリの拡張機能を、それぞれのパッケージの `crossbind.extension.js` から登録します。",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` はアプリ（`target: { runtimeEnv: 'app' }`）を記述します：名前、ID、アイコン、ウィンドウ、アプリを開くリンク、デバイスについて示す理由です。すべてのキーは[アプリ](/guide/apps/#config)にあります。`extensions` にはアプリの拡張機能も、`updater({ url, publicKey })` のようにそれぞれオプション付きで並べます。",
     Export: 'エクスポート',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` が意味を持つのはパッケージを公開する場合だけです：パッケージの利用者が受け取るものを記述します。',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "C と C++ には `'cmake'`、プラットフォームごとにビルドする Rust クレートには `'cargo'`。",
-    '`cargo` only: the folder that holds `Cargo.toml`.': '`cargo` のみ：`Cargo.toml` のあるフォルダー。',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "C と C++ には `'cmake'`。Rust のクレートは代わりに `extensions` に `rust({ crate: '.' })` を登録します（[パッケージの公開](/guide/publishing/#rust)）。",
     'The `.a` basenames the build makes, one per entry.': 'ビルドが作る `.a` のベース名。エントリごとに 1 つ。',
     'The include and library folder names inside `dist`.': '`dist` の中のインクルードフォルダーとライブラリフォルダーの名前。',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.': 'Rust のソースに手を加えずに公開する、追加の `Vec<T>` クラス。',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         '使われないコードを除かずに、すべてのアーカイブを丸ごとリンクします。メンバーが静的イニシャライザーから自身を登録する場合にだけ使います。',
     'TypeScript output': 'TypeScript の出力',

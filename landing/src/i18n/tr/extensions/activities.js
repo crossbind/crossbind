@@ -5,18 +5,16 @@ export default {
         "iOS ve macOS'ta, sayfanın ayarladığı ve sürdürdüğü kullanıcı etkinlikleri için Handoff.",
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the types of the user activities the app sets and continues:":
+        'Bu, onu uygulamanın paket yöneticisiyle kurar ve uygulamanın `crossbind.config.js` dosyasında, uygulamanın ayarladığı ve sürdürdüğü kullanıcı etkinliklerinin türleriyle birlikte listeler:',
     Use: 'Kullanım',
-    Options: 'Seçenekler',
-    "`app.activityTypes` lists the types of user activities the app sets and continues, as `['com.example.notes.edit']`. The app has this extension only where a type is listed.":
-        "`app.activityTypes`, uygulamanın ayarladığı ve sürdürdüğü kullanıcı etkinliklerinin türlerini listeler, örneğin `['com.example.notes.edit']`. Uygulamada bu uzantı yalnızca bir tür listelendiğinde bulunur.",
     Platforms: 'Platformlar',
     'iOS and macOS. Elsewhere `app.setUserActivity` rejects.':
         'iOS ve macOS. Başka platformlarda `app.setUserActivity` reddedilir.',
-    'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',
-    "It holds the role `activities`. An extension with `replaces: 'activities'` takes it; `app: { without: ['activities'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.activityTypes` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "`activities` rolünü üstlenir. `replaces: 'activities'` taşıyan bir uzantı bu rolü alır; `crossbind.config.js` içindeki `app: { without: ['activities'] }` onu dışarıda bırakır. `app.activityTypes` ayarlıyken onu dışarıda bırakmak derlemeyi durdurur. Nasıl yapılacağını [rehber](/guide/extensions/#replace), bir yerine geçenin neye yanıt verdiğini de [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) gösterir.",
+    'Its own types alone':
+        'Yalnızca kendi türleri',
+    'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
+        'Çağrısının listelediği türleri bildirir ve onların etkinliklerini alır. Kendi türlerini bildiren başka bir uzantı da kendininkileri alır; aynı türü bildiren iki uzantı ise derlemeyi durdurur.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
         'Bir türün kuralları [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) içinde.',
 };

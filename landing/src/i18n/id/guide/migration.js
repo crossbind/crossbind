@@ -35,15 +35,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind memerlukan **Node.js 24.20 atau yang lebih baru**; cpp.js memerlukan 18. Docker, CMake 3.28+ untuk seluler, dan Xcode dengan CocoaPods untuk iOS tidak berubah. Hingga rilis stabil pertama, paket crossbind berada di tag npm `{tag}`, sehingga perintah instalasi menyertakan `{suffix}`.',
     '2. Replace the packages': '2. Ganti paket',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        'Paket 1.x membawa biner Web, Android, dan iOS sekaligus. Pustaka (library) 2.x dipisah per platform: `-wasm` untuk browser, Node.js, dan edge, `-android` dan `-ios` untuk React Native, serta `-wasi` untuk WASI. Instal satu varian untuk setiap platform yang Anda bangun; paket meta `@crossbind/port-gdal` ikut terinstal bersama setiap varian.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        'Paket 1.x membawa biner Web, Android, dan iOS sekaligus. Pustaka 2.x dipecah per platform: `-wasm` untuk browser, Node.js, dan edge, `-android` dan `-ios` untuk React Native, `-wasi` untuk WASI. `crossbind add` menginstal paket meta, `@crossbind/port-gdal`, beserta varian setiap platform yang Anda build.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         'Kesebelas pustaka 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, dan zlib) sudah diterbitkan, bersama pustaka-pustaka baru; [Pustaka](/ports/) mencantumkan semuanya.',
     '3. Rename and update the config': '3. Ganti nama dan perbarui konfigurasi',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies`, dan `export` tetap memiliki bentuk yang sama; ada dua hal yang berubah di dalamnya.',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**Impor dependensi mengarah ke varian platform.** `@cpp.js/package-proj/cppjs.config.js` menjadi `@crossbind/port-proj-wasm/crossbind.config.js`, satu impor untuk setiap platform yang Anda bangun.',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. `general`, `paths`, `ext`, dan `export` tetap dalam bentuknya; dua hal berubah di dalamnya.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Pengaturan per platform berpindah.** `platform` menjadi `targetSpecs`: kunci 1.x miliknya, yaitu `Emscripten-x86_64`, `Android-arm64-v8a`, dan `iOS-iphoneos`, menjadi filter (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, dengan `arch`, `runtime`, `buildType`, dan `runtimeEnv` yang opsional), serta `data`, `env`, dan `ignoreLibName` berpindah ke bawah `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -75,8 +75,8 @@ export default {
     'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
         'Kerangka kerja (framework) iOS kini dikenali sebagai `dev.crossbind.<name>`, bukan `org.js.cpp.<name>`. Di proyek React Native, jalankan `pod install` lagi dan bangun ulang kedua platform; sisi JavaScript tidak memerlukan apa pun selain langkah 5.',
     'What you gain, optional': 'Yang Anda dapatkan, opsional',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/): `export.type: 'cargo'` dan `packages.cargo`.",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/): impor `.rs`, `cargo({ … })`, dan paket `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Program native](/guide/executables/): build `platform: 'wasi'` dan alat perintah `-standalone-wasi`.",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

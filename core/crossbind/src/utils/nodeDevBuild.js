@@ -57,7 +57,7 @@ export function nativeInputsFingerprint(config) {
         .map(({ importer, specifier, names: taken }) => JSON.stringify([relativeTo(importer), specifier, taken]));
     const importedFiles = imports.filter(({ specifier }) => specifier.startsWith('.'))
         .map(({ importer, specifier }) => upath.resolve(project, upath.dirname(importer), specifier));
-    const projectFiles = [...CONFIG_EXTENSIONS.flatMap((ext) => [`crossbind.config.${ext}`, `crossbind.overrides.${ext}`]), 'package.json']
+    const projectFiles = [...CONFIG_EXTENSIONS.map((ext) => `crossbind.config.${ext}`), 'package.json']
         .map((file) => `${project}/${file}`);
     const salt = JSON.stringify({ imports: imports.map((entry) => JSON.stringify(entry)).sort(), names: names.sort() });
     return computeInputStamp(

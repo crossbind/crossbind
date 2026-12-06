@@ -15,6 +15,7 @@
         "clear": "rm -rf .crossbind dist"
     },
     "devDependencies": {
+        "@crossbind/extension-conan": "workspace:^",
         "@playwright/test": "^1.63.0",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"

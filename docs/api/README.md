@@ -17,12 +17,12 @@ Cross-cutting topics:
 C++ binding & build authoring:
 
 - [`cpp-binding-rules.md`](./cpp-binding-rules.md) — Rules for writing C++ that crossbind can auto-bind (pointer handles and strings, C++11+, wrapper pattern, JSPI advanced).
-- [`rust.md`](./rust.md) — Rust bindings: `cargo:` crate imports, app-local `.rs` sources, `export.type: 'cargo'` packages, `crossbind.cargo.lock`; idiom table.
-- [`conan.md`](./conan.md) — C and C++ packages from ConanCenter: `packages.conan`, `conan:` header imports, `conan.lock`; web, Android, iOS and Node.js addon (Linux, macOS, Windows) builds.
+- [`rust.md`](./rust.md) — Rust bindings: `cargo({ … })` and `cargo:` crate imports, app-local `.rs` sources, `rust({ crate })` packages, `crossbind.cargo.lock`; idiom table.
+- [`conan.md`](./conan.md) — C and C++ packages from ConanCenter: `conan({ … })`, `conan:` header imports, `conan.lock`; web, Android, iOS and Node.js addon (Linux, macOS, Windows) builds.
 - [`wasi.md`](./wasi.md) — `platform: 'wasi'` single-module command builds and HTTP components (`-e http`), `-wasi` prebuilts, `-standalone-wasi` npm CLI tool packages.
 - [`native.md`](./native.md) — Desktop platforms beyond Node.js addons: native executables (`-e native`) and the `darwin`, `linux`, `linuxmusl` and `win32` prebuilt archives in your own C or C++ build.
 - [`app.md`](./app.md) — Apps (`target.runtimeEnv: 'app'`) for macOS, Linux, Windows, iOS and Android: the page in the system webview, the bindings native on Hermes; `crossbind app dev` and `crossbind app build -p <platform>`, the app's functions (`crossbind/app`, `<crossbind/app.h>`), installers, stores, security defaults and licenses.
-- [`extensions.md`](./extensions.md) — App extensions: native functions an app's host builds in from a package, which the page calls by name; `crossbind.extension.js`, `<crossbind/extension.h>`, Android's `Extension` class and `invoke`.
+- [`extensions.md`](./extensions.md) — Extensions: libraries, package sources, languages, integrations and an app's native functions, which the page calls by name; the graph they make; `crossbind.extension.js`, `<crossbind/extension.h>`, Android's `Extension` class and `invoke`.
 - [`swig-escape.md`](./swig-escape.md) — Manual SWIG `.i` files when auto-generation isn't enough.
 - [`build-state.md`](./build-state.md) — The `state` and `target` objects that `crossbind.build.js` hooks receive, and every built-in build target.
 - [`overrides.md`](./overrides.md) — Every override point, from the least to the most invasive.

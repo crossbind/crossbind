@@ -92,7 +92,7 @@ describe('getAllBridges', () => {
         expect(fs.existsSync(`${bridge}.source`)).toBe(false);
         expect(fs.existsSync(header)).toBe(true);
         expect(log).toHaveBeenCalledTimes(1);
-        expect(log).toHaveBeenCalledWith("crossbind: pruned stale bridge 'lz4.i.cpp' - packages.conan no longer declares lz4");
+        expect(log).toHaveBeenCalledWith("crossbind: pruned stale bridge 'lz4.i.cpp' - conan({ … }) no longer declares lz4");
     });
 
     // Its stage is left as well, and no source of that name tells whose it was.
@@ -103,7 +103,7 @@ describe('getAllBridges', () => {
 
         expect(getAllBridges(log)).toEqual([]);
         expect(fs.existsSync(bridge)).toBe(false);
-        expect(log).toHaveBeenCalledWith("crossbind: pruned stale bridge 'core.i.cpp' - packages.vcpkg no longer declares fmt");
+        expect(log).toHaveBeenCalledWith("crossbind: pruned stale bridge 'core.i.cpp' - vcpkg({ … }) no longer declares fmt");
     });
 
     // Only a stage's own layout reads as one: a header elsewhere in the cache, or beside it, stays.

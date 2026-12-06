@@ -54,7 +54,7 @@ function cargoDep(name, { enabled = false, fingerprint = 'current' } = {}) {
     const own = { enabled };
     const dep = {
         general: { name },
-        export: { type: 'cargo', libName: [name] },
+        export: { type: 'rust', options: { crate: 'crate' }, libName: [name] },
         paths: { project: `${work}/${name}`, output: `${work}/${name}/dist` },
         functions: { isEnabled: () => own.enabled },
         markBuilt: () => { own.enabled = true; writePrebuilt(dep); },
@@ -153,7 +153,7 @@ describe('cargo dependencies build themselves', () => {
         };
         const dep = {
             general: { name: 'demo' },
-            export: { type: 'cargo', libName: ['demo'] },
+            export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo'] },
             paths: { project: `${work}/demo`, output },
             functions: { isEnabled: isBuiltFor },
         };
@@ -182,7 +182,7 @@ describe('cargo dependencies build themselves', () => {
         const cli = `${work}/cli/assets/cmake`;
         const dep = {
             general: { name: 'demo' },
-            export: { type: 'cargo', libName: ['demo'] },
+            export: { type: 'rust', options: { crate: 'crate' }, libName: ['demo'] },
             paths: { project: `${work}/demo`, output: `${work}/demo/dist`, cmake: `${cli}/CMakeLists.txt`, cmakeDir: cli },
             functions: { isEnabled: (target) => fs.existsSync(`${dep.paths.cmakeDir}/${target.path}`) },
         };

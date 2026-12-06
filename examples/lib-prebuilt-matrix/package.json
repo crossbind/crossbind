@@ -1,13 +1,16 @@
 {
     "name": "@crossbind/example-lib-prebuilt-matrix",
     "version": "2.0.0-beta.79",
+    "crossbind": {
+        "extension": "./crossbind.extension.js"
+    },
     "description": "crossbind sample prebuilt library: matrix multiplier",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "type": "module",
     "scripts": {
-        "build": "crossbind build",
+        "build": "crossbind build -p wasm,wasi,android,ios",
         "build:wasm": "crossbind build -p wasm -e browser,edge,node",
         "build:android": "crossbind build -p android",
         "build:ios": "crossbind build -p ios",

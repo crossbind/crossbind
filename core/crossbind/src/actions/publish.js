@@ -25,7 +25,7 @@ const MAX_BUILDS = 4;
 const step = ({ name, publisher }, which, ...args) => extensionStep(name, which, () => publisher[which]?.(...args));
 
 // crossbind's own publishers, which the host brings as it brings its other extensions.
-export const builtInPublishers = () => withoutNamed(ownExtensions(resolveAppHostRoot()), state.config?.app).filter(({ publisher }) => publisher);
+export const builtInPublishers = () => withoutNamed(ownExtensions(resolveAppHostRoot()), state.config).filter(({ publisher }) => publisher);
 
 // The publishers an app has: crossbind's own, each in the place of the app's extension of its name that has a
 // publisher, then those of the app's other extensions.
@@ -44,10 +44,21 @@ export function storeOf(args, platform, envPlatform, publishers = []) {
     return { store: named ?? usual?.name ?? null, rest: named ? rest : args };
 }
 
+// What stops a command whose store no extension of the app is, where it names one or the app lists none: the stores it
+// has, and how it adds one.
+export function unlistedStore(store, names, { takes, does }) {
+    if (!store) return `crossbind: ${takes}, of those the app's extensions bring, and it lists none: crossbind add @crossbind/extension-<store> adds one of crossbind's own.`;
+    const has = names.length > 0 ? `it ${does} ${listed(names)}` : 'it lists no store';
+    return `crossbind: no extension of this app ${does} ${store}: ${has}. Add the one that does, as crossbind add @crossbind/extension-${store} adds crossbind's own where it has one.`;
+}
+
 // The publisher of a store, after those it comes after, first to last.
 export function publishChain(publishers, store) {
     if (!publishers.some(({ name }) => name === store)) {
-        throw new Error(`crossbind: crossbind app upload takes the store it sends the app to first: ${listed(publishers.map(({ name }) => name))}${store ? `, not ${store}` : ''}.`);
+        const names = publishers.map(({ name }) => name);
+        const takes = 'crossbind app upload takes the store it sends the app to first';
+        if (store || names.length === 0) throw new Error(unlistedStore(store, names, { takes, does: 'sends it to' }));
+        throw new Error(`crossbind: ${takes}: ${listed(names)}.`);
     }
     const chain = [];
     for (let current = store; current;) {
@@ -147,7 +158,8 @@ function goesFirst({ platforms, isDefault }) {
 }
 
 // The help of the stores crossbind publishes to itself, with the options each takes after its name.
-export function publishHelp(publishers = builtInPublishers()) {
+export function publishHelp(publishers) {
+    if (publishers.length === 0) return "\nThis app lists no store: crossbind add @crossbind/extension-<store> adds one of crossbind's own, and an app's extensions add stores of their own.";
     const signature = (option, { value }) => `--${kebab(option)}${value ? ` ${value}` : ''}`;
     const width = Math.max(...publishers.flatMap(({ publisher }) => Object.entries(publisher.options).map(([option, declared]) => signature(option, declared).length)));
     return [

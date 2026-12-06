@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Arabic from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'ميزة Handoff على iOS و macOS، لأنشطة المستخدم التي تعيّنها الصفحة وتواصلها.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'نص حافظة النظام، قراءةً وكتابةً متى سمح النظام للتطبيق بذلك.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'ملحق crossbind: تطبيقات React Native و Expo: وحدتها الأصلية، وبناؤها، و \u200e"plugins": ["crossbind"]\u200e في إعدادات Expo.',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'حزمة pod لنظام iOS في ملحق React Native من crossbind: الوحدة التي تثبّت طبقات ربط crossbind في بيئة تشغيل JavaScript للتطبيق.',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'يرسل الحزمة المجمّعة لتطبيق Android إلى مسار في Google Play، كمسودة أو كطرح مرحلي.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'يرسل حزم MSIX لتطبيق Windows وصفحته في المتجر إلى Microsoft Store عبر واجهة API للإرسال في Partner Center.',
+    "The quick actions of a phone app's icon.": 'الإجراءات السريعة لأيقونة تطبيق الهاتف.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'التحديثات الخاصة بتطبيق سطح المكتب، ويُتحقق من كل منها بتوقيع Ed25519 الخاص به.',
 };

@@ -2,9 +2,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { hostProfile, settingsUser, BUILD_PROFILE } from './src/profile.js';
 import {
-    normalizeConanDependencies, conanRequires, conanOptionArgs, assertRecipeOptions,
+    hostProfile, settingsUser, BUILD_PROFILE, PROFILED_PLATFORMS,
+} from './src/profile.js';
+import {
+    normalizeConanDependencies, conanRequires, conanOptionArgs, assertRecipeOptions, combineConanDeclarations,
 } from './src/dependencies.js';
 import { conanPackagesOf } from './src/graph.js';
 
@@ -80,7 +82,7 @@ function hostConanVersion(spawn) {
 // their own for the rest. A Mac's is a problem where the config names iOS or macOS, else a warning, as a web build needs
 // none.
 export function conanDoctor(api, { host = process.platform, spawn = spawnSync } = {}) {
-    if (api.config.packages?.conan === undefined) return [];
+    if (Object.keys(api.packages ?? {}).length === 0) return [];
     const isLocal = api.runner === 'LOCAL';
     if (!isLocal && host !== 'darwin') return [];
     const version = hostConanVersion(spawn);
@@ -109,9 +111,11 @@ function lockfileText(api) {
     return `${JSON.stringify(lock, null, 4)}\n`;
 }
 
-// Conan as a crossbind package source: the packages of `packages.conan`, installed with `conan install`
-// for each target and built with the toolchain crossbind builds that target with.
-export default function conan() {
+// Conan as a crossbind package source: the packages its call declares, conan({ zlib: '1.3.2' }), with those the
+// rest of the graph declares, installed with `conan install` for each target and built with the toolchain crossbind
+// builds that target with.
+export default function conan(packages) {
+    if (packages !== undefined) normalizeConanDependencies(packages);
     // The conan on this machine's PATH, asked until it answers, then kept: a machine without one may get it while a
     // build server runs.
     let version = '';
@@ -122,8 +126,11 @@ export default function conan() {
 
     return {
         name: 'conan',
-        contract: 9,
+        contract: 10,
         root: import.meta.dirname,
+        platforms: [...PROFILED_PLATFORMS],
+        ...(packages === undefined ? {} : { packages }),
+        combine: combineConanDeclarations,
         doctor(api) {
             return conanDoctor(api);
         },

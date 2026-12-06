@@ -56,9 +56,11 @@ export default {
     'Package sources': '패키지 소스',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         '링크되는 타깃의 툴체인으로 각각 빌드하는 ConanCenter의 C와 C++ 패키지',
+    "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
+        'crates.io의 크레이트로, 프로젝트의 Rust 코드가 사용하며 cargo: 접두사로 가져옵니다',
     Languages: '언어',
-    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
-        'crossbind가 바인딩하는 Rust. .rs 파일, cargo: import, packages.cargo, cargo 패키지',
+    'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
+        'crossbind가 JavaScript에 바인딩하는 Rust: .rs 파일, cargo가 선언하는 크레이트, cargo: 가져오기, cargo 패키지',
     Integrations: '통합',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         '웹 빌드, 앱 빌드, 미리 보기를 위해 Vite의 플러그인 목록에 넣는 crossbind()',

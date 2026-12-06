@@ -10,6 +10,8 @@ export default {
         'Neler gerekir',
     'Before the build, the upload checks that it has:':
         'Yükleme, derlemeden önce şunların olduğunu denetler:',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        '`crossbind add @crossbind/extension-app-store` komutunun kurup listelediği mağaza uzantısı;',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         "App Store Connect'in kalıcı olarak tuttuğu bundle id olan `app.id`;",
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

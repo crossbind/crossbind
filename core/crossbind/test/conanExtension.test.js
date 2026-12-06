@@ -8,6 +8,8 @@ import upath from 'upath';
 import conan, { conanDoctor } from '../../../extensions/conan/crossbind.extension.js';
 import { hostProfile, BUILD_PROFILE } from '../../../extensions/conan/src/profile.js';
 import { targetToolchain } from '../src/utils/targetToolchain.js';
+import { PLATFORMS } from '../src/utils/targets.js';
+import { assertPlatforms } from '../src/utils/projectGraph.js';
 
 // Where a container sees the run's work directory and the store.
 const WORK = '/var/cache/crossbind/conan/work/run-1';
@@ -112,15 +114,38 @@ describe('the conan package source', () => {
         expect(() => install({ ...api, work: { ...api.work, read: () => { throw refusal; } } })).toThrow(refusal);
     });
 
+    test('declares the packages its call names, checked as it is called, and combines them as conan does', () => {
+        expect(conan({ zlib: '1.3.2' }).packages).toEqual({ zlib: '1.3.2' });
+        expect(conan().packages).toBeUndefined();
+        expect(() => conan({ ZLib: '1.3.2' })).toThrow("crossbind: conan({ … }): 'ZLib' is not a Conan package name");
+        expect(conan().combine('zlib', [{ spec: '1.3.2', via: 'a', isRoot: false }, { spec: '1.3.10', via: 'b', isRoot: false }])).toBe('1.3.10');
+    });
+
     test('is a package source named conan, of the contract that has the role', () => {
         const extension = conan();
 
-        expect(extension).toMatchObject({ name: 'conan', contract: 9 });
+        expect(extension).toMatchObject({ name: 'conan', contract: 10 });
         expect(upath.normalize(extension.root)).toBe(upath.resolve(import.meta.dirname, '../../../extensions/conan'));
         // Downloaded binaries sit in p/<ref>/p of the store, ones conan built in b/<ref>/p.
         expect(extension.packageSource.storeUnits).toEqual(['p/*/p', 'b/*/p']);
         expect(extension.packageSource.check({ zlib: '1.3.2' })).toEqual(ZLIB);
         expect(() => extension.packageSource.check({ ZLib: '1.3.2' })).toThrow(/Conan package name/);
+    });
+
+    test('builds the platforms it has a profile for, so -p wasi stops before it installs anything', () => {
+        const extension = conan({ zlib: '1.3.2' });
+        const profiled = PLATFORMS.filter((platform) => {
+            try {
+                return Boolean(hostProfile(toolchainOf(platform, platform === 'wasm' ? 'wasm32' : 'x64')));
+            } catch {
+                return false;
+            }
+        });
+
+        expect([...extension.platforms].sort()).toEqual([...profiled].sort());
+        expect(profiled).not.toContain('wasi');
+        expect(() => assertPlatforms(['wasi'], [{ descriptor: extension, via: 'crossbind.config.js', platforms: extension.platforms, isLibrary: false }]))
+            .toThrow('crossbind: -p wasi: conan builds no WASI (from crossbind.config.js). Leave out -p wasi, or conan.');
     });
 
     test('runs conan install for the declared packages, with profiles and a home of the run', () => {
@@ -243,7 +268,7 @@ describe('the conan package source', () => {
     test('an option the recipe does not have stops the install, once conan has read the recipe', () => {
         const dependencies = { zlib: { version: '1.3.2', options: { fpic: true } } };
 
-        expect(() => install(apiOf(), { dependencies })).toThrow("crossbind: packages.conan.zlib.options - zlib/1.3.2 has no option 'fpic'. It has: fPIC, shared.");
+        expect(() => install(apiOf(), { dependencies })).toThrow("crossbind: conan({ … }): zlib's options - zlib/1.3.2 has no option 'fpic'. It has: fPIC, shared.");
         expect(installs()).toHaveLength(1);
     });
 
@@ -293,8 +318,8 @@ describe('the conan package source', () => {
 });
 
 describe("conan's doctor", () => {
-    const DECLARED = Object.freeze({ packages: { conan: { zlib: '1.3.2' } } });
-    const apiOf = ({ config = DECLARED, runner = 'DOCKER_RUN', platforms = null } = {}) => ({ config, runner, platforms });
+    const DECLARED = Object.freeze({ zlib: { version: '1.3.2', options: {} } });
+    const apiOf = ({ packages = DECLARED, runner = 'DOCKER_RUN', platforms = null } = {}) => ({ packages, runner, platforms });
     // A conan that prints `printed` for its version, or none for null, recording the folder it ran in and whether
     // that folder held the home's .conanrc then.
     const conanThat = (printed, runs) => (program, args, { cwd }) => {
@@ -309,7 +334,7 @@ describe("conan's doctor", () => {
     };
 
     test("says nothing of a project that declares no Conan packages, nor where crossbind's images bring conan", () => {
-        expect(linesOf('Conan version 2.21.0', { config: {} }).runs).toEqual([]);
+        expect(linesOf('Conan version 2.21.0', { packages: {} }).runs).toEqual([]);
         expect(linesOf('Conan version 2.21.0', {}, 'linux')).toEqual({ lines: [], runs: [] });
     });
 

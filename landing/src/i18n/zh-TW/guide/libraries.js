@@ -1,20 +1,19 @@
 // The guide's "crossbind ports" page (src/guide/pages/libraries.js) in Chinese (Taiwan), keyed by its English.
 export default {
     'crossbind ports': 'crossbind port',
-    'Use a prebuilt C or C++ library from npm: install it per platform, list it, import its headers.':
-        '使用 npm 上預編譯的 C 或 C++ 函式庫：依平台安裝、在設定中列出、匯入它的標頭檔。',
-    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. Install the package for each platform you target, list it in `crossbind.config.js` and import the library's own headers.":
-        '16 個原生函式庫以預編譯 npm 套件的形式發布：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF 等。為每個目標平台安裝對應的套件，在 `crossbind.config.js` 中列出它，然後匯入該函式庫自己的標頭檔。',
-    'Install, list, import': '安裝、列出、匯入',
-    'Install the package for your platform and list its config in `dependencies`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
-        '安裝適合你平台的套件，並在 `dependencies` 中列出它的設定。你的建置只會編譯你所匯入標頭檔的綁定，並連結預編譯的函式庫。',
+    'Use a prebuilt C or C++ library from npm: add it, import its headers.': '使用 npm 上預編譯的 C 或 C++ 函式庫：加入它，匯入它的標頭檔。',
+    "16 native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. `crossbind add` installs one with its package for each platform you build and lists it in `crossbind.config.js`; then import the library's own headers.":
+        '16 個原生函式庫以預編譯 npm 套件的形式發布：GDAL、OpenSSL、SQLite、GEOS、PROJ、libTIFF 等。`crossbind add` 會連同你建置的每個平台對應的套件一起安裝函式庫，並把它列在 `crossbind.config.js` 中；然後匯入該函式庫自己的標頭檔。',
+    'Add, import': '加入，匯入',
+    '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
+        '`crossbind add` 會連同專案所建置平台（除非 `-p` 指定了其他平台，否則為 Web、Android 和 iOS）的套件一起安裝函式庫，並把它列在 `extensions` 中。你的建置只會編譯所匯入標頭檔的綁定，並連結預編譯的函式庫。',
     "The path after `@crossbind/port-gdal/` is relative to the library's include folder: `@crossbind/port-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
         '`@crossbind/port-gdal/` 之後的路徑是相對於該函式庫的 include 資料夾：`@crossbind/port-gdal/gdal.h` 就是 GDAL 自己的 `gdal.h`。只有你匯入的內容才會被綁定；請參閱[函式庫的標頭檔會綁定什麼](/guide/bindings/#imports)。',
     'Meta package and platform variants': '中繼套件與平台變體',
-    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata and gives the name you import headers by; every platform package depends on it. Install and list the platform packages you build for: each build links the one for its target. A React Native app lists two:':
-        '每個函式庫都是一個套件家族。中繼套件 `@crossbind/port-gdal` 包含配方和授權中繼資料，並提供你匯入標頭檔時使用的名稱；每個平台套件都依賴它。安裝並列出你要建置的各平台套件：每次建置都會連結符合目標的那一個。React Native 應用程式會列出兩個：',
-    'The recipe, the license metadata and the header name. Installed with every variant.':
-        '配方、授權中繼資料和標頭檔名稱。會隨每個變體一起安裝。',
+    'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
+        '每個函式庫都是一個套件家族。中繼套件 `@crossbind/port-gdal` 包含配方和授權中繼資料，提供你匯入標頭檔時使用的名稱，也是你的設定列出的那個套件；每個平台套件都依賴它。每次建置都會連結符合目標的平台套件：`-p` 會安裝其他平台的套件，而為缺少套件的平台建置時會停止並指出套件名稱。',
+    'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.':
+        '配方、授權中繼資料、標頭檔名稱，以及你的設定列出的內容。隨每個變體一起安裝。',
     'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.':
         'wasm32 函式庫（`st` 和 `mt`），用於瀏覽器、Node.js 和邊緣環境。',
     'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).':
@@ -39,8 +38,8 @@ export default {
     'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
         '有兩類套件不需要 crossbind 建置。每個 port 都有一個適用於 Node.js 的 `-standalone-napi` 套件：npm 會為你的電腦安裝預編譯的附加元件，這個套件會匯出公開標頭檔中的所有函式、類別和常數（[Node.js](/guide/node/#addon)）。其中 {count} 個 port 另有 `-standalone-wasi` 套件，把上游命令列工具發布成在 wasmtime 上執行的 npm 指令（`gdalinfo-wasi`、`ogr2ogr-wasi`、`sqlite3-wasi`）（[執行檔](/guide/executables/#tools)）。兩者都附有 SBOM，以及涵蓋所有連結內容的 `license` 欄位。',
     'Rebuilding from source': '從原始碼重新建置',
-    "To change a port's version, a flag or a patch, add `crossbind.overrides.js` next to your config. crossbind then rebuilds that dependency from source into `.crossbind/deps/` for each platform you build, and links it instead.":
-        '要變更 port 的版本、旗標或修補程式，請在設定檔旁加入 `crossbind.overrides.js`。之後 crossbind 會為你建置的每個平台，從原始碼把該依賴重新建置到 `.crossbind/deps/` 中，並改為連結它。',
-    '`crossbind build --rebuild-deps <names>` rebuilds once without the file. iOS picks overrides up at `pod install`, so run it again after you change them.':
-        '`crossbind build --rebuild-deps <names>` 不需要該檔案即可重新建置一次。iOS 在 `pod install` 時讀取覆寫設定，所以變更後請再執行一次。',
+    "A library's features turn on what its prebuilt leaves out, or off what it has: `gdal({ features: { jpeg2000: true, curl: false } })`. A library asked for features other than its prebuilt's, or named in `overrides` to change its version, a flag or a patch, is rebuilt from source into `.crossbind/deps/` for each platform you build, and linked instead.":
+        '函式庫的 feature 可以開啟預編譯版本省略的功能，或關閉其中已有的功能：`gdal({ features: { jpeg2000: true, curl: false } })`。被要求使用與預編譯版本不同 feature 的函式庫，或在 `overrides` 中列出以變更其版本、選項或修補程式的函式庫，會為你建置的每個平台從原始碼重新建置到 `.crossbind/deps/` 中，並改為連結它。',
+    '`without` leaves a library out wherever the graph links it. `overrides` and `without` are read in the project being built alone, and stop the publish of a library that has them. `crossbind build --rebuild-deps <names>` rebuilds once without an override. iOS picks overrides up at `pod install`, so run it again after you change them.':
+        '`without` 會在相依圖連結某個函式庫的所有位置移除它。`overrides` 和 `without` 只會在正在建置的專案中讀取，並會停止含有它們的函式庫的發布。`crossbind build --rebuild-deps <names>` 會在沒有覆寫的情況下重新建置一次。iOS 在 `pod install` 時讀取覆寫，因此變更後請重新執行它。',
 };

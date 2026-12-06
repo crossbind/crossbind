@@ -15,6 +15,14 @@ export function mergePatch(target, patch) {
     ]);
 }
 
+// The export with a publisher's changes merged in, but for without, whose names join the config's: a store whose build
+// leaves out updater leaves out what the app does as well.
+export function changedConfig(exported, changes) {
+    const patched = mergePatch(exported, changes);
+    if (!Array.isArray(changes.without)) return patched;
+    return { ...patched, without: [...new Set([...(exported.without ?? []), ...changes.without])] };
+}
+
 // The changes the environment gives a build, or null for none.
 export function configChangesOf(env = process.env) {
     const text = env[CONFIG_CHANGES];

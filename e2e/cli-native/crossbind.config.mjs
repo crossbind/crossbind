@@ -1,13 +1,10 @@
-import zlibDarwin from '@crossbind/port-zlib-darwin/crossbind.config.js';
-import zlibLinux from '@crossbind/port-zlib-linux/crossbind.config.js';
-import zlibLinuxmusl from '@crossbind/port-zlib-linuxmusl/crossbind.config.js';
-import zlibWin32 from '@crossbind/port-zlib-win32/crossbind.config.js';
+import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-cli-native',
     },
-    dependencies: [zlibLinux, zlibLinuxmusl, zlibWin32, zlibDarwin],
+    extensions: [zlib()],
     paths: {
         config: import.meta.url,
         base: '../..',

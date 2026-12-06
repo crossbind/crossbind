@@ -90,14 +90,12 @@ module.exports = crossbind(getDefaultConfig(__dirname));
 `crossbind.config.mjs`:
 
 ```js
-import Matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
 import reactNative from '@crossbind/extension-react-native/crossbind.extension.js';
 
 export default {
-    dependencies: [
-        Matrix,
-    ],
     extensions: [
+        matrix(),
         reactNative(),
     ],
     paths: {
@@ -156,7 +154,7 @@ On the web, `runtime: 'mt'` needs a cross-origin isolated page:
 - **arm64e / x86_64 simulator.** `@crossbind/port-*-ios` podspecs already exclude `x86_64` for simulators. Custom packages must include the exclusion (see `react-native-cli.md` "Common pitfalls").
 - **`crossbind: compressBound is not bound in the native module` after a new import.** A port's header binds the functions the app imports, and Metro binds the new one when the file is saved, without a restart. The app gets it from its next build: rebuild the iOS and Android apps, and reload the page on the web.
 - **A web binding is `undefined` after `.crossbind` was deleted.** A warm Metro cache skips the `.h` transforms that write the bridges, so the wasm links without them. Restart with `expo start --web --clear`. The bridges are shared with the native builds, so a header whose declarations differ on Android needs the same restart after an Android build.
-- **`'conan:<pkg>/<header>' - <pkg> is declared in packages.conan but not installed` on the web.** The config stages the web build's packages in an app with `react-native-web` alone. Install it, as Expo's web needs, then start Metro again.
+- **`'conan:<pkg>/<header>' - <pkg> is declared in conan({ … }) but not installed` on the web.** The config stages the web build's packages in an app with `react-native-web` alone. Install it, as Expo's web needs, then start Metro again.
 - **The wasm requests 404 although the app runs.** A `server.enhanceMiddleware` set on the config after `crossbind(...)` replaces the one that serves the wasm. Set it on the config `crossbind(...)` wraps, which chains it.
 - **`crossbind(...)` inside another wrapper.** It gives Metro a Promise of the config, which another wrapper cannot read as a config. Wrap the others inside it: `crossbind(withOther(getDefaultConfig(__dirname)))`.
 - **TypeScript paths broken.** `crossbind.config.{js,mjs,cjs}` is JS; ensure `tsconfig.json` includes it or excludes via `allowJs: true` if you want type checking.

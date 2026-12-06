@@ -101,11 +101,16 @@ GHCR digest into its private registry and set `CROSSBIND_REGISTRY_MIRROR`. The C
 release digest when it changes the registry host.
 
 The writing run emits the digest table the CLI pins against. After the image gates pass,
-`scripts/pin-docker-image.js` writes that complete table to the canonical
-`core/crossbind/src/assets/toolchain-digests.json`. The CLI, npm release manifests and GitHub
-package-release asset all consume that one file. The table also records the exact Rust compiler
-that built the published sysroot so host validation does not depend on a runner's moving `stable`
-toolchain. It can intentionally differ from the next, unpublished compiler in the Dockerfiles. The
+`scripts/pin-docker-image.js` writes the platform images to the canonical
+`core/crossbind/src/assets/toolchain-digests.json`, which the CLI, npm release manifests and GitHub
+package-release asset consume, and the Rust tool images to the rust extension's own
+`extensions/rust/src/toolchain-digests.json`, in the same version. Rust's table also records the exact
+Rust compiler that built the published sysroot so host validation does not depend on a runner's moving
+`stable` toolchain. It can intentionally differ from the next, unpublished compiler in the Dockerfiles.
+crossbind's table names the toolchains its platform images hold (`toolchains`: emscripten, the NDK, LLVM and
+llvm-mingw), and Rust's the ones its tool images were built for (`builtFor`: the emscripten of its wasm std). A
+build compares the two before it mounts a tool image and stops where they differ, naming which side to update, so
+an extension's tool images never run beside platform images of other toolchains. The
 image version lives in `VERSION`. Between a recipe change and its publish run the committed table still
 describes the previously published version; `scripts/pin-docker-image.js` refuses a table whose
 version does not match `VERSION`, so the two cannot be pinned out of step.

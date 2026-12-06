@@ -3,6 +3,7 @@ import { createImportedBridges, findAppNativeImports } from './createImportedBri
 import getDependFilePath from '../integration/getDependFilePath.js';
 import state from '../state/index.js';
 import findFiles from '../utils/findFiles.js';
+import { withoutLanguageFiles } from '../utils/languages.js';
 import {
     boundHeaderSpecifiers, bridgeTargets, nodeBridgeTarget, resolveBoundHeaders,
 } from '../utils/boundHeaders.js';
@@ -13,7 +14,7 @@ export function createBridges(target) {
     state.config.paths.header.forEach((headerPath) => {
         headers.push(findFiles('**/*.h', { cwd: headerPath }));
     });
-    headers = headers.filter((path) => !!path.toString()).flat();
+    headers = withoutLanguageFiles(headers.filter((path) => !!path.toString()).flat());
 
     return headers.map((header) => ({ file: header, bridge: createBridgeFile(header, target) }));
 }

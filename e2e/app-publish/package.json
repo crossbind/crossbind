@@ -9,6 +9,10 @@
         "publish:android": "crossbind app upload -p android",
         "publish:ios": "crossbind app upload -p ios"
     },
+    "dependencies": {
+        "@crossbind/extension-app-store": "workspace:^",
+        "@crossbind/extension-google-play": "workspace:^"
+    },
     "devDependencies": {
         "@crossbind/core-app-host": "workspace:^",
         "crossbind": "workspace:^",

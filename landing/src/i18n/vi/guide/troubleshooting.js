@@ -10,8 +10,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         'Một dependency chưa được build. Hãy build toàn bộ đồ thị (`npm install && npm run build`), hoặc build dependency đó trước: một bản build được lọc cho một package sẽ bỏ qua các dependency của nó.',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**Thiếu dependency.** Package cung cấp symbol không có trong `dependencies`: hãy thêm nó vào cả `crossbind.config.js` lẫn `package.json`.',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**Thiếu thư viện.** Không thư viện nào trong `extensions` cung cấp symbol đó, hoặc package của nó cho nền tảng này chưa được cài: thêm nó bằng `crossbind add`, với `-p` cho nền tảng mà dự án không build mặc định.',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**Xung đột symbol.** Hai thư viện export cùng một tên (điển hình là `iconv`). Hãy đổi tên một bộ bằng một mục `replaceList` trong `crossbind.build.js`, hoặc bỏ archive trùng lặp bằng `targetSpecs[].specs.ignoreLibName`.',
     'cannot find -l<libname>': 'cannot find -l<libname>',

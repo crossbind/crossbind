@@ -1,9 +1,9 @@
-// A desktop app's updates. The manifest at app.updater.url names the newest version, its file beside the manifest and
-// the signature the key of app.updater.publicKey checks, as `crossbind app build` writes them with the key in
+// A desktop app's updates. The manifest at updater's url names the newest version, its file beside the manifest and
+// the signature the key of updater's publicKey checks, as `crossbind app build` writes them with the key in
 // CROSSBIND_UPDATER_PRIVATE_KEY. The file downloads into the app's cache folder and, once its signature holds, takes
 // the app's place: a macOS or Linux app is swapped for the one the file unpacks, and a Windows app's setup program
-// installs it once the app has quit. The app then opens anew. A desktop app with app.updater alone has the extension,
-// whose options its build gives: app.updater, with the app's version and id.
+// installs it once the app has quit. The app then opens anew. A desktop app that lists updater() alone has the
+// extension, whose options its build gives: updater's, with the app's version and id.
 #include "crossbind/app.h"
 #include "crossbind/extension.h"
 #include "monocypher/monocypher-ed25519.h"
@@ -64,8 +64,8 @@ constexpr size_t READ_CHUNK = 64 * 1024;
 // A check and an install download into the same folder, so one runs at a time and another fails meanwhile.
 std::mutex updating;
 
-// app.updater as the build gives it: the address of the manifest for this app's platform and architecture, the key that
-// signs the app's updates, and the app's version and id, which a signature covers.
+// updater's options as the build gives them: the address of the manifest for this app's platform and architecture,
+// the key that signs the app's updates, and the app's version and id, which a signature covers.
 struct Updater {
     std::string manifestUrl;
     std::vector<uint8_t> key;
@@ -216,7 +216,7 @@ Updater updaterOf(const Value &options) {
     const std::string version = options["version"].asString();
     const std::optional<std::vector<uint8_t>> key = fromBase64(options["publicKey"].asString());
     if (!versionOf(version) || !key || key->size() != KEY_SIZE) {
-        throw std::runtime_error("crossbind: the updater's options are no app.updater, as crossbind's build gives them");
+        throw std::runtime_error("crossbind: the updater's options are not those crossbind's build gives it");
     }
     return {replaced(replaced(options["url"].asString(), "{platform}", PLATFORM), "{arch}", ARCH), *key, version, options["id"].asString()};
 }
@@ -299,7 +299,7 @@ void verify(const Updater &updater, const Manifest &manifest, const fs::path &fi
                        crypto_ed25519_check(signature->data(), updater.key.data(), reinterpret_cast<const uint8_t *>(text.data()), text.size()) == 0;
     if (!holds) {
         throw std::runtime_error("crossbind: the update to " + manifest.version +
-                                 " is not signed with the key of app.updater.publicKey, so the app does not install it");
+                                 " is not signed with the key of updater's publicKey, so the app does not install it");
     }
 }
 

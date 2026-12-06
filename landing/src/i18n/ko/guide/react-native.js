@@ -8,8 +8,8 @@ export default {
     'Set up': '설정',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native가 자동으로 링크하도록 런타임 패키지는 의존성으로, `crossbind`는 개발 의존성으로 설치하세요.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; a port needs its `-android` and `-ios` packages, both installed and listed:':
-        'Android 빌드에는 Docker 또는 [원격 러너](/guide/remote-builds/)가 필요하고, iOS 빌드는 Mac에서 실행됩니다. 둘 다 [필요한 도구](/guide/quick-start/#prerequisites)의 모바일 도구가 필요합니다. 프로젝트 루트에 `crossbind.config.mjs`를 추가하세요. 포트를 쓰려면 `-android`와 `-ios` 패키지를 모두 설치하고 나열해야 합니다.',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
+        'Android 빌드에는 Docker나 [원격 러너](/guide/remote-builds/)가 필요하고, iOS 빌드는 Mac에서 실행됩니다. 둘 다 [필요한 도구](/guide/quick-start/#prerequisites)의 모바일 도구가 필요합니다. 프로젝트 루트에 `crossbind.config.mjs`를 추가하세요. `crossbind add @crossbind/port-zlib`는 포트를 `-android`와 `-ios` 패키지와 함께 설치하고 나열합니다.',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'C++ 코드는 `src/native`에 둡니다. 컴포넌트에서 헤더 파일을 가져오고 `initNative()`가 이행되면 호출하세요(`Native`는 `src/native/native.h`에 있는 클래스입니다).',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -22,8 +22,8 @@ export default {
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'iOS 라이브러리는 `/Applications/Xcode.app`의 Xcode로 Mac에서 직접 iOS 15.1 이상용으로 빌드됩니다. pod를 설치한 다음 앱을 실행하세요.',
-    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `packages.conan` changes.':
-        '`pod install`은 C++ 코드를 `react-native-crossbind` pod로 컴파일하고, `crossbind` 빌드 단계가 Xcode 빌드 전마다 바뀐 것을 다시 빌드합니다. `packages.conan`이 바뀌면 `pod install`을 다시 실행하세요.',
+    '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
+        '`pod install`은 C++ 코드를 `react-native-crossbind` pod로 컴파일하고, `crossbind` 빌드 단계가 Xcode 빌드 전마다 바뀐 것을 다시 빌드합니다. `conan({ … })`이 바뀌면 `pod install`을 다시 실행하세요.',
     'Xcode cannot find Node.js': 'Xcode가 Node.js를 찾지 못할 때',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         '`crossbind` 빌드 단계는 셸이 아닌 Xcode의 환경에서 `node`를 이름으로 실행합니다. 그곳에서 찾지 못하면 한 번 링크하세요: `ln -s $(which node) /usr/local/bin/node`.',

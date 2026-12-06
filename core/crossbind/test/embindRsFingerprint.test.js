@@ -52,7 +52,7 @@ describe('embind-rs fingerprint', () => {
         root.dir = crateAt(`${work}/a`);
         const linux = { platform: 'linux', arch: 'arm64' };
         const darwin = { platform: 'darwin', arch: 'arm64' };
-        const { rust } = JSON.parse(fs.readFileSync(new URL('../src/assets/toolchain-digests.json', import.meta.url), 'utf8')).toolchains;
+        const { rust } = JSON.parse(fs.readFileSync(new URL('../../../extensions/rust/src/toolchain-digests.json', import.meta.url), 'utf8')).toolchains;
 
         expect(getEmbindRsFingerprint(darwin)).toBe(getEmbindRsFingerprint());
         expect(getEmbindRsFingerprint(linux)).not.toBe(getEmbindRsFingerprint(darwin));

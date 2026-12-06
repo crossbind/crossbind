@@ -35,15 +35,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind wymaga **środowiska Node.js 24.20 lub nowszego**; platforma cpp.js wymagała wersji 18. Docker, CMake 3.28+ dla platform mobilnych oraz Xcode z narzędziem CocoaPods dla systemu iOS się nie zmieniły. Do pierwszego stabilnego wydania pakiety crossbind mają tag npm `{tag}`, więc polecenia instalacji zawierają `{suffix}`.',
     '2. Replace the packages': '2. Zastąp pakiety',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.':
-        'Pakiet 1.x zawierał razem pliki binarne dla przeglądarki oraz systemów Android i iOS. Biblioteka 2.x jest podzielona według platform: `-wasm` dla przeglądarki, środowiska Node.js i edge, `-android` i `-ios` dla frameworka React Native, `-wasi` dla WASI. Zainstaluj jeden wariant dla każdej budowanej platformy; metapakiet `@crossbind/port-gdal` przychodzi z każdym.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
+        'Pakiet 1.x zawierał razem pliki binarne dla web, Android i iOS. Biblioteka 2.x jest podzielona według platform: `-wasm` dla przeglądarki, Node.js i edge, `-android` i `-ios` dla React Native, `-wasi` dla WASI. `crossbind add` instaluje metapakiet, `@crossbind/port-gdal`, z wariantem każdej budowanej platformy.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
         'Wszystkie jedenaście bibliotek 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP i zlib) zostało opublikowanych, a obok nich pojawiły się nowe; wymienia je strona [Biblioteki](/ports/).',
     '3. Rename and update the config': '3. Zmień nazwę i zaktualizuj konfigurację',
-    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.':
-        'Zmień nazwę `cppjs.config.js` na `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` i `export` zachowują swoją postać; w środku zmieniają się dwie rzeczy.',
-    '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.':
-        '**Importy zależności wskazują wariant platformy.** `@cpp.js/package-proj/cppjs.config.js` zmienia się na `@crossbind/port-proj-wasm/crossbind.config.js`, po jednym imporcie dla każdej budowanej platformy.',
+    'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
+        'Zmień nazwę `cppjs.config.js` na `crossbind.config.js`. `general`, `paths`, `ext` i `export` zachowują swoją postać; w środku zmieniają się dwie rzeczy.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
+        '**Biblioteki stają się rozszerzeniami.** `dependencies: [proj]` staje się `extensions: [proj()]`, importowanym z `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` instaluje je z pakietami dla budowanych platform.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Ustawienia dla poszczególnych platform zmieniają miejsce.** `platform` staje się `targetSpecs`: jego klucze z 1.x `Emscripten-x86_64`, `Android-arm64-v8a` i `iOS-iphoneos` stają się filtrami (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, z opcjonalnymi `arch`, `runtime`, `buildType` i `runtimeEnv`), a `data`, `env` i `ignoreLibName` przechodzą do `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -75,8 +75,8 @@ export default {
     'iOS frameworks are identified as `dev.crossbind.<name>` instead of `org.js.cpp.<name>`. In a React Native project run `pod install` again and rebuild both platforms; the JavaScript side needs nothing beyond step 5.':
         'Frameworki iOS mają identyfikator `dev.crossbind.<name>` zamiast `org.js.cpp.<name>`. W projekcie React Native uruchom ponownie `pod install` i zbuduj ponownie obie platformy; po stronie JavaScript nic poza krokiem 5 nie jest potrzebne.',
     'What you gain, optional': 'Co zyskujesz, opcjonalnie',
-    "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.":
-        "[Rust](/guide/rust/): `export.type: 'cargo'` i `packages.cargo`.",
+    '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.':
+        '[Rust](/guide/rust/): importy `.rs`, `cargo({ … })` i pakiety `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Programy](/guide/executables/): budowanie `platform: 'wasi'` i narzędzia wiersza poleceń `-standalone-wasi`.",
     "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":

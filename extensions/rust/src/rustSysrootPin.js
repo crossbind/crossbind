@@ -2,10 +2,9 @@
 // object the web image embeds, not a repackaged copy, so the two channels cannot drift. The index
 // digest is the whole contract: the loader verifies the index body against it, then each descriptor
 // inside a verified body authenticates the next fetch, down to the layer.
-import services from './services.js';
+import { RUST_DIGESTS } from './rustTool.js';
 
-// Read from crossbind's digest table as it is asked for, once crossbind connected Rust's code.
-const table = () => services().toolchainDigests;
+const table = () => RUST_DIGESTS;
 
 export default {
     get version() {

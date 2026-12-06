@@ -8,23 +8,23 @@ const DIST_TAG_SUFFIX = RELEASE.distTagSuffix;
 export default {
     slug: 'libraries',
     title: 'crossbind ports',
-    description: 'Use a prebuilt C or C++ library from npm: install it per platform, list it, import its headers.',
-    lede: `${SHOWCASE_COUNT} native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. Install the package for each platform you target, list it in \`crossbind.config.js\` and import the library's own headers.`,
+    description: 'Use a prebuilt C or C++ library from npm: add it, import its headers.',
+    lede: `${SHOWCASE_COUNT} native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. \`crossbind add\` installs one with its package for each platform you build and lists it in \`crossbind.config.js\`; then import the library's own headers.`,
     blocks: [
-        { type: 'h2', id: 'use', text: 'Install, list, import' },
+        { type: 'h2', id: 'use', text: 'Add, import' },
         {
             type: 'p',
-            text: 'Install the package for your platform and list its config in `dependencies`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.',
+            text: '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.',
         },
-        { type: 'code', file: 'shell', code: `npm install @crossbind/port-gdal-wasm${DIST_TAG_SUFFIX}` },
+        { type: 'code', file: 'shell', code: `npx crossbind add @crossbind/port-gdal${DIST_TAG_SUFFIX}` },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js';
+            code: `import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-geo-app' },
-    dependencies: [gdal],
+    extensions: [gdal()],
     paths: { config: import.meta.url },
 };`,
         },
@@ -44,23 +44,17 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         { type: 'h2', id: 'platform-split', text: 'Meta package and platform variants' },
         {
             type: 'p',
-            text: 'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata and gives the name you import headers by; every platform package depends on it. Install and list the platform packages you build for: each build links the one for its target. A React Native app lists two:',
+            text: 'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.',
         },
         {
             type: 'code',
-            file: 'crossbind.config.js',
-            code: `import gdalAndroid from '@crossbind/port-gdal-android/crossbind.config.js';
-import gdalIos from '@crossbind/port-gdal-ios/crossbind.config.js';
-
-export default {
-    dependencies: [gdalAndroid, gdalIos],
-    paths: { config: import.meta.url },
-};`,
+            file: 'shell',
+            code: `npx crossbind add @crossbind/port-gdal${DIST_TAG_SUFFIX} -p darwin,linux,win32`,
         },
         {
             type: 'entries',
             items: [
-                { name: '`@crossbind/port-gdal`', text: 'The recipe, the license metadata and the header name. Installed with every variant.' },
+                { name: '`@crossbind/port-gdal`', text: 'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.' },
                 { name: '`-wasm`', text: 'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.' },
                 { name: '`-android`', text: 'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).' },
                 { name: '`-ios`', text: 'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).' },
@@ -99,21 +93,26 @@ export default {
         { type: 'h2', id: 'rebuild', text: 'Rebuilding from source' },
         {
             type: 'p',
-            text: "To change a port's version, a flag or a patch, add `crossbind.overrides.js` next to your config. crossbind then rebuilds that dependency from source into `.crossbind/deps/` for each platform you build, and links it instead.",
+            text: "A library's features turn on what its prebuilt leaves out, or off what it has: `gdal({ features: { jpeg2000: true, curl: false } })`. A library asked for features other than its prebuilt's, or named in `overrides` to change its version, a flag or a patch, is rebuilt from source into `.crossbind/deps/` for each platform you build, and linked instead.",
         },
         {
             type: 'code',
-            file: 'crossbind.overrides.js',
-            code: `export default {
-    '@crossbind/port-zlib': { rebuild: true },
-    '@crossbind/port-proj': {
-        getBuildParams: (base, ...args) => [...base(...args), '-DENABLE_TIFF=OFF'],
+            file: 'crossbind.config.js',
+            code: `import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+
+export default {
+    extensions: [gdal({ features: ['jpeg2000'] })],
+    overrides: {
+        zlib: { rebuild: true },
+        proj: {
+            getBuildParams: (base, ...args) => [...base(...args), '-DENABLE_TIFF=OFF'],
+        },
     },
 };`,
         },
         {
             type: 'p',
-            text: '`crossbind build --rebuild-deps <names>` rebuilds once without the file. iOS picks overrides up at `pod install`, so run it again after you change them.',
+            text: '`without` leaves a library out wherever the graph links it. `overrides` and `without` are read in the project being built alone, and stop the publish of a library that has them. `crossbind build --rebuild-deps <names>` rebuilds once without an override. iOS picks overrides up at `pod install`, so run it again after you change them.',
         },
     ],
 };

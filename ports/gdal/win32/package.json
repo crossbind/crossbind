@@ -33,14 +33,14 @@
         "@crossbind/port-geotiff-win32": "workspace:^",
         "@crossbind/port-iconv-win32": "workspace:^",
         "@crossbind/port-jpegturbo-win32": "workspace:^",
+        "@crossbind/port-zstd-win32": "workspace:^",
+        "@crossbind/port-lerc-win32": "workspace:^",
         "@crossbind/port-proj-win32": "workspace:^",
         "@crossbind/port-spatialite-win32": "workspace:^",
         "@crossbind/port-sqlite3-win32": "workspace:^",
         "@crossbind/port-tiff-win32": "workspace:^",
         "@crossbind/port-webp-win32": "workspace:^",
-        "@crossbind/port-zlib-win32": "workspace:^",
-        "@crossbind/port-zstd-win32": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^"
+        "@crossbind/port-zlib-win32": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

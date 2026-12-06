@@ -6,8 +6,8 @@ export default {
     "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
         'Với các chương trình không có môi trường JavaScript, crossbind link `main()` của bạn và các port mà nó dùng thành một file thực thi native cho macOS, Linux và Windows, hoặc một lệnh WASI cho wasmtime. Bạn cũng có thể chạy các công cụ dòng lệnh của {count} port trực tiếp từ npm, hoặc link archive của các port vào một bản build của riêng bạn.',
     'Native executables': 'File thực thi native',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, one per platform you build:':
-        '`-e native` link `main(int, char**)` trong `src/native` thành một file thực thi. Một port tham gia qua các package desktop của nó, một cho mỗi nền tảng bạn build:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` link hàm `main(int, char**)` trong `src/native` thành một file thực thi. Một port tham gia qua các package desktop của nó, được `crossbind add -p` cài cho các nền tảng bạn build:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         'Ghi `dist/<name>.linux-<arch>`. Chạy trên glibc 2.28 trở lên và chỉ cần libc, libm, libdl, libpthread và libgcc_s.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -22,13 +22,13 @@ export default {
         'Archive của bạn được link nguyên vẹn; archive của một port chỉ giữ những gì `main` chạm tới.',
     "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
         'Dữ liệu của một port, như `GDAL_DATA` và `proj.db`, được sao chép vào `dist/data`, nhưng không có gì trỏ file thực thi tới đó: hãy đặt `GDAL_DATA` và `PROJ_DATA` trước khi chạy nó.',
-    "`-e node,native` makes the addon and the executable from the same archives. A Rust package (`export.type: 'cargo'`) makes no executable.":
-        "`-e node,native` tạo addon và file thực thi từ cùng các archive. Một package Rust (`export.type: 'cargo'`) không tạo file thực thi.",
+    '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
+        '`-e node,native` tạo addon và file thực thi từ cùng các archive. Một package Rust (`rust({ crate })`) không tạo file thực thi.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         'Một file thực thi cũng mang theo code của toolchain: runtime C++ của LLVM trên Linux và Windows, một phần runtime mingw-w64 trên Windows và thư viện C của musl trong bản build musl. `npx crossbind licenses --platform <platform> -e native --notices` ghi các thông báo giấy phép của chúng cùng của các package.',
     'WASI commands': 'Lệnh WASI',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` build cùng loại chương trình đó thành một lệnh `wasm32-wasip3`, không có JavaScript. Nó chạy trên một runtime WASI 0.3 có exception của Wasm 3.0, như wasmtime 47 trở lên. Các port được link từ package `-wasi` của chúng; package `-wasm` không link được ở đây.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` build cùng loại chương trình thành một lệnh `wasm32-wasip3`, không có JavaScript. Nó chạy trên runtime WASI 0.3 có exception của Wasm 3.0, như wasmtime 47 trở lên. Các port được link từ package `-wasi` của chúng, được `crossbind add -p wasi` cài; các package `-wasm` không được link ở đây.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Lệnh và thư mục `data/` của các dependency được đặt trong `paths.output`. Chương trình chỉ thấy các thư mục bạn mở trước bằng `--dir` và các biến bạn truyền bằng `--env`; socket hoạt động khi được cấp quyền bằng `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [Trang PROJ](/ports/proj/#wasi-program) có toàn bộ chương trình, và trang của mọi thư viện đều kết thúc bằng một chương trình tương tự.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':

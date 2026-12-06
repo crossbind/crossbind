@@ -8,6 +8,8 @@ export default {
     'What it needs': 'Yang diperlukan',
     'Before the build, the upload checks that it has:':
         'Sebelum build, proses unggah memeriksa bahwa hal berikut sudah ada:',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        'ekstensi toko, yang diinstal dan dicantumkan oleh `crossbind add @crossbind/extension-app-store`;',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`, Bundle ID, yang disimpan App Store Connect secara permanen;',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

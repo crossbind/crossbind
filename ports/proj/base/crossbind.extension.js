@@ -1,0 +1,21 @@
+// @crossbind/port-proj: a library, its package for each platform linking what that package's package.json names.
+export default function proj(options) {
+    return {
+        name: 'proj',
+        contract: 10,
+        root: import.meta.dirname,
+        library: {
+            platforms: {
+                wasm: '@crossbind/port-proj-wasm',
+                wasi: '@crossbind/port-proj-wasi',
+                android: '@crossbind/port-proj-android',
+                ios: '@crossbind/port-proj-ios',
+                darwin: '@crossbind/port-proj-darwin',
+                linux: '@crossbind/port-proj-linux',
+                linuxmusl: '@crossbind/port-proj-linuxmusl',
+                win32: '@crossbind/port-proj-win32',
+            },
+        },
+        ...(options === undefined ? {} : { options }),
+    };
+}

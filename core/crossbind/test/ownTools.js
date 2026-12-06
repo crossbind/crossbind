@@ -12,3 +12,14 @@ export default async function withOwnTools(importOriginal) {
     });
     return { ...original, ownExtensions: () => tools };
 }
+
+// crossbind's own extension of this name, as an app that lists it, with these parameters or none, has it.
+export async function listedOwn(name, parameters) {
+    const { checkedExtension } = await import('../src/utils/appExtensions.js');
+    const { default: extension } = await import(`../../../extensions/${name}/crossbind.extension.js`);
+    const made = parameters === undefined ? extension() : extension(parameters);
+    return checkedExtension(made, made.root, made.name);
+}
+
+// crossbind's own stores, as an app that lists them has them.
+export const ownStores = () => Promise.all(['app-store', 'github', 'google-play', 'microsoft-store'].map((name) => listedOwn(name)));

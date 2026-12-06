@@ -2,15 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 
 const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
 const SHARED = '@crossbind/core-store-kit';
 // What a package's page.js alone takes of crossbind's, as a page runs it.
 const PAGE_API = 'crossbind/app/core';
-// What an app lists itself: as its page imports it, or for its native module, as a React Native app does.
-const OPTIONAL = ['clipboard', 'preview', 'react-native', 'react-native-ios'];
+// What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
+const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'updater'];
+// What a project lists itself: those, and as its page imports it, for its native module, as a React Native app does, for
+// the packages it declares, as cargo and conan, or for the language it is written in, as rust.
+const OPTIONAL = [...ADDED, 'cargo', 'clipboard', 'conan', 'preview', 'react-native', 'react-native-ios', 'rust'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')
@@ -52,10 +55,12 @@ describe("crossbind's own extensions", () => {
         expect(missing).toEqual([]);
     });
 
-    // The tests ask Rust's copy they import (languages.setup.js); crossbind itself reads its own extensions with require.
-    test('give the languages crossbind binds, as crossbind reads them: Rust\'s', async () => {
-        const { languagesOfCrossbind } = await vi.importActual('../src/utils/crossbindExtensions.js');
-        expect(languagesOfCrossbind().map(({ name, files, schemes }) => ({ name, files, schemes }))).toEqual([{ name: 'rust', files: ['rs'], schemes: ['cargo'] }]);
+    test('give no language: a project lists the language it is written in, or a library or cargo brings it', async () => {
+        const languages = await Promise.all(ofTheCore.map(async (name) => {
+            const { default: descriptor } = await import(pathToFileURL(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js')).href);
+            return descriptor().language ? [name] : [];
+        }));
+        expect(languages.flat()).toEqual([]);
     });
 
     test('carry the npm keyword crossbind-extension, as every extension does, those the host brings as well', () => {
@@ -70,7 +75,7 @@ describe("crossbind's own extensions", () => {
     });
 
     // An import holds no = ( ) or ;, so a declaration's text cannot run on to a `from '…'` in a comment below it.
-    test.each([...own, ...ofTheCore])("%s imports nothing of crossbind's but in its page.js, as an extension's package does not: what it uses comes through the api", (name) => {
+    test.each([...own, ...ofTheCore, ...ADDED])("%s imports nothing of crossbind's but in its page.js, as an extension's package does not: what it uses comes through the api", (name) => {
         const dir = path.join(REPOSITORY, 'extensions', name);
         const outside = filesIn(dir).filter((file) => file.endsWith('.js')).flatMap((file) => [...fs.readFileSync(file, 'utf8')
             .matchAll(/^\s*(?:import|export)\b[^'"=();]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/gm)]

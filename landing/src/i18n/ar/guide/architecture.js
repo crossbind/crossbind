@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'المضيف',
     'macOS, Xcode, CocoaPods': 'macOS و Xcode و CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'سلسلة أدوات cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'صورة أدوات Rust بجانب صورة المنصة؛ والمضيف لـ iOS و macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker؛ وعلى جهاز Mac، سلسلة أدوات cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'لا يرى Docker شيئًا فوق مجلد المشروع؛ وفي المستودع الأحادي، يُعيَّن `paths.base` ([الإعدادات](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'ذاكرة التخزين المؤقت وإعادة البناء',
@@ -65,8 +66,8 @@ export default {
         'تضييق الأهداف التي تُبنى: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'علامات وبيانات لكل هدف، بأسلوب تصريحي: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'على مستوى المشروع: `dependencies` و `functions.isEnabled` و `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'على مستوى المشروع: `extensions` و `overrides` و `without` و `functions.isEnabled` و `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'تأليف الحزم: خطافات `crossbind.build.js`، أي جلب المصدر، والتصحيحات، ومُعامِلات البناء، والمكتبات الإضافية.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

@@ -26,10 +26,10 @@ export const EXTENSION_GROUPS = [
         id: 'publishing',
         label: 'Publishing',
         items: [
-            row('app-store', 'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review'),
-            row('google-play', 'Sends an Android bundle to a Google Play track, as a draft or a staged rollout'),
-            row('microsoft-store', "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API"),
-            row('github', "Puts a desktop app's installers and update on a GitHub release"),
+            row('app-store', 'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review', { isAdded: true }),
+            row('google-play', 'Sends an Android bundle to a Google Play track, as a draft or a staged rollout', { isAdded: true }),
+            row('microsoft-store', "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API", { isAdded: true }),
+            row('github', "Puts a desktop app's installers and update on a GitHub release", { isAdded: true }),
         ],
     },
     {
@@ -42,7 +42,7 @@ export const EXTENSION_GROUPS = [
             row('tar-gz', 'A Linux archive, which a Linux app updates itself from'),
             row('zip', 'A Windows zip, for those who take no setup program'),
             row('msix', "A Windows app's MSIX package, for the Microsoft Store or handed out signed"),
-            row('updater', "A desktop app's own updates, each checked against its Ed25519 signature"),
+            row('updater', "A desktop app's own updates, each checked against its Ed25519 signature", { isAdded: true }),
         ],
     },
     {
@@ -64,8 +64,8 @@ export const EXTENSION_GROUPS = [
             row('links', 'URL schemes and, on a phone, the https links of your sites'),
             row('files', 'The files the system opens the app with'),
             row('instance', 'Keeps a desktop app to one instance, handing later launches to the one running'),
-            row('shortcuts', "The quick actions of a phone app's icon"),
-            row('activities', 'Handoff on iOS and macOS, for the user activities the page sets and continues'),
+            row('shortcuts', "The quick actions of a phone app's icon", { isAdded: true }),
+            row('activities', 'Handoff on iOS and macOS, for the user activities the page sets and continues', { isAdded: true }),
         ],
     },
     {
@@ -82,17 +82,20 @@ export const EXTENSION_GROUPS = [
             row('page-location', 'Navigator.geolocation on macOS, which WKWebView leaves out'),
         ],
     },
-    // No app's: every project has these by having crossbind.
+    // Any project's, which it adds: what the packages a project declares in their calls come from.
     {
         id: 'package-sources',
         label: 'Package sources',
-        items: [row('conan', 'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into')],
+        items: [
+            row('conan', 'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into', { isAdded: true }),
+            row('cargo', "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix", { isAdded: true }),
+        ],
     },
-    // No app's either: crossbind binds the languages its own extensions give.
+    // Any project's as well: a language a project adds, or cargo brings.
     {
         id: 'languages',
         label: 'Languages',
-        items: [row('rust', 'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages')],
+        items: [row('rust', 'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages', { isAdded: true })],
     },
     // crossbind() in each tool: crossbind brings those of the bundlers and Metro, and a React Native app adds its own.
     {

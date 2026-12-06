@@ -1,17 +1,18 @@
 # @crossbind/extension-rust
 
-Rust, as crossbind binds it: `.rs` files, `cargo:` imports, `packages.cargo` and cargo packages.
+Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.
 
 crossbind has it as a dependency: there is nothing to install or list.
 
 ## Use
 
+A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:
+
 ```js
-// crossbind.config.js
+import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+
 export default {
-    packages: {
-        cargo: { uuid: '{ version = "1", features = ["v4"] }' },
-    },
+    extensions: [cargo({ uuid: { version: '1', features: ['v4'] } })],
 };
 ```
 

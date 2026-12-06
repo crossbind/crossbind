@@ -42,10 +42,10 @@ export default {
     'Package registries': 'Registri paket',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'Port crossbind: {count} pustaka C dan C++, siap pakai dari sumber upstream dengan versi terkunci',
-    'Crates declared in `packages.cargo` and imported with `cargo:`':
-        'Crate yang dideklarasikan di `packages.cargo` dan diimpor dengan `cargo:`',
-    'Packages declared in `packages.conan`, built from source for each target':
-        'Paket yang dideklarasikan di `packages.conan`, dibangun dari kode sumber untuk setiap target',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`':
+        'Crate yang dideklarasikan di `cargo({ … })` dan diimpor dengan `cargo:`',
+    'Packages declared in `conan({ … })`, built from source for each target':
+        'Paket yang dideklarasikan di `conan({ … })`, dibangun dari kode sumber untuk setiap target',
     'Coding agents': 'Agen coding',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         'Mengajari agen coding untuk menilai kecocokan, memilih integrasi, dan memverifikasi build',

@@ -16,8 +16,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'URL scheme 適用於 macOS、Linux、Windows、iOS 和 Android；https 連結適用於 iOS 和 Android。',
     'Replace or leave out': '取代或移除',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `app: { without: ['links'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.urlSchemes` or `app.links` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它擔任 `links` 角色。帶有 `replaces: 'links'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `app: { without: ['links'] }` 則會移除它。在設定了 `app.urlSchemes` 或 `app.links` 時移除它，會讓建置停止。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app.urlSchemes` or `app.links` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
+        "它擔任 `links` 角色。帶有 `replaces: 'links'` 的擴充功能會接手這個角色；`crossbind.config.js` 中的 `without: ['links']` 則會移除它。在設定了 `app.urlSchemes` 或 `app.links` 時移除它，會讓建置停止。[指南](/guide/extensions/#replace)說明了做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 則說明了替代者需要回應什麼。",
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) 說明了各自的規則。',
 };

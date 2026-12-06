@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // French from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'Handoff sur iOS et macOS, pour les activités utilisateur que la page définit et reprend.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'Envoie une app iOS ou macOS vers App Store Connect, pour TestFlight et App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Le texte du presse-papiers du système, lu et écrit chaque fois que le système le permet à une app.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'Extension crossbind pour les apps React Native et Expo\u00a0: leur module natif, leurs builds et "plugins": ["crossbind"] dans la configuration d’Expo.',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'Le pod iOS de l’extension React Native de crossbind\u00a0: le module qui installe les bindings de crossbind dans l’environnement d’exécution JavaScript de l’app.',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'Place les installateurs et la mise à jour d’une app de bureau sur une release GitHub.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Envoie un bundle Android sur un canal Google Play, en brouillon ou en déploiement progressif.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Envoie les paquets MSIX et la fiche d’une app Windows au Microsoft Store via l’API de soumission de l’Espace partenaires.',
+    "The quick actions of a phone app's icon.": 'Les actions rapides de l’icône d’une app mobile.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Les propres mises à jour d’une app de bureau, chacune vérifiée par sa signature Ed25519.',
 };

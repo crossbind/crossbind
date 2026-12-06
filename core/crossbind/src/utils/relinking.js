@@ -41,7 +41,7 @@ export function relinkSection({ name, version, repository, projectPath, rows, so
         `1. Get the corresponding source. This package was built from ${repo} at the tag ${tag}:`,
         `   ${repo}/tree/${tag}`,
         '   The upstream sources are the tarballs the sections below list, with their SHA-256.',
-        `2. In ${projectPath}, point the library at your modified source with a crossbind.overrides.js file`,
+        `2. In ${projectPath}, point the library at your modified source with overrides in crossbind.config.js`,
         `   (${OVERRIDE_PLAYBOOK}).`,
         `3. Build the packages the ${noun} links first, as their dist/ folders are not in git, then the ${noun} with`,
         `   \`pnpm install\` and \`pnpm --dir ${projectPath} build\`. ${where}`,

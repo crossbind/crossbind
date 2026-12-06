@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'أو يُعطى الملحق اسم ملحق افتراضي غير ملحقات `page-*`: فيأخذ مكان ذلك الملحق الافتراضي كاملًا، مع تحذير. وهذه طريقة استبدال متجر أو مثبِّت، بملحق اسمه `google-play` أو `dmg` وهكذا.',
     'Leave one out': 'استبعاد ملحق',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "يذهب معه كوده الأصلي وأوامره ومتاجره ومثبِّتاته. والإعداد الذي لن يلتزم به أي شيء يوقف البناء: فوجود `without: ['updater']` بجوار `app.updater` خطأ. ولتشغيل بعض المثبِّتات فقط، تُدرج في `app.installers`.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "يذهب معه كوده الأصلي وأوامره ومتاجره ومثبِّتاته. والإعداد الذي لن يلتزم به أي شيء يوقف البناء: فوجود `without: ['links']` بجوار `app.urlSchemes` خطأ. ولتشغيل بعض المثبِّتات فقط، تُدرج في `app.installers`.",
     'Write one': 'كتابة ملحق',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'القالب هو الملحق أعلاه، جاهزًا لإعادة التسمية؛ ويأخذه [دليل العمل](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) (playbook) من الاسم حتى النشر. ويُنشر بالكلمة المفتاحية `crossbind-extension` في npm ليتمكن الآخرون من [العثور عليه](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
@@ -46,8 +46,8 @@ export default {
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         'ترفع الإضافات أحدث إصدار، وتظل الملحقات المكتوبة للإصدارات الأقدم تُبنى. أما التغيير الكاسر (breaking change) فيرفع أقدم إصدار أيضًا: وحتى crossbind 2.0.0 قد يأتي في أي إصدار، مع وسمه بأنه كاسر في الملاحظات؛ وبدءًا من 2.0.0 لا يأتي إلا في إصدار رئيسي.',
     'Good to know': 'من المفيد معرفته',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**بعضها لا يدخل إلا عند طلبه.** تبقى أداة التحديث والملحقات التي تفتح التطبيق، مثل `links` و `files`، خارج البناء ما لم تطلبها الإعدادات.',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**بعضها لا يدخل إلا عند الطلب.** فالتي تفتح التطبيق، مثل `links` و `files`، تبقى خارج البناء ما لم يطلبها الإعداد، وأداة التحديث والمتاجر والإجراءات السريعة و Handoff لا تدخل إلا بعد أن تضيفها.',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         '**ما يبقى في المضيف.** النوافذ، ومجلدات التطبيق، والخروج، والأحداث، والاستدعاءات بالاسم، وتسليم الروابط والملفات إلى أصحابها: و `crossbind/app/core` هو ما تحصل عليه الصفحة منه، وكل ملحق مبني عليه.',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

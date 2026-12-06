@@ -9,12 +9,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TABLE = path.join(ROOT, 'core', 'crossbind', 'src', 'assets', 'toolchain-digests.json');
+const TABLE = path.join(ROOT, 'extensions', 'rust', 'src', 'toolchain-digests.json');
 
 export function pinnedRustVersion(table) {
     const version = table?.toolchains?.rust;
     if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
-        throw new Error('the canonical toolchain digest table has no exact toolchains.rust version');
+        throw new Error("Rust's toolchain digest table has no exact toolchains.rust version");
     }
     return version;
 }

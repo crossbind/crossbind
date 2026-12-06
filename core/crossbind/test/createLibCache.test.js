@@ -67,7 +67,8 @@ describe('createLib cache', () => {
     });
 
     test('builds an automatically loaded cargo dependency without CMake dependency paths', () => {
-        state.config.export.type = 'cargo';
+        state.config.export.type = 'rust';
+        state.config.export.options = { crate: 'crate' };
         delete state.config.allDependencyPaths;
         buildCargo.mockImplementation((_target, libdir) => {
             fs.mkdirSync(`${libdir}/lib`, { recursive: true });

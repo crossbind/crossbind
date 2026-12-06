@@ -6,25 +6,27 @@ export default {
     slug: 'updates',
     title: 'Updates',
     description: 'A desktop app that updates itself: the key pair, the signed update the build writes, and the page code that checks for one and installs it.',
-    lede: 'A desktop app can update itself from the address in `app.updater`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.',
+    lede: 'A desktop app can update itself from the address in `updater({ url })`, with updates signed by a key only you hold. The build writes each update beside the app, and your page decides when to install one. iOS and Android apps update through their stores, and a Windows app installed from its MSIX package through Windows: `updater.check()` rejects there.',
     blocks: [
         { type: 'h2', id: 'key', text: 'The key' },
         {
             type: 'p',
-            text: '`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`, beside the address of the update\'s manifest:',
+            text: '`crossbind add @crossbind/extension-updater` installs the updater and lists it, and `crossbind app key updater` makes the key pair. The public key goes in its call, beside the address of the update\'s manifest:',
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
-    app: {
-        updater: {
+    extensions: [
+        updater({
             url: 'https://example.com/updates/my-app-{platform}-{arch}.update.json',
             publicKey: '<what crossbind app key updater prints>',
-        },
-    },
+        }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
@@ -47,7 +49,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Upload both where `app.updater.url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.',
+            text: 'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.',
         },
 
         { type: 'h2', id: 'page', text: 'Checking from the page' },
@@ -58,7 +60,7 @@ export default {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { updater } from 'crossbind/app';
+            code: `import { updater } from '@crossbind/extension-updater/page';
 
 const update = await updater.check();
 if (update && confirm(\`Install \${update.version}?\`)) await updater.install();`,
@@ -111,11 +113,11 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         { type: 'h2', id: 'checks', text: 'What the build checks' },
         {
             type: 'p',
-            text: '`crossbind app build` stops before compiling unless `app.updater.url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key\'s pair.',
+            text: '`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key\'s pair.',
         },
         {
             type: 'p',
-            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; a desktop app has it only with \`app.updater\`. Full reference: [app.md](${REFERENCE}#updates).`,
+            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](${REFERENCE}#updates).`,
         },
     ],
 };

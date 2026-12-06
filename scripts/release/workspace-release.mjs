@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { loadReleaseNotes, semverChannelPolicy } from './release-lib.mjs';
-import { OPT_IN_PLATFORMS, runtimeEnvsOf } from '../../core/crossbind/src/utils/targets.js';
+import { DESKTOP_PLATFORMS, runtimeEnvsOf } from '../../core/crossbind/src/utils/targets.js';
 import { nodePackageKind } from '../lib/node-registry.mjs';
 
 export const WORKSPACE_REPOSITORY = 'https://github.com/crossbind/crossbind.git';
@@ -145,7 +147,7 @@ export const MULTI_PLATFORM_RUNNERS = [...Object.keys(MULTI_PLATFORM_BUILDS), 'n
 // the app's own, and an app. On the desktop platforms a library publishes its archives, which apps
 // link into their own Node.js addons and executables.
 export function multiPlatformBuildArgs(platform) {
-    const runtimeEnvs = OPT_IN_PLATFORMS.includes(platform)
+    const runtimeEnvs = DESKTOP_PLATFORMS.includes(platform)
         ? []
         : runtimeEnvsOf(platform).filter((runtimeEnv) => !['http', 'app'].includes(runtimeEnv));
     return ['build', '-p', platform, ...(runtimeEnvs.length ? ['-e', runtimeEnvs.join(',')] : [])];
@@ -279,6 +281,67 @@ function dependencyClosure(packages, candidateNames, { publish = false } = {}) {
         }
     }
     return closure;
+}
+
+// crossbind's semver, which npm's own caret rule is.
+const semver = createRequire(new URL('../../core/crossbind/package.json', import.meta.url))('semver');
+
+// Whether a package's folder differs between two commits; the release jobs check out the whole history.
+export function folderChangedSince({ root, folder, from, to }) {
+    try {
+        execFileSync('git', ['diff', '--quiet', from, to, '--', folder], { cwd: root, stdio: 'ignore' });
+        return false;
+    } catch (error) {
+        if (error.status === 1) return true;
+        throw new Error(`Cannot compare ${folder} between ${from} and ${to}: ${error.message}`, { cause: error });
+    }
+}
+
+// crossbind compiles against its companions (crossbind.companions of its manifest) and they against it, each naming the
+// oldest release of the other it goes with when it is released: a train that publishes one of them publishes every
+// other that changed since its release, so none goes with an unpublished change of another.
+function assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince }) {
+    const crossbind = packages.find((candidate) => candidate.name === 'crossbind');
+    const group = ['crossbind', ...Object.keys(crossbind?.manifest.crossbind?.companions ?? {})];
+    const selected = group.filter((name) => candidates.some((candidate) => candidate.name === name));
+    if (selected.length === 0 || group.length === 1) return;
+    for (const name of group.filter((member) => !selected.includes(member))) {
+        const candidate = packages.find((entry) => entry.name === name);
+        if (!candidate) throw new Error(`crossbind.companions names ${name}, which is no public workspace package.`);
+        const from = statuses.get(name).provenanceCommit;
+        if (!from) {
+            throw new Error(
+                `npm names no commit ${name}@${candidate.version} was published from, so this train cannot tell whether it changed: ` +
+                    `select it: pnpm release:version --package ${name}.`,
+            );
+        }
+        if (changedSince({ root, folder: candidate.path, from, to: gitCommit })) {
+            throw new Error(
+                `${selected.join(', ')} ${selected.length === 1 ? 'builds' : 'build'} with ${name}, which changed since its release ${candidate.version}: ` +
+                    `select it too: pnpm release:version --package ${name}.`,
+            );
+        }
+    }
+}
+
+// npm's caret rule takes no prerelease of another version than its range's own, nor another major: a crossbind outside
+// the range of its last release is outside every range a published package names for it, and npm would install that
+// package a crossbind of its own. Such a train publishes every package that names crossbind.
+const NAMING_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies'];
+function assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVersion }) {
+    if (!candidates.some((candidate) => candidate.name === 'crossbind')) return;
+    const last = statuses.get('crossbind').channelVersion;
+    if (!last || semver.satisfies(trainVersion, `^${last}`)) return;
+    const left = packages
+        .filter((candidate) => candidate.name !== 'crossbind' && !candidates.some((entry) => entry.name === candidate.name))
+        .filter((candidate) => NAMING_FIELDS.some((field) => candidate.manifest[field]?.crossbind))
+        .map((candidate) => candidate.name);
+    if (left.length) {
+        throw new Error(
+            `crossbind ${trainVersion} is outside ^${last}, the range of its last release a package names: ` +
+                `select ${left.join(', ')} too: pnpm release:version --package <name>.`,
+        );
+    }
 }
 
 // A standalone Node-API package reads its family's platform packages, and theirs, from the tarballs its own train
@@ -420,6 +483,7 @@ export async function buildWorkspaceReleasePlan({
     registry = new PublicNpmWorkspaceRegistry(),
     log = () => {},
     refuseUnpublishedNames = false,
+    changedSince = folderChangedSince,
 } = {}) {
     if (!['beta', 'rc', 'stable'].includes(channel)) throw new Error(`Release channel must be beta, rc or stable; got ${channel ?? '(missing)'}.`);
     if (!/^[0-9a-f]{40}$/.test(gitCommit ?? '')) throw new Error('A full 40-character release commit SHA is required.');
@@ -518,6 +582,8 @@ export async function buildWorkspaceReleasePlan({
     }
 
     assertNodeLinksInTrain(packages, candidates);
+    assertCompanionsInTrain({ root, packages, candidates, statuses, gitCommit, changedSince });
+    assertCrossbindRangesInTrain({ packages, candidates, statuses, trainVersion });
 
     // npm configures a Trusted Publisher only on a package that exists, so a name it has never seen fails at
     // publication, after every build; a writing run stops here instead.

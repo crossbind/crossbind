@@ -26,8 +26,8 @@ export default {
     '[Node.js]({href}#wasm) has the build a deployed app starts with.': '[Node.js]({href}#wasm) 說明了部署後的應用程式啟動時所用的建置。',
     'With C++ of your own': '搭配你自己的 C++',
     'Build the addon': '建置附加元件',
-    'Your own headers and the library build into one addon. Install the platform packages you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        '你自己的標頭檔和這個函式庫會建置成一個附加元件。請安裝你要發布的平台套件；附加元件及其載入器 `dist/<name>.native.cjs` 會輸出到 `dist` 中。',
+    'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
+        '你自己的標頭檔和函式庫會建置成一個附加元件。`-p` 指定你要散布的平台；附加元件及其載入器 `dist/<name>.native.cjs` 會放在 `dist` 中。',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host` 會建置這台電腦的平台。[Node.js]({href}#addon) 說明了完整流程。',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

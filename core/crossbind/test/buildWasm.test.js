@@ -13,7 +13,6 @@ vi.mock('../src/actions/getData.js', () => ({
     default: (kind) => ({ binary: { emccFlags: [...link.emccFlags] }, env: { ...link.env } }[kind] ?? {}),
 }));
 vi.mock('../src/actions/buildJs.js', () => ({ default: async () => {} }));
-vi.mock('../../../extensions/rust/src/resolveEmbindRust.js', () => ({ default: () => '/embind-rust' }));
 vi.mock('../../../extensions/rust/src/appRustCrates.js', () => ({ default: () => link.rustLibs }));
 vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },

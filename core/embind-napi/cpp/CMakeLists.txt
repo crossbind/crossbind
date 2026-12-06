@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.28)
-project(crossbind_node_addon CXX)
+project(crossbind_node_addon C CXX)
 
 # crossbind configures this project for one Node-API addon: the embind runtime and its Node-API
 # host compile here, the project's own code arrives as prebuilt archives in CROSSBIND_LINK_ARGS.
+# C is on for the sources a language gives the link (CROSSBIND_EXTRA_SOURCES): CMake drops a
+# source of a language the project leaves off without a word.
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

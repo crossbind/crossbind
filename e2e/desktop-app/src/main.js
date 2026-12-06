@@ -1,7 +1,9 @@
 // The conformance suite inside an app: the page reaches the module the app's host runs as a worker-backed web build
 // reaches its worker, and the host runs embind-jsi as React Native does.
 import { runConformance } from '@crossbind/conformance/spec/run.mjs';
-import { app as host, device, events, invoke, menu, notification, routeUrl, shell, tray, updater, windows } from 'crossbind/app';
+import { app as host, device, events, invoke, menu, notification, routeUrl, shell, tray, windows } from 'crossbind/app';
+import { app as activity } from '@crossbind/extension-activities/page';
+import { updater } from '@crossbind/extension-updater/page';
 import * as clipboard from '@crossbind/extension-clipboard';
 // Constants bind only for the names imported here; the header also defines one no leg imports.
 import {
@@ -171,7 +173,7 @@ async function checkUpdates() {
     // e2e/run.mjs reads why, where the runner trusts the key the app is signed with.
     console.log(`crossbind e2e: the signed update was refused: ${signed}`);
     const tampered = await updater.install().then(() => 'installed', (error) => error.message);
-    if (!tampered.includes('app.updater.publicKey')) throw new Error(`a tampered update was not refused: ${tampered}`);
+    if (!tampered.includes("updater's publicKey")) throw new Error(`a tampered update was not refused: ${tampered}`);
 }
 
 // What the updater of an app from its MSIX package says, which Windows updates: e2e/run.mjs --msix waits for the page to
@@ -591,20 +593,21 @@ const sortedJson = (value) => JSON.stringify(value, (key, member) => (member && 
     ? Object.fromEntries(Object.entries(member).sort(([a], [b]) => (a < b ? -1 : 1))) : member));
 
 // The probe hands an iOS or macOS app's delegate user activities, as Handoff does, with a userInfo of each kind a
-// property list holds: the page gets the one of app.activityTypes, its date, URL and UUID as their text and its set as an
-// array, once it has asked, and the probe the one of its own, with its bytes; the macOS delegate refuses one of a type no
-// one continues. The page makes one of app.activityTypes current, and then none, which another platform refuses.
+// property list holds: the page gets the one of activities({ types }), its date, URL and UUID as their text and its set
+// as an array, once it has asked, and the probe the one of its own, with its bytes; the macOS delegate refuses one of a
+// type no one continues. The page makes one of activities({ types }) current, and then none, which another platform
+// refuses.
 async function checkActivities(isApple, isDesktop) {
-    const set = await host.setUserActivity({ type: ACTIVITIES.page, userInfo: { note: 7 }, webpageUrl: 'https://example.com/notes/7' })
+    const set = await activity.setUserActivity({ type: ACTIVITIES.page, userInfo: { note: 7 }, webpageUrl: 'https://example.com/notes/7' })
         .then(() => 'set', (error) => error.message);
     if (!isApple) {
         if (!set.includes('an iOS or macOS app alone sets a user activity')) throw new Error(`app.setUserActivity() did not refuse off Apple's platforms: ${set}`);
         return;
     }
     if (set !== 'set') throw new Error(`app.setUserActivity() failed: ${set}`);
-    const undeclared = await host.setUserActivity({ type: ACTIVITIES.nobody }).then(() => 'set', (error) => error.message);
-    if (!undeclared.includes('app.activityTypes')) throw new Error(`app.setUserActivity() took a type app.activityTypes does not list: ${undeclared}`);
-    await host.setUserActivity(null);
+    const undeclared = await activity.setUserActivity({ type: ACTIVITIES.nobody }).then(() => 'set', (error) => error.message);
+    if (!undeclared.includes('activities({ types })')) throw new Error(`app.setUserActivity() took a type activities({ types }) does not list: ${undeclared}`);
+    await activity.setUserActivity(null);
     // A development build claims no user activity on macOS.
     if (!isDesktop || !import.meta.env.DEV) {
         const { activityTypes } = await invoke('probe.apple');
@@ -633,7 +636,7 @@ async function checkActivities(isApple, isDesktop) {
     if (isDesktop && JSON.stringify(taken) !== JSON.stringify([true, true, false])) throw new Error(`the macOS delegate took the user activities as ${JSON.stringify(taken)}`);
 }
 
-// A phone app's icon shows the quick actions of app.shortcutItems and the probe's, as iOS's Info.plist and Android's
+// A phone app's icon shows the quick actions of shortcuts({ items }) and the probe's, as iOS's Info.plist and Android's
 // static shortcuts list them, and the probe taps each as the system does, on Android with the intent its shortcuts.xml
 // gives: the page gets its own once it has asked, the probe its own, and none one of a type no one owns, which iOS's
 // delegate refuses and Android has no shortcut of. Android starts a tap in a task it empties first, which leaves the
@@ -1160,15 +1163,15 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
             const answer = await Promise.race([asked, new Promise((resolve) => { setTimeout(() => resolve('a dialog showed'), 3000); })]);
             if (!answer.includes(refusal)) throw new Error(`a message dialog no platform shows was not refused: ${answer}`);
         }
-        // The page opens files where app.openPath lets it, the data folder here, and shows the app's folders and what a
+        // The page opens files where shell({ openPath }) lets it, the data folder here, and shows the app's folders and what a
         // dialog picked alone.
         const separator = folders.data.includes('\\') ? '\\' : '/';
         const outside = await shell.openPath(folders.data.replace(/[^\\/]+$/, 'crossbind-outside')).then(() => 'opened', (error) => error.message);
-        if (!outside.includes('app.openPath')) throw new Error(`a path outside the app's folders was not refused: ${outside}`);
+        if (!outside.includes('shell({ openPath })')) throw new Error(`a path outside the app's folders was not refused: ${outside}`);
         const unlisted = await shell.openPath(`${folders.cache}${separator}crossbind-missing`).then(() => 'opened', (error) => error.message);
-        if (!unlisted.includes('app.openPath')) throw new Error(`a file in a folder app.openPath does not list was not refused: ${unlisted}`);
+        if (!unlisted.includes('shell({ openPath })')) throw new Error(`a file in a folder shell({ openPath }) does not list was not refused: ${unlisted}`);
         const listed = await shell.openPath(`${folders.data}${separator}crossbind-missing`).then(() => 'opened', (error) => error.message);
-        if (listed === 'opened' || listed.includes('app.openPath')) throw new Error(`a missing file where app.openPath lets the page: ${listed}`);
+        if (listed === 'opened' || listed.includes('shell({ openPath })')) throw new Error(`a missing file where shell({ openPath }) lets the page: ${listed}`);
         const inside = await shell.revealInFolder(`${folders.data}${separator}crossbind-missing`).then(() => 'shown', (error) => error.message);
         if (inside === 'shown' || inside.includes("reaches the app's folders")) throw new Error(`a missing file in the app's folder: ${inside}`);
         // The page moves what is in the app's folders to the trash, but none of the folders.

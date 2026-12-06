@@ -14,9 +14,17 @@ export const nativeExtensions = ({ header, module }) => [...header, ...module, .
 
 // Whether a specifier opens with one of the schemes an import names a store by, as cargo: and conan: are.
 export const schemeTest = (schemes) => {
+    if (schemes.length === 0) return () => false;
     const scheme = new RegExp(`^(${schemes.join('|')}):`);
     return (specifier) => scheme.test(specifier);
 };
+
+// What a specifier names a store by before a colon, as conan: in conan:zlib/zlib.h; a drive, as c:/, names none.
+const SCHEME = /^([a-z][a-z0-9]*):(?![\\/])/;
+export const schemeOf = (specifier) => SCHEME.exec(specifier)?.[1] ?? null;
+
+// What stops an import of a native file by a scheme no extension of the project takes: the package that would.
+export const unlistedScheme = (specifier, scheme) => new Error(`crossbind: ${specifier} imports by ${scheme}:, which no extension of this project takes. List the one that does, as crossbind add @crossbind/extension-${scheme} adds crossbind's own where it has one.`);
 
 export const nativeSpecifierTest = (ext, schemes) => {
     const extension = new RegExp(`\\.(${nativeExtensions(ext).join('|')})$`);

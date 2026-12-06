@@ -37,8 +37,9 @@ export default {
     iOS: 'iOS',
     'the host': 'la macchina locale',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)": "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain': 'la toolchain cargo',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        'L’immagine degli strumenti di Rust accanto a quella della piattaforma; l’host per iOS e macOS',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; su un Mac, la toolchain di cargo',
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         'Docker non vede nulla sopra la cartella del progetto; in un monorepo, imposta `paths.base` ([Configurazione](/guide/configuration/#paths)).',
     'Cache and rebuilds': 'Cache e ricompilazioni',
@@ -65,8 +66,8 @@ export default {
         'Restringi quali target vengono compilati: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Flag e dati per target, in modo dichiarativo: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Per l’intero progetto: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'A livello di progetto: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         'Creazione di pacchetti: gli hook di `crossbind.build.js` (recupero dei sorgenti, patch, parametri di build, librerie aggiuntive).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

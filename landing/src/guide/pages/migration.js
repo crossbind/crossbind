@@ -64,11 +64,11 @@ export default {
             file: 'shell',
             code: `npm uninstall cpp.js @cpp.js/plugin-vite @cpp.js/package-gdal
 npm install -D crossbind${suffix}
-npm install @crossbind/port-gdal-wasm${suffix}`,
+npx crossbind add @crossbind/port-gdal${suffix}`,
         },
         {
             type: 'p',
-            text: 'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. Install one variant per platform you build; the meta package `@crossbind/port-gdal` comes with each.',
+            text: 'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.',
         },
         {
             type: 'p',
@@ -78,12 +78,12 @@ npm install @crossbind/port-gdal-wasm${suffix}`,
         { type: 'h2', id: 'config', text: '3. Rename and update the config' },
         {
             type: 'p',
-            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext`, `dependencies` and `export` keep their shape; two things change inside.',
+            text: 'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.',
         },
         {
             type: 'ul',
             items: [
-                '**Dependency imports point at a platform variant.** `@cpp.js/package-proj/cppjs.config.js` becomes `@crossbind/port-proj-wasm/crossbind.config.js`, one import per platform you build.',
+                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.',
                 "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.",
             ],
         },
@@ -106,10 +106,10 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js (2.x)',
-            code: `import projAndroid from '@crossbind/port-proj-android/crossbind.config.js';
+            code: `import proj from '@crossbind/port-proj/crossbind.extension.js';
 
 export default {
-    dependencies: [projAndroid],
+    extensions: [proj()],
     targetSpecs: [
         {
             platform: 'android',
@@ -207,7 +207,7 @@ console.log(MyClass.sample());`,
         {
             type: 'ul',
             items: [
-                "[Rust](/guide/rust/): `export.type: 'cargo'` and `packages.cargo`.",
+                '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.',
                 "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.",
                 "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.",
                 '[Files](/guide/filesystem/): persistent OPFS storage in the browser.',

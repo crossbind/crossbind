@@ -41,12 +41,12 @@ export default {
         '**File:** dialog buka dan dialog pesan di semua platform, dialog simpan di desktop, serta folder data, cache, dan log milik aplikasi.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**Tempat aplikasi berjalan:** saat halaman dimulai, `device` memberi tahu halaman platform, arsitektur, dan versi sistemnya, serta apakah perangkat berupa ponsel, tablet, atau desktop.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**Shell:** membuka tautan di browser default, membuka file dengan aplikasi default jika `app.openPath` mengizinkannya, menampilkan file di foldernya, memindahkan file ke keranjang sampah.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**Shell:** membuka tautan di browser default, membuka file dengan aplikasi default jika `shell({ openPath })` mengizinkannya, menampilkan file di foldernya, memindahkan file ke keranjang sampah.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menu, ikon baki sistem, dan pemberitahuan** di desktop. Klik pada semua itu sampai ke halaman sebagai kejadian, begitu pula kejadian yang dipancarkan oleh C++ aplikasi.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**Tautan dan satu instans:** `app.urlSchemes` membuka aplikasi dari tautannya sendiri, dan `app.singleInstance` menyerahkan peluncuran kedua kepada aplikasi yang sedang berjalan.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Tautan dan satu instans:** `app.urlSchemes` membuka aplikasi dari tautannya sendiri, dan `instance({ single: true })` menyerahkan peluncuran kedua kepada aplikasi yang sedang berjalan.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**Perangkat:** kamera, mikrofon, dan lokasi sampai ke halaman melalui API bawaan web, setelah `app.permissions` memberikan alasan untuk masing-masing.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -72,18 +72,14 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'Kategori tempat aplikasi dicantumkan di menu macOS dan Linux, dan baris yang ditampilkan panel Tentang aplikasi.',
     'The schemes whose links open the app.': 'Skema yang tautannya membuka aplikasi.',
-    'Hands a second launch to the app that runs.': 'Menyerahkan peluncuran kedua kepada aplikasi yang sedang berjalan.',
     'The reason the app gives for the camera, the microphone and the location.':
         'Alasan yang diberikan aplikasi untuk kamera, mikrofon, dan lokasi.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'Tempat `shell.openPath` milik halaman dapat membuka file: `data`, `cache`, dan `logs` (folder aplikasi), serta `picked` (yang dipilih melalui dialog).',
-    nowhere: 'tidak di mana pun',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'Tempat aplikasi desktop menemukan pembaruannya, dan kunci umum yang memeriksanya.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "Opsi sebuah ekstensi ditulis dalam pemanggilannya di `extensions`: `instance({ single: true })` membatasi aplikasi desktop pada satu instans, `shell({ openPath: ['data', 'picked'] })` menentukan tempat `shell.openPath` milik halaman boleh membuka file, dan `updater({ url, publicKey })` tempat aplikasi desktop menemukan pembaruannya.",
     'The Apple team that signs an iOS app.': 'Tim Apple yang menandatangani aplikasi iOS.',
     Distribute: 'Distribusi',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` menghasilkan file yang menginstal aplikasi desktop di samping aplikasi tersebut, dan `crossbind app upload <store>` membangun aplikasi lalu mengirimkannya ke penguji toko: `app-store` ke App Store Connect dan TestFlight, `google-play` ke jalur pengujian Google Play, dan `github` mengirim penginstal dan pembaruan aplikasi desktop ke draf GitHub Release; kemudian `crossbind app release <store>` merilisnya untuk semua orang. Masing-masing memiliki halaman sendiri:',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` menulis apa yang menginstal aplikasi desktop di sampingnya, dan `crossbind app upload <store>` mem-build aplikasi lalu mengirimkannya ke penguji sebuah toko: `app-store` ke App Store Connect dan TestFlight, `google-play` ke jalur pengujian Google Play, dan `github` penginstal serta pembaruan aplikasi desktop ke draf GitHub Release; `crossbind app release <store>` lalu merilisnya untuk semua orang. `crossbind add @crossbind/extension-<store>` menambahkan toko ke aplikasi. Masing-masing memiliki halamannya:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Penginstal dan penandatanganan](/guide/installers/): image disk, paket Debian, dan program penyiapan, serta kunci yang menandatangani aplikasi macOS atau Windows.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

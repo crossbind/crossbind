@@ -32,6 +32,7 @@
                 ],
                 "copyright": null
             }
-        }
+        },
+        "extension": "./crossbind.extension.js"
     }
 }

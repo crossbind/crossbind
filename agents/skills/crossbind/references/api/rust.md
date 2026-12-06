@@ -13,8 +13,8 @@
 
 ## Requirement
 
-crossbind brings the Rust layer, `@crossbind/core-embind-rust`, through its own extension
-`@crossbind/extension-rust`: an app adds nothing. Builds in the toolchain images need no Rust on your machine: each Rust step mounts Rust's
+A project that uses Rust lists crossbind's Rust extension, `@crossbind/extension-rust`, which carries the Rust layer:
+`rust()` in `extensions`, or `cargo()` (`@crossbind/extension-cargo`), which brings it, for the crates it declares. Builds in the toolchain images need no Rust on your machine: each Rust step mounts Rust's
 tool image for its platform beside the image, read-only, which takes Docker Engine 28 or later
 (`docker version` shows the Server's). iOS and macOS builds, and every build under `RUNNER=LOCAL`,
 use your own (`cargo` and the platform targets). An unchanged crate does not rebuild.
@@ -23,19 +23,28 @@ use your own (`cargo` and the platform targets). An unchanged crate does not reb
 
 ### 1. Direct crate import (`cargo:` scheme)
 
-Import a crates.io crate with no Rust file of your own: declare it in
-`crossbind.config.js` and import it with the `cargo:` prefix, which names the
-store as `node:` does:
+Import a crates.io crate with no Rust file of your own: declare it in the call of
+`cargo`, which `crossbind add @crossbind/extension-cargo` installs and lists, and import it
+with the `cargo:` prefix, which names the store as `node:` does:
 
 ```js
-// crossbind.config.js — top level, next to `dependencies`
-packages: {
-  cargo: {
-    uuid: '{ version = "1", features = ["v4"] }',
-    semver: '1',
-  },
-},
+// crossbind.config.js
+import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+
+export default {
+  extensions: [
+    cargo({
+      uuid: { version: '1', features: ['v4'] },
+      semver: '1',
+    }),
+  ],
+};
 ```
+
+A crate takes a requirement as Cargo.toml writes one, `'1'` or `'>=1.2, <2'`, or
+`{ version, features, defaultFeatures }`. A library or an extension may declare crates of its
+own the same way: each crate builds once, with the project's requirement where it declares the
+crate, else the highest one caret meets, and every feature any declarer turns on.
 
 ```js
 import { initNative } from './native/native.h';
@@ -50,14 +59,14 @@ const ok = new VersionReq('^1.2').matches(new Version('1.4.0'))
 crossbind reads the crate's own sources, following `mod` trees, `pub use`
 re-exports, modules declared inside macros and the features you enable, and
 generates the bridge from them. An undeclared `cargo:` import fails the build:
-add the crate to `packages.cargo`.
+add the crate to `cargo({ … })`.
 
 A crate that keeps its API in modules is imported one public module at a
 time, with `/` between the crate and each module level. xxhash-rust, for
 one, exports nothing from its root:
 
 ```js
-// packages: { cargo: { 'xxhash-rust': '{ version = "0.8", features = ["xxh3"] }' } }
+// cargo({ 'xxhash-rust': { version: '0.8', features: ['xxh3'] } })
 import { xxh364, Xxh3 } from 'cargo:xxhash-rust/xxh3'
 
 const digest = xxh364(new TextEncoder().encode('crossbind'))
@@ -87,7 +96,7 @@ crate and module, so import from `cargo:` rather than reading the module object.
 ### 2. App-local `.rs` source
 
 Write a Rust file next to your other native sources and import it like a
-header. Upstream crates it uses go into the same `packages.cargo`:
+header. Upstream crates it uses go into the same `cargo({ … })`:
 
 ```rust
 // src/native/geo_surface.rs
@@ -109,8 +118,8 @@ import { Hull } from './native/geo_surface.rs'
 
 ### 3. Rust crossbind package
 
-A whole crate published as a crossbind package: `export.type: 'cargo'` in its
-`crossbind.config.js` ([`crossbind-config.md`](./crossbind-config.md)). crossbind runs
+A whole crate published as a crossbind package: `rust({ crate: '.' })` in its
+`crossbind.config.js`'s `extensions`, which makes it Rust's. crossbind runs
 `cargo build --release --target <triple>` per platform and stages the `.a` like any
 prebuilt, and apps import the package by name, as a C++ package. An app build first
 builds a prebuilt that is missing, or that was built from another embind-rs, in the
@@ -190,7 +199,7 @@ as `finish()`, returns the rest and ends the stream. A reader is built from the 
 methods stay callable, and a call on an ended stream throws `<Name> is finished`:
 
 ```js
-// packages: { cargo: { 'lzma-rust2': '0.16' } }
+// cargo({ 'lzma-rust2': '0.16' })
 import { XzOptions, XzWriter, XzReader } from 'cargo:lzma-rust2'
 
 const writer = new XzWriter(XzOptions.withPreset(6))
@@ -212,7 +221,7 @@ cannot cross the boundary and identity does not survive structured cloning, so u
 `serde_json::Value` there.
 
 The full grammar, wire contract and builder API live in
-`core/embind-rust/README.md`.
+`extensions/rust/crate/README.md`.
 
 A Rust panic inside a binding reaches JavaScript as an `Error` with the panic message. On wasm
 the instance is unusable afterwards: report the error and start a fresh module. Treat the error
@@ -278,6 +287,6 @@ a custom `paths.cache`, copy both settings with your path.
 
 ## See also
 
-- [`crossbind-config.md`](./crossbind-config.md) — `packages.cargo`, `export.type: 'cargo'`, `export.crate`.
+- [`crossbind-config.md`](./crossbind-config.md) — `extensions`, where `cargo({ … })` and `rust({ crate })` go.
 - [`cpp-binding-rules.md`](./cpp-binding-rules.md) — the C++ counterpart of this page.
-- Canonical demos: `e2e/web-vite` (all three models on web), `e2e/mobile-reactnative-cli` (the same surface on devices), `core/embind-rust/demo` (a cargo-type package).
+- Canonical demos: `e2e/web-vite` (all three models on web), `e2e/mobile-reactnative-cli` (the same surface on devices), `e2e/embind-rust-demo` (a Rust package).

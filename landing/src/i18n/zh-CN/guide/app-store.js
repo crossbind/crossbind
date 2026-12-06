@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload app-store -p ios`（或 `crossbind app upload -p ios`）会在装有 Xcode 的 Mac 上构建 iOS 应用并上传到 App Store Connect；Apple 处理完成后（通常在 5 到 30 分钟内），TestFlight 会把它交给测试人员。不带 `-p` 时，`crossbind app upload app-store` 会在 iOS 应用之后再发送 macOS 应用。之后，`crossbind app release app-store` 会把该版本连同商店详情页提交给 App Review，而无需构建。',
     'What it needs': '所需条件',
     'Before the build, the upload checks that it has:': '在构建之前，上传会检查是否具备以下条件：',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        '商店的扩展，由 `crossbind add @crossbind/extension-app-store` 安装并列出；',
     '`app.id`, the bundle id, which App Store Connect keeps for good;':
         '`app.id`，即 bundle id，App Store Connect 会永久保留它；',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':

@@ -24,7 +24,6 @@
     },
     "dependencies": {
         "@crossbind/port-openssl": "workspace:^",
-        "@crossbind/port-openssl-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {

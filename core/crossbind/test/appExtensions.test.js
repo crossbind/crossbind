@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
     appExtensionsOf, checkedExtension, checkedInstaller, checkedPackageSource, checkedPublisher, extensionCmakeArgs, extensionPart, linuxDepends, listedExtension, mergedEntitlements,
@@ -108,33 +109,28 @@ describe("an app host's own extensions", () => {
     test("are written for this crossbind's extension contract, else name the app host to update", () => {
         const root = hostOf({ dialog: { json: { contract: undefined, name: 'dialog' } } });
         expect(() => hostExtensions(root)).toThrow(
-            "crossbind: @crossbind/extension-dialog's crossbind.extension.js names no contract, the version of crossbind's extension contract it is written for, as contract: 9 is for this crossbind: update @crossbind/core-app-host to match crossbind.",
+            "crossbind: @crossbind/extension-dialog's crossbind.extension.js names no contract, the version of crossbind's extension contract it is written for, as contract: 10 is for this crossbind: update @crossbind/core-app-host to match crossbind.",
         );
-        const newer = hostOf({ dialog: { json: { contract: 10, name: 'dialog' } } });
-        expect(() => hostExtensions(newer)).toThrow("is written for crossbind's extension contract 10, newer than this crossbind's 9: update crossbind.");
+        const newer = hostOf({ dialog: { json: { contract: 11, name: 'dialog' } } });
+        expect(() => hostExtensions(newer)).toThrow("is written for crossbind's extension contract 11, newer than this crossbind's 10: update crossbind.");
     });
 
-    test("of crossbind's own host are the activities', the back's, the dialog's, the files', the instance's, the links', the menu's, the page's dialogs, downloads, drops, files, location, navigation and permissions, the power's, the shell's, the shortcuts' and the updater's, which each platform's sources show", () => {
+    test("of crossbind's own host are the back's, the dialog's, the files', the instance's, the links', the menu's, the page's dialogs, downloads, drops, files, location, navigation and permissions, the power's and the shell's, which each platform's sources show", () => {
         const root = path.join(import.meta.dirname, '..', '..', 'app-host');
         const packages = path.join(root, '..', '..', 'extensions');
         // Those an app has only where its config asks for them, as these options say here.
-        const asked = ['activities', 'files', 'instance', 'links', 'page-location', 'shortcuts', 'updater'];
+        const asked = ['files', 'instance', 'links', 'page-location'];
         const appHostExtensions = (options) => hostExtensions(root).filter(({ name }) => !asked.includes(name) || Object.hasOwn(options, name));
         const sources = (platform, options = {}) => extensionPart(appHostExtensions(options), platform).sources
             .map((file) => path.relative(packages, file).split(path.sep).join('/').replace('/native/', '/'));
-        const updater = { updater: { url: 'https://example.com/{platform}-{arch}.json' } };
-        const updaterSources = ['updater/updater.cpp', 'updater/monocypher.cpp', 'updater/monocypher-ed25519.cpp'];
         const instance = { instance: { id: 'com.example.demo' } };
         const linuxMenu = ['menu/menu.cpp', 'menu/linux.cpp', 'menu/linux-tray.cpp', 'menu/linux-notifications.cpp'];
         expect(hostExtensions(root).map(({ name }) => name)).toEqual([
-            'activities', 'back', 'dialog', 'files', 'instance', 'links', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files',
-            'page-location', 'page-navigation', 'page-permissions', 'power', 'shell', 'shortcuts', 'updater',
+            'back', 'dialog', 'files', 'instance', 'links', 'menu', 'page-dialogs', 'page-downloads', 'page-drops', 'page-feel', 'page-files',
+            'page-location', 'page-navigation', 'page-permissions', 'power', 'shell',
         ]);
         expect(sources('linux', { files: {} })).toContain('files/files.cpp');
         expect(sources('linux')).not.toContain('files/files.cpp');
-        const activities = { activities: { types: ['com.example.demo.edit'] } };
-        ['ios', 'darwin'].forEach((platform) => expect(sources(platform, activities)).toEqual(['activities/apple.mm', ...sources(platform)]));
-        ['ios', 'android'].forEach((platform) => expect(sources(platform, { shortcuts: {} })).toEqual([...sources(platform), 'shortcuts/shortcuts.cpp']));
         // A phone takes no drops of files.
         const page = (platform) => [
             'page-dialogs/dialogs.cpp', `page-dialogs/${platform}`, 'page-downloads/downloads.cpp', ...(platform === 'ios.mm' ? [] : ['page-drops/drops.cpp']),
@@ -146,37 +142,54 @@ describe("an app host's own extensions", () => {
             'dialog/dialog.cpp', 'dialog/darwin.mm', 'menu/menu.cpp', 'menu/darwin.mm', ...page('darwin.mm'), 'power/power.cpp', 'power/darwin.mm', 'shell/shell.cpp',
             'shell/darwin.mm',
         ]);
-        expect(sources('darwin', updater)).toEqual([...sources('darwin'), ...updaterSources, 'updater/darwin.mm']);
         expect(sources('darwin', { 'page-location': {} })).toEqual(sources('darwin').toSpliced(sources('darwin').indexOf('page-files/darwin.mm') + 1, 0, 'page-location/darwin.mm'));
         expect(sources('darwin', instance)).toEqual([
             'dialog/dialog.cpp', 'dialog/darwin.mm', 'instance/instance.cpp', 'instance/posix.cpp', 'menu/menu.cpp', 'menu/darwin.mm', ...page('darwin.mm'), 'power/power.cpp',
             'power/darwin.mm', 'shell/shell.cpp', 'shell/darwin.mm',
         ]);
         expect(sources('ios')).toEqual(['dialog/dialog.cpp', 'dialog/ios.mm', 'menu/menu.cpp', 'menu/ios.cpp', ...page('ios.mm'), 'shell/shell.cpp', 'shell/ios.mm']);
-        expect(sources('linux', { ...instance, ...updater })).toEqual([
+        expect(sources('linux', instance)).toEqual([
             'dialog/dialog.cpp', 'dialog/linux.cpp', 'instance/instance.cpp', 'instance/posix.cpp', ...linuxMenu, ...page('linux.cpp'), 'power/power.cpp', 'power/linux.cpp',
-            'shell/shell.cpp', 'shell/linux.cpp', ...updaterSources, 'updater/linux.cpp',
+            'shell/shell.cpp', 'shell/linux.cpp',
         ]);
-        expect(sources('win32', { ...instance, ...updater })).toEqual([
+        expect(sources('win32', instance)).toEqual([
             'dialog/dialog.cpp', 'dialog/windows.cpp', 'instance/instance.cpp', 'instance/windows.cpp', 'menu/menu.cpp', 'menu/windows.cpp', ...page('windows.cpp'),
-            'power/power.cpp', 'power/windows.cpp', 'shell/shell.cpp', 'shell/windows.cpp', ...updaterSources, 'updater/windows.cpp',
+            'power/power.cpp', 'power/windows.cpp', 'shell/shell.cpp', 'shell/windows.cpp',
         ]);
         expect(sources('android')).toEqual([
             'back/android.cpp', 'dialog/dialog.cpp', 'dialog/android.cpp', 'menu/menu.cpp', 'menu/android.cpp', 'page-downloads/downloads.cpp', 'page-feel/feel.cpp', 'page-navigation/navigation.cpp',
             'shell/shell.cpp', 'shell/android.cpp',
         ]);
         expect(extensionPart(appHostExtensions({}), 'darwin').frameworks).toEqual(['UniformTypeIdentifiers', 'UserNotifications']);
-        expect(extensionPart(appHostExtensions(updater), 'darwin').frameworks).toEqual(['UniformTypeIdentifiers', 'UserNotifications', 'Security']);
         expect(extensionPart(appHostExtensions({ 'page-location': {} }), 'darwin').frameworks).toEqual(['UniformTypeIdentifiers', 'UserNotifications', 'CoreLocation']);
         // The document picker of an iOS app's dialog.open offers its files by their types.
         expect(extensionPart(appHostExtensions({}), 'ios').frameworks).toEqual(['UniformTypeIdentifiers']);
         expect(extensionPart(appHostExtensions({}), 'win32').libraries).toEqual(['comctl32', 'shell32', 'ole32']);
-        expect(extensionPart(appHostExtensions(updater), 'win32').libraries).toEqual(['comctl32', 'shell32', 'ole32', 'winhttp', 'wintrust', 'crypt32']);
         expect(extensionPart(appHostExtensions({}), 'android').java.map(({ className }) => className)).toEqual([
             'dev.crossbind.extension.back.BackExtension', 'dev.crossbind.extension.dialog.DialogExtension', 'dev.crossbind.extension.pagedialogs.PageDialogsExtension', 'dev.crossbind.extension.pagefeel.PageFeelExtension',
             'dev.crossbind.extension.pagefiles.PageFilesExtension',
             'dev.crossbind.extension.pagepermissions.PagePermissionsExtension',
         ]);
+    });
+
+    test("of those an app adds are the activities', the shortcuts' and the updater's, which each platform's sources show", async () => {
+        const packages = upath.join(import.meta.dirname, '..', '..', '..', 'extensions');
+        const added = await Promise.all(['activities', 'shortcuts', 'updater'].map(async (name) => {
+            const { default: extension } = await import(`../../../extensions/${name}/crossbind.extension.js`);
+            const made = name === 'activities' ? extension({ types: ['com.example.demo.edit'] }) : extension();
+            return checkedExtension(made, made.root, name);
+        }));
+        const part = (platform) => extensionPart(added, platform);
+        const sources = (platform) => part(platform).sources.map((file) => upath.relative(packages, file).replace('/native/', '/'));
+        const updaterSources = ['updater/updater.cpp', 'updater/monocypher.cpp', 'updater/monocypher-ed25519.cpp'];
+        expect(sources('darwin')).toEqual(['activities/apple.mm', ...updaterSources, 'updater/darwin.mm']);
+        expect(sources('ios')).toEqual(['activities/apple.mm', 'shortcuts/shortcuts.cpp', ...updaterSources]);
+        expect(sources('android')).toEqual(['shortcuts/shortcuts.cpp', ...updaterSources]);
+        expect(sources('linux')).toEqual([...updaterSources, 'updater/linux.cpp']);
+        expect(sources('win32')).toEqual([...updaterSources, 'updater/windows.cpp']);
+        expect(part('darwin').frameworks).toEqual(['Security']);
+        expect(part('win32').libraries).toEqual(['winhttp', 'wintrust', 'crypt32']);
+        expect(added[0].app.activityTypes).toEqual(['com.example.demo.edit']);
     });
 
     test('stop the build where its dependencies hold no extension package, as an older host keeps them in itself', () => {
@@ -232,12 +245,12 @@ describe('the options an extension takes from the app', () => {
     });
 });
 
-describe('app.without', () => {
-    test('leaves the rest as they are, and every one without it', () => {
+describe('without', () => {
+    test("leaves out the host's own it names, and the rest as they are, as the names of libraries, which the graph leaves out", () => {
         const own = [{ name: 'dialog' }, { name: 'menu' }];
         expect(withoutNamed(own)).toEqual(own);
         expect(withoutNamed(own, {})).toEqual(own);
-        expect(withoutNamed(own, { without: ['menu'] })).toEqual([{ name: 'dialog' }]);
+        expect(withoutNamed(own, { without: ['menu', 'Lerc'] })).toEqual([{ name: 'dialog' }]);
     });
 });
 
@@ -286,6 +299,22 @@ describe('the extensions an app has', () => {
         expect(() => withRoles([menu], [named('tray', '/a')])).toThrow(
             "crossbind: the extension tray is named as the host's role tray, which its menu holds: name it as its package, as acme-tray, and give replaces: 'tray' to take the host's place.",
         );
+    });
+
+    test("let the host's own package, listed to be set, take its place without a word", () => {
+        const packageAt = (name) => {
+            const dir = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-extensions-')));
+            roots.push(dir);
+            fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name }));
+            return dir;
+        };
+        const warnings = [];
+        const own = named('shell', packageAt('@crossbind/extension-shell'));
+        const listed = named('shell', packageAt('@crossbind/extension-shell'), { parameters: { openPath: ['logs'] } });
+        expect(withRoles([named('dialog'), own], [listed], (message) => warnings.push(message)).map(({ root }) => root)).toEqual(['/host/dialog', listed.root]);
+        expect(warnings).toEqual([]);
+        withRoles([own], [named('shell', packageAt('@acme/extension-shell'))], (message) => warnings.push(message));
+        expect(warnings).toEqual(["the extension shell that crossbind.config.js lists takes the place of the host's own shell: name it as its package, as acme-shell, to keep both"]);
     });
 
     test("let a listed one of the name of a host's own take its place, saying so, as one a later crossbind adds may have it", () => {
@@ -611,7 +640,7 @@ describe('an extension crossbind.config.js lists', () => {
             'crossbind: extensions[0] has the hooks loadConfig, buildWasm, which crossbind no longer runs: an extension adds native code to an app. Set build flags in targetSpecs or crossbind.build.js.',
         );
         expect(() => listedExtension({ contract: 1, name: 'clipboard', root, app: {}, version: 1 }, 'extensions[0]', base))
-            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor; version is none of them.');
+            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor, language, reads, holds, parameters; version is none of them.');
         expect(() => listedExtension('clipboard', 'extensions[0]', base))
             .toThrow("crossbind: extensions[0] is no extension, as an extension package's crossbind.extension.js gives one.");
     });
@@ -629,6 +658,32 @@ describe('an extension crossbind.config.js lists', () => {
                 "crossbind: extensions[0]'s options are no JSON value the host reads as it is: plain objects, arrays, strings, finite numbers, booleans and null alone, 64 levels deep at most, without a lone surrogate.",
             );
         }
+    });
+
+    test("takes from version 10 on the options of the app it reads, the host's roles it holds and its call's parameters, which other extensions read", () => {
+        const { base, root } = project();
+        const extension = { contract: 10, name: 'clipboard', root, app: {} };
+        expect(listedExtension({ ...extension, reads: ['permissions.camera'], holds: ['clipboard', 'pasteboard'], parameters: { limit: 10 } }, 'extensions[0]', base))
+            .toEqual({ name: 'clipboard', root, app: {}, reads: ['permissions.camera'], holds: ['clipboard', 'pasteboard'], parameters: { limit: 10 } });
+        for (const [key, value] of [['reads', ['permissions']], ['holds', ['clipboard']], ['parameters', {}]]) {
+            expect(() => listedExtension({ ...extension, contract: 9, [key]: value }, 'extensions[0]', base))
+                .toThrow(`crossbind: extensions[0] gives ${key}, which crossbind's extension contract has from its version 10 on, and is written for 9: name contract: 10.`);
+        }
+        expect(() => listedExtension({ ...extension, parameters: { when: new Date(0) } }, 'extensions[0]', base)).toThrow(
+            "crossbind: extensions[0]'s parameters are no JSON value the other extensions of the app read as they are: plain objects, arrays, strings, finite numbers, booleans and null alone, 64 levels deep at most, without a lone surrogate.",
+        );
+    });
+
+    test("takes a name crossbind keeps where it is crossbind's own package of that name, listed to be set", () => {
+        const base = hostWith({ 'page-navigation': {} });
+        const root = upath.join(base, 'extensions', 'page-navigation');
+        const extension = { contract: 10, name: 'page-navigation', root, app: {} };
+        const ownedBy = (name) => fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name, crossbind: { extension: './crossbind.extension.js' } }));
+        ownedBy('@crossbind/extension-page-navigation');
+        expect(listedExtension(extension, 'extensions[0]', base).name).toBe('page-navigation');
+        ownedBy('@acme/extension-page-navigation');
+        expect(() => listedExtension(extension, 'extensions[0]', base))
+            .toThrow('crossbind: extensions[0] is named page-navigation, which crossbind keeps for itself: name it as its package, as acme-page-navigation.');
     });
 
     test("is crossbind's clipboard as its package gives it, its Java and each platform's source its own", async () => {
@@ -674,24 +729,24 @@ describe('an extension crossbind.config.js lists', () => {
         const { base, root } = project();
         const extension = { name: 'clipboard', root, app: {} };
         expect(() => listedExtension(extension, 'extensions[0]', base)).toThrow(
-            "crossbind: extensions[0] names no contract, the version of crossbind's extension contract it is written for, as contract: 9 is for this crossbind: update it to a version written for this crossbind.",
+            "crossbind: extensions[0] names no contract, the version of crossbind's extension contract it is written for, as contract: 10 is for this crossbind: update it to a version written for this crossbind.",
         );
-        expect(() => listedExtension({ ...extension, contract: 10 }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 10, newer than this crossbind's 9: update crossbind.");
+        expect(() => listedExtension({ ...extension, contract: 11 }, 'extensions[0]', base))
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 11, newer than this crossbind's 10: update crossbind.");
         // A newer contract may give keys this crossbind does not know, and an app part of a new shape.
-        expect(() => listedExtension({ ...extension, contract: 10, hooks: {}, app: { swift: ['a.swift'] } }, 'extensions[0]', base))
-            .toThrow('newer than this crossbind\'s 9: update crossbind.');
+        expect(() => listedExtension({ ...extension, contract: 11, hooks: {}, app: { swift: ['a.swift'] } }, 'extensions[0]', base))
+            .toThrow('newer than this crossbind\'s 10: update crossbind.');
         // One written for an older version this crossbind still takes builds as it is.
-        expect([1, 2, 3, 4, 5, 6, 7, 8].map((contract) => listedExtension({ ...extension, contract }, 'extensions[0]', base).name))
-            .toEqual(['clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard']);
+        expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((contract) => listedExtension({ ...extension, contract }, 'extensions[0]', base).name))
+            .toEqual(['clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard', 'clipboard']);
         for (const contract of ['1', [], [1, 1], [0], 1.5]) {
             expect(() => listedExtension({ ...extension, contract }, 'extensions[0]', base))
                 .toThrow(`crossbind: extensions[0]'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as 1 or [1, 2] is.`);
         }
         // One written for several builds where this crossbind takes one of them.
         expect(listedExtension({ ...extension, contract: [2, 3] }, 'extensions[0]', base).name).toBe('clipboard');
-        expect(() => listedExtension({ ...extension, contract: [10, 11] }, 'extensions[0]', base))
-            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 10 and 11, newer than this crossbind's 9: update crossbind.");
+        expect(() => listedExtension({ ...extension, contract: [11, 12] }, 'extensions[0]', base))
+            .toThrow("crossbind: extensions[0] is written for crossbind's extension contract 11 and 12, newer than this crossbind's 10: update crossbind.");
         // What version 3 added, an Android app's plain http, takes an extension written for it.
         const cleartext = { ...extension, app: { android: { cleartext: true } } };
         expect(listedExtension({ ...cleartext, contract: 3 }, 'extensions[0]', base).app.android.cleartext).toBe(true);
@@ -948,7 +1003,7 @@ describe("an extension's package source", () => {
         expect(() => checked({ platform: 'linux' })).toThrow('crossbind: extensions[0].packageSource takes storeUnits, check, inputs, install; platform is none of them.');
         expect(() => checked({ inputs: true })).toThrow("crossbind: extensions[0].packageSource's inputs is no function.");
         expect(() => checkedPackageSource({ install }, 'extensions[0].packageSource', 'vcpkg'))
-            .toThrow("crossbind: extensions[0].packageSource has no check, the step that takes the project's packages.vcpkg.");
+            .toThrow("crossbind: extensions[0].packageSource has no check, the step that takes what the project's graph declares to vcpkg.");
         expect(() => checkedPackageSource({ check }, 'extensions[0].packageSource', 'vcpkg'))
             .toThrow("crossbind: extensions[0].packageSource has no install, the step that installs a target's packages.");
         expect(() => checkedPackageSource('vcpkg', 'extensions[0].packageSource', 'vcpkg')).toThrow('crossbind: extensions[0].packageSource is no object.');
@@ -959,8 +1014,9 @@ describe("an extension's package source", () => {
 
     test("takes its extension's name, one word that starts its imports, and none crossbind keeps", () => {
         // A runtime's own import scheme would stop resolving, and Windows has no folder named as a device.
-        for (const name of ['acme-vcpkg', 'cargo', 'node', 'https', 'build', 'cache', 'keys', 'bun', 'jsr', 'cloudflare', 'aux']) {
-            expect(() => checked({}, name)).toThrow(`crossbind: extensions[0].packageSource makes ${name} the name of a package source, which starts its imports, as ${name}:<package>/<header>: one word of lowercase letters and digits, and none of cargo, node,`);
+        // A language's import scheme is the project's languages' to keep (languagesOf, listedLanguages.test.js).
+        for (const name of ['acme-vcpkg', 'node', 'https', 'build', 'cache', 'keys', 'bun', 'jsr', 'cloudflare', 'aux']) {
+            expect(() => checked({}, name)).toThrow(`crossbind: extensions[0].packageSource makes ${name} the name of a package source, which starts its imports, as ${name}:<package>/<header>: one word of lowercase letters and digits, and none of node, file,`);
         }
         expect(checked({}, 'conan').storeUnits).toEqual([]);
     });
@@ -1302,17 +1358,17 @@ ${NO_OWNERS}
             .toThrow('crossbind: the extension links gets the links of example.com, but has no native code on this platform.');
     });
 
-    test("names each user activity type's owner: the extension that declared it, or the host's activities for those of app.activityTypes", () => {
+    test("names each user activity type's owner, the extension that declared it, as activities({ types }) does the app's own", () => {
         const native = [{ name: 'activities', options: null }, { name: 'notes', options: null }];
-        const source = registrationSource(native, [], [], [], [{ type: 'com.example.app.edit', extension: null }, { type: 'com.example.notes.open', extension: 'notes' }]);
+        const source = registrationSource(native, [], [], [], [{ type: 'com.example.app.edit', extension: 'activities' }, { type: 'com.example.notes.open', extension: 'notes' }]);
         expect(source).toContain('userActivityTypes() {\n    return {{"com.example.app.edit", "activities"}, {"com.example.notes.open", "notes"}};\n');
-        expect(() => registrationSource([], [], [], [], [{ type: 'com.example.app.edit', extension: null }]))
+        expect(() => registrationSource([], [], [], [], [{ type: 'com.example.app.edit', extension: 'activities' }]))
             .toThrow('crossbind: the extension activities gets the user activities com.example.app.edit, but has no native code on this platform.');
     });
 
-    test("names each quick action's owner: the extension that declared it, or the host's shortcuts for those of app.shortcutItems", () => {
+    test("names each quick action's owner, the extension that declared it, as shortcuts({ items }) does the app's own", () => {
         const native = [{ name: 'shortcuts', options: null }, { name: 'scanner', options: null }];
-        const source = registrationSource(native, [], [], [], [], [{ type: 'new-note', extension: null }, { type: 'scan', extension: 'scanner' }]);
+        const source = registrationSource(native, [], [], [], [], [{ type: 'new-note', extension: 'shortcuts' }, { type: 'scan', extension: 'scanner' }]);
         expect(source).toContain('shortcutItemTypes() {\n    return {{"new-note", "shortcuts"}, {"scan", "scanner"}};\n');
         expect(() => registrationSource([], [], [], [], [], [{ type: 'scan', extension: 'scanner' }]))
             .toThrow('crossbind: the extension scanner gets the quick action scan, but has no native code on this platform.');

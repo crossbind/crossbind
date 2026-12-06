@@ -129,7 +129,7 @@ export function validateToolchainDigestTable(table, source = TOOLCHAIN_DIGEST_SO
     if (!table || typeof table !== 'object' || Array.isArray(table)) throw new Error(`${source}: expected an object.`);
     if (typeof table.version !== 'string' || !table.version) throw new Error(`${source}: version is required.`);
     if (typeof table.registry !== 'string' || !table.registry) throw new Error(`${source}: registry is required.`);
-    for (const role of ['rust-sysroot', 'base', 'web', 'android']) {
+    for (const role of ['base', 'web', 'android']) {
         const image = table.images?.[role];
         if (!image || !DIGEST.test(image.index ?? '')) throw new Error(`${source}: ${role} index digest is missing or malformed.`);
         const platforms = image.platforms;

@@ -16,6 +16,26 @@ const valuesOf = (name) => process.argv.flatMap((argument, index) => (argument =
 // the image that crossbind pins.
 const RELEASED_WITH = { crossbind: ['@crossbind/bridge-tools'] };
 
+// crossbind names the oldest release of each companion it goes with (core/crossbind/src/utils/companions.js): a train that
+// releases crossbind writes the versions the train leaves its companions at.
+function replaceCompanionRanges(source, versionOf, manifestPath) {
+    const companions = JSON.parse(source).crossbind?.companions ?? {};
+    const block = /("companions"\s*:\s*\{)([^}]*)(\})/;
+    if (Object.keys(companions).length === 0) return source;
+    if (!block.test(source)) throw new Error(`${manifestPath}: crossbind.companions is not one flat object.`);
+    return source.replace(
+        block,
+        (match, open, body, close) =>
+            open +
+            Object.keys(companions).reduce((text, name) => {
+                const version = versionOf(name);
+                if (!version) throw new Error(`${manifestPath}: crossbind.companions names ${name}, which is no public workspace package.`);
+                return text.replace(new RegExp(`("${name.replace(/[/@.-]/g, '\\$&')}"\\s*:\\s*")[^"]*(")`), `$1^${version}$2`);
+            }, body) +
+            close,
+    );
+}
+
 function replaceTopLevelVersion(source, version, manifestPath) {
     const pattern = /^(\s*"version"\s*:\s*")([^"]+)(")/m;
     if (!pattern.test(source)) throw new Error(`${manifestPath}: top-level version field is missing.`);
@@ -59,10 +79,11 @@ export function setWorkspaceVersion({ root = REPOSITORY_ROOT, version, packageNa
     for (const change of changes) log(`- ${change.name}: ${change.from} -> ${change.to}`);
 
     if (apply) {
+        const versionAfter = (name) => (selectedNames.includes(name) ? version : byName.get(name)?.version);
         const writes = changes.map((change) => {
             const target = path.join(root, change.manifestPath);
-            const source = fs.readFileSync(target, 'utf8');
-            return { target, source: replaceTopLevelVersion(source, version, change.manifestPath) };
+            const source = replaceTopLevelVersion(fs.readFileSync(target, 'utf8'), version, change.manifestPath);
+            return { target, source: change.name === 'crossbind' ? replaceCompanionRanges(source, versionAfter, change.manifestPath) : source };
         });
         for (const write of writes) fs.writeFileSync(write.target, write.source);
         fs.writeFileSync(path.join(root, TRAIN_VERSION_SOURCE), `${version}\n`);

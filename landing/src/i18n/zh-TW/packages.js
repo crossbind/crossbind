@@ -2,9 +2,16 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Chinese (Taiwan) from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'iOS 和 macOS 上的「接力」，用於頁面設定和接續的使用者活動。',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        '把 iOS 或 macOS 應用程式上傳到 App Store Connect，用於 TestFlight 和 App Review。',
     "The system clipboard's text, read and written whenever the system lets an app.": '系統剪貼簿中的文字，只要系統允許應用程式存取，就能讀取和寫入。',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'crossbind 擴充功能：React Native 和 Expo 應用程式的原生模組、建置，以及 Expo 設定中的 "plugins": ["crossbind"]。',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'crossbind React Native 擴充功能的 iOS pod：在應用程式的 JavaScript 執行階段中安裝 crossbind 綁定的模組。',
+    "Puts a desktop app's installers and update on a GitHub release.": '把桌面應用程式的安裝程式和更新放到 GitHub release 上。',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        '把 Android bundle 送到 Google Play 的測試群組或正式版，以草稿或分階段推出的方式發布。',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        '透過 Partner Center 的送審 API，把 Windows 應用程式的 MSIX 套件和商店資訊頁送到 Microsoft Store。',
+    "The quick actions of a phone app's icon.": '手機應用程式圖示的快速動作。',
+    "A desktop app's own updates, each checked against its Ed25519 signature.": '桌面應用程式自己的更新，每個更新都會用它的 Ed25519 簽章驗證。',
 };

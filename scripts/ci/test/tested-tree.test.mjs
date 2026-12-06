@@ -101,6 +101,8 @@ test('a merge that changes a file a cache of main is keyed on runs in full, so m
     for (const file of [
         'pnpm-lock.yaml',
         'core/crossbind/src/utils/hermes.js',
+        'core/crossbind/src/assets/toolchain-digests.json',
+        'extensions/rust/src/toolchain-digests.json',
         'tooling/bridge-tools/sources.json',
         'examples/mobile-reactnative-cli/android/build.gradle',
     ]) {

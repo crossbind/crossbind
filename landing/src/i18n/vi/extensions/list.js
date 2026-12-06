@@ -69,9 +69,11 @@ export default {
     'Package sources': 'Nguồn package',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         'Package C và C++ từ ConanCenter, mỗi package được build bằng toolchain của target mà nó link vào',
+    "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
+        'Các crate từ crates.io mà mã Rust của một dự án dùng và import với tiền tố cargo:',
     Languages: 'Ngôn ngữ',
-    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
-        'Rust, theo cách crossbind tạo binding: file .rs, import cargo:, packages.cargo và các package cargo',
+    'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
+        'Rust theo cách crossbind đưa sang JavaScript: file .rs, các crate mà cargo khai báo, import cargo: và package cargo',
     Integrations: 'Tích hợp',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         'crossbind() trong danh sách plugin của Vite, cho bản build web, bản build ứng dụng và bản xem trước',

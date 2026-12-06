@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'Luôn đặt paths.config',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'Các đường dẫn tương đối được resolve từ file này. Không có nó, một bản build bắt đầu từ thư mục khác sẽ tìm mã nguồn của bạn sai chỗ.',
-    'Identity and dependencies': 'Định danh và dependency',
+    'Identity and extensions': 'Danh tính và extension',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Đặt tên cho đầu ra (`lib<name>.a`) và thư mục trình duyệt `/opfs/<name>/`.',
     'your package name': 'tên package của bạn',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'Cấu hình của các package khác, mỗi cấu hình được import từ một biến thể nền tảng như `@crossbind/port-*-wasm/crossbind.config.js`, một cho mỗi nền tảng bạn build. Dependency của chúng cũng được kéo theo, và một dependency đa luồng sẽ khiến bản build của bạn là `mt` ([Thread và worker](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'Những gì dự án lấy từ bên ngoài npm: `packages.cargo` chứa các crate mà `cargo:` import (tên crate và đặc tả dependency của Cargo), `packages.conan` chứa các package mà `conan:` import. Xem [Rust](/guide/rust/) và [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Thư viện, nguồn package, ngôn ngữ và các extension của một ứng dụng, mỗi thứ là `crossbind.extension.js` của package tương ứng được gọi với các tùy chọn của nó, được `crossbind add` cài và khai báo. Các thư viện riêng của một thư viện đi kèm theo, và một thư viện đa luồng khiến bản build của bạn thành `mt` ([Thread và worker](/guide/threading/#mt)). `cargo({ … })` chứa các crate mà `cargo:` import và `conan({ … })` chứa các package mà `conan:` import: xem [Rust](/guide/rust/) và [Conan](/guide/conan/).',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'Một thư viện build lại từ mã nguồn với flag khác, cùng các thư viện và extension bị bỏ đi, chỉ được đọc trong dự án đang build: xem [Build lại từ mã nguồn](/guide/libraries/#rebuild).',
     Paths: 'Đường dẫn',
     'Always `import.meta.url`.': 'Luôn là `import.meta.url`.',
     'The project root.': 'Thư mục gốc của dự án.',
@@ -42,19 +42,16 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Cách dùng phổ biến nhất của nó, phát hành file dữ liệu, có trang riêng: [File dữ liệu](/guide/assets/).',
     App: 'Ứng dụng',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` mô tả một ứng dụng (`target: { runtimeEnv: 'app' }`): tên, id, biểu tượng và cửa sổ của nó, các liên kết mở nó, lý do nó đưa ra khi xin quyền dùng thiết bị, và các bản cập nhật của nó. [Ứng dụng](/guide/apps/#config) liệt kê mọi key. `extensions` liệt kê các extension của ứng dụng, mỗi extension lấy từ `crossbind.extension.js` trong package của nó.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` mô tả một ứng dụng (`target: { runtimeEnv: 'app' }`): tên, id, biểu tượng và cửa sổ, các liên kết mở nó và lý do nó đưa ra cho các thiết bị. [Ứng dụng](/guide/apps/#config) liệt kê mọi khóa. `extensions` cũng liệt kê các extension của ứng dụng, mỗi extension được gọi với tùy chọn của nó, như `updater({ url, publicKey })`.",
     Export: 'Export',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` chỉ quan trọng khi bạn phát hành một package: nó mô tả những gì người dùng package nhận được.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` cho C và C++, hoặc `'cargo'` cho một crate Rust được build theo từng nền tảng.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': 'Chỉ cho `cargo`: thư mục chứa `Cargo.toml`.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "`'cmake'` cho C và C++. Thay vào đó, một crate Rust khai báo `rust({ crate: '.' })` trong `extensions` của nó ([Phát hành package](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.':
         'Tên gốc của các file `.a` mà bản build tạo ra, một cho mỗi mục.',
     'The include and library folder names inside `dist`.': 'Tên thư mục include và thư mục thư viện bên trong `dist`.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'Các class `Vec<T>` bổ sung cần cung cấp mà không phải sửa mã nguồn Rust.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'Link nguyên mọi archive thay vì bỏ phần code không dùng. Chỉ dùng khi các thành phần tự đăng ký từ các static initializer.',
     'TypeScript output': 'Đầu ra TypeScript',

@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'Setze immer paths.config',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'Relative Pfade werden von dieser Datei aus aufgelöst. Ohne diesen Wert sucht ein Build, der aus einem anderen Ordner gestartet wird, deinen Quellcode am falschen Ort.',
-    'Identity and dependencies': 'Identität und Abhängigkeiten',
+    'Identity and extensions': 'Identität und Erweiterungen',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Benennt die Ausgabe (`lib<name>.a`) und den Browserordner `/opfs/<name>/`.',
     'your package name': 'dein Paketname',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'Die Konfigurationen anderer Pakete, jede aus einer Plattformvariante importiert, etwa `@crossbind/port-*-wasm/crossbind.config.js`, eine je Plattform, für die du baust. Ihre eigenen Abhängigkeiten kommen mit, und eine mit mehreren Threads macht deinen Build zu `mt` ([Threads und Worker](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'Was das Projekt von außerhalb von npm bezieht: `packages.cargo` enthält die Crates, die `cargo:` importiert (Crate-Name und Cargo-Abhängigkeitsangabe), `packages.conan` die Pakete, die `conan:` importiert. Siehe [Rust](/guide/rust/) und [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Bibliotheken, Paketquellen, Sprachen und die Erweiterungen einer App, jeweils die `crossbind.extension.js` ihres Pakets, mit ihren Optionen aufgerufen, die `crossbind add` installiert und listet. Die eigenen Bibliotheken einer Bibliothek kommen mit, und eine multithreaded macht Ihren Build `mt` ([Threads und Worker](/guide/threading/#mt)). `cargo({ … })` enthält die Crates, die `cargo:` importiert, und `conan({ … })` die Pakete, die `conan:` importiert: siehe [Rust](/guide/rust/) und [Conan](/guide/conan/).',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'Eine Bibliothek, die mit anderen Flags aus dem Quellcode neu gebaut wird, und die weggelassenen Bibliotheken und Erweiterungen, nur im gebauten Projekt gelesen: siehe [Aus dem Quellcode neu bauen](/guide/libraries/#rebuild).',
     Paths: 'Pfade',
     'Always `import.meta.url`.': 'Immer `import.meta.url`.',
     'The project root.': 'Das Stammverzeichnis des Projekts.',
@@ -42,19 +42,16 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Sein häufigster Einsatz, das Ausliefern von Datendateien, hat eine eigene Seite: [Datendateien](/guide/assets/).',
     App: 'App',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` beschreibt eine App (`target: { runtimeEnv: 'app' }`): ihren Namen, ihre ID, ihr Symbol und Fenster, die Links, die sie öffnen, die Begründungen, die sie für Gerätezugriffe angibt, und ihre Updates. [Apps](/guide/apps/#config) listet jeden Schlüssel auf. `extensions` listet die Erweiterungen der App auf, jede aus der `crossbind.extension.js` ihres Pakets.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` beschreibt eine App (`target: { runtimeEnv: 'app' }`): ihren Namen, ihre ID, ihr Symbol und ihr Fenster, die Links, die sie öffnen, und die Gründe, die sie für Geräte angibt. [Apps](/guide/apps/#config) listet jeden Schlüssel. `extensions` listet auch die Erweiterungen der App, jede mit ihren Optionen aufgerufen, wie `updater({ url, publicKey })`.",
     Export: 'Export',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` zählt nur, wenn du ein Paket veröffentlichst: Es beschreibt, was dessen Nutzer erhalten.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` für C und C++ oder `'cargo'` für ein Rust-Crate, das je Plattform gebaut wird.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': 'Nur `cargo`: der Ordner, der `Cargo.toml` enthält.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "`'cmake'` für C und C++. Ein Rust-Crate listet stattdessen `rust({ crate: '.' })` in seinen `extensions` ([Pakete veröffentlichen](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.':
         'Die Basisnamen der `.a`-Dateien, die der Build erzeugt, einer je Eintrag.',
     'The include and library folder names inside `dist`.': 'Die Namen der Include- und Bibliotheksordner in `dist`.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'Zusätzliche `Vec<T>`-Klassen, die verfügbar gemacht werden, ohne den Rust-Quellcode anzufassen.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'Linkt jedes Archiv vollständig, statt ungenutzten Code zu entfernen. Nutze es nur, wenn sich Member aus statischen Initialisierern selbst registrieren.',
     'TypeScript output': 'TypeScript-Ausgabe',

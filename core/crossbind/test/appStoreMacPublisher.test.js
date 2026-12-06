@@ -114,8 +114,7 @@ afterEach(() => {
 
 describe("App Store Connect's publisher of a macOS app", () => {
     test("builds the app sandboxed, without its updater or installers, for macOS 13 or the app's later minimum", () => {
-        const store = { updater: null, installers: [] };
-        expect(publisher.build(apiOf().api)).toEqual({ app: { ...store, macos: { sandbox: true, minimumVersion: '13.0' } } });
+        expect(publisher.build(apiOf().api)).toEqual({ without: ['updater'], app: { installers: [], macos: { sandbox: true, minimumVersion: '13.0' } } });
         expect(publisher.build(apiOf({ macos: { minimumVersion: '14.2' } }).api).app.macos.minimumVersion).toBe('14.2');
         expect(publisher.build(apiOf({ macos: { minimumVersion: '12.0' } }).api).app.macos.minimumVersion).toBe('13.0');
         expect(publisher.build({ platform: 'ios' })).toBeNull();

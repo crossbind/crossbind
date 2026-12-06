@@ -40,12 +40,12 @@ export default {
         '**الملفات:** مربعات حوار الفتح والرسائل في كل مكان، ومربعات حوار الحفظ على سطح المكتب، ومجلدات البيانات وذاكرة التخزين المؤقت والسجلات الخاصة بالتطبيق.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**مكان التشغيل:** يخبر `device` الصفحة عند بدئها بمنصتها، ومعماريتها، وما إذا كان الجهاز هاتفًا أو جهازًا لوحيًا أو جهاز سطح مكتب، وإصدار النظام.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**واجهة النظام (shell):** فتح رابط في المتصفح الافتراضي، وفتح ملف في تطبيقه الافتراضي حيث يسمح `app.openPath` بذلك، وإظهار ملف في مجلده، ونقل ملف إلى سلة المحذوفات.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**واجهة النظام (shell):** فتح رابط في المتصفح الافتراضي، وفتح ملف في تطبيقه الافتراضي حيث يسمح `shell({ openPath })` بذلك، وإظهار ملف في مجلده، ونقل ملف إلى سلة المحذوفات.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**القوائم وأيقونة علبة النظام والإشعارات** على سطح المكتب. وتصل النقرات عليها إلى الصفحة كأحداث، وكذلك الأحداث التي يطلقها كود C++\u200e في التطبيق.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**الروابط والمثيل الواحد:** يفتح `app.urlSchemes` التطبيق من روابطه الخاصة، ويسلّم `app.singleInstance` التشغيل الثاني إلى التطبيق الذي يعمل.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**الروابط والمثيل الواحد:** يفتح `app.urlSchemes` التطبيق من روابطه الخاصة، ويسلّم `instance({ single: true })` التشغيل الثاني إلى التطبيق الذي يعمل.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**الأجهزة:** تصل الكاميرا والميكروفون والموقع إلى الصفحة عبر واجهات الويب البرمجية نفسها، بعد أن يذكر `app.permissions` سبب كل منها.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -71,18 +71,14 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'الفئة التي تسرد قوائم macOS و Linux التطبيق تحتها، والسطر الذي تعرضه لوحة «حول» الخاصة به.',
     'The schemes whose links open the app.': 'مخططات URL التي تفتح روابطها التطبيق.',
-    'Hands a second launch to the app that runs.': 'يسلّم التشغيل الثاني إلى التطبيق الذي يعمل.',
     'The reason the app gives for the camera, the microphone and the location.':
         'السبب الذي يذكره التطبيق لاستخدام الكاميرا والميكروفون والموقع.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'الأماكن التي يُسمح فيها للدالة `shell.openPath` في الصفحة بفتح الملفات: `data` و `cache` و `logs` (مجلدات التطبيق)، و `picked` (ما اختير في مربع حوار).',
-    nowhere: 'لا مكان',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'المكان الذي يجد فيه تطبيق سطح المكتب تحديثاته، والمفتاح العام الذي يتحقق منها.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "توضع خيارات الملحق في استدعائه داخل `extensions`: يُبقي `instance({ single: true })` تطبيق سطح المكتب على نسخة واحدة، ويحدد `shell({ openPath: ['data', 'picked'] })` أين يمكن لـ `shell.openPath` في الصفحة فتح الملفات، ويحدد `updater({ url, publicKey })` أين يجد تطبيق سطح المكتب تحديثاته.",
     'The Apple team that signs an iOS app.': 'فريق Apple الذي يوقّع تطبيق iOS.',
     Distribute: 'التوزيع',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        'يكتب `crossbind app build` بجوار تطبيق سطح المكتب ما يثبّته، ويبني `crossbind app upload <store>` التطبيق ويرسله إلى من يختبرونه في المتجر: `app-store` إلى App Store Connect و TestFlight، و `google-play` إلى مسار اختبار في Google Play، و `github` يرسل مثبِّتات تطبيق سطح المكتب وتحديثه إلى مسودة إصدار GitHub؛ ثم يطرحه `crossbind app release <store>` للجميع. ولكل منها صفحته:',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        'يكتب `crossbind app build` بجانب تطبيق سطح المكتب ما يثبّته، ويبني `crossbind app upload <store>` التطبيق ويرسله إلى مختبري المتجر: `app-store` إلى App Store Connect و TestFlight، و `google-play` إلى مسار اختبار في Google Play، و `github` مثبِّتات تطبيق سطح المكتب وتحديثه إلى مسودة إصدار GitHub؛ ثم يطرحه `crossbind app release <store>` للجميع. ويضيف `crossbind add @crossbind/extension-<store>` متجرًا إلى التطبيق. ولكل منها صفحته:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[المثبِّتات والتوقيع](/guide/installers/): صورة القرص، وحزمة Debian، وبرنامج الإعداد، والمفاتيح التي توقّع تطبيق macOS أو Windows.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

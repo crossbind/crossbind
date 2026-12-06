@@ -8,16 +8,16 @@ export default {
     Setup: '설정',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         '기본 Docker 러너를 쓰면 웹, Android, Linux, Windows용 빌드에는 컴퓨터에 Rust가 필요 없습니다. cargo는 툴체인 이미지 안에서 실행됩니다. iOS와 macOS 빌드는 `RUNNER=LOCAL`에서의 모든 빌드처럼 Mac에서 cargo를 실행하므로 `cargo`와 플랫폼 타깃이 필요합니다. 바뀌지 않은 코드는 다시 빌드되지 않습니다.',
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        '바인딩 계층은 개발 의존성 하나입니다. Vite, Rollup, Webpack, React Native 플러그인이 이미 이를 가져오므로 대부분의 프로젝트에는 이미 있습니다.',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'Rust 확장은 패키지 하나이며, `crossbind add`가 설치하고 설정에 나열합니다.',
     'Two limits': '두 가지 제한',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'`는 Rust를 건너뜁니다. 아직 `wasm32-wasip3` Rust 타깃이 없기 때문입니다. 그리고 `RUNNER=LOCAL`에서 wasm `mt` 런타임에는 atomics를 켜고 빌드한 std가 필요합니다. 고정된 `rustc`를 쓰면 crossbind가 이를 내려받고, 다른 버전을 쓰면 nightly에서 std를 다시 빌드하므로 `rustup toolchain install nightly --component rust-src`를 한 번 실행해야 합니다.",
     'Import a .rs file': '.rs 파일 가져오기',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         '`src/native`의 C++ 옆에 Rust를 작성하고 헤더 파일처럼 가져오세요.',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        '브리지는 그 파일의 공개 항목을 읽습니다. 파일이 쓰는 크레이트는 `crossbind.config.js`의 `packages.cargo`에 넣습니다. 크레이트를 바로 가져올 때 쓰는 것과 같은 맵입니다([crates.io](/guide/crates-io/)).',
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        '브리지는 그 파일의 공개 항목을 읽습니다. 파일이 쓰는 크레이트는 `cargo({ … })`에 적습니다. 이 호출이 Rust를 함께 가져오며, 크레이트를 직접 가져오게 해 주는 것과 같은 호출입니다([crates.io](/guide/crates-io/)).',
     'What plain Rust maps to': '일반 Rust가 대응되는 것',
     JavaScript: 'JavaScript',
     '`struct` + `impl` methods': '`struct` + `impl` 메서드',

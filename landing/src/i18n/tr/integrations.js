@@ -43,10 +43,10 @@ export default {
     'Package registries': 'Paket kayıt depoları',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'crossbind portları: sabitlenmiş upstream kaynaklarından önceden derlenmiş {count} C ve C++ kütüphanesi',
-    'Crates declared in `packages.cargo` and imported with `cargo:`':
-        "`packages.cargo` içinde bildirilen ve `cargo:` ile içe aktarılan crate'ler",
-    'Packages declared in `packages.conan`, built from source for each target':
-        '`packages.conan` içinde bildirilen, her hedef için kaynaktan derlenen paketler',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`':
+        "`cargo({ … })` içinde bildirilen ve `cargo:` ile içe aktarılan crate'ler",
+    'Packages declared in `conan({ … })`, built from source for each target':
+        '`conan({ … })` içinde bildirilen, her hedef için kaynaktan derlenen paketler',
     'Coding agents': 'Kodlama ajanları',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         'Bir kodlama ajanına uygunluğu denetlemeyi, entegrasyonu seçmeyi ve derlemeyi doğrulamayı öğretir',

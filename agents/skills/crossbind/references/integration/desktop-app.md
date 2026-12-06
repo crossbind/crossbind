@@ -31,9 +31,9 @@ now.
    script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. With Rollup, Rolldown, esbuild and
    Bun, `crossbind app dev` serves the page itself.
 4. Write the page as for a worker-backed web build: `await initNative()`, then await every call. A function passed to
-   the module runs in the page later, without an answer for native code. What the app's host does, the file and
-   message dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the
-   system's notifications, the later launches of an app that `app.singleInstance` keeps to one instance, the links of
+   the module runs in the page later, without an answer for native code. What the app's host does, the file and message
+   dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the system's
+   notifications, the later launches of an app that `instance({ single })` keeps to one instance, the links of
    `app.urlSchemes` and the events of the app's C++, the page imports from `crossbind/app` after `initNative()`; the C++
    includes the folders and quitting from `<crossbind/app.h>`, calls the rest by name with `<crossbind/extension.h>`'s
    `invoke()`, and emits the events. A page that lays itself out by device reads `device.formFactor` from
@@ -46,10 +46,11 @@ now.
    `crossbind config set APPLE_API_KEY` and `APPLE_API_ISSUER` keep on your Mac instead: the build then signs the app
    and Apple notarizes it. A Windows app is signed with `CROSSBIND_WINDOWS_SIGNING_STORETYPE` and the key it
    names, as `docs/api/app.md` tells.
-6. For a desktop app that updates itself, run `pnpm crossbind app key updater`: its public key goes in
-   `crossbind.config.js` with the address of the updates (`app: { updater: { url, publicKey } }`), its private key in
-   `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built. The build then writes each app's signed update beside it, to
-   upload where `url` points, and the page calls `updater.check()` and `updater.install()` from `crossbind/app`.
+6. For a desktop app that updates itself, run `pnpm crossbind add @crossbind/extension-updater` and
+   `pnpm crossbind app key updater`: its public key goes in `crossbind.config.js` with the address of the updates
+   (`updater({ url, publicKey })`), its private key in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built. The
+   build then writes each app's signed update beside it, to upload where `url` points, and the page calls
+   `updater.check()` and `updater.install()` from `@crossbind/extension-updater/page`.
 7. For iOS, add `-p ios`: `crossbind app dev -p ios` opens the app in the Simulator, `crossbind app dev -p ios
    --device` on the iPhone or iPad connected, and `crossbind app build -p ios` writes the Xcode project
    `dist/<name>-ios/`. A device takes the app's Apple team in `crossbind.config.js` (`app: { team }`), a free Personal
@@ -81,7 +82,7 @@ now.
 - With `CROSSBIND_APP_CONSOLE=1`, running `dist/<name>.app/Contents/MacOS/<name>` prints what the page logs.
 - With `CROSSBIND_UPDATER_PRIVATE_KEY` set, the build also writes `dist/<name>-<platform>-<arch>.update.json` beside
   the update's file, and an app of an older version finds it with `updater.check()` once both are where its
-  `app.updater.url` points.
+  `updater()`'s `url` points.
 - `crossbind licenses -e app --notices` writes the notices to ship with the app; `--platform linux`, `win32`, `ios` or
   `android` adds what that platform's app carries.
 
@@ -89,18 +90,18 @@ now.
 
 - A project with `target: { runtimeEnv: 'app' }` makes the app with the tool's own build too, as `vite build`, and so
   no website: leave it out to keep both.
-- The app loads another origin only when `app.navigation.load` lists it; other links the user follows open in the
+- The app loads another origin only when `pageNavigation({ load })` lists it; other links the user follows open in the
   default browser, and any other navigation is refused. Embed no third-party page in an iframe.
 - A site rendered on a server at each request, as Next.js's dynamic pages and routes, or one whose source you do not
   have, cannot be the app's page: the app carries its page and runs no server. A Next site is the app's page as
-  `next build` exports it. For native code, make the page a client-rendered
-  page that takes its data from an API. To show a deployed site as it is, list its origin in
-  `app.navigation.load` (`app: { navigation: { load: ['https://example.com'] } }`) and open it from the app's own page
-  with `location.href`: it loads in the app but reaches none of its functions, dialogs or devices, and a store may turn
-  down an app that only shows a website.
-- The page's `shell.openPath` opens nothing until `app.openPath` lists where it may, and its `shell.revealInFolder`
-  and `shell.trash` refuse a path outside the app's folders that no dialog picked during this run, `shell.trash` one of
-  the folders as well; the C++ reaches any path with `<crossbind/extension.h>`'s `invoke()`.
+  `next build` exports it. For native code, make the page a client-rendered page that takes its data from an API. To
+  show a deployed site as it is, list its origin in `pageNavigation({ load: ['https://example.com'] })`, which
+  `crossbind add @crossbind/extension-page-navigation` lists, and open it from the app's own page with `location.href`:
+  it loads in the app but reaches none of its functions, dialogs or devices, and a store may turn down an app that only
+  shows a website.
+- The page's `shell.openPath` opens nothing until `shell({ openPath })` lists where it may, and its
+  `shell.revealInFolder` and `shell.trash` refuse a path outside the app's folders that no dialog picked during this
+  run, `shell.trash` one of the folders as well; the C++ reaches any path with `<crossbind/extension.h>`'s `invoke()`.
 - `crossbind app dev` and `crossbind app build` make the app of the machine they run on, macOS, Linux or Windows,
   unless `-p` names another; `crossbind app build -p linux` builds the Linux app on a Mac too, but its development
   session runs on Linux alone. A Linux app needs Docker to build and WebKitGTK 4.1 (2.40 or later) to run.

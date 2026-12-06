@@ -2,10 +2,17 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Korean from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        '페이지가 설정하고 이어 가는 사용자 활동을 위한 iOS와 macOS의 Handoff.',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         '시스템 클립보드의 텍스트. 시스템이 앱에 허용할 때마다 읽고 씁니다.',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'crossbind 확장: React Native와 Expo 앱의 네이티브 모듈, 빌드, Expo 설정의 "plugins": ["crossbind"].',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'crossbind React Native 확장의 iOS pod: 앱의 JavaScript 런타임에 crossbind 바인딩을 설치하는 모듈.',
+    "Puts a desktop app's installers and update on a GitHub release.": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다.',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Android 번들을 초안이나 단계적 출시로 Google Play 트랙에 보냅니다.',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Partner Center의 제출 API로 Windows 앱의 MSIX 패키지와 스토어 등록정보를 Microsoft Store에 보냅니다.',
+    "The quick actions of a phone app's icon.": '휴대폰 앱 아이콘의 빠른 동작.',
+    "A desktop app's own updates, each checked against its Ed25519 signature.": '각각 Ed25519 서명으로 확인하는 데스크톱 앱 자체의 업데이트.',
 };

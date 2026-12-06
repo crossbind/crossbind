@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'あるいは、`page-*` 以外の既定の拡張機能の名前を拡張機能に付けると、警告とともにその既定の拡張機能の場所全体を引き継ぎます。ストアやインストーラーを置き換えるには、この方法で `google-play`、`dmg` などの名前の拡張機能を使います。',
     'Leave one out': '除外する',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app.updater` と並ぶ `without: ['updater']` はエラーです。一部のインストーラーだけを実行するには、`app.installers` に挙げます。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app.urlSchemes` と並ぶ `without: ['links']` はエラーです。一部のインストーラーだけを実行するには、`app.installers` に挙げます。",
     'Write one': '作成する',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'テンプレートは上の拡張機能で、名前を変えればすぐ使えます。[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) は、名前を付けるところから公開までを案内します。ほかの人が[見つけられる](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)ように、npm のキーワード `crossbind-extension` を付けて公開してください。',
@@ -46,8 +46,8 @@ export default {
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '追加は最新のバージョンを上げ、古いバージョン向けに書かれた拡張機能は引き続きビルドできます。破壊的変更は最も古いバージョンも上げます。crossbind 2.0.0 までは、リリースノートで破壊的変更と明記したうえで、どのリリースでも入る可能性があります。2.0.0 以降はメジャーバージョンでのみ入ります。',
     'Good to know': '知っておくと便利なこと',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**一部は求められたときだけ入る。** アップデーターと、`links` や `files` のようにアプリを開くものは、設定が求めない限りビルドに入りません。',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**一部は求められたときだけ入ります。** `links` や `files` のようにアプリを開くものは設定が求めない限りビルドに入らず、アップデーター、ストア、クイックアクション、Handoff は追加したときにだけ入ります。',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         '**ホストに残るもの。** ウィンドウ、アプリのフォルダー、終了、イベント、名前による呼び出し、リンクとファイルの所有者への引き渡し。ページが受け取るのは `crossbind/app/core` で、どの拡張機能もその上に構築されます。',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

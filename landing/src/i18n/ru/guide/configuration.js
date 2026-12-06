@@ -9,14 +9,14 @@ export default {
     'Always set paths.config': 'Всегда задавайте paths.config',
     'Relative paths resolve from this file. Without it, a build started from another folder looks for your sources in the wrong place.':
         'Относительные пути разрешаются от этого файла. Без него сборка, запущенная из другой папки, ищет ваши исходники не там.',
-    'Identity and dependencies': 'Имя и зависимости',
+    'Identity and extensions': 'Идентификация и расширения',
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Называет результат (`lib<name>.a`) и папку браузера `/opfs/<name>/`.',
     'your package name': 'имя вашего пакета',
-    "Other packages' configs, each imported from a platform variant such as `@crossbind/port-*-wasm/crossbind.config.js`, one per platform you build. Their own dependencies come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)).":
-        'Конфигурации других пакетов, каждая импортируется из платформенного варианта, например `@crossbind/port-*-wasm/crossbind.config.js`, по одной на каждую платформу, под которую вы собираете. Их собственные зависимости подтягиваются, а многопоточная зависимость делает вашу сборку `mt` ([Потоки и worker](/guide/threading/#mt)).',
-    'What the project takes from outside npm: `packages.cargo` holds the crates `cargo:` imports (crate name and Cargo dependency spec), `packages.conan` the packages `conan:` imports. See [Rust](/guide/rust/) and [Conan](/guide/conan/).':
-        'Что проект берёт не из npm: `packages.cargo` содержит крейты, которые импортирует `cargo:` (имя крейта и спецификация зависимости Cargo), `packages.conan`\u00a0— пакеты, которые импортирует `conan:`. См. [Rust](/guide/rust/) и [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Библиотеки, источники пакетов, языки и расширения приложения — каждое как `crossbind.extension.js` своего пакета, вызванный с его опциями, который `crossbind add` устанавливает и добавляет в список. Собственные библиотеки библиотеки приходят вместе с ней, а многопоточная делает вашу сборку `mt` ([Потоки и worker](/guide/threading/#mt)). `cargo({ … })` содержит крейты, которые импортирует `cargo:`, а `conan({ … })` — пакеты, которые импортирует `conan:`: см. [Rust](/guide/rust/) и [Conan](/guide/conan/).',
+    'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
+        'Библиотека, пересобранная из исходников с другими флагами, а также исключённые библиотеки и расширения читаются только в собираемом проекте: см. [Пересборка из исходников](/guide/libraries/#rebuild).',
     Paths: 'Пути',
     'Always `import.meta.url`.': 'Всегда `import.meta.url`.',
     'The project root.': 'Корень проекта.',
@@ -41,19 +41,16 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Её самому частому применению, поставке файлов данных, посвящена отдельная страница: [Файлы данных](/guide/assets/).',
     App: 'Приложение',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it, the reasons it gives for devices, and its updates. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions, each from its package's `crossbind.extension.js`.":
-        "`app` описывает приложение (`target: { runtimeEnv: 'app' }`): его имя, идентификатор, значок и окно, ссылки, которые его открывают, причины, которые оно указывает для доступа к устройствам, и его обновления. Все ключи перечислены в разделе [Приложения](/guide/apps/#config). `extensions` перечисляет расширения приложения, каждое из `crossbind.extension.js` своего пакета.",
+    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app` описывает приложение (`target: { runtimeEnv: 'app' }`): его имя, id, значок и окно, ссылки, которые его открывают, и причины, которые оно указывает для доступа к устройствам. [Приложения](/guide/apps/#config) перечисляют каждый ключ. `extensions` перечисляет и расширения приложения, каждое вызванное со своими опциями, например `updater({ url, publicKey })`.",
     Export: 'Экспорт',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` важен только при публикации пакета: он описывает, что получают его пользователи.',
-    "`'cmake'` for C and C++, or `'cargo'` for a Rust crate built per platform.":
-        "`'cmake'` для C и C++ или `'cargo'` для крейта Rust, собираемого под каждую платформу.",
-    '`cargo` only: the folder that holds `Cargo.toml`.': 'Только `cargo`: папка, в которой лежит `Cargo.toml`.',
+    "`'cmake'` for C and C++. A Rust crate lists `rust({ crate: '.' })` in its `extensions` instead ([Publishing](/guide/publishing/#rust)).":
+        "`'cmake'` для C и C++. Крейт Rust вместо этого указывает `rust({ crate: '.' })` в своих `extensions` ([Публикация пакетов](/guide/publishing/#rust)).",
     'The `.a` basenames the build makes, one per entry.':
         'Базовые имена файлов `.a`, которые создаёт сборка, по одному на запись.',
     'The include and library folder names inside `dist`.': 'Имена папок include и библиотек внутри `dist`.',
-    'Extra `Vec<T>` classes to expose without touching the Rust source.':
-        'Дополнительные классы `Vec<T>`, которые нужно открыть, не трогая исходники Rust.',
     'Links every archive whole instead of dropping unused code. Use it only when members register themselves from static initializers.':
         'Линкует каждый архив целиком, не отбрасывая неиспользуемый код. Используйте только тогда, когда члены регистрируют себя из статических инициализаторов.',
     'TypeScript output': 'Результат для TypeScript',

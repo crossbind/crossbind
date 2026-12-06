@@ -15,8 +15,7 @@ export default {
     'deletes the dependencies built from source': 'ソースからビルドした依存関係を削除する',
     'manages the toolchain containers': 'ツールチェーンのコンテナーを管理する',
     'starts, removes or scaffolds build runners': 'ビルドのランナーを起動、削除、または生成する',
-    'checks this machine and the project for what a build needs':
-        'ビルドに必要なものがこのマシンとプロジェクトにそろっているかをチェックする',
+    'checks this machine and the project for what a build needs': 'ビルドに必要なものがこのマシンとプロジェクトにそろっているかをチェックする',
     'your crossbind cloud account': 'crossbind cloud のアカウント',
     'the machine settings in `~/.crossbind/config.json`': '`~/.crossbind/config.json` のマシンの設定',
     'Run it from a package script or with `npx crossbind`. `doctor`, `login`, `logout`, `usage`, `account`, `config` and `--version` (`-V`) work anywhere; the other commands need a project in the current folder. `--help` after a command lists its options. Set `DEBUG=1` to see the whole error of a failure.':
@@ -39,8 +38,8 @@ export default {
     'Builds `all` dependencies, or the ones named (comma-separated), from source into `.crossbind/deps/`. `CROSSBIND_REBUILD_DEPS` does the same.':
         '`all` の依存関係、または指定したもの（コンマ区切り）を、ソースから `.crossbind/deps/` にビルドします。`CROSSBIND_REBUILD_DEPS` も同じことをします。',
     'the prebuilt dependencies': 'ビルド済みの依存関係',
-    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this. Rust without a bundler needs `@crossbind/core-embind-rust` in the app's dependencies.":
-        'アプリの JavaScript がインポートするものも `browser` モジュールにバインドし、プレイグラウンドのように自分でインポートを解決するページのために `browser/imports.json` を書き出します。バンドラーを使う場合は、プラグインがこれを行います。バンドラーなしで Rust を使うには、アプリの依存関係に `@crossbind/core-embind-rust` が必要です。',
+    "Also binds what the app's JavaScript imports into a `browser` module and writes `browser/imports.json`, for a page that resolves its imports itself, as the playground does. With a bundler, the plugin does this.":
+        'アプリの JavaScript がインポートするものを `browser` モジュールに JavaScript にバインドし、`browser/imports.json` を書き出します。playground のように、インポートを自分で解決するページ向けです。バンドラーを使う場合はプラグインがこれを行います。',
     'a `browser` module binds only the headers in `paths.native`': '`browser` モジュールは `paths.native` のヘッダーファイルだけをバインド',
     'A list option takes commas or repeats: `-p darwin,linux` or `-p darwin -p linux`. Not every combination exists: `android`, `ios` and the desktop platforms build `mt` only, `wasi` and `edge` are single-threaded, and `ios` and `darwin` build only on a Mac (elsewhere they are skipped).':
         'リストを取るオプションは、コンマ区切りでも繰り返しでも指定できます：`-p darwin,linux` または `-p darwin -p linux`。すべての組み合わせがあるわけではありません：`android`、`ios`、デスクトップのプラットフォームは `mt` でしかビルドせず、`wasi` と `edge` はシングルスレッドで、`ios` と `darwin` は Mac でしかビルドしません（ほかの場所ではスキップされます）。',
@@ -71,8 +70,8 @@ export default {
     'Opens an iOS app on the connected iPhone or iPad, or the one named, instead of the Simulator.':
         'iOS アプリを、Simulator の代わりに、接続した iPhone や iPad、または指定したデバイスで開きます。',
     'Builds the page and the host and writes the app to `dist/`.': 'ページとホストをビルドし、アプリを `dist/` に書き出します。',
-    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `app.updater.publicKey`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
-        'どの鍵がアプリに署名し、それぞれがどこに保存されているかを示します。`app key upload` はこのマシンの Google Play 用のアップロード鍵を作り、`app key updater` はデスクトップアプリのアップデート用の新しい鍵ペアを表示します：公開鍵は `app.updater.publicKey` 用、秘密鍵はアプリをビルドする場所の `CROSSBIND_UPDATER_PRIVATE_KEY` 用です。',
+    "Says which keys sign the app and where each is kept. `app key upload` makes this machine's upload key for Google Play; `app key updater` prints a new key pair for a desktop app's updates: the public key for `updater({ publicKey })`, the private key for `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built.":
+        'どの鍵がアプリに署名し、それぞれがどこに保存されているかを示します。`app key upload` はこのマシンの Google Play 用のアップロード鍵を作り、`app key updater` はデスクトップアプリのアップデート用の新しい鍵ペアを表示します：公開鍵は `updater({ publicKey })` 用、秘密鍵はアプリをビルドする場所の `CROSSBIND_UPDATER_PRIVATE_KEY` 用です。',
     "`app` runs the project's tool, with `crossbind()` in its config: Vite, Rsbuild, Rspack, webpack, Next.js, Rollup or Rolldown, or the command `app.build` names in `crossbind.config.js`, as an esbuild or Bun script. `-p` is `macos`, `linux`, `windows`, `ios` or `android`; without it, crossbind takes `CROSSBIND_APP_PLATFORM`, else this machine's desktop platform. The tool's own options, such as `--port` or `--mode`, pass through to it.":
         '`app` は、設定に `crossbind()` があるプロジェクトのツールを実行します：Vite、Rsbuild、Rspack、webpack、Next.js、Rollup、Rolldown、または esbuild や Bun のスクリプトのように `crossbind.config.js` の `app.build` が指定するコマンド。`-p` は `macos`、`linux`、`windows`、`ios`、`android` のいずれかで、指定しなければ crossbind は `CROSSBIND_APP_PLATFORM` を、それもなければこのマシンのデスクトップのプラットフォームを使います。`--port` や `--mode` のようなツール自身のオプションは、そのままツールに渡されます。',
     "What each platform's build writes is listed in [Apps](/guide/apps/#develop). `app build -p android` signs with this machine's debug key, or with the upload key `CROSSBIND_ANDROID_KEYSTORE`, `CROSSBIND_ANDROID_KEY_ALIAS` and `CROSSBIND_ANDROID_KEYSTORE_PASSWORD` name, and then also writes `dist/<name>-android.aab`, the bundle Google Play takes.":
@@ -80,8 +79,8 @@ export default {
     "**What it touches:** Linux, Windows and Android apps build in the pinned Docker images, so they need `RUNNER=DOCKER_RUN` or `DOCKER_EXEC`. Android's Gradle caches stay in `~/.crossbind/cache/android/` and its debug key in `~/.crossbind/android/`. An Android app opens through this machine's `adb`, which crossbind does not install. With `--device`, Xcode signs the app for its team with an account Xcode is signed in to, and registers the device with that team.":
         '**影響する範囲：** Linux、Windows、Android のアプリは固定した Docker イメージの中でビルドされるので、`RUNNER=DOCKER_RUN` か `DOCKER_EXEC` が必要です。Android の Gradle のキャッシュは `~/.crossbind/cache/android/` に、デバッグ鍵は `~/.crossbind/android/` に残ります。Android アプリはこのマシンの `adb` を通して開かれますが、crossbind はこれをインストールしません。`--device` を付けると、Xcode はサインインしているアカウントでチーム向けにアプリに署名し、デバイスをそのチームに登録します。',
     add: 'add',
-    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
-        '拡張機能のパッケージ（名前、`name@version`、またはパス）をプロジェクトのパッケージマネージャーでインストールし、`crossbind.config.js` の `extensions` に追加します。同じパッケージでもう一度実行しても何も変わりません。Windows では、名前やパスに空白、引用符、そのほかシェルが解釈する文字を含められません。',
+    "Installs an extension package (a name, `name@version` or a path) with your project's package manager and adds it to `extensions` in `crossbind.config.js`. A library comes with its packages for the platforms the project builds, or those `-p` names. Running it again for the same package changes nothing. On Windows, the name or path cannot hold spaces, quotes or other characters the shell reads.":
+        '拡張機能のパッケージ（名前、`name@version`、またはパス）をプロジェクトのパッケージマネージャーでインストールし、`crossbind.config.js` の `extensions` に追加します。ライブラリは、プロジェクトがビルドするプラットフォーム、または `-p` で指定したプラットフォーム向けのパッケージとともに入ります。同じパッケージで再実行しても何も変わりません。Windows では、名前やパスにスペース、引用符、その他シェルが解釈する文字を含められません。',
     licenses: 'licenses',
     'Prints each bundled native dependency with its SPDX license, native version and source URL, and marks the copyleft ones with `!`. It writes a file only when an option asks for one.':
         '同梱される各ネイティブの依存関係を、SPDX のライセンス、ネイティブのバージョン、ソースの URL とともに表示し、コピーレフトのものには `!` を付けます。ファイルを書き出すのは、オプションで求めた場合だけです。',

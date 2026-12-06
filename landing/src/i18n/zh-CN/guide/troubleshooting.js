@@ -9,8 +9,8 @@ export default {
     'A dependency is not built yet. Build the whole graph (`npm install && npm run build`), or that dependency first: a filtered build of one package skips its dependencies.':
         '某个依赖还没有构建。构建整个依赖图（`npm install && npm run build`），或者先构建该依赖：只筛选构建一个包时，会跳过它的依赖。',
     'undefined symbol: <name>': 'undefined symbol: <name>',
-    '**A missing dependency.** The package providing the symbol is not in `dependencies`: add it to both `crossbind.config.js` and `package.json`.':
-        '**缺少依赖。**提供该符号的包不在 `dependencies` 中：请把它同时添加到 `crossbind.config.js` 和 `package.json`。',
+    '**A missing library.** No library in `extensions` provides the symbol, or its package for this platform is not installed: `crossbind add` it, with `-p` for a platform the project does not build by default.':
+        '**缺少库。** `extensions` 中没有任何库提供该符号，或者它在该平台的包没有安装：用 `crossbind add` 添加它，对于项目默认不构建的平台加上 `-p`。',
     '**A symbol clash.** Two libraries export the same name (classically `iconv`). Rename one set with a `replaceList` entry in `crossbind.build.js`, or drop the duplicate archive with `targetSpecs[].specs.ignoreLibName`.':
         '**符号冲突。**两个库导出了同一个名称（典型的例子是 `iconv`）。用 `crossbind.build.js` 中的 `replaceList` 条目重命名其中一组，或用 `targetSpecs[].specs.ignoreLibName` 去掉重复的归档。',
     'cannot find -l<libname>': 'cannot find -l<libname>',

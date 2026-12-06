@@ -2,10 +2,19 @@
 // keyed by the English. Pages fill them into their own sentences, so a package published in a later release reads in
 // Japanese from the start; test/i18n.test.mjs holds them to the packages.
 export default {
+    'Handoff on iOS and macOS, for the user activities the page sets and continues.':
+        'ページが設定して引き継ぐユーザーアクティビティのための、iOS と macOS の Handoff。',
+    'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
+        'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロードします。',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'システムのクリップボードのテキストを、システムがアプリに許可するときに読み書きします。',
-    'Crossbind extension: React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config.':
-        'crossbind の拡張機能：React Native と Expo のアプリ向けです。ネイティブモジュール、ビルド、Expo の設定の "plugins": ["crossbind"] を扱います。',
-    "The iOS pod of crossbind's React Native extension: the module that installs crossbind's bindings in the app's JavaScript runtime.":
-        'crossbind の React Native 拡張機能の iOS 用 Pod：アプリの JavaScript ランタイムに crossbind のバインディングを組み込むモジュールです。',
+    "Puts a desktop app's installers and update on a GitHub release.":
+        'デスクトップアプリのインストーラーとアップデートを GitHub Release に配置します。',
+    'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
+        'Android のバンドルを、下書きまたは段階的公開として Google Play のトラックに送信。',
+    "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":
+        'Windows アプリの MSIX パッケージと掲載情報を、パートナーセンターの申請 API で Microsoft Store に送信。',
+    "The quick actions of a phone app's icon.": 'スマートフォンアプリのアイコンのクイックアクション。',
+    "A desktop app's own updates, each checked against its Ed25519 signature.":
+        'Ed25519 署名で毎回検証される、デスクトップアプリ自身のアップデート。',
 };

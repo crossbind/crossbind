@@ -74,8 +74,8 @@ export default defineConfig({ plugins: [crossbind()] });
   `<name>-android.debug` for a debug build. A release build packages it as `crossbind app build -p android` does.
 - `crossbind app key`: Says which keys sign the app and where each is kept: this machine's upload key, and each key an
   extension adds, as the updater's pair, which the two below make.
-- `crossbind app key updater`: Prints a new key pair for a desktop app's updates: the public key for
-  `app.updater.publicKey`, the private one for `CROSSBIND_UPDATER_PRIVATE_KEY` (see [Updates](#updates)).
+- `crossbind app key updater`: Prints a new key pair for a desktop app's updates: the public key for `updater()`'s
+  `publicKey`, the private one for `CROSSBIND_UPDATER_PRIVATE_KEY` (see [Updates](#updates)).
 - `crossbind app key upload`: Makes this machine's upload key, which signs an Android app's bundle for Google Play, and
   keeps its password in the system keychain; `--use <keystore>` takes a key you have instead (see [The upload
   key](#the-upload-key)).
@@ -87,7 +87,7 @@ export default defineConfig({ plugins: [crossbind()] });
   Xcode exports and Apple signs in the cloud with its installer package. Xcode numbers the builds, and `crossbind app
   upload -p ios` names the same store for the iOS app alone (see [Publishing](#publishing)).
 - `crossbind app upload github`: Builds the desktop app of `-p macos`, `linux` or `windows`, else of this machine, and
-  puts what installs it, and with `app.updater` its update, into the draft GitHub release of its version, `v<version>`
+  puts what installs it, and with `updater()` its update, into the draft GitHub release of its version, `v<version>`
   (see [GitHub Releases](#github-releases)).
 - `crossbind app upload microsoft-store`: Builds the Windows app's MSIX packages, x64 and arm64, and leaves them with
   the page `store/microsoft-store` holds in a new submission of the app, not submitted yet; the app's first goes up the
@@ -162,14 +162,16 @@ does for any build.
 
 A project that leaves `target.runtimeEnv` out builds by the command that runs it: `crossbind app dev` and
 `crossbind app build` make the app, and `vite` and `vite build` what a browser loads, with the native code as
-WebAssembly, as any web project of the Vite plugin. It lists a WebAssembly build of each dependency beside the native
-ones:
+WebAssembly, as any web project of the Vite plugin. Each library it lists links its WebAssembly package there and its
+native ones in the app, which `crossbind add` installs for the platforms the project builds:
 
 ```js
 // crossbind.config.js
+import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+
 export default {
     general: { name: 'my-app' },
-    dependencies: [wasm, android, darwin, ios, linux, win32],
+    extensions: [gdal()],
     paths: { config: import.meta.url },
 };
 ```
@@ -220,7 +222,7 @@ keys. A build for development keeps the right-click menu, for Inspect Element, a
 
 Its styles lose to any rule of the app's, as `.article { -webkit-user-select: text; user-select: text; }` selects text
 in an article again, and an app that names `maximum-scale` or `user-scalable` in its own viewport keeps its zoom.
-`app: { without: ['page-feel'] }` leaves all of it out.
+`without: ['page-feel']` leaves all of it out.
 
 ## The device
 
@@ -451,7 +453,8 @@ resampled from the PNG, so a small one blurs when enlarged.
   to close it and changes nothing. `/S` installs without a window. NSIS, in crossbind's windows image, builds it.
 - Windows, `zip`: `dist/<name>-win32-<arch>.zip`, the app's folder as signed.
 - Windows, `msix`: `dist/<name>-win32-<arch>.msix`, the app's MSIX package, which a build makes only where it is asked
-  for: with `app.windows.msix`, the identity the Microsoft Store gives the app, unsigned, as the Store signs it (see
+  for: with `msix({ name, publisher, publisherDisplayName })`, the identity the Microsoft Store gives the app, unsigned,
+  as the Store signs it (see
   [Microsoft Store](#microsoft-store)); or where `app.installers` names `msix`, handed out, named after the app's id and
   signed with the app's key, whose certificate's subject is its publisher, so that Windows installs it where that
   certificate is trusted. Windows 10 1809 and later install it for the user, with the app in the Start menu and the
@@ -549,18 +552,23 @@ downloads build a reputation, so the first downloads of a new certificate may st
 
 ## Updates
 
-A desktop app updates itself from where `app.updater` says, with updates the key it names has signed:
+A desktop app updates itself with `@crossbind/extension-updater`, which `crossbind add @crossbind/extension-updater`
+installs and lists, from where its call says, with updates the key it names has signed:
 
 ```js
-app: {
-    updater: {
-        url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
-        publicKey: '<what crossbind app key updater prints>',
-    },
-},
+import updater from '@crossbind/extension-updater/crossbind.extension.js';
+
+export default {
+    extensions: [
+        updater({
+            url: 'https://example.com/updates/<name>-{platform}-{arch}.update.json',
+            publicKey: '<what crossbind app key updater prints>',
+        }),
+    ],
+};
 ```
 
-`crossbind app key updater` makes the key pair. The public key goes in `app.updater.publicKey`; the private one goes in
+`crossbind app key updater` makes the key pair. The public key goes in `publicKey`; the private one goes in
 `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else, as whoever has it can sign an update the app
 installs. With it, `crossbind app build` writes each desktop app's update beside the app, signed with Ed25519:
 
@@ -570,12 +578,12 @@ installs. With it, `crossbind app build` writes each desktop app's update beside
   the app's `.tar.gz`, of its `tar-gz` installer; on Windows its setup program, of its `nsis` installer. A Linux or
   Windows app keeps that installer, as a build whose `app.installers` leaves it out stops, naming it.
 
-Both go where `app.updater.url` points, with `{platform}` as `darwin`, `linux` or `win32` and `{arch}` as `x64` or
+Both go where `url` points, with `{platform}` as `darwin`, `linux` or `win32` and `{arch}` as `x64` or
 `arm64`, and the file beside the manifest, as a GitHub release holds them (see [GitHub Releases](#github-releases)). The
 page asks for an update and installs it when it decides to, as once its user agrees; the host asks no one:
 
 ```js
-import { updater } from 'crossbind/app';
+import { updater } from '@crossbind/extension-updater/page';
 
 const update = await updater.check();
 if (update && confirm(`Install ${update.version}?`)) await updater.install();
@@ -610,17 +618,18 @@ C++ of an app calls the same with `<crossbind/extension.h>`'s `invoke("updater.c
 through its store, and a Windows app installed from its MSIX package as Windows installs a newer package, from the Store
 or from whoever handed it out: `updater.check()` and `updater.install()` reject there.
 
-An `app.updater.url` that is neither https nor http on localhost or names no manifest, a public key that is none or
-one anyone can forge signatures for, a package.json version that is not semver, and a private key that is not the
-public key's pair stop `crossbind app build` before anything compiles. The host's updater, which a desktop app with
-`app.updater` alone has, checks signatures with Monocypher, which it compiles in.
+A `url` that is neither https nor http on localhost or names no manifest, a public key that is none or one anyone can
+forge signatures for, a package.json version that is not semver, and a private key that is not the public key's pair
+stop `crossbind app build` before anything compiles. The updater, which a desktop app that lists it alone has, checks
+signatures with Monocypher, which it compiles in.
 
 ## The app's functions
 
 The page imports what the app's host and crossbind's own extensions do for it from `crossbind/app`, which an app's bundler
 plugin takes from `@crossbind/core-app-host`; a TypeScript page reads its types with
-`/// <reference types="@crossbind/core-app-host/app" />`. `app.without` leaves out those of the extensions an app does not
-want, as [extensions.md](./extensions.md#the-hosts-own-extensions) says. The app's C++ reaches the app's folders and
+`/// <reference types="@crossbind/core-app-host/app" />`. `without` leaves out those of the extensions an app does not
+want, as [extensions.md](./extensions.md#the-hosts-own-extensions) says, and the functions of an extension an app adds,
+as the updater's, come from its package's `page`. The app's C++ reaches the app's folders and
 quitting through `<crossbind/app.h>`, which an app's own code finds as it builds, with `CROSSBIND_APP` defined, and an
 extension's functions by their names, with `<crossbind/extension.h>`'s `invoke()`, where they reach any path:
 
@@ -668,9 +677,6 @@ std::string databasePath() { return crossbind::app::paths().data + "/notes.sqlit
   [Files](#files) tells; the page alone.
 - `app.launchArgs()` (every platform): `{ args, cwd }`, the launch that started the app, as [One
   instance](#one-instance) tells, empty on a phone; the page alone.
-- `app.setUserActivity({ type, userInfo, webpageUrl })` (macOS, iOS): Makes a user activity of `app.activityTypes` the
-  app's current one, which its user's other devices continue, as [User activities](#user-activities) tells, or none with
-  `null`; iOS, macOS and the page alone.
 - `menu.set(menus)` (desktop): Sets the menus of the page's window, whose clicks are the event `menu` its page hears;
   the page alone.
 - `menu.popup(items, { x, y })` (desktop): Opens a menu at the page's point, as a right click's: the id of the item
@@ -691,16 +697,23 @@ std::string databasePath() { return crossbind::app::paths().data + "/notes.sqlit
   and the app staying where they are, but one while the keyboard shows, which takes the keyboard down and calls no
   listener; once that taker lets go, the one before it hears the next, and a page that goes lets go of all it took.
   Elsewhere it resolves with a function that does nothing, and never calls `listener`; the page alone.
-- `updater.check()` (desktop): `{ version }`, the newer version `app.updater.url` offers, or `null`.
-- `updater.install()` (desktop): Installs that version once its signature holds, then quits the app and opens the new
-  one.
+
+The extensions an app adds give their own, from their packages' `page`:
+
+- `app.setUserActivity({ type, userInfo, webpageUrl })` (macOS, iOS), from `@crossbind/extension-activities/page`:
+  Makes a user activity of `activities({ types })` the app's current one, which its user's other devices continue, as
+  [User activities](#user-activities) tells, or none with `null`; iOS, macOS and the page alone.
+- `updater.check()` (desktop), from `@crossbind/extension-updater/page`: `{ version }`, the newer version `updater()`'s
+  `url` offers, or `null`.
+- `updater.install()` (desktop), from `@crossbind/extension-updater/page`: Installs that version once its signature
+  holds, then quits the app and opens the new one.
 
 In the page each returns a promise once `initNative()` has run, as what it loads carries the calls to the host, but
 `events.on`, which returns at once what stops it and throws where it cannot listen. A function a platform has not got
-rejects, saying so, and in a web or Node.js build every one fails. `app.relaunch()` opens the app anew as a fresh launch: on macOS and Linux once it has
-ended, on Windows as it ends, where an app `app.singleInstance` keeps to one instance hands the new one its place once
-it has. A Linux app opens with the command that started it. A development session refuses it, as its dev server opened
-the app. A filter's extensions go with or without their dot, `"*"` for any
+rejects, saying so, and in a web or Node.js build every one fails. `app.relaunch()` opens the app anew as a fresh
+launch: on macOS and Linux once it has ended, on Windows as it ends, where an app `instance({ single })` keeps to one
+instance hands the new one its place once it has. A Linux app opens with the command that started it. A development
+session refuses it, as its dev server opened the app. A filter's extensions go with or without their dot, `"*"` for any
 file, paths are absolute, and an option the page misspells fails before the host sees it. The dialogs are modal: to the
 app on macOS, to its window elsewhere; one shows at a time, and another rejects while it does, but one asked while a
 message dialog whose call was cancelled is still closing waits for it, then shows.
@@ -726,10 +739,10 @@ place them, and Android shows the message and the detail as one text. `kind` is 
 
 The page's shell functions reach the app's folders and what a dialog picked during this run alone:
 
-- `shell.openPath` opens files only where `app.openPath` in `crossbind.config.js` lets it, and nowhere without it: in
-  `data`, `cache` or `logs`, the app's folders, and in `picked`, what a dialog picked during this run, a picked folder
-  with what is in it. Opening a program runs it, and a script that found its way into the page could name any path: list
-  no folder the module writes a file to that the page names or fills.
+- `shell.openPath` opens files only where `shell({ openPath })` in `crossbind.config.js` lets it, and nowhere without
+  it: in `data`, `cache` or `logs`, the app's folders, and in `picked`, what a dialog picked during this run, a picked
+  folder with what is in it. Opening a program runs it, and a script that found its way into the page could name any
+  path: list no folder the module writes a file to that the page names or fills.
 - `shell.revealInFolder` shows the app's folders and what a dialog picked during this run.
 - `shell.trash` moves what is in the app's folders, but none of the folders themselves, and what a dialog picked during
   this run.
@@ -983,12 +996,15 @@ front shows as a banner, in the list and with its sound, unless an extension sho
 
 ## One instance
 
-`app.singleInstance` keeps a desktop app to one instance for each user:
+`instance({ single: true })` keeps a desktop app to one instance for each user, from the host's `instance`, which
+`crossbind add @crossbind/extension-instance` installs and lists to set:
 
 ```js
-app: {
-    singleInstance: true,
-},
+import instance from '@crossbind/extension-instance/crossbind.extension.js';
+
+export default {
+    extensions: [instance({ single: true })],
+};
 ```
 
 A later launch, as when its user opens the app again, hands its arguments and the folder it was launched in to the
@@ -1028,8 +1044,8 @@ session.
 A development session keeps one instance of its own, apart from the built app. iOS and Android keep every app to one
 instance themselves.
 
-The host's `instance` extension does this, in an app that `app.singleInstance` keeps to one instance alone. With
-`app.singleInstance: false`, an extension of the app's own may take the launches instead, as
+The host's `instance` extension does this, in an app that `instance({ single })` keeps to one instance alone. With
+`instance({ single: false })`, an extension of the app's own may take the launches instead, as
 [extensions.md](./extensions.md#launches-and-links) tells.
 
 ## Links
@@ -1081,9 +1097,9 @@ The app as built tells each system its schemes, its extensions' as well:
   MIME tools take in as the package installs. The tar.gz registers none.
 
 A link starts a Windows or Linux app again, with the link as its argument, so a scheme of the app's or of an extension's
-keeps a Windows or Linux app to one instance unless `app.singleInstance` is `false`: the launch reaches the app that runs as
-[One instance](#one-instance) tells, its link as `open-url` and the event `second-instance` without it. macOS hands a
-link to the app that runs, and brings its window to the front.
+keeps a Windows or Linux app to one instance unless `instance({ single: false })` lets each run: the launch reaches the
+app that runs as [One instance](#one-instance) tells, its link as `open-url` and the event `second-instance` without it.
+macOS hands a link to the app that runs, and brings its window to the front.
 
 ### The app's sites
 
@@ -1114,24 +1130,28 @@ macOS, Windows and Linux hand no app an https link.
 
 ## User activities
 
-On iOS and macOS, `app.activityTypes` names the types of the user activities the app continues, as Handoff does when
+On iOS and macOS, `@crossbind/extension-activities`, which `crossbind add @crossbind/extension-activities` installs and
+lists, names in its call the types of the user activities the app continues, as Handoff does when
 its user picks up on one device what they did on another, in an app of the same team: a reverse-DNS name, as
 `com.example.notes.edit` is, or an intent's class, a letter or a digit, then letters, digits, `.`, `_` and `-`. A web
 page's, `NSUserActivityTypeBrowsingWeb`, is a site's link, which `app.links` takes.
 
 ```js
-app: {
-    activityTypes: ['com.example.notes.edit'],
-},
+import activities from '@crossbind/extension-activities/crossbind.extension.js';
+
+export default {
+    extensions: [activities({ types: ['com.example.notes.edit'] })],
+};
 ```
 
 The page makes one of them the app's current activity, which its user's other devices offer to continue, with
 `app.setUserActivity()`: its `type`, what the page keeps in its `userInfo`, JSON values, and the http or https
-`webpageUrl` a device without the app opens instead. `null` makes none current. A type `app.activityTypes` does not
-list rejects, as every other platform does.
+`webpageUrl` a device without the app opens instead. `null` makes none current. A type `activities({ types })` does
+not list rejects, as every other platform does.
 
 ```js
-import { app, events } from 'crossbind/app';
+import { events } from 'crossbind/app';
+import { app } from '@crossbind/extension-activities/page';
 
 await app.setUserActivity({
     type: 'com.example.notes.edit', userInfo: { note: 7 }, webpageUrl: 'https://example.com/notes/7',
@@ -1139,7 +1159,7 @@ await app.setUserActivity({
 ```
 
 An activity the system continues the app with, the launch's own among them, reaches the page as the event
-`user-activity`, `{ type, userInfo, webpageUrl }`, which the host's `activities` extension holds, as
+`user-activity`, `{ type, userInfo, webpageUrl }`, which the `activities` extension holds, as
 [Events and callbacks](#events-and-callbacks) tells, until the page asks with `events.held('user-activity')`:
 
 ```js
@@ -1150,25 +1170,29 @@ for (const activity of await events.held('user-activity')) open(activity);
 Its `userInfo` holds what the app that made it kept, a property list's values: a date as its ISO 8601 text, a URL and a
 UUID as theirs, and a set as an array. JSON has no bytes, so one that holds bytes reaches no page, and the app's output
 says why. An extension declares types of its own in its `app.activityTypes`, whose activities reach its native code
-alone, as [extensions.md](./extensions.md#launches-and-links) tells. One type has one owner, the app or one extension;
-two stop the build. The app's Info.plist lists them all as `NSUserActivityTypes`, which a macOS development session's
+alone, as [extensions.md](./extensions.md#launches-and-links) tells. One type has one owner, `activities` or another
+extension; two stop the build. The app's Info.plist lists them all as `NSUserActivityTypes`, in the order the config
+lists their extensions, which a macOS development session's
 leaves out, as it does the schemes.
 
 ## Quick actions
 
-On iOS and Android, `app.shortcutItems` names the quick actions a long press of the app's icon shows: each by its
+On iOS and Android, `@crossbind/extension-shortcuts`, which `crossbind add @crossbind/extension-shortcuts` installs and
+lists, names in its call the quick actions a long press of the app's icon shows: each by its
 `type`, a letter or a digit, then letters, digits, `.`, `_` and `-`, with its `title`, and on iOS a `subtitle` and an
 `icon`, one of iOS's own by `UIApplicationShortcutIconType`'s name without its prefix, as `compose`, `add` and `search`
 are. Android shows the app's icon beside each, with `app.icon`, and most launchers show four at most.
 
 ```js
-app: {
-    shortcutItems: [{ type: 'new-note', title: 'New note', icon: 'compose' }],
-},
+import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
+
+export default {
+    extensions: [shortcuts({ items: [{ type: 'new-note', title: 'New note', icon: 'compose' }] })],
+};
 ```
 
-A tap reaches the page as the event `shortcut-item`, `{ type }`, the launch's own among them, which the host's
-`shortcuts` extension holds, as [Events and callbacks](#events-and-callbacks) tells, until the page asks with
+A tap reaches the page as the event `shortcut-item`, `{ type }`, the launch's own among them, which the `shortcuts`
+extension holds, as [Events and callbacks](#events-and-callbacks) tells, until the page asks with
 `events.held('shortcut-item')`:
 
 ```js
@@ -1182,8 +1206,9 @@ The app as built lists them in an iOS app's Info.plist as `UIApplicationShortcut
 shortcuts, whose labels are its resources. Android starts a static shortcut's tap in a task it empties first, which
 would end the page; the host's trampoline activity hands the tap to the activity that runs instead, which keeps it. An
 extension declares quick actions of its own in its `app.shortcutItems`, whose taps reach its native code alone, as
-[extensions.md](./extensions.md#launches-and-links) tells. One type has one owner, the app or one extension; two stop
-the build. The list is fixed as the app is built, and a desktop has none.
+[extensions.md](./extensions.md#launches-and-links) tells. One type has one owner, `shortcuts` or another extension;
+two stop the build. The list, in the order the config lists their extensions, is fixed as the app is built, and a
+desktop has none.
 
 ## Files
 
@@ -1247,7 +1272,7 @@ The app as built tells each system its types, its extensions' as well:
   registers none.
 
 A file starts a Windows or Linux app again, with its path as its argument, so a type of the app's or of an extension's
-keeps a Windows or Linux app to one instance unless `app.singleInstance` is `false`, as a scheme does.
+keeps a Windows or Linux app to one instance unless `instance({ single: false })` lets each run, as a scheme does.
 
 ## Devices
 
@@ -1336,9 +1361,9 @@ and a Java side that R8, off by default, would shrink. What a sample app weighs 
 
 ## Security
 
-- The webview loads `crossbind://app` in any frame without asking; during development, the dev server too. Every
-  other URL goes to the holder of `page-navigation` ([Navigation](./extensions.md#navigation)): the host's own loads
-  the origins `app.navigation.load` lists, opens any other link the user follows in the default browser, and refuses
+- The webview loads `crossbind://app` in any frame without asking; during development, the dev server too. Every other
+  URL goes to the holder of `page-navigation` ([Navigation](./extensions.md#navigation)): the host's own loads the
+  origins `pageNavigation({ load })` lists, opens any other link the user follows in the default browser, and refuses
   any other navigation away. A page of another origin that loads gets no token, so it reaches neither the module's
   channel nor the app's functions, nor any dialog or device of the app's; and `window.open()` opens no window, for any
   page.
@@ -1368,15 +1393,15 @@ and a Java side that R8, off by default, would shrink. What a sample app weighs 
   with a part `..` and any method but GET and HEAD
   ([Routes](./extensions.md#routes)).
 - The app's functions (`crossbind/app`) travel with the same token, so the top frame of the page reaches them, and so
-  does a frame of the page's own origin, which can read the top frame's globals: the page and such frames are the
-  app's own code. `shell.openExternal` opens http, https and mailto addresses alone, the page's `shell.openPath` opens
-  files where `app.openPath` lets it alone, nowhere by default, and its `shell.revealInFolder` shows the app's folders
+  does a frame of the page's own origin, which can read the top frame's globals: the page and such frames are the app's
+  own code. `shell.openExternal` opens http, https and mailto addresses alone, the page's `shell.openPath` opens files
+  where `shell({ openPath })` lets it alone, nowhere by default, and its `shell.revealInFolder` shows the app's folders
   and what its dialogs picked alone. Its `shell.trash` moves what is in those, none of the app's folders itself, and
   checks where the links of the folders above a path lead as well, as the system's trash follows them; nothing goes
   where no trash keeps it. Each takes a path without `.` or `..`.
 - Only the debug host the dev server opens reads `CROSSBIND_APP_URL` and `CROSSBIND_APP_DEV_SERVER`; a release build
   always loads its own page and listens on no port.
-- An update installs only when the key of `app.updater.publicKey` signed it, over the app's id, its platform and
+- An update installs only when the key of `updater()`'s `publicKey` signed it, over the app's id, its platform and
   architecture, its version and its file. A server can offer any version to `updater.check()`, and can serve an older
   signed update that is still newer than the installed app, but it installs nothing unsigned, nothing built for another
   platform, and no other app the same key signs. Whoever holds `CROSSBIND_UPDATER_PRIVATE_KEY` can sign any update, so
@@ -1996,17 +2021,15 @@ The review flag and private contact file are described in [Store metadata files]
 `v` and package.json's version: the files of each installer, a macOS one under the app's name with its platform and
 arch, as `<name>-darwin-<arch>.dmg`, as one release holds both arches', and the others under their own names, as the
 Debian package, the tar.gz, the Windows setup and the zip. Two files of one name stop the upload before any goes up.
-With `app.updater` the release takes the update too, its
-manifest and the file it names, which `CROSSBIND_UPDATER_PRIVATE_KEY` signs, so an app whose updater points at the
-release updates from the newest one GitHub has out:
+With `updater()` listed the release takes the update too, its manifest and the file it names, which
+`CROSSBIND_UPDATER_PRIVATE_KEY` signs, so an app whose updater points at the release updates from the newest one GitHub
+has out:
 
 ```js
-app: {
-    updater: {
-        url: 'https://github.com/<owner>/<repo>/releases/latest/download/<name>-{platform}-{arch}.update.json',
-        publicKey: '<what crossbind app key updater prints>',
-    },
-},
+updater({
+    url: 'https://github.com/<owner>/<repo>/releases/latest/download/<name>-{platform}-{arch}.update.json',
+    publicKey: '<what crossbind app key updater prints>',
+}),
 ```
 
 A repository without a release of the tag gets one, a draft, tagged at the commit `GITHUB_SHA`
@@ -2023,14 +2046,14 @@ version for the next one. GitHub makes the release the latest unless it has a ne
 line leaves the newest one latest. `gh release edit v<version> --draft=false` makes it the latest whatever its version,
 and so may GitHub's page, as its "Set as the latest release" box says. GitHub makes no prerelease the latest, so apps
 update to none, and an app fetches no release of a private repository, which takes a token; the upload warns of both,
-and where `app.updater.url` is not the newest release's address. A GitHub release reaches every user at once, so it
+and where `updater()`'s `url` is not the newest release's address. A GitHub release reaches every user at once, so it
 takes no `--rollout`.
 
 GitHub takes the release from a token with write access to the repository's contents: `GH_TOKEN` or `GITHUB_TOKEN`,
 which a workflow's step takes as `GITHUB_TOKEN: ${{ github.token }}` with the job's `permissions: contents: write`, else
 the sign-in of the GitHub CLI, `gh`. The build gets neither, as it writes nothing to GitHub. The repository is
 `CROSSBIND_GITHUB_REPOSITORY`, else `GITHUB_REPOSITORY`, which GitHub Actions sets, else package.json's `repository`.
-Before the build, the upload names every one of them that is missing, and the updater's key `app.updater` takes.
+Before the build, the upload names every one of them that is missing, and the updater's key `updater()` takes.
 
 ### winget
 
@@ -2089,15 +2112,15 @@ builds a macOS app without debug information, so its crash reports show function
 
 The Microsoft Store takes a Windows app as its MSIX package (see [Installers](#installers)), which it signs, hosts and
 updates. Reserve the app's name in Partner Center as an "MSIX or PWA app", and copy the identity its Product identity
-page shows into `crossbind.config.js`:
+page shows into the call of `msix`, which `crossbind add @crossbind/extension-msix` installs and lists:
 
 ```js
-app: {
-    icon: 'icon.png',
-    windows: {
-        msix: { name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' },
-    },
-},
+import msix from '@crossbind/extension-msix/crossbind.extension.js';
+
+export default {
+    app: { icon: 'icon.png' },
+    extensions: [msix({ name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' })],
+};
 ```
 
 `crossbind app build -p windows` then writes `dist/<name>-win32-x64.msix` and `dist/<name>-win32-arm64.msix`, unsigned.
@@ -2194,7 +2217,7 @@ Xcode account and no one to sign in to Google, so it needs these besides, as the
   uploads Apple signs in the cloud: the app and its installer package alike, so the runner's keychain needs no
   certificate.
 - **GitHub Releases**: The workflow's own token, given as `GITHUB_TOKEN: ${{ github.token }}` with
-  `permissions: contents: write`, and with `app.updater` its private key as a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.
+  `permissions: contents: write`, and with `updater()` its private key as a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.
 - **Microsoft Store**: The Entra ID application's tenant and client ids, as `CROSSBIND_MICROSOFT_STORE_TENANT_ID` and
   `CROSSBIND_MICROSOFT_STORE_CLIENT_ID`, and its key as a secret in `CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET`. The
   Windows app builds in crossbind's windows image, so a Linux runner with Docker publishes it.

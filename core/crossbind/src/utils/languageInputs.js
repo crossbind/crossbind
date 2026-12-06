@@ -1,8 +1,29 @@
 import { languages } from './languages.js';
+import { roleOf } from './languageRoles.js';
+import { embindAbiAdapter } from './embindAbi.js';
 
-// What a build outside crossbind's own steps takes of the languages crossbind binds, as React Native's Gradle and Xcode
-// builds do: a target's archives of the app's own code in them, which load whole, and the files a cached result of them
-// is made from (the sources under `roots`, the files crossbind generated in `cache`, and with `runtime` their runtime's).
-export const languageArchives = (target, config) => languages().flatMap((language) => language.link(target, { config, depends: [] }).archives ?? []);
+// What the languages of a link add to it, each as its role gives it, applied the same way by every final link, crossbind's
+// own and React Native's: the app's own archives, archives to load whole, symbols to keep, the sources of their adapters,
+// system libraries, flags of one linker and the stack their code expects; and once, if any of them speaks it, the flat
+// binding ABI's adapter. A language the link holds nothing of adds nothing.
+export function languageLink(target, { config, depends }) {
+    const present = languages().map((language) => ({ language, part: roleOf(language).link(target, { config, depends }) }))
+        .filter(({ part }) => part.isPresent);
+    const parts = present.map(({ part }) => part);
+    const speaksAbi = present.some(({ language }) => language.abi !== undefined);
+    return {
+        isPresent: parts.length > 0,
+        archives: parts.flatMap(({ archives }) => archives),
+        whole: parts.flatMap(({ whole }) => whole),
+        keep: parts.flatMap(({ keep }) => keep),
+        wasmFlags: parts.flatMap(({ wasmFlags }) => wasmFlags),
+        stack: parts.map(({ stack }) => stack).find(Boolean) ?? null,
+        sources: (kind) => [...parts.flatMap(({ sources }) => sources(kind)), ...(speaksAbi ? [embindAbiAdapter(kind)] : [])],
+        systemLibs: parts.flatMap(({ systemLibs }) => systemLibs),
+    };
+}
 
+// What a build outside crossbind's own steps stamps of the languages crossbind binds, as React Native's Xcode build does:
+// the files a cached result of them is made from (the sources under `roots`, the files crossbind generated in `cache`,
+// and with `runtime` their runtime's).
 export const languageInputs = (options) => languages().flatMap((language) => language.inputs(options));

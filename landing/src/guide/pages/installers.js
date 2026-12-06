@@ -57,7 +57,7 @@ export default {
         },
         {
             type: 'p',
-            text: "That ships only a disk image and a Debian package. With `app.updater`, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.",
+            text: "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.",
         },
 
         { type: 'h2', id: 'macos', text: 'Signing a macOS app' },

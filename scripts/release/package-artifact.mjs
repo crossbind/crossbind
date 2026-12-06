@@ -71,13 +71,25 @@ function npmCacheEnvironment() {
 // has none of that version for the smoke test to install.
 export function packCrossbind({ root, artifactDirectory, workspace, run = execCommandSync }) {
     const packagePath = path.join('core', 'crossbind');
-    const { version, dependencies = {} } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
+    const { version, dependencies = {}, crossbind } = JSON.parse(fs.readFileSync(path.join(root, packagePath, 'package.json'), 'utf8'));
     for (const name of Object.keys(dependencies).filter((dependency) => String(dependencies[dependency]).startsWith('workspace:'))) {
         const own = workspace.find((candidate) => candidate.name === name);
         if (!own) throw new Error(`crossbind depends on ${name} of the workspace, which is no publishable package of it.`);
         packWorkspacePackage({ root, packagePath: own.path, expectedName: name, expectedVersion: own.version, artifactDirectory, run });
     }
-    return packWorkspacePackage({ root, packagePath, expectedName: 'crossbind', expectedVersion: version, artifactDirectory, run });
+    const packed = packWorkspacePackage({ root, packagePath, expectedName: 'crossbind', expectedVersion: version, artifactDirectory, run });
+    assertCompanionRanges(packed, Object.keys(crossbind?.companions ?? {}));
+    return packed;
+}
+
+// crossbind names the oldest release of each companion it goes with in a field of its own, which pnpm pack leaves as it
+// is and a build checks each companion against (core/crossbind/src/utils/companions.js): the release command writes
+// them as caret ranges of exact versions.
+const CARET_OF_VERSION = /^\^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+function assertCompanionRanges({ tarball, manifest }, names) {
+    const companions = manifest.crossbind?.companions ?? {};
+    const unranged = names.filter((name) => !CARET_OF_VERSION.test(String(companions[name] ?? '')));
+    if (unranged.length) throw new Error(`${tarball}: crossbind.companions names no caret range of ${unranged.join(', ')}.`);
 }
 
 // The tarballs beside crossbind's of the packages it depends on, as pnpm pack names them.

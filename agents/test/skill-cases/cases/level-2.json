@@ -528,7 +528,7 @@
         ],
         "facts": [
             {
-                "claim": "Declares the two crates under `packages.cargo` in `crossbind.config.js`",
+                "claim": "Declares the two crates in `cargo({ … })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-cargo` installs",
                 "doc": "docs/api/rust.md",
                 "literal": "semver: '1',"
             },
@@ -560,7 +560,7 @@
         ],
         "facts": [
             {
-                "claim": "Declares zlib under `packages.conan` in `crossbind.config.js`",
+                "claim": "Declares zlib in `conan({ … })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-conan` installs",
                 "doc": "docs/api/conan.md",
                 "literal": "zlib: '1.3.2',"
             },

@@ -3,17 +3,17 @@ export default {
     'crates.io': 'crates.io',
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         'Rust를 작성하지 않고 cargo: 스킴으로 crates.io의 Rust 크레이트를 JavaScript에 가져오세요.',
-    "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        '`crossbind.config.js`에 크레이트를 선언하고 `cargo:` 접두사로 가져오세요. crossbind가 크레이트의 소스를 읽고 브리지를 생성하므로 Rust도 글루 코드도 작성할 필요가 없습니다.',
+    "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
+        '`crossbind.config.js`의 `cargo({ … })`에 크레이트를 선언하고 `cargo:` 접두사로 가져옵니다. crossbind가 크레이트의 소스를 읽고 브리지를 생성하므로, Rust 코드도 글루 코드도 작성하지 않습니다.',
     'What you need': '필요한 것',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         '[Rust](/guide/rust/#setup)와 같습니다. 기본 Docker 러너를 쓰면 iOS와 macOS 빌드에만 컴퓨터에 Rust가 필요합니다. 크레이트의 첫 빌드에는 crates.io에 접속할 네트워크가 필요합니다.',
     'Declare the crate': '크레이트 선언하기',
-    'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':
-        '`crossbind.config.js`의 `packages.cargo` 아래에 크레이트를 나열하세요(`packages`는 `dependencies` 옆의 최상위 항목입니다). 키는 크레이트 이름이고, 값은 `Cargo.toml`에서 `<crate> =` 뒤에 올 내용을 문자열로 쓴 것입니다. 버전 요구 사항이나 인라인 테이블입니다.',
+    '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
+        '`crossbind add @crossbind/extension-cargo`는 Rust를 함께 가져오는 cargo를 설치하고 나열합니다. 크레이트는 그 호출에 선언합니다. 키는 크레이트 이름이고, 값은 `Cargo.toml`에 쓰는 방식의 버전 요구 사항 또는 `{ version, features, defaultFeatures }`입니다.',
     'Import it': '가져오기',
-    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.':
-        '접두사는 `node:`처럼 크레이트를 같은 이름의 npm 패키지와 구분합니다. `initNative()` 하나가 모든 모듈을 바인딩합니다. `packages.cargo`에 선언하지 않은 크레이트를 가져오면 빌드가 실패합니다.',
+    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
+        '접두사는 `node:`처럼 크레이트를 같은 이름의 npm 패키지와 구분합니다. `initNative()` 하나가 모든 모듈을 바인딩합니다. `cargo({ … })`에 선언하지 않은 크레이트를 가져오면 빌드가 실패합니다.',
     'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         '브라우저에서는 기본적으로 모듈이 워커에서 실행되므로 각 호출은 Promise를 반환합니다([브라우저](/guide/browser/#runtime)). 번들러 없는 Node.js는 `crossbind build -e node`가 작성하는 훅으로 `cargo:` import를 해석합니다([Node.js](/guide/node/)).',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
@@ -49,8 +49,8 @@ export default {
         "워커 모드에서는 `dts: 'promise'`를 설정하세요. [Runtime API](/guide/runtime-api/#types)를 참고하세요.",
     Limits: '제한',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.': 'WASI 빌드 없음: 아직 `wasm32-wasip3` Rust 타깃이 없습니다.',
-    '`crossbind licenses` does not list the crates in `packages.cargo`.':
-        '`crossbind licenses`는 `packages.cargo`의 크레이트를 나열하지 않습니다.',
+    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
+        '`crossbind licenses`는 `cargo({ … })`의 크레이트를 나열하지 않습니다.',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'React Native에서 Metro는 시작할 때 소스를 스캔해 `cargo:<crate>/<module>` import를 파악하므로, 실행 시점에 조합한 모듈 지정자는 찾지 못합니다.',
 };

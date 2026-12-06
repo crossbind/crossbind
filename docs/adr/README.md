@@ -13,7 +13,7 @@ ADRs are **immutable**. When a decision is overturned, write a new ADR that supe
 | [0003](./0003-function-typed-env-values.md) | Allow env values in `crossbind.config.js` to be functions of `(state, target)` | Accepted | `core/crossbind/src/state/`, plugin authors |
 | [0004](./0004-three-layer-agent-distribution.md) | Distribute agent integration in three layers | Superseded by ADR-0010 | Historical agent distribution architecture |
 | [0005](./0005-wasi-platform.md) | Add `platform: 'wasi'` as a first-class build platform (wasm32-wasip3 command components) | Accepted; its dual-mode toolchain rule superseded by ADR-0015 | `buildWasiCommand.js`, `-wasi`/`-standalone-wasi` packages, CI |
-| [0006](./0006-rust-bindings.md) | Bind plain Rust through a flat C ABI; the engine never depends on the binding layer | Accepted | `core-embind-rust/`, `rustBridgeGen.js`, bundler plugins |
+| [0006](./0006-rust-bindings.md) | Bind plain Rust through a flat C ABI; the engine never depends on the binding layer | Accepted; where the flat ABI lives superseded by ADR-0019 | `core-embind-rust/`, `rustBridgeGen.js`, bundler plugins |
 | [0007](./0007-cargo-import-scheme.md) | Prefix direct crate imports with `cargo:` | Accepted | `getDependFilePath.js`, bundler plugins, `cargoDependencies` |
 | [0008](./0008-bin-license-contract.md) | Govern published binaries with a derived Bin & License Contract (K1-K4) | Accepted | `ports/README.md`, `buildBinTools.js`, `check-publish-hygiene.js` |
 | [0009](./0009-toolchain-images.md) | Own the toolchain images, and run cargo where the build runs | Accepted | `tooling/docker/`, `pullDockerImage.js`, `runCargo.js`, publish workflows |
@@ -25,7 +25,8 @@ ADRs are **immutable**. When a decision is overturned, write a new ADR that supe
 | [0015](./0015-runner-in-the-system-config.md) | Choose where steps run with `RUNNER` in the system config | Proposed | `selectRunner.js`, `systemKeys.js`, `run.js`, `runCargo.js`, `runConan.js`, `~/.crossbind.json` |
 | [0016](./0016-wasi-http-components.md) | Make WASI HTTP components with `-e http` and one C++ handler | Proposed | `targets.js`, `wasiHttp.js`, `buildWasiCommand.js`, `assets/wasi-runtime/http/`, `e2e/cloud-wasi-http` |
 | [0017](./0017-own-app-host.md) | Build desktop and mobile apps on an own host: the system webview, Hermes and embind-jsi | Proposed | `core/app-host/`, `buildApp.js`, `targets.js`, `hermes.js`, `plugins/{rollup,vite}`, `examples/desktop-app`, `e2e/desktop-app` |
-| [0018](./0018-package-source-extensions.md) | Make package sources an extension role, with Conan the first | Proposed | `packageSource*.js`, `runPackageSource.js`, `targetToolchain.js`, `extensions/conan/`, the extension contract, `node-modules.mjs` |
+| [0018](./0018-package-source-extensions.md) | Make package sources an extension role, with Conan the first | Proposed; `packages` and the built-in Conan superseded by ADR-0019 | `packageSource*.js`, `runPackageSource.js`, `targetToolchain.js`, `extensions/conan/`, the extension contract, `node-modules.mjs` |
+| [0019](./0019-libraries-languages-and-sources-as-extensions.md) | Make libraries, languages and package sources extensions of one graph | Proposed | `extensionGraph.js`, `projectGraph.js`, `languages.js`, `embindAbi.js`, `cpp-runtime/abi/`, `extensions/{conan,cargo,rust}/`, `ports/*`, the extension contract (version 10) |
 
 ## Writing a new ADR
 

@@ -40,12 +40,12 @@ export default {
         '**Файлы:** диалоги открытия и сообщений везде, диалоги сохранения на десктопе и собственные папки приложения для данных, кеша и логов.',
     "**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system's version, as the page starts.":
         '**Где оно работает:** `device` при запуске страницы сообщает ей платформу, архитектуру, что это за устройство\u00a0— телефон, планшет или десктоп,\u00a0— и версию системы.',
-    '**The shell:** open a link in the default browser, open a file in its default app where `app.openPath` allows it, show a file in its folder, move one to the trash.':
-        '**Оболочка:** открыть ссылку в браузере по умолчанию, открыть файл в приложении по умолчанию там, где это разрешает `app.openPath`, показать файл в его папке, переместить файл в корзину.',
+    '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.':
+        '**Оболочка:** открыть ссылку в браузере по умолчанию, открыть файл в приложении по умолчанию там, где это разрешает `shell({ openPath })`, показать файл в его папке, переместить файл в корзину.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Меню, значок в трее и уведомления** на десктопе. Их нажатия приходят на страницу как события, как и события, которые отправляет C++ приложения.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `app.singleInstance` hands a second launch to the app that runs.':
-        '**Ссылки и один экземпляр:** `app.urlSchemes` открывает приложение по его собственным ссылкам, а `app.singleInstance` передаёт повторный запуск уже работающему приложению.',
+    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Ссылки и один экземпляр:** `app.urlSchemes` открывает приложение по его собственным ссылкам, а `instance({ single: true })` передаёт повторный запуск уже работающему приложению.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
         '**Устройства:** камера, микрофон и местоположение доступны странице через собственные API веба, когда `app.permissions` указывает причину для каждого из них.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
@@ -71,18 +71,14 @@ export default {
     'The category macOS and Linux menus list the app under, and the line its About panel shows.':
         'Категория, в которой приложение указано в меню macOS и Linux, и строка, которую показывает его панель «О программе».',
     'The schemes whose links open the app.': 'Схемы, ссылки которых открывают приложение.',
-    'Hands a second launch to the app that runs.': 'Передаёт повторный запуск уже работающему приложению.',
     'The reason the app gives for the camera, the microphone and the location.':
         'Причина, которую приложение указывает для камеры, микрофона и местоположения.',
-    "Where the page's `shell.openPath` may open files: `data`, `cache` and `logs` (the app's folders), and `picked` (what a dialog picked).":
-        'Где `shell.openPath` страницы может открывать файлы: `data`, `cache` и `logs` (папки приложения) и `picked` (то, что выбрано в диалоге).',
-    nowhere: 'нигде',
-    'Where a desktop app finds its updates, and the public key that checks them.':
-        'Где десктопное приложение находит свои обновления и открытый ключ, который их проверяет.',
+    "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
+        "Опции расширения указываются в его вызове в `extensions`: `instance({ single: true })` ограничивает десктопное приложение одним экземпляром, `shell({ openPath: ['data', 'picked'] })` задаёт, где `shell.openPath` страницы может открывать файлы, а `updater({ url, publicKey })` — где десктопное приложение находит свои обновления.",
     'The Apple team that signs an iOS app.': 'Команда Apple, которая подписывает приложение для iOS.',
     Distribute: 'Распространение',
-    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. Each has its page:":
-        '`crossbind app build` записывает рядом с десктопным приложением то, что его устанавливает, а `crossbind app upload <store>` собирает приложение и отправляет его тестировщикам магазина: `app-store`\u00a0— в App Store Connect и TestFlight, `google-play`\u00a0— в тестовый трек Google Play, а `github`\u00a0— установщики и обновление десктопного приложения в черновик релиза GitHub; затем `crossbind app release <store>` выпускает его для всех. У каждого своя страница:',
+    "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
+        '`crossbind app build` записывает рядом с десктопным приложением то, что его устанавливает, а `crossbind app upload <store>` собирает приложение и отправляет его тестировщикам магазина: `app-store` — в App Store Connect и TestFlight, `google-play` — в тестовый трек Google Play, а `github` — установщики и обновление десктопного приложения в черновик релиза на GitHub; затем `crossbind app release <store>` выпускает его для всех. `crossbind add @crossbind/extension-<store>` добавляет магазин в приложение. У каждого своя страница:',
     '[Installers and signing](/guide/installers/): the disk image, Debian package and setup program, and the keys that sign a macOS or Windows app.':
         '[Установщики и подпись](/guide/installers/): образ диска, пакет Debian и программа установки, а также ключи, которые подписывают приложение для macOS или Windows.',
     '[Updates](/guide/updates/): a desktop app that updates itself, with updates only your key signs.':

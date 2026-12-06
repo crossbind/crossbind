@@ -49,8 +49,8 @@ export default {
     'Your own addon': '独自のアドオン',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "アプリに独自の C++ がある場合はアドオンをビルドします。`crossbind` の隣に Node-API ホストをインストールし、設定の `output: 'dist'` はそのままにして、`-p host` でこのマシンのプラットフォーム向けにビルドします：",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, installed and listed in `dependencies`; see [crossbind ports](/guide/libraries/).':
-        'これで、アーキテクチャごとのアドオン（`dist/my-app.darwin-arm64.node` など）、ローダー `dist/my-app.native.cjs`、バインドされたすべての名前を持つ `dist/node/napi.mjs`、`dist/data` のライブラリのデータファイルが書き出されます。ポートには、`@crossbind/port-zlib-linux` のようなデスクトップ向けパッケージをインストールして `dependencies` に登録する必要があります。[crossbind のポート](/guide/libraries/)を参照してください。',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
+        'これにより、アーキテクチャごとのアドオン（`dist/my-app.darwin-arm64.node` など）、ローダー `dist/my-app.native.cjs`、バインドしたすべての名前を持つ `dist/node/napi.mjs`、`dist/data` 内のライブラリのデータファイルが書き出されます。ポートには `@crossbind/port-zlib-linux` のようなデスクトップ向けパッケージが必要で、それらは `crossbind add -p` がインストールします：[crossbind のポート](/guide/libraries/)を参照してください。',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'インポートのフックも同じように動きます。`@crossbind/core-embind-napi` をインストールすると、`crossbind/node/dev` は wasm の代わりにアドオンをビルドし、デプロイしたアプリは `--import ./dist/node/napi.register.mjs` で起動します。',
     Platform: 'プラットフォーム',

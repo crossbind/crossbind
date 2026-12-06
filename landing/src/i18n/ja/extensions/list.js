@@ -31,8 +31,7 @@ export default {
         'システムのクリップボードのテキストを、システムがアプリに許可するときに読み書き',
     '{summary}. Add it with `crossbind add`': '{summary}。`crossbind add` で追加します',
     'Tells a desktop page when the system sleeps and wakes': 'システムのスリープと復帰をデスクトップのページに通知',
-    "Android's Back, which a page takes while it shows what Back closes":
-        '戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン',
+    "Android's Back, which a page takes while it shows what Back closes": '戻るボタンで閉じるものを表示している間、ページが確保する Android の戻るボタン',
     'Links and launches': 'リンクと起動',
     'URL schemes and, on a phone, the https links of your sites': 'URL スキームと、スマートフォンでは自分のサイトの https リンク',
     'The files the system opens the app with': 'システムがアプリで開くファイル',
@@ -56,9 +55,11 @@ export default {
     'Package sources': 'パッケージの取得元',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         'リンク先のターゲットのツールチェーンでそれぞれビルドされる、ConanCenter の C と C++ のパッケージ',
+    "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
+        'crates.io のクレート。プロジェクトの Rust コードが使い、cargo: プレフィックスでインポートします',
     Languages: '言語',
-    'Rust, as crossbind binds it: .rs files, cargo: imports, packages.cargo and cargo packages':
-        'crossbind がバインドする形の Rust：.rs ファイル、cargo: インポート、packages.cargo、cargo のパッケージ',
+    'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
+        'crossbind が JavaScript にバインドする Rust：.rs ファイル、cargo が宣言するクレート、cargo: インポート、cargo パッケージ',
     Integrations: 'インテグレーション',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         'Web ビルド、アプリのビルド、プレビューのために Vite のプラグインリストに入れる crossbind()',

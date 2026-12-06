@@ -1,9 +1,14 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
 import loadJs from '../utils/loadJs.js';
 import {
-    resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey,
+    composedOverride, resolveDependencyOverride, resolveDependencyReplace, restampIdentity, resolveExcludedNames, getOverrideKey, identityNames,
 } from '../utils/overrideDependency.js';
+import projectGraph, { hasRecipe } from '../utils/projectGraph.js';
+import { inWords } from '../utils/extensionGraph.js';
+import rootOverrides from '../utils/rootOverrides.js';
 import loadJson from '../utils/loadJson.js';
 import getParentPath from '../utils/getParentPath.js';
 import getAbsolutePath from '../utils/getAbsolutePath.js';
@@ -14,8 +19,11 @@ import logger from '../utils/logger.js';
 import { RUNTIME_ENVS } from '../utils/targets.js';
 import { checkedPackages, packageSourcesOf } from '../utils/packageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
-import { listedExtension } from '../utils/appExtensions.js';
-import { mergePatch } from '../utils/configChanges.js';
+import { listedExtension, ownPackages, withoutNamed } from '../utils/appExtensions.js';
+import { checkedAppKeys } from '../utils/appOptions.js';
+import { languagesOf } from '../utils/languages.js';
+import { C_TYPES } from '../utils/packageType.js';
+import { changedConfig } from '../utils/configChanges.js';
 // import getCmakeParameters from './getCmakeParameters.js';
 
 // For the project being built only: dependency builds load published configs that may still set
@@ -34,6 +42,10 @@ export function assertBinarySelection(config) {
 const exports = new WeakMap();
 export const exportOf = (config) => exports.get(config) ?? null;
 
+// The platforms each extension of a loaded config's graph builds, which a build's -p is checked against.
+const platformSupport = new WeakMap();
+export const platformSupportOf = (config) => platformSupport.get(config) ?? [];
+
 // The project's folder, which its config names or else the folder crossbind runs in, and its base, all a build sees.
 export function projectPaths(paths, cwd = process.cwd()) {
     const named = paths.project || (paths.config ? getParentPath(paths.config) : null);
@@ -41,19 +53,52 @@ export function projectPaths(paths, cwd = process.cwd()) {
     return { project, base: getAbsolutePath(project, paths.base) || project };
 }
 
+const OLD_DECLARATION = /^([a-z]+)Dependencies$/;
+
+// The keys a config once declared a source's packages under, which its call in extensions takes now.
+function assertNoPackagesKey(given, file) {
+    if (given.packages !== undefined) {
+        const names = given.packages !== null && typeof given.packages === 'object' ? Object.keys(given.packages) : [];
+        const calls = names.length > 0 ? inWords(names.map((name) => `${name}({ … })`)) : "each source's call";
+        throw new Error(`crossbind: packages in ${file} is no longer read: write ${calls} in extensions instead, each with what packages held for it.`);
+    }
+    const old = Object.keys(given).find((key) => OLD_DECLARATION.test(key) && key !== 'excludedDependencies');
+    if (old) throw new Error(`crossbind: ${old} in ${file} is no longer read: write ${old.match(OLD_DECLARATION)[1]}({ … }) in extensions instead, with what it held.`);
+}
+
+// The names of the app host's own extensions, which without leaves out of an app: none where the project has no host.
+function hostExtensionNames(configDir) {
+    let root;
+    try {
+        root = path.dirname(createRequire(path.join(configDir, 'package.json')).resolve('@crossbind/core-app-host/package.json'));
+    } catch (error) {
+        if (error.code === 'MODULE_NOT_FOUND') return [];
+        throw error;
+    }
+    return ownPackages(root).map((name) => name.slice('@crossbind/extension-'.length));
+}
+
 // The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export; isFresh
 // reads its files again, as an upload of more than one platform does once a check may have written into them.
 export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { changes = null, isFresh = false } = {}) {
     const exported = await loadJs(configDir, configName, undefined, { isFresh }) || {};
-    const config = changes ? mergePatch(exported, changes) : exported;
-    if (config.excludedDependencies?.length) {
-        logger.info('crossbind: `excludedDependencies` in crossbind.config.js is no longer read — declare exclusions in crossbind.overrides.js as { <name>: { exclude: true } }.');
+    const given = changes ? changedConfig(exported, changes) : exported;
+    if ('dependencies' in given) {
+        throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/port-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/port-gdal.");
     }
-    const overrides = await loadJs(configDir, 'crossbind.overrides', undefined, { isFresh });
+    assertNoPackagesKey(given, `${configDir}/${configName}`);
+    if (given.excludedDependencies?.length) {
+        logger.info('crossbind: `excludedDependencies` in crossbind.config.js is no longer read — name what to leave out in without: [<name>].');
+    }
+    // The extensions the config lists, what they bring and the libraries those link, as the dependencies and extensions
+    // the rest of crossbind reads.
+    const graph = await projectGraph(given, configDir);
+    const config = { ...given, dependencies: graph.dependencies, extensions: graph.extensions };
+    const overrides = rootOverrides(given, { configDir, isLibrary: graph.isLibrary });
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
     const output = getFilledConfig(config, {
-        isDepend: false, exclude, seen, replaces: overrides, file: `${configDir}/${configName}`,
+        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared,
     });
     output.excludedDependencies = exclude;
 
@@ -64,22 +109,25 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     }
     output.build = { ...build, ...output.build };
 
+    // A library whose features differ from its prebuilt's builds from source, and the app's own override over that.
+    output.allDependencies.forEach((d) => {
+        const featured = resolveDependencyOverride(graph.featureBuilds, d)?.override;
+        if (featured && !hasRecipe(d.paths.project)) {
+            const what = inWords(Object.entries(featured.features).map(([feature, isOn]) => `${feature} ${isOn ? 'on' : 'off'}`));
+            const library = d.general.extension;
+            throw new Error(`crossbind: ${library}: ${what} needs ${library} built from source, and ${d.package?.name ?? d.general.name} has no recipe (crossbind.build.js) to build it with.`);
+        }
+        const override = composedOverride(featured, overrides ? resolveDependencyOverride(overrides, d)?.override : null);
+        if (override) {
+            d.overrideBuild = override;
+            d.rebuild = true;
+        }
+    });
     if (overrides) {
-        Object.entries(overrides).forEach(([key, value]) => {
-            if (!value || typeof value !== 'object') {
-                logger.info(`crossbind: crossbind.overrides["${key}"] must be an object — { rebuild: true } / { exclude: true } / { replace: ... }.`);
-            }
-        });
-        output.allDependencies.forEach((d) => {
-            const resolved = resolveDependencyOverride(overrides, d);
-            if (resolved) {
-                d.overrideBuild = resolved.override;
-                d.rebuild = true;
-            }
-        });
-        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k));
+        const extensionNames = [...hostExtensionNames(configDir), ...graph.extensions.map(({ name }) => name)];
+        const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k));
         if (unmatched.length) {
-            logger.info(`crossbind: crossbind.overrides entries not matched to any dependency: ${unmatched.join(', ')}. Available: ${[...seen].sort().join(', ')}`);
+            logger.info(`crossbind: overrides and without in crossbind.config.js name no library the project links: ${unmatched.join(', ')}. It links ${[...seen].sort().join(', ')}.`);
         }
     }
 
@@ -103,7 +151,8 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     output.paths.systemConfig = systemConfigPath();
     output.system = loadSystemConfig();
 
-    exports.set(output, config);
+    exports.set(output, given);
+    platformSupport.set(output, graph.platforms);
     return output;
 }
 
@@ -114,6 +163,22 @@ export function flattenDependencies(dependencies) {
         output[d.paths.project] = d;
     });
     return Object.values(output);
+}
+
+// What a package is: the language its config lists with what makes it that language's, as rust({ crate: '.' }) does,
+// its type named as the language and its options as listed; C or C++ otherwise, built with CMake or from its sources.
+function packageTypeOf(config) {
+    const { name } = config.general;
+    const written = config.export.type;
+    const builtBy = (Array.isArray(config.extensions) ? config.extensions : []).find((extension) => extension?.language?.isPackage?.(extension.options));
+    if (builtBy) {
+        if (written !== undefined) throw new Error(`crossbind: ${name} is built by ${builtBy.name}, as its extensions say: remove export.type.`);
+        return { type: builtBy.name, options: builtBy.options };
+    }
+    if (written !== undefined && !C_TYPES.includes(written)) {
+        throw new Error(`crossbind: ${name}'s export.type '${written}' is no longer read: a package another language builds lists that language's extension in extensions, with what makes the package its own.`);
+    }
+    return { type: written ?? 'cmake' };
 }
 
 export function getFilledConfig(config, options = { isDepend: false }) {
@@ -128,7 +193,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
             return restampIdentity(getFilledConfig(replacement, { isDepend: true, exclude, seen, replaces }), filled);
         })
         .filter((fd) => {
-            const names = [fd.general.name, fd.package?.name, fd.general.alias?.package].filter(Boolean);
+            const names = identityNames(fd);
             names.forEach((n) => seen?.add(n));
             return !names.some((n) => exclude.includes(n));
         });
@@ -156,6 +221,8 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         bin: config.bin,
         // What an app's host builds in beside its own extensions.
         extensions: config.extensions || [],
+        // What the project leaves out, of the libraries it links and of the extensions its app has (rootOverrides.js).
+        without: config.without || [],
         // The license files crossbind licenses writes: sourceTag is the git tag a published package's source is at.
         licenses: config.licenses || {},
         package: null,
@@ -209,7 +276,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.ext.source = newConfig.ext.source || ['c', 'cpp', 'cxx', 'cc'];
     newConfig.ext.module = newConfig.ext.module || ['i'];
 
-    newConfig.export.type = newConfig.export.type || 'cmake';
+    newConfig.export = { ...newConfig.export, ...packageTypeOf(newConfig) };
     newConfig.export.header = newConfig.export.header || 'include';
     newConfig.export.libPath = getPath(newConfig.export.libPath || 'lib');
     newConfig.export.libName = newConfig.export.libName || [newConfig.general.name];
@@ -218,15 +285,24 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.allDependencies = flattenDependencies(newConfig.dependencies);
 
     if (!Array.isArray(newConfig.extensions)) throw new Error('crossbind: "extensions" must be a list of extensions, as their packages\' crossbind.extension.js gives them.');
+    // A dependency's extensions serve its own build: the project that links it has what its library's descriptor brings.
+    if (options.isDepend) newConfig.extensions = [];
     newConfig.extensions = newConfig.extensions.map((extension, i) => listedExtension(extension, `extensions[${i}]`, newConfig.paths.base));
     const twice = newConfig.extensions.find(({ name }, i) => newConfig.extensions.findIndex((other) => other.name === name) !== i);
     if (twice) throw new Error(`crossbind: "extensions" lists two extensions named ${twice.name}.`);
+    if (!options.isDepend) {
+        checkedAppKeys(newConfig.app, newConfig.extensions);
+        // without leaves out what it names of every kind, as a store whose build leaves out updater.
+        newConfig.extensions = withoutNamed(newConfig.extensions, newConfig);
+    }
 
-    // What the project declares under packages: cargo's crates, and each package source's packages, as packages.conan,
-    // as the source's own check takes them. A package installs nothing for the project that depends on it, so a
-    // dependency's own declarations are not read.
+    // What the project's graph declares to each extension, as conan({ zlib: '1.3.2' }) declares zlib to conan, a
+    // package source's as its own check takes it. A package installs nothing for the project that depends on it, so a
+    // dependency has none.
     newConfig.packageSources = packageSourcesOf(newConfig.extensions);
-    newConfig.packages = checkedPackages(newConfig.packageSources, options.isDepend ? {} : config, options.file);
+    newConfig.packages = checkedPackages(newConfig.packageSources, options.declared);
+    // The project's languages, checked as its state chooses them, stop a config that would build a file twice.
+    if (!options.isDepend) languagesOf(newConfig);
 
     if (newConfig.target.runtime !== 'mt' && newConfig.allDependencies.some((d) => d?.target?.runtime === 'mt')) {
         newConfig.target.runtime = 'mt';

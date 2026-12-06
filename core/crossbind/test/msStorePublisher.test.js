@@ -63,7 +63,8 @@ function apiOf({
             options: { rollout: null, ...options },
             project: { root: project, name: 'demo' },
             workDir: upath.join(project, '.crossbind', 'build', 'microsoft-store'),
-            config: { app: { windows: msix === null ? undefined : { msix } } },
+            config: { app: {} },
+            parametersOf: (name) => (name === 'msix' ? msix : null),
             app: { name: 'Demo', version },
             settings: { get: (key) => kept.settings[key], set: (values) => Object.assign(kept.settings, values) },
             secrets: { get: (key) => kept.secrets[key] ?? null, set: (key, value) => Boolean(Object.assign(kept.secrets, { [key]: value })) },
@@ -110,7 +111,7 @@ afterEach(() => {
 
 describe('the Microsoft Store publisher', () => {
     test('builds the app with its MSIX packages alone, and no updater, as the Store updates the apps it installs', () => {
-        expect(publisher.build()).toEqual({ app: { updater: null, installers: ['msix'] } });
+        expect(publisher.build()).toEqual({ without: ['updater'], app: { installers: ['msix'] } });
         expect(publisher.platform).toBe('windows');
     });
 
@@ -119,7 +120,7 @@ describe('the Microsoft Store publisher', () => {
         const { missing } = await publisher.check(apiOf({ msix: null, version: '1.2.3-beta.1' }).api);
         expect(missing.map(upath.toUnix)).toEqual([
             'crossbind: store/microsoft-store/en-US/images/tile.png is 512 × 512, and the Microsoft Store takes a 1:1 app tile icon of 300 × 300.',
-            expect.stringContaining('crossbind: the Microsoft Store takes the package of the app Partner Center reserved, whose identity app.windows.msix gives'),
+            expect.stringContaining('crossbind: the Microsoft Store takes the package of the app Partner Center reserved, whose identity msix({ name, publisher, publisherDisplayName }) gives'),
             'crossbind: the Microsoft Store takes 1.2.3-beta.1 as no version of a package, which is three numbers, as 1.2.3, with no prerelease, which it cannot tell from its release.',
             expect.stringContaining('CROSSBIND_MICROSOFT_STORE_TENANT_ID, CROSSBIND_MICROSOFT_STORE_CLIENT_ID and CROSSBIND_MICROSOFT_STORE_CLIENT_SECRET'),
         ]);
@@ -146,11 +147,11 @@ describe('the Microsoft Store publisher', () => {
     test('stops before the build at an app Partner Center lacks, one whose first submission waits there, another publisher, or a submission in progress', async () => {
         credentials();
         partnerCenter(null);
-        await expect(publisher.check(apiOf().api)).rejects.toThrow('crossbind: Partner Center has no app whose package identity is 12345Example.Demo, as app.windows.msix names it');
+        await expect(publisher.check(apiOf().api)).rejects.toThrow('crossbind: Partner Center has no app whose package identity is 12345Example.Demo, as msix() names it');
         partnerCenter(appOf({ lastPublishedApplicationSubmission: null, pendingApplicationSubmission: { id: 'S1' } }));
         await expect(publisher.check(apiOf().api)).rejects.toThrow(FIRST_WAITS);
         partnerCenter(appOf({ publisherName: 'CN=OTHER' }));
-        await expect(publisher.check(apiOf().api)).rejects.toThrow("app.windows.msix names the publisher CN=1A2B3C4D, and Partner Center's app Demo has CN=OTHER");
+        await expect(publisher.check(apiOf().api)).rejects.toThrow("crossbind: msix() names the publisher CN=1A2B3C4D, and Partner Center's app Demo has CN=OTHER");
         partnerCenter(appOf({ pendingApplicationSubmission: { id: 'S1' } }));
         await expect(publisher.check(apiOf().api)).rejects.toThrow('crossbind: Partner Center has submission S1 of Demo in progress, and takes one at a time: submit or delete it there, then upload again.');
     });
@@ -314,7 +315,7 @@ describe('a release on the Microsoft Store', () => {
         const { missing } = await publisher.release(apiOf({ msix: null }).api);
         expect(missing.map(upath.toUnix)).toEqual([
             'crossbind: store/microsoft-store/en-US/images/tile.png is 512 × 512, and the Microsoft Store takes a 1:1 app tile icon of 300 × 300.',
-            expect.stringContaining('copy { name, publisher, publisherDisplayName }'),
+            expect.stringContaining('whose identity msix({ name, publisher, publisherDisplayName }) gives'),
             expect.stringContaining("Partner Center's submission API takes an Entra ID application"),
         ]);
     });
@@ -359,7 +360,7 @@ describe("the Microsoft Store's page, sent alone", () => {
     test('names every missing piece at once without a terminal, and sends nothing of a project with no page', async () => {
         writeUnder(project, 'store/microsoft-store/en-US/description.txt', 'The demo app.');
         expect(await publisher.send(apiOf({ msix: null }).api)).toEqual({
-            missing: [expect.stringContaining('copy { name, publisher, publisherDisplayName }'), expect.stringContaining("Partner Center's submission API takes an Entra ID application")],
+            missing: [expect.stringContaining('whose identity msix({ name, publisher, publisherDisplayName }) gives'), expect.stringContaining("Partner Center's submission API takes an Entra ID application")],
         });
         fs.rmSync(upath.join(project, 'store'), { recursive: true, force: true });
         const { api, logs } = apiOf();

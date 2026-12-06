@@ -17,7 +17,7 @@
     },
     "devDependencies": {
         "@crossbind/core-embind-napi": "workspace:^",
-        "@crossbind/core-embind-rust": "workspace:^",
+        "@crossbind/extension-cargo": "workspace:^",
         "crossbind": "workspace:^"
     }
 }

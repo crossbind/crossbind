@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
@@ -43,6 +44,34 @@ function installPackage(name, manifest = EXTENSION, dir = path.join(project, 'no
     }
 }
 
+// A package whose crossbind.extension.js is the source given.
+function installWithDescriptor(name, manifest, source) {
+    const dir = upath.join(project, 'node_modules', name);
+    installPackage(name, manifest, dir);
+    fs.writeFileSync(upath.join(dir, 'crossbind.extension.js'), source);
+}
+
+// A library's family package, whose descriptor names a platform package per platform, as a registry would give it.
+const libraryManifests = (family, platforms, version = '1.0.0') => ({
+    [family]: {
+        manifest: { version, ...EXTENSION },
+        source: `export default () => ({ name: 'tiff', contract: 10, root: import.meta.dirname, library: { platforms: ${JSON.stringify(Object.fromEntries(platforms.map((p) => [p, `${family}-${p}`])))} } });\n`,
+    },
+    ...Object.fromEntries(platforms.map((p) => [`${family}-${p}`, { manifest: { version } }])),
+});
+
+// A package manager that installs every package a call names, from those given, into node_modules and package.json.
+const registry = (packages) => vi.fn((command, args) => {
+    (Array.isArray(args) ? args : command.split(' ').slice(1)).slice(1).forEach((spec) => {
+        const name = spec.replace(/(.)@.*$/, '$1');
+        const { manifest = EXTENSION, source } = packages[name];
+        if (source) installWithDescriptor(name, manifest, source);
+        else installPackage(name, manifest);
+        addDependency(name);
+    });
+    return { status: 0 };
+});
+
 // A package manager that installs the named package with the manifest given: into node_modules, and into package.json.
 const installing = (name, manifest = EXTENSION, field = 'dependencies') => vi.fn(() => {
     installPackage(name, manifest);
@@ -51,151 +80,160 @@ const installing = (name, manifest = EXTENSION, field = 'dependencies') => vi.fn
 });
 
 describe('crossbind add', () => {
-    test("adds none an app has by having the host, which a build would refuse in its list, and installs nothing", () => {
+    test("adds one an app has by having the host, which the app lists to set it, as shell({ openPath }) is", async () => {
+        const spawn = installing('@crossbind/extension-shell');
+
+        await addExtension('@crossbind/extension-shell', { config: configOf(), spawn, platform: 'darwin' });
+
+        expect(readConfig()).toContain("import shell from '@crossbind/extension-shell/crossbind.extension.js';");
+        expect(readConfig()).toContain('extensions: [shell()],');
+    });
+
+    test('adds none every project has by having crossbind, as its integration vite, and installs nothing', async () => {
         const spawn = vi.fn();
 
-        for (const spec of ['@crossbind/extension-dialog', '@crossbind/extension-google-play@beta']) {
-            expect(() => addExtension(spec, { config: configOf(), spawn, platform: 'darwin' }))
-                .toThrow('by having @crossbind/core-app-host, which brings it, so there is nothing to add');
-        }
+        await expect(addExtension('@crossbind/extension-vite@beta', { config: configOf(), spawn, platform: 'darwin' }))
+            .rejects.toThrow('crossbind: every project has @crossbind/extension-vite by having crossbind, which brings it, so there is nothing to add.');
         expect(spawn).not.toHaveBeenCalled();
     });
 
-    test('adds none every project has by having crossbind, as its package source conan, and installs nothing', () => {
-        const spawn = vi.fn();
+    test('adds conan, which a project that declares Conan packages lists itself', async () => {
+        const spawn = installing('@crossbind/extension-conan');
 
-        expect(() => addExtension('@crossbind/extension-conan@beta', { config: configOf(), spawn, platform: 'darwin' }))
-            .toThrow('crossbind: every project has @crossbind/extension-conan by having crossbind, which brings it, so there is nothing to add.');
-        expect(spawn).not.toHaveBeenCalled();
+        await addExtension('@crossbind/extension-conan', { config: configOf(), spawn, platform: 'darwin' });
+
+        expect(readConfig()).toContain("import conan from '@crossbind/extension-conan/crossbind.extension.js';");
+        expect(readConfig()).toContain('extensions: [conan()],');
     });
 
-    test('installs an extension with the manager of the lockfile nearest the project, then lists it', () => {
+    test('installs an extension with the manager of the lockfile nearest the project, then lists it', async () => {
         fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), '');
         const spawn = installing('@crossbind/extension-clipboard');
 
-        const added = addExtension('@crossbind/extension-clipboard', { config: configOf(), spawn, platform: 'darwin' });
+        const added = await addExtension('@crossbind/extension-clipboard', { config: configOf(), spawn, platform: 'darwin' });
 
         expect(spawn).toHaveBeenCalledWith('pnpm', ['add', '@crossbind/extension-clipboard'], { cwd: project, stdio: 'inherit' });
         expect(added).toMatchObject({ name: '@crossbind/extension-clipboard', identifier: 'clipboard', isListed: false });
         expect(readConfig()).toBe("import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';\n\nexport default {\n    extensions: [clipboard()],\n    target: { runtimeEnv: 'app' },\n};\n");
     });
 
-    test('names the package by what the install adds to package.json, whatever the spec looks like', () => {
+    test('names the package by what the install adds to package.json, whatever the spec looks like', async () => {
         const fromPath = installing('crossbind-extension-wi-fi');
-        expect(addExtension('../crossbind-extension-wi-fi-0.1.0.tgz', { config: configOf(), spawn: fromPath, platform: 'linux', env: {} }))
+        expect(await addExtension('../crossbind-extension-wi-fi-0.1.0.tgz', { config: configOf(), spawn: fromPath, platform: 'linux', env: {} }))
             .toMatchObject({ name: 'crossbind-extension-wi-fi', identifier: 'wiFi' });
         expect(fromPath).toHaveBeenCalledWith('npm', ['install', '../crossbind-extension-wi-fi-0.1.0.tgz'], { cwd: project, stdio: 'inherit' });
 
         // An scp-like repository reads as the package git at version github.com:… to a registry's eye.
         const fromGit = installing('crossbind-extension-share', EXTENSION, 'devDependencies');
-        expect(addExtension('git@github.com:me/crossbind-extension-share.git', { config: configOf(), spawn: fromGit, env: {} }))
+        expect(await addExtension('git@github.com:me/crossbind-extension-share.git', { config: configOf(), spawn: fromGit, env: {} }))
             .toMatchObject({ name: 'crossbind-extension-share', identifier: 'share' });
     });
 
-    test('lists a package package.json has already without installing it again, and once', () => {
+    test('lists a package package.json has already without installing it again, and once', async () => {
         installing('crossbind-extension-greeter')();
         const spawn = vi.fn();
 
-        const added = addExtension('crossbind-extension-greeter', { config: configOf(), spawn });
+        const added = await addExtension('crossbind-extension-greeter', { config: configOf(), spawn });
 
         expect(spawn).not.toHaveBeenCalled();
         expect(added).toMatchObject({ identifier: 'greeter', isListed: false });
-        expect(addExtension('crossbind-extension-greeter', { config: configOf(), spawn })).toMatchObject({ isListed: true });
+        expect(await addExtension('crossbind-extension-greeter', { config: configOf(), spawn })).toMatchObject({ isListed: true });
     });
 
-    test('runs the package manager through a shell on Windows, where it is a .cmd file, and without one elsewhere', () => {
+    test('runs the package manager through a shell on Windows, where it is a .cmd file, and without one elsewhere', async () => {
         const windows = installing('crossbind-extension-greeter');
-        addExtension('crossbind-extension-greeter@1.2.0', { config: configOf(), spawn: windows, platform: 'win32', env: {} });
+        await addExtension('crossbind-extension-greeter@1.2.0', { config: configOf(), spawn: windows, platform: 'win32', env: {} });
         expect(windows).toHaveBeenCalledWith('npm install crossbind-extension-greeter@1.2.0', { cwd: project, stdio: 'inherit', shell: true });
 
         const mac = vi.fn(() => ({ status: 0 }));
-        addExtension('crossbind-extension-greeter@^1.2.0', { config: configOf(), spawn: mac, platform: 'darwin', env: {} });
+        await addExtension('crossbind-extension-greeter@^1.2.0', { config: configOf(), spawn: mac, platform: 'darwin', env: {} });
         expect(mac).toHaveBeenCalledWith('npm', ['install', 'crossbind-extension-greeter@^1.2.0'], { cwd: project, stdio: 'inherit' });
     });
 
-    test.each(['&', '|', '<', '>', '^', '(', ')', '%', '!', '"', ';', ',', ' '])("stops before installing on Windows on a spec with %s, which its shell reads", (character) => {
+    test.each(['&', '|', '<', '>', '^', '(', ')', '%', '!', '"', ';', ',', ' '])("stops before installing on Windows on a spec with %s, which its shell reads", async (character) => {
         const spawn = vi.fn();
 
-        expect(() => addExtension(`crossbind-extension-greeter${character}x`, { config: configOf(), spawn, platform: 'win32' }))
-            .toThrow('on Windows crossbind add takes');
+        await expect(addExtension(`crossbind-extension-greeter${character}x`, { config: configOf(), spawn, platform: 'win32' }))
+            .rejects.toThrow('on Windows crossbind add takes');
         expect(spawn).not.toHaveBeenCalled();
     });
 
-    test('stops before installing in a project that is no app, or on a spec a package manager reads as an option', () => {
+    test('lists an extension in a project that is no app, as every project takes extensions', async () => {
+        const added = await addExtension('crossbind-extension-greeter', { config: { ...configOf(), target: { runtimeEnv: 'browser' } }, spawn: installing('crossbind-extension-greeter'), env: {} });
+        expect(added).toMatchObject({ identifier: 'greeter', isListed: false });
+        expect(console.log).toHaveBeenLastCalledWith('crossbind: listed crossbind-extension-greeter in crossbind.config.js as greeter().');
+    });
+
+    test('stops before installing on a spec a package manager reads as an option', async () => {
         const spawn = vi.fn();
 
-        expect(() => addExtension('crossbind-extension-greeter', { config: { ...configOf(), target: {} }, spawn }))
-            .toThrow('add @crossbind/core-app-host to its devDependencies');
-        addDependency('@crossbind/core-app-host', 'devDependencies');
-        expect(() => addExtension('crossbind-extension-greeter', { config: { ...configOf(), target: { runtimeEnv: 'browser' } }, spawn }))
-            .toThrow("target.runtimeEnv says browser: leave it out, or set it to 'app'");
-        expect(() => addExtension('-g', { config: configOf(), spawn, platform: 'darwin' })).toThrow('-g is an option to a package manager');
-        expect(() => addExtension('--registry=https://example.com', { config: configOf(), spawn, platform: 'win32' })).toThrow('is an option');
+        await expect(addExtension('-g', { config: configOf(), spawn, platform: 'darwin' })).rejects.toThrow('-g is an option to a package manager');
+        await expect(addExtension('--registry=https://example.com', { config: configOf(), spawn, platform: 'win32' })).rejects.toThrow('is an option');
         expect(spawn).not.toHaveBeenCalled();
     });
 
-    test('stops when the install fails or its manager does not start, and lists nothing', () => {
+    test('stops when the install fails or its manager does not start, and lists nothing', async () => {
         const options = { config: configOf(), env: {}, platform: 'linux' };
 
-        expect(() => addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ status: 1 }) }))
-            .toThrow('npm install crossbind-extension-greeter failed, so crossbind.config.js lists nothing new: install crossbind-extension-greeter yourself');
-        expect(() => addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ status: null, signal: 'SIGINT' }) })).toThrow('failed');
-        expect(() => addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ error: new Error('spawnSync npm ENOENT') }) }))
-            .toThrow('npm did not start (spawnSync npm ENOENT)');
+        await expect(addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ status: 1 }) }))
+            .rejects.toThrow('npm install crossbind-extension-greeter failed, so crossbind.config.js lists nothing new: install crossbind-extension-greeter yourself');
+        await expect(addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ status: null, signal: 'SIGINT' }) })).rejects.toThrow('failed');
+        await expect(addExtension('crossbind-extension-greeter', { ...options, spawn: () => ({ error: new Error('spawnSync npm ENOENT') }) }))
+            .rejects.toThrow('npm did not start (spawnSync npm ENOENT)');
         expect(readConfig()).toBe(APP_CONFIG);
     });
 
-    test('stops where the install added the package to another package.json than the project\'s', () => {
+    test('stops where the install added the package to another package.json than the project\'s', async () => {
         const spawn = vi.fn(() => ({ status: 0 }));
 
-        expect(() => addExtension('crossbind-extension-greeter', { config: configOf(), spawn, env: {} }))
+        await expect(addExtension('crossbind-extension-greeter', { config: configOf(), spawn, env: {} })).rejects
             .toThrow(`cannot tell which package crossbind-extension-greeter is, as ${path.join(project, 'package.json')} gained none`);
     });
 
-    test('stops on a package that is no extension, naming how to remove it where this install added it', () => {
-        expect(() => addExtension('left-pad', { config: configOf(), spawn: installing('left-pad', {}), env: {} }))
-            .toThrow('left-pad is installed, but it is no crossbind extension: its package.json has no crossbind.extension. npm uninstall left-pad removes it.');
+    test('stops on a package that is no extension, naming how to remove it where this install added it', async () => {
+        await expect(addExtension('left-pad', { config: configOf(), spawn: installing('left-pad', {}), env: {} }))
+            .rejects.toThrow('left-pad is installed, but it is no crossbind extension: its package.json has no crossbind.extension. npm uninstall left-pad removes it.');
         addDependency('lodash');
         installPackage('lodash', {});
-        expect(() => addExtension('lodash@4', { config: configOf(), spawn: vi.fn(() => ({ status: 0 })), env: {} }))
-            .toThrow(/no crossbind\.extension\.$/);
-        expect(() => addExtension('crossbind-extension-far', { config: configOf(), spawn: installing('crossbind-extension-far', { crossbind: { extension: '../../far.js' } }), env: {} }))
-            .toThrow('is no module of its own');
+        await expect(addExtension('lodash@4', { config: configOf(), spawn: vi.fn(() => ({ status: 0 })), env: {} }))
+            .rejects.toThrow(/no crossbind\.extension\.$/);
+        await expect(addExtension('crossbind-extension-far', { config: configOf(), spawn: installing('crossbind-extension-far', { crossbind: { extension: '../../far.js' } }), env: {} }))
+            .rejects.toThrow('is no module of its own');
         expect(readConfig()).toBe(APP_CONFIG);
     });
 
-    test('stops on an extension whose module its package has not, or does not export, which the config could not import', () => {
+    test('stops on an extension whose module its package has not, or does not export, which the config could not import', async () => {
         const spawn = installing('crossbind-extension-greeter');
         const missing = vi.fn(() => {
             spawn();
             fs.rmSync(path.join(project, 'node_modules', 'crossbind-extension-greeter', 'crossbind.extension.js'));
             return { status: 0 };
         });
-        expect(() => addExtension('crossbind-extension-greeter', { config: configOf(), spawn: missing, env: {} })).toThrow(
+        await expect(addExtension('crossbind-extension-greeter', { config: configOf(), spawn: missing, env: {} })).rejects.toThrow(
             "crossbind: crossbind-extension-greeter's crossbind.extension names ./crossbind.extension.js, which its package has not, so crossbind.config.js lists nothing new. npm uninstall crossbind-extension-greeter removes it.",
         );
         const hidden = { ...EXTENSION, exports: { '.': './index.js' } };
-        expect(() => addExtension('crossbind-extension-hidden', { config: configOf(), spawn: installing('crossbind-extension-hidden', hidden), env: {} }))
-            .toThrow("crossbind: crossbind-extension-hidden's package.json exports no ./crossbind.extension.js, which crossbind.config.js would import");
+        await expect(addExtension('crossbind-extension-hidden', { config: configOf(), spawn: installing('crossbind-extension-hidden', hidden), env: {} }))
+            .rejects.toThrow("crossbind: crossbind-extension-hidden's package.json exports no ./crossbind.extension.js, which crossbind.config.js would import");
         expect(readConfig()).toBe(APP_CONFIG);
         // A string or a list exports the package's root alone, as conditions without paths do, and null keeps a path out.
         for (const exports of ['./index.js', ['./index.js'], { import: './index.js', require: './index.cjs' }, { './crossbind.extension.js': null, './*': './*' }]) {
-            expect(() => addExtension('crossbind-extension-hidden', { config: configOf(), spawn: installing('crossbind-extension-hidden', { ...EXTENSION, exports }), env: {} }))
-                .toThrow("crossbind: crossbind-extension-hidden's package.json exports no ./crossbind.extension.js");
+            await expect(addExtension('crossbind-extension-hidden', { config: configOf(), spawn: installing('crossbind-extension-hidden', { ...EXTENSION, exports }), env: {} }))
+                .rejects.toThrow("crossbind: crossbind-extension-hidden's package.json exports no ./crossbind.extension.js");
         }
         const patterned = { ...EXTENSION, exports: { '.': './index.js', './*.js': './*.js' } };
-        expect(addExtension('crossbind-extension-open', { config: configOf(), spawn: installing('crossbind-extension-open', patterned), env: {} }))
+        expect(await addExtension('crossbind-extension-open', { config: configOf(), spawn: installing('crossbind-extension-open', patterned), env: {} }))
             .toMatchObject({ name: 'crossbind-extension-open', isListed: false });
     });
 
-    test('gives the lines to write where the config cannot take them', () => {
+    test('gives the lines to write where the config cannot take them', async () => {
         fs.writeFileSync(path.join(project, 'crossbind.config.js'), 'export default makeConfig({});\n');
 
-        expect(() => addExtension('crossbind-extension-greeter', { config: configOf(), spawn: installing('crossbind-extension-greeter'), env: {} }))
-            .toThrow("crossbind.config.js is no config crossbind can list it in safely: write import greeter from 'crossbind-extension-greeter/crossbind.extension.js' and extensions: [greeter()]");
+        await expect(addExtension('crossbind-extension-greeter', { config: configOf(), spawn: installing('crossbind-extension-greeter'), env: {} }))
+            .rejects.toThrow("crossbind.config.js is no config crossbind can list it in safely: write import greeter from 'crossbind-extension-greeter/crossbind.extension.js' and extensions: [greeter()]");
     });
 
-    test('lists nothing where the package lies outside paths.base, and lists it once paths.base takes it', () => {
+    test('lists nothing where the package lies outside paths.base, and lists it once paths.base takes it', async () => {
         // A workspace's package manager links a package in from a store beside the project.
         const store = path.join(root, 'store', 'crossbind-extension-greeter');
         const spawn = vi.fn(() => {
@@ -206,11 +244,73 @@ describe('crossbind add', () => {
             return { status: 0 };
         });
 
-        expect(() => addExtension('crossbind-extension-greeter', { config: configOf(), spawn, env: {} }))
-            .toThrow(`is in ${store}, outside paths.base, ${project}, which is all a build sees, so crossbind.config.js lists nothing new: set paths: { base: '..' } in it`);
+        await expect(addExtension('crossbind-extension-greeter', { config: configOf(), spawn, env: {} }))
+            .rejects.toThrow(`is in ${store}, outside paths.base, ${project}, which is all a build sees, so crossbind.config.js lists nothing new: set paths: { base: '..' } in it`);
         expect(readConfig()).toBe(APP_CONFIG);
-        expect(addExtension('crossbind-extension-greeter', { config: configOf({ base: root }), spawn, env: {} })).toMatchObject({ isListed: false });
+        expect(await addExtension('crossbind-extension-greeter', { config: configOf({ base: root }), spawn, env: {} })).toMatchObject({ isListed: false });
         expect(spawn).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('crossbind add of a library', () => {
+    const NO_APP = { target: { runtimeEnv: 'browser' } };
+    const said = () => console.log.mock.calls.map(([line]) => line);
+
+    test("installs the platform packages for a plain build's platforms in one call after the family, at its version, and names them", async () => {
+        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm', 'wasi', 'android', 'ios', 'darwin'], '2.0.0-beta.86'));
+
+        const added = await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
+
+        expect(spawn.mock.calls.map(([manager, args]) => [manager, ...args])).toEqual([
+            ['npm', 'install', '@t/port-tiff'],
+            ['npm', 'install', '@t/port-tiff-wasm@2.0.0-beta.86', '@t/port-tiff-android@2.0.0-beta.86', '@t/port-tiff-ios@2.0.0-beta.86'],
+        ]);
+        expect(added).toMatchObject({ name: '@t/port-tiff', identifier: 'portTiff', platforms: ['wasm', 'android', 'ios'] });
+        expect(said().at(-1)).toBe('crossbind: listed @t/port-tiff in crossbind.config.js as portTiff(), linked into the builds for wasm, android and ios; crossbind add @t/port-tiff -p <platforms> installs others.');
+    });
+
+    test("installs an app's for its web build and each platform it builds, and says which the library has none for", async () => {
+        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm', 'android', 'ios', 'darwin']));
+
+        await addExtension('@t/port-tiff', { config: configOf(), spawn, platform: 'darwin', env: {} });
+
+        expect(spawn.mock.calls[1][1]).toEqual(['install', '@t/port-tiff-wasm@1.0.0', '@t/port-tiff-android@1.0.0', '@t/port-tiff-ios@1.0.0', '@t/port-tiff-darwin@1.0.0']);
+        expect(said()).toContain('crossbind: @t/port-tiff has no package for linux and win32: a build for them stops, naming tiff.');
+    });
+
+    test('installs those of the platforms -p names, none already installed, and nothing more where all are', async () => {
+        const packages = libraryManifests('@t/port-tiff', ['wasm', 'android', 'ios']);
+        const spawn = registry(packages);
+
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platforms: ['wasm'], env: {} });
+        expect(spawn.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff'], ['install', '@t/port-tiff-wasm@1.0.0']]);
+
+        const again = registry(packages);
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: again, platforms: ['wasm', 'android'], env: {} });
+        expect(again.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff-android@1.0.0']]);
+
+        const none = registry(packages);
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: none, platforms: ['wasm', 'android'], env: {} });
+        expect(none).not.toHaveBeenCalled();
+    });
+
+    test('stops on a platform package its descriptor names that is no package name, before a shell could read it', async () => {
+        const packages = libraryManifests('@t/port-tiff', ['wasm']);
+        packages['@t/port-tiff'].source = packages['@t/port-tiff'].source.replace('"@t/port-tiff-wasm"', '"x & calc"');
+        const spawn = registry(packages);
+
+        await expect(addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'win32', env: {} }))
+            .rejects.toThrow('crossbind: @t/port-tiff names "x & calc" as its package for wasm, which is no package name, so crossbind.config.js lists nothing new.');
+        expect(spawn).toHaveBeenCalledTimes(1);
+    });
+
+    test("installs a workspace's platform packages from the workspace, as the family was", async () => {
+        fs.writeFileSync(upath.join(root, 'pnpm-lock.yaml'), '');
+        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm']));
+
+        await addExtension('@t/port-tiff@workspace:^', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
+
+        expect(spawn.mock.calls[1][1]).toEqual(['add', '@t/port-tiff-wasm@workspace:^']);
     });
 });
 

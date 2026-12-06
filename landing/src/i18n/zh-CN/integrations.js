@@ -35,8 +35,8 @@ export default {
     'Package registries': '包注册表',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'crossbind port：{count} 个 C 和 C++ 库，基于固定版本的上游源码预编译',
-    'Crates declared in `packages.cargo` and imported with `cargo:`': '在 `packages.cargo` 中声明并通过 `cargo:` 导入的 crate',
-    'Packages declared in `packages.conan`, built from source for each target': '在 `packages.conan` 中声明的包，为每个目标从源码构建',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`': '在 `cargo({ … })` 中声明并通过 `cargo:` 导入的 crate',
+    'Packages declared in `conan({ … })`, built from source for each target': '在 `conan({ … })` 中声明的包，为每个目标从源码构建',
     'Coding agents': '编程智能体',
     'Teaches a coding agent to check the fit, pick the integration and verify the build': '教编程智能体判断是否适用、选择集成方式并验证构建',
     '[{name}]({href}): {summary}': '[{name}]({href}): {summary}',

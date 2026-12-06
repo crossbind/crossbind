@@ -10,8 +10,8 @@ export default {
         'Kurulum',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         "Varsayılan Docker çalıştırıcısıyla (runner) web, Android, Linux ve Windows derlemeleri makinenizde Rust gerektirmez: cargo, araç zinciri imajında çalışır. iOS ve macOS derlemeleri cargo'yu Mac'inizde çalıştırır, `RUNNER=LOCAL` altında her derlemenin yaptığı gibi; bu yüzden bunlar için `cargo` ve platform hedefleri gerekir. Değişmeyen kod yeniden derlenmez.",
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        'Binding katmanı tek bir geliştirme bağımlılığıdır. Vite, Rollup, Webpack ve React Native eklentileri onu zaten getirir; bu yüzden çoğu projede zaten vardır:',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'Rust uzantısı tek bir pakettir; `crossbind add` onu kurar ve yapılandırmanızda listeler:',
     'Two limits':
         'İki sınır',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
@@ -20,8 +20,8 @@ export default {
         'Bir .rs dosyasını içe aktarın',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         'Rust kodunu `src/native` içinde C++ kodunuzun yanına yazın ve dosyayı bir başlık dosyası gibi içe aktarın:',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        "Köprü o dosyanın public öğelerini okur. Dosyanın kullandığı crate'ler `crossbind.config.js` içindeki `packages.cargo` alanına yazılır; bir crate'i doğrudan içe aktarmanızı sağlayan eşleme de budur ([crates.io](/guide/crates-io/)):",
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        "Köprü o dosyanın public öğelerini okur. Dosyanın kullandığı crate'ler `cargo({ … })` çağrısına yazılır; bu çağrı Rust'ı da getirir ve bir crate'i doğrudan içe aktarmanızı sağlayan çağrının ta kendisidir ([crates.io](/guide/crates-io/)):",
     'What plain Rust maps to':
         'Sade Rust neye karşılık gelir',
     'JavaScript':

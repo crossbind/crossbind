@@ -65,6 +65,9 @@ function dependencySources(specifier, importer) {
     }
 }
 
+// A crossbind config or an extension's descriptor is no app source: what it imports is extensions' code.
+const EXTENSION_CODE = /^crossbind\.(?:config\.[cm]?[jt]s|extension\.js)$/;
+
 // Own sources and the dependency modules they reach. Follow imports rather than walking every installed package.
 export default function appSourceFiles(projectDir) {
     const files = [];
@@ -73,6 +76,7 @@ export default function appSourceFiles(projectDir) {
             if (entry.name.startsWith('.') || entry.name === 'node_modules' || (dir === projectDir && ROOT_OUTPUTS.has(entry.name))) continue;
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full);
+            else if (dir === projectDir && EXTENSION_CODE.test(entry.name)) continue;
             else if (entry.isFile() && SOURCE_EXTENSIONS.has(path.extname(entry.name))) files.push(full);
         }
     };
@@ -95,7 +99,7 @@ export default function appSourceFiles(projectDir) {
                 if (relative) resolvedFiles.push(sourceFile(path.resolve(path.dirname(importer), specifier)));
             }
             for (const resolved of resolvedFiles) {
-                if (!resolved || !SOURCE_EXTENSIONS.has(path.extname(resolved)) || !fs.existsSync(resolved)) continue;
+                if (!resolved || !SOURCE_EXTENSIONS.has(path.extname(resolved)) || EXTENSION_CODE.test(path.basename(resolved)) || !fs.existsSync(resolved)) continue;
                 const real = fs.realpathSync(resolved);
                 if (visited.has(real)) continue;
                 visited.add(real);

@@ -39,9 +39,9 @@ export default {
     'Package registries': 'パッケージレジストリ',
     'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
         'crossbind のポート：固定したアップストリームのソースからビルド済みの、{count} 個の C と C++ のライブラリ',
-    'Crates declared in `packages.cargo` and imported with `cargo:`': '`packages.cargo` で宣言し、`cargo:` でインポートするクレート',
-    'Packages declared in `packages.conan`, built from source for each target':
-        '`packages.conan` で宣言し、ターゲットごとにソースからビルドするパッケージ',
+    'Crates declared in `cargo({ … })` and imported with `cargo:`': '`cargo({ … })` で宣言し、`cargo:` でインポートするクレート',
+    'Packages declared in `conan({ … })`, built from source for each target':
+        '`conan({ … })` で宣言し、ターゲットごとにソースからビルドするパッケージ',
     'Coding agents': 'コーディングエージェント',
     'Teaches a coding agent to check the fit, pick the integration and verify the build':
         '適しているかの確認、インテグレーションの選択、ビルドの検証をコーディングエージェントに教えます',

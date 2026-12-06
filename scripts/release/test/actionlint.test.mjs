@@ -27,7 +27,7 @@ test('actionlint archives are versioned and SHA-256 pinned', () => {
 });
 
 test('published sysroot validation selects the compiler recorded beside the immutable digest', () => {
-    const tablePath = path.join(ROOT, 'core', 'crossbind', 'src', 'assets', 'toolchain-digests.json');
+    const tablePath = path.join(ROOT, 'extensions', 'rust', 'src', 'toolchain-digests.json');
     const table = JSON.parse(fs.readFileSync(tablePath, 'utf8'));
     assert.match(pinnedRustVersion(table), /^\d+\.\d+\.\d+$/);
     assert.throws(() => pinnedRustVersion({ toolchains: { rust: 'stable' } }), /exact toolchains\.rust/);
@@ -50,8 +50,11 @@ test('published sysroot validation selects the compiler recorded beside the immu
     const rootPackage = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     assert.match(rootPackage.scripts['check:release:toolchain'], /^pnpm run gate:pinned-local-sysroot/);
     assert.match(fs.readFileSync(path.join(ROOT, 'scripts', 'dependencies', 'validate-dependency-update.mjs'), 'utf8'), /gate:pinned-local-sysroot/);
-    assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'publish-images.yml'), 'utf8'), /toolchains: \{rust: \$rust\}/);
-    assert.match(fs.readFileSync(path.join(ROOT, 'scripts', 'pin-docker-image.js'), 'utf8'), /toolchains: \{ rust: table\.toolchains\.rust \}/);
+    assert.match(
+        fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'publish-images.yml'), 'utf8'),
+        /toolchains: \{rust: \$rust, emscripten: \$emscripten,/,
+    );
+    assert.match(fs.readFileSync(path.join(ROOT, 'scripts', 'pin-docker-image.js'), 'utf8'), /toolchains: \['rust'\],\n\s+builtFor: 'rust',/);
 });
 
 test('every Trivy scan uses a real reviewed scanner release', () => {
@@ -259,6 +262,10 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     // The addon toolchains download nothing they do not check against a pinned digest.
     const linux = fs.readFileSync(path.join(dockerDirectory, 'linux.Dockerfile'), 'utf8');
     const windows = fs.readFileSync(path.join(dockerDirectory, 'windows.Dockerfile'), 'utf8');
+    // The digest table records these with emscripten's and the NDK's, for a build to compare with what a tool image was
+    // built for.
+    assert.match(linux, /^ARG LLVM_VERSION=\d+\.\d+\.\d+$/m);
+    assert.match(windows, /^ARG LLVM_MINGW_VERSION=\d{8}$/m);
     const sysrootPackages = fs
         .readFileSync(path.join(dockerDirectory, 'linux-sysroot.txt'), 'utf8')
         .split('\n')

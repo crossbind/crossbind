@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
-    app, device, dialog, events, invoke, menu, notification, routeUrl, shell, tray, updater, windows,
+    app, device, dialog, events, invoke, menu, notification, routeUrl, shell, tray, windows,
 } from '../../app-host/js/app.js';
+import { app as activities } from '../../../extensions/activities/page.js';
+import { updater } from '../../../extensions/updater/page.js';
 
 // The host of an app, as page.js hands it the page's calls.
 const host = vi.fn(async () => null);
@@ -219,23 +221,23 @@ describe("crossbind/app, an app's own functions", () => {
         inApp();
         const activity = { type: 'com.example.demo.edit', userInfo: { id: 7, tags: ['a'] }, webpageUrl: 'https://example.com/notes/7' };
 
-        await app.setUserActivity(activity);
+        await activities.setUserActivity(activity);
         expect(host).toHaveBeenLastCalledWith('activities.set', activity, NO_MESSAGES);
-        await app.setUserActivity({ type: 'com.example.demo.edit' });
+        await activities.setUserActivity({ type: 'com.example.demo.edit' });
         expect(host).toHaveBeenLastCalledWith('activities.set', { type: 'com.example.demo.edit' }, NO_MESSAGES);
-        await app.setUserActivity(null);
+        await activities.setUserActivity(null);
         expect(host).toHaveBeenLastCalledWith('activities.set', {}, NO_MESSAGES);
     });
 
     test('refuses a user activity before the host sees it where the host could not make it, naming what is wrong', async () => {
         inApp();
 
-        await expect(app.setUserActivity()).rejects.toThrow('crossbind: app.setUserActivity takes an object of type, userInfo, webpageUrl.');
-        await expect(app.setUserActivity({ userInfo: {} })).rejects.toThrow('crossbind: app.setUserActivity takes a type, one of app.activityTypes.');
-        await expect(app.setUserActivity({ type: 'com.example.demo.edit', title: 'Edit' })).rejects.toThrow('app.setUserActivity takes type, userInfo, webpageUrl; title is none of them.');
-        await expect(app.setUserActivity({ type: 'com.example.demo.edit', userInfo: [1] })).rejects.toThrow("crossbind: app.setUserActivity's userInfo is no object.");
+        await expect(activities.setUserActivity()).rejects.toThrow('crossbind: app.setUserActivity takes an object of type, userInfo, webpageUrl.');
+        await expect(activities.setUserActivity({ userInfo: {} })).rejects.toThrow('crossbind: app.setUserActivity takes a type, one of activities({ types }).');
+        await expect(activities.setUserActivity({ type: 'com.example.demo.edit', title: 'Edit' })).rejects.toThrow('app.setUserActivity takes type, userInfo, webpageUrl; title is none of them.');
+        await expect(activities.setUserActivity({ type: 'com.example.demo.edit', userInfo: [1] })).rejects.toThrow("crossbind: app.setUserActivity's userInfo is no object.");
         for (const webpageUrl of ['ftp://example.com/a', 'example.com/a']) {
-            await expect(app.setUserActivity({ type: 'com.example.demo.edit', webpageUrl })).rejects.toThrow("crossbind: app.setUserActivity's webpageUrl is no http or https address.");
+            await expect(activities.setUserActivity({ type: 'com.example.demo.edit', webpageUrl })).rejects.toThrow("crossbind: app.setUserActivity's webpageUrl is no http or https address.");
         }
         expect(host).not.toHaveBeenCalled();
     });

@@ -17,11 +17,10 @@ const PORTS = ['gdal', 'proj', 'geos'];
 
 const FILES = {
     'package.json': '{ "name": "port-links", "private": true }\n',
-    'crossbind.config.mjs': `import gdal from '@crossbind/port-gdal-wasm/crossbind.config.js';
-
-export default {
+    // GDAL's descriptor written here, as its package names it: a release from before descriptors links the same.
+    'crossbind.config.mjs': `export default {
     general: { name: 'portlinks' },
-    dependencies: [gdal],
+    extensions: [{ name: 'gdal', contract: 10, library: { platforms: { wasm: '@crossbind/port-gdal-wasm' } } }],
     paths: { config: import.meta.url, base: '../..', output: 'dist' },
 };
 `,

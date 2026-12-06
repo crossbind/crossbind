@@ -4,17 +4,16 @@ export default {
     "The quick actions of a phone app's icon.": 'Thao tác nhanh trên biểu tượng của ứng dụng điện thoại.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, with the quick actions of the app's icon:":
+        'Lệnh này cài nó bằng trình quản lý package của ứng dụng và khai báo nó trong `crossbind.config.js` của ứng dụng, cùng các thao tác nhanh của biểu tượng ứng dụng:',
     Use: 'Cách dùng',
-    Options: 'Tùy chọn',
-    "`app.shortcutItems` lists the quick actions of the app's icon, as `[{ type: 'new-note', title: 'New note' }]`. The app has this extension only where one is listed.":
-        "`app.shortcutItems` liệt kê các thao tác nhanh trên biểu tượng của ứng dụng, như `[{ type: 'new-note', title: 'New note' }]`. Ứng dụng chỉ có extension này khi có mục được liệt kê.",
+    "A TypeScript page has the event's types with `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.":
+        "Một trang TypeScript có các kiểu của sự kiện qua `import type { ShortcutItem } from '@crossbind/extension-shortcuts/page';`.",
     Platforms: 'Nền tảng',
     'iOS and Android.': 'iOS và Android.',
-    'Replace or leave out': 'Thay thế hoặc bỏ đi',
-    "It holds the role `shortcuts`. An extension with `replaces: 'shortcuts'` takes it; `app: { without: ['shortcuts'] }` in `crossbind.config.js` leaves it out. Leaving it out while `app.shortcutItems` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Extension này giữ vai trò `shortcuts`. Một extension có `replaces: 'shortcuts'` sẽ nhận vai trò đó; `app: { without: ['shortcuts'] }` trong `crossbind.config.js` bỏ nó đi. Bỏ nó đi trong khi `app.shortcutItems` được đặt sẽ làm bản build dừng lại. [Hướng dẫn](/guide/extensions/#replace) chỉ cách làm, và [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) nêu những gì một extension thay thế phải đáp ứng.",
+    'Its own quick actions alone': 'Chỉ các thao tác nhanh của riêng nó',
+    'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
+        'Nó khai báo các thao tác nhanh mà lời gọi của nó liệt kê và nhận các lần chạm vào chúng. Một extension khác khai báo thao tác nhanh của riêng mình sẽ nhận các lần chạm của mình, còn hai extension khai báo cùng một loại sẽ làm bản build dừng lại.',
     '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
         '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) có những gì một mục nhận.',
 };

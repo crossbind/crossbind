@@ -27,8 +27,8 @@ export default {
         'デプロイしたアプリが起動時に使うビルドについては [Node.js]({href}#wasm) を参照してください。',
     'With C++ of your own': '独自の C++ を使う場合',
     'Build the addon': 'アドオンのビルド',
-    'Your own headers and the library build into one addon. Install the platform packages you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
-        '独自のヘッダーファイルとライブラリが 1 つのアドオンにビルドされます。リリースするプラットフォームのパッケージをインストールすると、アドオンとそのローダー `dist/<name>.native.cjs` が `dist` に出力されます。',
+    'Your own headers and the library build into one addon. `-p` names the platforms you ship; the addon and its loader, `dist/<name>.native.cjs`, land in `dist`.':
+        '自作のヘッダーファイルとライブラリは 1 つのアドオンにビルドされます。`-p` で配布するプラットフォームを指定します。アドオンとそのローダー `dist/<name>.native.cjs` は `dist` に出力されます。',
     "`-p host` builds this machine's platform. [Node.js]({href}#addon) has the whole flow.":
         '`-p host` はこのマシンのプラットフォーム向けにビルドします。全体の流れは [Node.js]({href}#addon) にあります。',
     'Cloudflare Workers, and the edge runtimes that follow their model, run the `-wasm` package single-threaded, with no Worker and no OPFS. A Worker has no bundler plugin, so it reaches {name} through a header of your own in `src/native`.':

@@ -94,16 +94,17 @@ test('every name of what an extension reaches is one the contract has', () => {
     }
 });
 
-test('what the pages say of roles, of when one enters and of app.without is what the packages do', () => {
+test('what the pages say of roles, of when one enters and of without is what the packages do', () => {
     const packageOf = (name) => read(`extensions/${name}/crossbind.extension.js`);
     assert.match(packageOf('menu'), /holds: \['menu', 'notification', 'tray'\]/);
-    assert.match(packageOf('updater'), /reads: \['updater'\]/);
+    assert.match(packageOf('updater'), /\.\.\.\(parameters === undefined \? \{\} : \{ parameters \}\)/);
     assert.match(packageOf('google-play'), /isDefault: true/);
     assert.match(packageOf('app-store'), /isDefault: \['ios'\]/);
     for (const name of EXTENSION_GROUPS.find((group) => group.id === 'launches').items.map(({ id }) => id)) {
         assert.match(packageOf(name), /fromApp/, name);
     }
     for (const name of EXTENSION_GROUPS.find((group) => group.id === 'package-sources').items.map(({ id }) => id)) {
-        assert.match(packageOf(name), /packageSource: \{/, name);
+        assert.match(packageOf(name), /combine: /, name);
     }
+    assert.match(packageOf('conan'), /packageSource: \{/);
 });

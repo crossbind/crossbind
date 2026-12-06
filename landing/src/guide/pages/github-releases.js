@@ -6,7 +6,7 @@ export default {
     slug: 'github-releases',
     title: 'GitHub Releases',
     description: "Put a desktop app's installers and its update into the GitHub release of its version, from your machine or a workflow.",
-    lede: "`crossbind app upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. With `app.updater` the release also carries the update, so apps can update from the newest release.",
+    lede: "`crossbind app upload github` builds a desktop app and uploads its installers to the GitHub release of its version, tagged `v` and `package.json`'s version. `crossbind add @crossbind/extension-github` installs it and lists it. With the updater listed, the release also carries the update, so apps can update from the newest release.",
     blocks: [
         { type: 'h2', id: 'publish', text: 'Publish' },
         {
@@ -37,20 +37,24 @@ crossbind app release github`,
         { type: 'h2', id: 'updates', text: 'Updates from the release' },
         {
             type: 'p',
-            text: 'With `app.updater` the release takes the [update](/guide/updates/) too: its manifest and the file it names, which `CROSSBIND_UPDATER_PRIVATE_KEY` signs. Point the updater at the newest release:',
+            text: 'With `updater()` listed the release takes the [update](/guide/updates/) too: its manifest and the file it names, which `CROSSBIND_UPDATER_PRIVATE_KEY` signs. Point the updater at the newest release:',
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import github from '@crossbind/extension-github/crossbind.extension.js';
+import updater from '@crossbind/extension-updater/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
-    app: {
-        updater: {
+    extensions: [
+        github(),
+        updater({
             url: 'https://github.com/<owner>/<repo>/releases/latest/download/my-app-{platform}-{arch}.update.json',
             publicKey: '<what crossbind app key updater prints>',
-        },
-    },
+        }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
@@ -60,19 +64,19 @@ crossbind app release github`,
         },
         {
             type: 'p',
-            text: 'GitHub makes a published release the latest unless a newer version is out, so a fix of an older line leaves the newest one latest. It never makes a prerelease the latest, so apps do not update to one, and apps cannot fetch a release of a private repository, which takes a token. The upload warns of both, and when `app.updater.url` is not the newest release\'s address.',
+            text: 'GitHub makes a published release the latest unless a newer version is out, so a fix of an older line leaves the newest one latest. It never makes a prerelease the latest, so apps do not update to one, and apps cannot fetch a release of a private repository, which takes a token. The upload warns of both, and when the updater\'s `url` is not the newest release\'s address.',
         },
 
         { type: 'h2', id: 'token', text: 'The token and the repository' },
         {
             type: 'p',
-            text: "The upload needs a token with write access to the repository's contents: `GH_TOKEN` or `GITHUB_TOKEN`, else the sign-in of the GitHub CLI, `gh`. The build itself never gets the token. The repository is `CROSSBIND_GITHUB_REPOSITORY`, else `GITHUB_REPOSITORY` (GitHub Actions sets it), else `package.json`'s `repository`. The upload checks them all before the build, with the updater's private key where `app.updater` needs one.",
+            text: "The upload needs a token with write access to the repository's contents: `GH_TOKEN` or `GITHUB_TOKEN`, else the sign-in of the GitHub CLI, `gh`. The build itself never gets the token. The repository is `CROSSBIND_GITHUB_REPOSITORY`, else `GITHUB_REPOSITORY` (GitHub Actions sets it), else `package.json`'s `repository`. The upload checks them all before the build, with the updater's private key where a listed updater needs one.",
         },
 
         { type: 'h2', id: 'ci', text: 'From CI' },
         {
             type: 'p',
-            text: "In a workflow, the job's own token works: pass `GITHUB_TOKEN: ${{ github.token }}` to the step, with `permissions: contents: write` on the job, and with `app.updater` the private key from a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.",
+            text: "In a workflow, the job's own token works: pass `GITHUB_TOKEN: ${{ github.token }}` to the step, with `permissions: contents: write` on the job, and with the updater listed the private key from a secret in `CROSSBIND_UPDATER_PRIVATE_KEY`.",
         },
         {
             type: 'p',

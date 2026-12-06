@@ -79,7 +79,7 @@ export default function appDevSession({ invalidate, end, error }, kindOf) {
     }
 
     // Resolves once the app that runs has ended: a new one that met it would hand its launch over to it, as an app that
-    // app.singleInstance keeps to one instance does, and leave.
+    // instance({ single: true }) keeps to one instance does, and leave.
     function stop() {
         const running = app;
         app = null;

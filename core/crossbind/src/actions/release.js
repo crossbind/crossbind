@@ -1,6 +1,8 @@
 import state from '../state/index.js';
 import extensionApi from './extensionApi.js';
-import { publishPlatforms, publishersOf, storeOf } from './publish.js';
+import {
+    publishPlatforms, publishersOf, storeOf, unlistedStore,
+} from './publish.js';
 import { extensionStep } from '../utils/appExtensions.js';
 import { appStores } from '../utils/appOptions.js';
 import { hasTerminal } from '../utils/ask.js';
@@ -38,9 +40,10 @@ export function releaseStores(publishers, {
     store, platform, envPlatform, stores = null,
 }) {
     const releasing = publishers.filter(({ publisher }) => publisher.release).map(({ name }) => name);
+    const takes = 'crossbind app release takes the store it puts the app out on';
     const known = (name) => {
         const extension = publishers.find((one) => one.name === name);
-        if (!extension) throw new Error(`crossbind: crossbind app release puts the app out on ${listed(releasing)}, not ${name}.`);
+        if (!extension) throw new Error(unlistedStore(name, releasing, { takes, does: 'puts it out on' }));
         if (!extension.publisher.release) throw new Error(`crossbind: ${name}'s publisher puts nothing out, as it has no release.`);
         return extension;
     };
@@ -50,7 +53,8 @@ export function releaseStores(publishers, {
     if (named.length > 0) return named;
     const usual = storeOf([], platform, envPlatform, publishers).store;
     if (usual) return [known(usual)];
-    throw new Error(`crossbind: crossbind app release takes the store it puts the app out on: ${listed(releasing)}, or app.stores in crossbind.config.js names them.`);
+    if (releasing.length === 0) throw new Error(unlistedStore(null, releasing, { takes, does: 'puts it out on' }));
+    throw new Error(`crossbind: ${takes}: ${listed(releasing)}, or app.stores in crossbind.config.js names them.`);
 }
 
 // Puts out to everyone what a store's testers have, with no build, on the store named or each app.stores names, for

@@ -8,16 +8,16 @@ export default {
     Setup: '設定',
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         '使用預設的 Docker 執行器時，為 Web、Android、Linux 和 Windows 建置不需要在你的電腦上安裝 Rust：cargo 會在工具鏈映像檔中執行。iOS 和 macOS 建置會在你的 Mac 上執行 cargo（在 `RUNNER=LOCAL` 下，所有建置都是如此），因此需要 `cargo` 和對應平台的 target。未變更的程式碼不會重新建置。',
-    'The binding layer is one dev dependency. The Vite, Rollup, Webpack and React Native plugins already bring it, so most projects have it:':
-        '綁定層是一個開發依賴。Vite、Rollup、Webpack 和 React Native 外掛已經附帶它，所以大多數專案都已經有了：',
+    "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
+        'Rust 擴充功能是一個套件，由 `crossbind add` 安裝並列在你的設定中：',
     'Two limits': '兩個限制',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'` 會略過 Rust：目前還沒有 `wasm32-wasip3` 的 Rust target。另外，在 `RUNNER=LOCAL` 下，wasm 的 `mt` 執行階段需要一個啟用 atomics 建置的 std：使用固定版本的 `rustc` 時，crossbind 會下載一個；使用其他版本時，它會在 nightly 上重新建置 std，這需要先執行一次 `rustup toolchain install nightly --component rust-src`。",
     'Import a .rs file': '匯入 .rs 檔案',
     'Write Rust next to your C++ in `src/native` and import the file like a header:':
         '在 `src/native` 中把 Rust 寫在你的 C++ 旁邊，然後像匯入標頭檔一樣匯入這個檔案：',
-    "The bridge reads that file's public items. Crates the file uses go in `packages.cargo` in `crossbind.config.js`, the same map that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
-        '橋接層會讀取這個檔案中的公開項目。這個檔案用到的 crate 寫在 `crossbind.config.js` 的 `packages.cargo` 中，也就是讓你可以直接匯入 crate 的同一個對應表（[crates.io](/guide/crates-io/)）：',
+    "The bridge reads that file's public items. Crates the file uses go in `cargo({ … })`, which brings Rust and is the same call that lets you import a crate directly ([crates.io](/guide/crates-io/)):":
+        '橋接層會讀取該檔案的公開項目。檔案使用的 crate 寫在 `cargo({ … })` 中，它會帶來 Rust，也是讓你直接匯入 crate 的同一個呼叫（[crates.io](/guide/crates-io/)）：',
     'What plain Rust maps to': '一般 Rust 對應到什麼',
     JavaScript: 'JavaScript',
     '`struct` + `impl` methods': '`struct` + `impl` 方法',

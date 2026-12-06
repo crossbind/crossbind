@@ -12,8 +12,9 @@ export const shell = {
         if (typeof url !== 'string' && !(url instanceof URL)) throw new TypeError('crossbind: shell.openExternal takes an address.');
         return invoke('shell.openExternal', { url: String(url) });
     },
-    // A file in the app the system opens its kind with. Opening a program runs it, and a script in the page could ask for
-    // any path, so the host opens files where app.openPath in crossbind.config.js lets it alone; native code opens any.
+    // A file in the app the system opens its kind with. Opening a program runs it, and a script in the page could ask
+    // for any path, so the host opens files where shell({ openPath }) in crossbind.config.js lets it alone; native code
+    // opens any.
     openPath: async (path) => invoke('shell.openPath', checkedPath('shell.openPath', path)),
     // A file, selected, in the system's file manager: one in the app's folders, or one a dialog picked during this run.
     revealInFolder: async (path) => invoke('shell.revealInFolder', checkedPath('shell.revealInFolder', path)),

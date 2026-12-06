@@ -2,7 +2,22 @@
 
 Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+## Install
+
+```sh
+npx crossbind add @crossbind/extension-app-store
+```
+
+That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:
+
+```js
+import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+
+export default {
+    target: { runtimeEnv: 'app' },
+    extensions: [appStore()],
+};
+```
 
 ## Use
 
@@ -31,9 +46,5 @@ listing in `store/app-store`: its `APP_DESKTOP` screenshots go with the macOS ve
 ## Platforms
 
 An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.
-
-## Replace or leave out
-
-An extension named `app-store` with a publisher takes its place, and `app: { without: ['app-store'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.

@@ -54,10 +54,10 @@ export default {
         'host makine',
     'macOS, Xcode, CocoaPods':
         'macOS, Xcode, CocoaPods',
-    "Rust (`export.type: 'cargo'`)":
-        "Rust (`export.type: 'cargo'`)",
-    'the cargo toolchain':
-        'cargo araç zinciri',
+    "Rust's tool image beside the platform's; the host for iOS and macOS":
+        "platformunkinin yanında Rust'ın araç imajı; iOS ve macOS için ana makine",
+    'Docker; on a Mac, the cargo toolchain':
+        "Docker; bir Mac'te cargo araç zinciri",
     'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
         "Docker proje klasörünün üstündeki hiçbir şeyi görmez; bir monorepo'da `paths.base` belirleyin ([Yapılandırma](/guide/configuration/#paths)).",
     'Cache and rebuilds':
@@ -94,8 +94,8 @@ export default {
         'Hangi hedeflerin derleneceğini daraltın: `target.{platform, arch, runtime, buildType}`.',
     'Per-target flags and data, declaratively: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.':
         'Hedef başına bayraklar ve veriler, bildirimsel olarak: `targetSpecs[].specs.{cmake.compileOptions, binary.emccFlags, env, data, ignoreLibName, binary.wasiFlags}`.',
-    'Project-wide: `dependencies`, `functions.isEnabled`, `paths.cmake`.':
-        'Proje genelinde: `dependencies`, `functions.isEnabled`, `paths.cmake`.',
+    'Project-wide: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.':
+        'Proje genelinde: `extensions`, `overrides`, `without`, `functions.isEnabled`, `paths.cmake`.',
     'Package authoring: `crossbind.build.js` hooks - source fetch, patches, build parameters, extra libs.':
         "Paket yazımı: `crossbind.build.js` hook'ları; kaynak indirme, yamalar, derleme parametreleri, ek kütüphaneler.",
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':

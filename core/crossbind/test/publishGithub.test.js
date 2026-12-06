@@ -40,6 +40,8 @@ vi.mock('../src/utils/ask.js', () => ({ hasTerminal: () => false }));
 const { default: publish } = await import('../src/actions/publish.js');
 const { default: release } = await import('../src/actions/release.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
+const { listedOwn } = await import('./ownTools.js');
+const githubStore = await listedOwn('github');
 
 const keys = newUpdaterKey();
 const LATEST = 'https://github.com/demo/app/releases/latest/download/demo-{platform}-{arch}.update.json';
@@ -75,9 +77,10 @@ async function runBuild(args, env) {
     fs.writeFileSync(path.join(state.config.paths.build, 'app-outputs.json'), JSON.stringify({ [platform]: apps }));
     return 0;
 }
-const withUpdater = (url = LATEST) => {
-    state.config.app.updater = { url, publicKey: keys.publicKey };
-    vi.stubEnv('CROSSBIND_UPDATER_PRIVATE_KEY', keys.privateKey);
+// The app lists updater({ url, publicKey }), whose key the environment has unless isKeyless.
+const withUpdater = async (url = LATEST, isKeyless = false) => {
+    state.config.extensions = [githubStore, await listedOwn('updater', { url, publicKey: keys.publicKey })];
+    if (!isKeyless) vi.stubEnv('CROSSBIND_UPDATER_PRIVATE_KEY', keys.privateKey);
 };
 
 beforeEach(() => {
@@ -85,6 +88,7 @@ beforeEach(() => {
     state.config = {
         general: { name: 'demo' }, app: {}, extensions: [], package: { version: '1.2.3' }, paths: { project: base, build: path.join(base, '.crossbind', 'build') }, system: {},
     };
+    state.config.extensions = [githubStore];
     Object.assign(github, {
         repository: 'demo/app', token: 'secret', isPrivate: false, releases: [null], asked: [], looked: [], made: [], uploads: [], published: [],
     });
@@ -142,7 +146,7 @@ describe('a release on GitHub', () => {
 
 describe('publishing a desktop app to a GitHub release', () => {
     test("puts a macOS app's disk image under its platform and arch, its update and manifest, into a new draft the release puts out", async () => {
-        withUpdater();
+        await withUpdater();
 
         await publish(['github'], { platform: 'macos', runBuild });
 
@@ -175,7 +179,7 @@ describe('publishing a desktop app to a GitHub release', () => {
     });
 
     test("refuses an installer's file under the name of a macOS app's update, whose signature covers the update's own", async () => {
-        withUpdater();
+        await withUpdater();
         const dist = path.join(base, 'dist');
         vite.more = () => {
             fs.writeFileSync(path.join(dist, 'demo.app.zip'), 'zip');
@@ -215,7 +219,7 @@ describe('publishing a desktop app to a GitHub release', () => {
     });
 
     test("puts a Windows app's setup up once, as what installs it and as its update, into the version's draft", async () => {
-        withUpdater();
+        await withUpdater();
         github.releases = [{ id: 4, draft: true, assets: [], html_url: page('untagged-4') }];
         await publish(['github'], { platform: 'windows', runBuild });
         expect(github.uploads.map(({ name }) => name)).toEqual(['demo-win32-x64-setup.exe', 'demo-win32-x64.update.json', 'demo-win32-arm64-setup.exe', 'demo-win32-arm64.update.json']);
@@ -248,38 +252,38 @@ describe('publishing a desktop app to a GitHub release', () => {
         expect(github.made).toEqual([{ tag: 'v1.2.3-beta.1', commit: 'abc123', isPrerelease: true }]);
     });
 
-    test('names every missing piece at once before the build: the repository, the token and the key app.updater takes', async () => {
-        state.config.app.updater = { url: LATEST, publicKey: keys.publicKey };
+    test('names every missing piece at once before the build: the repository, the token and the key updater() takes', async () => {
+        await withUpdater(LATEST, true);
         github.repository = null;
         github.token = null;
         const failure = await publish(['github'], { platform: 'macos', runBuild }).catch((error) => error);
         expect(failure.message.split('\n').map((line) => line.slice(0, 50))).toEqual([
             'crossbind: GitHub Releases takes the app to a repo',
             'crossbind: GitHub takes a release from a token wit',
-            'crossbind: app.updater has the app update from whe',
+            'crossbind: updater() has the app update from where',
         ]);
         expect(vite.runs).toBe(0);
     });
 
-    test('stops where the build made no installer, or no update app.updater takes', async () => {
-        withUpdater();
+    test('stops where the build made no installer, or no update updater() takes', async () => {
+        await withUpdater();
         vite.lacksInstaller = true;
         await expect(publish(['github'], { platform: 'macos', runBuild })).rejects
             .toThrow(`crossbind: the build made no installer of ${path.join(base, 'dist', 'demo.app')}, so nothing went to GitHub Releases.`);
         fs.rmSync(path.join(base, 'dist'), { recursive: true });
         Object.assign(vite, { lacksInstaller: false, lacksUpdate: true });
         await expect(publish(['github'], { platform: 'macos', runBuild })).rejects
-            .toThrow(`crossbind: the build made no update of ${path.join(base, 'dist', 'demo.app')}, which app.updater takes, so nothing went to GitHub Releases.`);
+            .toThrow('which updater() takes, so nothing went to GitHub Releases.');
         expect(github.uploads).toEqual([]);
     });
 
     test('warns where an app would not update from the release: an updater elsewhere, a prerelease, or a private repository', async () => {
-        withUpdater('https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json');
+        await withUpdater('https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json');
         await publish(['github'], { platform: 'linux', runBuild });
-        expect(warned).toEqual([`crossbind: app.updater.url is https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json, not ${LATEST}, so the app does not update from the newest of demo/app's releases.`]);
+        expect(warned).toEqual([`crossbind: updater's url is https://github.com/demo/app/releases/download/v1.0.0/demo-{platform}-{arch}.update.json, not ${LATEST}, so the app does not update from the newest of demo/app's releases.`]);
 
         warned = [];
-        withUpdater(LATEST.replace('demo/app', 'Demo/App'));
+        await withUpdater(LATEST.replace('demo/app', 'Demo/App'));
         state.config.package.version = '1.2.3-beta.1';
         github.isPrivate = true;
         await publish(['github'], { platform: 'linux', runBuild });

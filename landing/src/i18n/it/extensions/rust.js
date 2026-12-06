@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Italian, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, `cargo:` imports, `packages.cargo` and cargo packages.':
-        'Rust, come lo espone crossbind: file `.rs`, importazioni `cargo:`, `packages.cargo` e pacchetti cargo.',
+    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
+        'Rust come crossbind lo espone a JavaScript: file `.rs`, i crate che [`@crossbind/extension-cargo`](../cargo/README.md) dichiara, import `cargo:` e pacchetti cargo.',
     npm: 'npm',
     Source: 'Codice sorgente',
     'crossbind has it as a dependency: there is nothing to install or list.':
@@ -15,4 +15,6 @@ export default {
         "Build web, Android e iOS, e addon Node.js per Linux, macOS e Windows; `platform: 'wasi'` salta Rust. Una build in un’immagine della toolchain esegue accanto a sé l’immagine degli strumenti di Rust, e le build iOS e macOS, come ogni build con `RUNNER=LOCAL`, usano il Rust della tua macchina. [rust.md](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#requirement) indica cosa serve.",
     "Only crossbind's own extensions give a language, so no extension `crossbind.config.js` lists takes this one's place.":
         'Solo le estensioni di crossbind forniscono un linguaggio, quindi nessuna estensione elencata in `crossbind.config.js` prende il posto di questa.',
+    'A `.rs` file under `src/native` binds as it is. Crates come from `cargo({ … })`:':
+        'Un file `.rs` sotto `src/native` viene esposto a JavaScript così com’è. I crate vengono da `cargo({ … })`:',
 };

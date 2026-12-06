@@ -46,7 +46,7 @@ describe('conan host profile', () => {
     });
 
     test('a platform crossbind names a toolchain for and Conan has no profile of is refused', () => {
-        expect(() => profileOf({ ...targetToolchain(wasm()), platform: 'haiku' })).toThrow('crossbind: conan has no profile for haiku yet, so its build cannot use packages.conan.');
+        expect(() => profileOf({ ...targetToolchain(wasm()), platform: 'haiku' })).toThrow('crossbind: conan has no profile for haiku yet, so its build cannot use Conan packages.');
     });
 });
 

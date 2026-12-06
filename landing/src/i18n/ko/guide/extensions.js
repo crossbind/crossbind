@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '또는 확장에 `page-*`가 아닌 기본 확장의 이름을 붙이세요. 그러면 경고와 함께 그 기본 확장의 자리를 통째로 차지합니다. 스토어나 설치 프로그램을 `google-play`, `dmg` 같은 이름의 확장으로 대체하는 방법입니다.',
     'Leave one out': '빼기',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['updater']` beside `app.updater` is an error. To run only some installers, list them in `app.installers`.":
-        "네이티브 코드, 명령, 스토어, 설치 프로그램도 함께 빠집니다. 아무것도 따르지 않을 설정은 빌드를 멈춥니다. `app.updater` 옆의 `without: ['updater']`는 오류입니다. 일부 설치 프로그램만 실행하려면 `app.installers`에 나열하세요.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
+        "네이티브 코드, 명령, 스토어, 설치 프로그램도 함께 빠집니다. 아무것도 따르지 않을 설정은 빌드를 멈춥니다. `app.urlSchemes` 옆의 `without: ['links']`는 오류입니다. 일부 설치 프로그램만 실행하려면 `app.installers`에 나열하세요.",
     'Write one': '작성하기',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '템플릿은 위의 확장이며 이름만 바꾸면 됩니다. [playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md)이 이름 정하기부터 게시까지 안내합니다. 다른 사람이 [찾을 수 있도록](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) npm 키워드 `crossbind-extension`을 붙여 게시하세요.',
@@ -46,8 +46,8 @@ export default {
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '추가는 최신 버전을 올리며, 이전 버전용으로 작성된 확장은 계속 빌드됩니다. 호환성이 깨지는 변경은 가장 오래된 버전도 올립니다. crossbind 2.0.0 전까지는 릴리스 노트에 호환성이 깨진다고 표시한 채 어느 릴리스에서든 나올 수 있고, 2.0.0부터는 메이저 버전에서만 나옵니다.',
     'Good to know': '알아 두면 좋은 것',
-    '**Some enter only where asked.** The updater and those that open the app, as `links` and `files`, stay out of a build unless the config asks for them.':
-        '**일부는 요청할 때만 들어갑니다.** 업데이터와 `links`, `files`처럼 앱을 여는 확장은 설정이 요청하지 않으면 빌드에 들어가지 않습니다.',
+    '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.':
+        '**일부는 요청할 때만 들어갑니다.** `links`와 `files`처럼 앱을 여는 확장은 설정이 요청하지 않으면 빌드에 들어가지 않고, 업데이터, 스토어, 빠른 작업, Handoff는 추가했을 때만 들어갑니다.',
     "**What stays in the host.** The windows, the app's folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.":
         '**호스트에 남는 것.** 창, 앱의 폴더, 종료, 이벤트, 이름으로 하는 호출, 링크와 파일을 담당자에게 넘기기입니다. `crossbind/app/core`가 페이지가 받는 부분이며, 모든 확장이 그 위에 만들어집니다.',
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.':

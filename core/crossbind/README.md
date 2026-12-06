@@ -145,19 +145,20 @@ Fetch and follow the instructions at https://crossbind.dev/agent/prompt.md to ad
 
 Sixteen C and C++ libraries come prebuilt for every platform: GDAL, GEOS, PROJ,
 GeoTIFF, SpatiaLite, SQLite, OpenSSL, cURL, zlib, Zstandard, libjpeg-turbo,
-libTIFF, WebP, LERC, Expat and iconv. Install the package for your platform,
-list it in `crossbind.config.js` and import its headers:
+libTIFF, WebP, LERC, Expat and iconv. `crossbind add` installs a library with
+its packages for your project's platforms and lists it in `crossbind.config.js`;
+then import its headers:
 
 ```bash
-npm install @crossbind/port-gdal-wasm@beta
+npx crossbind add @crossbind/port-gdal@beta
 ```
 
 ```js
 // crossbind.config.js
-import gdalWasm from '@crossbind/port-gdal-wasm/crossbind.config.js';
+import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
-    dependencies: [gdalWasm],
+    extensions: [gdal()],
     paths: { config: import.meta.url },
 };
 ```

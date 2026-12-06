@@ -5,16 +5,13 @@ export default {
         'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`:":
+        'Perintah itu menginstalnya dengan pengelola paket aplikasi dan mencantumkannya di `crossbind.config.js` aplikasi:',
     Use: 'Penggunaan',
-    "An upload builds the desktop app and puts its installers, and with `app.updater` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
-        'Unggahan membangun aplikasi desktop dan menempatkan penginstalnya, dan dengan `app.updater` juga pembaruan beserta manifes pembaruannya, di draf GitHub Release untuk versi yang tertera di `package.json`. Rilis menerbitkan draf tersebut, tanpa build.',
+    "An upload builds the desktop app and puts its installers, and with `updater()` its update and the update's manifest, on the draft GitHub release of the version `package.json` gives. A release puts the draft out, with no build.":
+        'Unggahan membangun aplikasi desktop dan menempatkan penginstalnya, dan dengan `updater()` juga pembaruan beserta manifes pembaruannya, di draf GitHub Release untuk versi yang tertera di `package.json`. Rilis menerbitkan draf tersebut, tanpa build.',
     Platforms: 'Platform',
     'macOS, Linux and Windows apps.': 'Aplikasi macOS, Linux, dan Windows.',
-    'Replace or leave out': 'Mengganti atau mengecualikan',
-    "An extension named `github` with a publisher takes its place, and `app: { without: ['github'] }` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) says what one gives.":
-        "Ekstensi bernama `github` yang menyediakan penerbit menggantikan ekstensi ini, dan `app: { without: ['github'] }` di `crossbind.config.js` mengecualikannya. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#publishers) menjelaskan apa yang disediakan sebuah penerbit.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address `app.updater.url` points at.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) menjelaskan token yang diperlukannya dan alamat yang dituju `app.updater.url`.',
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
+        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) berisi token yang diperlukannya dan alamat yang dituju `url` pembaru.',
 };

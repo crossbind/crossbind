@@ -7,6 +7,8 @@ export default {
         '`crossbind app upload app-store -p ios`(또는 `crossbind app upload -p ios`)는 Xcode가 있는 Mac에서 iOS 앱을 빌드해 App Store Connect에 업로드합니다. Apple이 처리를 마치면(보통 5~30분 안에) TestFlight가 테스터에게 앱을 전달합니다. `-p`가 없으면 `crossbind app upload app-store`는 그 뒤에 macOS 앱도 보냅니다. 그다음 `crossbind app release app-store`가 빌드 없이 스토어 등록정보와 함께 버전을 App Review에 넘깁니다.',
     'What it needs': '필요한 것',
     'Before the build, the upload checks that it has:': '업로드는 빌드 전에 다음이 있는지 확인합니다.',
+    "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;":
+        '스토어의 확장. `crossbind add @crossbind/extension-app-store`가 설치하고 나열합니다.',
     '`app.id`, the bundle id, which App Store Connect keeps for good;': 'App Store Connect가 영구히 보관하는 번들 ID `app.id`,',
     'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;':
         'Apple Developer Program 팀 `app.team` 또는 `XCODE_DEVELOPMENT_TEAM`,',

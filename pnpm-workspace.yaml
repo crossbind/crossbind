@@ -1,6 +1,5 @@
 packages:
   - 'core/*'
-  - 'core/embind-rust/demo'
   - 'tooling/*'
   - 'extensions/*'
   - 'ports/*/*'

@@ -3,17 +3,17 @@ export default {
     'crates.io': 'crates.io',
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         'Rust を書かずに、cargo: スキームで crates.io の Rust クレートを JavaScript にインポートします。',
-    "Declare a crate in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        '`crossbind.config.js` でクレートを宣言し、`cargo:` プレフィックスでインポートします。crossbind がクレートのソースを読んでブリッジを生成するので、Rust もグルーコードも書く必要はありません。',
+    "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
+        'クレートを `crossbind.config.js` の `cargo({ … })` に宣言し、`cargo:` プレフィックスでインポートします。crossbind はクレートのソースを読んでブリッジを生成するので、Rust もグルーコードも書く必要はありません。',
     'What you need': '必要なもの',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         '[Rust](/guide/rust/#setup) と同じです。既定の Docker ランナーでは、マシン上に Rust が必要なのは iOS と macOS のビルドだけです。クレートの最初のビルドでは、crates.io に接続するためにネットワークが必要です。',
     'Declare the crate': 'クレートを宣言する',
-    'List crates under `packages.cargo` in `crossbind.config.js` (`packages` is top level, next to `dependencies`). The key is the crate name; the value is what would follow `<crate> =` in a `Cargo.toml`, as a string: a version requirement or an inline table.':
-        'クレートは `crossbind.config.js` の `packages.cargo` に挙げます（`packages` はトップレベルで、`dependencies` の隣です）。キーはクレート名で、値は `Cargo.toml` で `<crate> =` の後に続く内容を文字列にしたもの、つまりバージョン要件かインラインテーブルです。',
+    '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
+        '`crossbind add @crossbind/extension-cargo` は、Rust を連れてくる cargo をインストールして登録します。クレートはその呼び出しに宣言します。キーはクレート名、値は `Cargo.toml` と同じ書き方のバージョン要件、または `{ version, features, defaultFeatures }` です。',
     'Import it': 'インポートする',
-    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `packages.cargo` does not declare fails the build.':
-        'このプレフィックスは、`node:` と同じように、クレートを同じ名前の npm パッケージと区別します。1 回の `initNative()` ですべてのモジュールがバインドされます。`packages.cargo` が宣言していないクレートをインポートすると、ビルドは失敗します。',
+    'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
+        'このプレフィックスは、`node:` と同じように、クレートを同じ名前の npm パッケージと区別します。1 回の `initNative()` ですべてのモジュールがバインドされます。`cargo({ … })` が宣言していないクレートをインポートすると、ビルドは失敗します。',
     'In a browser the module runs in a worker by default, so each call returns a promise ([Browser](/guide/browser/#runtime)). Node.js without a bundler resolves `cargo:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         'ブラウザーではモジュールが既定でワーカーの中で動くので、各呼び出しは Promise を返します（[ブラウザー](/guide/browser/#runtime)）。バンドラーなしの Node.js は、`crossbind build -e node` が書き出すフックを通して `cargo:` のインポートを解決します（[Node.js](/guide/node/)）。',
     'Two crates may export the same name, as `semver::Version` and `uuid::Version` do. Import each from its `cargo:` module and rename with `as`; on the module object `initNative()` resolves to, they have prefixed names.':
@@ -51,8 +51,8 @@ export default {
     Limits: '制限',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'WASI のビルドはありません。`wasm32-wasip3` の Rust ターゲットがまだないからです。',
-    '`crossbind licenses` does not list the crates in `packages.cargo`.':
-        '`crossbind licenses` は `packages.cargo` のクレートを一覧に含めません。',
+    '`crossbind licenses` does not list the crates in `cargo({ … })`.':
+        '`crossbind licenses` は `cargo({ … })` のクレートを一覧に含めません。',
     'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
         'React Native では、Metro が起動時にソースをスキャンして `cargo:<crate>/<module>` のインポートを把握するので、実行時に組み立てたモジュール指定子は見つかりません。',
 };

@@ -3,20 +3,20 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'crossbind がソースからビルドする ConanCenter の C や C++ のライブラリを、conan: スキームでインポートします。',
-    "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        '`crossbind.config.js` で ConanCenter のパッケージを宣言し、`conan:` プレフィックスでそのヘッダーファイルをインポートします。crossbind はパッケージをソースからビルドして静的にリンクし、ポートのものと同じようにヘッダーをバインドします。',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
+        'ConanCenter のパッケージを `crossbind.config.js` の `conan({ … })` に宣言し、そのヘッダーファイルを `conan:` プレフィックスでインポートします。crossbind はパッケージをソースからビルドし、静的にリンクし、ヘッダーファイルをポートのものと同じように JavaScript にバインドします。',
     'What you need': '必要なもの',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '既定の Docker ランナーでは、Web、Android、Linux、Windows のビルドに何もインストールする必要はありません。イメージに Conan が入っているからです。iOS と macOS のパッケージは、どのランナーでも Mac 上の Xcode でビルドされるので、`PATH` 上に Conan 2.19 以降と CMake が必要です。パッケージの最初のビルドにはネットワークが必要です。',
     'Under `RUNNER=LOCAL`, web builds need Conan 2.19 or later, Emscripten and CMake on the `PATH`; Android, Linux and Windows packages cannot build there.':
         '`RUNNER=LOCAL` では、Web のビルドに `PATH` 上の Conan 2.19 以降、Emscripten、CMake が必要です。Android、Linux、Windows のパッケージはそこではビルドできません。',
     'Declare the package': 'パッケージを宣言する',
-    "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
-        '`packages.conan` には `conan:` がインポートするものを入れます。キーは Conan のパッケージ名で、値はバージョン、Conan のバージョン範囲、またはレシピのオプションを文字列、数値、真偽値で指定する `{ version, options }` です。',
+    "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.":
+        '`crossbind add @crossbind/extension-conan` は conan をインストールして登録します。その呼び出しには `conan:` がインポートするものを書きます。キーは Conan パッケージ名、値はバージョン、Conan のバージョン範囲、またはレシピのオプションを文字列・数値・真偽値で指定する `{ version, options }` です。',
     '`shared` cannot be set: every package links statically.': '`shared` は設定できません。どのパッケージも静的にリンクされます。',
     'Import a header': 'ヘッダーファイルをインポートする',
-    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.":
-        '`conan:<package>/<header>` は、サブフォルダーを含め、パッケージの include フォルダーにあるヘッダーファイルを指します：`conan:libxml2/libxml/parser.h`。`packages.conan` が宣言していないパッケージをインポートすると、ビルドは失敗します。別のパッケージが必要とするパッケージ（libpng の下の zlib）は、どちらにしてもビルドされてリンクされます。それもインポートするには宣言してください。',
+    "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
+        '`conan:<package>/<header>` は、パッケージの include フォルダー（サブフォルダーを含む）にあるヘッダーファイルを指します：`conan:libxml2/libxml/parser.h`。`conan({ … })` が宣言していないパッケージをインポートすると、ビルドは失敗します。別のパッケージが必要とするパッケージ（libpng の下の zlib）はいずれにしてもビルドされリンクされます。インポートもする場合は宣言してください。プロジェクトが登録しているライブラリも conan にパッケージを宣言できます。各パッケージは 1 回だけビルドされ、プロジェクトが宣言したとおりに、なければオプションが一致する最も高いバージョンでビルドされます。',
     'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
         'ヘッダーは、ほかの[ライブラリのヘッダーファイル](/guide/bindings/#imports)と同じようにバインドされます。バンドラーなしの Node.js は、`crossbind build -e node` が書き出すフックを通して `conan:` のインポートを解決します（[Node.js](/guide/node/)）。',
     'Through your own header': '独自のヘッダーファイルを通して',
@@ -25,13 +25,13 @@ export default {
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'libfmt の `fmt::format_error` のように、パッケージの中で投げられた例外は、`catch` に届きます。ソースは、Windows での libcurl の `CURL_STATICLIB` のように、レシピが利用者向けに宣言する定義付きでコンパイルされます。',
     'React Native and Node.js': 'React Native と Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.':
-        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 33 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされます。`packages.conan` を変更した後は、もう一度 `pod install` を実行してください。',
+    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
+        '同じインポートは、Android と iOS の React Native アプリでも動きます。Android のパッケージは API レベル 33 向けにビルドされます。`minSdkVersion` がそれより低いアプリでは、新しい libc の関数を呼び出すパッケージはリンクに失敗します。iOS のパッケージは iOS 15.1 向けに、デバイスとシミュレーターの両方でビルドされます。`conan({ … })` を変更した後は、もう一度 `pod install` を実行してください。',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'macOS、Linux、Windows 向けの [Node.js のアドオン](/guide/node/#addon)は、そのターゲット向けのパッケージを、レシピが求めるシステムライブラリとともにリンクします。それらのシンボルはアドオンの中にとどまるので、Node.js がエクスポートする zlib や OpenSSL と衝突することはありません。',
     'What a build does': 'ビルドの処理',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.':
-        'ConanCenter はこれらのツールチェーン向けのバイナリを公開していないので、パッケージの最初のビルドではソースからコンパイルします。ビルドしたパッケージは、すべてのプロジェクトが共有する `~/.crossbind/cache/conan/store` に残ります（iOS、macOS、`RUNNER=LOCAL` では `~/.crossbind/cache/conan-local/store`）。ターゲットが再インストールされるのは、`packages.conan`、ツールチェーン、`conan.lock` のいずれかが変わったときだけです。デバッグビルドはリリースのアーカイブをリンクします。',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter はこれらのツールチェーン向けのバイナリを公開していないため、パッケージの初回ビルドではソースからコンパイルします。ビルドしたパッケージは `~/.crossbind/cache/conan/store` に残り、すべてのプロジェクトで共有されます（iOS、macOS、`RUNNER=LOCAL` では `~/.crossbind/cache/conan-local/store`）。ターゲットが再インストールされるのは、conan に宣言したパッケージ、ツールチェーン、`conan.lock` のいずれかが変わったときだけです。デバッグビルドはリリース用のアーカイブをリンクします。',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         '各インストールは Conan のログ全体を `.crossbind/conan/logs/<target>.log` に書き出します。失敗したインストールは、その末尾も表示します。',
     'What a recipe can reach': 'レシピが到達できるもの',
@@ -55,8 +55,8 @@ export default {
     '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
         '`crossbind licenses` は、ビルドのすべての Conan パッケージを、そのライセンス、ソース、ライセンスの本文とともに一覧表示します。最後のビルドがインストールしたものを読むので、チェックアウトしたばかりの場合は先にビルドしてください（[CLI](/guide/cli/#licenses)）。',
     Limits: '制限',
-    'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.':
-        'WASI はありません。Conan には WASI のターゲットがないからです。`packages.conan` がパッケージを宣言している間は、`crossbind build` が WASI を飛ばすように、`-p` でプラットフォームを指定してください。',
+    'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
+        'WASI は対象外です。Conan には WASI ターゲットがないため、conan が登録されている間は `crossbind build -p wasi` が停止します。',
     "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.":
         'Emscripten、NDK、iOS、macOS、Linux の sysroot、llvm-mingw 向けにビルドできないレシピは、Conan 自身のエラーで失敗します。多くの場合、そのオプションで失敗する部分をオフにできます。',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":

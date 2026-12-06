@@ -33,6 +33,7 @@
                 "copyright": null,
                 "notes": "Library only; the GPL CLI is not built (see recipe)."
             }
-        }
+        },
+        "extension": "./crossbind.extension.js"
     }
 }

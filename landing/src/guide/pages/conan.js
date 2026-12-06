@@ -2,7 +2,7 @@ export default {
     slug: 'conan',
     title: 'ConanCenter',
     description: 'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.',
-    lede: "Declare a ConanCenter package in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.",
+    lede: "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.",
     blocks: [
         { type: 'h2', id: 'requirement', text: 'What you need' },
         {
@@ -18,21 +18,23 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
-    packages: {
-        conan: {
+            code: `import conan from '@crossbind/extension-conan/crossbind.extension.js';
+
+export default {
+    extensions: [
+        conan({
             zlib: '1.3.2',
             libpng: '[>=1.6 <2]',
             sqlite3: { version: '3.53.4', options: { enable_fts5: true } },
-        },
-    },
+        }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
         {
             type: 'ul',
             items: [
-                "`packages.conan` holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.",
+                "`crossbind add @crossbind/extension-conan` installs conan and lists it; its call holds what `conan:` imports. The key is the Conan package name; the value is a version, a Conan version range, or `{ version, options }` with the recipe's options as strings, numbers or booleans.",
                 '`shared` cannot be set: every package links statically.',
             ],
         },
@@ -49,7 +51,7 @@ console.log(await zlibVersion(), await compressBound(1000));`,
         },
         {
             type: 'p',
-            text: "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `packages.conan` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too.",
+            text: "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.",
         },
         {
             type: 'p',
@@ -90,7 +92,7 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'platforms', text: 'React Native and Node.js' },
         {
             type: 'p',
-            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `packages.conan`.',
+            text: 'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.',
         },
         {
             type: 'p',
@@ -100,7 +102,7 @@ console.log(await Text.price(3.14159));`,
         { type: 'h2', id: 'build', text: 'What a build does' },
         {
             type: 'p',
-            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when `packages.conan`, the toolchain or `conan.lock` changes. A debug build links the release archives.',
+            text: 'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.',
         },
         {
             type: 'p',
@@ -144,7 +146,7 @@ console.log(await Text.price(3.14159));`,
         {
             type: 'ul',
             items: [
-                'No WASI: Conan has no WASI target. While `packages.conan` declares a package, name your platforms with `-p` so `crossbind build` skips WASI.',
+                'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.',
                 "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.",
                 "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.",
                 "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.",
