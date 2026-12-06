@@ -1,3 +1,8 @@
+# Where an agent that reads the home page finds what the site offers it (RFC 8288): the documentation index, and the
+# skill index `npx skills add crossbind.dev` reads (src/agent-skills.js).
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"
+
 # Vite fingerprints everything under /assets, so those URLs can never go stale.
 # The fonts alone are 225 kB; without this they would be revalidated on every visit.
 # index.html and favicon.svg are left out on purpose - they keep their names across deploys.

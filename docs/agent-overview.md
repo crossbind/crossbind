@@ -5,7 +5,7 @@ crossbind provides one portable skill for agents that help users connect C++ or 
 ## Install
 
 ```bash
-npx skills add https://github.com/crossbind/crossbind/tree/main/agents/skills --global --yes
+npx skills add crossbind.dev --global --yes
 ```
 
 For clients without skill installation support, copy the minimal rule from `docs/agent-snippet.md` into the project's agent-instruction file.

@@ -8,8 +8,8 @@ export default {
     'Install the skill': 'Installare la skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         'Incolla questa riga nell’agente: installa la skill, aggiunge crossbind al progetto e verifica una chiamata da JavaScript, seguendo [queste istruzioni](/agent/prompt.md).',
-    'Or install the skill yourself with the Skills CLI, straight from the repository tree:':
-        'Oppure installa tu la skill con la Skills CLI, direttamente dall’albero del repository:',
+    'Or install the skill yourself with the Skills CLI:':
+        'Oppure installa tu la skill con la Skills CLI:',
     'Drop `--global` to install it into the current project only:':
         'Togli `--global` per installarla solo nel progetto corrente:',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':

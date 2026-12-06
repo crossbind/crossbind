@@ -3,13 +3,13 @@
 Install the single crossbind skill with the Skills CLI:
 
 ```bash
-npx skills add https://github.com/crossbind/crossbind/tree/main/agents/skills --global --yes
+npx skills add crossbind.dev --global --yes
 ```
 
 For a project-local installation, omit `--global`:
 
 ```bash
-npx skills add https://github.com/crossbind/crossbind/tree/main/agents/skills --yes
+npx skills add crossbind.dev --yes
 ```
 
 The installed skill includes:

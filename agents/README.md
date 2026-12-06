@@ -5,7 +5,7 @@ crossbind ships one portable coding-agent skill. It teaches an agent to assess w
 ## Install
 
 ```bash
-npx skills add https://github.com/crossbind/crossbind/tree/main/agents/skills --global --yes
+npx skills add crossbind.dev --global --yes
 ```
 
 The installation contains no background server, client-specific plugin, slash-command layer or external tool protocol. The agent uses its normal filesystem and terminal capabilities together with crossbind's ordinary CLI and repository scripts.

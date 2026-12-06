@@ -83,9 +83,9 @@ export const HERO_TERMINAL = Object.freeze([
 ]);
 export const installCommand = (packageName) => `npm install -D ${packageName}${RELEASE.distTagSuffix}`;
 
-// The Skills CLI installs straight from the repository tree, so this is derived from REPO_URL
-// rather than restating the host. Dropping --global installs into the current project only.
-export const SKILL_COMMAND = `npx skills add ${REPO_URL}/tree/main/agents/skills --global --yes`;
+// The Skills CLI finds the skill through the site's /.well-known/agent-skills/index.json (src/agent-skills.js), so the
+// command names the site's host. Dropping --global installs into the current project only.
+export const SKILL_COMMAND = `npx skills add ${new URL(SITE).host} --global --yes`;
 
 // The instructions a coding agent fetches and follows: the skill first, then the integration, which works from the
 // documentation alone when the skill cannot be installed. They are built with the site, so the one line a visitor

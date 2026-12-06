@@ -8,8 +8,8 @@ export default {
     'Install the skill': '安裝 skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         '把這一行貼給 AI 代理：它會依照[這些說明](/agent/prompt.md)安裝 skill、把 crossbind 加入專案，並從 JavaScript 驗證一次呼叫。',
-    'Or install the skill yourself with the Skills CLI, straight from the repository tree:':
-        '也可以用 Skills CLI 直接從儲存庫目錄自己安裝 skill：',
+    'Or install the skill yourself with the Skills CLI:':
+        '也可以用 Skills CLI 自己安裝 skill：',
     'Drop `--global` to install it into the current project only:': '拿掉 `--global`，就只會安裝到目前的專案：',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         '安裝的內容不包含背景伺服器、特定用戶端的外掛、斜線指令層或工具通訊協定。AI 代理會在現有的權限範圍內讀取檔案、編輯專案，並執行一般的套件管理工具指令和 `crossbind` 指令。',

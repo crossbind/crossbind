@@ -15,6 +15,7 @@ import { SITE } from './src/data.js';
 import {
     DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, translatedRoutes,
 } from './src/i18n/index.js';
+import { agentSkillFiles } from './src/agent-skills.js';
 import { markdownPages, renderLlmsFull, renderLlmsIndex } from './src/llms/index.js';
 import { RELEASE } from './src/release.js';
 import { renderSecurityTxt, SECURITY_TXT_PATH, signSecurityTxt } from './src/security-txt.js';
@@ -148,6 +149,23 @@ function securityTxt() {
     };
 }
 
+// Written by the build from agents/skills/crossbind, so the skill `npx skills add crossbind.dev` installs is the one the
+// deployed commit holds.
+function agentSkills() {
+    return {
+        name: 'agent-skills',
+        apply: 'build',
+        applyToEnvironment: onClient,
+        closeBundle() {
+            for (const { path, body } of agentSkillFiles()) {
+                const file = resolve(import.meta.dirname, `dist${path}`);
+                mkdirSync(dirname(file), { recursive: true });
+                writeFileSync(file, body);
+            }
+        },
+    };
+}
+
 // Preact via preset-vite: this page has three onClick handlers, so React's runtime was most
 // of the bundle. Source keeps importing from 'react'; the preset aliases it to preact/compat.
 //
@@ -196,7 +214,7 @@ export default defineConfig(({ isPreview }) => {
         });
     }
     return {
-        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), securityTxt(), demoDirectories(), sandboxPage()],
+        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage()],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },
         build: { outDir: 'dist' },

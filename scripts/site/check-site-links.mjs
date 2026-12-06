@@ -24,6 +24,8 @@ export const REQUIRED_ROUTES = [
     '/.well-known/apple-app-site-association',
     '/.well-known/assetlinks.json',
     '/.well-known/security.txt',
+    '/.well-known/agent-skills/index.json',
+    '/.well-known/agent-skills/crossbind.tar.gz',
     '/playground/sandbox.html',
 ];
 

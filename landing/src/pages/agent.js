@@ -28,7 +28,7 @@ export default {
             text: `Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](${AGENT_PROMPT_PATH}).`,
         },
         { type: 'code', file: 'prompt', code: SETUP_LINE },
-        { type: 'p', text: 'Or install the skill yourself with the Skills CLI, straight from the repository tree:' },
+        { type: 'p', text: 'Or install the skill yourself with the Skills CLI:' },
         { type: 'code', file: 'shell', code: SKILL_COMMAND },
         { type: 'p', text: 'Drop `--global` to install it into the current project only:' },
         { type: 'code', file: 'shell', code: LOCAL_SKILL_COMMAND },
