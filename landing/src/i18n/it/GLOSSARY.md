@@ -60,11 +60,12 @@ documentation addresses its reader and which developer terms stay English.
   too, so Italian keeps the two forms and is not in `PLURAL_FORMS`. A loanword has one form: "1 file", "3 file".
 - Place names in sample data: the Italian name where Italian has one (Pechino, Mosca, Londra, Parigi, Il Cairo,
   Monaco di Baviera), every other as written (Tokyo, Singapore, Mumbai, New York).
-- The headline is worded to take as many lines as the English, measured, not translated word for word, and keeps its
-  last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "Piattaforma
-  app\nper l’era agentica", the line break where the accent starts. It takes the English's lines at all eight widths
-  check-overflow measures (535 px on one line at 36 px, the English 539); "Piattaforma di app" (570 px) took two
-  lines at 1366 px. "AI agentica" is how the Italian press names agentic AI.
+- The headline is "Un’app JavaScript.\nOgni piattaforma.": two sentences, as the English's, the line break where the
+  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 2 1 1 2 2 1 1 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. It takes the English's lines at all eight. The page title and the share image's text read it as
+  written: "crossbind · Un’app JavaScript. Ogni piattaforma.", "crossbind: Un’app JavaScript. Ogni piattaforma."
 - A link to a guide page names the page as its Italian title does: "[Thread e worker](/guide/threading/)".
 - Product UI labels stay as the product shows them in English, in « »: «Settings» › «Accounts», «Release apps to
   testing tracks».
@@ -87,7 +88,6 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | addon (Node-API) | addon (m), invariable: un addon Node-API |
 | age rating | classificazione per età (f) |
 | agent (coding) | agente di programmazione (m); agente |
-| agent era | era agentica (f): "Piattaforma app per l’era agentica" |
 | ambient module (TypeScript) | modulo ambient (m) |
 | amplification (XML entities) | amplificazione (f): limite di amplificazione |
 | app | app (f), invariable: "l’app", "le app", "un’app desktop", as Apple's Italian pages write it |

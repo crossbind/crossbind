@@ -73,18 +73,14 @@ legal code (creativecommons.org/licenses/by/4.0/legalcode.id).
   the en dash, unspaced (2024–2026). Where the code joins what it shows, Indonesian writes as English does: ", "
   between a list's items and a description's parts, "; " where English puts a semicolon, ": " between a label and its
   value, ". " after a sentence and a space between words (`separatorsOf` in src/i18n/index.js).
-- The headline is worded to take as many lines as the English at every width, measured, not translated word for word,
-  and keeps its last two words together with a no-break space (U+00A0, which the catalog shows as its escape):
-  "Platform aplikasi\npada era agen AI", the line break where the accent starts. Its one line runs 537 px at 36 px in
-  Geist 600, the English 539, and it takes the English's lines at the eight widths `check-overflow.mjs` measures: two
-  at 320, 375 and 1280 px, one at 768, 1024, 1366, 1440 and 1920 px. "Platform aplikasi untuk era agentik" (552 px)
-  and "… untuk era agen AI" (551 px) took two lines at 1366 px, where the English takes one; "… di era agen AI" (486
-  px) one at 1280 px, where it takes two. "… pada era agentik" (539 px) fits as well, but agen AI is how Indonesian
-  writing on technology names AI agents, and agentik is newer; agen alone reads as a sales agent. Pada, not di, stands
-  before a time, as EYD V has it. The page title and the share image's text read it with its first letter in lower
-  case: "crossbind · platform aplikasi pada era agen AI", "crossbind: platform aplikasi pada era agen AI".
-- The lede's first line fits one line of the share image (`render-share-image.mjs`): "Bangun dan rilis aplikasi
-  JavaScript untuk web, seluler, dan desktop."
+- The headline is "Satu aplikasi JavaScript.\nSemua platform.": two sentences, as the English's, the line break where
+  the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · Satu aplikasi
+  JavaScript. Semua platform.", "crossbind: Satu aplikasi JavaScript. Semua platform."
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own: "Bangun
+  untuk web, iOS, Android, macOS, Windows, dan Linux." and "Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust."
 - Upper case goes through the page's language (`toLocaleUpperCase('id')`); Indonesian has no letter of its own to
   case: "SUMBER ANDA", "YANG ANDA RILIS".
 - A link to a guide page names the page as its Indonesian title does: "[Thread dan worker](/guide/threading/)".
@@ -116,7 +112,6 @@ sentence that uses the term.
 | addon (Node-API) | addon, the name Node.js gives it: "addon Node-API" |
 | age rating | peringkat usia (Microsoft's rating, peringkat) |
 | agent (coding) | agen AI; agen coding where the English names the kind: "Copilot, atau agen coding lainnya" |
-| agent era | era agen AI: "Platform aplikasi pada era agen AI" |
 | allowlist | daftar izin |
 | amplification (XML entities) | amplifikasi: batas amplifikasi |
 | app | aplikasi (Microsoft), never apl |

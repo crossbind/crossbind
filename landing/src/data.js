@@ -31,18 +31,18 @@ export const SITE = 'https://crossbind.dev';
 // The landing page's own title and description. index.html carries the same title as the
 // dev-server fallback; the build's prerender step writes these into every page's <head>
 // (see main.jsx), so keep the two titles in step.
-export const SITE_TITLE = `${BRAND} · the app platform for the agent era`;
+export const SITE_TITLE = `${BRAND} · One JavaScript app. Every platform.`;
 // The two lines under the hero's headline, which the description repeats.
 export const HERO_LEDE = Object.freeze([
-    msg('Build and ship JavaScript apps for web, mobile and desktop.'),
-    msg('Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.'),
+    msg('Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.'),
+    msg("When JavaScript isn't enough, use C++ and Rust libraries."),
 ]);
 export const SITE_DESCRIPTION = HERO_LEDE.join(' ');
-// The hero's headline, in two lines split at the \n where the language's word order breaks it (Hero.jsx); the share
-// image draws it too (scripts/site/render-share-image.mjs).
-export const HERO_HEADLINE = msg('The app platform\nfor the agent\u00a0era');
+// The hero's headline: two sentences, split at the \n where the accent starts (Hero.jsx); the share image draws it
+// too (scripts/site/render-share-image.mjs).
+export const HERO_HEADLINE = msg('One JavaScript app.\nEvery platform.');
 // What og.png shows, for a reader who cannot see it.
-export const OG_IMAGE_ALT = `${BRAND}: the app platform for the agent era`;
+export const OG_IMAGE_ALT = `${BRAND}: One JavaScript app. Every platform.`;
 // The share image a language's pages show: og.png at the root, and each other language's own under its path, in its
 // words, drawn by scripts/site/render-share-image.mjs, 1200 by 630 as index.html states.
 export const ogImagePath = (lang) => (lang === DEFAULT_LANGUAGE ? '/og.png' : `/${lang}/og.png`);

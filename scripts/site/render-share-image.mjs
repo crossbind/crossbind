@@ -34,13 +34,13 @@ const { DEFAULT_LANGUAGE, directionOf, LANGUAGES, loadLanguage, localeOf, transl
 );
 const { CREATE_COMMAND, HERO_HEADLINE, HERO_LEDE, ogImagePath } = await import(pathToFileURL(path.join(LANDING, 'src', 'data.js')).href);
 
-// What the image says in a language: the headline's two lines, the lede's first line and the first sentence of its
-// second, which is what the space has room for, and the command that starts a project.
+// What the image says in a language: the headline's two lines, the first sentence of each lede line, which is what the
+// space has room for, and the command that starts a project.
 export function shareCopy(lang) {
     const [lead, accent] = translate(lang, HERO_HEADLINE).split('\n');
-    const [first, second] = HERO_LEDE.map((line) => translate(lang, line));
-    const [sentence] = new Intl.Segmenter(localeOf(lang), { granularity: 'sentence' }).segment(second);
-    return { lead, accent, lede: [first, sentence.segment.trim()], command: CREATE_COMMAND };
+    const segmenter = new Intl.Segmenter(localeOf(lang), { granularity: 'sentence' });
+    const lede = HERO_LEDE.map((line) => [...segmenter.segment(translate(lang, line))][0].segment.trim());
+    return { lead, accent, lede, command: CREATE_COMMAND };
 }
 
 export function shareImageHtml(lang, { lead, accent, lede, command }, dir = directionOf(lang)) {

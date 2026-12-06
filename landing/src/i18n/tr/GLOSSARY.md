@@ -17,8 +17,9 @@ How the site speaks Turkish. Every Turkish string follows it, and a new term is 
   template in the page's source, `fill('…', values)`, and the catalog keys the template: translate the template, keep
   every placeholder, and translate the sentence a stable release shows as well as the beta one.
 - Numbers and dates are written the Turkish way: 1,2 MB, 30 Kasım 2026.
-- A headline keeps its last two words together with a non-breaking space (`\u00a0` in the catalog), as the English
-  does, and is worded to fit as many lines as the English: measure it, do not translate it word for word.
+- The hero's headline is two sentences, as the English's, and the hero keeps each whole, so a line breaks between them
+  first: it needs no non-breaking space. It is worded to take as many lines as the English: measure it with
+  `scripts/site/check-overflow.mjs`, do not translate it word for word.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), so i becomes İ.
 - A link to a guide page names the page as its Turkish title does: "[İş parçacıkları ve worker'lar](/guide/threading/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
@@ -37,7 +38,6 @@ the term, never in a heading, a table cell or the page's description.
 |---|---|
 | addon (Node-API) | eklenti: Node-API eklentisi |
 | agent (coding) | kodlama ajanı; ajan |
-| agent era | ajan çağı: "Ajan çağının uygulama platformu" |
 | amplification (XML entities) | büyütme: büyütme sınırı |
 | app | uygulama |
 | area of use (a CRS's) | kullanım alanı |

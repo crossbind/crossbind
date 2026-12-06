@@ -1,10 +1,10 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
     // Head
-    'crossbind · the app platform for the agent era': 'crossbind · ajan çağının uygulama platformu',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Web, mobil ve masaüstü için JavaScript uygulamaları yapıp yayınlayın. Gerekirse C++ ve Rust ekleyin. Uzantılarla üçüncü taraf araçları bağlayın ve uygulama mağazalarına gönderin.',
-    'crossbind: the app platform for the agent era': 'crossbind: ajan çağının uygulama platformu',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · Tek JavaScript uygulaması. Her platform.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Web, iOS, Android, macOS, Windows ve Linux için geliştirin. Uygulama mağazalarında yayınlayın. JavaScript yetmediğinde C++ ve Rust kütüphaneleri kullanın.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: Tek JavaScript uygulaması. Her platform.',
 
     // Navbar and menus
     'Skip to content': 'İçeriğe geç',
@@ -73,11 +73,11 @@ export default {
 
     // Hero
     // The headline's line break marks where its accent starts, and where it breaks when it does not fit on one line.
-    'The app platform\nfor the agent\u00a0era': 'Ajan çağının\nuygulama platformu',
-    'Build and ship JavaScript apps for web, mobile and desktop.': 'Web, mobil ve masaüstü için JavaScript uygulamaları yapıp yayınlayın.',
-    // "Gönderin", not a second "yayınlayın" right under the first.
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Gerekirse C++ ve Rust ekleyin. Uzantılarla üçüncü taraf araçları bağlayın ve uygulama mağazalarına gönderin.',
+    'One JavaScript app.\nEvery platform.': 'Tek JavaScript uygulaması.\nHer platform.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Web, iOS, Android, macOS, Windows ve Linux için geliştirin. Uygulama mağazalarında yayınlayın.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'JavaScript yetmediğinde C++ ve Rust kütüphaneleri kullanın.',
     'Package manager': 'Paket yöneticisi',
     Files: 'Dosyalar',
     'Try in Playground': 'Deneme alanında çalıştırın',

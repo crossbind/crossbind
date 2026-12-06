@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · AI 代理時代的應用程式平台',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        '為 Web、行動裝置和桌面打造並發布 JavaScript 應用程式。視需要加入 C++ 和 Rust。透過擴充功能串接第三方工具，並上架應用程式商店。',
-    'crossbind: the app platform for the agent era': 'crossbind：AI 代理時代的應用程式平台',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · 一個 JavaScript 應用程式。全平台。',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        '為 Web、iOS、Android、macOS、Windows 和 Linux 打造應用程式。上架應用程式商店。JavaScript 不夠用時，使用 C++ 和 Rust 函式庫。',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind：一個 JavaScript 應用程式。全平台。',
     'Skip to content': '跳到主要內容',
     'Search the site': '搜尋本站',
     'Search (⌘K)': '搜尋（⌘K）',
@@ -59,10 +59,10 @@ export default {
     'Read the instructions': '閱讀說明',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         '閱讀 {url} 上的說明，並依照說明把 crossbind 加入這個專案。',
-    'The app platform\nfor the agent\u00a0era': 'AI 代理時代的\n應用程式平台',
-    'Build and ship JavaScript apps for web, mobile and desktop.': '為 Web、行動裝置和桌面打造並發布 JavaScript 應用程式。',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        '視需要加入 C++ 和 Rust。透過擴充功能串接第三方工具，並上架應用程式商店。',
+    'One JavaScript app.\nEvery platform.': '一個 JavaScript 應用程式。\n全平台。',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        '為 Web、iOS、Android、macOS、Windows 和 Linux 打造應用程式。上架應用程式商店。',
+    "When JavaScript isn't enough, use C++ and Rust libraries.": 'JavaScript 不夠用時，使用 C++ 和 Rust 函式庫。',
     'Package manager': '套件管理器',
     Files: '檔案',
     'Try in Playground': '在 Playground 中執行',

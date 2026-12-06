@@ -68,17 +68,16 @@ test('the not-found page is titled like every other page', () => {
 test('the hero headline, the page title, the share image text and the README say the same thing', () => {
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
     const page = read('../index.html');
-    // "agent era" stays together, so a narrow screen never leaves a lone word on a line.
-    assert.equal(HERO_HEADLINE, `The app platform\nfor the agent${String.fromCharCode(0xa0)}era`);
+    assert.equal(HERO_HEADLINE, 'One JavaScript app.\nEvery platform.');
     assert.ok(read('../src/sections/Hero.jsx').includes('t(HERO_HEADLINE)'));
-    assert.equal(SITE_TITLE, 'crossbind · the app platform for the agent era');
+    assert.equal(SITE_TITLE, 'crossbind · One JavaScript app. Every platform.');
     assert.ok(page.includes(`<title>${SITE_TITLE}</title>`));
     // Written per page by main.jsx, in the page's language; a copy in the template would sit beside it.
-    assert.equal(OG_IMAGE_ALT, 'crossbind: the app platform for the agent era');
+    assert.equal(OG_IMAGE_ALT, 'crossbind: One JavaScript app. Every platform.');
     assert.ok(!page.includes('og:image:alt'));
     // So is the image, which says the headline in the page's language.
     assert.doesNotMatch(page, /property="og:image"|name="twitter:image"/);
-    assert.ok(read('../../core/crossbind/README.md').includes('<strong>The app platform for the agent era</strong>'));
+    assert.ok(read('../../core/crossbind/README.md').includes('<strong>One JavaScript app. Every platform.</strong>'));
 });
 
 test('the hero terminal types only commands docs/api documents, each under the kind of project it is for', () => {

@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · платформа приложений эпохи агентов',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Приложения на JavaScript для веба, мобильных устройств и десктопа. Добавляйте C++ и Rust, когда нужно. Расширения позволяют подключать сторонние инструменты и публиковаться в магазинах приложений.',
-    'crossbind: the app platform for the agent era': 'crossbind: платформа приложений эпохи агентов',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · Один код на JavaScript. Все платформы.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Создавайте для веба, iOS, Android, macOS, Windows и Linux. Публикуйте в магазинах приложений. Когда JavaScript недостаточно, используйте библиотеки на C++ и Rust.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: Один код на JavaScript. Все платформы.',
     'Skip to content': 'Перейти к содержимому',
     'Search the site': 'Поиск по сайту',
     'Search (⌘K)': 'Поиск (⌘K)',
@@ -61,11 +61,11 @@ export default {
     'Read the instructions': 'Читать инструкции',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Прочитай и выполни инструкции по адресу {url}, чтобы добавить crossbind в этот проект.',
-    'The app platform\nfor the agent\u00a0era': 'Платформа приложений\nэпохи\u00a0агентов',
-    'Build and ship JavaScript apps for web, mobile and desktop.':
-        'Приложения на JavaScript для веба, мобильных устройств и десктопа.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Добавляйте C++ и Rust, когда нужно. Расширения позволяют подключать сторонние инструменты и публиковаться в магазинах приложений.',
+    'One JavaScript app.\nEvery platform.': 'Один код на JavaScript.\nВсе платформы.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Создавайте для веба, iOS, Android, macOS, Windows и Linux. Публикуйте в магазинах приложений.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Когда JavaScript недостаточно, используйте библиотеки на C++ и Rust.',
     'Package manager': 'Менеджер пакетов',
     Files: 'Файлы',
     'Try in Playground': 'Попробовать в песочнице',

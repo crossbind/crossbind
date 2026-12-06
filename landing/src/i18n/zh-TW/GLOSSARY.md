@@ -36,10 +36,16 @@ zh-hant.react.dev), and only where those have none, as Microsoft's Traditional C
   2026年11月30日, as Intl writes them. Punctuation is full-width (，。：；？！（）), as the Ministry of Education's
   《重訂標點符號手冊》 and MDN's guide write it; quotation marks are 「」 with 『』 inside, never “” or ""; the items of
   a list are separated by 、 and the last by 和 (Web、Android 和 iOS); a dash is —— and an ellipsis …….
-- The headline: Chinese puts no space between words, so it carries no no-break space, and its two parts meet with no
-  space (Hero.jsx); the `\n` sits where the accent starts, by Chinese word order: AI 代理時代的\n應用程式平台. It takes
-  as many lines as the English at every width checked but 1280, where the English takes two: 2 2 1 1 1 1 1 1 against
-  2 2 1 1 2 1 1 1, each part narrower than a 320 px phone's line (214 and 209 of 296 px).
+- The headline is "一個 JavaScript 應用程式。\n全平台。": two sentences, as the English's, the line break where the accent starts.
+  The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break space. At the eight
+  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 3 3 1 1 2 2 1 1
+  lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. Chinese puts no space between words, so its two parts meet with no space (Hero.jsx) and a part breaks only at its
+  spaces. The page title and the share image's text read it as written: "crossbind · 一個 JavaScript 應用程式。全平台。",
+  "crossbind：一個 JavaScript 應用程式。全平台。"
+- The lede's first line is two sentences, as the English's, so the share image (`render-share-image.mjs`) draws the
+  first alone on its one line; "為 Web、iOS、Android、macOS、Windows 和 Linux 打造應用程式，並上架應用程式商店。", one sentence, took two lines
+  there.
 - An agent is an AI 代理, as Taiwan's IT press tags it (iThome: AI代理, AI程式代理); a coding agent is an AI 程式代理.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
@@ -70,7 +76,6 @@ worker.
 | Add, New (buttons) | 加入，新增：「加入套件」「新增檔案」 |
 | addon (Node-API) | 附加元件：Node-API 附加元件 |
 | agent (coding) | AI 程式代理；AI 代理 |
-| agent era | AI 代理時代：「AI 代理時代的應用程式平台」 |
 | alias | 別名 |
 | allocate (memory) | 配置：「為它配置的記憶體」 |
 | amplification (XML entities) | 放大：放大上限 |

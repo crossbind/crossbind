@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · منصة التطبيقات في عصر الوكلاء',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'يمكنك بناء تطبيقات JavaScript ونشرها للويب والأجهزة المحمولة وسطح المكتب. وعند الحاجة، يمكنك إضافة C++\u200e و Rust. وتتيح الملحقات ربط أدوات الجهات الخارجية والنشر في متاجر التطبيقات.',
-    'crossbind: the app platform for the agent era': 'crossbind: منصة التطبيقات في عصر الوكلاء',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · تطبيق JavaScript واحد. لكل المنصات.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'يمكنك البناء للويب و iOS و Android و macOS و Windows و Linux. ويمكنك النشر في متاجر التطبيقات. وعندما لا تكفي JavaScript، يمكنك استخدام مكتبات C++\u200e و Rust.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: تطبيق JavaScript واحد. لكل المنصات.',
     'Skip to content': 'التخطي إلى المحتوى',
     'Search the site': 'البحث في الموقع',
     'Search (⌘K)': 'البحث (⌘K)',
@@ -60,11 +60,11 @@ export default {
     'Read the instructions': 'قراءة التعليمات',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'اجلب التعليمات من {url} واتبعها لإضافة crossbind إلى هذا المشروع.',
-    'The app platform\nfor the agent\u00a0era': 'منصة التطبيقات\nفي عصر\u00a0الوكلاء',
-    'Build and ship JavaScript apps for web, mobile and desktop.':
-        'يمكنك بناء تطبيقات JavaScript ونشرها للويب والأجهزة المحمولة وسطح المكتب.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'وعند الحاجة، يمكنك إضافة C++\u200e و Rust. وتتيح الملحقات ربط أدوات الجهات الخارجية والنشر في متاجر التطبيقات.',
+    'One JavaScript app.\nEvery platform.': 'تطبيق JavaScript واحد.\nلكل المنصات.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'يمكنك البناء للويب و iOS و Android و macOS و Windows و Linux. ويمكنك النشر في متاجر التطبيقات.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'وعندما لا تكفي JavaScript، يمكنك استخدام مكتبات C++\u200e و Rust.',
     'Package manager': 'مدير الحزم',
     Files: 'الملفات',
     'Try in Playground': 'التجربة في حقل التجارب',

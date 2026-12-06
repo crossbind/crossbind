@@ -98,7 +98,6 @@ Every term Turkish decided, and the ones the Polish pages added.
 |---|---|
 | addon (Node-API) | addon (m), addony: "natywny addon Node-API", as Node.js names it |
 | agent (coding) | agent (m), agenci; agent AI where agent alone could read as a person; a coding agent is agent kodujący |
-| agent era | era agentów: "Platforma aplikacji na erę agentów" |
 | amplification (XML entities) | amplifikacja: "limit amplifikacji", as Polish security writing names an amplification attack |
 | app | aplikacja (Microsoft, Apple, Google Play); a mobile one aplikacja mobilna |
 | area of use (a CRS's) | obszar zastosowania (QGIS) |

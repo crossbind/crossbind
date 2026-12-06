@@ -65,13 +65,16 @@ developer terms, and Microsoft's terminology (Microsoft Terminology Collection, 
   landing/src/styles.css), as Apple's Korean site does on every page, and Toss, Kakao, Naver D2 and Samsung on theirs,
   where a browser's own rule would break between any two syllables (데스|크톱). A word wider than its box still breaks
   (`overflow-wrap: break-word`), so nothing spills.
-- The headline takes as many lines as the English: 에이전트 시대를 위한\n앱 플랫폼, the accent on 앱 플랫폼, each part
-  held together by a no-break space (시대를 위한, 앱 플랫폼) so the line breaks where the accent starts. It takes the
-  English's lines at 320, 375, 768, 1024, 1366, 1440 and 1920 pixels, and one line at 1280, where the English takes two.
+- The headline is "하나의 JavaScript 앱.\n모든 플랫폼.": two sentences, as the English's, the line break where the accent starts.
+  The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break space. At the eight
+  widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 3 2 1 1 1 1 1 1
+  lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 × 800 and 1366 ×
+  768. The page title and the share image's text read it as written: "crossbind · 하나의 JavaScript 앱. 모든 플랫폼.",
+  "crossbind: 하나의 JavaScript 앱. 모든 플랫폼."
 - The editor's short label for Try in Playground, 해 보기, is joined by a no-break space too, so it keeps to one line
   in the hero's narrow tab bar at 320 pixels.
-- The hero's first lede line is the share image's too (og.png), drawn on one line, and
-  scripts/site/render-share-image.mjs fails when it spills: it is worded to that width.
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own: "웹, iOS,
+  Android, macOS, Windows, Linux용으로 만드세요." and "JavaScript로 부족할 때는 C++와 Rust 라이브러리를 사용하세요."
 - An extension's or a package's one-line summary stays a noun phrase, as its English is.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Hangul has no case: an English label in
   capitals is plain Korean, and a Latin word inside it is upper-cased with it.
@@ -97,7 +100,6 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 |---|---|
 | addon (Node-API) | 애드온: Node-API 애드온 |
 | agent (coding) | 코딩 에이전트, 에이전트 |
-| agent era | 에이전트 시대: 「에이전트 시대를 위한 앱 플랫폼」 |
 | amplification (XML entities) | 증폭: 증폭 한도 |
 | app | 앱; app platform: 앱 플랫폼; app store: 앱 스토어 |
 | App Review, Data safety, required reason API (the stores' own names) | as written: 「Data safety」 CSV |

@@ -75,18 +75,17 @@ its gender and plural. Typography is France's, the rules of the Imprimerie natio
   which takes the plural.
 - A heading or a title capitalizes its first word and proper names alone, as French writes titles: "Démarrage
   rapide", "Threads et workers", "Pointeurs et mémoire".
-- The headline is worded to take as many lines as the English at every width, measured, not translated word for word,
-  and keeps its last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "Le
-  socle d’apps\nde l’ère agentique", the line break where the accent starts, socle (foundation) for platform as the
-  Japanese アプリ基盤 has it, and agentique as the Spanish agéntica. It takes the English's lines at all twelve widths
-  from 320 to 1920 px, which a headline does only if its one line runs 526 to 546 px at 36 px (the English 539, this
-  one 534): "La plateforme d’apps pour l’ère des agents" ran 672 px, three lines at 320 px and two from 1024 px,
-  "Plateforme d’apps de l’ère agentique" 579 px, two lines at 1366 px, and "Le socle d’apps à l’ère des agents"
-  fits by 3 px. The page title and the share image's text read it with its first letter in lower case: "crossbind ·
-  le socle d’apps de l’ère agentique", "crossbind : le socle d’apps de l’ère agentique".
-- The lede's first line fits one line of the share image (`render-share-image.mjs`): "Créez et publiez des apps
-  JavaScript pour le Web, le mobile et le bureau." runs 833 of its 1044 px. The Web is a noun with its capital;
-  web, an adjective, takes none: "un site web", "une app web".
+- The headline is "Une app JavaScript.\nToutes les plateformes.": two sentences, as the English's, the line break where
+  the accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  4 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The share image's text keeps the capital after its colon: it quotes the headline whole. The page
+  title and the share image's text read it as written: "crossbind · Une app JavaScript. Toutes les plateformes.",
+  "crossbind : Une app JavaScript. Toutes les plateformes."
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own:
+  "Développez pour le Web, iOS, Android, macOS, Windows et Linux." and "Quand JavaScript ne suffit pas, utilisez des
+  bibliothèques C++ et Rust." The Web is a noun with its capital; web, an adjective, takes none: "un site web", "une
+  app web".
 - Upper case goes through the page's language (`toLocaleUpperCase('fr')`), and French capitals keep their accents, as
   fr.react.dev's guide asks: ÉTAPE, À CÔTÉ, RÉSULTAT.
 - A link to a guide page names the page as its French title does: "[Threads et workers](/guide/threading/)".
@@ -118,7 +117,6 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | addon (Node-API) | addon (m), addons : addon Node-API |
 | age rating | classification par âge (f), classifications par âge |
 | agent (coding) | agent de codage (m), agents de codage ; agent |
-| agent era | ère agentique (f) : « Le socle d’apps de l’ère agentique » |
 | allowlist | liste d’autorisation (f) : « une liste d’autorisation d’URL » |
 | amplification (XML entities) | amplification (f) : limite d’amplification |
 | app | app (f), apps : « l’app », « une app de bureau », as Apple’s French pages write it (« vous connecter à des apps », on its page on Se connecter avec Apple); fr.react.dev writes appli, MDN, fr.vuejs.org and Google Play application |

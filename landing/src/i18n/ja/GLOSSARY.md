@@ -41,15 +41,16 @@ Japanese framework docs (ja.react.dev, ja.vuejs.org, ja.vite.dev) are the base f
   English semicolon becomes 。, as the guide keeps the semicolon for English text alone. A dash becomes 、 or （）, or
   ： between a name and what it says of it: [クイックスタート](/guide/quick-start/)：同じセットアップを手作業で行う方法。
   An ellipsis is ….
-- The headline: Japanese puts no space between words, so it carries no no-break space, and its two parts meet with no
-  space (Hero.jsx); the `\n` sits where the accent starts, by Japanese word order: エージェント時代の\nアプリ基盤. Its
-  first part is nine full-width characters, wider than a 320px phone's line at the hero's 36px type, so the Japanese
-  headline's size is capped at 10.4vw (Hero.jsx): 33px there, and the hero's own size from 347px up. It takes as many
-  lines as the English at 320, 375 and from 768 up but 1280, where it fits on one line and the English takes two.
-- The hero's first lede line is the share image's too (og.png), drawn on one line, and
-  scripts/site/render-share-image.mjs fails when it spills: it is worded to that width,
-  「JavaScript アプリを作り、Web、モバイル、デスクトップにリリースできます。」 The fuller
-  「Web、モバイル、デスクトップ向けの JavaScript アプリを開発して、リリースできます。」 took two lines.
+- The headline is "ひとつの JavaScript アプリ。\nあらゆる環境へ。": two sentences, as the English's, the line break where the accent
+  starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break space. At
+  the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes 3 3 2 2 2
+  2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 × 800 and
+  1366 × 768. Japanese puts no space between words, so its two parts meet with no space (Hero.jsx) and a part breaks
+  only at a space: the accent has none, and "すべてのプラットフォーム。" ran past a 400 px phone's line (443 of 376 px), where
+  あらゆる環境へ。 fits. Its size stays capped at 10.4vw (Hero.jsx): 33 px at 320 px. The page title and the share image's text
+  read it as written: "crossbind · ひとつの JavaScript アプリ。あらゆる環境へ。", "crossbind：ひとつの JavaScript アプリ。あらゆる環境へ。"
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own:
+  "Web、iOS、Android、macOS、Windows、Linux 向けに作れます。" and "JavaScript で足りないときは、C++ と Rust のライブラリを使えます。"
 - The lede breaks only between phrases, in every browser: ui.js marks the phrase boundaries of its two sentences with
   `\n`, as BudouX's default Japanese parser (github.com/google/budoux) splits them, and the hero prints each mark as
   `<wbr>` under `word-break: keep-all` (Hero.jsx). ja/index.js hands the hero the phrases and every other reader, the
@@ -82,7 +83,6 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 |---|---|
 | addon (Node-API) | アドオン：Node-API アドオン |
 | agent (coding) | コーディングエージェント；エージェント |
-| agent era | エージェント時代：「エージェント時代のアプリ基盤」 |
 | amplification (XML entities) | 増幅：増幅の上限 |
 | app | アプリ；app platform: アプリ基盤 |
 | App Review, Data safety, required reason API (the stores' own names) | as written: 「Data safety」の CSV |

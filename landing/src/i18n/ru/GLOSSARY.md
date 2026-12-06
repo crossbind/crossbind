@@ -65,17 +65,17 @@ glossary's Колбэк-функция, the Playground).
   ("Web, Android и iOS"). Where the code joins what it shows, Russian writes as English does: ", " between a list's
   items and a description's parts, "; " where English puts a semicolon, ": " between a label and its value, ". " after a
   sentence and a space between words (`separatorsOf` in src/i18n/index.js).
-- The headline is "Платформа приложений\nэпохи агентов", its last two words held together with a no-break space (U+00A0,
-  which the catalog shows as its escape), chosen by the maintainer on 4 Dec 2026 over wordings that take the English's
-  lines. Its one line runs 650 px at 36 px in Geist 600, the English 539, and "Платформа приложений" alone 409 px, wider
-  than a phone's line: at the eight widths `check-overflow.mjs` measures it takes 3, 3, 1, 2, 2, 2, 2 and 2 lines, the
-  English 2, 2, 1, 1, 2, 1, 1 and 1. "Платформа для эпохи агентов" takes the English's lines everywhere but drops the
-  apps, and "Платформа приложений эпохи ИИ" (5 of 8) the agents. The page title and the share image's text read it with
-  its first letter in lower case: "crossbind · платформа приложений эпохи агентов".
-- The hero lede's first line is "Приложения на JavaScript для веба, мобильных устройств и десктопа.", chosen by the
-  maintainer on 4 Dec 2026: the share image draws it on one line of 1044 px, where it takes 972. The full "Создавайте и
-  выпускайте JavaScript-приложения для веба, мобильных устройств и десктопа." takes about 1190, and "Создавайте и
-  выпускайте JS-приложения для веба, мобильных и десктопа." 1041.
+- The headline is "Один код на JavaScript.\nВсе платформы.": two sentences, as the English's, the line break where the
+  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. "Одно приложение на JavaScript." took three lines at 1280 px and pushed the band below an 800 px
+  screen; один код is how Russian names one codebase. The page title and the share image's text read it as written:
+  "crossbind · Один код на JavaScript. Все платформы.", "crossbind: Один код на JavaScript. Все платформы."
+- The share image (`render-share-image.mjs`) draws the first sentence of each lede line on a line of its own:
+  "Создавайте для веба, iOS, Android, macOS, Windows и Linux." and "Когда JavaScript недостаточно, используйте
+  библиотеки на C++ и Rust." Создавайте keeps the lede's first line to two lines at 1280 px, where Разрабатывайте took
+  three.
 - The home page's source and target cards are tight: "Headers in src/native" is "Файлы .h в src/native" and "Native
   executables" "Нативные программы", there and in the guide's heading, as "Заголовочные файлы в src/native" and
   "Нативные исполняемые файлы" ran 34 px and 9 px past their cards at 1280 px.
@@ -93,7 +93,6 @@ Every term Turkish decided, and the ones the Russian pages added.
 |---|---|
 | addon (Node-API) | аддон: "нативный аддон Node-API" |
 | agent (coding) | агент; ИИ-агент where agent alone could read as a person |
-| agent era | эпоха агентов |
 | amplification (XML entities) | усиление: "предел усиления" |
 | app | приложение |
 | area of use (a CRS's) | область применения |

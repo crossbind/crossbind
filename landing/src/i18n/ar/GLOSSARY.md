@@ -97,17 +97,15 @@ one ("KiArabic"), and nodejs.org/ar and learn.microsoft.com/ar-sa served English
   noun agrees with it: "عدد الحزم: {count}"، "مكتبات عددها {count}"، "كل الطبقات ({count})".
 - A heading capitalizes nothing, as Arabic has no letter case; an English label in capitals (THE DOCUMENT) is
   Arabic in its own letters (المستند).
-- The headline is worded to take as many lines as the English, measured, not translated word for word, and keeps its
-  last two words together with a no-break space (U+00A0, which the catalog shows as its escape): "منصة
-  التطبيقات\nفي عصر الوكلاء", the line break where the accent starts. It takes the English's lines at the eight widths
-  `check-overflow.mjs` measures: two at 320, 375 and 1280 px, one at 768, 1024, 1366, 1440 and 1920 px. Its one line
-  runs 518 px at 36 px, the English 539, and at 320 px its wider line takes 270 of the 296 px; Arabic's line-height
-  is 1.2 (`h1:lang(ar)` in styles.css). "لعصر الوكلاء" ran 473 px, one line at 1280 px where the English takes two;
-  "منصة بناء التطبيقات لعصر الوكلاء" three lines at 320 px; "لعصر الوكلاء الأذكياء" 587 px, two lines at 1366 px.
-  A headline takes the English's lines at every width only if its line is within 2 px of the English's: swept from
-  320 to 1920 px by 4 px, this one takes one line where the English wraps at 14 of 401 widths (544 to 560 px and
-  1320 to 1352 px), and "في حقبة الوكلاء" at 11, which leaves the glossary's عصر. The page title and the share image's
-  text read it whole: "crossbind · منصة التطبيقات في عصر الوكلاء", "crossbind: منصة التطبيقات في عصر الوكلاء".
+- The headline is "تطبيق JavaScript واحد.\nلكل المنصات.": two sentences, as the English's, the line break where the
+  accent starts. The hero keeps each sentence whole, so a line breaks between them first, and it needs no no-break
+  space. At the eight widths `check-overflow.mjs` measures (320, 375, 768, 1024, 1280, 1366, 1440 and 1920 px) it takes
+  3 3 1 2 2 2 2 2 lines, the English 3 2 1 1 2 2 1 1, and the hero's platform band stays on the first screen at 1280 ×
+  800 and 1366 × 768. The page title and the share image's text read it as written: "crossbind · تطبيق JavaScript واحد.
+  لكل المنصات.", "crossbind: تطبيق JavaScript واحد. لكل المنصات."
+- The lede's first line is two sentences, as the English's, so the share image (`render-share-image.mjs`) draws the
+  first alone on its one line; "يمكنك البناء للويب و iOS و Android و macOS و Windows و Linux، والنشر في متاجر
+  التطبيقات.", one sentence, took two lines there.
 - Place names in sample data take their Arabic names where they have one (بكين، طوكيو، إسطنبول، القاهرة), every
   other as written.
 - Privacy, Terms and License: translated for information, the English being binding, which the page says:
@@ -122,7 +120,6 @@ the English in parentheses goes in a page's first body sentence that uses the te
 |---|---|
 | addon (Node-API) | إضافة Node-API، و«إضافة (addon)» عند أول ذكر |
 | agent (coding) | وكيل البرمجة؛ الوكيل، والجمع الوكلاء |
-| agent era | عصر الوكلاء: «منصة التطبيقات في عصر الوكلاء» |
 | amplification (XML entities) | التضخيم: «حد التضخيم» |
 | app | تطبيق، والجمع تطبيقات |
 | area of use (a CRS's) | نطاق الاستخدام |

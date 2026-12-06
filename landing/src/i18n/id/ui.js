@@ -1,9 +1,9 @@
 // Every page's frame (navbar, menus, footer, search, the copy button) and the home page, keyed by the English.
 export default {
-    'crossbind · the app platform for the agent era': 'crossbind · platform aplikasi pada era agen AI',
-    'Build and ship JavaScript apps for web, mobile and desktop. Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Bangun dan rilis aplikasi JavaScript untuk web, seluler, dan desktop. Tambahkan C++ dan Rust sesuai kebutuhan. Dengan ekstensi, Anda dapat menghubungkan alat pihak ketiga dan menerbitkan ke toko aplikasi.',
-    'crossbind: the app platform for the agent era': 'crossbind: platform aplikasi pada era agen AI',
+    'crossbind · One JavaScript app. Every platform.': 'crossbind · Satu aplikasi JavaScript. Semua platform.',
+    "Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores. When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Bangun untuk web, iOS, Android, macOS, Windows, dan Linux. Terbitkan ke toko aplikasi. Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust.',
+    'crossbind: One JavaScript app. Every platform.': 'crossbind: Satu aplikasi JavaScript. Semua platform.',
     'Skip to content': 'Langsung ke konten',
     'Search the site': 'Cari di situs',
     'Search (⌘K)': 'Cari (⌘K)',
@@ -60,11 +60,11 @@ export default {
     'Read the instructions': 'Baca petunjuk',
     'Fetch and follow the instructions at {url} to add crossbind to this project.':
         'Baca dan ikuti petunjuk di {url} untuk menambahkan crossbind ke proyek ini.',
-    'The app platform\nfor the agent\u00a0era': 'Platform aplikasi\npada era agen\u00a0AI',
-    'Build and ship JavaScript apps for web, mobile and desktop.':
-        'Bangun dan rilis aplikasi JavaScript untuk web, seluler, dan desktop.',
-    'Add C++ and Rust as needed. Extensions let you connect third-party tools and publish to app stores.':
-        'Tambahkan C++ dan Rust sesuai kebutuhan. Dengan ekstensi, Anda dapat menghubungkan alat pihak ketiga dan menerbitkan ke toko aplikasi.',
+    'One JavaScript app.\nEvery platform.': 'Satu aplikasi JavaScript.\nSemua platform.',
+    'Build for web, iOS, Android, macOS, Windows and Linux. Publish to the app stores.':
+        'Bangun untuk web, iOS, Android, macOS, Windows, dan Linux. Terbitkan ke toko aplikasi.',
+    "When JavaScript isn't enough, use C++ and Rust libraries.":
+        'Saat JavaScript tidak cukup, gunakan pustaka C++ dan Rust.',
     'Package manager': 'Pengelola paket',
     Files: 'File',
     'Try in Playground': 'Coba di Playground',
