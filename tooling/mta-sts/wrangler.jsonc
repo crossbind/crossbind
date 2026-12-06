@@ -1,0 +1,9 @@
+// crossbind.dev's MTA-STS policy on mta-sts.crossbind.dev (worker.js). Deployed by hand with `pnpm run deploy`; the
+// custom domain gives the host its DNS record and certificate. README.md has the records the policy needs beside it.
+{
+    "name": "crossbind-mta-sts",
+    "main": "worker.js",
+    "compatibility_date": "2026-09-01",
+    "workers_dev": false,
+    "routes": [{ "pattern": "mta-sts.crossbind.dev", "custom_domain": true }],
+}
