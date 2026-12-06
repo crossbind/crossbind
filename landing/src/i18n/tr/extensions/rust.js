@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Turkish, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        "crossbind'ın JavaScript'e açtığı haliyle Rust: `.rs` dosyaları, [`@crossbind/extension-cargo`](../cargo/README.md) uzantısının bildirdiği crate'ler, `cargo:` içe aktarmaları ve cargo paketleri.",
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        "crossbind'ın JavaScript'e açtığı haliyle Rust: `.rs` dosyaları, `@crossbind/extension-cargo` uzantısının bildirdiği crate'ler, `cargo:` içe aktarmaları ve cargo paketleri.",
     npm: 'npm',
     Source: 'Kaynak',
     'crossbind has it as a dependency: there is nothing to install or list.':

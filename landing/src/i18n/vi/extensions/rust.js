@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Vietnamese, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        'Rust theo cách crossbind đưa sang JavaScript: file `.rs`, các crate mà [`@crossbind/extension-cargo`](../cargo/README.md) khai báo, import `cargo:` và package cargo.',
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        'Rust theo cách crossbind đưa sang JavaScript: file `.rs`, các crate mà `@crossbind/extension-cargo` khai báo, import `cargo:` và package cargo.',
     npm: 'npm',
     Source: 'Mã nguồn',
     'crossbind has it as a dependency: there is nothing to install or list.':

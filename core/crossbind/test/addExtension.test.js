@@ -282,15 +282,15 @@ describe('crossbind add of a library', () => {
         const packages = libraryManifests('@t/port-tiff', ['wasm', 'android', 'ios']);
         const spawn = registry(packages);
 
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platforms: ['wasm'], env: {} });
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platforms: ['wasm'], platform: 'darwin', env: {} });
         expect(spawn.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff'], ['install', '@t/port-tiff-wasm@1.0.0']]);
 
         const again = registry(packages);
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: again, platforms: ['wasm', 'android'], env: {} });
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: again, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
         expect(again.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff-android@1.0.0']]);
 
         const none = registry(packages);
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: none, platforms: ['wasm', 'android'], env: {} });
+        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: none, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
         expect(none).not.toHaveBeenCalled();
     });
 

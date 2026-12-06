@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Indonesian, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        'Rust sebagaimana crossbind menyediakannya di JavaScript: file `.rs`, crate yang dideklarasikan [`@crossbind/extension-cargo`](../cargo/README.md), impor `cargo:`, dan paket cargo.',
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        'Rust sebagaimana crossbind menyediakannya di JavaScript: file `.rs`, crate yang dideklarasikan `@crossbind/extension-cargo`, impor `cargo:`, dan paket cargo.',
     npm: 'npm',
     Source: 'Kode sumber',
     'crossbind has it as a dependency: there is nothing to install or list.':

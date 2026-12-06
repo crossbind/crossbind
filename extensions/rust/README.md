@@ -1,6 +1,6 @@
 # @crossbind/extension-rust
 
-Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.
+Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.
 
 crossbind has it as a dependency: there is nothing to install or list.
 

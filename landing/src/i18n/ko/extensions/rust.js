@@ -1,8 +1,8 @@
 // The rust extension's page, its README (extensions/rust/README.md), in Korean, keyed by its English.
 export default {
     rust: 'rust',
-    'Rust, as crossbind binds it: `.rs` files, the crates [`@crossbind/extension-cargo`](../cargo/README.md) declares, `cargo:` imports and cargo packages.':
-        'crossbind가 JavaScript에 바인딩하는 Rust: `.rs` 파일, [`@crossbind/extension-cargo`](../cargo/README.md)가 선언하는 크레이트, `cargo:` 가져오기, cargo 패키지.',
+    'Rust, as crossbind binds it: `.rs` files, the crates `@crossbind/extension-cargo` declares, `cargo:` imports and cargo packages.':
+        'crossbind가 JavaScript에 바인딩하는 Rust: `.rs` 파일, `@crossbind/extension-cargo`가 선언하는 크레이트, `cargo:` 가져오기, cargo 패키지.',
     npm: 'npm',
     Source: '소스',
     'crossbind has it as a dependency: there is nothing to install or list.': 'crossbind의 의존성이므로 따로 설치하거나 나열할 것이 없습니다.',
