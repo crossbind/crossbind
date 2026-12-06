@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-next",
-    "version": "2.0.0-beta.85",
+    "version": "2.0.0-beta.87",
     "description": "crossbind extension: crossbind(nextConfig) around a Next.js config, under Turbopack or webpack.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/next#readme",
     "repository": "https://github.com/crossbind/crossbind.git",
