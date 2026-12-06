@@ -13,6 +13,10 @@ A report that says these helps the most:
 - how to reproduce the vulnerability, with a proof of concept if there is one;
 - what an attacker gains with it.
 
+[crossbind.dev/.well-known/security.txt](https://crossbind.dev/.well-known/security.txt) lists the same two ways. It is
+signed with the OpenPGP key at https://crossbind.dev/security-txt-signing-key.txt, fingerprint
+`ADC1 DDFD 999D C494 1A2B 3529 072C 7539 1AA2 C853`. The key signs that file alone and takes no encrypted mail.
+
 Each report gets an answer. A confirmed vulnerability is fixed in a release and published as a GitHub security
 advisory, which credits the reporter unless they ask otherwise.
 

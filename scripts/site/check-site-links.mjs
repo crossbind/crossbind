@@ -23,6 +23,7 @@ export const REQUIRED_ROUTES = [
     '/robots.txt',
     '/.well-known/apple-app-site-association',
     '/.well-known/assetlinks.json',
+    '/.well-known/security.txt',
     '/playground/sandbox.html',
 ];
 

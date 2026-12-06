@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
@@ -17,6 +17,7 @@ import {
 } from './src/i18n/index.js';
 import { markdownPages, renderLlmsFull, renderLlmsIndex } from './src/llms/index.js';
 import { RELEASE } from './src/release.js';
+import { renderSecurityTxt, SECURITY_TXT_PATH, signSecurityTxt } from './src/security-txt.js';
 import { SITE_ROUTES } from './src/site-pages.js';
 
 const SERVER_DIR = resolve(import.meta.dirname, 'node_modules/.prerender');
@@ -129,6 +130,24 @@ function llmsFiles() {
     };
 }
 
+// Written by the build, not kept in public/, so its Expires moves with every deploy. Signed when the build is given the
+// key, which only the deploy job holds; scripts/site/check-security-txt.mjs refuses to deploy the file unsigned.
+function securityTxt() {
+    return {
+        name: 'security-txt',
+        apply: 'build',
+        applyToEnvironment: onClient,
+        async closeBundle() {
+            const file = resolve(import.meta.dirname, `dist${SECURITY_TXT_PATH}`);
+            const text = renderSecurityTxt(new Date());
+            const privateKey = process.env.CROSSBIND_SITE_SECURITY_TXT_KEY;
+            const publicKey = readFileSync(resolve(import.meta.dirname, 'public/security-txt-signing-key.txt'), 'utf8');
+            mkdirSync(dirname(file), { recursive: true });
+            writeFileSync(file, privateKey ? await signSecurityTxt(text, { privateKey, publicKey }) : text);
+        },
+    };
+}
+
 // Preact via preset-vite: this page has three onClick handlers, so React's runtime was most
 // of the bundle. Source keeps importing from 'react'; the preset aliases it to preact/compat.
 //
@@ -177,7 +196,7 @@ export default defineConfig(({ isPreview }) => {
         });
     }
     return {
-        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), demoDirectories(), sandboxPage()],
+        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), securityTxt(), demoDirectories(), sandboxPage()],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },
         build: { outDir: 'dist' },
