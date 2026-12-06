@@ -2,7 +2,7 @@
 export default function zstd(options) {
     return {
         name: 'zstd',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

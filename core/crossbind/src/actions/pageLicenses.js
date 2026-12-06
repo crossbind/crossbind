@@ -4,17 +4,16 @@ import state from '../state/index.js';
 import collectLicenseRows, { repositoryUrl } from './licenses.js';
 
 const FILE = 'crossbind-licenses.json';
-// crossbind/licenses, from whichever copy of crossbind the page has.
-const HELPER = /[\\/]crossbind[\\/]src[\\/]licenses[\\/]index\.js$/;
+// The module of crossbind/licenses that reads the list, from whichever copy of crossbind the page has.
+const HELPER = /[\\/]crossbind[\\/]src[\\/]licenses[\\/]core\.js$/;
 const TEXT_FILE = /^(licen[cs]e|copying|notice|ofl)([._-].*)?$/i;
 
-// What a bundle holds: its chunks' modules, and the files its assets came from, as the font a stylesheet's url() takes.
-function bundledFiles(bundle, root) {
-    return Object.values(bundle)
-        .flatMap((output) => (output.type === 'chunk'
-            ? output.moduleIds
-            : (output.originalFileNames ?? []).map((name) => path.resolve(root, name))))
-        .map((id) => id.split('?')[0]);
+// A file a tool names with a query or a fragment, as ?url or #main: a fragment follows the file's name, as a folder's
+// name may hold a #.
+function fileOf(id) {
+    const [file] = id.split('?');
+    const fragment = file.lastIndexOf('#');
+    return fragment > Math.max(file.lastIndexOf('/'), file.lastIndexOf('\\')) ? file.slice(0, fragment) : file;
 }
 
 function manifestIn(dir, manifests) {
@@ -74,11 +73,12 @@ const nativeEntry = (row) => ({
     text: row.licenseText ?? null,
 });
 
-// The list a page reads with crossbind/licenses, which its build writes beside it if it does: what the module links and
-// an app carries, as `crossbind licenses` lists them, and the npm packages the page's bundle holds, each once. bundle is
-// what Rollup or Vite hands generateBundle, root what its assets' original file names are relative to.
-export default async function pageLicensesAsset(bundle, { root, platform, runtimeEnv = null }) {
-    const files = bundledFiles(bundle, root);
+// The list a page reads with crossbind/licenses, which its build writes beside the glue if it does: what the module
+// links and an app carries, as `crossbind licenses` lists them, and the npm packages the page's output holds, each once.
+// files are what the output holds, as the page's tool names them: its modules, and the files of its assets, as the font
+// a stylesheet's url() takes.
+export default async function pageLicensesAsset(ids, { platform, runtimeEnv = null }) {
+    const files = ids.map(fileOf);
     if (!files.some((file) => HELPER.test(file))) return null;
     const native = (await collectLicenseRows(platform, { runtimeEnv })).map(nativeEntry);
     const listed = new Set();

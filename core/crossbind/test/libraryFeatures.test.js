@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 const said = () => logger.info.mock.calls.map(([line]) => line);
-const source = (packages) => ({ name: 'acme-source', contract: 10, root: app, packages });
+const source = (packages) => ({ name: 'acme-source', contract: 11, root: app, packages });
 const ON = (target, depPaths) => [`-DUSE_JP2=ON:${depPaths.jp2}`];
 const OFF = () => ['-DUSE_CURL=OFF'];
 const FEATURES = {
@@ -65,7 +65,7 @@ describe("a library's features", () => {
 
     test('join across those that ask: one turned off stays on while another asks for it, said', async () => {
         const featured = await gdal();
-        const helper = { name: 'helper', contract: 10, root: app, extensions: () => [{ ...featured, options: { features: ['curl', 'jpeg2000'] } }] };
+        const helper = { name: 'helper', contract: 11, root: app, extensions: () => [{ ...featured, options: { features: ['curl', 'jpeg2000'] } }] };
         const build = (await buildOf({ extensions: [{ ...featured, options: { features: { curl: false } } }, helper] })).gdal;
 
         expect(build.features).toEqual({ jpeg2000: true });
@@ -127,7 +127,7 @@ test("every library of the repository gives the graph what its call asks of it",
 
 describe("a descriptor's features, as the graph checks them", () => {
     const checked = (descriptor) => walkGraph([descriptor], app);
-    const base = { name: 'gdal', contract: 10, root: app, library: { package: '@t/gdal' } };
+    const base = { name: 'gdal', contract: 11, root: app, library: { package: '@t/gdal' } };
 
     test('define each feature as what it brings and its params, and name defaults among them', async () => {
         await expect(checked({ ...base, features: { jp2: { getBuildParams: 1 } } })).rejects.toThrow(
@@ -136,9 +136,6 @@ describe("a descriptor's features, as the graph checks them", () => {
         await expect(checked({ ...base, features: { jp2: { extensions: () => [], flags: [] } } })).rejects.toThrow(/features\.jp2 is no feature/);
         await expect(checked({ ...base, features: { default: ['jp3'], jp2: {} } })).rejects.toThrow(
             "crossbind: extensions[0]'s features.default names jp3, which it defines no feature of.",
-        );
-        await expect(checked({ name: 'tool', contract: 9, root: app, features: { jp2: {} } })).rejects.toThrow(
-            "crossbind: extensions[0] gives features, which crossbind's extension contract has from its version 10 on, and is written for 9: name contract: 10.",
         );
     });
 
@@ -151,11 +148,11 @@ describe("a descriptor's features, as the graph checks them", () => {
 
     test('an extension that is no library defines no features, and its options stay its own', async () => {
         await expect(checked({
-            name: 'tool', contract: 10, root: app, features: { jp2: {} },
+            name: 'tool', contract: 11, root: app, features: { jp2: {} },
         })).rejects.toThrow('crossbind: extensions[0] is no library: it has no features to define.');
 
         const options = { url: 'https://example.com/updates', features: ['tray'] };
-        const { extensions } = await projectGraph({ extensions: [{ name: 'tool', contract: 10, root: app, options }] }, app);
-        expect(extensions).toEqual([{ name: 'tool', contract: 10, root: app, options }]);
+        const { extensions } = await projectGraph({ extensions: [{ name: 'tool', contract: 11, root: app, options }] }, app);
+        expect(extensions).toEqual([{ name: 'tool', contract: 11, root: app, options }]);
     });
 });

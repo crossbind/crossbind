@@ -1,7 +1,7 @@
 export default function pageFiles() {
     return {
         name: 'page-files',
-        contract: 6,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             macos: { sources: ['native/darwin.mm'] },

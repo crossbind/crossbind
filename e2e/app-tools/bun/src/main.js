@@ -1,4 +1,6 @@
 import { app } from 'crossbind/app';
+import { licenses } from 'crossbind/licenses';
+import { clsx } from 'clsx';
 import { initNative, Sample } from './native/sample.h';
 import { TEXT } from './text.js';
 
@@ -17,9 +19,12 @@ sessionStorage.setItem('app-tools-loads', String(loads));
 initNative().then(async () => {
     const sum = await Sample.add(2, 3);
     const pid = await Sample.pid();
+    // The page's licenses, which a build lists and a dev server has none of; and a package of npm's the page holds.
+    const listed = await licenses().then((list) => list.length, () => 'none');
+    message.dataset.kind = clsx('app-tools', { served: isServed });
     const extra = '';
     const color = getComputedStyle(message).color.replaceAll(' ', '');
-    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_APP_PLATFORM} url=${location.href} text=${TEXT} loads=${loads} pid=${pid} color=${color}${extra}`;
+    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_APP_PLATFORM} url=${location.href} text=${TEXT} loads=${loads} pid=${pid} licenses=${listed} color=${color}${extra}`;
     message.textContent = line;
     console.log(line);
     if (!isServed || TEXT === 'quit') setTimeout(() => app.quit(), QUIT_DELAY_MS);

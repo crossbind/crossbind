@@ -14,7 +14,7 @@ afterEach(() => {
 const said = () => logger.info.mock.calls.map(([line]) => line);
 const node = (name, packages, { isRoot = false, via = 'crossbind.config.js', combine } = {}) => ({
     descriptor: {
-        name, contract: 10, ...(packages ? { packages } : {}), ...(combine ? { combine } : {}),
+        name, contract: 11, ...(packages ? { packages } : {}), ...(combine ? { combine } : {}),
     },
     isRoot,
     via,

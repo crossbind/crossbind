@@ -77,7 +77,7 @@ if (args[0] === 'dev' && args.includes('--port')) {
 function alphaProject(previews, more = '') {
     projectWith(`export default {
     extensions: [{
-        name: 'alpha', contract: 5, root: import.meta.dirname,
+        name: 'alpha', contract: 11, root: import.meta.dirname,
         integration: {
             calls: ['apply'], claims: () => false, plugin: () => ({}),
             tool: { owns: () => true, command: (action, args) => ({ script: 'alpha.cjs', args: [action, ...args] }), previews: ${previews}${more} },
@@ -173,7 +173,7 @@ describe('crossbind app preview', () => {
 
     test('stops at an extension with native code the crossbind app does not carry', () => {
         fs.writeFileSync(upath.join(dir, 'camera.cpp'), '');
-        projectWith(`export default { extensions: [{ name: 'acme-camera', contract: 3, root: ${JSON.stringify(dir)}, app: { sources: ['camera.cpp'] } }] };\n`);
+        projectWith(`export default { extensions: [{ name: 'acme-camera', contract: 11, root: ${JSON.stringify(dir)}, app: { sources: ['camera.cpp'] } }] };\n`);
         const { status, stdout, stderr } = preview();
         expect(status).toBe(1);
         expect(stderr).toContain('crossbind: the extension acme-camera has native code, which the crossbind app does not carry: crossbind app dev runs it.');

@@ -52,7 +52,7 @@ function installLibrary(name, manifest, platforms) {
     fs.writeFileSync(upath.join(dir, 'crossbind.extension.js'), LIBRARY_DESCRIPTOR);
 }
 const LIBRARY_DESCRIPTOR = "import platforms from './platforms.json' with { type: 'json' };\n\n"
-    + "export default () => ({ name: 'tiff', contract: 10, root: import.meta.dirname, library: { platforms } });\n";
+    + "export default () => ({ name: 'tiff', contract: 11, root: import.meta.dirname, library: { platforms } });\n";
 
 // A library's family package, whose descriptor names a platform package per platform, as a registry would give it.
 const libraryManifests = (family, platforms, version = '1.0.0') => ({

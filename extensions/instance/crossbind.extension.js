@@ -3,7 +3,7 @@
 export default function instance(options = {}) {
     return {
         name: 'instance',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         fromApp(api) {
             if (!['macos', 'linux', 'windows'].includes(api.platform)) return null;

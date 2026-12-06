@@ -66,7 +66,7 @@ const isWanted = (api) => api.parametersOf('msix') !== null || (api.config.app.i
 export default function msix(identity) {
     return {
         name: 'msix',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         ...(identity === undefined ? {} : { parameters: identity }),
         installer: {

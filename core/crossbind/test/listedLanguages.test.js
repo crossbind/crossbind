@@ -27,7 +27,7 @@ const toy = (name = 'toy', files = ['toy'], schemes = []) => ({
 // A project's config as loadConfig gives it, its extensions each as listedExtension checks it.
 const configOf = (...extensions) => ({
     ext: EXT,
-    extensions: extensions.map((extension, i) => listedExtension({ contract: 10, root, ...extension }, `extensions[${i}]`, root)),
+    extensions: extensions.map((extension, i) => listedExtension({ contract: 11, root, ...extension }, `extensions[${i}]`, root)),
     packageSources: [],
 });
 
@@ -88,7 +88,7 @@ describe('the languages of a project', () => {
 });
 
 describe("a listed extension's language", () => {
-    const listed = (language, contract = 10) => listedExtension({ name: 'toy', contract, root, language }, 'extensions[0]', root);
+    const listed = (language, contract = 11) => listedExtension({ name: 'toy', contract, root, language }, 'extensions[0]', root);
 
     test('is checked, what it does not give doing nothing', async () => {
         const { language } = listed(toy());
@@ -104,15 +104,12 @@ describe("a listed extension's language", () => {
         await expect(language.prepare([])).resolves.toBeUndefined();
     });
 
-    test('names what it lacks, and came in contract 10', () => {
+    test('names what it lacks', () => {
         expect(() => listed({ name: 'toy', files: 'toy', schemes: [] })).toThrow(
             "crossbind: extensions[0]'s language is no language: it takes name, files, the endings of its files, and schemes, the schemes of its imports, as lists of words, with surface and link, functions.",
         );
         expect(() => listed({ ...toy(), surface: undefined })).toThrow(/extensions\[0\]'s language is no language/);
         expect(() => listed({ ...toy(), files: [] })).toThrow(/extensions\[0\]'s language is no language/);
-        expect(() => listed(toy(), 9)).toThrow(
-            "crossbind: extensions[0] gives language, which crossbind's extension contract has from its version 10 on, and is written for 9: name contract: 10.",
-        );
     });
 
     test('is named as its extension', () => {

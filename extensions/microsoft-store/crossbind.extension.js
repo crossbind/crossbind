@@ -138,7 +138,7 @@ async function assertNoUploadLeft(call, app) {
 export default function microsoftStore() {
     return {
         name: 'microsoft-store',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: 'windows',

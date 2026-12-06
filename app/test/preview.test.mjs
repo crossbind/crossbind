@@ -30,7 +30,7 @@ const APPLE = {
 };
 const withProjects = (cloud) => ({
     name: 'preview',
-    contract: 8,
+    contract: 11,
     root: ROOT,
     replaces: ['page-permissions', 'page-drops'],
     fromApp: { ...cloud, version: '1.0.0' },

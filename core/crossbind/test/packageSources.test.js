@@ -13,7 +13,7 @@ import { listedConan } from './listedConan.js';
 
 let project;
 const sourceOf = (name, packageSource = {}) => ({
-    name, contract: 2, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }), ...packageSource },
+    name, contract: 11, root: project, packageSource: { check: (declared) => declared ?? {}, install: () => ({ packages: [] }), ...packageSource },
 });
 const loadConfig = (config = {}, declared = undefined) => getFilledConfig({ paths: { project }, ...config }, { isDepend: false, declared });
 
@@ -37,7 +37,7 @@ describe("a project's package sources", () => {
     });
 
     test('an extension that gives no package source is none', () => {
-        const config = loadConfig({ extensions: [{ name: 'acme-menu', contract: 1, root: project }] });
+        const config = loadConfig({ extensions: [{ name: 'acme-menu', contract: 11, root: project }] });
 
         expect(sourceNamesOf(config)).toEqual([]);
     });

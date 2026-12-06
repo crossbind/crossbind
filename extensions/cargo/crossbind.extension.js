@@ -8,7 +8,7 @@ export default function cargo(crates) {
     if (crates !== undefined) checkedCrates(crates);
     return {
         name: 'cargo',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         extensions: () => [rust()],
         ...(crates === undefined ? {} : { packages: crates }),

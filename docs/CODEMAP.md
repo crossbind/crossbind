@@ -268,7 +268,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 ## Integrations (`extensions/`)
 
 `crossbind()` (`core/crossbind/src/integration/crossbind.js`) hands a tool the plugin of the integration that claims the
-tool's first use, or wraps its config; the core names no tool. Each is an extension's `integration` (contract 5), on the
+tool's first use, or wraps its config; the core names no tool. Each is an extension's `integration` (contract 11), on the
 api `src/integration/api.js` gives through `src/integration/apiHandle.js`.
 
 | Extension | Entry | What it does |
@@ -392,7 +392,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 ### "Support a new bundler"
 
 1. Read `docs/api/extensions.md` "Integrations" and `extensions/vite/src/plugin.js` (most-evolved reference).
-2. Write an extension that gives an `integration` (contract 5): `claims` and `plugin`, or `wraps` and `wrap`.
+2. Write an extension that gives an `integration` (contract 11): `claims` and `plugin`, or `wraps` and `wrap`.
 3. Provide: dev/preview server middleware (COOP/COEP), watch-rebuild hook, transform for `.h` files, through the api (`api.serve`, `api.transform`, …).
 
 ### "Add a runtime adapter (Deno, Bun, etc.)"

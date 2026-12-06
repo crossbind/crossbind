@@ -5,7 +5,7 @@
 ## What lives here
 
 - `package.json` — defines the extension's npm package.
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` that wraps an Expo app's config, which `"plugins": ["crossbind"]` makes Expo hand `crossbind(config)`. An Expo app lists it in `crossbind.config.js`.
+- `crossbind.extension.js` — the descriptor: contract 11, an `integration` that wraps an Expo app's config, which `"plugins": ["crossbind"]` makes Expo hand `crossbind(config)`. An Expo app lists it in `crossbind.config.js`.
 - `src/expo.cjs` — what that changes in the native projects `expo prebuild` makes: the x86_64 simulator architecture left out, the scene lifecycle, the NDK. Expo's config plugins come from the app's own `expo`.
 - `script/crossbind.js` — what the build scripts take of crossbind, by path: the main entry gives `crossbind()` alone.
 - `react-native-crossbind.podspec` — CocoaPods manifest. iOS app's `pod install` discovers this, runs the iOS build hooks (`script/build_ios.js`).

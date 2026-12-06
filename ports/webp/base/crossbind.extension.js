@@ -2,7 +2,7 @@
 export default function webp(options) {
     return {
         name: 'webp',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

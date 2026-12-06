@@ -1,7 +1,7 @@
 export default function pageDownloads() {
     return {
         name: 'page-downloads',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             macos: { sources: ['native/downloads.cpp'] },

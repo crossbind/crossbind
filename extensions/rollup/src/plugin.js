@@ -3,6 +3,17 @@ import p from 'node:path';
 
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 const PLATFORM_READ = /\bprocess\.env\.CROSSBIND_APP_PLATFORM\b/g;
+// A script the bundle shook out to nothing puts no code of its package in the page; a stylesheet's code goes into the
+// page's CSS, which no chunk renders.
+const SCRIPT = /\.[mc]?[jt]sx?(?:[?#]|$)/;
+
+// What the page's output holds: the modules whose code its chunks render, the stylesheets they import, and the files its
+// assets came from, as the font a stylesheet's url() takes.
+function bundledFiles(bundle, root) {
+    return Object.values(bundle).flatMap((output) => (output.type === 'chunk'
+        ? Object.entries(output.modules).filter(([id, { renderedLength }]) => renderedLength > 0 || !SCRIPT.test(id)).map(([id]) => id)
+        : (output.originalFileNames ?? []).map((name) => p.resolve(root, name))));
+}
 
 // crossbind's Rollup plugin, which Vite runs too, on the api crossbind() hands it.
 export default function rollupPlugin(api) {
@@ -40,9 +51,9 @@ export default function rollupPlugin(api) {
         return platform ? { code: code.replace(PLATFORM_READ, platform), map: null } : null;
     }
 
-    // A page that reads its licenses with crossbind/licenses finds them beside it.
+    // A page that reads its licenses with crossbind/licenses finds them beside the glue, which goes where the page does.
     async function emitLicenses(context, bundle) {
-        const asset = await api.licenses(bundle, { root });
+        const asset = await api.licenses(bundledFiles(bundle, root));
         if (asset) context.emitFile({ type: 'asset', ...asset });
     }
 
@@ -65,6 +76,7 @@ export default function rollupPlugin(api) {
                 const pageApi = api.pageApi();
                 if (pageApi) return pageApi;
             }
+            if (source === 'crossbind/licenses') return api.licensesModule({ base });
             return api.resolve(source, release);
         },
         async transform(code, path) {

@@ -2,7 +2,7 @@
 export default function openssl(options) {
     return {
         name: 'openssl',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

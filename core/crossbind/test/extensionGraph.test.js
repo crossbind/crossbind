@@ -77,7 +77,7 @@ describe('walkGraph', () => {
         writeFiles(upath.join(root, 'node_modules', 'geo-helper'), {
             'package.json': { name: 'geo-helper', version: '1.0.0', crossbind: { extension: './crossbind.extension.js' } },
             'crossbind.extension.js': "import proj from '@t/port-proj/crossbind.extension.js';\n"
-                + "export default () => ({ name: 'geo-helper', contract: 10, root: import.meta.dirname, extensions: () => [proj()] });\n",
+                + "export default () => ({ name: 'geo-helper', contract: 11, root: import.meta.dirname, extensions: () => [proj()] });\n",
         });
         const nodes = await walkGraph([await descriptorOf(upath.join(root, 'node_modules', 'geo-helper', 'crossbind.extension.js'))], app);
         expect(namesOf(nodes)).toEqual(['geo-helper', 'proj']);
@@ -85,43 +85,43 @@ describe('walkGraph', () => {
     });
 
     test('stops on extensions that need each other, naming the path', async () => {
-        const a = { name: 'cyc-a', contract: 10, root: app, extensions: () => [b] };
-        const b = { name: 'cyc-b', contract: 10, root: app, extensions: () => [a] };
+        const a = { name: 'cyc-a', contract: 11, root: app, extensions: () => [b] };
+        const b = { name: 'cyc-b', contract: 11, root: app, extensions: () => [a] };
         await expect(walkGraph([a], app)).rejects.toThrow('crossbind: the extensions need each other: cyc-a → cyc-b → cyc-a.');
     });
 
     test('stops on extensions given as anything but a function, which a cycle could not be named in', async () => {
-        const listed = { name: 'lister', contract: 10, root: app, extensions: [] };
+        const listed = { name: 'lister', contract: 11, root: app, extensions: [] };
         await expect(walkGraph([listed], app)).rejects.toThrow("crossbind: lister's extensions is no function returning the extensions it brings, as extensions: () => [zlib()] is.");
     });
 
     test('stops on a library that names no package, or one for a platform crossbind builds none of', async () => {
         const known = 'wasm, wasi, android, ios, darwin, linux, linuxmusl and win32';
-        await expect(walkGraph([{ name: 'x', contract: 10, library: { platform: { wasm: '@t/x-wasm' } } }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'x', contract: 11, library: { platform: { wasm: '@t/x-wasm' } } }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s library names no package, as library: { package: '@acme/x' } or library: { platforms: { wasm: '@acme/x-wasm' } } does.",
         );
-        await expect(walkGraph([{ name: 'x', contract: 10, library: { platforms: { web: '@t/x-web' } } }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'x', contract: 11, library: { platforms: { web: '@t/x-web' } } }], app)).rejects.toThrow(
             `crossbind: extensions[0]'s library names a package for web, which is none of the platforms crossbind builds: ${known}.`,
         );
     });
 
     test('stops on platforms that are no list of the platforms crossbind builds', async () => {
-        await expect(walkGraph([{ name: 'x', contract: 10, platforms: 'wasm' }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'x', contract: 11, platforms: 'wasm' }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s platforms is no list of the platforms it builds, as platforms: ['wasm', 'android'] is.",
         );
-        await expect(walkGraph([{ name: 'x', contract: 10, platforms: ['wasm', 'web'] }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'x', contract: 11, platforms: ['wasm', 'web'] }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s platforms names web, which is none of the platforms crossbind builds: wasm, wasi, android, ios, darwin, linux, linuxmusl and win32.",
         );
     });
 
     test('stops on packages that are no object of what each package asks for, and on a combine that is no function', async () => {
-        await expect(walkGraph([{ name: 'conan', contract: 10, packages: ['zlib'] }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'conan', contract: 11, packages: ['zlib'] }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s packages is no object of the packages it declares, each with what it asks for, as { zlib: '1.3.2' } is.",
         );
-        await expect(walkGraph([{ name: 'conan', contract: 10, packages: { zlib: () => '1.3.2' } }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'conan', contract: 11, packages: { zlib: () => '1.3.2' } }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s packages is no object of the packages it declares, each with what it asks for, as { zlib: '1.3.2' } is.",
         );
-        await expect(walkGraph([{ name: 'conan', contract: 10, combine: 'highest' }], app)).rejects.toThrow(
+        await expect(walkGraph([{ name: 'conan', contract: 11, combine: 'highest' }], app)).rejects.toThrow(
             "crossbind: extensions[0]'s combine is no function, which takes a package and its declarations and gives the one to build.",
         );
     });
@@ -129,7 +129,7 @@ describe('walkGraph', () => {
 
 describe('resolveGraph', () => {
     test("keeps the root's own listing where another brings the same name", async () => {
-        const own = await descriptorOf(writeExtension(app, 'helper-a', "name: 'helper', contract: 10, marker: 'root'"));
+        const own = await descriptorOf(writeExtension(app, 'helper-a', "name: 'helper', contract: 11, marker: 'root'"));
         const brought = { ...own, marker: 'brought' };
         const resolved = resolveGraph([
             { descriptor: own, isRoot: true, via: 'crossbind.config.js', pkg: { name: 'helper-a', version: '1.0.0' } },

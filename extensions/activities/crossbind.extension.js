@@ -3,7 +3,7 @@
 export default function activities({ types = [] } = {}) {
     return {
         name: 'activities',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         // Its types, whose activities it hands the page, on the systems that continue them.
         fromApp: (api) => (['macos', 'ios'].includes(api.platform) && types.length > 0 ? { types: [...types] } : null),

@@ -25,7 +25,7 @@ export function writePort(into, name, {
     const named = Object.fromEntries(platforms.map((platform) => [platform, `${family}-${platform}`]));
     writeFiles(upath.join(into, 'node_modules', family), {
         'package.json': { name: family, version, crossbind: { extension: './crossbind.extension.js' } },
-        'crossbind.extension.js': descriptorSource(`name: '${name}', contract: 10, library: { platforms: ${JSON.stringify(named)} }`),
+        'crossbind.extension.js': descriptorSource(`name: '${name}', contract: 11, library: { platforms: ${JSON.stringify(named)} }`),
     });
     platforms.forEach((platform) => {
         const dependencies = {

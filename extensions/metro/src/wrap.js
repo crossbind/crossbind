@@ -4,6 +4,8 @@ import path from 'node:path';
 import { WORKER_ENV } from './transformer.cjs';
 
 const TRANSFORMER = createRequire(import.meta.url).resolve('./transformer.cjs');
+// crossbind/licenses reads a list a web tool's build of a page writes beside the glue, which Metro's bundle has none of.
+const LICENSES_STOP = "crossbind: crossbind/licenses lists the licenses of a page that crossbind's web integrations build, which Metro is not one of: take the import out of the app.";
 
 // Whether the app renders on the web, as an Expo app with react-native-web does: one without it has no web build.
 function rendersOnWeb(projectRoot) {
@@ -96,6 +98,7 @@ export default async function wrap(api, config) {
             extraNodeModules: appNodeModules,
             sourceExts: [...config.resolver.sourceExts, ...api.ext.header, ...api.ext.module, ...api.languages().flatMap((language) => language.files)],
             resolveRequest: (context, moduleName, platform) => {
+                if (moduleName === 'crossbind/licenses') throw new Error(LICENSES_STOP);
                 const target = platform === 'web' ? api.web?.release : api.nativeTarget(platform);
                 const dependFilePath = target && api.resolve(moduleName, target);
                 return resolveRequest(context, dependFilePath || moduleName, platform);

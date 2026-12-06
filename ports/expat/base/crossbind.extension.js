@@ -2,7 +2,7 @@
 export default function expat(options) {
     return {
         name: 'expat',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

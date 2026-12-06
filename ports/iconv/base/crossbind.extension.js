@@ -2,7 +2,7 @@
 export default function iconv(options) {
     return {
         name: 'iconv',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

@@ -41,8 +41,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`、`publisher`、`commands`，各自取得一個 `api`，用來取代 crossbind 自己的模組',
     'The contract': '約定',
-    "An extension names the contract version it is written for, `contract: 1`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        '擴充功能會寫明它所針對的約定版本（`contract: 1`），遇到不支援的版本時建置會停止。約定包括 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不屬於約定。',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        '擴充功能會寫明它所針對的約定版本（`contract: 11`），遇到不支援的版本時建置會停止。約定包括 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md)、`<crossbind/extension.h>`、`<crossbind/app.h>`，以及 Android 的 `dev.crossbind.app.Extension` 和 `ExtensionHost`；crossbind 的其他任何部分都不屬於約定。',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         '新增的內容會提高最新的版本號，為舊版本撰寫的擴充功能仍可繼續建置。破壞性變更也會提高最舊的版本號：在 crossbind 2.0.0 之前，它可能出現在任何版本中，並在版本資訊中標示為破壞性變更；從 2.0.0 起，只會出現在主要版本中。',
     'Good to know': '值得了解',

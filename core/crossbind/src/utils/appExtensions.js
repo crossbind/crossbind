@@ -379,14 +379,10 @@ export function checkedExtension(extension, root, where) {
 // The versions of the contract between crossbind and its extensions this crossbind takes, the oldest to the newest: an
 // extension written for any of them builds. A minor version that adds to the contract raises the newest, and a major
 // version that breaks it the oldest.
-export const OLDEST_EXTENSION_CONTRACT = 1;
-export const EXTENSION_CONTRACT = 10;
-// What a later version added to an extension, by its path in the extension and the version that did.
-const ADDED_IN = {
-    packageSource: 2, 'app.android.cleartext': 3, integration: 5, doctor: 9, library: 10, extensions: 10, platforms: 10, features: 10, language: 10, parameters: 10,
-};
-// What a listed extension gives from a later version than crossbind's own have: the host's own read and hold from 1.
-const LISTED_ADDED_IN = { ...ADDED_IN, reads: 10, holds: 10 };
+export const OLDEST_EXTENSION_CONTRACT = 11;
+export const EXTENSION_CONTRACT = 11;
+// What a later version than the oldest added to an extension, by its path in the extension and the version that did.
+const ADDED_IN = {};
 const valueAt = (extension, key) => key.split('.').reduce((value, part) => (isObject(value) ? value[part] : undefined), extension);
 
 // The contract an extension is written for, or the several it is written for alike, is one this crossbind takes: one
@@ -398,7 +394,7 @@ export function checkedContract(extension, where, update, addedIn = ADDED_IN) {
     }
     const versions = Array.isArray(contract) ? contract : [contract];
     if (versions.length === 0 || versions.some((version) => !Number.isInteger(version) || version < 1) || new Set(versions).size !== versions.length) {
-        throw new Error(`crossbind: ${where}'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as 1 or [1, 2] is.`);
+        throw new Error(`crossbind: ${where}'s contract ${JSON.stringify(contract)} is no version of crossbind's extension contract, as ${EXTENSION_CONTRACT} or [${EXTENSION_CONTRACT}, ${EXTENSION_CONTRACT + 1}] is.`);
     }
     const named = versions.join(' and ');
     const early = Object.entries(addedIn).find(([key, since]) => valueAt(extension, key) !== undefined && versions.some((version) => version < since));
@@ -461,7 +457,7 @@ export function listedExtension(extension, where, base) {
     const isFolder = typeof root === 'string' && path.isAbsolute(root) && fs.existsSync(root) && fs.statSync(root).isDirectory();
     // An extension of another contract may hold what this crossbind knows nothing of, so the contract comes first.
     const owner = isFolder && isUnderBase(root, base) ? extensionPackage(root, base)?.manifest.name : null;
-    checkedContract(extension, where, `update ${owner ?? 'it'} to a version written for this crossbind`, LISTED_ADDED_IN);
+    checkedContract(extension, where, `update ${owner ?? 'it'} to a version written for this crossbind`);
     const unknown = Object.keys(extension).find((key) => !LISTED_KEYS.includes(key));
     if (unknown) throw new Error(`crossbind: ${where} takes ${LISTED_KEYS.join(', ')}; ${unknown} is none of them.`);
     if (!isFolder) throw new Error(`crossbind: ${where} has no root, the absolute path of the folder its files are in.`);

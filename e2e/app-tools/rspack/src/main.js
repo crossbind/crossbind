@@ -1,4 +1,6 @@
 import { app } from 'crossbind/app';
+import { licenses } from 'crossbind/licenses';
+import { clsx } from 'clsx';
 import { initNative, Sample } from './native/sample.h';
 
 const TOOL = 'rspack';
@@ -11,7 +13,10 @@ if (process.env.CROSSBIND_APP_PLATFORM === 'ios') message.dataset.only = 'APP_TO
 
 initNative().then(async () => {
     const sum = await Sample.add(2, 3);
-    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_APP_PLATFORM} url=${location.href}`;
+    // The page's licenses, which a build lists and a dev server has none of; and a package of npm's the page holds.
+    const listed = await licenses().then((list) => list.length, () => 'none');
+    message.dataset.kind = clsx('app-tools', { served: isServed });
+    const line = `APP_TOOLS ${TOOL} sum=${sum} platform=${process.env.CROSSBIND_APP_PLATFORM} url=${location.href} licenses=${listed}`;
     message.textContent = line;
     console.log(line);
     if (!isServed || sum === 7) setTimeout(() => app.quit(), QUIT_DELAY_MS);

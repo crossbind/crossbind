@@ -2,7 +2,7 @@
 export default function matrix(options) {
     return {
         name: 'matrix',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: { package: '@crossbind/example-lib-prebuilt-matrix' },
         ...(options === undefined ? {} : { options }),

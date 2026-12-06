@@ -3,7 +3,7 @@
 export default function shortcuts({ items = [] } = {}) {
     return {
         name: 'shortcuts',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         // A phone with quick actions of its own.
         fromApp: (api) => (['ios', 'android'].includes(api.platform) && items.length > 0 ? {} : null),

@@ -18,7 +18,7 @@ export const ANATOMY = [
         code: `export default function starter() {
     return {
         name: 'starter',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             sources: ['native/starter.cpp'],
@@ -107,7 +107,7 @@ export const REACH = [
 export const REACH_TEXT = `An extension reaches what the defaults do, through the same calls. [extensions.md](${CONTRACT_URL}) describes each in full.`;
 
 export const CONTRACT_TEXT = [
-    `An extension names the contract version it is written for, \`contract: 1\`, and a build stops on one it does not take. The contract is [extensions.md](${CONTRACT_URL}), \`<crossbind/extension.h>\`, \`<crossbind/app.h>\` and Android's \`dev.crossbind.app.Extension\` and \`ExtensionHost\`; nothing else of crossbind's is part of it.`,
+    `An extension names the contract version it is written for, \`contract: 11\`, and a build stops on one it does not take. The contract is [extensions.md](${CONTRACT_URL}), \`<crossbind/extension.h>\`, \`<crossbind/app.h>\` and Android's \`dev.crossbind.app.Extension\` and \`ExtensionHost\`; nothing else of crossbind's is part of it.`,
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.',
 ];
 
@@ -152,7 +152,7 @@ export default {
             code: `export default function acmeTray() {
     return {
         name: 'acme-tray',
-        contract: 1,
+        contract: 11,
         replaces: 'tray',
         root: import.meta.dirname,
         app: { sources: ['tray.cpp'] },

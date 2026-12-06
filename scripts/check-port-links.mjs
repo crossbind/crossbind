@@ -20,7 +20,7 @@ const FILES = {
     // GDAL's descriptor written here, as its package names it: a release from before descriptors links the same.
     'crossbind.config.mjs': `export default {
     general: { name: 'portlinks' },
-    extensions: [{ name: 'gdal', contract: 10, library: { platforms: { wasm: '@crossbind/port-gdal-wasm' } } }],
+    extensions: [{ name: 'gdal', contract: 11, library: { platforms: { wasm: '@crossbind/port-gdal-wasm' } } }],
     paths: { config: import.meta.url, base: '../..', output: 'dist' },
 };
 `,

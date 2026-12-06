@@ -9,7 +9,7 @@ const NO_PARAMETERS = "crossbind: updater() in crossbind.config.js names no url 
 export default function updater(parameters) {
     return {
         name: 'updater',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         ...(parameters === undefined ? {} : { parameters }),
         // A phone's store updates it. An update's signature covers the app's id and version.

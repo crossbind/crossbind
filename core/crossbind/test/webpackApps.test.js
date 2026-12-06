@@ -8,7 +8,7 @@ const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 function compilerOf(mode, { devServer = false } = {}) {
     const taps = {};
     const applied = [];
-    const hook = (name) => ({ tapPromise: (plugin, fn) => { taps[name] = fn; } });
+    const hook = (name) => ({ tap: (plugin, fn) => { taps[name] = fn; }, tapPromise: (plugin, fn) => { taps[name] = fn; } });
     class DefinePlugin {
         constructor(definitions) { this.definitions = definitions; }
 
@@ -21,8 +21,8 @@ function compilerOf(mode, { devServer = false } = {}) {
     }
     const compiler = {
         options: { mode, module: { rules: [] }, plugins: [], devServer, output: { path: '/project/dist' } },
-        webpack: { DefinePlugin, NormalModuleReplacementPlugin },
-        hooks: Object.fromEntries(['beforeRun', 'watchRun', 'afterCompile', 'done'].map((name) => [name, hook(name)])),
+        webpack: { DefinePlugin, NormalModuleReplacementPlugin, Compilation: { PROCESS_ASSETS_STAGE_SUMMARIZE: 1000 } },
+        hooks: Object.fromEntries(['beforeRun', 'watchRun', 'afterCompile', 'done', 'thisCompilation'].map((name) => [name, hook(name)])),
     };
     return { compiler, taps, applied };
 }
@@ -48,11 +48,41 @@ function apiOf({ platform = null, pageApi = '/host/page-api.js', isPreview = fal
         isolationHeaders: {},
         kindOf: () => null,
         resolve: () => null,
+        licenses: async (files, { dir }) => { calls.push(['licenses', files, dir]); },
+        licensesModule: () => '/project/.crossbind/build/licenses.mjs',
     };
     return { api, calls };
 }
 
 const compilationOf = (mode, errors = []) => ({ compilation: { options: { mode, output: { path: '/project/dist' } }, errors } });
+
+// A compilation of the page, whose chunks hold these modules, as the plugin sees it once its assets are processed.
+async function pageOf(compiler, taps, mode, chunks, errors = []) {
+    let processAssets = null;
+    const compilation = {
+        options: { mode, output: { path: '/project/dist' } },
+        errors,
+        chunks: new Set(chunks.map((modules) => ({ modules }))),
+        chunkGraph: { getChunkModulesIterable: (chunk) => chunk.modules },
+        hooks: { processAssets: { tapPromise: ({ stage }, fn) => { processAssets = { stage, fn }; } } },
+    };
+    taps.thisCompilation(compilation);
+    expect(processAssets.stage).toBe(compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE);
+    await processAssets.fn();
+    return { compilation };
+}
+
+const CORE = '/project/node_modules/crossbind/src/licenses/core.js';
+const PAGE_MODULES = [
+    { resource: CORE },
+    // What webpack concatenated into one module.
+    { modules: [{ resource: '/project/node_modules/lib/a.js' }, { resource: '/project/node_modules/lib/raw.txt?raw' }] },
+    // A runtime module, which no file holds.
+    { name: 'webpack/runtime/define property getters' },
+    // A stylesheet's url() brings the font as an asset module.
+    { resource: '/project/node_modules/font-pkg/f.woff2' },
+];
+const PAGE_FILES = [CORE, '/project/node_modules/lib/a.js', '/project/node_modules/lib/raw.txt?raw', '/project/node_modules/font-pkg/f.woff2'];
 
 describe("crossbind's webpack and Rspack plugin", () => {
     test("in an app build, defines the app's platform, checks the app before the dependencies compile, and puts the page into it once written", async () => {
@@ -64,7 +94,7 @@ describe("crossbind's webpack and Rspack plugin", () => {
         await taps.done(compilationOf('production'));
 
         expect(applied.filter(({ define }) => define)).toEqual([{ define: { [PLATFORM]: '"ios"' } }]);
-        expect(calls).toEqual([['check'], ['prepare', { buildType: 'release' }], ['build'], ['writeOutputs', 'release', '/project/dist'], ['publish', '/project/dist']]);
+        expect(calls).toEqual([['check'], ['prepare', { buildType: 'release' }], ['build'], ['writeOutputs', 'release', '/project/dist'], ['licenses', [], '/project/dist'], ['publish', '/project/dist']]);
     });
 
     test('leaves the app as it was when the page failed to build', async () => {
@@ -104,7 +134,7 @@ describe("crossbind's webpack and Rspack plugin", () => {
 
         expect(applied.filter(({ define }) => define)).toEqual([{ define: { [PLATFORM]: 'undefined' } }]);
         expect(resource.request).toBe('/host/page-api.js');
-        expect(calls.map(([name]) => name)).toEqual(['prepare', 'link', 'writeOutputs']);
+        expect(calls.map(([name]) => name)).toEqual(['prepare', 'link', 'writeOutputs', 'licenses']);
     });
 
     test("in a preview, reads the device's platform as the page runs and takes crossbind/app and crossbind/app/core from the crossbind app on it", async () => {
@@ -121,6 +151,54 @@ describe("crossbind's webpack and Rspack plugin", () => {
 
         expect(applied.filter(({ define }) => define)).toEqual([{ define: { [PLATFORM]: 'globalThis.__crossbind_device?.platform' } }]);
         expect(replaced).toEqual(['/project/.crossbind/build/preview/app.mjs', '/project/.crossbind/build/preview/app.mjs', 'other']);
+    });
+
+    test('in a web build, lists the licenses of what the chunks hold where the glue goes, and takes crossbind/licenses from the module crossbind writes', async () => {
+        const { api, calls } = apiOf();
+        const { compiler, taps, applied } = compilerOf('production');
+        webpackPlugin(api).apply(compiler);
+
+        await taps.beforeRun();
+        const resource = { request: 'crossbind/licenses' };
+        applied.find(({ replace }) => replace).replace(resource);
+        await taps.done(await pageOf(compiler, taps, 'production', [PAGE_MODULES, [{ resource: CORE }]]));
+
+        expect(resource.request).toBe('/project/.crossbind/build/licenses.mjs');
+        expect(calls.slice(1)).toEqual([['link', { buildType: 'release' }], ['writeOutputs', 'release', '/project/dist'], ['licenses', [...PAGE_FILES, CORE], '/project/dist']]);
+    });
+
+    test("lists them in the folder crossbind.config.js puts the page's files in", async () => {
+        const { api, calls } = apiOf();
+        api.dirs.output = '/project/www';
+        const { compiler, taps } = compilerOf('production');
+        webpackPlugin(api).apply(compiler);
+
+        await taps.beforeRun();
+        await taps.done(await pageOf(compiler, taps, 'production', [PAGE_MODULES]));
+
+        expect(calls.at(-1)).toEqual(['licenses', PAGE_FILES, '/project/www']);
+    });
+
+    test('in an app build, lists them before the page goes into the app', async () => {
+        const { api, calls } = apiOf({ platform: 'macos' });
+        const { compiler, taps } = compilerOf('production');
+        webpackPlugin(api).apply(compiler);
+
+        await taps.beforeRun();
+        await taps.done(await pageOf(compiler, taps, 'production', [PAGE_MODULES]));
+
+        expect(calls.map(([name]) => name)).toEqual(['check', 'prepare', 'build', 'writeOutputs', 'licenses', 'publish']);
+    });
+
+    test('lists none during development, where the dev server has no list', async () => {
+        const { api, calls } = apiOf();
+        const { compiler, taps } = compilerOf('development', { devServer: {} });
+        webpackPlugin(api).apply(compiler);
+
+        await taps.watchRun();
+        await taps.done(await pageOf(compiler, taps, 'development', [PAGE_MODULES]));
+
+        expect(calls.map(([name]) => name)).toEqual(['prepare', 'link']);
     });
 
     test('defines nothing in a web build of a project without the app host', async () => {

@@ -36,7 +36,7 @@ export const fileTypesMacro = (fileTypes) => ['!macro CROSSBIND_FILE_TYPES DO', 
 export default function nsis() {
     return {
         name: 'nsis',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'windows',

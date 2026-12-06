@@ -2353,10 +2353,18 @@ Each component is listed once:
   them, with the license files the package carries (`LICENSE`, `COPYING`, `NOTICE`, `OFL`), but for the project's own
   package and private ones.
 
-In a build of a page that imports `crossbind/licenses`, the Vite and Rollup plugins write the list beside the page as
-`crossbind-licenses.json`, which the app carries in `page/` and `licenses()` reads from the page's base. The same page
-built for the web lists its wasm module's runtime in place of the host's: Emscripten's libraries, LLVM's C++ runtime and
-crossbind's runtime, the first two with the texts and versions the build copied out of the web image. The dev server has no list, so there `licenses()` rejects, saying so.
+In a build of a page that imports `crossbind/licenses`, every tool that builds the page with crossbind writes the list
+as `crossbind-licenses.json` beside crossbind's glue: Vite, Rollup, Rolldown, Rsbuild, Rspack, webpack, esbuild, Bun and
+Next under webpack. The app carries it beside the glue, and `licenses()` reads it from the base the page loads the glue
+from, which no route of the page moves: a page under a subfolder, Vite's `base`, webpack's public path or Next's
+`basePath` or `assetPrefix` finds it. esbuild and Bun write it where the build writes the page, which an `outdir` or an
+`outfile` names, and stop without one. The same page built for the web lists its wasm module's runtime in place of the
+host's: Emscripten's libraries, LLVM's C++ runtime and crossbind's runtime, the first two with the texts and versions the
+build copied out of the web image. The dev server has no list, so there `licenses()` rejects, saying so.
+
+Turbopack, Next's default, says nothing of the modules a build holds: `next build` under Turbopack stops at a page that
+imports `crossbind/licenses`, naming the fix, `next build --webpack` or `crossbind app build --webpack`; `next dev` runs.
+A React Native app's bundle is no page, and Metro stops at the import.
 
 ## Environment variables of the app
 

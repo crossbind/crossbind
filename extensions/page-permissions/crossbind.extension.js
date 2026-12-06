@@ -1,7 +1,7 @@
 export default function pagePermissions() {
     return {
         name: 'page-permissions',
-        contract: 3,
+        contract: 11,
         root: import.meta.dirname,
         reads: ['permissions'],
         app: {

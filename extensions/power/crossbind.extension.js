@@ -1,7 +1,7 @@
 export default function power() {
     return {
         name: 'power',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             macos: { sources: ['native/power.cpp', 'native/darwin.mm'] },

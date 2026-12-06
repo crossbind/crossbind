@@ -6,7 +6,7 @@ import wrap from './src/wrap.js';
 export default function next() {
     return {
         name: 'next',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             wraps: (config) => Boolean(process.env.NEXT_RUNTIME) && (typeof config === 'function' || (typeof config === 'object' && config !== null)),

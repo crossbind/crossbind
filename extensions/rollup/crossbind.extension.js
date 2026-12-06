@@ -6,7 +6,7 @@ import rollupTool from './src/tool.js';
 export default function rollup() {
     return {
         name: 'rollup',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             claims: ({ key, args }) => key === 'options' && args === undefined,

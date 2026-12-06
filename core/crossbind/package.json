@@ -31,6 +31,10 @@
             "types": "./src/licenses/index.d.ts",
             "default": "./src/licenses/index.js"
         },
+        "./licenses/core": {
+            "types": "./src/licenses/core.d.ts",
+            "default": "./src/licenses/core.js"
+        },
         "./wasi-run": "./src/runtime/wasiRun.mjs",
         "./*": "./*"
     },

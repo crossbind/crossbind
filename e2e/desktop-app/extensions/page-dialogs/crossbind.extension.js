@@ -4,7 +4,7 @@ export default function pageDialogs() {
     const native = { sources: ['dialogs.cpp'] };
     return {
         name: 'e2e-page-dialogs',
-        contract: 4,
+        contract: 11,
         replaces: 'page-dialogs',
         root: import.meta.dirname,
         app: {

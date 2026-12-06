@@ -1,7 +1,7 @@
 export default function links() {
     return {
         name: 'links',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         reads: ['urlSchemes', 'links'],
         // An app with schemes of its own, and a phone with https links of its own, which a desktop's system hands no app.

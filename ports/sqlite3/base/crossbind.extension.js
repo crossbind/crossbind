@@ -2,7 +2,7 @@
 export default function sqlite3(options) {
     return {
         name: 'sqlite3',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

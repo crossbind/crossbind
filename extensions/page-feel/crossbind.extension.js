@@ -1,7 +1,7 @@
 export default function pageFeel() {
     return {
         name: 'page-feel',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             sources: ['native/feel.cpp'],

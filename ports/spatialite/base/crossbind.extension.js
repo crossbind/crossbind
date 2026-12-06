@@ -2,7 +2,7 @@
 export default function spatialite(options) {
     return {
         name: 'spatialite',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

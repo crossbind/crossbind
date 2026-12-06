@@ -48,7 +48,7 @@ export default function probe() {
     const plist = { CrossbindProbe: 'plist', NSAppTransportSecurity: { NSAllowsLocalNetworking: true } };
     return {
         name: 'probe',
-        contract: 4,
+        contract: 11,
         root: import.meta.dirname,
         app: {
             urlSchemes: [PROBE_SCHEME],
@@ -127,7 +127,7 @@ export default function probe() {
 export function probeMirror() {
     return {
         name: 'probe-mirror',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: 'desktop',

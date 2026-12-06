@@ -2,7 +2,7 @@
 export default function curl(options) {
     return {
         name: 'curl',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

@@ -71,12 +71,12 @@ beside the project, as a workspace's, takes `paths.base` set above both.
 
 ## Versions
 
-An extension names the versions of the contract it is written for: `contract: 1`, or a list, as `[1, 2]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `1` to `10`
+An extension names the versions of the contract it is written for: `contract: 11`, or a list, as `[11, 12]` for one
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `11` alone
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
-newest its host is built for, as `#if CROSSBIND_EXTENSION_CONTRACT >= 2` does, and an Android extension's Java with
+newest its host is built for, as `#if CROSSBIND_EXTENSION_CONTRACT >= 12` does, and an Android extension's Java with
 `Extension.CONTRACT`.
 
 Version 2 added [package sources](#package-sources) and changed nothing else: an extension written for 1 builds as it
@@ -112,6 +112,12 @@ Version 10 added [libraries](#libraries), an extension's own `extensions`, `plat
 them names 10. It changed one thing for a package source: the packages a project declares to it are its call's, as
 `conan({ zlib: '1.3.2' })` declares them, where they were `packages.<name>` in `crossbind.config.js`, so a source
 written for 2 to 9 is updated to take them from its options.
+
+Version 11 changed the [integration](#integrations) api's `licenses()`, which takes the files the page's output holds
+and the folder to write the list to, `licenses(files, { dir })`, where it took Rollup's bundle and its root, added its
+`licensesModule()`, and dropped `rustPackages()`, `packageEntries()`'s name in version 5. It is the oldest version
+this crossbind takes: an extension written for 1 to 10 names 11, and changes nothing else unless it is an integration
+that calls those.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -1254,7 +1260,7 @@ roles; one left with none is not built in. An app's `acme-tray` takes `tray.set`
 ```js
 // crossbind.extension.js
 export default function acmeTray() {
-    return { name: 'acme-tray', contract: 1, replaces: 'tray', root: import.meta.dirname, app: { sources: ['tray.cpp'] } };
+    return { name: 'acme-tray', contract: 11, replaces: 'tray', root: import.meta.dirname, app: { sources: ['tray.cpp'] } };
 }
 ```
 
@@ -1351,7 +1357,7 @@ one with an `app` alone leaves it as it is.
 export default function demoStore() {
     return {
         name: 'demo-store',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         publisher: {
             platform: 'android',
@@ -1476,7 +1482,7 @@ import { spawnSync } from 'node:child_process';
 export default function appimage() {
     return {
         name: 'appimage',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         installer: {
             platform: 'linux',
@@ -1533,7 +1539,7 @@ An extension's `commands` add commands under `crossbind app`, which run in cross
 export default function demoTool() {
     return {
         name: 'demo-tool',
-        contract: 1,
+        contract: 11,
         root: import.meta.dirname,
         commands: {
             'demo-report': {
@@ -1602,7 +1608,7 @@ import conan from '@crossbind/extension-conan/crossbind.extension.js';
 export default function gdal(options) {
     return {
         name: 'gdal',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {
@@ -1674,8 +1680,7 @@ imports their headers, and crossbind installs them with the source's tool for ea
 tool reports and links them like a port. crossbind's own are `conan`, for ConanCenter's packages
 ([conan.md](./conan.md)), and `cargo`, for crates.io's ([rust.md](./rust.md)), which a project adds as any extension,
 `crossbind add @crossbind/extension-conan`, and calls with its packages. A source needs no app, so every kind of project
-takes one. It names `contract: 2`, the version that added package sources, or later: one whose call takes packages
-names 10, as [Versions](#versions) says.
+takes one. It names `contract: 11`, as [Versions](#versions) says.
 
 The extension's `name` is the source's: one word of lowercase letters and digits, and none that means something
 already, which a build names: an import scheme of a bundler or a runtime, as `node`, `npm` or `bun`, a folder of
@@ -1709,7 +1714,7 @@ each declarer. Each settled package is said in a line. The `packages` key of `cr
 export default function acme(packages) {
     return {
         name: 'acme',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         ...(packages === undefined ? {} : { packages }),
         packageSource: {
@@ -1837,14 +1842,14 @@ native code, and adds the adapter of its flat binding ABI, through which the lan
 once to every link of a language that speaks it. crossbind's own `rust` is one ([rust.md](./rust.md)), which a project
 that uses Rust adds. [`e2e/language-toy`](../../e2e/language-toy/) holds a made-up one, `toy`, a language of functions
 of ints, which its project lists from a folder of its own: a start for another. A language needs no app, so every kind
-of project takes one. It names `contract: 10`, the version that opened the role to an extension a project lists.
+of project takes one. It names `contract: 11`, as [Versions](#versions) says.
 
 ```js
 // crossbind.extension.js
 import language from './language.js';
 
 export default function toy() {
-    return { name: 'toy', contract: 10, root: import.meta.dirname, language };
+    return { name: 'toy', contract: 11, root: import.meta.dirname, language };
 }
 ```
 
@@ -1955,7 +1960,7 @@ import packPlugin from './src/plugin.js';
 export default function pack() {
     return {
         name: 'pack',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             calls: ['register'],
@@ -2060,11 +2065,14 @@ imports to make an api of its own, as its default export does, which Metro's tra
   turns. `outputs(target)`: its files, each `{ name, path, type, optional }`. `writeOutputs(target, dir)` copies them,
   and `serve(target, { link, isolate })` is a `(req, res, next)` middleware that serves them under any base.
 - `appSources()`, `nativeDirs()`, `nativeFiles()`, `packageEntries()`: what a watcher watches, and the packages of a
-  language a resolver maps to their entries, as a Rust package to its crate root; `rustPackages()` is its name in
-  contract 5. `appImports()`: what those sources import, each once, past comments and imports
-  of types alone, for a tool with no resolver to hook, which names each import ahead, as Next's Turbopack does.
+  language a resolver maps to their entries, as a Rust package to its crate root. `appImports()`: what those sources
+  import, each once, past comments and imports of types alone, for a tool with no resolver to hook, which names each
+  import ahead, as Next's Turbopack does.
   `changed(file)`: what a change means, null when nothing of crossbind's, else the headers to bind again.
-  `licenses(bundle, { root })`: the asset of the page's licenses, or null.
+  `licenses(files, { dir })`: the asset of the licenses of a page whose output holds `files`, the paths the tool names
+  them by, a query and all, which `dir`, where the glue goes, gets as a file; null for a page that does not import
+  `crossbind/licenses`. `licensesModule({ base, atBase })`: the file `crossbind/licenses` is for the page, which reads the
+  list where a header's module loads the glue from.
 
 ## Doctor
 
@@ -2086,7 +2094,7 @@ import { spawnSync } from 'node:child_process';
 export default function acme() {
     return {
         name: 'acme',
-        contract: 9,
+        contract: 11,
         root: import.meta.dirname,
         doctor(api) {
             if (api.config.packages?.acme === undefined) return [];

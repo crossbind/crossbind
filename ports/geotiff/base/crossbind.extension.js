@@ -2,7 +2,7 @@
 export default function geotiff(options) {
     return {
         name: 'geotiff',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         library: {
             platforms: {

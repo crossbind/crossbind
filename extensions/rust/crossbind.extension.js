@@ -10,7 +10,7 @@ export default function rust(options) {
     if (unknown !== undefined) throw new Error(`crossbind: rust takes crate and vectors, not '${unknown}'.`);
     return {
         name: 'rust',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         language,
         ...(options === undefined ? {} : { options }),

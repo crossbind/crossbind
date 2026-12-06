@@ -130,13 +130,13 @@ describe("an integration's api", () => {
 });
 
 describe("a project's integrations", () => {
-    const listed = (name, integration) => `{ contract: 5, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
+    const listed = (name, integration) => `{ contract: 11, name: '${name}', root: import.meta.dirname, integration: ${integration} }`;
 
     test("are those crossbind.config lists, asked first, then crossbind's own, one of which a listed one of its name replaces", () => {
         const root = projectWith(`export default { extensions: [
             ${listed('farm', "{ calls: ['apply'], claims: () => false, plugin: () => ({}) }")},
             ${listed('vite', '{ wraps: () => false, wrap: (api, config) => config }')},
-            { contract: 1, name: 'clipboard', root: import.meta.dirname, app: {} },
+            { contract: 11, name: 'clipboard', root: import.meta.dirname, app: {} },
         ] };`);
         const integrations = projectIntegrations(root);
         expect(integrations.map(({ name }) => name)).toEqual(['farm', 'vite', 'metro']);

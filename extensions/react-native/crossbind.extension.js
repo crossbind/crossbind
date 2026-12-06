@@ -5,7 +5,7 @@ import expo from './src/expo.cjs';
 export default function reactNative() {
     return {
         name: 'react-native',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             wraps: (config) => expo.isExpoConfig(config),

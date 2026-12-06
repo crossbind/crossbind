@@ -4,7 +4,7 @@
 
 ## What lives here
 
-- `crossbind.extension.js` — the descriptor: contract 5, an `integration` with `calls: ['apply']`, which claims an `apply` whose argument has `hooks` and `options`, a compiler.
+- `crossbind.extension.js` — the descriptor: contract 11, an `integration` with `calls: ['apply']`, which claims an `apply` whose argument has `hooks` and `options`, a compiler.
 - `src/plugin.js` — `webpackPlugin(api)`, the plugin itself. `apply(compiler)` adds all of crossbind's part: the loader's rule, the request rewrites and the dev server's options.
 - `src/loader.cjs` — the loader for headers and `.rs` files, which gets the api in the rule's options.
 - `src/tool.js` — what `crossbind app` runs: `rspack serve` and `rspack build` of `@rspack/cli` for an
@@ -20,10 +20,11 @@
 | Where | What it does |
 |-------|--------------|
 | `module.rules` | A rule whose `test` asks `api.kindOf` (a header or a Rust file), once the api is ready, with the loader |
-| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.rustPackages`), and `crossbind/app` the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` the preview's module (`api.preview.moduleFile()`) |
+| `NormalModuleReplacementPlugin(/./)` | A `cargo:` import and a dependency's header become their files (`api.resolve`), a Rust package's name its crate root (`api.packageEntries()`), and `crossbind/app` the app host's page api (`api.pageApi()`); in a preview `crossbind/app` and `crossbind/app/core` the preview's module (`api.preview.moduleFile()`); `crossbind/licenses` the module that reads the list at the public path (`api.licensesModule()`) |
 | `beforeRun`, `watchRun` | `api.ready()`, a `DefinePlugin` of `process.env.CROSSBIND_APP_PLATFORM` on the first run (an app's platform, `undefined` in the web build of a project with the app host, or in a preview the device's as the page runs, `api.preview.platform`), `app.check()` in an app build, then `api.prepare` for the mode's target |
+| `thisCompilation` → `processAssets` (`SUMMARIZE`) | `collectPageFiles`: the files of the chunks' modules, each of a concatenated module, which the Next extension uses too |
 | `afterCompile` | Adds `api.nativeDirs()` to `compilation.contextDependencies`, so watch mode picks up `.cpp`/`.h` edits |
-| `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output. In an app build, unless the compilation failed, `app.build()`, `api.writeOutputs` and `app.publish(dir)` in place of the link; in an app's development nothing, as crossbind's session builds the host |
+| `done` | `api.link` (mtime-aware via `isSourceNewer`); in production `api.writeOutputs` copies the files beside webpack's output and `api.licenses(files, { dir })` writes `crossbind-licenses.json` there when the page imports `crossbind/licenses`. In an app build, unless the compilation failed, `app.build()`, `api.writeOutputs`, the list and `app.publish(dir)` in place of the link; in an app's development nothing, as crossbind's session builds the host |
 | `devServer` | COOP/COEP `headers` under the project's own, `hot` and `liveReload` unless the project sets them, and `setupMiddlewares` with crossbind's middleware in front; once ready, the server's `watchFiles(api.nativeDirs())` reloads the page after a native change, but in an app's session, which opens the app anew instead |
 
 The middleware, `api.serve(debug, { isolate: true })`, answers `/crossbind.js`, `/crossbind.wasm` and `/crossbind.data.txt` under webpack's public path from the build directory, waiting for a link in flight.

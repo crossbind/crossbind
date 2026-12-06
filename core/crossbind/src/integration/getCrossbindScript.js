@@ -152,6 +152,11 @@ function getReactNativeScript(env) {
 // at `base` itself.
 const bootBase = (base, atBase) => (atBase ? JSON.stringify(base) : `(typeof __webpack_public_path__ === 'string' ? __webpack_public_path__ : ${JSON.stringify(base)})`);
 
+// crossbind/licenses as an integration hands it the page: the list beside the glue, at the base the page loads the glue
+// from, which no route of the page moves. It reads the list with the module crossbind/licenses/core, which the page then
+// holds, and which tells the build to write the list.
+export const getLicensesScript = ({ base = '/', atBase = false } = {}) => `import { licensesAt } from 'crossbind/licenses/core';\n\nexport const licenses = () => licensesAt(${bootBase(base, atBase)});\n`;
+
 // An app's page loads the runtime the app serves as crossbind.js, which asks the app's host for the module. The build's
 // env is the host's own, so the page passes on only what initNative() is given.
 function getAppScript(env, base, atBase) {

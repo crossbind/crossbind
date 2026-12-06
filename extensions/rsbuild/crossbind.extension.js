@@ -6,7 +6,7 @@ import rsbuildTool from './src/tool.js';
 export default function rsbuild() {
     return {
         name: 'rsbuild',
-        contract: 5,
+        contract: 11,
         root: import.meta.dirname,
         integration: {
             calls: ['apply', 'setup'],

@@ -1,9 +1,13 @@
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { collectPageFiles } from '@crossbind/extension-webpack/plugin';
 
 const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
 const PLATFORM_LOADER = createRequire(import.meta.url).resolve('./platform.cjs');
+// `next build` under Turbopack stops at a page that reads its licenses, which crossbind lists from what webpack's build
+// holds: the loader of the module that reads them, wherever the page takes crossbind from.
+const LICENSES_RULE = { 'core.js': { condition: { path: /crossbind\/src\/licenses\/core\.js$/ }, loaders: [createRequire(import.meta.url).resolve('./licenses.cjs')] } };
 // The sources a preview's page reads its platform in, which Turbopack hands the platform's loader.
 const SCRIPTS = ['js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'];
 // Next's phase for `next dev`.
@@ -114,7 +118,11 @@ export default function wrap(api, config) {
         const pageApi = api.pageApi();
         // A preview's page takes crossbind/app from the crossbind app on the device.
         const previewModule = api.preview ? await api.preview.moduleFile() : null;
-        const appModules = previewModule ? [['crossbind/app', previewModule], ['crossbind/app/core', previewModule]] : [['crossbind/app', pageApi]].filter(([, file]) => file);
+        const appModules = [
+            ...(previewModule ? [['crossbind/app', previewModule], ['crossbind/app/core', previewModule]] : [['crossbind/app', pageApi]].filter(([, file]) => file)),
+            // crossbind/licenses reads the list where the glue is, which no route of the page moves.
+            ['crossbind/licenses', api.licensesModule({ base, atBase: true })],
+        ];
         const named = namedFiles(api, release);
         const fileOf = (request) => new Map(appModules).get(request) ?? named(request);
         const aliases = [...aliasesOf(api, named), ...appModules];
@@ -130,7 +138,9 @@ export default function wrap(api, config) {
             ...(isExport ? { output: 'export' } : {}),
             turbopack: {
                 ...turbopack,
-                rules: { ...previewRules, ...Object.fromEntries(extensions.map((ext) => [`*.${ext}`, { loaders: [loader], as: '*.js' }])), ...turbopack.rules },
+                rules: {
+                    ...previewRules, ...Object.fromEntries(extensions.map((ext) => [`*.${ext}`, { loaders: [loader], as: '*.js' }])), ...(isDev ? {} : LICENSES_RULE), ...turbopack.rules,
+                },
                 // Turbopack takes an alias's target relative to the project.
                 resolveAlias: { ...Object.fromEntries(aliases.map(([request, file]) => [request, relativeTo(project, file)])), ...turbopack.resolveAlias },
             },
@@ -144,6 +154,10 @@ export default function wrap(api, config) {
                     if (file) resource.request = file;
                 }));
                 if (previewModule && !webpackContext.isServer) configured.plugins.push(new webpackContext.webpack.DefinePlugin({ [PLATFORM]: api.preview.platform }));
+                // The licenses of what the browser's chunks hold, listed beside the glue as the browser's compilation ends:
+                // a build worker of Next's runs it apart from the after-compile step.
+                const glueDir = path.join(webpackContext.dir, webpackContext.config.distDir, ...GLUE_DIR);
+                if (!isDev && !webpackContext.isServer) configured.plugins.push({ apply: (compiler) => collectPageFiles(compiler, (files) => api.licenses(files, { dir: glueDir })) });
                 return configured;
             },
             ...(isDev ? { rewrites: async () => withDevGlue(await userConfig.rewrites?.(), devGlue) } : {}),

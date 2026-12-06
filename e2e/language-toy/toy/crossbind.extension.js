@@ -5,7 +5,7 @@ import language from './language.js';
 export default function toy() {
     return {
         name: 'toy',
-        contract: 10,
+        contract: 11,
         root: import.meta.dirname,
         language,
     };
