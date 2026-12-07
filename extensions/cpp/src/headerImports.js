@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import appSourceFiles from './appSources.js';
+import services from './services.js';
 
 // `import * as x` and `export *` take every name the header exports.
 export const ALL_NAMES = '*';
@@ -44,7 +44,7 @@ const scanned = new Map();
 // A source is read again only when its size or modification time changed.
 export function findHeaderImportsIn(projectDir, headerExtensions) {
     const extensions = headerExtensions.join(',');
-    return appSourceFiles(projectDir).flatMap((importer) => {
+    return services().appSourceFiles(projectDir).flatMap((importer) => {
         const { mtimeMs, size } = fs.statSync(importer);
         const cached = scanned.get(importer);
         if (cached?.mtimeMs !== mtimeMs || cached.size !== size || cached.extensions !== extensions) {

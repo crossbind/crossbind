@@ -1,4 +1,4 @@
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
 import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
 import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
 import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
@@ -15,12 +15,12 @@ import instance from '@crossbind/extension-instance/crossbind.extension.js';
 import shell from '@crossbind/extension-shell/crossbind.extension.js';
 import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
 import updater from '@crossbind/extension-updater/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-desktop-app',
     },
-    export: conformanceExport,
     target: {
         runtimeEnv: 'app',
     },
@@ -32,6 +32,8 @@ export default {
     // run's machine's user, and its navigations beyond the app's origins the app's own page-navigation, which refuses
     // them. Its page-permissions comes before the probe, whose Java hears each resume page-permissions' fails on.
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        cpp({ ...conformanceCpp, paths: { header: ['../conformance/native'] } }),
         embindRustDemo(),
         conformanceRust(),
         clipboard(),
@@ -93,6 +95,5 @@ export default {
     paths: {
         config: import.meta.url,
         base: '../..',
-        header: ['../conformance/native'],
     },
 };

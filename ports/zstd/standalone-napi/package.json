@@ -45,7 +45,8 @@
         "@crossbind/port-zstd-linux": "workspace:^",
         "@crossbind/port-zstd-linuxmusl": "workspace:^",
         "@crossbind/port-zstd-win32": "workspace:^",
-        "@crossbind/port-zstd": "workspace:^"
+        "@crossbind/port-zstd": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "zstd",

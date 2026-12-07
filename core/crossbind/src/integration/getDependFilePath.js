@@ -7,22 +7,6 @@ import { sourceOfImport, resolveSourceHeader } from '../utils/packageSourceImpor
 import refreshPackageSources from '../state/refreshPackageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
 
-const LAYOUT = { header: 'include', module: 'swig', source: '' };
-
-let extRegexCache = { key: null, header: null, module: null };
-function getExtRegex() {
-    const { header, module } = state.config.ext;
-    const key = `${header.join(',')}|${module.join(',')}`;
-    if (extRegexCache.key !== key) {
-        extRegexCache = {
-            key,
-            header: new RegExp(`\\.(${header.join('|')})$`),
-            module: new RegExp(`\\.(${module.join('|')})$`),
-        };
-    }
-    return extRegexCache;
-}
-
 const existsCache = new Map();
 function existsCached(p) {
     if (existsCache.has(p)) return existsCache.get(p);
@@ -66,17 +50,10 @@ function getMatchingPackages(source) {
     return matches;
 }
 
-function isNativeFile(source) {
-    const ext = getExtRegex();
-    return ext.header.test(source) || ext.module.test(source) || Boolean(languageOfFile(source));
-}
+const isNativeFile = (source) => Boolean(languageOfFile(source));
 
-function getLayoutSubdir(source) {
-    const ext = getExtRegex();
-    if (ext.header.test(source)) return LAYOUT.header;
-    if (ext.module.test(source)) return LAYOUT.module;
-    return LAYOUT.source;
-}
+// The folder of a package's prebuilt the file ships in, as its language says: C++'s headers under include.
+const getLayoutSubdir = (source) => languageOfFile(source)?.prebuiltDir(source) ?? '';
 
 function getFolderCandidates(pkg, alias) {
     const candidates = [];

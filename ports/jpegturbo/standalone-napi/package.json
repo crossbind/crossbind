@@ -45,7 +45,8 @@
         "@crossbind/port-jpegturbo-linux": "workspace:^",
         "@crossbind/port-jpegturbo-linuxmusl": "workspace:^",
         "@crossbind/port-jpegturbo-win32": "workspace:^",
-        "@crossbind/port-jpegturbo": "workspace:^"
+        "@crossbind/port-jpegturbo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "jpegturbo",

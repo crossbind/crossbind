@@ -1,11 +1,12 @@
 import zstd from '@crossbind/port-zstd/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: { name: 'zstd-standalone-napi' },
-    extensions: [zstd()],
-    export: {
-        bindings: { headers: ['@crossbind/port-zstd'] },
-    },
+    extensions: [
+        zstd(),
+        cpp({ bindings: { headers: ['@crossbind/port-zstd'] } }),
+    ],
     paths: {
         config: import.meta.url,
         base: '../../..',

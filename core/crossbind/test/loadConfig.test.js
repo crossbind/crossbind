@@ -493,6 +493,28 @@ describe("a publisher's changes to the config", () => {
         await expect(loadConfig(tmpDir, undefined, { isFresh: true })).rejects.toThrow(`crossbind: packages in ${tmpDir}/crossbind.config is no longer read: write conan({ … }) and cargo({ … }) in extensions instead, each with what packages held for it.`);
     });
 
+    test("a C and C++ key it once had is refused, naming cpp's call that takes it", async () => {
+        const refused = async (keys, message) => {
+            fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, ${keys} };\n`);
+            await expect(loadConfig(tmpDir, undefined, { isFresh: true })).rejects.toThrow(message);
+        };
+        const cpp = "in extensions, with cpp from '@crossbind/extension-cpp/crossbind.extension.js' (crossbind add @crossbind/extension-cpp).";
+        const project = `project: ${JSON.stringify(tmpDir)}`;
+        await refused(`paths: { ${project}, header: ['include'] }`, `crossbind: paths.header in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ paths: { header } }) ${cpp}`);
+        await refused(`paths: { ${project} }, types: true`, `crossbind: types in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ types }) ${cpp}`);
+        await refused(`paths: { ${project} }, export: { bindings: { headers: ['@crossbind/port-zlib'] } }`, `crossbind: export.bindings.headers in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ bindings: { headers } }) ${cpp}`);
+        await refused(`paths: { ${project} }, export: { headerPrelude: ['cpl_port.h'] }`, `crossbind: export.headerPrelude in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ headerPrelude }) ${cpp}`);
+        await refused(`paths: { ${project}, bridge: ['bridges'] }`, `crossbind: paths.bridge in ${tmpDir}/crossbind.config is no longer read: a header's bridge is written in the build folder.`);
+    });
+
+    test('what the graph gives an extension that is no library is kept by its declarer', async () => {
+        const dir = upath.normalize(tmpDir);
+        const acme = `{ name: 'acme', contract: 12, root: ${JSON.stringify(dir)}, options: { level: 2 } }`;
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(dir)} }, extensions: [${acme}] };\n`);
+        const config = await loadConfig(tmpDir);
+        expect(config.declaredOptions).toEqual({ acme: [{ via: 'crossbind.config.js', isRoot: true, dir, options: { level: 2 } }] });
+    });
+
     test('what the graph declares to an extension is the config\'s packages of it', async () => {
         const acme = `{ name: 'acme', contract: 11, root: ${JSON.stringify(tmpDir)}, packages: { zlib: '1.3.2' } }`;
         fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(upath.normalize(tmpDir))} }, extensions: [${acme}] };\n`);

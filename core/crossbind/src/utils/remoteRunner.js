@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCKER_BASE } from './replaceBasePathForDocker.js';
 import { remoteVariables } from './selectRunner.js';
-import { languages } from './languages.js';
+import { languageHeaders, languages } from './languages.js';
 
 const CLIENT = fileURLToPath(new URL('./remoteClient.js', import.meta.url));
 
@@ -62,8 +62,8 @@ export function remoteRoots(config, { extraInputs = [], extraOutputs = [] } = {}
     const { paths, allDependencies = [] } = config;
     const relOf = (folder) => relativeToBase(paths.base, folder);
     const isBelowBase = (folder) => Boolean(folder) && relOf(folder) !== null;
-    const dependencyFolders = allDependencies.flatMap((d) => [d.paths.output, ...(d.paths.native ?? []), ...(d.paths.header ?? [])]);
-    const configured = [...paths.native, ...paths.header, paths.cache, paths.output, `${paths.cli}/assets`, ...dependencyFolders].filter(isBelowBase).map(relOf);
+    const dependencyFolders = allDependencies.flatMap((d) => [d.paths.output, ...(d.paths.native ?? []), ...languageHeaders(d, config).dirs]);
+    const configured = [...paths.native, ...languageHeaders(config).dirs, paths.cache, paths.output, `${paths.cli}/assets`, ...dependencyFolders].filter(isBelowBase).map(relOf);
     const outputs = [paths.cache, paths.output, ...extraOutputs].filter(isBelowBase).map(relOf);
     return {
         inputRoots: foldNested([...configured, ...extraInputs.filter(isBelowBase).map((file) => relOf(packageOf(paths.base, configured, file))), ...outputs]),

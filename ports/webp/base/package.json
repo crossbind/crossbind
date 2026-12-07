@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "BSD-3-Clause",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "webp",
         "libwebp",

@@ -45,7 +45,8 @@
         "@crossbind/port-spatialite-linux": "workspace:^",
         "@crossbind/port-spatialite-linuxmusl": "workspace:^",
         "@crossbind/port-spatialite-win32": "workspace:^",
-        "@crossbind/port-spatialite": "workspace:^"
+        "@crossbind/port-spatialite": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "spatialite",

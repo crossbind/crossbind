@@ -3,7 +3,6 @@ import { pipeline } from 'node:stream/promises';
 import upath from 'upath';
 import state from '../state/index.js';
 import buildWasm from '../actions/buildWasm.js';
-import createBridgeFile from '../actions/createInterface.js';
 import createLib from '../actions/createLib.js';
 import getAllBridges from '../actions/getAllBridges.js';
 import isSourceNewer from '../actions/isSourceNewer.js';
@@ -121,7 +120,7 @@ function rebindHeaders(bridges, target) {
         .map((bridge) => fs.readFileSync(`${bridge}.source`, 'utf8').trim())
         .filter((header) => fs.existsSync(header));
     const before = stamp();
-    headers.forEach((header) => createBridgeFile(header, target));
+    headers.forEach((header) => languageOfFile(header).bind(header, target));
     return stamp() === before ? null : headers;
 }
 
@@ -133,12 +132,13 @@ export async function devChange(file, { kindOf, bridges, release, debug }) {
     // The cache holds what crossbind writes itself, staged Conan headers among it.
     if (file.startsWith(build) || file.startsWith(cache)) return null;
     const kind = kindOf(file);
-    if (kind === 'header') {
-        bridges.add(createBridgeFile(file, release));
+    const language = languageOfFile(file);
+    if (language?.bind && kind === 'header') {
+        bridges.add(language.bind(file, release));
         createLib(debug, 'Bridge', { force: true, buildSource: false, nativeGlob: [commonBridges(), ...bridges] });
     } else if (kind === 'source') {
         createLib(debug, 'Source', { force: true, buildSource: true, bypassCmake: true });
-    } else if (languageOfFile(file)) {
+    } else if (language && !language.bind) {
         // The surface is read again so the bridge and .d.ts follow a changed API; the language's build sees the edit
         // itself before buildWasm links.
         getLanguageScript(debug, file);

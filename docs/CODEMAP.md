@@ -147,12 +147,12 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Tool images a build pins beside the platform images (Rust's): their pins, their mounts and the list a runner holds | `src/utils/toolImages.js`, `src/utils/buildTools.js`, `extensions/rust/src/rustTool.js` |
 | `crossbind login`, `logout`, `usage`; the cloud address and the sign-in kept in `~/.crossbind/credentials.json`, which `RUNNER=REMOTE` builds on when the machine names no runner address | `src/actions/cloudCommands.js`, `src/utils/cloudAccount.js` |
 | Remote runner server (`/v1` protocol), its blob store and the file sync it shares with the client | `src/runner/{server,blobs,files}.js` |
-| Bridge file generation (SWIG) | `src/actions/createInterface.js` |
-| Every bridge on a Mac but Android's: `@crossbind/bridge-tools`' SWIG in this process, Xcode's clang for the macro table | `src/utils/bridgeTools.js` |
+| Bridge file generation (SWIG) | `extensions/cpp/src/createInterface.js` |
+| Every bridge on a Mac but Android's: `@crossbind/bridge-tools`' SWIG in this process, Xcode's clang for the macro table | `extensions/cpp/src/bridgeTools.js` |
 | Native version mtime check (force trigger) | `src/actions/isSourceNewer.js` |
 | Resolve transitive C++ deps | `src/actions/getDependLibs.js` |
 | The extension graph: walked from `extensions`, one per name, cycles; a library's platform packages and what they link | `src/utils/extensionGraph.js`, `src/utils/projectGraph.js` |
-| What the graph declares to a package source, merged by its `combine` | `src/utils/sourceDeclarations.js` |
+| What the graph declares to a package source, merged by its `combine`, and what each declarer gives an extension | `src/utils/sourceDeclarations.js` |
 | A library's features asked otherwise than its prebuilt, built from source in the project | `src/utils/libraryFeatures.js` |
 | `without` and `overrides`, read at the root; the stop of a library's publish build | `src/utils/rootOverrides.js` |
 | Aggregate `env`/`data`/`cmake` per target | `src/actions/getData.js` |
@@ -250,7 +250,7 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | What a source reports → checked, staged prebuilt packages and manifest | `src/utils/packageSourceStage.js` |
 | Every run of a source's tool (allowlisted env, a work directory per run, store and docker mounts) | `src/utils/runPackageSource.js` |
 | Conan as a package source: `conan({ … })`, the host and build profiles, `conan install`, its graph and `conan.lock` | `extensions/conan/` |
-| Languages beside C and C++: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; Rust's in `extensions/rust/` |
+| Languages: those crossbind's own extensions give, the services their code takes, and a tool run for a target | `src/utils/languages.js`, `src/utils/languageRoles.js`, `src/utils/languageApi.js`, `src/utils/runTool.js`; C and C++'s in `extensions/cpp/`, what the project and each library give it in `src/settings.js`; Rust's in `extensions/rust/` |
 | `RUNNER=DOCKER_EXEC` container mount check (cargo and conan) | `src/utils/execContainer.js` |
 | Where a step runs: `RUNNER`/`CROSSBIND_RUNNER`, each image's runner address and token | `src/utils/selectRunner.js` |
 | What a remote step sends and gets back (roots, files that stay behind) | `src/utils/remoteRunner.js` |

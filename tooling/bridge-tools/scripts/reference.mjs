@@ -3,10 +3,10 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { conformanceExport } from '../../../e2e/conformance/config.mjs';
+import { conformanceCpp } from '../../../e2e/conformance/config.mjs';
 import { DOCKER_RUN_SECURITY_ARGS } from '../../../core/crossbind/src/utils/dockerSecurity.js';
-import { ALL_NAMES } from '../../../core/crossbind/src/utils/headerImports.js';
-import { buildInterfaceContent, interfaceIncludes, parseMacroDump, selectSwigMacros } from '../../../core/crossbind/src/utils/swigInterface.js';
+import { ALL_NAMES } from '../../../extensions/cpp/src/headerImports.js';
+import { buildInterfaceContent, interfaceIncludes, parseMacroDump, selectSwigMacros } from '../../../extensions/cpp/src/swigInterface.js';
 import { webImage } from './build.mjs';
 import { NATIVE, PARITY, REPO, caseDir, headers, macroArgs, nameOf, predefinedArgs, swigArgs } from './parity-cases.mjs';
 
@@ -45,7 +45,7 @@ function referenceFor(header, predefined) {
     const dir = caseDir(header);
     const imageDir = path.join(dir, 'image');
     fs.mkdirSync(imageDir, { recursive: true });
-    const prelude = conformanceExport.headerPrelude[header] ?? [];
+    const prelude = conformanceCpp.headerPrelude[header] ?? [];
     const includes = interfaceIncludes(header, prelude);
     const macroFile = path.join(dir, 'image.macros.h');
     const macros = inImage(dir, ['em++', ...macroArgs(includes, macroFile)]);
@@ -70,7 +70,7 @@ function referenceFor(header, predefined) {
                   headerPath: header,
                   prelude,
                   swigMacros,
-                  ignored: conformanceExport.ignoredDeclarations[header] ?? [],
+                  ignored: conformanceCpp.ignoredDeclarations[header] ?? [],
                   constants: ALL_NAMES,
               }),
     );

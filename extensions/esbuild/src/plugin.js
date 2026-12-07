@@ -5,8 +5,8 @@ const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 // What a preview's page reads of its platform, as esbuild's define takes it: a dotted name, which the crossbind app sets
 // before a page runs.
 const PREVIEW_PLATFORM = 'globalThis.__crossbind_device.platform';
-// What the plugin turns into a module, beside a language's files.
-const LOADED = ['header', 'module'];
+// The kinds of file whose module the names the app imports decide: C++'s headers and modules.
+const BOUND_BY_IMPORTS = ['header', 'module'];
 
 // An input of a plugin's own namespace, which no file holds; a drive is no namespace.
 const NAMESPACED = /^(?![a-z]:[\\/])[\w-]+:/i;
@@ -34,13 +34,13 @@ export default function esbuildPlugin(api) {
             const base = options.publicPath ? options.publicPath.replace(/\/?$/, '/') : '/';
             const outdir = options.outdir ?? (options.outfile ? path.dirname(options.outfile) : null);
             const entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
-            const { header, module } = api.ext;
             const languages = api.languages();
+            const files = languages.flatMap((language) => language.files);
             // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file, as an import of a
             // language's scheme names its store's package; a language's package ships no JS entry, so its name becomes the
             // entry its language gives.
             const schemes = languages.flatMap((language) => language.schemes).map((scheme) => `^${escaped(scheme)}:`);
-            const named = new RegExp([...schemes, endingIn(header), ...[...entries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
+            const named = new RegExp([...schemes, endingIn(files), ...[...entries.keys()].map((name) => `^${escaped(name)}$`)].join('|'));
             const { app, preview } = api;
             const pageApi = api.pageApi();
             // An app's page reads the platform it is built for, and a page an app shares with its web build that it is
@@ -78,17 +78,18 @@ export default function esbuildPlugin(api) {
 
             build.onStart(() => api.prepare(release));
             build.onResolve({ filter: named }, ({ path: request }) => {
+                // Of a language's files, a header alone names a package.
+                const kind = api.kindOf(request);
+                if (kind && kind !== 'header') return undefined;
                 const file = entries.get(request) ?? api.resolve(request, release);
                 return file ? { path: file } : undefined;
             });
-            build.onLoad({ filter: new RegExp(endingIn([...header, ...module, ...languages.flatMap((language) => language.files)])) }, ({ path: file }) => {
-                const language = api.languageOf(file);
-                if (!language && !LOADED.includes(api.kindOf(file))) return undefined;
+            build.onLoad({ filter: new RegExp(endingIn(files)) }, ({ path: file }) => {
                 const contents = api.transform(file, release, { base });
                 if (contents === null) return undefined;
                 // The names the app imports decide what a header binds, so watch mode loads it again after any source
                 // edit, and a native source's edit relinks the wasm.
-                const watchFiles = [...(language ? [] : api.appSources()), ...api.nativeFiles()];
+                const watchFiles = [...(BOUND_BY_IMPORTS.includes(api.kindOf(file)) ? api.appSources() : []), ...api.nativeFiles()];
                 return { contents, loader: 'js', resolveDir: path.dirname(file), watchFiles };
             });
             build.onEnd(async (result) => {

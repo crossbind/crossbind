@@ -72,6 +72,8 @@ export default {
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
         'Các crate từ crates.io mà mã Rust của một dự án dùng và import với tiền tố cargo:',
     Languages: 'Ngôn ngữ',
+    'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
+        'File header C và C++, theo cách crossbind đưa chúng sang JavaScript qua SWIG, cùng các thiết lập mà một thư viện đặt cho file header của mình',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'Rust theo cách crossbind đưa sang JavaScript: file .rs, các crate mà cargo khai báo, import cargo: và package cargo',
     Integrations: 'Tích hợp',

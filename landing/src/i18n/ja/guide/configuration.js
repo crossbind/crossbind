@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '出力（`lib<name>.a`）とブラウザーのフォルダー `/opfs/<name>/` の名前になります。',
     'your package name': 'パッケージの名前',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        'ライブラリ、パッケージソース、言語、アプリの拡張機能。いずれもパッケージの `crossbind.extension.js` をオプション付きで呼び出したもので、`crossbind add` がインストールして登録します。ライブラリが使うライブラリも一緒に入り、マルチスレッドのライブラリがあるとビルドは `mt` になります（[スレッドとワーカー](/guide/threading/#mt)）。`cargo({ … })` には `cargo:` がインポートするクレートを、`conan({ … })` には `conan:` がインポートするパッケージを書きます：[Rust](/guide/rust/) と [Conan](/guide/conan/) を参照してください。',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'ライブラリ、パッケージソース、言語、アプリの拡張機能。いずれもパッケージの `crossbind.extension.js` をオプション付きで呼び出したもので、`crossbind add` がインストールして登録します。ライブラリが使うライブラリも一緒に入り、マルチスレッドのライブラリがあるとビルドは `mt` になります（[スレッドとワーカー](/guide/threading/#mt)）。`cpp({ … })` は自分の C・C++ ヘッダーファイルを JavaScript に公開し（[下記](#cpp)）、`cargo({ … })` には `cargo:` がインポートするクレートを、`conan({ … })` には `conan:` がインポートするパッケージを書きます：[Rust](/guide/rust/) と [Conan](/guide/conan/) を参照してください。',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         '別のフラグでソースから再ビルドするライブラリと、除外するライブラリや拡張機能。ビルド中のプロジェクトでのみ読み込まれます：[ソースからの再ビルド](/guide/libraries/#rebuild)を参照してください。',
     Paths: 'パス',
@@ -28,10 +28,19 @@ export default {
     'The staging folder.': 'ステージングフォルダー。',
     'Where the built files go.': 'ビルドしたファイルの出力先。',
     'the same as `build`': '`build` と同じ',
-    'Set them only when your layout differs.': 'レイアウトが異なる場合にだけ設定します。',
-    'derived from `native`': '`native` から導出',
+    'Set it only when your layout differs.': 'レイアウトが異なる場合にだけ設定します。',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker からはプロジェクトフォルダーより上は見えません。モノレポでは、`base` をリポジトリのルートに向けます：',
+    'C and C++ headers': 'C・C++ ヘッダーファイル',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        '自分のヘッダーファイルは `@crossbind/extension-cpp` の `cpp` を通じて JavaScript に公開されます。`crossbind add @crossbind/extension-cpp` がインストールして登録します。ヘッダーファイルを同梱するライブラリは cpp を一緒に持ち込むので、ライブラリのヘッダーファイルだけをインポートするプロジェクトはほかに何も登録しません。設定は呼び出しのオプションです：',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        'ヘッダーファイルと SWIG モジュール（`.i`）のフォルダー。このファイルからの相対パスです。',
+    'The endings of headers and of SWIG modules.': 'ヘッダーファイルと SWIG モジュールの拡張子。',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        'パッケージが Node.js アドオンにまるごと公開する、ライブラリのヘッダーファイル。パスかパッケージ名で指定します。',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'ライブラリのヘッダーファイルを SWIG が読むのに必要なもの。ライブラリが自身の `crossbind.extension.js` で cpp に渡し、そのライブラリのヘッダーファイルにだけ適用されます：[パッケージの公開](/guide/publishing/#family)を参照してください。',
     Target: 'ターゲット',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` はビルドするものを絞り込みます。ほとんどのプロジェクトが設定するのは `runtime` だけです：`'st'`（既定）か `'mt'`。`mt` はホストへの要求が増えます。[スレッドとワーカー](/guide/threading/)を参照してください。",
@@ -58,7 +67,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         'パッケージの作成者向け：公開ヘッダー全体に対して `.d.ts` を 1 つ書き出し、`package.json` を設定するので、`<pkg>/<any>.h` のインポートに型が付きます。',
     'The rest': 'その他',
-    'Which file extensions count as headers, sources and SWIG modules.': 'ヘッダーファイル、ソース、SWIG モジュールとして扱うファイルの拡張子。',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        'C・C++ のソースとして扱うファイルの拡張子。ヘッダーファイルと SWIG モジュールの拡張子は cpp が決めます（[上記](#cpp)）。',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         'ここでは設定しないでください：ビルドのフックは `crossbind.build.js` に置き、それがマージされます。',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

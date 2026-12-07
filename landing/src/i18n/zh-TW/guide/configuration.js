@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '決定產物的名稱（`lib<name>.a`）和瀏覽器中的資料夾 `/opfs/<name>/`。',
     'your package name': '你的套件名稱',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        '函式庫、套件來源、語言和應用程式的擴充功能，每一項都是其套件的 `crossbind.extension.js` 以選項呼叫的結果，由 `crossbind add` 安裝並列出。函式庫自己的函式庫會隨之而來，多執行緒的函式庫會讓你的建置成為 `mt`（[執行緒與 worker](/guide/threading/#mt)）。`cargo({ … })` 寫的是 `cargo:` 匯入的 crate，`conan({ … })` 寫的是 `conan:` 匯入的套件：請參閱 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        '函式庫、套件來源、語言和應用程式的擴充功能，每一項都是其套件的 `crossbind.extension.js` 以選項呼叫的結果，由 `crossbind add` 安裝並列出。函式庫自己的函式庫會隨之而來，多執行緒的函式庫會讓你的建置成為 `mt`（[執行緒與 worker](/guide/threading/#mt)）。`cpp({ … })` 把你自己的 C 和 C++ 標頭檔公開給 JavaScript（[見下文](#cpp)），`cargo({ … })` 寫的是 `cargo:` 匯入的 crate，`conan({ … })` 寫的是 `conan:` 匯入的套件：請參閱 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         '以其他選項從原始碼重新建置的函式庫，以及被移除的函式庫和擴充功能，只會在正在建置的專案中讀取：請參閱[從原始碼重新建置](/guide/libraries/#rebuild)。',
     Paths: '路徑',
@@ -28,10 +28,18 @@ export default {
     'The staging folder.': '暫存資料夾。',
     'Where the built files go.': '建置出的檔案存放的位置。',
     'the same as `build`': '與 `build` 相同',
-    'Set them only when your layout differs.': '只有在你的目錄結構不同時才需要設定它們。',
-    'derived from `native`': '由 `native` 推導',
+    'Set it only when your layout differs.': '只有在你的目錄結構不同時才需要設定它。',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker 看不到專案資料夾以上的任何內容。在 monorepo 中，請把 `base` 指向儲存庫根目錄：',
+    'C and C++ headers': 'C 和 C++ 標頭檔',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        '你自己的標頭檔透過 `@crossbind/extension-cpp` 的 `cpp` 公開給 JavaScript，`crossbind add @crossbind/extension-cpp` 會安裝並列出它。附帶標頭檔的函式庫會自行帶上它，因此只匯入其函式庫標頭檔的專案不必再列出任何東西。它的設定就是呼叫時傳入的選項：',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.': '你的標頭檔和 SWIG 模組（`.i`）所在的資料夾，相對於此檔案。',
+    'The endings of headers and of SWIG modules.': '標頭檔和 SWIG 模組的副檔名。',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        '套件在其 Node.js 附加元件中完整公開的、你的函式庫的標頭檔，以路徑或套件名稱指定。',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'SWIG 讀取函式庫標頭檔所需的內容，由該函式庫在自己的 `crossbind.extension.js` 中交給 cpp，且只套用於它自己的標頭檔：請參閱[發布套件](/guide/publishing/#family)。',
     Target: '目標',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` 用來縮小建置的範圍。大多數專案只設定 `runtime`：`'st'`（預設）或 `'mt'`。`mt` 對託管環境的要求比較高；請參閱[執行緒與 worker](/guide/threading/)。",
@@ -58,7 +66,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         '給套件作者：為公開的標頭檔寫出一個 `.d.ts`，並設定好 `package.json`，這樣 `<pkg>/<any>.h` 的匯入就有型別。',
     'The rest': '其他',
-    'Which file extensions count as headers, sources and SWIG modules.': '哪些副檔名會被視為標頭檔、原始檔和 SWIG 模組。',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        '哪些副檔名會被視為 C 和 C++ 原始檔；標頭檔和 SWIG 模組的副檔名由 cpp 決定（[見上文](#cpp)）。',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         '不要在這裡設定：建置 hook 位於 `crossbind.build.js` 中，它會被合併進來。',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

@@ -1,3 +1,5 @@
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
 // @crossbind/port-iconv: a library, its package for each platform linking what that package's package.json names.
 export default function iconv(options) {
     return {
@@ -16,6 +18,10 @@ export default function iconv(options) {
                 win32: '@crossbind/port-iconv-win32',
             },
         },
+        // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.
+        extensions: () => [cpp({
+            publicHeaders: ['iconv.h', 'localcharset.h'],
+        })],
         ...(options === undefined ? {} : { options }),
     };
 }

@@ -1,3 +1,5 @@
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
 // @crossbind/port-zstd: a library, its package for each platform linking what that package's package.json names.
 export default function zstd(options) {
     return {
@@ -16,6 +18,10 @@ export default function zstd(options) {
                 win32: '@crossbind/port-zstd-win32',
             },
         },
+        // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.
+        extensions: () => [cpp({
+            publicHeaders: ['zstd.h', 'zdict.h', 'zstd_errors.h'],
+        })],
         ...(options === undefined ? {} : { options }),
     };
 }

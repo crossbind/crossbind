@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import { writeNativeSourceStamp } from '../src/utils/nativeSourceStamp.js';
+import { connectCppToState } from './connectCpp.js';
 
 const TARGET = {
     path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release', platform: 'wasm', buildType: 'release',
@@ -20,6 +21,7 @@ vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep:
 
 const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildLib } = await import('../src/actions/buildLib.js');
+await connectCppToState();
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
 let work;
@@ -40,7 +42,7 @@ beforeEach(() => {
         general: { name: 'demo' },
         export: { type: 'cmake', libName: ['demo'] },
         paths: {
-            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, module: [], native: [`${work}/src/native`], cli,
+            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, native: [`${work}/src/native`], cli,
         },
         dependencies: [],
         targetSpecs: [],

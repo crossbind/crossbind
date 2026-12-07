@@ -13,7 +13,7 @@ const CMAKE = { cmake: said('cmake version 4.1.2\n\nCMake suite maintained and s
 const MAC = { 'xcode-select': said(`${XCODE}\n`), xcodebuild: said('Xcode 27.0\nBuild version 27A100\n'), ...CMAKE };
 
 const linesOf = (options) => machineLines({
-    host: 'linux', node: '26.14.0', env: {}, system: {}, exec: machine(DOCKER), loadBridge: () => ({}), ...options,
+    host: 'linux', node: '26.14.0', env: {}, system: {}, exec: machine(DOCKER), ...options,
 });
 const texts = (lines, level) => lines.filter((line) => line.level === level).map(({ text }) => text);
 
@@ -60,17 +60,12 @@ describe("crossbind doctor's machine", () => {
             .toEqual(['web steps have no runner (RUNNER=REMOTE): set REMOTE_URL_WEB or REMOTE_URL, or sign in to crossbind cloud with crossbind login.']);
     });
 
-    test("on a Mac, names the Xcode that builds iOS and macOS, and the bridge-tools every bridge but Android's takes", () => {
+    test('on a Mac, names the Xcode that builds iOS and macOS', () => {
         expect(linesOf({ host: 'darwin', exec: machine({ ...DOCKER, ...MAC }) }).slice(2)).toEqual([
             { level: 'ok', text: `Xcode 27.0 at ${XCODE}` },
             { level: 'ok', text: 'cmake version 4.1.2' },
-            { level: 'ok', text: '@crossbind/bridge-tools loads' },
         ]);
-        const missing = linesOf({
-            host: 'darwin', exec: machine({ ...DOCKER, ...MAC }), loadBridge: () => { throw new Error('crossbind: bridges on a Mac need @crossbind/bridge-tools'); },
-        });
-        expect(texts(missing, 'fail')).toEqual(['crossbind: bridges on a Mac need @crossbind/bridge-tools']);
-        expect(linesOf().some(({ text }) => text.includes('Xcode') || text.includes('bridge-tools'))).toBe(false);
+        expect(linesOf().some(({ text }) => text.includes('Xcode'))).toBe(false);
     });
 
     test('on a Mac with the Command Line Tools alone, warns that iOS and macOS take Xcode, a problem where the config builds one', () => {

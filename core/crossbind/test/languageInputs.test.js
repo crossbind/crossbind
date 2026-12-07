@@ -5,8 +5,10 @@ import {
     afterEach, beforeEach, describe, expect, test,
 } from 'vitest';
 import { languageInputs, languageLink } from '../src/utils/languageInputs.js';
+import connectCpp from './connectCpp.js';
 import connectRust from './connectRust.js';
 
+connectCpp();
 connectRust();
 
 let dir;
@@ -22,13 +24,13 @@ const write = (file) => {
 const relative = (files) => files.map((file) => upath.relative(dir, file));
 
 describe("what a build outside crossbind's own steps takes of the languages crossbind binds", () => {
-    test("Rust's sources under the roots, past cargo's target folders, and the bridges and crates crossbind generated", () => {
+    test("C and C++'s headers and Rust's sources under the roots, past cargo's target folders, and the bridges and crates crossbind generated", () => {
         ['app/src/lib.rs', 'app/target/debug/build.rs', 'app/src/native.h', 'cache/rust-bridges/math/Cargo.toml', 'cache/rust-bridges/math/src/lib.rs', 'cache/rust-crates/uuid.rs']
             .forEach(write);
 
-        expect(relative(languageInputs({ roots: [upath.join(dir, 'app')] }))).toEqual(['app/src/lib.rs']);
+        expect(relative(languageInputs({ roots: [upath.join(dir, 'app')] }))).toEqual(['app/src/native.h', 'app/src/lib.rs']);
         expect(relative(languageInputs({ roots: [upath.join(dir, 'app')], cache: upath.join(dir, 'cache') }))).toEqual([
-            'app/src/lib.rs', 'cache/rust-bridges/math/Cargo.toml', 'cache/rust-bridges/math/src/lib.rs', 'cache/rust-crates/uuid.rs',
+            'app/src/native.h', 'app/src/lib.rs', 'cache/rust-bridges/math/Cargo.toml', 'cache/rust-bridges/math/src/lib.rs', 'cache/rust-crates/uuid.rs',
         ]);
     });
 

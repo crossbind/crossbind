@@ -51,7 +51,8 @@
         "@vitejs/plugin-vue": "^6.0.9",
         "vite": "^8.2.1",
         "@playwright/test": "^1.63.0",
-        "crossbind": "workspace:^"
+        "crossbind": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "crossbind-sample",

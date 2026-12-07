@@ -49,6 +49,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@playwright/test": "^1.63.0",
         "@rsbuild/core": "^2.3.4",
         "@rsbuild/plugin-react": "^2.1.1",

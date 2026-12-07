@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-06
-- **Affects:** `core/crossbind/src/utils/{extensionGraph,projectGraph,rootOverrides,sourceDeclarations,libraryFeatures,languages,checkedLanguage,embindAbi,companions,toolImages}.js`, `src/state/loadConfig.js`, `src/assets/cpp-runtime/abi/`, `extensions/{conan,cargo,rust}/`, every `ports/*` package, the extension contract (version 10), `scripts/pin-docker-image.js`, `scripts/release/`, `.github/workflows/publish-images.yml`
+- **Affects:** `core/crossbind/src/utils/{extensionGraph,projectGraph,rootOverrides,sourceDeclarations,libraryFeatures,languages,checkedLanguage,embindAbi,companions,toolImages}.js`, `src/state/loadConfig.js`, `src/assets/cpp-runtime/abi/`, `extensions/{conan,cargo,rust,cpp}/`, every `ports/*` package, the extension contract (version 10), `scripts/pin-docker-image.js`, `scripts/release/`, `.github/workflows/publish-images.yml`
 
 ## Context
 
@@ -45,8 +45,13 @@ package manager's packages are the parameters of its extension.
   source once, the features of the whole graph added up. The root can add one the library's author left out, in
   `overrides`.
 - **Languages are listed.** `rust` is added by the projects that use it, and the language role opens to a listed
-  extension. A listed language may take `.h` files, and the build says that it does. A language names `abi`, the
-  version of the flat binding ABI it speaks.
+  extension. A language names `abi`, the version of the flat binding ABI it speaks.
+- **C and C++ are a language too**, `cpp` of `@crossbind/extension-cpp`: its headers and SWIG modules, and the
+  settings of both. A project with headers of its own lists `cpp({ … })`, and a library that ships headers brings it
+  from its descriptor with what SWIG needs to read them, which reaches that library's headers alone. Compiling C and
+  C++ sources stays crossbind's, and a listed language may take one of their endings, which the build says. Two
+  languages that take one ending stop the build, cpp's headers as any other's, so a language takes `.h` where the
+  project leaves cpp out or gives it other endings.
 - **The flat binding ABI is crossbind's**: `crossbind_embind.h` and its two adapters in
   `src/assets/cpp-runtime/abi/`. The core adds the adapter once to a link whose languages speak the ABI, and gives a
   language the header's folder in its services. Its versions are additive, as N-API's are: an adapter defines
@@ -80,7 +85,10 @@ package manager's packages are the parameters of its extension.
   16 families' descriptors, the templates and the maintainer's own libraries. The change is breaking.
 - **Negative** — What the package manager installs and what the graph lists are two records: an extension a
   descriptor lists must also be in its package's manifest, and `crossbind add` makes two package-manager calls.
-- **Negative** — A listed language that takes `.h` takes every header import of the project.
+- **Negative** — A listed language that takes `.h` takes every header import of the project, and cannot share them
+  with cpp.
+- **Negative** — Every project with headers lists cpp, and every library that ships them brings it: the configs of
+  the examples, the conformance legs and the templates change, and C and C++'s keys leave `crossbind.config.js`.
 - **Negative** — crossbind's digest table names no toolchains until the next image publish and pin, and until then
   `builtFor` checks nothing.
 - **Negative** — `@crossbind/extension-cargo` is a new package, which needs a placeholder and a trusted publisher
@@ -99,6 +107,9 @@ package manager's packages are the parameters of its extension.
   project with `.rs` files alone lists rust, and one with crates lists cargo, which brings rust.
 - **Languages built into crossbind** — Every project would carry Rust, and the role would stay closed to others.
   Rejected by the maintainer, who also chose to let a listed language take `.h`.
+- **A listed language taking `.h` from cpp, silently or by the order of `extensions`** — The core would name cpp, or
+  moving a line of the list would move the project's headers to another language. Rejected by the maintainer for
+  stopping the build, which names the way out.
 - **The ABI as a package of its own** — Its only gain, a release apart from crossbind's, does not happen while every
   package is released together, and two packages could resolve to different releases. Rejected for crossbind's
   folder.

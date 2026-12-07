@@ -11,6 +11,9 @@ import loadConfig, { assertBinarySelection } from './loadConfig.js';
 import { configChangesOf } from '../utils/configChanges.js';
 import refreshPackageSources from './refreshPackageSources.js';
 import xcframeworkSliceOf from '../utils/xcframeworkSlice.js';
+import getDependFilePath from '../integration/getDependFilePath.js';
+import resolveNativeImport from '../integration/resolveNativeImport.js';
+import run, { cxxPreprocessorFor } from '../actions/run.js';
 
 const cacheDir = `${process.cwd()}/.crossbind`;
 
@@ -25,7 +28,15 @@ const state = {
 };
 
 // Each language's code takes crossbind's services, the project's config as it stands among them.
-const languageServices = languageApi({ config: () => state.config });
+const languageServices = languageApi({
+    config: () => state.config,
+    targets: () => state.targets,
+    cache: () => state.cache,
+    saveCache: () => saveCache(),
+    steps: {
+        getDependFilePath, resolveNativeImport, run, cxxPreprocessorFor,
+    },
+});
 connectLanguages(languageServices);
 
 await initProcessState();

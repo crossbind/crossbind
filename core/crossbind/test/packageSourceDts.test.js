@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
-import { writeSourceImportDts, writeHeaderDts } from '../src/utils/cppDts.js';
+import { writeSourceImportDts, writeHeaderDts } from '../../../extensions/cpp/src/cppDts.js';
+import connectCpp from './connectCpp.js';
+
+connectCpp();
 
 let project;
 const cacheDir = () => upath.join(project, '.crossbind');

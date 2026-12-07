@@ -108,6 +108,21 @@ describe('projectGraph', () => {
         expect(said()).toEqual(['crossbind: acme-source: zlib: 1.3.2 (crossbind.config.js) and 1.3.1 (helper); 1.3.1 used.']);
     });
 
+    test('gives what the calls of an extension that is no library declare, each with its declarer and the folder of its package', async () => {
+        const helperDir = upath.join(root, 'helper');
+        writeFiles(helperDir, { 'package.json': { name: 'helper', version: '1.0.0' } });
+        const toy = (options) => ({ name: 'toy', contract: 11, root: app, ...(options === undefined ? {} : { options }) });
+        const helper = (name, ...brought) => ({ name, contract: 11, root: helperDir, extensions: () => [toy({ prelude: [name] }), toy(), ...brought] });
+        const { options } = await projectGraph({ extensions: [toy({ header: ['src'] }), helper('one'), helper('two', helper('one'))] }, app);
+        expect(options).toEqual({
+            toy: [
+                { via: 'crossbind.config.js', isRoot: true, dir: app, options: { header: ['src'] } },
+                { via: 'one', isRoot: false, dir: helperDir, options: { prelude: ['one'] } },
+                { via: 'two', isRoot: false, dir: helperDir, options: { prelude: ['two'] } },
+            ],
+        });
+    });
+
     test("reads of the extensions a dependency's own config lists, which serve its own build, the language that builds it alone", async () => {
         const zlib = writePort(root, 'zlib');
         writeFiles(upath.join(root, 'node_modules', '@t/port-zlib-wasm'), {

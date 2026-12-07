@@ -11,7 +11,7 @@ skips (search `KNOWN ENGINE GAP` in `spec/run.mjs`).
 - `native/conformance.h` — header-only C++ surface (class/fields/methods, string/vector,
   shared_ptr factory, virtual dispatch, exceptions, `std::optional`). Bundler apps import it
   by package subpath (`@crossbind/conformance/native/conformance.h`); standalone builds list
-  `../conformance/native` in `paths.header`.
+  `../conformance/native` in cpp's `paths.header`.
 - `spec/run.mjs` — `runConformance(surfaces)` returning `{ pass, run, skipped, summary,
   lines }`. Every binding call is awaited, so the same list serves synchronous (jsi, direct
   wasm) and worker-backed runtimes.
@@ -23,7 +23,7 @@ skips (search `KNOWN ENGINE GAP` in `spec/run.mjs`).
   every 64-bit integer spelling, virtual bases, registration guards across headers, a header prelude and an ignored
   declaration. Also header-only, and prefixed because the kit directory joins every leg's include path (a
   `strings.h` here shadows the POSIX header). `config.mjs` carries the header options these need
-  (`headerPrelude`, `ignoredDeclarations`); spread it into a leg's `export`. They need the
+  (`headerPrelude`, `ignoredDeclarations`); spread it into a leg's `cpp({ … })`. They need the
   toolchain image with crossbind's SWIG fork; the previously pinned image does not bind them.
 - `spec/sections/*.mjs` — one check list per header, composed by `run.mjs`. Worker-backed legs
   run them too: handles and instances travel back through the adapter's object registry; only

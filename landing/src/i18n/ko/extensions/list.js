@@ -59,6 +59,8 @@ export default {
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
         'crates.io의 크레이트로, 프로젝트의 Rust 코드가 사용하며 cargo: 접두사로 가져옵니다',
     Languages: '언어',
+    'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
+        'crossbind가 SWIG로 JavaScript에 노출하는 C와 C++ 헤더 파일과, 라이브러리가 자기 헤더 파일에 주는 설정',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'crossbind가 JavaScript에 바인딩하는 Rust: .rs 파일, cargo가 선언하는 크레이트, cargo: 가져오기, cargo 패키지',
     Integrations: '통합',

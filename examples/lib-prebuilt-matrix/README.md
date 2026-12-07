@@ -13,25 +13,26 @@
 (wasm) and Workers entries below and `pnpm build:desktop` the Node-API addons.
 
 ## Integration
-Start by installing these package with the following command:
+Add it with crossbind, which installs the package and lists it in `crossbind.config.js`:
 
 ```sh
-npm install @crossbind/example-lib-prebuilt-matrix@beta
+npx crossbind add @crossbind/example-lib-prebuilt-matrix@beta
 ```
 
-To enable the library, modify the crossbind.config.js file as shown below.
 ```diff
-+import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.config.js';
++import matrix from '@crossbind/example-lib-prebuilt-matrix/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        matrix
+    extensions: [
++        matrix(),
     ],
     paths: {
         config: import.meta.url,
     },
 };
 ```
+
+It brings cpp, `@crossbind/extension-cpp`, which its headers need.
 
 ## Usage
 Below are the steps to use the Simple Matrix Multiplier in your C++ or JavaScript code.

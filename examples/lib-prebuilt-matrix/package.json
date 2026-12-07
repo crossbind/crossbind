@@ -22,6 +22,9 @@
     "devDependencies": {
         "crossbind": "workspace:^"
     },
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "crossbind-sample",
         "matrix",

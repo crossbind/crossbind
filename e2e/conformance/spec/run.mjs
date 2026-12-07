@@ -515,7 +515,7 @@ export function buildChecks(s) {
     section(list, 'wrappers', 'no wrapper surface wired on this leg', s.wrappers && (() => wrapperChecks({ add, skip }, s.wrappers, { worker })));
     section(list, 'types', 'no type surface wired on this leg', s.types && (() => typeChecks({ add }, s.types, { worker })));
     section(list, 'extend', 'no %extend surface wired on this leg', s.extend && (() => extendChecks({ add }, s.extend)));
-    section(list, 'packageFields', 'no package header surface wired on this leg (standalone builds bridge only paths.header)', s.packageFields && (() => packageFieldChecks({ add }, s.packageFields, { worker })));
+    section(list, 'packageFields', 'no package header surface wired on this leg (standalone builds bridge only the paths.header of cpp)', s.packageFields && (() => packageFieldChecks({ add }, s.packageFields, { worker })));
     section(list, 'constants', 'no header import on this leg (constants bind only for the names an app imports)', s.constants && (() => constantChecks({ add }, s.constants, { native: Boolean(s.caps?.jsiNative) })));
     section(list, 'extras', 'no header import on this leg (variadic functions, macros and mutable globals bind only for the names an app imports)', (s.extras || s.extrasWhole) && (() => extrasChecks({ add }, s.extras ?? s.extrasWhole, { byName: Boolean(s.extras) })));
     section(list, 'rustKit', 'no Rust kit surface wired on this leg', s.rustKit && (() => {

@@ -9,25 +9,26 @@
 </a>
 
 ## Integration
-Start by installing these package with the following command:
+Add it with crossbind, which installs the package and lists it in `crossbind.config.js`:
 
 ```sh
-npm install @crossbind/example-lib-cmake@beta
+npx crossbind add @crossbind/example-lib-cmake@beta
 ```
 
-To enable the library, modify the crossbind.config.js file as shown below.
 ```diff
-+import cmakeSample from '@crossbind/example-lib-cmake/crossbind.config.js';
++import libCmake from '@crossbind/example-lib-cmake/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        cmakeSample
+    extensions: [
++        libCmake(),
     ],
     paths: {
         config: import.meta.url,
     },
 };
 ```
+
+It brings cpp, `@crossbind/extension-cpp`, which its headers need.
 
 ## Usage
 The package ships its sources, so its headers are for your app's C++: JavaScript reaches the library through the app's

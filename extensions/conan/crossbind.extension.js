@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 import {
     hostProfile, settingsUser, BUILD_PROFILE, PROFILED_PLATFORMS,
 } from './src/profile.js';
@@ -113,7 +114,7 @@ function lockfileText(api) {
 
 // Conan as a crossbind package source: the packages its call declares, conan({ zlib: '1.3.2' }), with those the
 // rest of the graph declares, installed with `conan install` for each target and built with the toolchain crossbind
-// builds that target with.
+// builds that target with. Their headers are C and C++'s, so conan brings cpp.
 export default function conan(packages) {
     if (packages !== undefined) normalizeConanDependencies(packages);
     // The conan on this machine's PATH, asked until it answers, then kept: a machine without one may get it while a
@@ -129,6 +130,7 @@ export default function conan(packages) {
         contract: 11,
         root: import.meta.dirname,
         platforms: [...PROFILED_PLATFORMS],
+        extensions: () => [cpp()],
         ...(packages === undefined ? {} : { packages }),
         combine: combineConanDeclarations,
         doctor(api) {

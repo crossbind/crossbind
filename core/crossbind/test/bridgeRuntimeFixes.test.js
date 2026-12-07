@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import fixBridgeRuntime from '../src/utils/bridgeRuntimeFixes.js';
+import fixBridgeRuntime from '../../../extensions/cpp/src/bridgeRuntimeFixes.js';
 
 // The parts of the SWIG fork's runtime the callback fix rewrites, already past its field fix.
 const RUNTIME = [

@@ -1,19 +1,24 @@
 import { describe, test, expect } from 'vitest';
 import {
-    boundHeaderSpecifiers, bridgeTargetOrder, bridgeTargets, nodeBridgeTarget, resolveBoundHeaders, headerAliases,
-} from '../src/utils/boundHeaders.js';
+    boundHeaderSpecifiers, resolveBoundHeaders, headerAliases,
+} from '../../../extensions/cpp/src/boundHeaders.js';
 
-const ext = { header: ['h', 'hpp', 'hxx', 'hh'] };
 const zlibLinux = {
     package: { name: '@crossbind/port-zlib-linux' },
-    general: { alias: { package: '@crossbind/port-zlib' } },
-    export: { publicHeaders: ['zlib.h'] },
+    general: { alias: { package: '@crossbind/port-zlib' }, extension: 'zlib' },
+    paths: { native: [] },
 };
-const configOf = (headers, allDependencies = [zlibLinux]) => ({ export: { bindings: { headers } }, ext, allDependencies });
+// What zlib's descriptor gives cpp, and the project's cpp({ bindings: { headers } }).
+const ZLIB = { via: 'zlib', isRoot: false, dir: '/ports/zlib', options: { publicHeaders: ['zlib.h'] } };
+const projectOf = (cpp, allDependencies) => ({ paths: { project: '/app', native: ['/app/src/native'] }, allDependencies, declaredOptions: { cpp } });
+const configOf = (headers, allDependencies = [zlibLinux]) => projectOf(
+    [{ via: 'crossbind.config.js', isRoot: true, dir: '/app', options: { bindings: { headers } } }, ZLIB],
+    allDependencies,
+);
 
 describe('boundHeaderSpecifiers', () => {
     test('binds nothing unless the config names headers', () => {
-        expect(boundHeaderSpecifiers({ export: {}, ext, allDependencies: [] })).toEqual([]);
+        expect(boundHeaderSpecifiers(projectOf([ZLIB], [zlibLinux]))).toEqual([]);
     });
 
     test('takes header paths as they are', () => {
@@ -29,61 +34,18 @@ describe('boundHeaderSpecifiers', () => {
     });
 
     test('rejects a package name that no dependency lists public headers for', () => {
-        expect(() => boundHeaderSpecifiers(configOf(['@crossbind/port-proj']))).toThrow(/@crossbind\/port-proj.*export\.publicHeaders/);
+        expect(() => boundHeaderSpecifiers(configOf(['@crossbind/port-proj']))).toThrow(/@crossbind\/port-proj.*publicHeaders/);
     });
 
     test('rejects entries that are not names', () => {
-        expect(() => boundHeaderSpecifiers(configOf('zlib.h'))).toThrow(/export\.bindings\.headers/);
-        expect(() => boundHeaderSpecifiers(configOf([42]))).toThrow(/export\.bindings\.headers/);
+        expect(() => boundHeaderSpecifiers(configOf('zlib.h'))).toThrow(/cpp's bindings\.headers/);
+        expect(() => boundHeaderSpecifiers(configOf([42]))).toThrow(/cpp's bindings\.headers/);
     });
 
     // Every header binds into one entry module per runtime, so two packages may ship the same include path.
     test('keeps headers of two packages at the same include path', () => {
         expect(boundHeaderSpecifiers(configOf(['@crossbind/port-a/types.h', '@crossbind/port-b/types.h'])))
             .toEqual(['@crossbind/port-a/types.h', '@crossbind/port-b/types.h']);
-    });
-});
-
-describe('bridgeTargetOrder', () => {
-    // A package must come out the same on every host, and every host can build a linux target.
-    test('reads the headers of a linux target first', () => {
-        const targets = [
-            { platform: 'darwin', arch: 'arm64' }, { platform: 'linux', arch: 'arm64' }, { platform: 'linux', arch: 'x64' },
-            { platform: 'linuxmusl', arch: 'arm64' }, { platform: 'win32', arch: 'arm64' },
-        ];
-
-        expect(bridgeTargetOrder(targets).map(({ platform, arch }) => `${platform}-${arch}`))
-            .toEqual(['linux-arm64', 'linux-x64', 'linuxmusl-arm64', 'win32-arm64', 'darwin-arm64']);
-    });
-});
-
-describe('bridgeTargets', () => {
-    const target = (platform, arch, runtimeEnv = 'node') => ({ platform, arch, runtimeEnv });
-    const darwinArm = target('darwin', 'arm64');
-    const linuxArm = target('linux', 'arm64');
-    const linuxX64 = target('linux', 'x64');
-    const all = [darwinArm, linuxArm, linuxX64, target('wasm', 'wasm32', 'node'), target('linux', 'x64', 'native')];
-    const names = (targets) => targets.map(({ platform, arch, runtimeEnv }) => `${platform}-${arch}-${runtimeEnv}`);
-
-    // A macOS host without Docker builds no linux addon, yet reads the bridges a linux build made.
-    test('puts the linux targets of the runtime environment first when the build makes only macOS addons', () => {
-        expect(names(bridgeTargets([darwinArm], all))).toEqual(['linux-arm64-node', 'linux-x64-node', 'darwin-arm64-node']);
-    });
-
-    test('keeps a built target ahead of an unbuilt one of its platform', () => {
-        expect(names(bridgeTargets([linuxX64], all))).toEqual(['linux-x64-node', 'linux-arm64-node', 'darwin-arm64-node']);
-    });
-});
-
-describe('nodeBridgeTarget', () => {
-    const target = (platform, arch, buildType) => ({
-        platform, arch, runtime: 'mt', buildType, path: `${platform}-${arch}-mt-${buildType}`, releasePath: `${platform}-${arch}-mt-release`,
-    });
-
-    // Conan packages are staged for release targets only, as Metro's bridges read the platform's release target.
-    test("reads the app's headers for the first target in bridge order, as a release one", () => {
-        expect(nodeBridgeTarget([target('darwin', 'arm64', 'debug'), target('linuxmusl', 'x64', 'debug')]))
-            .toEqual(expect.objectContaining({ platform: 'linuxmusl', arch: 'x64', buildType: 'release', path: 'linuxmusl-x64-mt-release' }));
     });
 });
 

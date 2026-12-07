@@ -113,8 +113,7 @@ export default function wrap(api, config) {
         const devGlue = isDev ? await serveDevGlue(api) : null;
         const base = isDev ? `${basePath}${DEV_GLUE}/` : `${assetPrefix}/_next/static/crossbind/`;
         const loader = { loader: LOADER, options: { workerModule: api.workerModule, base } };
-        const { header, module } = api.ext;
-        const extensions = [...header, ...module, ...api.languages().flatMap((language) => language.files)];
+        const extensions = api.languages().flatMap((language) => language.files);
         const pageApi = api.pageApi();
         // A preview's page takes crossbind/app from the crossbind app on the device.
         const previewModule = api.preview ? await api.preview.moduleFile() : null;

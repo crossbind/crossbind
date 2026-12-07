@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import semver from 'semver';
 import upath from 'upath';
 import logger from './logger.js';
-import combineDeclarations from './sourceDeclarations.js';
+import combineDeclarations, { declaredOptions } from './sourceDeclarations.js';
 import { featureBuilds, featuredGraph } from './libraryFeatures.js';
 import { PLATFORMS } from './targets.js';
 import {
@@ -189,6 +189,7 @@ export default async function projectGraph(config, projectDir) {
         return {
             extensions,
             declared,
+            options: declaredOptions(nodes),
             dependencies: await ownLinks(projectDir),
             featureBuilds: {},
             isLibrary: true,
@@ -201,6 +202,7 @@ export default async function projectGraph(config, projectDir) {
     return {
         extensions,
         declared,
+        options: declaredOptions(nodes),
         dependencies: await libraryDependencies(libraries, nodes, listedNames, projectDir),
         featureBuilds: featureBuilds(changed, nodes, declared),
         isLibrary: false,

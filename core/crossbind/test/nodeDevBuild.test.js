@@ -5,6 +5,7 @@ import upath from 'upath';
 import {
     devFormatOf, ensureDevBuild, nativeInputsFingerprint, projectDirOf,
 } from '../src/utils/nodeDevBuild.js';
+import connectCpp from './connectCpp.js';
 
 let work;
 
@@ -29,6 +30,7 @@ function configOf() {
         ext: { header: ['h', 'hpp'], source: ['c', 'cpp'], module: ['i'] },
     };
 }
+connectCpp(configOf);
 
 beforeEach(() => {
     work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-dev-build-'))));

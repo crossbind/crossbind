@@ -45,7 +45,8 @@
         "@crossbind/port-iconv-linux": "workspace:^",
         "@crossbind/port-iconv-linuxmusl": "workspace:^",
         "@crossbind/port-iconv-win32": "workspace:^",
-        "@crossbind/port-iconv": "workspace:^"
+        "@crossbind/port-iconv": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "iconv",

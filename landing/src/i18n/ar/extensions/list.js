@@ -69,6 +69,8 @@ export default {
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
         'حزم crate من crates.io، يستخدمها كود Rust في المشروع ويستوردها بالبادئة cargo:',
     Languages: 'اللغات',
+    'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
+        'ملفات رأس C و C++ كما يتيحها crossbind لـ JavaScript عبر SWIG، مع الإعدادات التي تعطيها مكتبة لملفاتها',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'لغة Rust كما يتيحها crossbind في JavaScript: ملفات .rs، وحزم crate التي يعلنها cargo، واستيرادات cargo:، وحزم cargo',
     Integrations: 'التكاملات',

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { ALL_NAMES } from '../src/utils/headerImports.js';
-import { readSwigTree, typeClosure } from '../src/utils/typeClosure.js';
+import { ALL_NAMES } from '../../../extensions/cpp/src/headerImports.js';
+import { readSwigTree, typeClosure } from '../../../extensions/cpp/src/typeClosure.js';
 import {
     classOf, enumOf, field, fn, member, node, top, typedef,
 } from './swigXml.js';

@@ -15,12 +15,13 @@ function computeStampHash(platform) {
         state.config.paths.project,
         ...state.config.allDependencies.map((d) => d.paths.project),
     ];
-    // Header, native and module roots may sit outside the project (a shared kit dir): inputs too.
-    for (const root of [...state.config.paths.header, ...state.config.paths.native, ...state.config.paths.module]) {
+    // Native roots may sit outside the project (a shared kit dir): inputs too.
+    for (const root of state.config.paths.native) {
         if (!roots.some((r) => root === r || root.startsWith(`${r}/`))) roots.push(root);
     }
-    const exts = [...new Set([...SOURCE_EXTS, ...state.config.ext.header, ...state.config.ext.module])];
-    // A language's file's surface is read on import, so an edit to one regenerates its bridge too.
+    const exts = SOURCE_EXTS;
+    // A language's file is read on import, its bridge made from it, so an edit to one, a header among them, regenerates
+    // its bridge too: each language names its files, those under folders of its own outside the project as well.
     const extraFiles = [
         `${state.config.paths.cli}/../package.json`,
         fileURLToPath(new URL('../package.json', import.meta.url)),

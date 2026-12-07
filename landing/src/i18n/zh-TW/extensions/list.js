@@ -56,6 +56,8 @@ export default {
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
         '來自 crates.io 的 crate，專案的 Rust 程式碼會使用它們，並以 cargo: 前綴匯入',
     Languages: '語言',
+    'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
+        'crossbind 透過 SWIG 公開給 JavaScript 的 C 和 C++ 標頭檔，以及函式庫為自己的標頭檔給出的設定',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'crossbind 綁定到 JavaScript 的 Rust：.rs 檔案、cargo 宣告的 crate、cargo: 匯入和 cargo 套件',
     Integrations: '整合',

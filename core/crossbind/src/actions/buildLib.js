@@ -4,7 +4,7 @@ import { isNativeSourceNewerThan } from './isSourceNewer.js';
 import createXCFramework from './createXCFramework.js';
 import { getBuildTargets, getFilteredTargetSpec } from './target.js';
 import state from '../state/index.js';
-import { languageOfPackage } from '../utils/languages.js';
+import { languageOfPackage, languages } from '../utils/languages.js';
 import { roleOf } from '../utils/languageRoles.js';
 import logger from '../utils/logger.js';
 import findFiles from '../utils/findFiles.js';
@@ -42,18 +42,13 @@ export default function buildLib(targetParams, options = {}) {
             // it predates an edit; either way it has to be rebuilt.
             createLib(target, 'Source', { buildSource: true, force: sourceChanged || nativeChanged });
 
-            const modules = [];
-            state.config.paths.module.forEach((modulePath) => {
-                modules.push(...findFiles('**/*.i', { cwd: modulePath }));
-                modules.push(...findFiles('*.i', { cwd: modulePath }));
-            });
-            if (modules.length > 0) {
-                fs.mkdirSync(`${state.config.paths.output}/prebuilt/${target.path}/swig`, { recursive: true });
-            }
-            modules.forEach((modulePath) => {
-                const fileName = modulePath.split('/').at(-1);
-                fs.copyFileSync(modulePath, `${state.config.paths.output}/prebuilt/${target.path}/swig/${fileName}`);
-            });
+            // What a language ships of the library beside its build, as C++'s SWIG modules, each in the folder of the
+            // prebuilt its language says.
+            languages().forEach((shipping) => shipping.shippedFiles().forEach((file) => {
+                const dir = `${state.config.paths.output}/prebuilt/${target.path}/${shipping.prebuiltDir(file)}`;
+                fs.mkdirSync(dir, { recursive: true });
+                fs.copyFileSync(file, `${dir}/${file.split('/').at(-1)}`);
+            }));
             writeSourceFingerprint(libdir, sourceFingerprint);
             if (language) roleOf(language).stampPrebuilt(libdir, target);
             isChanged = true;

@@ -40,6 +40,8 @@ export default {
 };
 ```
 
+It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
+
 A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-proj-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-proj@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage

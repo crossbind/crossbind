@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "curl",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "curl",
         "libcurl",

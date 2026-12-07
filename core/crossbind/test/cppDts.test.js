@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
-import { parseCppSurface, emitCppDts } from '../src/utils/cppDts.js';
+import { parseCppSurface } from '../../../extensions/cpp/src/cppDts.js';
+import emitModuleDts from '../src/utils/moduleDts.js';
 
 const HEADER = `
 #ifndef _SAMPLE_H
@@ -127,7 +128,7 @@ describe('parseCppSurface: constructors, byte strings and literals', () => {
     });
 
     test('emits the implicit constructor as a public one', () => {
-        const dts = emitCppDts(parseCppSurface('struct Point { int x; };', () => {}), ['Point']);
+        const dts = emitModuleDts(parseCppSurface('struct Point { int x; };', () => {}), ['Point']);
 
         expect(dts).toContain('    constructor();');
         expect(dts).not.toContain('private constructor');
@@ -157,9 +158,9 @@ public:
     });
 });
 
-describe('emitCppDts', () => {
+describe('emitModuleDts', () => {
     test('types the module initNative resolves to and says when its values are usable', () => {
-        const dts = emitCppDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P']);
+        const dts = emitModuleDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P']);
 
         expect(dts).toContain('Values are usable after initNative() resolves.');
         expect(dts).toContain('export interface CppVector<T> {');
@@ -170,7 +171,7 @@ describe('emitCppDts', () => {
     });
 
     test('promise mode wraps the module helpers too', () => {
-        const dts = emitCppDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P'], 'promise');
+        const dts = emitModuleDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P'], 'promise');
 
         expect(dts).toContain('    toVector<T>(classOrName: unknown, array?: T[]): Promise<CppVector<T>>;');
         expect(dts).toContain('    toArray<T>(vector: CppVector<T> | T[]): Promise<T[]>;');
@@ -178,7 +179,7 @@ describe('emitCppDts', () => {
 
     test('emits typed classes, any-fallbacks for unparsed exports, and the module tail', () => {
         const model = parseCppSurface(HEADER, () => {});
-        const dts = emitCppDts(model, ['Matrix', 'Untouchable', 'VectorMatrix']);
+        const dts = emitModuleDts(model, ['Matrix', 'Untouchable', 'VectorMatrix']);
         expect(dts).toContain('export declare class Matrix {');
         expect(dts).toContain('constructor(size: number, initValue: number);');
         expect(dts).toContain('multiple(b: Matrix): Matrix | null;');
@@ -194,7 +195,7 @@ describe('emitCppDts', () => {
 
     test('promise mode wraps method returns but never constructors', () => {
         const model = parseCppSurface(HEADER, () => {});
-        const dts = emitCppDts(model, ['Matrix'], 'promise');
+        const dts = emitModuleDts(model, ['Matrix'], 'promise');
         expect(dts).toContain('constructor(size: number, initValue: number);');
         expect(dts).toContain('multiple(b: Matrix): Promise<Matrix | null>;');
         expect(dts).toContain('get(index: number): Promise<T>;');
@@ -205,14 +206,14 @@ describe('emitCppDts', () => {
 
     test('emits only exported classes and keeps names verbatim', () => {
         const model = parseCppSurface(HEADER, () => {});
-        const dts = emitCppDts(model, ['Matrix']);
+        const dts = emitModuleDts(model, ['Matrix']);
         expect(dts).not.toContain('Untouchable');
         expect(dts).toContain('get(i: number): number;');
     });
 
     // The module's toVector and toArray take and give vectors on every runtime, whatever the surface uses.
     test('declares the CppVector interface for the module helpers when no vector crosses the surface', () => {
-        const dts = emitCppDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P']);
+        const dts = emitModuleDts(parseCppSurface('class P { public: int id(); };', () => {}), ['P']);
         expect(dts).toContain('export interface CppVector<T> {');
         expect(dts.slice(dts.indexOf('export declare class P'), dts.indexOf('export declare let'))).not.toContain('CppVector');
     });

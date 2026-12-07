@@ -3,7 +3,6 @@ import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import state from '../state/index.js';
 import buildDependencies from '../actions/buildDependencies.js';
-import createBridgeFile from '../actions/createInterface.js';
 import pageLicensesAsset from '../actions/pageLicenses.js';
 import { checkInstaller, shipApp } from '../actions/appInstaller.js';
 import {
@@ -18,7 +17,6 @@ import {
 } from '../utils/previewSession.js';
 import { PREVIEW_MODULE_ID, PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
 import appDevSession from './appDevSession.js';
-import bindHeaderImports from './bindHeaderImports.js';
 import getCrossbindScript, { getLanguageScript, getLicensesScript } from './getCrossbindScript.js';
 import getDependFilePath from './getDependFilePath.js';
 import {
@@ -27,22 +25,23 @@ import {
 import {
     NO_WEB_TARGET, appTargets, nativeTarget, webTargets,
 } from './pageTargets.js';
-import { languageOfFile, languageOfPackage, languages } from '../utils/languages.js';
+import {
+    bridgeLanguages, languageOfFile, languageOfPackage, languages,
+} from '../utils/languages.js';
 
+// What a file is to crossbind: what the language whose file it is calls it, as C++ calls its files a header or a module,
+// else its name; a C or C++ source, which crossbind compiles itself; or null.
 function kindOf(file) {
     const language = languageOfFile(file);
-    if (language) return language.name;
-    const { header, module, source } = state.config.ext;
-    const has = (extensions) => extensions.some((extension) => file.endsWith(`.${extension}`));
-    if (has(header)) return 'header';
-    if (has(module)) return 'module';
-    if (has(source)) return 'source';
-    return null;
+    if (language) return language.kindOf?.(file) ?? language.name;
+    return state.config.ext.source.some((extension) => file.endsWith(`.${extension}`)) ? 'source' : null;
 }
 
 // A file of the native folders that is neither C nor C++ and no language of the project builds: a tool would read it as
 // JavaScript. What a tool asks with a query, as ?raw, or a script of its own, is none of crossbind's.
 const NOT_NATIVE = /\.(m?[jt]sx?|c[jt]s|css|json)$/;
+// The endings cpp takes unless it is told others, which a project that lists no cpp is most often missing it for.
+const CPP_FILES = /\.(h|hpp|hxx|hh|i)$/;
 function assertBuilt(file) {
     if (file.includes('?') || NOT_NATIVE.test(file)) return;
     const isNative = state.config.paths.native.some((dir) => {
@@ -50,7 +49,9 @@ function assertBuilt(file) {
         return inside && !inside.startsWith('..') && !upath.isAbsolute(inside);
     });
     if (!isNative) return;
-    throw new Error(`crossbind: ${upath.relative(state.config.paths.project, file)}: no extension of this project builds ${upath.extname(file)} files. List the one that does in crossbind.config.js (crossbind add <its package>); crossbind.dev/extensions lists them.`);
+    const unbuilt = `crossbind: ${upath.relative(state.config.paths.project, file)}: no extension of this project builds ${upath.extname(file)} files.`;
+    if (CPP_FILES.test(file)) throw new Error(`${unbuilt} C and C++ headers are cpp's: list cpp() in crossbind.config.js (crossbind add @crossbind/extension-cpp).`);
+    throw new Error(`${unbuilt} List the one that does in crossbind.config.js (crossbind add <its package>); crossbind.dev/extensions lists them.`);
 }
 
 function filesUnder(dir) {
@@ -181,8 +182,7 @@ export default function integrationApi() {
 
     return Object.freeze({
         get ext() {
-            const { header, module, source } = state.config.ext;
-            return { header: [...header], module: [...module], source: [...source] };
+            return { source: [...state.config.ext.source] };
         },
         // What crossbind writes itself, the project, and where crossbind.config.js puts the page's files: null leaves them to
         // the tool.
@@ -216,7 +216,7 @@ export default function integrationApi() {
             return preview;
         },
         kindOf,
-        // The languages crossbind binds beside C and C++, each by its name, the endings of its files and the schemes of its
+        // The languages crossbind binds, C and C++ first, each by its name, the endings of its files and the schemes of its
         // imports, and the language a file is, or null: a tool names none of them.
         languages: () => languages().map(({ name, files, schemes }) => ({ name, files: [...files], schemes: [...schemes] })),
         languageOf: (file) => languageOfFile(file)?.name ?? null,
@@ -229,18 +229,20 @@ export default function integrationApi() {
         prepare,
         // `atBase`: the integration serves the glue at `base` itself, which a bundler's public path then does not replace.
         transform(file, target, { base = '/', liveExports = false, atBase = false } = {}) {
-            // A language's file needs no bridge file: its native bridge is its package's, or the app's own, which its
-            // surface writes, and this emits only the JS proxy module.
-            if (languageOfFile(file)) return getLanguageScript(target, file, { base, atBase });
-            const kind = kindOf(file);
-            if (!kind) assertBuilt(file);
-            if (kind !== 'header' && kind !== 'module') return null;
-            const bridge = createBridgeFile(file, target);
+            const language = languageOfFile(file);
+            if (!language) {
+                if (!kindOf(file)) assertBuilt(file);
+                return null;
+            }
+            // A language that binds no bridge, as Rust, needs no bridge file: its native bridge is its package's, or the
+            // app's own, which its surface writes, and this emits only the JS proxy module.
+            if (!language.bind) return getLanguageScript(target, file, { base, atBase });
+            const bridge = language.bind(file, target);
             bridges.add(bridge);
             return getCrossbindScript(target, bridge, { base, liveExports, atBase });
         },
-        // A tool that keeps a header's module while the app's imports change binds the headers a source imports again.
-        bindImports: (code, file, target) => bindHeaderImports(code, file, target),
+        // A tool that keeps a header's module while the app's imports change binds the files a source imports again.
+        bindImports: (code, file, target) => bridgeLanguages().flatMap((language) => language.bindImports(code, file, target)),
         link: linker.link,
         outputs: outputsOf,
         writeOutputs,

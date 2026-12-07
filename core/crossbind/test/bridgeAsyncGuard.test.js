@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test, expect } from 'vitest';
-import guardAsyncBindings from '../src/utils/bridgeAsyncGuard.js';
+import guardAsyncBindings from '../../../extensions/cpp/src/bridgeAsyncGuard.js';
 import { getFilesFingerprint } from '../src/utils/hash.js';
 
 describe('guardAsyncBindings', () => {

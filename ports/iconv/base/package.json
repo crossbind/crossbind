@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "LGPL-2.1-or-later",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "iconv",
         "libiconv",

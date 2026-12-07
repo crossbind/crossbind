@@ -40,3 +40,14 @@ export default function combineDeclarations(nodes, resolved) {
         return [[descriptor.name, packages]];
     }));
 }
+
+// What the graph's calls give each extension that is no library, by the one that declares it, as cpp({ publicHeaders })
+// in gdal's descriptor gives cpp gdal's own settings: its name, whether it is the root, and its folder, which a path it
+// gives is relative to.
+export function declaredOptions(nodes) {
+    const byName = new Map();
+    nodes.filter(({ descriptor }) => !descriptor.library && descriptor.options !== undefined).forEach(({
+        descriptor, via, isRoot, fromDir,
+    }) => byName.set(descriptor.name, [...(byName.get(descriptor.name) ?? []), { via, isRoot, dir: fromDir, options: descriptor.options }]));
+    return Object.fromEntries(byName);
+}

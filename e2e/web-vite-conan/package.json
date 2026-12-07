@@ -16,6 +16,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-conan": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@playwright/test": "^1.63.0",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"

@@ -6,7 +6,6 @@ export default (newConfig = {}) => ({
     },
     export: {
         type: 'cmake',
-        publicHeaders: ['webp/decode.h', 'webp/encode.h', 'webp/types.h', 'webp/demux.h', 'webp/mux.h'],
         libName: ['webpmux', 'webpdemux', 'webp', 'sharpyuv'],
         ...(newConfig.export || {}),
     },

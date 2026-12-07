@@ -48,8 +48,9 @@ export default {
     // same way, each source merges what it is handed, and this project decides where two disagree. An undeclared
     // `conan:` or `cargo:` import stops the build.
     //
-    // A language takes the files of its endings: rust() takes .rs (rust.md). An app's extensions add native code to
-    // its host: below, as one written here, and extensions.md.
+    // A language takes the files of its endings: cpp() takes C and C++ headers and SWIG modules (C and C++ headers,
+    // below), rust() takes .rs (rust.md). An app's extensions add native code to its host: below, as one written here,
+    // and extensions.md.
 
   without: ['lerc', 'menu'],
     // The libraries and extensions this project leaves out, by their names: a library its graph would link, an
@@ -89,13 +90,6 @@ export default {
     // sync-typed either way; write `await new X(...)` (a no-op on sync
     // runtimes, required under a worker). See lifecycle-and-types.md.
 
-  types: false,
-    // Package type publishing (opt-in): emit one combined .d.ts over every
-    // public header into <output>/types/index.d.ts and wire package.json
-    // (`types` + a greedy `typesVersions` "*.h" map), so consumers importing
-    // '<pkg>/<any>.h' get full types. Combine with dts: 'promise' for
-    // worker-first packages.
-
   // ─────────────────────────────────────────────────────────────
   // Paths (all relative to paths.project; see resolution rules below)
   // ─────────────────────────────────────────────────────────────
@@ -115,11 +109,9 @@ export default {
     output: '.crossbind/build',           // dist artifacts (defaults to build)
 
     native: ['src/native'],
-      // ARRAY. C++ source roots. Order matters for include precedence.
+      // ARRAY. C++ source roots. Order matters for include precedence. cpp's headers and SWIG modules are here
+      // unless its paths say otherwise.
 
-    module: undefined,                // SWIG .i interfaces; defaults to native
-    header: undefined,                // headers; defaults to native
-    bridge: undefined,                // bridge code; defaults to [...native, build]
     cmake:  undefined,                // override CMakeLists.txt path
   },
 
@@ -127,9 +119,7 @@ export default {
   // File extension filters
   // ─────────────────────────────────────────────────────────────
   ext: {
-    header: ['h', 'hpp', 'hxx', 'hh'],
     source: ['c', 'cpp', 'cxx', 'cc'],
-    module: ['i'],   // SWIG interfaces
   },
 
   // ─────────────────────────────────────────────────────────────
@@ -151,51 +141,7 @@ export default {
     libName: ['<general.name>'], // .a basenames; one per item
     binHeaders: [],              // headers to ship as raw binary blobs
 
-    headerPrelude: [],
-      // Headers #included ahead of a public header of this package when one is imported from
-      // JavaScript, for libraries whose headers are not self-contained (spatialite needs sqlite3.h
-      // first). An array applies to every header; an object keys lists by include path, '*'
-      // applying to all: { '*': ['cpl_port.h'], 'gdal_multidim.h': ['gdal_rat.h'] }. SWIG still
-      // wraps only the imported header. The headers defining the classes it holds in
-      // std::unique_ptr are found in the package and included after it automatically, and the
-      // headers defining the classes and enums the imported names reach are bound into the same module.
-
-    ignoredDeclarations: [],
-      // Declarations of this package's public headers that JavaScript bindings leave out, for
-      // declarations the library never defines: GDAL declares VRTAverageFilteredSource but never
-      // implements it, so its bindings cannot link. Entries are SWIG %ignore names, in the forms
-      // headerPrelude takes: { 'vrtdataset.h': ['VRTAverageFilteredSource'] }.
-
-    swigPreamble: {},
-      // SWIG preprocessor lines put right before a public header of this package, in the forms
-      // headerPrelude takes. GDAL keeps its C SRS API behind `#ifndef SWIG` for its own bindings
-      // ('ogr_srs_api.h': ['#undef SWIG']), and makes VSIStatBufL a typedef or a macro by whether
-      // the platform defines VSI_STAT64_T: defining it as itself ('cpl_vsi.h':
-      // ['#define VSI_STAT64_T VSI_STAT64_T']) keeps the name, so each platform's compiler resolves it.
-
-    swigInlineIncludes: {},
-      // Includes SWIG reads inlined into a public header of this package, keyed by the header's
-      // include path. SWIG reads no #include, so libgeotiff, which fills its key and code enums from
-      // .inc files included inside the enum bodies, lists
-      // { 'geokeys.h': ['geokeys.inc', 'geokeys_v1_1.inc'] }. SWIG reads a copy with each listed
-      // #include line replaced by that file's text, so its warnings give the copy's line numbers; the
-      // compiler still includes the real header. A listed name the header does not include fails the
-      // build.
-
-    publicHeaders: [],
-      // The headers of this package's public API, by include path: ['zlib.h']. A package that names
-      // this one in bindings.headers binds these.
-
     bindings: {
-      headers: [],
-        // Dependency headers bound into this package's Node.js addons with every function and constant,
-        // as `import * as` binds them in an app: a header path ('@crossbind/port-zlib/zlib.h'), or a
-        // package name standing for the headers it lists in publicHeaders. Their names join the
-        // project's own in <output>/node/napi.mjs, the entry that exports each one once initNative()
-        // resolves, with its declarations in napi.d.mts; the @crossbind/port-<name>-standalone-napi
-        // packages export it as their root. Addons in <package>-<platform>-<arch> packages listed as
-        // optionalDependencies are found there.
-
       // Rust binding-surface additions (see rust.md).
       vectors: [{ of: 'i32', name: 'RustIntVector' }],
         // Standalone Vec<T> classes to expose without touching Rust source.
@@ -444,6 +390,86 @@ export default {
 }
 ```
 
+## C and C++ headers
+
+`cpp({ … })`, from `@crossbind/extension-cpp`, binds C and C++ headers through SWIG. A project with headers of its own lists it, with where they are and what it binds; a library that ships headers brings it from its descriptor, with what SWIG needs to read them. What a library gives reaches its own headers alone: a project never reads the `extensions` a dependency's own config lists.
+
+```js
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
+export default {
+  extensions: [cpp({
+    // ─── The project's own ───────────────────────────────────────
+    paths: {
+      header: undefined,
+        // The folders of its headers, relative to this config: paths.native unless given. A library gives its own,
+        // relative to its descriptor's package.
+      module: undefined,
+        // The folders of its SWIG modules, the .i files swig-escape.md describes: paths.native unless given.
+    },
+
+    ext: {
+      header: ['h', 'hpp', 'hxx', 'hh'],
+      module: ['i'],
+    },
+
+    types: false,
+      // Package type publishing (opt-in): emit one combined .d.ts over every
+      // public header into <output>/types/index.d.ts and wire package.json
+      // (`types` + a greedy `typesVersions` "*.h" map), so consumers importing
+      // '<pkg>/<any>.h' get full types. Combine with dts: 'promise' for
+      // worker-first packages.
+
+    bindings: {
+      headers: [],
+        // Dependency headers bound into this package's Node.js addons with every function and constant,
+        // as `import * as` binds them in an app: a header path ('@crossbind/port-zlib/zlib.h'), or a
+        // package name standing for the headers its library gives cpp as publicHeaders. Their names join the
+        // project's own in <output>/node/napi.mjs, the entry that exports each one once initNative()
+        // resolves, with its declarations in napi.d.mts; the @crossbind/port-<name>-standalone-napi
+        // packages export it as their root. Addons in <package>-<platform>-<arch> packages listed as
+        // optionalDependencies are found there.
+    },
+
+    // ─── A library's, for its own headers, or the project's ──────
+    publicHeaders: [],
+      // The headers of the library's public API, by include path: ['zlib.h']. A project that names
+      // the library's package in bindings.headers binds these.
+
+    headerPrelude: [],
+      // Headers #included ahead of a public header of the library when one is imported from
+      // JavaScript, for libraries whose headers are not self-contained (spatialite needs sqlite3.h
+      // first). An array applies to every header; an object keys lists by include path, '*'
+      // applying to all: { '*': ['cpl_port.h'], 'gdal_multidim.h': ['gdal_rat.h'] }. SWIG still
+      // wraps only the imported header. The headers defining the classes it holds in
+      // std::unique_ptr are found in the package and included after it automatically, and the
+      // headers defining the classes and enums the imported names reach are bound into the same module.
+
+    ignoredDeclarations: [],
+      // Declarations of the library's public headers that JavaScript bindings leave out, for
+      // declarations the library never defines: GDAL declares VRTAverageFilteredSource but never
+      // implements it, so its bindings cannot link. Entries are SWIG %ignore names, in the forms
+      // headerPrelude takes: { 'vrtdataset.h': ['VRTAverageFilteredSource'] }.
+
+    swigPreamble: {},
+      // SWIG preprocessor lines put right before a public header of the library, in the forms
+      // headerPrelude takes. GDAL keeps its C SRS API behind `#ifndef SWIG` for its own bindings
+      // ('ogr_srs_api.h': ['#undef SWIG']), and makes VSIStatBufL a typedef or a macro by whether
+      // the platform defines VSI_STAT64_T: defining it as itself ('cpl_vsi.h':
+      // ['#define VSI_STAT64_T VSI_STAT64_T']) keeps the name, so each platform's compiler resolves it.
+
+    swigInlineIncludes: {},
+      // Includes SWIG reads inlined into a public header of the library, keyed by the header's
+      // include path. SWIG reads no #include, so libgeotiff, which fills its key and code enums from
+      // .inc files included inside the enum bodies, lists
+      // { 'geokeys.h': ['geokeys.inc', 'geokeys_v1_1.inc'] }. SWIG reads a copy with each listed
+      // #include line replaced by that file's text, so its warnings give the copy's line numbers; the
+      // compiler still includes the real header. A listed name the header does not include fails the
+      // build.
+  })],
+};
+```
+
 ## Path resolution rules
 
 Paths resolve in this order:
@@ -452,7 +478,7 @@ Paths resolve in this order:
 2. `paths.project` is set → resolved as absolute via `getAbsolutePath`.
 3. Neither set → falls back to `process.cwd()`.
 
-Every other path (`base`, `cache`, `build`, `output`, `native`, `module`, `header`, `bridge`, `cmake`) then resolves against `paths.project`.
+Every other path (`base`, `cache`, `build`, `output`, `native`, `cmake`) then resolves against `paths.project`.
 
 So **always set `paths.config: import.meta.url`**: without it, a build started from another folder resolves paths against the wrong root.
 

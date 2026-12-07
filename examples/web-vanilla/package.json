@@ -15,6 +15,7 @@
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^",
         "serve": "^14.2.6",
         "@playwright/test": "^1.63.0"

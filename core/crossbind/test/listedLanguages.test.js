@@ -5,9 +5,10 @@ import {
 import logger from '../src/utils/logger.js';
 import { listedExtension } from '../src/utils/appExtensions.js';
 import {
-    connectLanguages, languageOfFile, languages, languagesOf, useLanguages, withoutLanguageFiles,
+    connectLanguages, languageOfFile, languages, languagesOf, useLanguages,
 } from '../src/utils/languages.js';
 import { makeRoot } from './libraryTree.js';
+import cpp from '../../../extensions/cpp/crossbind.extension.js';
 
 let root;
 beforeEach(() => {
@@ -20,10 +21,12 @@ afterEach(() => {
 });
 
 const said = () => logger.info.mock.calls.map(([line]) => line);
-const EXT = { header: ['h', 'hpp'], source: ['c', 'cpp'], module: ['i'] };
+const EXT = { source: ['c', 'cpp'] };
 const toy = (name = 'toy', files = ['toy'], schemes = []) => ({
     name, files, schemes, surface: () => 'export default {};', link: () => ({}),
 });
+// cpp as a project lists it, in the test's project.
+const cppOf = (options) => ({ name: 'cpp', contract: 12, language: cpp(options).language });
 // A project's config as loadConfig gives it, its extensions each as listedExtension checks it.
 const configOf = (...extensions) => ({
     ext: EXT,
@@ -32,10 +35,10 @@ const configOf = (...extensions) => ({
 });
 
 describe('the languages of a project', () => {
-    test("are its extensions', listed or brought, in their order: crossbind brings none", () => {
-        expect(languagesOf(configOf({ name: 'toy', language: toy() }, { name: 'rust', language: toy('rust', ['rs'], ['cargo']) })).map(({ name }) => name))
-            .toEqual(['toy', 'rust']);
-        expect(languagesOf(configOf())).toEqual([]);
+    test("are its extensions', listed or brought, in their order, C and C++ as cpp gives them: crossbind brings none", () => {
+        const listed = [cppOf(), { name: 'toy', language: toy() }, { name: 'rust', language: toy('rust', ['rs'], ['cargo']) }];
+        expect(languagesOf(configOf(...listed)).map(({ name }) => name)).toEqual(['cpp', 'toy', 'rust']);
+        expect(languagesOf(configOf()).map(({ name }) => name)).toEqual([]);
     });
 
     test('a dependency a language builds needs that language among the project\'s', () => {
@@ -52,17 +55,21 @@ describe('the languages of a project', () => {
         );
     });
 
-    test("one that takes an ending crossbind's own build would take is asked first, and each build says so", () => {
-        const config = configOf({ name: 'toy', language: toy('toy', ['toy', 'h', 'cpp']) });
+    test("one that takes an ending crossbind's own build would compile is asked first, and each build says so", () => {
+        const config = configOf(cppOf(), { name: 'toy', language: toy('toy', ['toy', 'cpp']) });
         useLanguages(config);
 
-        expect(languageOfFile('/app/src/native/math.h').name).toBe('toy');
+        expect(languageOfFile('/app/src/native/math.cpp').name).toBe('toy');
         expect(languageOfFile('/app/src/native/hull.rs')).toBeNull();
-        expect(said()).toEqual([
-            'crossbind: toy builds .h files, which crossbind binds as C and C++ headers otherwise.',
-            'crossbind: toy builds .cpp files, which crossbind compiles as C and C++ sources otherwise.',
-        ]);
-        expect(withoutLanguageFiles(['/app/src/native/math.h', '/app/src/native/vec.hpp'])).toEqual(['/app/src/native/vec.hpp']);
+        expect(said()).toEqual(['crossbind: toy builds .cpp files, which crossbind compiles as C and C++ sources otherwise.']);
+        expect(languageOfFile('/app/src/native/vec.hpp').name).toBe('cpp');
+    });
+
+    test("C and C++ headers are cpp's, which one that takes them stops, as two of one ending do", () => {
+        expect(() => languagesOf(configOf(cppOf(), { name: 'toy', language: toy('toy', ['toy', 'h']) }))).toThrow(
+            "crossbind: cpp and toy both build .h files: leave one out, as without: ['toy'] does.",
+        );
+        expect(() => languagesOf(configOf(cppOf({ ext: { header: ['hpp'] } }), { name: 'toy', language: toy('toy', ['toy', 'h']) }))).not.toThrow();
     });
 
     test("a package source named as a language's import scheme stops the build", () => {

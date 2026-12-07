@@ -3,17 +3,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
+import { connectCppToState } from './connectCpp.js';
 
 const holder = { config: {} };
 vi.mock('../src/state/index.js', () => ({
     default: { get config() { return holder.config; } },
 }));
-vi.mock('../src/actions/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
+vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn() }));
 
-const { default: createBridgeFile } = await import('../src/actions/createInterface.js');
+await connectCppToState();
+const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
 const { default: getDependFilePath } = await import('../src/integration/getDependFilePath.js');
-const { default: bindHeaderImports } = await import('../src/integration/bindHeaderImports.js');
+const { default: bindHeaderImports } = await import('../../../extensions/cpp/src/bindImports.js');
 
 const target = { platform: 'android' };
 let work;

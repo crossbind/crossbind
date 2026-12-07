@@ -17,6 +17,7 @@
         "@crossbind/core-embind-napi": "workspace:^",
         "@crossbind/extension-cargo": "workspace:^",
         "@crossbind/extension-conan": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^"
     }
 }

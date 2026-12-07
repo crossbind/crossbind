@@ -1,32 +1,24 @@
-import createBridgeFile from './createInterface.js';
 import { createImportedBridges, findAppNativeImports } from './createImportedBridges.js';
-import getDependFilePath from '../integration/getDependFilePath.js';
 import state from '../state/index.js';
-import findFiles from '../utils/findFiles.js';
-import { withoutLanguageFiles } from '../utils/languages.js';
-import {
-    boundHeaderSpecifiers, bridgeTargets, nodeBridgeTarget, resolveBoundHeaders,
-} from '../utils/boundHeaders.js';
+import { bridgeLanguages } from '../utils/languages.js';
+import { bridgeTargets, nodeBridgeTarget } from '../utils/bridgeTargets.js';
 
-// The project's own headers, each with its bridge.
+// The project's own files a language binds into bridges, as C++'s headers, each with its bridge.
 export function createBridges(target) {
-    let headers = [];
-    state.config.paths.header.forEach((headerPath) => {
-        headers.push(findFiles('**/*.h', { cwd: headerPath }));
-    });
-    headers = withoutLanguageFiles(headers.filter((path) => !!path.toString()).flat());
-
-    return headers.map((header) => ({ file: header, bridge: createBridgeFile(header, target) }));
+    return bridgeLanguages().flatMap((language) => language.projectFiles().map((file) => ({ file, bridge: language.bind(file, target) })));
 }
 
-// The dependency headers the config binds whole, each read where one of the targets' packages ships it.
+// The dependency files the config binds whole, each read where one of the targets' packages ships it.
 export function createBoundBridges(targets) {
-    const headers = resolveBoundHeaders(boundHeaderSpecifiers(state.config), bridgeTargets(targets, state.targets), getDependFilePath);
-    const wholeHeaders = headers.map((header) => header.file);
-    return headers.map((header) => ({ ...header, bridge: createBridgeFile(header.file, header.target, { wholeHeaders }) }));
+    const candidates = bridgeTargets(targets, state.targets);
+    return bridgeLanguages().flatMap((language) => {
+        const files = language.boundFiles(candidates);
+        const wholeHeaders = files.map(({ file }) => file);
+        return files.map((bound) => ({ ...bound, bridge: language.bind(bound.file, bound.target, { wholeHeaders }) }));
+    });
 }
 
-// What a native binary binds, an addon or an app host: the project's headers, the dependency headers the config binds
+// What a native binary binds, an addon or an app host: the project's own files, the dependency files the config binds
 // whole, and the ones the app's sources import.
 export function createNativeBridges(targets) {
     const boundHeaders = createBoundBridges(targets);

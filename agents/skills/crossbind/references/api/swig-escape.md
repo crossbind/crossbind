@@ -6,7 +6,7 @@
 
 ## How auto-generation works
 
-For each header in `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:
+For each header in cpp's `paths.header` (defaults to `paths.native`, defaults to `src/native`), crossbind generates an `.i` file with:
 
 ```swig
 %module FILENAME_UPPER
@@ -25,7 +25,7 @@ Write your own `.i` only for one of these:
 1. **Custom type mappings** (`%typemap` directives) — e.g. converting an exotic upstream type to a JS-friendly one.
 2. **Selective symbol export** — your header has 100 symbols and you want to expose 10. Auto-generated `.i` exposes everything.
 3. **Renaming** (`%rename`) — your C++ symbol clashes with a JS reserved word, or you want a more idiomatic JS name.
-4. **Ignoring members** (`%ignore`) — a declaration the library never defines, or a member you do not want exposed, and you can't refactor the upstream header. For whole names, `export.ignoredDeclarations` in the config does the same without a `.i` file.
+4. **Ignoring members** (`%ignore`) — a declaration the library never defines, or a member you do not want exposed, and you can't refactor the upstream header. For whole names, cpp's `ignoredDeclarations` does the same without a `.i` file.
 5. **Custom directors** for cross-language polymorphism (rare).
 6. **A type the generator leaves out** — a template instantiation, or a container outside the type table, registered by hand ([below](#registering-a-type-by-hand)).
 7. **A method or a constructor the class does not have** (`%extend`) — written in the `.i` and called from JavaScript as one of the class's own ([below](#adding-a-method-to-a-class)).
@@ -46,22 +46,24 @@ src/native/
 └── foo.i         # YOUR custom interface — overrides auto-gen
 ```
 
-### Option 2 — `paths.module` override
+### Option 2 — cpp's `paths.module`
 
-If your `.i` files live elsewhere, point `crossbind.config.js` at them:
+If your `.i` files live elsewhere, point cpp at them in `crossbind.config.js`:
 
 ```js
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
 export default {
     general: { name: 'myapp' },
+    extensions: [cpp({ paths: { module: ['src/swig'] } })],   // .i files live here
     paths: {
         config: import.meta.url,
         native: ['src/native'],
-        module: ['src/swig'],   // .i files live here
     },
 }
 ```
 
-crossbind reads `paths.module` (defaults to `paths.native`) for `.i` files. The `ext.module` field controls extensions to recognize (defaults to `['i']`).
+cpp reads `paths.module` (defaults to `paths.native`) for `.i` files. Its `ext.module` controls the endings to recognize (defaults to `['i']`).
 
 ## Minimal `.i` template
 
@@ -179,6 +181,6 @@ If a `.i` file isn't enough either, the only remaining option is to **wrap in C+
 ## See also
 
 - [`cpp-binding-rules.md`](./cpp-binding-rules.md) — what auto-generated bindings can and can't handle.
-- [`crossbind-config.md`](./crossbind-config.md) — `paths.module` and `ext.module` fields.
-- Source: `core/crossbind/src/actions/createInterface.js` — auto-generation logic.
+- [`crossbind-config.md`](./crossbind-config.md#c-and-c-headers) — cpp's `paths.module` and `ext.module`.
+- Source: `extensions/cpp/src/createInterface.js` — auto-generation logic.
 - The type table: `https://crossbind.dev/guide/bindings/#types`.

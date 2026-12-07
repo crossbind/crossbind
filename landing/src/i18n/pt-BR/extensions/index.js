@@ -5,6 +5,7 @@ import back from './back.js';
 import cargo from './cargo.js';
 import clipboard from './clipboard.js';
 import conan from './conan.js';
+import cpp from './cpp.js';
 import deb from './deb.js';
 import dialog from './dialog.js';
 import dmg from './dmg.js';
@@ -50,6 +51,7 @@ export default {
     '/extensions/cargo/': cargo,
     '/extensions/clipboard/': clipboard,
     '/extensions/conan/': conan,
+    '/extensions/cpp/': cpp,
     '/extensions/deb/': deb,
     '/extensions/dialog/': dialog,
     '/extensions/dmg/': dmg,

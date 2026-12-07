@@ -48,6 +48,7 @@
         "@crossbind/port-zlib": "workspace:^"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^"
     },
     "keywords": [

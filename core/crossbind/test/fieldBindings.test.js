@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { parseCppSurface } from '../src/utils/cppDts.js';
+import { parseCppSurface } from '../../../extensions/cpp/src/cppDts.js';
 
 const HEADER = `
 class ConfBox {

@@ -12,9 +12,9 @@ const valueOf = (name) => {
     return index === -1 ? undefined : process.argv[index + 1];
 };
 const valuesOf = (name) => process.argv.flatMap((argument, index) => (argument === name ? [process.argv[index + 1]] : [])).filter(Boolean);
-// crossbind pins bridge-tools at its own version, so a train that releases crossbind releases the bridge tools made from
-// the image that crossbind pins.
-const RELEASED_WITH = { crossbind: ['@crossbind/bridge-tools'] };
+// cpp pins bridge-tools at its own version, and the bridge tools are made from the image that crossbind pins, so a train
+// that releases crossbind releases them and the cpp that pins them.
+const RELEASED_WITH = { crossbind: ['@crossbind/bridge-tools', '@crossbind/extension-cpp'] };
 
 // crossbind names the oldest release of each companion it goes with (core/crossbind/src/utils/companions.js): a train that
 // releases crossbind writes the versions the train leaves its companions at.

@@ -2,22 +2,22 @@ import fs from 'node:fs';
 import upath from 'upath';
 import loadJson from '../utils/loadJson.js';
 import writeIfChanged from '../utils/writeIfChanged.js';
-import { parseCppSurface, emitCppDts } from '../utils/cppDts.js';
-import { headerAliases } from '../utils/boundHeaders.js';
+import emitModuleDts from '../utils/moduleDts.js';
+import { languageOfFile } from '../utils/languages.js';
 import { runtimeEntryModule, uniqueBindings } from '../utils/runtimeEntries.js';
 
 function namesOf({ file, bridge, names: languageNames }) {
     if (languageNames) return languageNames;
     const names = loadJson(`${bridge}.exports.json`);
     if (!names) throw new Error(`crossbind: ${file} left no export list beside its bridge (${bridge}.exports.json).`);
-    return [...names, ...headerAliases(fs.readFileSync(file, 'utf8'), names)];
+    return [...names, ...languageOfFile(file).aliases(file, names)];
 }
 
+// The classes the files bound into bridges declare, the first of each name, as their languages read them.
 function surfaceOf(headers) {
     const classes = new Map();
-    headers.filter(({ file, names }) => !names && !file.endsWith('.i')).forEach(({ file }) => {
-        parseCppSurface(fs.readFileSync(file, 'utf8'), () => {}).classes
-            .forEach((cls) => { if (!classes.has(cls.name)) classes.set(cls.name, cls); });
+    headers.filter(({ names }) => !names).forEach(({ file }) => {
+        languageOfFile(file).classes(file).forEach((cls) => { if (!classes.has(cls.name)) classes.set(cls.name, cls); });
     });
     return { classes: [...classes.values()] };
 }
@@ -31,7 +31,7 @@ const registeredNamesOf = (header) => (header.names ? header.names.map((name) =>
 export default function writeRuntimeEntry(entry, headers, runtime) {
     const names = headers.flatMap(registeredNamesOf);
     writeIfChanged(entry, runtimeEntryModule(names, runtime));
-    writeIfChanged(entry.replace(/\.mjs$/, '.d.mts'), emitCppDts(surfaceOf(headers), uniqueBindings(names).map(({ local }) => local), 'sync'));
+    writeIfChanged(entry.replace(/\.mjs$/, '.d.mts'), emitModuleDts(surfaceOf(headers), uniqueBindings(names).map(({ local }) => local), 'sync'));
 }
 
 const IMPORT_HOOKS = new URL('../assets/node-import-hooks.mjs', import.meta.url);

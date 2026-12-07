@@ -10,21 +10,21 @@ const target = { path: 'android-arm64-v8a-mt-debug', releasePath: 'android-arm64
 const dep = (name, type, { enabled, cmakeDir }) => ({
     general: { name },
     export: { type },
-    paths: { cmake: `/virtual/${name}/CMakeLists.txt`, cmakeDir, header: `/virtual/${name}/include`, native: `/virtual/${name}/src` },
+    paths: { cmake: `/virtual/${name}/CMakeLists.txt`, cmakeDir, native: `/virtual/${name}/src` },
     dependencies: [],
     functions: { isEnabled: () => enabled },
 });
 
 const app = (dependencies) => ({
     export: { type: 'source' },
-    ext: { header: ['h'], source: ['cpp'] },
+    ext: { source: ['cpp'] },
     paths: {
         cmake: '/virtual/app/CMakeLists.txt',
         cmakeDir: '/virtual/app',
         cliCMakeListsTxt: '/cli/CMakeLists.txt',
-        header: '/virtual/app/src',
         native: '/virtual/app/src',
     },
+    extensions: [],
     dependencies,
 });
 
@@ -52,7 +52,7 @@ describe('getCmakeDependsPathAndName', () => {
     // A config's depends are reckoned as it loads, before the project's state chooses its languages.
     test("links a language's package while no language is chosen yet, as its type names the language", () => {
         const chosen = languages();
-        useLanguages({ ext: { header: [], source: [], module: [] }, extensions: [], packageSources: [] });
+        useLanguages({ ext: { source: [] }, extensions: [], packageSources: [] });
         try {
             const demo = dep('demo', 'rust', { enabled: true, cmakeDir: '/virtual/demo/dist/prebuilt' });
             const zlib = dep('zlib', 'cmake', { enabled: true, cmakeDir: '/virtual/zlib/dist/prebuilt' });
@@ -61,7 +61,7 @@ describe('getCmakeDependsPathAndName', () => {
 
             expect(nameOfCmakeDepends).toEqual(['demo', 'zlib']);
         } finally {
-            useLanguages({ ext: { header: [], source: [], module: [] }, extensions: chosen.map((language) => ({ name: language.name, language })), packageSources: [] });
+            useLanguages({ ext: { source: [] }, extensions: chosen.map((language) => ({ name: language.name, language })), packageSources: [] });
         }
     });
 

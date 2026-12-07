@@ -15,12 +15,12 @@ export default {
     'Each C++ type has a template: `{create} -- my-lib Library Prebuilt`, with `Source` or `CMake` in place of `Prebuilt`.':
         '每种 C++ 类型都有对应的模板：`{create} -- my-lib Library Prebuilt`，把 `Prebuilt` 换成 `Source` 或 `CMake` 即可。',
     'The package config': '包的配置',
-    "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `types: true` writes one declaration file for the package's headers and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).":
-        "`export.libName` 列出包所附带的归档，每个库一个（OpenSSL 为 `['ssl', 'crypto']`）；默认为 `general.name`。`paths.output` 是你要发布的文件夹。`types: true` 会为包的头文件生成一个声明文件，并让 `package.json` 的 `types` 指向它，这样 `mylib/<header>.h` 的导入就有了类型。其他 `export` 字段见[配置](/guide/configuration/#export)。",
+    "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `cpp()` installs the package's headers beside them, and `cpp({ types: true })` writes one declaration file for them and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).":
+        "`export.libName` 列出包所附带的归档，每个库一个（OpenSSL 为 `['ssl', 'crypto']`）；默认为 `general.name`。`paths.output` 是你要发布的文件夹。`cpp()` 会把包的头文件安装在它们旁边，`cpp({ types: true })` 会为这些头文件生成一个声明文件，并让 `package.json` 的 `types` 指向它，这样 `mylib/<header>.h` 的导入就有了类型。其他 `export` 字段见[配置](/guide/configuration/#export)。",
     "A package's `targetSpecs` reach every app that depends on it: the `data` and `env` it declares ([Data files](/guide/assets/#packages)), and flags such as `binary.addonFlags` for a system library a Node.js addon must link, or `cmake.compileOptions` for a define your headers expect.":
         '包的 `targetSpecs` 会作用于每个依赖它的应用：它声明的 `data` 和 `env`（[数据文件](/guide/assets/#packages)），以及各种选项，例如用于 Node.js 插件必须链接的系统库的 `binary.addonFlags`，或用于你的头文件所需宏定义的 `cmake.compileOptions`。',
-    'Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, and the package each platform links, here the package itself.':
-        '在它旁边，`crossbind.extension.js` 让这个包成为应用列出的库：库的名称、它所针对的契约，以及每个平台链接的包，这里就是这个包本身。',
+    'Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, the package each platform links, here the package itself, and cpp, which its headers need in the apps that list it.':
+        '在它旁边，`crossbind.extension.js` 让这个包成为应用列出的库：库的名称、它所针对的契约、每个平台链接的包（这里就是这个包本身），以及列出它的应用中其头文件所需的 cpp。',
     'Point `package.json`\'s `crossbind.extension` at it, as `"crossbind": { "extension": "./crossbind.extension.js" }`, so `crossbind add mylib` finds it, and give the package the npm keyword `crossbind-extension`.':
         '把 `package.json` 的 `crossbind.extension` 指向它，例如 `"crossbind": { "extension": "./crossbind.extension.js" }`，这样 `crossbind add mylib` 就能找到它，并为包加上 npm 关键字 `crossbind-extension`。',
     'Build once per platform': '每个平台构建一次',
@@ -39,6 +39,8 @@ export default {
         '`general.alias` 让各变体在应用看来是同一个库：每个变体都在这里写上元包名，因此 `@crossbind/port-zlib/zlib.h` 会解析到目标所链接的变体。zlib 的 wasm 变体配置归结为：',
     "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.":
         "zlib 把共享的部分写在元包的 `mergeConfig.mjs` 中，只写一次，每个变体的配置都调用它；每个变体的 `crossbind.build.js` 只有一行 `export { default } from '@crossbind/port-zlib/build.mjs';`，用于重新导出配方。",
+    "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).":
+        '元包的 `crossbind.extension.js` 会带上 cpp，以及 SWIG 读取 zlib 头文件所需的内容：应用完整暴露的公共头文件，以及对于头文件不自包含的库，每个头文件需要预先包含的头文件。这些只作用于 zlib 自己的头文件（[C 和 C++ 头文件](/guide/configuration/#cpp)）。',
     'Wrapping an upstream project': '封装上游项目',
     "To package a library you do not maintain, put a `crossbind.build.js` next to the config. `crossbind build` then downloads the tarball of the `nativeVersion` in `package.json`, checks its SHA-256, applies your patches and builds it with the upstream's own build system for each target. zlib's recipe, shortened:":
         '要打包一个不由你维护的库，请在配置文件旁放一个 `crossbind.build.js`。之后 `crossbind build` 会下载 `package.json` 中 `nativeVersion` 对应的 tarball，校验其 SHA-256，应用你的补丁，并为每个目标用上游自己的构建系统构建它。zlib 的配方（节选）：',

@@ -1,35 +1,53 @@
-
 import fs from 'node:fs';
 import upath from 'upath';
-import state, { saveCache } from '../state/index.js';
-import refreshPackageSources from '../state/refreshPackageSources.js';
-import refreshBuiltDependencies from '../state/refreshBuiltDependencies.js';
-import { packageSourceInputsOf, sourceNamesOf } from '../utils/packageSources.js';
-import { getContentHash, getFileHash } from '../utils/hash.js';
-import guardAsyncBindings from '../utils/bridgeAsyncGuard.js';
-import fixBridgeRuntime from '../utils/bridgeRuntimeFixes.js';
+import guardAsyncBindings from './bridgeAsyncGuard.js';
+import fixBridgeRuntime from './bridgeRuntimeFixes.js';
 import {
     interfaceExtras, bridgeExtras, hasPointerRuntime, withPointerRuntimeAnchor, withoutBridgeExtras, POINTER_RUNTIME_ANCHOR,
-} from '../utils/bridgeExtras.js';
-import resolveNativeImport from '../integration/resolveNativeImport.js';
-import getDependFilePath from '../integration/getDependFilePath.js';
-import { boundHeaderSpecifiers } from '../utils/boundHeaders.js';
-import { writeHeaderDts, writeSourceImportDts } from '../utils/cppDts.js';
-import { ALL_NAMES, findHeaderImportsIn } from '../utils/headerImports.js';
+} from './bridgeExtras.js';
+import { boundHeaderSpecifiers } from './boundHeaders.js';
+import { writeHeaderDts, writeSourceImportDts } from './cppDts.js';
+import { ALL_NAMES, findHeaderImportsIn } from './headerImports.js';
 import {
     buildInterfaceContent, completingIncludes, findHeaderPrelude, findIgnoredDeclarations, findSwigInlineIncludes, findSwigPreamble,
     indexTypeDefinitions, inlineIncludes, interfaceIncludes, interfaceToRetryWithoutMacros, interfaceWithAllFunctions, parseMacroDump, referencedTypeHeaders,
     selectSwigMacros,
-} from '../utils/swigInterface.js';
-import { readSwigTree, typeClosure } from '../utils/typeClosure.js';
-import writeIfChanged from '../utils/writeIfChanged.js';
-import { withDirLockSync } from '../utils/dirLock.js';
-import { sourceImportOfHeader } from '../utils/packageSourceImport.js';
-import run, { cxxPreprocessorFor } from './run.js';
-import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
+} from './swigInterface.js';
+import { readSwigTree, typeClosure } from './typeClosure.js';
 import {
     loadBridgeTools, runPreprocessor, runSwig, usesBridgeTools,
-} from '../utils/bridgeTools.js';
+} from './bridgeTools.js';
+import services from './services.js';
+import { librarySettings, projectSettings } from './settings.js';
+
+// The project's state and crossbind's steps as C++'s code reaches them: through crossbind's services, read as each
+// bridge is made.
+const state = Object.freeze({
+    get config() {
+        return services().config;
+    },
+    get cache() {
+        return services().cache;
+    },
+    get targets() {
+        return services().targets;
+    },
+});
+const saveCache = () => services().saveCache();
+const refreshPackageSources = (config) => services().refreshPackageSources(config);
+const refreshBuiltDependencies = (config) => services().refreshBuiltDependencies(config);
+const packageSourceInputsOf = (config) => services().packageSourceInputsOf(config);
+const sourceNamesOf = (config) => services().sourceNamesOf(config);
+const sourceImportOfHeader = (...args) => services().sourceImportOfHeader(...args);
+const getContentHash = (text) => services().getContentHash(text);
+const getFileHash = (file) => services().getFileHash(file);
+const resolveNativeImport = (...args) => services().resolveNativeImport(...args);
+const getDependFilePath = (...args) => services().getDependFilePath(...args);
+const writeIfChanged = (...args) => services().writeIfChanged(...args);
+const withDirLockSync = (...args) => services().withDirLockSync(...args);
+const run = (...args) => services().run(...args);
+const cxxPreprocessorFor = (target) => services().cxxPreprocessorFor(target);
+const isSourceCmakePackage = (config) => services().isSourceCmakePackage(config);
 
 // Part of every interface hash, so interfaces cached by an older generator are rebuilt.
 const INTERFACE_FORMAT = 'swig-macros-6';
@@ -79,7 +97,7 @@ function bindHeader(headerOrModuleFilePath, target, { withDependencies = true, w
     // '@scope/pkg/native/x.h'), so its own directory must reach swig's include list.
     const sourceDir = upath.dirname(interfaceFilePath);
     const allNames = wholeHeaders.some((file) => upath.resolve(file) === interfaceFilePath);
-    const moduleRegex = new RegExp(`.(${state.config.ext.module.join('|')})$`);
+    const moduleRegex = new RegExp(`.(${projectSettings().ext.module.join('|')})$`);
     const isModule = moduleRegex.test(interfaceFilePath);
     const names = bindingNames(interfaceFilePath, target, allNames);
     const plan = isModule ? null : bindingPlan(target, wholeHeaders, interfaceFilePath, names);
@@ -87,7 +105,7 @@ function bindHeader(headerOrModuleFilePath, target, { withDependencies = true, w
     if (withDependencies) warnUnimported(interfaceFilePath, names.functions);
     const interfaceFile = createInterfaceFile(interfaceFilePath, target, sourceDir, names);
     const { headerPath } = includeLocation(interfaceFilePath, target);
-    const inlined = findSwigInlineIncludes(interfaceFilePath, [state.config, ...state.config.allDependencies], headerPath);
+    const inlined = findSwigInlineIncludes(interfaceFilePath, state.config, headerPath);
     const swigView = inlined.length ? writeSwigView(interfaceFilePath, headerPath, inlined) : null;
     const sourceHash = [getFileHash(interfaceFilePath), ...packageInputsHash()].join('\n');
     // The names imported by name decide what the bridge adds to SWIG's output, so another one makes another bridge.
@@ -139,7 +157,7 @@ function packageInputsHash() {
 // A header binds the constants the app imports from it, and so the free functions of a dependency's header: the project's
 // own headers and .i modules bind every function.
 function bindingNames(headerOrModuleFilePath, target, allNames) {
-    if (new RegExp(`.(${state.config.ext.module.join('|')})$`).test(headerOrModuleFilePath)) return { constants: [], functions: ALL_NAMES, named: [] };
+    if (new RegExp(`.(${projectSettings().ext.module.join('|')})$`).test(headerOrModuleFilePath)) return { constants: [], functions: ALL_NAMES, named: [] };
     const { names, takesModule, named } = headerUse(headerOrModuleFilePath, target);
     if (allNames) return { constants: ALL_NAMES, functions: ALL_NAMES, named };
     // A package's own .i says what the header binds.
@@ -167,13 +185,12 @@ function createInterfaceFile(headerOrModuleFilePath, target, sourceDir, {
     }
     const cacheKey = tree ? `${headerOrModuleFilePath}#tree` : headerOrModuleFilePath;
     const outputName = (name) => (tree ? name.replace(/\.i$/, '.tree.i') : name);
-    const moduleRegex = new RegExp(`.(${state.config.ext.module.join('|')})$`);
+    const moduleRegex = new RegExp(`.(${projectSettings().ext.module.join('|')})$`);
     const isModule = moduleRegex.test(headerOrModuleFilePath);
     const { includeRoot, headerPath } = isModule ? {} : includeLocation(headerOrModuleFilePath, target);
-    const packages = [state.config, ...state.config.allDependencies];
-    const prelude = isModule ? [] : findHeaderPrelude(headerOrModuleFilePath, packages, headerPath);
-    const ignored = isModule ? [] : findIgnoredDeclarations(headerOrModuleFilePath, packages, headerPath);
-    const preamble = isModule ? [] : findSwigPreamble(headerOrModuleFilePath, packages, headerPath);
+    const prelude = isModule ? [] : findHeaderPrelude(headerOrModuleFilePath, state.config, headerPath);
+    const ignored = isModule ? [] : findIgnoredDeclarations(headerOrModuleFilePath, state.config, headerPath);
+    const preamble = isModule ? [] : findSwigPreamble(headerOrModuleFilePath, state.config, headerPath);
     const completing = includeRoot ? findCompletingIncludes(headerOrModuleFilePath, includeRoot, headerPath) : [];
     const filePathWithoutExt = headerOrModuleFilePath.match(/^(.*)\..+?$/)?.[1];
     const interfaceFile = !isModule && filePathWithoutExt ? `${filePathWithoutExt}.i` : null;
@@ -262,7 +279,7 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // A header is included by its path under a project header directory or a dependency's include directory; one found only
 // through its own directory has no include root to search.
 function includeLocation(headerFile, target) {
-    const projectRoot = state.config.paths.header.find((path) => headerFile.startsWith(path));
+    const projectRoot = projectSettings().header.find((path) => headerFile.startsWith(path));
     if (projectRoot) return { includeRoot: projectRoot, headerPath: headerFile.substr(projectRoot.length + 1) };
     const dependencyRoots = (state.config.dependencyParameters?.getCmakeDependsPathAndName(target).pathsOfCmakeDepends || [])
         .filter((d) => d.startsWith(state.config.paths.base));
@@ -274,7 +291,7 @@ function includeLocation(headerFile, target) {
 // the root stands for it (libpng installs its headers in include/ and include/libpng16/).
 function definitionsUnder(includeRoot) {
     if (!typeDefinitions.has(includeRoot)) {
-        const extensions = new RegExp(`\\.(${state.config.ext.header.join('|')})$`, 'i');
+        const extensions = new RegExp(`\\.(${projectSettings().ext.header.join('|')})$`, 'i');
         const files = fs.readdirSync(includeRoot, { recursive: true, withFileTypes: true })
             .filter((entry) => entry.isFile() && extensions.test(entry.name))
             .map((entry) => upath.relative(includeRoot, upath.join(entry.parentPath, entry.name)))
@@ -344,7 +361,7 @@ function swigTreeOf(headerFile, target) {
     const file = upath.resolve(headerFile);
     const sourceDir = upath.dirname(file);
     const { headerPath } = includeLocation(file, target);
-    const inlined = findSwigInlineIncludes(file, [state.config, ...state.config.allDependencies], headerPath);
+    const inlined = findSwigInlineIncludes(file, state.config, headerPath);
     const swigView = inlined.length ? writeSwigView(file, headerPath, inlined) : null;
     const interfaceFile = createInterfaceFile(file, target, sourceDir, { constants: [], functions: ALL_NAMES, named: [] }, { tree: true });
     if (!interfaceFile) return null;
@@ -385,9 +402,10 @@ const headerKey = (file) => targetNeutral(realPath(file));
 function importedHeaders(target) {
     const projectDir = state.config.paths.project;
     if (!projectDir || !fs.existsSync(projectDir)) return new Map();
-    const imports = findHeaderImportsIn(projectDir, state.config.ext.header);
+    const { ext, header } = projectSettings();
+    const imports = findHeaderImportsIn(projectDir, ext.header);
     const dependencyRoots = state.config.dependencyParameters?.getCmakeDependsPathAndName(target).pathsOfCmakeDepends ?? [];
-    const key = JSON.stringify([target.path, imports, state.config.paths.header, dependencyRoots]);
+    const key = JSON.stringify([target.path, imports, header, dependencyRoots]);
     if (!importedHeaderSets.has(key)) importedHeaderSets.set(key, resolveImportedHeaders(imports, target));
     return new Map(importedHeaderSets.get(key));
 }
@@ -432,7 +450,7 @@ const fileStamp = (file) => {
     }
 };
 
-// The dependency headers the config binds whole (export.bindings.headers) that this target's packages ship, which every
+// The dependency headers the config binds whole (cpp's bindings.headers) that this target's packages ship, which every
 // caller binding a header has to see alike.
 function configBoundHeaders(target) {
     return boundHeaderSpecifiers(state.config).map((specifier) => {
@@ -539,7 +557,7 @@ function headerUse(headerFile, target) {
     let isImported = false;
     let takesAllSymbols = false;
     let takesWhole = false;
-    for (const { importer, specifier, names: imported } of findHeaderImportsIn(projectDir, state.config.ext.header)) {
+    for (const { importer, specifier, names: imported } of findHeaderImportsIn(projectDir, projectSettings().ext.header)) {
         if (targetNeutral(realPath(resolveNativeImport(specifier, importer, target))) !== header) continue;
         if (imported === ALL_NAMES) {
             takesWhole = true;
@@ -608,11 +626,11 @@ function swigIncludePath(target, sourceDir) {
     const includePath = [
         ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/include`),
         ...state.config.allDependencies.map((d) => `${d.paths.output}/prebuilt/${target.path}/swig`),
-        ...state.config.paths.header,
+        ...projectSettings().header,
         ...allHeaders,
         // A package that ships its sources has no prebuilt include directory: the app reaches its headers through
         // the package's own CMakeLists.
-        ...state.config.allDependencies.filter(isSourceCmakePackage).flatMap((d) => d.paths.header),
+        ...state.config.allDependencies.filter(isSourceCmakePackage).flatMap((d) => librarySettings(d).header),
         ...(sourceDir ? [sourceDir] : []),
     ].filter((path) => !!path.toString()).map((path) => `-I${path}`);
     return [...new Set(includePath)];

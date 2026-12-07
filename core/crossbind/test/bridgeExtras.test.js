@@ -2,9 +2,9 @@ import { describe, test, expect } from 'vitest';
 import crypto from 'node:crypto';
 import {
     macroCall, interfaceExtras, bridgeExtras, withPointerRuntimeAnchor, withoutBridgeExtras, EXTRAS_RUNTIME, POINTER_RUNTIME_ANCHOR,
-} from '../src/utils/bridgeExtras.js';
-import { buildInterfaceContent, parseMacroDump } from '../src/utils/swigInterface.js';
-import { ALL_NAMES } from '../src/utils/headerImports.js';
+} from '../../../extensions/cpp/src/bridgeExtras.js';
+import { buildInterfaceContent, parseMacroDump } from '../../../extensions/cpp/src/swigInterface.js';
+import { ALL_NAMES } from '../../../extensions/cpp/src/headerImports.js';
 
 const macro = (line) => [...parseMacroDump(line)][0][1];
 const warning = (message) => `/tmp/crossbind/live/native/extras.h:12: ${message}`;
@@ -213,7 +213,7 @@ describe('bridgeExtras', () => {
     test('keeps the C++ runtime the bridge format names', () => {
         const hash = crypto.createHash('sha256').update(EXTRAS_RUNTIME).digest('hex').slice(0, 16);
 
-        expect(hash, 'the extras runtime changed: bump BRIDGE_FORMAT in actions/createInterface.js, then this hash').toBe('659b3bbad87b807c');
+        expect(hash, 'the extras runtime changed: bump BRIDGE_FORMAT in cpp/createInterface.js, then this hash').toBe('659b3bbad87b807c');
     });
 
     test('binds a constant SWIG left out for its cast, and not one SWIG bound', () => {

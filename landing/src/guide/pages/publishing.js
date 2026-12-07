@@ -33,8 +33,11 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
+export default {
     general: { name: 'mylib' },
+    extensions: [cpp()],
     paths: {
         config: import.meta.url,
         native: ['src/native'],
@@ -48,7 +51,7 @@ export default {
         },
         {
             type: 'p',
-            text: "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `types: true` writes one declaration file for the package's headers and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).",
+            text: "`export.libName` lists the archives the package ships, one per library (`['ssl', 'crypto']` for OpenSSL); it defaults to `general.name`. `paths.output` is the folder you publish. `cpp()` installs the package's headers beside them, and `cpp({ types: true })` writes one declaration file for them and points `package.json`'s `types` at it, so imports of `mylib/<header>.h` get types. The other `export` fields are in [Configuration](/guide/configuration/#export).",
         },
         {
             type: 'p',
@@ -57,17 +60,20 @@ export default {
 
         {
             type: 'p',
-            text: "Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, and the package each platform links, here the package itself.",
+            text: "Beside it, `crossbind.extension.js` makes the package a library apps list: its name, the contract it is written for, the package each platform links, here the package itself, and cpp, which its headers need in the apps that list it.",
         },
         {
             type: 'code',
             file: 'crossbind.extension.js',
-            code: `export default function mylib(options) {
+            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
+export default function mylib(options) {
     return {
         name: 'mylib',
         contract: 11,
         root: import.meta.dirname,
         library: { package: 'mylib' },
+        extensions: () => [cpp()],
         ...(options === undefined ? {} : { options }),
     };
 }`,
@@ -131,13 +137,22 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
         name: 'z',
         alias: { package: '@crossbind/port-zlib' },
     },
-    export: { type: 'cmake', publicHeaders: ['zlib.h'] },
+    export: { type: 'cmake' },
     paths: { config: import.meta.url, output: 'dist' },
 };`,
         },
         {
             type: 'p',
             text: "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.",
+        },
+        {
+            type: 'p',
+            text: "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).",
+        },
+        {
+            type: 'code',
+            file: 'crossbind.extension.js',
+            code: `extensions: () => [cpp({ publicHeaders: ['zlib.h'] })],`,
         },
 
         { type: 'h2', id: 'build-hooks', text: 'Wrapping an upstream project' },

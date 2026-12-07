@@ -45,7 +45,7 @@ vi.mock('../src/actions/buildDependencies.js', () => ({
         steps.push('dependencies');
     },
 }));
-vi.mock('../src/actions/createInterface.js', () => ({ default: vi.fn() }));
+vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn() }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ default: vi.fn(), getLanguageScript: vi.fn() }));
 
 const { default: rollupPlugin } = await import('../../../extensions/rollup/src/plugin.js');
@@ -76,7 +76,7 @@ describe("the Rollup plugin of a desktop app's build", () => {
     // A dependency's header lies under the include root of the target that builds it: bound for wasm, which the app does
     // not build, it was included by its file name alone.
     test("binds a header the page imports for the app's target", async () => {
-        const { default: createBridgeFile } = await import('../src/actions/createInterface.js');
+        const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
         const plugin = rollupCrossbindPlugin();
         plugin.configResolved({ base: '/', command: 'build' });
 

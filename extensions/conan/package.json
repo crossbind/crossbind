@@ -13,6 +13,9 @@
         "crossbind.extension.js",
         "src"
     ],
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "crossbind": {
         "extension": "./crossbind.extension.js"
     },

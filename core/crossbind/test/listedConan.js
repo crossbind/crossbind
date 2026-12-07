@@ -2,10 +2,10 @@ import conan from '../../../extensions/conan/crossbind.extension.js';
 import { getFilledConfig } from '../src/state/loadConfig.js';
 import { listedExtension } from '../src/utils/appExtensions.js';
 
-// conan as a project lists it, its folder under the project's base, as the graph hands it on: without what it declares
-// and the platforms it builds.
+// conan as a project lists it, its folder under the project's base, as the graph hands it on: without what it declares,
+// the extensions it brings and the platforms it builds.
 export function listedConan(base) {
-    const { packages, combine, platforms, ...listed } = conan();
+    const { packages, combine, platforms, extensions, ...listed } = conan();
     return { ...listed, root: base };
 }
 

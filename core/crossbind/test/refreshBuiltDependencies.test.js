@@ -20,14 +20,15 @@ beforeEach(() => {
     zlib = {
         general: { name: 'zlib' },
         export: { type: 'cmake' },
-        paths: { project: work, output: `${work}/dist`, cmake: CLI_CMAKE, cmakeDir: upath.dirname(CLI_CMAKE), header: `${work}/include`, native: `${work}/src` },
+        paths: { project: work, output: `${work}/dist`, cmake: CLI_CMAKE, cmakeDir: upath.dirname(CLI_CMAKE), native: `${work}/src` },
         dependencies: [],
         functions: { isEnabled: (t) => fs.existsSync(`${zlib.paths.cmakeDir}/${t.path}`) },
     };
     app = {
         export: { type: 'source' },
-        ext: { header: ['h'], source: ['cpp'] },
-        paths: { cmake: '/app/CMakeLists.txt', cmakeDir: '/app', cliCMakeListsTxt: CLI_CMAKE, header: '/app/src', native: '/app/src' },
+        ext: { source: ['cpp'] },
+        paths: { cmake: '/app/CMakeLists.txt', cmakeDir: '/app', cliCMakeListsTxt: CLI_CMAKE, native: '/app/src' },
+        extensions: [],
         dependencies: [zlib],
         allDependencies: [zlib],
     };

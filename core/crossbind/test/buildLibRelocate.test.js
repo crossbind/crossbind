@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
+import { connectCppToState } from './connectCpp.js';
 
 const TARGET = {
     path: 'linux-x64-mt-release', releasePath: 'linux-x64-mt-release', platform: 'linux', buildType: 'release',
@@ -18,6 +19,7 @@ vi.mock('../src/actions/target.js', () => ({ getBuildTargets: () => [TARGET], ge
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn(), cachedStep: vi.fn() } }));
 
 const { default: buildLib } = await import('../src/actions/buildLib.js');
+await connectCppToState();
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
 let work;
@@ -28,7 +30,7 @@ beforeEach(() => {
         general: { name: 'demo' },
         export: { type: 'cmake', libName: ['demo'] },
         paths: {
-            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, module: [], native: [], cli,
+            base: work, project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli,
         },
         dependencies: [],
         targetSpecs: [],

@@ -48,6 +48,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/typescript-config": "workspace:^",
         "@playwright/test": "^1.63.0",
         "@vitejs/plugin-vue": "^6.0.9",

@@ -380,9 +380,13 @@ export function checkedExtension(extension, root, where) {
 // extension written for any of them builds. A minor version that adds to the contract raises the newest, and a major
 // version that breaks it the oldest.
 export const OLDEST_EXTENSION_CONTRACT = 11;
-export const EXTENSION_CONTRACT = 11;
+export const EXTENSION_CONTRACT = 12;
 // What a later version than the oldest added to an extension, by its path in the extension and the version that did.
-const ADDED_IN = {};
+// Version 12 gave a language what C and C++'s headers take: a bridge of a file, which the Bridge lib compiles, and the
+// folders of a config's headers.
+const BRIDGE_MEMBERS = ['kindOf', 'bind', 'projectFiles', 'boundFiles', 'bindImports', 'importedNames', 'packageTypes', 'classes', 'aliases',
+    'prebuiltDir', 'headers', 'shippedFiles'];
+const ADDED_IN = Object.fromEntries(BRIDGE_MEMBERS.map((member) => [`language.${member}`, 12]));
 const valueAt = (extension, key) => key.split('.').reduce((value, part) => (isObject(value) ? value[part] : undefined), extension);
 
 // The contract an extension is written for, or the several it is written for alike, is one this crossbind takes: one

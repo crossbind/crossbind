@@ -45,7 +45,8 @@
         "@crossbind/port-lerc-linux": "workspace:^",
         "@crossbind/port-lerc-linuxmusl": "workspace:^",
         "@crossbind/port-lerc-win32": "workspace:^",
-        "@crossbind/port-lerc": "workspace:^"
+        "@crossbind/port-lerc": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "lerc",

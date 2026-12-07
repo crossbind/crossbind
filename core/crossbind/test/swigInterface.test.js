@@ -1,71 +1,86 @@
 import { describe, test, expect } from 'vitest';
+import upath from 'upath';
 import {
     buildInterfaceContent, completingIncludes, findHeaderPrelude, findIgnoredDeclarations, findSwigInlineIncludes, findSwigPreamble,
     indexTypeDefinitions, inlineIncludes, interfaceToRetryWithoutMacros, interfaceWithAllFunctions, parseMacroDump, referencedTypeHeaders, selectSwigMacros, withoutSwigMacros,
     declaresAtFileScope,
-} from '../src/utils/swigInterface.js';
-import { ALL_NAMES } from '../src/utils/headerImports.js';
+} from '../../../extensions/cpp/src/swigInterface.js';
+import { ALL_NAMES } from '../../../extensions/cpp/src/headerImports.js';
+
+// A project as loadConfig gives it: its dependencies, and what each cpp({ ... }) gives, the project's own and those of
+// the libraries' descriptors.
+const APP = { paths: { project: '/work/app', output: '/work/app/dist', native: ['/work/app/src/native'] } };
+const projectOf = (dependencies, cpp, root = APP) => ({ ...root, allDependencies: dependencies, declaredOptions: { cpp } });
+const libraryOf = (name, project) => ({ general: { extension: name }, paths: { project, output: `${project}/dist` } });
+const declared = (via, options) => ({ via, isRoot: false, dir: `/work/ports/${via}`, options });
 
 describe('header-specific prelude', () => {
-    const gdal = {
-        paths: { project: '/work/ports/gdal/wasm', output: '/work/ports/gdal/wasm/dist' },
-        export: { headerPrelude: { '*': ['cpl_port.h'], 'gdal_multidim.h': ['gdal_rat.h'] } },
-    };
+    const gdal = libraryOf('gdal', '/work/ports/gdal/wasm');
+    const project = projectOf([gdal], [declared('gdal', { headerPrelude: { '*': ['cpl_port.h'], 'gdal_multidim.h': ['gdal_rat.h'] } })]);
     const include = '/work/ports/gdal/wasm/dist/prebuilt/wasm-wasm32-st-release/include';
 
     test('adds the entries listed for the imported header to the package-wide ones', () => {
-        expect(findHeaderPrelude(`${include}/gdal_multidim.h`, [gdal], 'gdal_multidim.h')).toEqual(['cpl_port.h', 'gdal_rat.h']);
+        expect(findHeaderPrelude(`${include}/gdal_multidim.h`, project, 'gdal_multidim.h')).toEqual(['cpl_port.h', 'gdal_rat.h']);
     });
 
     test('gives every other header only the package-wide entries', () => {
-        expect(findHeaderPrelude(`${include}/gdal_priv.h`, [gdal], 'gdal_priv.h')).toEqual(['cpl_port.h']);
+        expect(findHeaderPrelude(`${include}/gdal_priv.h`, project, 'gdal_priv.h')).toEqual(['cpl_port.h']);
     });
 });
 
 describe('findIgnoredDeclarations', () => {
-    const gdal = {
-        paths: { project: '/work/ports/gdal/wasm', output: '/work/ports/gdal/wasm/dist' },
-        export: { headerPrelude: ['cpl_port.h'], ignoredDeclarations: { 'vrtdataset.h': ['VRTAverageFilteredSource'] } },
-    };
+    const gdal = libraryOf('gdal', '/work/ports/gdal/wasm');
+    const projectGiving = (options) => projectOf([gdal], [declared('gdal', options)]);
+    const project = projectGiving({ headerPrelude: ['cpl_port.h'], ignoredDeclarations: { 'vrtdataset.h': ['VRTAverageFilteredSource'] } });
     const include = '/work/ports/gdal/wasm/dist/prebuilt/wasm-wasm32-st-release/include';
 
     test('returns the declarations listed for the imported header, apart from its prelude', () => {
-        expect(findIgnoredDeclarations(`${include}/vrtdataset.h`, [gdal], 'vrtdataset.h')).toEqual(['VRTAverageFilteredSource']);
-        expect(findHeaderPrelude(`${include}/vrtdataset.h`, [gdal], 'vrtdataset.h')).toEqual(['cpl_port.h']);
+        expect(findIgnoredDeclarations(`${include}/vrtdataset.h`, project, 'vrtdataset.h')).toEqual(['VRTAverageFilteredSource']);
+        expect(findHeaderPrelude(`${include}/vrtdataset.h`, project, 'vrtdataset.h')).toEqual(['cpl_port.h']);
     });
 
     test('ignores nothing in the other headers of the package', () => {
-        expect(findIgnoredDeclarations(`${include}/gdal_priv.h`, [gdal], 'gdal_priv.h')).toEqual([]);
+        expect(findIgnoredDeclarations(`${include}/gdal_priv.h`, project, 'gdal_priv.h')).toEqual([]);
     });
 
     test('applies a list to every header of the package', () => {
-        const legacy = { ...gdal, export: { ignoredDeclarations: ['LegacyOnly'] } };
-        expect(findIgnoredDeclarations(`${include}/gdal_priv.h`, [legacy], 'gdal_priv.h')).toEqual(['LegacyOnly']);
+        const legacy = projectGiving({ ignoredDeclarations: ['LegacyOnly'] });
+        expect(findIgnoredDeclarations(`${include}/gdal_priv.h`, legacy, 'gdal_priv.h')).toEqual(['LegacyOnly']);
     });
 
     // GDAL hides its C SRS API behind `#ifndef SWIG`, written for its own bindings.
     test('returns the SWIG lines a package puts before one header', () => {
-        const srs = { ...gdal, export: { swigPreamble: { 'ogr_srs_api.h': ['#undef SWIG'] } } };
-        expect(findSwigPreamble(`${include}/ogr_srs_api.h`, [srs], 'ogr_srs_api.h')).toEqual(['#undef SWIG']);
-        expect(findSwigPreamble(`${include}/gdal.h`, [srs], 'gdal.h')).toEqual([]);
+        const srs = projectGiving({ swigPreamble: { 'ogr_srs_api.h': ['#undef SWIG'] } });
+        expect(findSwigPreamble(`${include}/ogr_srs_api.h`, srs, 'ogr_srs_api.h')).toEqual(['#undef SWIG']);
+        expect(findSwigPreamble(`${include}/gdal.h`, srs, 'gdal.h')).toEqual([]);
     });
 
     // libgeotiff fills geokey_t from geokeys.inc, included inside the enum body.
     test('returns the includes a package has SWIG read inlined in one header', () => {
-        const geotiff = { ...gdal, export: { swigInlineIncludes: { 'geokeys.h': ['geokeys.inc'] } } };
-        expect(findSwigInlineIncludes(`${include}/geokeys.h`, [geotiff], 'geokeys.h')).toEqual(['geokeys.inc']);
-        expect(findSwigInlineIncludes(`${include}/geotiff.h`, [geotiff], 'geotiff.h')).toEqual([]);
+        const geotiff = projectGiving({ swigInlineIncludes: { 'geokeys.h': ['geokeys.inc'] } });
+        expect(findSwigInlineIncludes(`${include}/geokeys.h`, geotiff, 'geokeys.h')).toEqual(['geokeys.inc']);
+        expect(findSwigInlineIncludes(`${include}/geotiff.h`, geotiff, 'geotiff.h')).toEqual([]);
     });
 
-    test('a project owns the headers it lists under paths.header, wherever they live', () => {
+    test("a library's settings reach none of the project's headers", () => {
+        expect(findIgnoredDeclarations('/work/app/src/native/vrtdataset.h', project, 'vrtdataset.h')).toEqual([]);
+    });
+
+    test("a project owns the headers it lists under cpp's paths.header, wherever they live", () => {
         // The conformance kit's headers sit in a sibling workspace package that the leg bridges.
-        const leg = {
-            paths: { project: '/work/e2e/backend-nodejs', output: '/work/e2e/backend-nodejs/dist', header: ['/work/e2e/backend-nodejs/src/native', '/work/e2e/conformance/native'] },
-            export: { headerPrelude: { 'confprelude.h': ['confpreludedeps.h'] }, ignoredDeclarations: { 'conftypes.h': ['confTypeDeclaredOnly'] } },
+        // Its folders resolve as the host's absolute paths do: on Windows, with the drive.
+        const dir = upath.resolve('/work/e2e/backend-nodejs');
+        const kit = upath.resolve('/work/e2e/conformance/native');
+        const leg = { paths: { project: dir, output: `${dir}/dist`, native: [`${dir}/src/native`] } };
+        const options = {
+            paths: { header: ['src/native', '../conformance/native'] },
+            headerPrelude: { 'confprelude.h': ['confpreludedeps.h'] },
+            ignoredDeclarations: { 'conftypes.h': ['confTypeDeclaredOnly'] },
         };
-        expect(findHeaderPrelude('/work/e2e/conformance/native/confprelude.h', [leg], 'confprelude.h')).toEqual(['confpreludedeps.h']);
-        expect(findIgnoredDeclarations('/work/e2e/conformance/native/conftypes.h', [leg], 'conftypes.h')).toEqual(['confTypeDeclaredOnly']);
-        expect(findIgnoredDeclarations('/work/e2e/conformance/native/confprelude.h', [leg], 'confprelude.h')).toEqual([]);
+        const project = projectOf([], [{ via: 'crossbind.config.js', isRoot: true, dir, options }], leg);
+        expect(findHeaderPrelude(`${kit}/confprelude.h`, project, 'confprelude.h')).toEqual(['confpreludedeps.h']);
+        expect(findIgnoredDeclarations(`${kit}/conftypes.h`, project, 'conftypes.h')).toEqual(['confTypeDeclaredOnly']);
+        expect(findIgnoredDeclarations(`${kit}/confprelude.h`, project, 'confprelude.h')).toEqual([]);
     });
 });
 
@@ -525,39 +540,33 @@ describe('selectSwigMacros', () => {
 });
 
 describe('findHeaderPrelude', () => {
-    const app = { paths: { project: '/work/app', output: '/work/app/dist' }, export: {} };
-    const sqlite = { paths: { project: '/work/ports/sqlite3/wasm', output: '/work/ports/sqlite3/wasm/dist' }, export: {} };
-    const spatialite = {
-        paths: { project: '/work/ports/spatialite/wasm', output: '/work/ports/spatialite/wasm/dist' },
-        export: { headerPrelude: ['sqlite3.h', 'spatialite/gaiageo.h'] },
-    };
+    const sqlite = libraryOf('sqlite3', '/work/ports/sqlite3/wasm');
+    const spatialite = libraryOf('spatialite', '/work/ports/spatialite/wasm');
+    const project = projectOf([sqlite, spatialite], [declared('spatialite', { headerPrelude: ['sqlite3.h', 'spatialite/gaiageo.h'] })]);
 
     test('returns the prelude of the package that ships the header', () => {
         const header = '/work/ports/spatialite/wasm/dist/prebuilt/wasm-wasm32-st-release/include/spatialite/gaiaaux.h';
-        expect(findHeaderPrelude(header, [app, sqlite, spatialite])).toEqual(['sqlite3.h', 'spatialite/gaiageo.h']);
+        expect(findHeaderPrelude(header, project)).toEqual(['sqlite3.h', 'spatialite/gaiageo.h']);
     });
 
     test('returns an empty prelude when the owning package declares none', () => {
         const header = '/work/ports/sqlite3/wasm/dist/prebuilt/wasm-wasm32-st-release/include/sqlite3.h';
-        expect(findHeaderPrelude(header, [app, sqlite, spatialite])).toEqual([]);
+        expect(findHeaderPrelude(header, project)).toEqual([]);
     });
 
     test('returns an empty prelude for headers outside every package', () => {
-        expect(findHeaderPrelude('/elsewhere/include/other.h', [app, sqlite, spatialite])).toEqual([]);
+        expect(findHeaderPrelude('/elsewhere/include/other.h', project)).toEqual([]);
     });
 
     test('does not treat a sibling directory that shares a name prefix as the owner', () => {
         const header = '/work/ports/spatialite/wasm-fork/dist/prebuilt/wasm-wasm32-st-release/include/spatialite/gaiaaux.h';
-        expect(findHeaderPrelude(header, [app, sqlite, spatialite])).toEqual([]);
+        expect(findHeaderPrelude(header, project)).toEqual([]);
     });
 
     test('prefers the deepest owner when a package lives inside the project', () => {
-        const nested = {
-            paths: { project: '/work/app/node_modules/pkg', output: '/work/app/node_modules/pkg/dist' },
-            export: { headerPrelude: ['pre.h'] },
-        };
+        const nested = libraryOf('pkg', '/work/app/node_modules/pkg');
         const header = '/work/app/node_modules/pkg/dist/prebuilt/wasm-wasm32-st-release/include/lib.h';
-        expect(findHeaderPrelude(header, [app, nested])).toEqual(['pre.h']);
+        expect(findHeaderPrelude(header, projectOf([nested], [declared('pkg', { headerPrelude: ['pre.h'] })]))).toEqual(['pre.h']);
     });
 });
 

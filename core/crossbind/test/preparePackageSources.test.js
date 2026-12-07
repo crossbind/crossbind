@@ -14,7 +14,7 @@ vi.mock('../src/actions/createXCFramework.js', () => ({ default: vi.fn() }));
 const { default: preparePackageSources } = await import('../src/actions/preparePackageSources.js');
 const { default: installPackageSources } = await import('../src/utils/packageSourceInstall.js');
 const { default: createXCFramework } = await import('../src/actions/createXCFramework.js');
-const { nodeBridgeTarget } = await import('../src/utils/boundHeaders.js');
+const { nodeBridgeTarget } = await import('../src/utils/bridgeTargets.js');
 
 const target = (platform, arch, runtime, buildType = 'release') => ({
     platform, arch, runtime, buildType, path: `${platform}-${arch}-${runtime}-${buildType}`, releasePath: `${platform}-${arch}-${runtime}-release`,

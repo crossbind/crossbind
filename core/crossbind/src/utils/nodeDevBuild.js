@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import loadJson from './loadJson.js';
 import { computeInputStamp } from './inputStamp.js';
-import { findHeaderImportsIn } from './headerImports.js';
-import { languageFileEndings } from './languages.js';
+import { languageFileEndings, languages } from './languages.js';
 import { findNativeImportsIn, nativeSpecifierTest } from './nativeImports.js';
 import { importSchemesOf } from './packageSources.js';
 
@@ -51,9 +50,9 @@ export function devFormatOf(project) {
 export function nativeInputsFingerprint(config) {
     const { project, native, header, module: modules } = config.paths;
     const relativeTo = (importer) => upath.relative(project, importer);
-    const imports = findNativeImportsIn(project, nativeSpecifierTest(config.ext, importSchemesOf(config)))
+    const imports = findNativeImportsIn(project, nativeSpecifierTest(importSchemesOf(config)))
         .map(({ importer, specifier }) => ({ importer: relativeTo(importer), specifier }));
-    const names = findHeaderImportsIn(project, config.ext.header)
+    const names = languages().flatMap((language) => language.importedNames(project))
         .map(({ importer, specifier, names: taken }) => JSON.stringify([relativeTo(importer), specifier, taken]));
     const importedFiles = imports.filter(({ specifier }) => specifier.startsWith('.'))
         .map(({ importer, specifier }) => upath.resolve(project, upath.dirname(importer), specifier));
@@ -62,7 +61,7 @@ export function nativeInputsFingerprint(config) {
     const salt = JSON.stringify({ imports: imports.map((entry) => JSON.stringify(entry)).sort(), names: names.sort() });
     return computeInputStamp(
         [...native, ...header, ...modules],
-        [...config.ext.header, ...config.ext.source, ...config.ext.module, ...languageFileEndings()],
+        [...config.ext.source, ...languageFileEndings()],
         [...projectFiles, ...importedFiles],
         salt,
     );

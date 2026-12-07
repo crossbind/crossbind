@@ -45,7 +45,8 @@
         "@crossbind/port-tiff-linux": "workspace:^",
         "@crossbind/port-tiff-linuxmusl": "workspace:^",
         "@crossbind/port-tiff-win32": "workspace:^",
-        "@crossbind/port-tiff": "workspace:^"
+        "@crossbind/port-tiff": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "tiff",

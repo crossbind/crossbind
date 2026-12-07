@@ -29,7 +29,7 @@
     {
       "source": "docs/api/build-state.md",
       "output": "api/build-state.md",
-      "sha256": "8c953cea96a1727efc169e4705dac09759f3da922bf2e1961232cdf3ca30ed43"
+      "sha256": "6455922d56ebb0bf8e98fc4c94515a6169696753c8154ba661056640076b8eb7"
     },
     {
       "source": "docs/api/conan.md",
@@ -39,7 +39,7 @@
     {
       "source": "docs/api/cpp-binding-rules.md",
       "output": "api/cpp-binding-rules.md",
-      "sha256": "f3d5d4685860ae53a2ba55370b8c8a977fc9f55b0a73811ccfd7f23dbff2de8a"
+      "sha256": "7b518f2848287c26465c9d541668b0d29f1474d96b37a92f83a2e238f86a9e60"
     },
     {
       "source": "docs/api/crossbind-build.md",
@@ -49,12 +49,12 @@
     {
       "source": "docs/api/crossbind-config.md",
       "output": "api/crossbind-config.md",
-      "sha256": "e79eb1f7f29b2fcfe50f6d895fa47c455f2bccf16c9392cf47d6a3f3cf4271b3"
+      "sha256": "245329354c980fef28652c73c9880961ed7f97f8b3145da348a993faa692ad22"
     },
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "0b4e67cc30ada3fe840a6d280cc2e31c8150b128a4b87407760921070f7813bd"
+      "sha256": "340fc2f4039ed637e8cd4be4075faea82d382751ae27017a968f2f0b282bccc3"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -99,7 +99,7 @@
     {
       "source": "docs/api/swig-escape.md",
       "output": "api/swig-escape.md",
-      "sha256": "cc12a66dc94a297f3783695e58aca89e6714434c2e81c3087a44e03d09dbb96a"
+      "sha256": "c4c67c4886cbac16cd3ecb680dbd1b447cac24e03b9fba483e5dab65782c85eb"
     },
     {
       "source": "docs/api/threading.md",
