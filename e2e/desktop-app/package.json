@@ -19,6 +19,7 @@
         "@crossbind/extension-activities": "workspace:^",
         "@crossbind/extension-cargo": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/extension-instance": "workspace:^",
         "@crossbind/extension-shell": "workspace:^",
         "@crossbind/extension-shortcuts": "workspace:^",
@@ -26,7 +27,6 @@
     },
     "devDependencies": {
         "@crossbind/core-app-host": "workspace:^",
-        "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"
     }

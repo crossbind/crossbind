@@ -53,7 +53,7 @@ fs.writeFileSync(path.join(CONTEXT, 'Dockerfile'), dockerfile);
 fs.cpSync(path.join(PACKAGE_DIR, 'compiler'), path.join(CONTEXT, 'compiler'), { recursive: true });
 // Both unpacked here, so the image build fetches nothing and runs no install script.
 deployCli(CLI_CONTEXT, IMAGE_PLATFORMS);
-packModules(MODULES_CONTEXT);
+packModules(MODULES_CONTEXT, { platforms: IMAGE_PLATFORMS });
 
 const hash = crypto.createHash('sha256');
 filesBelow(CONTEXT).forEach((file) => hash.update(path.relative(CONTEXT, file)).update(fs.readFileSync(file)));

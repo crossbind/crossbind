@@ -1,3 +1,4 @@
+import upath from 'upath';
 import { inWords } from './extensionGraph.js';
 import logger from './logger.js';
 
@@ -48,6 +49,6 @@ export function declaredOptions(nodes) {
     const byName = new Map();
     nodes.filter(({ descriptor }) => !descriptor.library && descriptor.options !== undefined).forEach(({
         descriptor, via, isRoot, fromDir,
-    }) => byName.set(descriptor.name, [...(byName.get(descriptor.name) ?? []), { via, isRoot, dir: fromDir, options: descriptor.options }]));
+    }) => byName.set(descriptor.name, [...(byName.get(descriptor.name) ?? []), { via, isRoot, dir: upath.normalize(fromDir), options: descriptor.options }]));
     return Object.fromEntries(byName);
 }
