@@ -245,7 +245,6 @@ function writeLibrary(
         headers = "export { Demo_version } from '@crossbind/port-demo/demo.h';\n",
         indexHtml = "initNative({ path: './dist' })",
         config = null,
-        overrides = null,
     } = {},
 ) {
     const library = path.join(demos, 'lib-demo');
@@ -288,7 +287,6 @@ function writeLibrary(
     if (headers !== null) fs.writeFileSync(path.join(library, 'direct', 'src', 'headers.js'), headers);
     if (indexHtml !== null) fs.writeFileSync(path.join(library, 'direct', 'index.html'), `<script type="module">${indexHtml}</script>\n`);
     if (config !== null) fs.writeFileSync(path.join(library, 'direct', 'crossbind.config.js'), config);
-    if (overrides !== null) fs.writeFileSync(path.join(library, 'direct', 'crossbind.overrides.js'), overrides);
 }
 
 async function withLibrary(options, run) {
@@ -398,9 +396,9 @@ test('an init option is shared by the module and booted the same way by its self
     );
 });
 
-test('a JavaScript-only build that needs more than its dependency publishes its config for the page', async () => {
+test('a JavaScript-only build that needs more than its library publishes its config for the page', async () => {
     const plain =
-        "import demoWasm from '@crossbind/port-demo-wasm/crossbind.config.js';\n\nexport default { general: { name: 'demodirect' }, dependencies: [demoWasm], paths: { config: import.meta.url } };\n";
+        "import demo from '@crossbind/port-demo/crossbind.extension.js';\n\nexport default { general: { name: 'demodirect' }, extensions: [demo()], paths: { config: import.meta.url } };\n";
     await withLibrary({ config: plain }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, []);
@@ -413,12 +411,12 @@ test('a JavaScript-only build that needs more than its dependency publishes its 
     });
 });
 
-test('an overrides file the JavaScript-only build needs is published beside its config', async () => {
-    const plain = 'export default { dependencies: [demoWasm] };\n';
-    const overrides = "// demo.h declares a function the prebuilt library leaves out.\nexport default [{ replace: 'demo' }];\n";
-    await withLibrary({ config: plain, overrides }, async (demos) => {
+test('a JavaScript-only build that leaves libraries out publishes its config for the page', async () => {
+    const leaner =
+        "import demo from '@crossbind/port-demo/crossbind.extension.js';\n\nexport default {\n    extensions: [demo()],\n    // No example calls zlib.\n    without: ['zlib'],\n};\n";
+    await withLibrary({ config: leaner }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
-        assert.deepEqual(demo.direct.config, [{ file: 'crossbind.overrides.js', code: overrides.trimEnd() }]);
+        assert.deepEqual(demo.direct.config, [{ file: 'crossbind.config.js', code: leaner.trimEnd() }]);
     });
 });
 

@@ -6,6 +6,7 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
+        "@crossbind/port-curl": "beta",
         "@crossbind/port-curl-wasi": "beta"
     },
     "devDependencies": {

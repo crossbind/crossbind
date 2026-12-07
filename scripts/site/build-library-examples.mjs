@@ -278,14 +278,11 @@ function checkSelfCheckBoot(directory, demo, init) {
     if (!init && page.includes('useWorker')) throw new Error(`${demo}: index.html sets useWorker, but no example asks the page to.`);
 }
 
-// A JavaScript-only build that needs more than its dependency (a declaration the port cannot
-// link, say) shows that configuration on the page, since a visitor copying the examples needs it
-// too: crossbind.config.js when it sets more than the usual keys, and any crossbind.overrides.js.
-const EXTRA_CONFIG = /\b(export|targetSpecs|extensions|build|functions)\s*:/;
-const CONFIG_FILES = [
-    { file: 'crossbind.config.js', shown: (code) => EXTRA_CONFIG.test(code) },
-    { file: 'crossbind.overrides.js', shown: () => true },
-];
+// A JavaScript-only build that needs more than its library (a declaration the port cannot link,
+// say, or libraries left out) shows that configuration on the page, since a visitor copying the
+// examples needs it too: crossbind.config.js when it sets more than the usual keys.
+const EXTRA_CONFIG = /\b(export|targetSpecs|without|overrides|build|functions)\s*:/;
+const CONFIG_FILES = [{ file: 'crossbind.config.js', shown: (code) => EXTRA_CONFIG.test(code) }];
 
 const directConfig = (directory) =>
     CONFIG_FILES.map(({ file, shown }) => ({ file, full: path.join(directory, 'direct', file), shown }))

@@ -1,7 +1,7 @@
-import zlibWasi from '@crossbind/port-zlib-wasi/crossbind.config.js';
+import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 
 export default {
     general: { name: 'zlib-tool' },
-    dependencies: [zlibWasi],
+    extensions: [zlib()],
     paths: { config: import.meta.url },
 };

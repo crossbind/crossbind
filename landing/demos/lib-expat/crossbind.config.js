@@ -1,7 +1,7 @@
-import expatWasm from '@crossbind/port-expat-wasm/crossbind.config.js';
+import expat from '@crossbind/port-expat/crossbind.extension.js';
 
 export default {
     general: { name: 'expatapps' },
-    dependencies: [expatWasm],
+    extensions: [expat()],
     paths: { config: import.meta.url },
 };

@@ -1,7 +1,7 @@
-import tiffWasm from '@crossbind/port-tiff-wasm/crossbind.config.js';
+import tiff from '@crossbind/port-tiff/crossbind.extension.js';
 
 export default {
     general: { name: 'tiffapps' },
-    dependencies: [tiffWasm],
+    extensions: [tiff()],
     paths: { config: import.meta.url },
 };

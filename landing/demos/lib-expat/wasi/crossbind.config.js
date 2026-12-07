@@ -1,7 +1,7 @@
-import expatWasi from '@crossbind/port-expat-wasi/crossbind.config.js';
+import expat from '@crossbind/port-expat/crossbind.extension.js';
 
 export default {
     general: { name: 'xml-stats' },
-    dependencies: [expatWasi],
+    extensions: [expat()],
     paths: { config: import.meta.url },
 };

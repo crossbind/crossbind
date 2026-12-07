@@ -6,6 +6,7 @@
         "build": "crossbind build -p wasm -a wasm32 -r st -e browser -b release"
     },
     "dependencies": {
+        "@crossbind/port-spatialite": "beta",
         "@crossbind/port-spatialite-wasm": "beta"
     },
     "devDependencies": {

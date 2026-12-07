@@ -1,7 +1,7 @@
-import geosWasm from '@crossbind/port-geos-wasm/crossbind.config.js';
+import geos from '@crossbind/port-geos/crossbind.extension.js';
 
 export default {
     general: { name: 'geosapps' },
-    dependencies: [geosWasm],
+    extensions: [geos()],
     paths: { config: import.meta.url },
 };

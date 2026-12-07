@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "dependencies": {
+        "@crossbind/port-geos": "beta",
         "@crossbind/port-geos-wasm": "beta"
     },
     "devDependencies": {

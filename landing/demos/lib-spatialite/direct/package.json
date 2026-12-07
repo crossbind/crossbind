@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "dependencies": {
+        "@crossbind/port-spatialite": "beta",
         "@crossbind/port-spatialite-wasm": "beta",
         "@crossbind/port-sqlite3-wasm": "beta"
     },

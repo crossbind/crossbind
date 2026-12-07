@@ -1,8 +1,8 @@
-import jpegturboWasm from '@crossbind/port-jpegturbo-wasm/crossbind.config.js';
+import jpegturbo from '@crossbind/port-jpegturbo/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
     general: { name: 'jpegturbodirect' },
-    dependencies: [jpegturboWasm],
+    extensions: [jpegturbo()],
     paths: { config: import.meta.url },
 };

@@ -1,7 +1,7 @@
-import zlibWasm from '@crossbind/port-zlib-wasm/crossbind.config.js';
+import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 
 export default {
     general: { name: 'zlibapps' },
-    dependencies: [zlibWasm],
+    extensions: [zlib()],
     paths: { config: import.meta.url },
 };
