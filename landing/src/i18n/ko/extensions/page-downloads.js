@@ -5,8 +5,8 @@ export default {
         '페이지의 다운로드가 저장되는 곳. macOS, iOS, Android에서는 묻고, Linux에서는 다운로드 폴더에 저장합니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     'What it does': '하는 일',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         '`download` 속성이 있는 링크처럼 페이지가 시작한 다운로드는 저장할 곳을 묻습니다. macOS에서는 저장 패널로, iOS에서는 시스템의 내보내기 시트로, Android에서는 저장 선택기로 묻습니다. Linux에서는 사용자의 다운로드 폴더에 저장됩니다.',

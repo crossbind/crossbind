@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 let home;
 vi.mock('node:os', async (importOriginal) => {
     const real = await importOriginal();
-    return { ...real, default: { ...real, homedir: () => home } };
+    // Modules read it as they load, before a test sets one.
+    return { ...real, default: { ...real, homedir: () => home ?? real.homedir() } };
 });
 // docker runs keytool, which makes the keystore it is asked for, or opens one with the password it was made with.
 const calls = [];
@@ -22,7 +23,7 @@ const spawnSync = vi.fn((program, args, options) => {
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 vi.mock('../src/utils/pullDockerImage.js', () => ({ default: vi.fn(), getDockerImage: () => 'android-app-image' }));
 vi.mock('../src/utils/getOsUserAndGroupId.js', () => ({ default: () => '1000:1000' }));
-vi.mock('../src/state/index.js', () => ({ default: { config: { paths: {}, system: {} } } }));
+vi.mock('../src/state/index.js', () => ({ default: { config: { paths: {}, system: {} }, targets: [] } }));
 const keychain = { kept: new Map(), has: true };
 vi.mock('../src/utils/keychain.js', () => ({
     hasKeychain: () => keychain.has,
@@ -36,7 +37,7 @@ vi.mock('../src/utils/ask.js', () => ({
     askHidden: async () => terminal.hidden.shift(),
 }));
 
-const { makeUploadKey, showUploadKeyPassword, uploadKeyFile, useUploadKey } = await import('../src/actions/uploadKey.js');
+const { makeUploadKey, showUploadKeyPassword, uploadKeyFile, useUploadKey } = await import('../../../extensions/app/src/actions/uploadKey.js');
 
 let printed;
 const systemConfig = () => JSON.parse(fs.readFileSync(upath.join(home, '.crossbind', 'config.json'), 'utf8'));

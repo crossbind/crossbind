@@ -15,6 +15,9 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         "Bir masaüstü uygulamasının yükleyicilerini ve güncellemesini bir GitHub release'ine koyar",
     'Installers and updates': 'Yükleyiciler ve güncellemeler',
+    'App host': "Uygulama host'u",
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        "Bir projeyi macOS, Linux, Windows, iOS ve Android'de bir uygulama yapan uygulama host'u",
     'A macOS disk image, which is also what Apple notarizes': "Bir macOS disk imajı; Apple'ın notarize ettiği de budur",
     'A Windows setup program, which a Windows app updates itself from':
         'Bir Windows kurulum programı; Windows uygulaması kendini ondan günceller',

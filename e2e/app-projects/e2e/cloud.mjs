@@ -90,7 +90,7 @@ function answerFile(asked, answer, body, path) {
 }
 
 // What a check of a session answers: the protocol, the session in base64url, and the key's proof over both and the
-// challenge, as crossbind app preview's dev server answers it (core/crossbind/src/utils/previewSession.js).
+// challenge, as crossbind app preview's dev server answers it (extensions/app/src/utils/previewSession.js).
 export function sessionAnswer({ key, protocol, challenge, session, sent = Buffer.from(JSON.stringify(session)).toString('base64url') }) {
     return { protocol, session: sent, proof: proofOf(key, protocol, challenge, sent) };
 }

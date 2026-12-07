@@ -9,22 +9,26 @@ import { msg } from '../i18n/index.js';
 import { systemWordsOf } from '../components/systemWords.js';
 
 // The SQLite demo's page as an app, two ways: what to ask an agent, and what it writes. Every key, command and file
-// name is docs/api/app.md's: app.name titles the window and the menu bar, general.name names what a build writes.
+// name is docs/api/app.md's: app({ name }) titles the window and the menu bar, general.name names what a build writes.
 const APP_NAME = 'Catalog';
 
-const CONFIG = `export default {
+const CONFIG = `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     general: { name: 'catalog' },
     paths: { config: import.meta.url },
-    app: {
-        name: '${APP_NAME}',
-        icon: 'icon.png',
-        category: 'developer-tools',
-        window: { width: 1024, height: 768 },
-    },
+    extensions: [
+        app({
+            name: '${APP_NAME}',
+            icon: 'icon.png',
+            category: 'developer-tools',
+            window: { width: 1024, height: 768 },
+        }),
+    ],
 };`;
 
 const STEPS = Object.freeze([
-    { commands: ['npm install -D @crossbind/core-app-host@beta'] },
+    { commands: ['npm install -D @crossbind/extension-app@beta'] },
     { comment: 'Open it on this machine', commands: ['npx crossbind app dev'] },
     { comment: 'Open it in the iOS Simulator', commands: ['npx crossbind app dev -p ios'] },
     { comment: 'Open it on an Android phone or emulator', commands: ['npx crossbind app dev -p android'] },

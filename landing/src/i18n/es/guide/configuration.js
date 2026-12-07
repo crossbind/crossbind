@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Su uso más común, incluir archivos de datos, tiene su propia página: [Archivos de datos](/guide/assets/).',
     App: 'App',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` describe una app (`target: { runtimeEnv: 'app' }`): su nombre, id, icono y ventana, los enlaces que la abren y los motivos que da para los dispositivos. [Apps](/guide/apps/#config) enumera cada clave. `extensions` enumera también las extensiones de la app, cada una llamada con sus opciones, como `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` en `extensions` describe una app (`target: { runtimeEnv: 'app' }`) con sus opciones: su nombre, id, icono y ventana, los enlaces que la abren y los motivos que da para los dispositivos. [Apps](/guide/apps/#config) enumera cada opción. `extensions` enumera también las demás extensiones de la app, cada una llamada con sus opciones, como `updater({ url, publicKey })`.",
     Export: 'Exportación',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` solo importa cuando publicas un paquete: describe lo que reciben quienes lo usan.',

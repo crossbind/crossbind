@@ -6,7 +6,7 @@ on:
             - main
         paths:
             - core/crossbind/**
-            - core/app-host/**
+            - extensions/app/**
             - core/embind-jsi/**
             - core/store-kit/**
             - extensions/**
@@ -19,7 +19,7 @@ on:
             - main
         paths:
             - core/crossbind/**
-            - core/app-host/**
+            - extensions/app/**
             - core/embind-jsi/**
             - core/store-kit/**
             - extensions/**

@@ -7,15 +7,15 @@ export default {
         'crossbind baut eine Seite und den nativen Code, den sie importiert, zu einer App für macOS, Linux, Windows, iOS und Android. Die Seite läuft in der Webview des Systems; C++ und Rust laufen nativ im eigenen Prozess der App, ohne Node.js und ohne eigene Browser-Engine.',
     Setup: 'Einrichtung',
     'Start from the template:': 'Beginne mit der Vorlage:',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        'Oder installiere in einem bestehenden Projekt den App-Host und setze die Laufzeitumgebung auf `app`:',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'Die Konfiguration des Tools enthält [`crossbind()`](/guide/bundler-plugins/), wie für den Browser, und `crossbind app` führt dieses Tool aus: Vite, Rsbuild, Rspack, webpack, Next.js (seinen statischen Export), Rollup oder Rolldown. Ein esbuild- oder Bun-Skript, das keine Konfigurationsdatei zeigt, läuft so, wie `app.build` in `crossbind.config.js` es nennt. C++ gehört in `src/native`, und die Seite importiert seine Header-Dateien wie eine Webseite:',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        'Oder installiere in einem bestehenden Projekt den App-Host, liste ihn als `app()` in `extensions` und setze die Laufzeitumgebung auf `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'Die Konfiguration des Tools enthält [`crossbind()`](/guide/bundler-plugins/), wie für den Browser, und `crossbind app` führt dieses Tool aus: Vite, Rsbuild, Rspack, webpack, Next.js (seinen statischen Export), Rollup oder Rolldown. Ein esbuild- oder Bun-Skript, das keine Konfigurationsdatei zeigt, läuft so, wie `app({ build })` in `crossbind.config.js` es nennt. C++ gehört in `src/native`, und die Seite importiert seine Header-Dateien wie eine Webseite:',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         'Jeder Aufruf, jedes `new` und jedes Lesen einer Eigenschaft gibt ein Promise zurück, wie in einem [Worker](/guide/threading/) im Browser. Ein Objekt lebt im Prozess der App, solange die Seite sein Handle hält, und ein Fehler behält seine eigenen Felder, etwa `code`.',
     'Develop and build': 'Entwickeln und bauen',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        'Öffnet die App dieses Rechners mit dem Entwicklungsserver des Tools oder mit dem eigenen von crossbind für Rollup, Rolldown und einen `app.build`-Befehl, die keinen haben. Eine Änderung an der Seite lädt sie neu; eine Änderung am nativen Code baut die App neu und öffnet sie wieder. Die Konsole der Seite erscheint im Terminal.',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'Öffnet die App dieses Rechners mit dem Entwicklungsserver des Tools oder mit dem eigenen von crossbind für Rollup, Rolldown und einen `app({ build })`-Befehl, die keinen haben. Eine Änderung an der Seite lädt sie neu; eine Änderung am nativen Code baut die App neu und öffnet sie wieder. Die Konsole der Seite erscheint im Terminal.',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         'Schreibt die App und das, was sie installiert: `dist/<name>.app` und ihr `.dmg` unter macOS; einen Ordner, sein `.tar.gz` und sein `.deb` unter Linux.',
     'The Linux app for x64 and arm64, from a Mac too.': 'Die Linux-App für x64 und arm64, auch von einem Mac aus.',
@@ -45,10 +45,10 @@ export default {
         '**Die Shell:** einen Link im Standardbrowser öffnen, eine Datei in ihrer Standard-App öffnen, wo `shell({ openPath })` es erlaubt, eine Datei in ihrem Ordner zeigen, eine in den Papierkorb verschieben.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menüs, ein Tray-Symbol und Benachrichtigungen** auf dem Desktop. Ihre Klicks erreichen die Seite als Ereignisse, ebenso die Ereignisse, die das C++ der App auslöst.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**Links und eine Instanz:** `app.urlSchemes` öffnet die App über ihre eigenen Links, und `instance({ single: true })` übergibt einen zweiten Start an die laufende App.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**Geräte:** Kamera, Mikrofon und Standort erreichen die Seite über die eigenen APIs des Webs, sobald `app.permissions` den Grund für jedes nennt.',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Links und eine Instanz:** `app({ urlSchemes })` öffnet die App über ihre eigenen Links, und `instance({ single: true })` übergibt einen zweiten Start an die laufende App.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**Geräte:** Kamera, Mikrofon und Standort erreichen die Seite über die eigenen APIs des Webs, sobald `app({ permissions })` den Grund für jedes nennt.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         'Die [Referenz](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) listet auf, welche Plattform welche hat.',
     Extensions: 'Erweiterungen',
@@ -59,8 +59,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         'Jede Erweiterung trägt das npm-Schlüsselwort [crossbind-extension]({search}), auch die von crossbind, und crossbind hat die, die andere veröffentlichen, nicht geprüft. `{create} -- my-extension Extension` beginnt eine eigene. [Erweiterungen](/guide/extensions/) zeigt, wie du eine nutzt und schreibst, und [der Katalog]({catalog}) listet die von crossbind auf.',
     Configuration: 'Konfiguration',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        'Der Schlüssel `app` von `crossbind.config.js` beschreibt die App. Jeder Schlüssel ist optional:',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        'Die Optionen von `app()` in `crossbind.config.js` beschreiben die App. Jede ist optional:',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'Der Name, den die App zeigt: der Titel ihres Fensters, ihre Menüs, die Beschriftung unter ihrem Symbol.',
     'The bundle id on Apple platforms, the application id on Android.':

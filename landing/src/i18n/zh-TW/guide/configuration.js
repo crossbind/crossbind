@@ -49,8 +49,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '它最常見的用途是附上資料檔案，這部分有專門的頁面：[資料檔案](/guide/assets/)。',
     App: '應用程式',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` 描述一個應用程式（`target: { runtimeEnv: 'app' }`）：它的名稱、id、圖示和視窗、開啟它的連結，以及它對裝置說明的理由。[應用程式](/guide/apps/#config)列出了每個鍵。`extensions` 也會列出應用程式的擴充功能，每個都以其選項呼叫，例如 `updater({ url, publicKey })`。",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`extensions` 中的 `app()` 以其選項描述一個應用程式（`target: { runtimeEnv: 'app' }`）：它的名稱、id、圖示和視窗、開啟它的連結，以及它對裝置說明的理由。[應用程式](/guide/apps/#config)列出了每個選項。`extensions` 也會列出應用程式的其他擴充功能，每個都以其選項呼叫，例如 `updater({ url, publicKey })`。",
     Export: '匯出',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` 只在你發布套件時才有意義：它描述套件的使用者會得到什麼。',

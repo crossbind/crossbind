@@ -25,20 +25,20 @@ vi.mock('node:child_process', () => ({ spawn: vi.fn(() => fakeChild()) }));
 vi.mock('../src/state/index.js', () => ({ default: { get config() { return holder.config; } } }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../src/actions/target.js', () => ({ getFilteredBuildTargets: vi.fn(() => [holder.target]) }));
-vi.mock('../src/actions/buildApp.js', () => ({
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({
     appLayout: () => ({ executable: 'Contents/MacOS/demo' }),
     appOutputName: () => 'demo-ios',
     appTargetParams: vi.fn(() => ({ dev: true })),
     buildProjectApp: vi.fn(async () => holder.changed),
     publishApp: vi.fn((target, { to }) => to),
 }));
-vi.mock('../src/actions/androidGradle.js', () => ({ buildApk: vi.fn() }));
-vi.mock('../src/actions/androidDevice.js', () => ({ default: vi.fn() }));
-vi.mock('../src/actions/iosSimulator.js', () => ({
+vi.mock('../../../extensions/app/src/actions/androidGradle.js', () => ({ buildApk: vi.fn() }));
+vi.mock('../../../extensions/app/src/actions/androidDevice.js', () => ({ default: vi.fn() }));
+vi.mock('../../../extensions/app/src/actions/iosSimulator.js', () => ({
     default: vi.fn(() => ({ child: fakeChild(), close: vi.fn() })),
     buildForSimulator: vi.fn(() => '/build/demo.app'),
 }));
-vi.mock('../src/actions/iosDevice.js', () => ({
+vi.mock('../../../extensions/app/src/actions/iosDevice.js', () => ({
     default: vi.fn(),
     buildForIosDevice: vi.fn(),
     connectedIosDevice: vi.fn((choice) => ({ name: choice })),
@@ -47,12 +47,12 @@ vi.mock('../src/actions/iosDevice.js', () => ({
 }));
 vi.mock('../src/utils/appSources.js', () => ({ isAppSource: (project, file) => file.endsWith('.js') }));
 
-const { default: appDevSession } = await import('../src/integration/appDevSession.js');
+const { default: appDevSession } = await import('../../../extensions/app/src/integration/appDevSession.js');
 const { spawn } = await import('node:child_process');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
-const { publishApp } = await import('../src/actions/buildApp.js');
-const { buildForSimulator, default: openInSimulator } = await import('../src/actions/iosSimulator.js');
-const { connectedIosDevice, iosDevServer } = await import('../src/actions/iosDevice.js');
+const { publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
+const { buildForSimulator, default: openInSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
+const { connectedIosDevice, iosDevServer } = await import('../../../extensions/app/src/actions/iosDevice.js');
 
 const kindOf = (file) => ({ cpp: 'source', h: 'header', rs: 'rust' })[file.split('.').pop()] ?? null;
 const desktop = {

@@ -7,8 +7,8 @@ import { describe, expect, test, vi } from 'vitest';
 const state = { config: { general: { name: 'demo-app' }, target: {}, app: {}, paths: {}, extensions: [] }, targets: [] };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { default: writeGradleProject } = await import('../src/actions/gradleProject.js');
-const { androidVersion, appBuildNumber, publishApp } = await import('../src/actions/buildApp.js');
+const { default: writeGradleProject } = await import('../../../extensions/app/src/actions/gradleProject.js');
+const { androidVersion, appBuildNumber, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
 
 function part(root, arch) {
     const dir = path.join(root, `demo-app.android-${arch}`);
@@ -92,7 +92,7 @@ describe("an Android app's Gradle project", () => {
             expect(read(path.join(image, file))).toBe(read(path.join(to, file)));
         }
         // The image's verification metadata, which an app whose extensions ask Maven for more verifies by, with theirs.
-        expect(read(path.join(import.meta.dirname, '..', '..', 'app-host', 'android-verification-metadata.xml')))
+        expect(read(upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app', 'android-verification-metadata.xml')))
             .toBe(read(path.join(image, 'gradle', 'verification-metadata.xml')));
         expect(fs.existsSync(path.join(to, 'gradle', 'verification-metadata.xml'))).toBe(false);
         const written = read(path.join(to, 'app', 'build.gradle'));
@@ -120,7 +120,7 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('shows app.window.backgroundColor in its theme until the page paints, and none without it', () => {
+    test('shows app({ window: { backgroundColor } }) in its theme until the page paints, and none without it', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const projectOf = (background) => {
             const to = path.join(root, `demo-${background ?? 'none'}`);
@@ -144,7 +144,7 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('shows the dark one of app.window.backgroundColor while the system is dark', () => {
+    test('shows the dark one of app({ window: { backgroundColor } }) while the system is dark', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const nightOf = (darkBackground) => {
             const to = path.join(root, `demo-${darkBackground ?? 'light'}`);
@@ -158,7 +158,7 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('opens the links of app.urlSchemes in its one activity, which a link that comes while it runs reaches as well', () => {
+    test('opens the links of app({ urlSchemes }) in its one activity, which a link that comes while it runs reaches as well', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const projectOf = (urlSchemes) => {
             const to = path.join(root, `demo-${urlSchemes.length}`);
@@ -186,7 +186,7 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test("opens app.fileTypes' files by their MIME types, else their extensions, and app.links' https links, which Android verifies", () => {
+    test("opens app({ fileTypes })' files by their MIME types, else their extensions, and app({ links })' https links, which Android verifies", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const to = path.join(root, 'demo');
         writeGradleProject(to, {
@@ -328,20 +328,20 @@ describe("an Android app's Gradle project", () => {
             .toThrow('no part of the Android app demo-app is built');
     });
 
-    test("takes only an Android application id, which it makes from the project's name without app.id", () => {
+    test("takes only an Android application id, which it makes from the project's name without app({ id })", () => {
         const android = { platform: 'android', arch: 'x86_64', buildType: 'release' };
         const to = path.join(os.tmpdir(), 'crossbind-android-id');
         state.config.app = { id: 'com.example.my-app' };
-        expect(() => publishApp(android, { to })).toThrow('"com.example.my-app" (app.id, else made from the project\'s name) is no Android application id');
+        expect(() => publishApp(android, { to })).toThrow('"com.example.my-app" (app({ id }), else made from the project\'s name) is no Android application id');
         state.config.app = {};
         // dev.crossbind.demo_app passes, and only the missing parts stop the project.
         expect(() => publishApp(android, { to })).toThrow('no part of the Android app demo-app is built');
         state.config.general.name = '3d-viewer';
-        expect(() => publishApp(android, { to })).toThrow('"dev.crossbind.3d_viewer" (app.id, else made');
+        expect(() => publishApp(android, { to })).toThrow('"dev.crossbind.3d_viewer" (app({ id }), else made');
         state.config.general.name = 'demo-app';
     });
 
-    test('asks for the Android permissions behind app.permissions, and no other', () => {
+    test('asks for the Android permissions behind app({ permissions }), and no other', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-gradle-'));
         const manifestOf = (permissions) => {
             const to = path.join(root, `demo-${permissions.length}`);
@@ -358,7 +358,7 @@ describe("an Android app's Gradle project", () => {
         const plain = manifestOf([]);
         expect(plain).toContain('android.permission.INTERNET');
         expect(plain.match(/uses-permission/g)).toHaveLength(1);
-        // The page may ask for the devices app.permissions lists alone, whatever an extension's Java asks for.
+        // The page may ask for the devices app({ permissions }) lists alone, whatever an extension's Java asks for.
         const listed = (count) => fs.readFileSync(path.join(root, `demo-${count}`, 'app', 'src', 'main', 'res', 'values', 'permissions.xml'), 'utf8');
         expect(listed(2)).toContain('<string-array name="crossbind_permissions">\n        <item>camera</item>\n        <item>location</item>\n    </string-array>');
         expect(listed(0)).toContain('<string-array name="crossbind_permissions">\n    </string-array>');
@@ -482,14 +482,14 @@ describe("an Android app's Gradle project", () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('takes app.window.backgroundColor as #rrggbb alone, before it writes the project', () => {
+    test('takes app({ window: { backgroundColor } }) as #rrggbb alone, before it writes the project', () => {
         const android = { platform: 'android', arch: 'x86_64', buildType: 'release' };
         state.config.app = { window: { backgroundColor: 'red' } };
-        expect(() => publishApp(android, { to: path.join(os.tmpdir(), 'crossbind-android-color') })).toThrow('app.window.backgroundColor "red" is no color');
+        expect(() => publishApp(android, { to: upath.join(os.tmpdir(), 'crossbind-android-color') })).toThrow('app({ window: { backgroundColor } }) "red" is no color');
         state.config.app = {};
     });
 
-    test('takes the devices of app.permissions alone, before it writes the project', () => {
+    test('takes the devices of app({ permissions }) alone, before it writes the project', () => {
         const android = { platform: 'android', arch: 'x86_64', buildType: 'release' };
         state.config.app = { permissions: { contacts: 'To invite friends' } };
         expect(() => publishApp(android, { to: path.join(os.tmpdir(), 'crossbind-android-permissions') })).toThrow('contacts is none of them');

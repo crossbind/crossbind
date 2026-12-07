@@ -5,8 +5,8 @@ export default {
         'Uygulamanın dışındaki adresleri ve dosyaları açar, onları dosya yöneticisinde gösterir, çöp kutusuna taşır.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Her uygulamada bulunduran `@crossbind/core-app-host` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Her uygulamada bulunduran `@crossbind/extension-app` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
     Use: 'Kullanım',
     Options: 'Seçenekler',
     "`openPath` lists where `shell.openPath` may open files: `data`, `cache`, `logs` and `picked`. Without it, nowhere, since opening a program runs it. `shell.revealInFolder` and `shell.trash` reach the app's own folders and what a dialog picked during this run. The app's native code, calling these by name with `invoke()`, reaches any path. A page of the role `project`, of an origin an extension serves, reaches `shell.openExternal` alone, for an http, https or mailto address as any page.":

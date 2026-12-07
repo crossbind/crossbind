@@ -1,30 +1,17 @@
 import fs from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import state from '../state/index.js';
 import buildDependencies from '../actions/buildDependencies.js';
 import pageLicensesAsset from '../actions/pageLicenses.js';
-import { checkInstaller, shipApp } from '../actions/appInstaller.js';
-import {
-    appOutputName, appPlatform, buildProjectApp, emptyAppOutDir, publishApp,
-} from '../actions/buildApp.js';
 import isAppBuild from '../utils/appBuild.js';
-import { recordServedPage } from '../utils/servedPage.js';
 import appSourceFiles, { appSourceImports } from '../utils/appSources.js';
-import { findAppPageApi, resolveAppPageApi } from '../utils/resolveAppHost.js';
-import {
-    PAGE_API_PATH, guardServer, previewGate, previewOf, previewSocketGate,
-} from '../utils/previewSession.js';
-import { PREVIEW_MODULE_ID, PREVIEW_PLATFORM, previewModuleSource } from '../utils/previewModule.js';
-import appDevSession from './appDevSession.js';
+import { loadedAppHost, noHost } from '../utils/appProject.js';
 import getCrossbindScript, { getLanguageScript, getLicensesScript } from './getCrossbindScript.js';
 import getDependFilePath from './getDependFilePath.js';
 import {
     ISOLATION_HEADERS, createLinker, devChange, outputsOf, serveOutputs, writeOutputs,
 } from './glue.js';
-import {
-    NO_WEB_TARGET, appTargets, nativeTarget, webTargets,
-} from './pageTargets.js';
+import { NO_WEB_TARGET, nativeTarget, webTargets } from './pageTargets.js';
 import {
     bridgeLanguages, languageOfFile, languageOfPackage, languages,
 } from '../utils/languages.js';
@@ -86,49 +73,16 @@ function packageEntries() {
         .filter(({ entry }) => fs.existsSync(entry));
 }
 
-// A preview, which crossbind app preview runs: the page takes crossbind/app from the crossbind app on the device, which
-// answers PAGE_API_PATH itself, through a module of the project's side, and opens its socket to this server at the one
-// address a device reaches; the server answers the device that opened it alone. The web build --cloud uploads takes the
-// page's part alone: no server, and no key.
-function previewApi(preview) {
-    if (!preview) return null;
-    return Object.freeze({
-        moduleId: PREVIEW_MODULE_ID,
-        pageApiPath: PAGE_API_PATH,
-        // Where the dev server listens, and the address and port a device reaches it at.
-        server() {
-            if (preview.build) throw new Error("crossbind: CROSSBIND_APP_PREVIEW names a preview's web build, which serves nothing: crossbind app preview sets it.");
-            return { listen: preview.listen, port: preview.port, address: preview.address };
-        },
-        async moduleSource() {
-            return previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href));
-        },
-        // The module as a file in crossbind's build folder, for a tool that resolves an import to a file alone: it loads
-        // the page API as the page runs.
-        async moduleFile() {
-            const source = previewModuleSource(await import(pathToFileURL(resolveAppPageApi()).href), { isLoadedAtRun: true });
-            return writtenModule(upath.join(state.config.paths.build, 'preview', 'app.mjs'), source);
-        },
-        // What the page reads of its platform, as code a define takes.
-        platform: PREVIEW_PLATFORM,
-        // The folder a tool with no dev server of its own wrote the page to, which crossbind app preview serves or uploads.
-        served: (dir) => recordServedPage(fromTool(dir)),
-        // The gate stands in front of the server's own handler; the socket gate asks the rule the tool's integration
-        // gives, which knows the tool's own socket.
-        guard(httpServer, { logger, isSocketAllowed }) {
-            if (typeof isSocketAllowed !== 'function') {
-                throw new Error("crossbind: a preview's guard takes isSocketAllowed(req), which says whether a socket of the tool's dev server opens.");
-            }
-            guardServer(httpServer, previewGate(preview, logger));
-            httpServer.prependListener('upgrade', previewSocketGate(isSocketAllowed, logger));
-        },
-    });
-}
-
 // What a bundler integration needs of crossbind, once per tool session: the targets of the page it builds, what turns a
 // native import into a module, the glue it links and serves or emits, and an app's build and dev session.
 export default function integrationApi() {
     const isApp = isAppBuild();
+    // The extension that hosts apps gives an app's targets, its build and its dev session, the preview and crossbind/app.
+    const host = loadedAppHost(state.config.extensions);
+    const hostRole = () => {
+        if (!host) throw noHost(isApp ? "an app's page builds" : "crossbind/app is an app's");
+        return host;
+    };
     // One entry per bridge: a repeated one would change the Bridge lib's fingerprint.
     const bridges = new Set();
     let page = null;
@@ -136,49 +90,12 @@ export default function integrationApi() {
     let app = null;
 
     const pageTargets = () => {
-        page ??= isApp ? appTargets() : webTargets();
+        page ??= isApp ? hostRole().appTargets() : webTargets();
         if (!page) throw new Error(NO_WEB_TARGET);
         return page;
     };
     const prepare = (target) => buildDependencies({ targetParams: { ...pageTargets().params, buildType: [target.buildType] } });
     const linker = createLinker(bridges, prepare);
-
-    const appApi = () => Object.freeze({
-        get platform() {
-            return appPlatform();
-        },
-        get targets() {
-            return pageTargets().all;
-        },
-        // Before the dependencies compile: each app goes beside what installs it, whose names, signing keys and
-        // installers stop the build here if they cannot be.
-        async check() {
-            for (const target of pageTargets().all) await checkInstaller(target);
-        },
-        async build() {
-            for (const target of pageTargets().all) await buildProjectApp(target);
-        },
-        // The page, once written, goes into the app beside it, or in `apps` where the tool empties the page's folder at
-        // every build: one project of every SDK or ABI for iOS and Android, one app per arch for a desktop, which then
-        // ships with what installs it. The installers write beside the apps, so they run once every app has its page,
-        // which would take their files in.
-        async publish(dir, { apps: appsDir = dir } = {}) {
-            const page = fromTool(dir);
-            const out = fromTool(appsDir);
-            const { release, all } = pageTargets();
-            const apps = ['ios', 'android'].includes(release.platform) ? [release] : all;
-            const published = apps.map((target) => ({ target, to: publishApp(target, { to: `${out}/${appOutputName(target)}`, page }) }));
-            for (const { target, to } of published) await shipApp(target, to);
-        },
-        emptyOutDir: (dir) => emptyAppOutDir(fromTool(dir)),
-        dev: (tool) => appDevSession(tool, kindOf),
-        // A dev run of crossbind's own session, for a tool with no dev server of its own: the build writes the page
-        // alone, says where, and leaves the host, its runtime and the app to the session.
-        get isDev() {
-            return process.env.CROSSBIND_APP_DEV === '1';
-        },
-        served: (dir) => recordServedPage(fromTool(dir)),
-    });
 
     return Object.freeze({
         get ext() {
@@ -207,12 +124,12 @@ export default function integrationApi() {
         nativeTarget,
         get app() {
             if (!isApp) return null;
-            app ??= appApi();
+            app ??= hostRole().appApi({ pageTargets, fromTool, kindOf });
             return app;
         },
         get preview() {
-            if (isApp) return null;
-            if (preview === undefined) preview = previewApi(previewOf());
+            if (isApp || !host) return null;
+            if (preview === undefined) preview = host.previewApi({ fromTool, writtenModule });
             return preview;
         },
         kindOf,
@@ -221,7 +138,7 @@ export default function integrationApi() {
         languages: () => languages().map(({ name, files, schemes }) => ({ name, files: [...files], schemes: [...schemes] })),
         languageOf: (file) => languageOfFile(file)?.name ?? null,
         // crossbind/app: the app host's page api.
-        pageApi: () => (isApp ? resolveAppPageApi() : findAppPageApi()),
+        pageApi: () => (isApp || host ? hostRole().pageApi() : null),
         // A dependency's file for an import: a package's header, a cargo: crate, a Conan package's header.
         resolve: (source, target) => getDependFilePath(source, target) ?? null,
         // Before any transform: a header's bridge reads the include roots of every dependency, and a cargo dependency built

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { styleText } from 'node:util';
-import machineLines, { fail, ok, warn } from '../utils/doctorMachine.js';
+import machineLines, { fail, ok } from '../utils/doctorMachine.js';
 import { chosenRunner } from '../utils/selectRunner.js';
 import loadSystemConfig from '../utils/systemConfig.js';
 
@@ -12,7 +12,6 @@ import loadSystemConfig from '../utils/systemConfig.js';
 const CONFIG_FILES = ['js', 'mjs', 'cjs', 'ts', 'json'].map((extension) => `crossbind.config.${extension}`);
 const MARKS = { ok: ['✓', 'green'], warn: ['!', 'yellow'], fail: ['✗', 'red'] };
 const LEVELS = Object.keys(MARKS);
-const DESKTOP_LABELS = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' };
 
 const withoutPrefix = (text) => text.replace(/^crossbind: /, '');
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -58,67 +57,6 @@ async function caught(lines, fn) {
     }
 }
 
-// The page's tool, and whether crossbind app preview runs on it as the tool's integration checks it.
-async function toolLines() {
-    const { appTool } = await import('./appTool.js');
-    const { previewedTool } = await import('./appPreview.js');
-    const owner = appTool();
-    if (!owner.integration.tool.previews) return [ok(`the page builds with ${owner.name}`)];
-    try {
-        const tool = previewedTool(owner);
-        return [ok(`the page builds with ${tool.name ?? owner.name}, which crossbind app preview runs`)];
-    } catch (error) {
-        return [ok(`the page builds with ${owner.name}`), warn(`crossbind app preview: ${withoutPrefix(error.message)}`)];
-    }
-}
-
-async function adbLine() {
-    const { adbPath } = await import('./androidDevice.js');
-    try {
-        return ok(`adb at ${adbPath()}`);
-    } catch (error) {
-        return warn(error.message);
-    }
-}
-
-// What each installer of a desktop app checks before a build, for each platform this machine builds apps of: a problem
-// is a warning, as a project need not build them all.
-async function installerLines() {
-    const { installersFor } = await import('./appInstaller.js');
-    const { DESKTOP_PLATFORMS } = await import('./buildApp.js');
-    const { default: extensionApi } = await import('./extensionApi.js');
-    const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-    const platforms = Object.keys(DESKTOP_LABELS).filter((platform) => platform !== 'darwin' || process.platform === 'darwin');
-    const lines = [];
-    for (const platform of platforms) {
-        const label = DESKTOP_LABELS[platform];
-        const target = { platform, arch, runtimeEnv: 'app' };
-        const installers = await caught(lines, () => installersFor(target));
-        if (!installers) continue;
-        const names = Object.freeze(installers.map(({ name }) => name));
-        const problems = [];
-        for (const { name, installer } of installers.filter(({ installer: each }) => each.check)) {
-            try {
-                await installer.check(extensionApi(name, { platform: DESKTOP_PLATFORMS[platform], isGuided: false, target }), Object.freeze({ installers: names }));
-            } catch (error) {
-                problems.push(warn(`${name} (${label}): ${withoutPrefix(error.message)}`));
-            }
-        }
-        if (problems.length > 0) lines.push(...problems);
-        else if (names.length > 0) lines.push(ok(`a ${label} app installs with ${names.join(', ')}`));
-    }
-    return lines;
-}
-
-// What an app's project has beyond any project's: the host's own extensions, the page's tool, adb and the installers.
-async function appLines(lines) {
-    const { ownExtensions } = await import('../utils/appExtensions.js');
-    const { default: resolveAppHostRoot } = await import('../utils/resolveAppHost.js');
-    const host = await caught(lines, () => ownExtensions(resolveAppHostRoot())) ?? [];
-    lines.push(...(await caught(lines, toolLines) ?? []), await adbLine(), ...await installerLines());
-    return host;
-}
-
 // The project in `cwd`, as its config loads: its lines, the platforms its config names, and whether it is an app's.
 async function projectSection(cwd, system) {
     if (!['package.json', ...CONFIG_FILES].some((name) => fs.existsSync(path.join(cwd, name)))) {
@@ -139,9 +77,13 @@ async function projectSection(cwd, system) {
     ];
     const { crossbindExtensions } = await import('../utils/crossbindExtensions.js');
     const own = await caught(lines, () => crossbindExtensions()) ?? [];
-    const { isAppProject } = await import('../utils/appProject.js');
+    const { hostOf, isAppProject, noHost } = await import('../utils/appProject.js');
     const isApp = isAppProject(config);
-    const host = isApp ? await appLines(lines) : [];
+    // An app's host brings extensions of its own, and its doctor runs as a listed extension's does.
+    const hostExtension = hostOf(listed);
+    if (isApp && !hostExtension) lines.push(fail(noHost('an app builds').message));
+    const { ownExtensions } = await import('../utils/appExtensions.js');
+    const host = isApp && hostExtension ? await caught(lines, () => ownExtensions(hostExtension.root)) ?? [] : [];
     const platforms = config.target?.platform ? [config.target.platform] : null;
     let runner = null;
     try {

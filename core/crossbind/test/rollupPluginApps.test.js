@@ -6,10 +6,11 @@ const steps = [];
 const targets = ['x64', 'arm64'].map((arch) => ({ platform: 'linux', arch, buildType: 'release', runtimeEnv: 'app' }));
 // The arch whose app could not be installed, as an installer's check says.
 const refused = { arch: null };
-vi.mock('../src/state/index.js', () => ({
+vi.mock('../src/state/index.js', async () => ({
     default: {
         config: {
             target: { runtimeEnv: 'app' },
+            extensions: [(await import('../../../extensions/app/crossbind.extension.js')).default()],
             ext: { header: ['h'], module: ['i'], source: ['cpp'] },
             paths: { project: '/project', native: [], build: '/project/.crossbind/build', cache: '/project/.crossbind/cache' },
         },
@@ -19,7 +20,7 @@ vi.mock('../src/state/index.js', () => ({
 vi.mock('../src/utils/appBuild.js', () => ({ default: () => true }));
 vi.mock('../src/utils/appSources.js', () => ({ default: () => [], isAppSource: () => false }));
 vi.mock('../src/actions/target.js', () => ({ getTargetParams: () => ({}), getFilteredBuildTargets: () => targets }));
-vi.mock('../src/actions/buildApp.js', () => ({
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({
     appTargetParams: () => ({}),
     appOutputName: (target) => `demo-linux-${target.arch}`,
     appPlatform: () => 'linux',
@@ -31,7 +32,7 @@ vi.mock('../src/actions/buildApp.js', () => ({
         return to;
     },
 }));
-vi.mock('../src/actions/appInstaller.js', () => ({
+vi.mock('../../../extensions/app/src/actions/appInstaller.js', () => ({
     checkInstaller: async (target) => {
         steps.push(`check ${target.arch}`);
         if (target.arch === refused.arch) throw new Error(`crossbind: no installer can make the ${target.arch} app.`);

@@ -16,14 +16,14 @@ on:
             - extensions/app-store/**
             - extensions/github/**
             - core/store-kit/**
-            - core/crossbind/src/actions/publish.js
-            - core/crossbind/src/actions/extensionApi.js
-            - core/crossbind/src/actions/xcodebuild.js
-            - core/crossbind/src/actions/appleSigning.js
-            - core/crossbind/src/actions/androidGradle.js
-            - core/crossbind/src/utils/secretFile.js
+            - extensions/app/src/actions/publish.js
+            - extensions/app/src/actions/extensionApi.js
+            - extensions/app/src/actions/xcodebuild.js
+            - extensions/app/src/actions/appleSigning.js
+            - extensions/app/src/actions/androidGradle.js
+            - extensions/app/src/utils/secretFile.js
             - core/crossbind/src/utils/requiredReasonApis.js
-            - core/crossbind/src/utils/hermes.js
+            - extensions/app/src/utils/hermes.js
             - e2e/app-publish/**
             - .github/workflows/test-app-publish.yml
 
@@ -105,11 +105,11 @@ jobs:
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
-                  key: hermes-dsym-${{ runner.os }}-${{ hashFiles('core/crossbind/src/utils/hermes.js') }}
+                  key: hermes-dsym-${{ runner.os }}-${{ hashFiles('extensions/app/src/utils/hermes.js') }}
             - name: Fetch Hermes and its dSYM
               if: steps.hermes.outputs.cache-hit != 'true'
               timeout-minutes: 15
-              run: node --input-type=module -e "const hermes = await import('./core/crossbind/src/utils/hermes.js'); await hermes.default(); await hermes.resolveHermesDsym()"
+              run: node --input-type=module -e "const hermes = await import('./extensions/app/src/utils/hermes.js'); await hermes.default(); await hermes.resolveHermesDsym()"
             - name: Save Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 import upath from 'upath';
 import {
     appHeaderBlocker, previewedTool, projectIdOf, projectPageApi, qrLines,
-} from '../src/actions/appPreview.js';
-import { halfBlocks, qrMatrix } from '../src/utils/qrMatrix.js';
+} from '../../../extensions/app/src/actions/appPreview.js';
+import { halfBlocks, qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
+import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 import { writePort } from './libraryTree.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
@@ -34,11 +35,12 @@ beforeEach(() => {
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-// An app project of the config given, whose vite is a stand-in of this version: it prints what crossbind app preview
-// hands it, and ends.
+// An app project of the config given, which lists the app host, and whose vite is a stand-in of this version: it prints
+// what crossbind app preview hands it, and ends.
 function projectWith(config, viteVersion = '8.3.8') {
-    fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/core-app-host': '*' } }));
-    fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), config);
+    fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/extension-app': '*' } }));
+    writeAppHost(dir);
+    fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}${config}`);
     fs.writeFileSync(upath.join(dir, 'vite.config.mjs'), 'export default {};\n');
     const vite = upath.join(dir, 'node_modules', 'vite');
     fs.mkdirSync(upath.join(vite, 'bin'), { recursive: true });
@@ -76,7 +78,7 @@ if (args[0] === 'dev' && args.includes('--port')) {
 // config: `previews` is its tool.previews, as written, and `more` the rest of its tool.
 function alphaProject(previews, more = '') {
     projectWith(`export default {
-    extensions: [{
+    extensions: [app(), {
         name: 'alpha', contract: 11, root: import.meta.dirname,
         integration: {
             calls: ['apply'], claims: () => false, plugin: () => ({}),
@@ -149,20 +151,20 @@ const previewWith = (cloud, ...args) => new Promise((resolve) => {
 
 describe('crossbind app preview', () => {
     test("is no command crossbind app's help lists", () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         const help = spawnSync(process.execPath, [CLI, 'app', '--help'], { cwd: dir, encoding: 'utf8' });
         expect(help.stdout).toContain('dev [options]');
         expect(help.stdout).not.toContain('preview');
     });
 
     test('stops at a Vite older than 8.1, naming its version', () => {
-        projectWith('export default {};\n', '8.0.3');
+        projectWith('export default { extensions: [app()] };\n', '8.0.3');
         expect(preview()).toMatchObject({ status: 1, stderr: expect.stringContaining('crossbind app preview needs Vite 8.1 or later, and this project has 8.0.3: update vite.') });
     });
 
     test.each([
-        ['a project of no web build', "export default { target: { runtimeEnv: 'app' } };\n", "runs the project's web build, which target.runtimeEnv 'app' in crossbind.config.js leaves out"],
-        ['threads', "export default { target: { runtime: 'mt' } };\n", "a preview runs single-threaded WebAssembly, and target.runtime is 'mt'"],
+        ['a project of no web build', "export default { target: { runtimeEnv: 'app' }, extensions: [app()] };\n", "runs the project's web build, which target.runtimeEnv 'app' in crossbind.config.js leaves out"],
+        ['threads', "export default { target: { runtime: 'mt' }, extensions: [app()] };\n", "a preview runs single-threaded WebAssembly, and target.runtime is 'mt'"],
     ])('stops at %s by its name, before Vite starts', (_, config, message) => {
         projectWith(config);
         const { status, stdout, stderr } = preview();
@@ -173,7 +175,7 @@ describe('crossbind app preview', () => {
 
     test('stops at an extension with native code the crossbind app does not carry', () => {
         fs.writeFileSync(upath.join(dir, 'camera.cpp'), '');
-        projectWith(`export default { extensions: [{ name: 'acme-camera', contract: 11, root: ${JSON.stringify(dir)}, app: { sources: ['camera.cpp'] } }] };\n`);
+        projectWith(`export default { extensions: [app(), { name: 'acme-camera', contract: 11, root: ${JSON.stringify(dir)}, app: { sources: ['camera.cpp'] } }] };\n`);
         const { status, stdout, stderr } = preview();
         expect(status).toBe(1);
         expect(stderr).toContain('crossbind: the extension acme-camera has native code, which the crossbind app does not carry: crossbind app dev runs it.');
@@ -182,7 +184,7 @@ describe('crossbind app preview', () => {
 
     test("stops at a dependency none of whose packages serves the web build's target", () => {
         writePort(dir, 'x', { platforms: ['android'], scope: '@acme' });
-        projectWith("import x from '@acme/port-x/crossbind.extension.js';\nexport default { extensions: [x()] };\n");
+        projectWith("import x from '@acme/port-x/crossbind.extension.js';\nexport default { extensions: [app(), x()] };\n");
         const { status, stdout, stderr } = preview();
         expect(status).toBe(1);
         expect(stderr).toContain("crossbind: crossbind app preview runs the project's web build, and @acme/port-x-android has no WebAssembly build: install its wasm package, or run crossbind app dev.");
@@ -190,14 +192,14 @@ describe('crossbind app preview', () => {
     });
 
     test("lists its session on the account's list, names what is the crossbind app's in a preview, goes on to Vite with the key, the address and the session, and takes the session off as Vite ends", async () => {
-        projectWith("export default { app: { urlSchemes: ['acme'] } };\n");
+        projectWith("export default { extensions: [app({ urlSchemes: ['acme'] })] };\n");
         const cloud = await standInCloud();
         signIn(cloud);
         try {
             const { status, stdout } = await previewWith(cloud, '--mode', 'staging');
             expect(status).toBe(0);
             expect(stdout).toContain('crossbind app preview: demo, protocol 1, Vite 8.3.8\n  signed in to crossbind cloud as made-up-dev\n');
-            expect(stdout).toContain("in a preview these are the crossbind app's: app.urlSchemes (links of acme open nothing of this project)");
+            expect(stdout).toContain("in a preview these are the crossbind app's: app({ urlSchemes }) (links of acme open nothing of this project)");
             const [, address, port] = stdout.match(/^ {2}on (\S+):(\d+)/m);
             const [, link, id] = stdout.match(/ {2}scan this with a phone's camera, or open (https:\/\/crossbind\.dev\/open\/\?s=([A-Za-z0-9_-]{22}))\n/);
             expect(stdout).toContain(`${qrLines(link, {}).map((line) => `  ${line}`).join('\n')}\n  Projects lists it in the crossbind app on every device signed in as made-up-dev\n`);
@@ -220,7 +222,7 @@ describe('crossbind app preview', () => {
     });
 
     test.skipIf(process.platform === 'win32')('takes its session off the list as a Ctrl-C ends Vite, before crossbind ends', async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         // A Vite that runs until a signal ends it.
         fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'bin', 'vite.js'), "console.log('VITE running');\nsetInterval(() => {}, 1000);\n");
         const cloud = await standInCloud();
@@ -244,7 +246,7 @@ describe('crossbind app preview', () => {
         signIn(cloud);
         try {
             for (const name of ['a'.repeat(65), 'made-up#app']) {
-                projectWith(`export default { general: { name: ${JSON.stringify(name)} } };\n`);
+                projectWith(`export default { general: { name: ${JSON.stringify(name)} }, extensions: [app()] };\n`);
                 const { status, stdout, stderr } = await previewWith(cloud);
                 expect(status).toBe(1);
                 expect(stderr).toContain(`crossbind: crossbind app preview lists this project on your account by its name, ${JSON.stringify(name)}, which crossbind cloud takes as 1 to 64 letters, digits, spaces and ._@/- alone: set general.name in crossbind.config.js to such a name.`);
@@ -257,7 +259,7 @@ describe('crossbind app preview', () => {
     });
 
     test('with --cloud builds the web build in preview mode, which takes no key, uploads it as a snapshot in one archive, prints the QR code of its link, and ends', async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'bin', 'vite.js'), BUILDING_VITE);
         const cloud = await standInCloud();
         signIn(cloud);
@@ -287,7 +289,7 @@ describe('crossbind app preview', () => {
     });
 
     test("with --cloud stops with crossbind cloud's words where it refuses the upload, and prints no QR code", async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'bin', 'vite.js'), BUILDING_VITE);
         const cloud = await standInCloud({ refuseUpload: [413, { error: 'A snapshot holds 50 MB at most.' }] });
         signIn(cloud);
@@ -303,7 +305,7 @@ describe('crossbind app preview', () => {
 
     test('with --cloud --remove finds the project\'s snapshot as an upload finds it and removes it, with no Vite and no build, and says so', async () => {
         // A Vite too old for a preview, which a removal never asks.
-        projectWith('export default {};\n', '7.3.1');
+        projectWith('export default { extensions: [app()] };\n', '7.3.1');
         const cloud = await standInCloud();
         signIn(cloud);
         try {
@@ -321,7 +323,7 @@ describe('crossbind app preview', () => {
     });
 
     test("with --cloud --remove stops with crossbind cloud's words where it refuses the removal, and with --remove alone asks for --cloud before anything", async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         const cloud = await standInCloud({ refuseRemoval: [404, { error: 'No snapshot of this account has this id.' }] });
         signIn(cloud);
         try {
@@ -340,7 +342,7 @@ describe('crossbind app preview', () => {
     });
 
     test('with --cloud ends with what the build ended with where Vite fails, and asks the cloud nothing past the account', async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         fs.writeFileSync(upath.join(dir, 'node_modules', 'vite', 'bin', 'vite.js'), "console.error('VITE failed');\nprocess.exit(3);\n");
         const cloud = await standInCloud();
         signIn(cloud);
@@ -355,7 +357,7 @@ describe('crossbind app preview', () => {
     });
 
     test('stops before Vite, asking for crossbind login, where this machine is not signed in, or its sign-in no longer holds', async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         const cloud = await standInCloud();
         try {
             const unsigned = await previewWith(cloud);
@@ -374,7 +376,7 @@ describe('crossbind app preview', () => {
     });
 
     test("stops before Vite with crossbind cloud's words where it refuses the session, and prints no address", async () => {
-        projectWith('export default {};\n');
+        projectWith('export default { extensions: [app()] };\n');
         const cloud = await standInCloud({ refuse: [429, { error: 'This account has 10 previews running, as many as it may: stop one first.' }] });
         signIn(cloud);
         try {
@@ -422,7 +424,7 @@ describe("what crossbind app preview reads of the project's code", () => {
         // A page module that reads the browser's window as it loads, which Node has not.
         const file = upath.join(dir, 'app.mjs');
         fs.writeFileSync(file, 'export const app = window.crossbind;\n');
-        await expect(projectPageApi(file)).rejects.toThrow(`crossbind: crossbind app preview reads the names of this project's crossbind/app from ${file}, which Node cannot import: window is not defined. Update @crossbind/core-app-host to match crossbind.`);
+        await expect(projectPageApi(file)).rejects.toThrow(`crossbind: crossbind app preview reads the names of this project's crossbind/app from ${file}, which Node cannot import: window is not defined. Update @crossbind/extension-app to match crossbind.`);
     });
 
     test('names the native sources that include <crossbind/app.h> where the compile stopped at it', () => {

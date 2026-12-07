@@ -5,8 +5,8 @@ export default {
         'Avisa uma página de desktop quando o sistema entra em repouso e quando desperta.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ela vem com `@crossbind/extension-app`: não há nada para instalar nem listar.',
     Use: 'Uso',
     Platforms: 'Plataformas',
     "macOS, Linux and Windows, from the time the app's first window opens.":

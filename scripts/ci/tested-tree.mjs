@@ -5,7 +5,7 @@ import { githubApi, runAsScript, setOutput, workflowOption } from './github-api.
 const CACHE_INPUTS = [
     /^pnpm-lock\.yaml$/,
     /^\.nvmrc$/,
-    /^core\/crossbind\/src\/utils\/hermes\.js$/,
+    /^extensions\/app\/src\/utils\/hermes\.js$/,
     /^core\/crossbind\/src\/assets\/toolchain-digests\.json$/,
     /^extensions\/rust\/src\/toolchain-digests\.json$/,
     /^tooling\/bridge-tools\//,

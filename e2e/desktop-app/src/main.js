@@ -129,7 +129,7 @@ async function checkPageSize(when) {
     if (innerWidth !== 800 || innerHeight !== 600) throw new Error(`${when}, the page is ${innerWidth} × ${innerHeight}, not 800 × 600`);
 }
 
-// On Windows and Linux the menus go in a bar of the window, which keeps the page at the size app.window gives, and no
+// On Windows and Linux the menus go in a bar of the window, which keeps the page at the size app({ window }) gives, and no
 // menus take the bar away; on macOS they go in the screen's menu bar, and a phone has none.
 async function checkMenus(isDesktop) {
     const menus = [
@@ -1080,7 +1080,7 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         // bytes travel over the page's port alone, and the page's origin serves no such request; during development that
         // origin is the dev server's, which answers any path with the page.
         const isAndroid = Boolean(globalThis.__crossbind_port);
-        // The desktop window opens the page at the size app.window gives, whatever frame it adds around it.
+        // The desktop window opens the page at the size app({ window }) gives, whatever frame it adds around it.
         const isDesktop = !isAndroid && navigator.maxTouchPoints === 0;
         // On Android, the page made anew after its renderer ended, in the same process: the app's first page, in a WebView
         // of its own, gives the summary the page before kept.
@@ -1100,7 +1100,7 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         // has opened; one from its MSIX package is refused, and e2e/run.mjs sees it open among Windows' processes.
         if (isDesktop && !import.meta.env.DEV) isPackaged = await updater.check().then(() => false, heardPackaged);
         if (isDesktop && (innerWidth !== 800 || innerHeight !== 600)) {
-            throw new Error(`the page is ${innerWidth} × ${innerHeight}, not the 800 × 600 app.window gives`);
+            throw new Error(`the page is ${innerWidth} × ${innerHeight}, not the 800 × 600 app({ window }) gives`);
         }
         // The probe's origins first, whose round trip sends the window to a project's page and back, each time to this page
         // anew; a development session has no endpoint to serve the project's page, and serves the dev server's page that
@@ -1113,10 +1113,10 @@ else if (!goWithinTheAppFirst()) initNative().then(async (m) => {
         await checkPageFeel(isAndroid);
         // A desktop page may show an element full screen.
         if (isDesktop && !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled)) throw new Error('the page cannot show an element full screen');
-        // The page has getUserMedia() for the camera and the microphone of app.permissions, which WebKit keeps from an
+        // The page has getUserMedia() for the camera and the microphone of app({ permissions }), which WebKit keeps from an
         // app without their reasons, and WebKitGTK without its media streams.
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('the page has no camera or microphone, which app.permissions lists');
-        // A macOS page's location, which app.permissions lists, comes from the host, as WKWebView gives none there.
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('the page has no camera or microphone, which app({ permissions }) lists');
+        // A macOS page's location, which app({ permissions }) lists, comes from the host, as WKWebView gives none there.
         if (isDesktop && navigator.userAgent.includes('Macintosh') && /\[native code\]/.test(String(navigator.geolocation.getCurrentPosition))) {
             throw new Error("the macOS page's navigator.geolocation is WebKit's, which gives no position there");
         }

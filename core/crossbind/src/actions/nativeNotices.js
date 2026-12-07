@@ -16,7 +16,7 @@ const ifFile = (file, command) => `if [ -f ${file} ]; then ${command}; fi`;
 const clangVersion = (clang, dir) => `if [ -x ${clang} ]; then ${clang} --version > ${dir}/${NATIVE_NOTICES.clangVersion}; fi`;
 
 // What each image keeps of the runtimes it links into a binary: their license texts and what tells their versions. An
-// Android app's libc++ has its text from @crossbind/core-app-host, as the NDK keeps it only among the toolchain's.
+// Android app's libc++ has its text from @crossbind/extension-app, as the NDK keeps it only among the toolchain's.
 const SCRIPTS = {
     win32: (dir) => [
         `if [ -d ${MINGW_NOTICES} ]; then cp ${MINGW_NOTICES}/COPYING* ${dir}/; fi`,

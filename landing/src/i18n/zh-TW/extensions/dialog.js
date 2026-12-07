@@ -4,8 +4,8 @@ export default {
     'Open and message dialogs everywhere, save dialogs on the desktop.': '所有平台上的開啟對話框和訊息對話框，以及桌面上的儲存對話框。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     Use: '用法',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` 和 `dialog.save` 會解析為使用者選取的項目，使用者取消時則為 `null`；`dialog.message` 會解析為使用者按下之按鈕的索引。對話框選取的檔案，在這次執行期間可以由頁面的 `shell` 函式存取。一次只會顯示一個對話框，顯示期間要求的另一個對話框會被拒絕；不過，如果某個訊息對話框的呼叫已取消、但它仍在關閉中，這時要求的對話框會等它關閉後再顯示。',

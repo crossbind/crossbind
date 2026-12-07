@@ -5,8 +5,8 @@ export default {
         'Jalur file yang diseret dan dilepaskan ke halaman desktop, yang tidak pernah didapat halaman web.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Saat pengguna menyeret dan melepaskan file ke halaman desktop, halaman menerima kejadian `drop`, `{ paths, x, y }`: jalur absolut file tersebut, yang tidak pernah didapat halaman web, dan posisi tempat file dilepaskan. Kejadian `drop` milik halaman sendiri tetap dipicu, beserta objek `File` miliknya.',

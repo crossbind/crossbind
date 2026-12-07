@@ -5,8 +5,8 @@ export default {
         'Öffnen- und Meldungsdialoge überall, Speichern-Dialoge auf dem Desktop.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     Use: 'Verwendung',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` und `dialog.save` werden mit der Auswahl aufgelöst oder mit `null`, wenn abgebrochen wird; `dialog.message` mit dem Index der angeklickten Schaltfläche. Eine Datei, die ein Dialog ausgewählt hat, dürfen die `shell`-Funktionen der Seite während dieses Laufs erreichen. Es wird jeweils nur ein Dialog angezeigt, und ein weiterer wird abgelehnt, solange er offen ist; einer, der angefordert wird, während sich ein Meldungsdialog mit abgebrochenem Aufruf noch schließt, wartet jedoch darauf und erscheint dann.',

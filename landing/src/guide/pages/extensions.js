@@ -117,7 +117,7 @@ export const GOOD_TO_KNOW = [
     '**Compiled in, not loaded.** Adding or removing one takes a rebuild, and nothing loads at run time, so what an app ships is what its config listed.',
     `**Yours to vet.** An extension's native code runs in your app's process with your app's rights. crossbind has not reviewed the ones others publish under [crossbind-extension](${NPM_KEYWORD_URL}): read one as you would any native dependency.`,
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.',
 ];
 
 export default {
@@ -162,12 +162,15 @@ export default {
         { type: 'p', text: "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on." },
 
         { type: 'h2', id: 'leave-out', text: 'Leave one out' },
-        { type: 'p', text: 'Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: [\'links\']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.' },
+        { type: 'p', text: 'Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: [\'links\']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.' },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     target: { runtimeEnv: 'app' },
+    extensions: [app()],
     without: ['menu', 'power'],
 };`,
         },

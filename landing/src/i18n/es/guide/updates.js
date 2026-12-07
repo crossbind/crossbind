@@ -15,8 +15,8 @@ export default {
         'Con la clave privada, `crossbind app build` escribe la actualización de cada app de escritorio junto a la app, firmada con Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, el manifiesto: la versión de `package.json`, el archivo de la actualización y su firma.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'El archivo de la actualización: en macOS, `dist/<name>-darwin-<arch>.app.zip`, la app firmada y notarizada; en Linux, el `.tar.gz` del instalador `tar-gz`; en Windows, el programa de instalación del instalador `nsis`. Por eso `app.installers` tiene que conservar esos dos.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'El archivo de la actualización: en macOS, `dist/<name>-darwin-<arch>.app.zip`, la app firmada y notarizada; en Linux, el `.tar.gz` del instalador `tar-gz`; en Windows, el programa de instalación del instalador `nsis`. Por eso `app({ installers })` tiene que conservar esos dos.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Sube ambos adonde apunta `url`, el archivo junto al manifiesto; `{platform}` es `darwin`, `linux` o `win32`, y `{arch}` es `x64` o `arm64`. Una versión de GitHub sirve tal cual: [GitHub Releases](/guide/github-releases/#updates) los sube y da la dirección.',
     'Checking from the page': 'Buscar desde la página',

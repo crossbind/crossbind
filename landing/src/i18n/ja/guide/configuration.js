@@ -50,8 +50,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '最もよくある用途であるデータファイルの同梱には、専用のページがあります：[データファイル](/guide/assets/)。',
     App: 'アプリ',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` はアプリ（`target: { runtimeEnv: 'app' }`）を記述します：名前、ID、アイコン、ウィンドウ、アプリを開くリンク、デバイスについて示す理由です。すべてのキーは[アプリ](/guide/apps/#config)にあります。`extensions` にはアプリの拡張機能も、`updater({ url, publicKey })` のようにそれぞれオプション付きで並べます。",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`extensions` の `app()` は、そのオプションでアプリ（`target: { runtimeEnv: 'app' }`）を記述します：名前、ID、アイコン、ウィンドウ、アプリを開くリンク、デバイスについて示す理由です。すべてのオプションは[アプリ](/guide/apps/#config)にあります。`extensions` にはアプリのほかの拡張機能も、`updater({ url, publicKey })` のようにそれぞれオプション付きで並べます。",
     Export: 'エクスポート',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` が意味を持つのはパッケージを公開する場合だけです：パッケージの利用者が受け取るものを記述します。',

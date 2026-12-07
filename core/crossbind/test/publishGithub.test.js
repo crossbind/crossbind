@@ -37,8 +37,8 @@ vi.mock('../../../extensions/github/src/githubReleases.js', () => ({
 }));
 vi.mock('../src/utils/ask.js', () => ({ hasTerminal: () => false }));
 
-const { default: publish } = await import('../src/actions/publish.js');
-const { default: release } = await import('../src/actions/release.js');
+const { default: publish } = await import('../../../extensions/app/src/actions/publish.js');
+const { default: release } = await import('../../../extensions/app/src/actions/release.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { listedOwn } = await import('./ownTools.js');
 const githubStore = await listedOwn('github');

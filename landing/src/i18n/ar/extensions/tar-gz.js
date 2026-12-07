@@ -4,8 +4,8 @@ export default {
     'A Linux archive, which a Linux app updates itself from.': 'أرشيف لنظام Linux، يحدّث تطبيق Linux نفسه منه.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     Use: 'الاستخدام',
     'A Linux build writes a `.tar.gz` named after the app beside its folder: the app, which unpacks anywhere its user can write and registers nothing. A Linux app that lists `updater()` updates itself from it.':
         'يكتب بناء Linux بجانب مجلده ملف `.tar.gz` يحمل اسم التطبيق: التطبيق نفسه، الذي يُفك ضغطه في أي مكان يستطيع مستخدمه الكتابة فيه ولا يسجّل شيئًا. وتطبيق Linux الذي يدرج `updater()` يحدّث نفسه منه.',
@@ -14,6 +14,6 @@ export default {
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
     "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "ويحل محله ملحق اسمه `tar-gz` فيه مثبِّت، ويستبعده `without: ['tar-gz']` في `crossbind.config.js`. ويوضح [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) ما يقدمه المثبِّت.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) كل المثبِّتات، ويسمّي `app.installers` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) كل المثبِّتات، ويسمّي `app({ installers })` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
 };

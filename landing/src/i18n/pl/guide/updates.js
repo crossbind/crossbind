@@ -15,8 +15,8 @@ export default {
         'Z kluczem prywatnym `crossbind app build` zapisuje aktualizację każdej aplikacji desktopowej obok aplikacji, podpisaną algorytmem Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, manifest: wersja z `package.json`, plik aktualizacji i jego podpis.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'Plik aktualizacji: w systemie macOS `dist/<name>-darwin-<arch>.app.zip`, podpisana i poświadczona aplikacja; w systemie Linux `.tar.gz` instalatora `tar-gz`; w systemie Windows program instalacyjny instalatora `nsis`. Dlatego `app.installers` musi zachować te dwa.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'Plik aktualizacji: w systemie macOS `dist/<name>-darwin-<arch>.app.zip`, podpisana i poświadczona aplikacja; w systemie Linux `.tar.gz` instalatora `tar-gz`; w systemie Windows program instalacyjny instalatora `nsis`. Dlatego `app({ installers })` musi zachować te dwa.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Prześlij oba pliki tam, gdzie wskazuje `url`, plik obok manifestu; `{platform}` to `darwin`, `linux` lub `win32`, a `{arch}` to `x64` lub `arm64`. Wydanie w serwisie GitHub działa bez zmian: [GitHub Releases](/guide/github-releases/#updates) przesyła je i podaje adres.',
     'Checking from the page': 'Sprawdzanie ze strony',

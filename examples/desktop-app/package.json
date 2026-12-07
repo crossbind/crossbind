@@ -25,7 +25,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-cpp": "workspace:^",
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"
     },

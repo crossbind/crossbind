@@ -5,8 +5,8 @@ export default {
         'Báo cho trang desktop biết khi hệ thống ngủ và thức dậy.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     Use: 'Cách dùng',
     Platforms: 'Nền tảng',
     "macOS, Linux and Windows, from the time the app's first window opens.":

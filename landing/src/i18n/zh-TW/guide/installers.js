@@ -15,8 +15,8 @@ export default {
     '`dist/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`dist/<name>-win32-<arch>-setup.exe`：一個安裝程式，不需要系統管理員權限，就能為目前使用者把應用程式安裝到 `%LOCALAPPDATA%\\Programs\\<app name>`。',
     "`dist/<name>-win32-<arch>.zip`: the app's folder, signed.": '`dist/<name>-win32-<arch>.zip`：已簽署的應用程式資料夾。',
-    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app.installers` it is for handing out, signed with the app's key.":
-        '`dist/<name>-win32-<arch>.msix`：一個 MSIX 套件，只在需要時產生。設定 `app.windows.msix` 時，它帶有 [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) 指派給應用程式的身分，而且不會簽署，因為由 Store 負責簽署；在 `app.installers` 中列出 `msix` 時，它用於直接散布，並以應用程式的金鑰簽署。',
+    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.":
+        '`dist/<name>-win32-<arch>.msix`：一個 MSIX 套件，只在需要時產生。設定 `app.windows.msix` 時，它帶有 [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) 指派給應用程式的身分，而且不會簽署，因為由 Store 負責簽署；在 `app({ installers })` 中列出 `msix` 時，它用於直接散布，並以應用程式的金鑰簽署。',
     "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
         '**Debian 套件**依賴 WebKitGTK 4.1（2.40 或更新版本）、GTK 3，以及它的擴充功能在 `linux.depends` 中列出的套件；`apt install ./<name>-linux-<arch>.deb` 會一併安裝它們。它的名稱是小寫的 `general.name`，並把底線換成連字號；維護者和描述分別來自 `package.json` 的 `author` 和 `description`。它不會簽署：apt 驗證的是套件庫，而不是個別套件。',
     "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.":
@@ -26,8 +26,8 @@ export default {
     "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
         '套件、捷徑和資料夾都以應用程式的名稱命名，因此如果 `general.name` 無法構成有效的 Debian 名稱，或應用程式名稱含有 `< > : / | ? *` 中的任何字元，或以空格或點號結尾，`crossbind app build` 都會在編譯前停止。',
     'Choosing installers': '選擇安裝程式',
-    'A build runs every installer of its platform, unless `app.installers` names the ones to run:':
-        '建置會執行所在平台的所有安裝程式，除非 `app.installers` 指定了要執行哪些：',
+    'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
+        '建置會執行所在平台的所有安裝程式，除非 `app({ installers })` 指定了要執行哪些：',
     "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
         '這樣只會散布一個磁碟映像檔和一個 Debian 套件。列出了更新程式時，請為 Linux 保留 `tar-gz`、為 Windows 保留 `nsis`：應用程式的[更新](/guide/updates/)由它們承載。每種安裝程式都是一個[擴充功能](/guide/extensions/)，因此你自己的擴充功能可以加入 AppImage 這類格式。',
     'Signing a macOS app': '簽署 macOS 應用程式',

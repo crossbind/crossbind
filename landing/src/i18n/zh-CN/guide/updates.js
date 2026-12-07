@@ -15,8 +15,8 @@ export default {
         '有私钥时，`crossbind app build` 会在每个桌面应用旁生成用 Ed25519 签名的更新：',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`，即清单：包含 `package.json` 中的版本、更新文件及其签名。',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        '更新文件：在 macOS 上是 `dist/<name>-darwin-<arch>.app.zip`，即已签名并公证的应用；在 Linux 上是 `tar-gz` 安装程序生成的 `.tar.gz`；在 Windows 上是 `nsis` 安装程序生成的安装程序。因此 `app.installers` 中必须保留这两项。',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        '更新文件：在 macOS 上是 `dist/<name>-darwin-<arch>.app.zip`，即已签名并公证的应用；在 Linux 上是 `tar-gz` 安装程序生成的 `.tar.gz`；在 Windows 上是 `nsis` 安装程序生成的安装程序。因此 `app({ installers })` 中必须保留这两项。',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         '把两者都上传到 `url` 指向的位置，并让文件与清单放在一起；`{platform}` 为 `darwin`、`linux` 或 `win32`，`{arch}` 为 `x64` 或 `arm64`。GitHub release 可以直接使用：[GitHub Releases](/guide/github-releases/#updates) 会上传它们并给出地址。',
     'Checking from the page': '从页面检查更新',

@@ -14,6 +14,9 @@ export default {
         'Windows アプリの MSIX パッケージと掲載情報を、パートナーセンターの申請 API で Microsoft Store に送信',
     "Puts a desktop app's installers and update on a GitHub release": 'デスクトップアプリのインストーラーとアップデートを GitHub Release に配置',
     'Installers and updates': 'インストーラーとアップデート',
+    'App host': 'アプリのホスト',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        'プロジェクトを macOS、Linux、Windows、iOS、Android のアプリにする、アプリのホスト',
     'A macOS disk image, which is also what Apple notarizes': 'Apple の公証の対象にもなる、macOS のディスクイメージ',
     'A Windows setup program, which a Windows app updates itself from': 'Windows アプリが自身のアップデートに使う、Windows のセットアッププログラム',
     'A Debian package for Linux, whose dependencies bring WebKitGTK': '依存関係で WebKitGTK も入る、Linux 向けの Debian パッケージ',

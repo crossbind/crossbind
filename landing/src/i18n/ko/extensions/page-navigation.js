@@ -5,8 +5,8 @@ export default {
         '앱의 페이지와 앱이 나열한 출처를 불러오고, 사용자가 따라가는 다른 링크는 브라우저에서 엽니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '모든 앱에 이 확장을 넣는 `@crossbind/core-app-host`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '모든 앱에 이 확장을 넣는 `@crossbind/extension-app`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
     'What it does': '하는 일',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         '앱 자체의 페이지와 `load`가 나열한 출처의 페이지를 불러옵니다. 사용자가 따라가는 다른 출처의 링크는 기본 브라우저에서 열리며, 그 밖의 탐색은 아무것도 불러오지 않습니다. 이 확장은 `page-authentication` 역할도 맡지만 그곳에서는 아무것도 응답하지 않으므로, 호스트가 HTTP 로그인과 인증서 오류를 취소합니다. `page-authentication` 역할을 가져가는 확장은 이에 응답할 수 있습니다.',

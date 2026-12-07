@@ -1,3 +1,4 @@
+import app from '@crossbind/extension-app/crossbind.extension.js';
 import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
 import preview from '@crossbind/extension-preview/crossbind.extension.js';
 import { TEST_CLOUD, TEST_ID } from './e2e/test-build.mjs';
@@ -24,23 +25,26 @@ export default {
     target: {
         runtimeEnv: 'app',
     },
-    app: {
-        // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's HMAC-SHA256
-        // and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of one, in the host
-        // or a sample.
-        encryption: false,
-        id: isTestBuild ? TEST_ID : 'dev.crossbind.app',
-        name: 'crossbind',
-        category: 'developer-tools',
-        icon: 'icon.png',
-        // The page's own background in each theme, behind a phone's system bars and on its launch screen.
-        window: { width: 1100, height: 760, backgroundColor: { light: '#ffffff', dark: '#22262e' } },
-        permissions: HAS_PROJECTS ? PERMISSIONS : { camera: CAMERA },
-        macos: { sandbox: true },
-        // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
-        installers: ['deb', 'tar-gz', 'msix'],
-    },
-    extensions: [preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }), clipboard()],
+    extensions: [
+        app({
+            // The system's encryption alone: on Apple's platforms its HTTPS, the keychain, and CommonCrypto's
+            // HMAC-SHA256 and SHA-256 (extensions/preview/native/apple.mm); no algorithm of its own and no library of
+            // one, in the host or a sample.
+            encryption: false,
+            id: isTestBuild ? TEST_ID : 'dev.crossbind.app',
+            name: 'crossbind',
+            category: 'developer-tools',
+            icon: 'icon.png',
+            // The page's own background in each theme, behind a phone's system bars and on its launch screen.
+            window: { width: 1100, height: 760, backgroundColor: { light: '#ffffff', dark: '#22262e' } },
+            permissions: HAS_PROJECTS ? PERMISSIONS : { camera: CAMERA },
+            macos: { sandbox: true },
+            // The stores update the app; a Linux one comes from GitHub's releases as a Debian package or a tarball.
+            installers: ['deb', 'tar-gz', 'msix'],
+        }),
+        preview({ ...(isTestBuild ? TEST_CLOUD : {}), projects: HAS_PROJECTS }),
+        clipboard(),
+    ],
     paths: {
         config: import.meta.url,
         base: '..',

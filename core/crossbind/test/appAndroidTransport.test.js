@@ -1,7 +1,7 @@
 import {
     afterAll, beforeAll, describe, expect, test, vi,
 } from 'vitest';
-import { installHost } from '../../app-host/js/lean-host.js';
+import { installHost } from '../../../extensions/app/js/lean-host.js';
 
 // The page of an Android app over a real message port: a stand-in for the activity reads what the page sends as the
 // activity does, and answers from the host's functions as the activity relays the module's answers, each of the
@@ -111,7 +111,7 @@ beforeAll(async () => {
     // What the activity's script gives the top frame before the page's own scripts run.
     globalThis.__crossbind_token = TOKEN;
     globalThis.__crossbind_port = Promise.resolve(pagePort);
-    await import('../../app-host/js/page.js');
+    await import('../../../extensions/app/js/page.js');
     m = await globalThis.Crossbind.initNative();
 });
 

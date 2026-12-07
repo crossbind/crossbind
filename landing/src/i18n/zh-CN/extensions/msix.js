@@ -5,19 +5,19 @@ export default {
         'Windows 应用的 MSIX 包：可以用于 Microsoft Store（由商店负责签名、托管和更新），也可以用应用的密钥签名后直接分发。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        '它随 `@crossbind/core-app-host` 提供，每个应用中都有它。',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        '它随 `@crossbind/extension-app` 提供，每个应用中都有它。',
     Use: '用法',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         '用于商店时，应用会安装它，并把它连同标识一起列出：把应用名称保留为“MSIX or PWA app”后，Partner Center 的 Product identity 页面会显示这些标识：',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         '之后，Windows 构建会在应用文件夹旁边写入一个以应用及其架构命名、未签名的 `.msix`，由 Partner Center 接收、商店签名。',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        '改为自行分发的包，即 `app.installers` 中有 `msix` 且没有标识时，以应用的 id 作为名称，并从应用签名密钥（`CROSSBIND_WINDOWS_SIGNING_*`）的证书中取得发布者，该密钥也会为它签名。Windows 会在信任该证书的地方安装它。',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        '改为自行分发的包，即 `app({ installers })` 中有 `msix` 且没有标识时，以应用的 id 作为名称，并从应用签名密钥（`CROSSBIND_WINDOWS_SIGNING_*`）的证书中取得发布者，该密钥也会为它签名。Windows 会在信任该证书的地方安装它。',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         '版本号取自 `package.json`，写成 `1.2.3.0` 的形式。`1.2.3-beta.1` 这样的预发布版本会使构建停止，因为商店无法把它与正式版本区分开。',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        '徽标来自 `app.icon`，URL scheme 和文件类型来自 `app.urlSchemes` 和 `app.fileTypes`。应用还可以通过其可执行文件的名称（作为别名）打开。',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        '徽标来自 `app({ icon })`，URL scheme 和文件类型来自 `app({ urlSchemes })` 和 `app({ fileTypes })`。应用还可以通过其可执行文件的名称（作为别名）打开。',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         '通过包安装的应用不会自行更新：在这种情况下 `updater.check()` 会拒绝，由商店或更新的包来更新它。',
     Platforms: '平台',

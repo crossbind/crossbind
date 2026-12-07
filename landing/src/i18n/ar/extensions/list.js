@@ -15,6 +15,9 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub',
     'Installers and updates': 'المثبِّتات والتحديثات',
+    'App host': 'مضيف التطبيق',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        'مضيف التطبيق، الذي يجعل المشروع تطبيقًا على macOS وLinux وWindows وiOS وAndroid',
     'A macOS disk image, which is also what Apple notarizes': 'صورة قرص لنظام macOS، وهي أيضًا ما تصدّق عليه Apple',
     'A Windows setup program, which a Windows app updates itself from':
         'برنامج إعداد لنظام Windows، يحدّث تطبيق Windows نفسه منه',

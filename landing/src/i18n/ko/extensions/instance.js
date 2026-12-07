@@ -5,8 +5,8 @@ export default {
         '데스크톱 앱을 인스턴스 하나로 유지하고, 나중에 실행한 것은 실행 중인 인스턴스에 넘깁니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '모든 앱에 이 확장을 넣는 `@crossbind/core-app-host`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '모든 앱에 이 확장을 넣는 `@crossbind/extension-app`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
     Use: '사용',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         '나중에 실행하면 실행 중인 앱의 창을 앞으로 가져오고 그 인수를 넘깁니다.',

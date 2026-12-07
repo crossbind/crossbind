@@ -5,8 +5,8 @@ export default {
         'Menu dan menu konteks aplikasi, ikon baki sistem, dan pemberitahuan sistem.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     Use: 'Penggunaan',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Klik pada item yang memiliki id menjadi kejadian `menu`; `menu.popup` membuka menu konteks di suatu titik halaman.',

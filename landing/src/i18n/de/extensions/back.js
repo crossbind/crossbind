@@ -5,8 +5,8 @@ export default {
         'Die Zurück-Taste von Android, die eine Seite übernimmt, solange sie zeigt, was „Zurück“ schließt.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     Use: 'Verwendung',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` wird aufgelöst, sobald die App die Zurück-Taste für die Seite hält, mit der Funktion, die sie wieder freigibt. Solange sie übernommen ist, ruft jedes „Zurück“ `listener` auf und tut sonst nichts: Der Verlauf der Seite bleibt, wo er ist, und die App bleibt im Vordergrund. Von mehreren Übernahmen hört nur die neueste ein „Zurück“, und sobald sie freigibt, hört die vorherige das nächste. Solange die Tastatur angezeigt wird, gehört „Zurück“ der Tastatur, wie auch ohne Übernahme: Es blendet die Tastatur aus, und kein Listener hört es; das nächste „Zurück“ gehört der neuesten Übernahme. Ohne Übernahme gehört „Zurück“ der App selbst: zuerst zurück im Verlauf der Seite und ohne Verlauf aus der App heraus, über das eigene Zurück des Systems, dessen Animation beim Verlassen zu sehen ist.',

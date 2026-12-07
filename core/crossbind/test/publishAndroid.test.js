@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { HOST_IMPORT } from './appHostPackage.js';
 
 const state = { config: { general: { name: 'demo' }, app: {}, paths: {}, system: {} }, targets: [] };
 vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
@@ -36,7 +37,7 @@ vi.mock('../../../extensions/google-play/src/googlePlay.js', () => ({
     },
 }));
 const signing = {};
-vi.mock('../src/actions/uploadKey.js', () => ({
+vi.mock('../../../extensions/app/src/actions/uploadKey.js', () => ({
     releaseSigningEnv: async () => signing,
     makeUploadKey: async () => {
         signing.made += 1;
@@ -62,10 +63,10 @@ const opened = [];
 vi.mock('../src/utils/openUrl.js', () => ({ default: (url) => opened.push(url) }));
 vi.mock('../src/utils/systemConfig.js', () => ({ default: () => ({}) }));
 
-const { default: publish } = await import('../src/actions/publish.js');
+const { default: publish } = await import('../../../extensions/app/src/actions/publish.js');
 const listedStore = await (await import('./ownTools.js')).listedOwn('google-play');
-const { default: storeGuide } = await import('../src/actions/storeGuide.js');
-const { default: release } = await import('../src/actions/release.js');
+const { default: storeGuide } = await import('../../../extensions/app/src/actions/storeGuide.js');
+const { default: release } = await import('../../../extensions/app/src/actions/release.js');
 
 let base;
 let printed;
@@ -155,10 +156,10 @@ describe('publishing an Android app', () => {
         expect(said).toContain('roll it out once in Play Console');
     });
 
-    test('stops before the build without an app.id, an upload key or Play credentials', async () => {
+    test('stops before the build without an app({ id }), an upload key or Play credentials', async () => {
         state.config.app = {};
         await expect(publishAndroid(['--track', 'internal']))
-            .rejects.toThrow('Google Play knows an app by its package name, app.id, which crossbind.config.js does not set');
+            .rejects.toThrow('Google Play knows an app by its package name, app({ id }), which crossbind.config.js does not set');
         state.config.app = { id: 'dev.example.demo' };
         signing.isSigned = false;
         await expect(publishAndroid(['--track', 'internal']))
@@ -293,7 +294,7 @@ describe("Google Play's page, sent alone", () => {
         state.config.app = {};
         play.credentials = null;
         const sent = storeGuide('google-play', { send: true });
-        await expect(sent).rejects.toThrow('Google Play knows an app by its package name, app.id');
+        await expect(sent).rejects.toThrow('Google Play knows an app by its package name, app({ id })');
         await expect(sent).rejects.toThrow('set CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT to its e-mail');
         expect(play.sends).toEqual([]);
 
@@ -343,7 +344,7 @@ describe('publishing an Android app with something missing', () => {
         terminal.isThere = true;
         state.config.app = {};
         state.config.paths.project = base;
-        fs.writeFileSync(path.join(base, 'crossbind.config.js'), "export default {\n    general: { name: 'demo' },\n};\n");
+        fs.writeFileSync(upath.join(base, 'crossbind.config.js'), `${HOST_IMPORT}export default {\n    general: { name: 'demo' },\n    extensions: [app()],\n};\n`);
         signing.isSigned = false;
         play.credentials = null;
         setup.signIns = [{ refreshToken: 'signed-in' }];
@@ -352,7 +353,7 @@ describe('publishing an Android app with something missing', () => {
 
         await publishAndroid(['--track', 'internal']);
 
-        expect(fs.readFileSync(path.join(base, 'crossbind.config.js'), 'utf8')).toContain("app: {\n        id: 'dev.example.guided',\n    },");
+        expect(fs.readFileSync(upath.join(base, 'crossbind.config.js'), 'utf8')).toContain("    extensions: [app({ id: 'dev.example.guided' })],\n");
         expect(signing.made).toBe(1);
         expect(setup.questions).toEqual([expect.stringContaining('Sign in now, in your browser? [Y/n]')]);
         expect(opened).toEqual(['https://play.google.com/console']);
@@ -388,7 +389,7 @@ describe('publishing an Android app with something missing', () => {
         terminal.lines = ['dev.example.guided'];
         terminal.yes = [false];
         await expect(publishAndroid(['--track', 'internal']))
-            .rejects.toThrow("crossbind: set app.id: 'dev.example.guided' in crossbind.config.js.");
+            .rejects.toThrow("crossbind: set app({ id: 'dev.example.guided' }) in crossbind.config.js.");
         state.config.app = { id: 'dev.example.demo' };
         signing.isSigned = false;
         terminal.yes = [false];

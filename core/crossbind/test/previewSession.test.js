@@ -5,7 +5,7 @@ import net from 'node:net';
 import {
     GATE_HEADER, PREVIEW_PROTOCOL, answerSession, gateToken, guardServer, isBase64url32, isSameSecret, listedNameProblem, newPreviewKey,
     previewGate, previewOf, previewSocketGate, protocolsLine,
-} from '../src/utils/previewSession.js';
+} from '../../../extensions/app/src/utils/previewSession.js';
 
 const key = newPreviewKey();
 const challenge = Buffer.alloc(32, 7).toString('base64url');

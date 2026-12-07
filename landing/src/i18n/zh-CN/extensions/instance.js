@@ -4,8 +4,8 @@ export default {
     'Keeps a desktop app to one instance, handing later launches to the one running.': '让桌面应用只运行一个实例，并把之后的启动交给正在运行的实例。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '它随 `@crossbind/core-app-host` 提供，每个应用中都有它。设置其选项的应用会安装它，并把它连同这些选项一起列在 `crossbind.config.js` 中：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '它随 `@crossbind/extension-app` 提供，每个应用中都有它。设置其选项的应用会安装它，并把它连同这些选项一起列在 `crossbind.config.js` 中：',
     Use: '用法',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         '之后的启动会把正在运行的应用窗口带到前台，并把启动参数交给它。',

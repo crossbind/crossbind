@@ -5,8 +5,8 @@ export default {
         'Teilt einer Desktop-Seite mit, wann das System in den Ruhezustand wechselt und wieder aufwacht.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     Use: 'Verwendung',
     Platforms: 'Plattformen',
     "macOS, Linux and Windows, from the time the app's first window opens.":

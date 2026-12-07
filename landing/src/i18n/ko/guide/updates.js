@@ -15,8 +15,8 @@ export default {
         '개인 키가 있으면 `crossbind app build`는 각 데스크톱 앱의 업데이트를 Ed25519로 서명해 앱 옆에 작성합니다.',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '매니페스트 `dist/<name>-<platform>-<arch>.update.json`: `package.json`의 버전, 업데이트 파일, 그 서명.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        '업데이트 파일: macOS에서는 서명되고 공증된 앱인 `dist/<name>-darwin-<arch>.app.zip`, Linux에서는 `tar-gz` 설치 프로그램의 `.tar.gz`, Windows에서는 `nsis` 설치 프로그램의 설치 프로그램입니다. 따라서 `app.installers`에 이 둘이 남아 있어야 합니다.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        '업데이트 파일: macOS에서는 서명되고 공증된 앱인 `dist/<name>-darwin-<arch>.app.zip`, Linux에서는 `tar-gz` 설치 프로그램의 `.tar.gz`, Windows에서는 `nsis` 설치 프로그램의 설치 프로그램입니다. 따라서 `app({ installers })`에 이 둘이 남아 있어야 합니다.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         '`url`이 가리키는 곳에 둘 다 업로드하고, 파일은 매니페스트 옆에 두세요. `{platform}`은 `darwin`, `linux`, `win32` 중 하나이고, `{arch}`는 `x64` 또는 `arm64`입니다. GitHub 릴리스는 그대로 쓸 수 있습니다. [GitHub Releases](/guide/github-releases/#updates)가 이를 업로드하고 주소를 알려 줍니다.',
     'Checking from the page': '페이지에서 확인하기',

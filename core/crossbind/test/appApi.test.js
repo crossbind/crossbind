@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
     app, device, dialog, events, invoke, menu, notification, routeUrl, shell, tray, windows,
-} from '../../app-host/js/app.js';
+} from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
 
@@ -42,7 +42,7 @@ describe("crossbind/app's device", () => {
     test('throws with a host older than crossbind/app, naming the package to update', () => {
         globalThis.__crossbind_token = 'token';
 
-        expect(() => device.arch).toThrow('update @crossbind/core-app-host to read device.arch');
+        expect(() => device.arch).toThrow('update @crossbind/extension-app to read device.arch');
     });
 });
 
@@ -67,7 +67,7 @@ describe("crossbind/app, an app's own functions", () => {
         globalThis.__crossbind_token = 'token';
         globalThis.Crossbind = { initNative: () => {} };
 
-        await expect(app.paths()).rejects.toThrow('update @crossbind/core-app-host');
+        await expect(app.paths()).rejects.toThrow('update @crossbind/extension-app');
     });
 
     test("goes to the page API a served origin's page imports, also once the page's own crossbind.js, a web build's, took globalThis.Crossbind", async () => {
@@ -164,7 +164,7 @@ describe("crossbind/app, an app's own functions", () => {
         await expect(invoke('downloads.fetch', {}, { onMessage: 'progress' })).rejects.toThrow('crossbind: invoke takes onMessage as a function.');
         await expect(invoke('downloads.fetch', {}, { signal: { aborted: false } })).rejects.toThrow('crossbind: invoke takes signal as an AbortSignal.');
         inApp();
-        await expect(invoke('downloads.fetch', {}, { onMessage })).rejects.toThrow('update @crossbind/core-app-host to call invoke with onMessage or signal');
+        await expect(invoke('downloads.fetch', {}, { onMessage })).rejects.toThrow('update @crossbind/extension-app to call invoke with onMessage or signal');
         expect(host).toHaveBeenCalledTimes(1);
     });
 
@@ -199,7 +199,7 @@ describe("crossbind/app, an app's own functions", () => {
         expect(() => events.on('progress', 'listener')).toThrow('takes a function to call');
         expect(() => events.on('progress', () => {})).toThrow('which crossbind app builds');
         inApp();
-        expect(() => events.on('progress', () => {})).toThrow('update @crossbind/core-app-host to call events.on');
+        expect(() => events.on('progress', () => {})).toThrow('update @crossbind/extension-app to call events.on');
     });
 
     test('refuses an option it does not know or of another kind before the host sees it', async () => {

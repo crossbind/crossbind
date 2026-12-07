@@ -150,7 +150,7 @@ test("crossbind's tarball names a caret range of each companion its source names
         JSON.stringify({
             name: 'crossbind',
             version: '9.9.9-beta.41',
-            crossbind: { companions: { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/core-app-host': '^9.9.9-beta.41' } },
+            crossbind: { companions: { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/extension-app': '^9.9.9-beta.41' } },
         }),
     );
     const packWith = (companions) => (command, args) => {
@@ -160,15 +160,15 @@ test("crossbind's tarball names a caret range of each companion its source names
         return JSON.stringify({ name: 'crossbind', version: '9.9.9-beta.41', filename });
     };
     try {
-        const ranges = { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/core-app-host': '^9.9.9-beta.41' };
+        const ranges = { '@crossbind/core-embind-jsi': '^9.9.9-beta.40', '@crossbind/extension-app': '^9.9.9-beta.41' };
         assert.doesNotThrow(() => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith(ranges) }));
         assert.throws(
             () => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith({ '@crossbind/core-embind-jsi': '^9.9.9-beta.40' }) }),
-            /crossbind-9\.9\.9-beta\.41\.tgz: crossbind\.companions names no caret range of @crossbind\/core-app-host/,
+            /crossbind-9\.9\.9-beta\.41\.tgz: crossbind\.companions names no caret range of @crossbind\/extension-app/,
         );
         assert.throws(
-            () => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith({ ...ranges, '@crossbind/core-app-host': 'workspace:^' }) }),
-            /names no caret range of @crossbind\/core-app-host/,
+            () => packCrossbind({ root, artifactDirectory, workspace: [], run: packWith({ ...ranges, '@crossbind/extension-app': 'workspace:^' }) }),
+            /names no caret range of @crossbind\/extension-app/,
         );
     } finally {
         fs.rmSync(root, { recursive: true, force: true });

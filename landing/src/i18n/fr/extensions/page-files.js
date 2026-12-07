@@ -5,8 +5,8 @@ export default {
         'Le sélecteur du système pour le champ de fichier d’une page, sur macOS et Android.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Elle est fournie avec `@crossbind/extension-app`\u00a0: il n’y a rien à installer ni à déclarer.',
     'What it does': 'Ce qu’elle fait',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Le champ de fichier d’une page ouvre le sélecteur du système, avec les types et le choix multiple que demande le champ. Le sélecteur se ferme si sa page disparaît avant qu’un choix soit fait\u00a0: quand une autre page la remplace, que son origine prend fin ou que sa fenêtre se ferme.',

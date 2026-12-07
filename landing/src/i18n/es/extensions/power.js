@@ -5,8 +5,8 @@ export default {
         'Avisa a una página de escritorio cuando el sistema entra en reposo y se reactiva.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Viene con `@crossbind/core-app-host`: no hay nada que instalar ni enumerar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Viene con `@crossbind/extension-app`: no hay nada que instalar ni enumerar.',
     Use: 'Uso',
     Platforms: 'Plataformas',
     "macOS, Linux and Windows, from the time the app's first window opens.":

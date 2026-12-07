@@ -8,6 +8,7 @@ import upath from 'upath';
 import loadConfig, { getFilledConfig, assertBinarySelection, exportOf } from '../src/state/loadConfig.js';
 import { getOverrideKey, mergeBuildOverride } from '../src/utils/overrideDependency.js';
 import logger from '../src/utils/logger.js';
+import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 import { makeRoot, writeFiles, writePort } from './libraryTree.js';
 
 describe('excludedDependencies', () => {
@@ -163,15 +164,19 @@ describe('excludedDependencies', () => {
     test("loadConfig says nothing of a name in without that is one of the host's own extensions, which it leaves out of an app", async () => {
         const root = makeRoot();
         writePort(root, 'zlib');
-        writeFiles(upath.join(root, 'node_modules', '@crossbind', 'core-app-host'), {
-            'package.json': { name: '@crossbind/core-app-host', version: '1.0.0', dependencies: { '@crossbind/extension-menu': '1.0.0', '@crossbind/core-embind-jsi': '1.0.0' } },
-        });
         const appDir = upath.join(root, 'app');
+        writeFiles(upath.join(appDir, 'node_modules', '@crossbind', 'extension-app'), {
+            'package.json': {
+                name: '@crossbind/extension-app', version: '1.0.0', dependencies: { '@crossbind/extension-menu': '1.0.0', '@crossbind/core-embind-jsi': '1.0.0' }, crossbind: { extension: './crossbind.extension.js' },
+            },
+            'crossbind.extension.js': "export default () => ({ name: 'app', contract: 12, root: import.meta.dirname, host: async () => ({}) });\n",
+        });
         writeFiles(appDir, {
             'package.json': { name: 'app', version: '1.0.0' },
-            'crossbind.config.mjs': "import zlib from '@t/port-zlib/crossbind.extension.js';\n"
+            'crossbind.config.mjs': "import app from '@crossbind/extension-app/crossbind.extension.js';\n"
+                + "import zlib from '@t/port-zlib/crossbind.extension.js';\n"
                 + "const acme = { name: 'acme', contract: 11, root: import.meta.dirname, app: {} };\n"
-                + "export default { general: { name: 'app' }, paths: { base: import.meta.dirname }, extensions: [zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
+                + "export default { general: { name: 'app' }, paths: { base: import.meta.dirname }, extensions: [app(), zlib(), acme], without: ['menu', 'nothing', 'acme'] };\n",
         });
         const info = vi.spyOn(logger, 'info').mockImplementation(() => {});
         await loadConfig(appDir);
@@ -395,7 +400,7 @@ describe('extensions', () => {
         expect(filled.extensions.map(({ name }) => name)).toEqual(['clipboard']);
     });
 
-    test("take an app section of crossbind's options and those an extension it lists reads, and stop on any other", () => {
+    test("take app()'s options of crossbind's and those an extension it lists reads, and stop on any other", () => {
         const root = upath.join(project, 'clipboard');
         const fillApp = (app, extensions = []) => getFilledConfig(
             { general: { name: 'app' }, paths: { project }, app, extensions },
@@ -409,14 +414,14 @@ describe('extensions', () => {
         expect(fillApp(app)).toEqual(app);
         expect(fillApp({ flags: { beta: true } }, [{ contract: 11, name: 'clipboard', root, app: {}, reads: ['flags.beta'] }])).toEqual({ flags: { beta: true } });
         expect(() => fillApp({ updater: {} })).toThrow(
-            `crossbind: app.updater in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
+            `crossbind: app({ updater }) in crossbind.config.js is none of app's options, nor one an extension it lists reads: app takes ${Object.keys(app).join(', ')}. An extension takes its own options in its call, as extensions: [acme({ … })].`,
         );
         // The options of the host's extensions are their calls', as shell({ openPath }).
         for (const key of ['openPath', 'navigation', 'singleInstance', 'windows', 'activityTypes', 'shortcutItems']) {
-            expect(() => fillApp({ [key]: {} })).toThrow(`crossbind: app.${key} in crossbind.config.js is none of app's options`);
+            expect(() => fillApp({ [key]: {} })).toThrow(`crossbind: app({ ${key} }) in crossbind.config.js is none of app's options`);
         }
         expect(() => fillApp({ without: ['menu'] }))
-            .toThrow('crossbind: app.without in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
+            .toThrow('crossbind: app({ without }) in crossbind.config.js is no longer read: name what to leave out in without, beside the libraries it leaves out.');
     });
 
     // A language that builds packages, as rust({ crate: '.' }) makes its config one of rust's.
@@ -465,11 +470,13 @@ describe('specs.cmake shape', () => {
 
 describe("a publisher's changes to the config", () => {
     let tmpDir;
+    // An app's config, which lists the app host with the settings given.
+    const appConfig = (settings) => `${HOST_IMPORT}export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, extensions: [app(${JSON.stringify(settings)})] };\n`;
 
     beforeEach(() => {
-        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-config-changes-'));
-        const config = { general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo', links: ['example.com/notes'], window: { width: 800 } } };
-        fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default ${JSON.stringify(config)};\n`);
+        tmpDir = fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-config-changes-')));
+        writeAppHost(tmpDir);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), appConfig({ name: 'Demo', links: ['example.com/notes'], window: { width: 800 } }));
     });
 
     afterEach(() => {
@@ -523,24 +530,57 @@ describe("a publisher's changes to the config", () => {
         expect(config.extensions.find(({ name }) => name === 'acme').packages).toBeUndefined();
     });
 
-    test('merge into the export before crossbind reads it, null removing a key', async () => {
+    test("merge their app into the app's settings, which app({ … }) gives, null removing a key", async () => {
         const changed = await loadConfig(tmpDir, undefined, { changes: { app: { links: null, name: 'Demo for the store', window: { height: 600 } } } });
         expect(changed.app).toEqual({ name: 'Demo for the store', window: { width: 800, height: 600 } });
         expect((await loadConfig(tmpDir)).app).toEqual({ name: 'Demo', links: ['example.com/notes'], window: { width: 800 } });
     });
 
     test("leave the export an extension's api reads as the build took it, not as crossbind filled it in", async () => {
-        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { name: 'Demo for the store' } } });
-        expect(exportOf(changed)).toEqual({
-            general: { name: 'app' }, paths: { project: tmpDir }, app: { name: 'Demo for the store', links: ['example.com/notes'], window: { width: 800 } },
-        });
+        const changed = await loadConfig(tmpDir, undefined, { changes: { app: { name: 'Demo for the store' }, general: { name: 'store' } } });
+        expect(exportOf(changed)).toMatchObject({ general: { name: 'store' }, paths: { project: tmpDir } });
+        expect(exportOf(changed)).not.toHaveProperty('app');
         expect(changed.paths.build).toBeTruthy();
         expect(exportOf({ ...changed })).toBeNull();
     });
 
     test("take a list's place whole, as of the installers a store's build runs", async () => {
-        const config = { general: { name: 'app' }, paths: { project: tmpDir }, app: { installers: ['dmg', 'deb', 'nsis'] } };
-        fs.writeFileSync(path.join(tmpDir, 'crossbind.config.mjs'), `export default ${JSON.stringify(config)};\n`);
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), appConfig({ installers: ['dmg', 'deb', 'nsis'] }));
         expect((await loadConfig(tmpDir, undefined, { changes: { app: { installers: ['pkg'] } } })).app.installers).toEqual(['pkg']);
+    });
+});
+
+describe("an app's settings", () => {
+    let tmpDir;
+
+    beforeEach(() => {
+        tmpDir = fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-app-settings-')));
+        writeAppHost(tmpDir);
+    });
+
+    afterEach(() => {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    });
+
+    const configWith = (rest) => {
+        fs.writeFileSync(upath.join(tmpDir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { general: { name: 'app' }, paths: { project: ${JSON.stringify(tmpDir)} }, ${rest} };\n`);
+        return loadConfig(tmpDir, undefined, { isFresh: true });
+    };
+
+    test('are the options of app({ … }), and none where it takes none or the project lists no host', async () => {
+        expect((await configWith("extensions: [app({ id: 'com.example.demo', window: { width: 800 } })]")).app).toEqual({ id: 'com.example.demo', window: { width: 800 } });
+        expect((await configWith('extensions: [app()]')).app).toEqual({});
+        expect((await configWith('extensions: []')).app).toEqual({});
+    });
+
+    test('stop the config where it sets them at its top, naming the call that takes them now', async () => {
+        await expect(configWith("app: { id: 'com.example.demo' }, extensions: [app()]")).rejects.toThrow(
+            `crossbind: app in ${tmpDir}/crossbind.config is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app/crossbind.extension.js' (crossbind add @crossbind/extension-app).`,
+        );
+    });
+
+    test('are an object of settings, which app() checks as the config loads', async () => {
+        await expect(configWith("extensions: [app('com.example.demo')]")).rejects.toThrow("crossbind: app() takes an object of the app's settings, as app({ id: 'com.example.demo' }) does.");
+        await expect(configWith('extensions: [app([])]')).rejects.toThrow("crossbind: app() takes an object of the app's settings");
     });
 });

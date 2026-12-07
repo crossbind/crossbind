@@ -103,6 +103,7 @@ Load-bearing decisions live in `docs/adr/`. Read the relevant ADR before changin
 - [ADR-0010](./adr/0010-skills-first-agent-architecture.md) — one portable agent skill, generated references and normal project tools.
 - [ADR-0017](./adr/0017-own-app-host.md) — apps on an own host: the system webview, Hermes and embind-jsi.
 - [ADR-0019](./adr/0019-libraries-languages-and-sources-as-extensions.md) — libraries, languages and package sources as extensions of one graph; the flat binding ABI in crossbind.
+- [ADR-0020](./adr/0020-the-app-host-as-an-extension.md) — the app host as the extension `@crossbind/extension-app`, whose options are the app's settings.
 
 Index + template: [`docs/adr/README.md`](./adr/README.md).
 
@@ -117,22 +118,23 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | Per-target static lib build | `src/actions/createLib.js` |
 | Wasm linking + JS loader gen | `src/actions/buildWasm.js` |
 | Node-API addon link (`.node`) + CommonJS loader | `src/actions/buildNode.js` |
-| App host link: bridges against Hermes' JSI, host bytecode, page runtime; a macOS `.app` signed ad hoc or with a Developer ID, a Linux directory, a signed Windows directory, or what each iOS SDK or Android ABI brings to the Xcode or Gradle project | `src/actions/buildApp.js` |
-| Desktop app installers: those of the platform that run, crossbind's and the extensions', or those `app.installers` names, and those that run last, their checks before the build, and each app shipped once every app of the build has its page | `src/actions/appInstaller.js` |
+| The app host (ADR-0020): the extension with a `host` role that `extensions` lists, whose role crossbind loads once its state has; what the role gives (`crossbind app`'s commands, an app's build and page, its licenses, the preview); the one module its code takes crossbind's internals from | `src/utils/appProject.js`, `extensions/app/src/host.js`, `extensions/app/src/crossbind.js` |
+| App host link: bridges against Hermes' JSI, host bytecode, page runtime; a macOS `.app` signed ad hoc or with a Developer ID, a Linux directory, a signed Windows directory, or what each iOS SDK or Android ABI brings to the Xcode or Gradle project | `extensions/app/src/actions/buildApp.js` |
+| Desktop app installers: those of the platform that run, crossbind's and the extensions', or those `app({ installers })` names, and those that run last, their checks before the build, and each app shipped once every app of the build has its page | `extensions/app/src/actions/appInstaller.js` |
 | crossbind's own installers, which use the api alone: `dmg` (hdiutil), `deb` (dpkg-deb in the linux image), `tar-gz`, `nsis` (NSIS in the windows image, from its `installer.nsi`), `zip` and `msix` (an MSIX package written in Node, signed with jsign in the windows image) | `extensions/dmg/`, `extensions/deb/`, `extensions/tar-gz/`, `extensions/nsis/`, `extensions/zip/`, `extensions/msix/` |
-| macOS app signing: the Developer ID and App Store Connect API key the environment names, notarization with notarytool and the stapled ticket | `src/actions/appleSigning.js` |
-| Windows app signing: the jsign key the environment names, passed into the windows image by name, which signs the app, its setup program and its uninstaller (`core/app-host/windows/jsign.sh`) | `src/actions/windowsSigning.js` |
+| macOS app signing: the Developer ID and App Store Connect API key the environment names, notarization with notarytool and the stapled ticket | `extensions/app/src/actions/appleSigning.js` |
+| Windows app signing: the jsign key the environment names, passed into the windows image by name, which signs the app, its setup program and its uninstaller (`extensions/app/windows/jsign.sh`) | `extensions/app/src/actions/windowsSigning.js` |
 | Desktop app updates: the Ed25519 key pair of `crossbind app key updater`, and the signed manifest and file the build writes beside an app with `CROSSBIND_UPDATER_PRIVATE_KEY`, which the updater extension's native code checks with Monocypher | `extensions/updater/src/update.js` |
-| iOS app: the Xcode project written anew from each SDK's part (archives and their link line, Hermes' slice, the app's files) | `src/actions/xcodeProject.js` |
-| An iOS app built for the Simulator and opened there, for `vite` and the e2e runs | `src/actions/iosSimulator.js` |
-| An iOS app built for an iPhone or iPad, signed by Xcode for the app's team, installed and opened on it through devicectl, and the Mac's address it reaches the dev server at, on its cable or the local network, for `vite` | `src/actions/iosDevice.js` |
-| Android app: the Gradle project written anew from `core/app-host/android` and each ABI's part (the host and the libraries it loads, the app's files) | `src/actions/gradleProject.js` |
-| An Android app's debug APK opened on the attached device through the machine's adb, its log relayed, for `vite` and the e2e runs | `src/actions/androidDevice.js` |
-| Gradle in the android-app image with no network: the release APK, and the bundle signed with the upload key the environment names; the debug APKs of a development session in one container | `src/actions/androidGradle.js` |
+| iOS app: the Xcode project written anew from each SDK's part (archives and their link line, Hermes' slice, the app's files) | `extensions/app/src/actions/xcodeProject.js` |
+| An iOS app built for the Simulator and opened there, for `vite` and the e2e runs | `extensions/app/src/actions/iosSimulator.js` |
+| An iOS app built for an iPhone or iPad, signed by Xcode for the app's team, installed and opened on it through devicectl, and the Mac's address it reaches the dev server at, on its cable or the local network, for `vite` | `extensions/app/src/actions/iosDevice.js` |
+| Android app: the Gradle project written anew from `extensions/app/android` and each ABI's part (the host and the libraries it loads, the app's files) | `extensions/app/src/actions/gradleProject.js` |
+| An Android app's debug APK opened on the attached device through the machine's adb, its log relayed, for `vite` and the e2e runs | `extensions/app/src/actions/androidDevice.js` |
+| Gradle in the android-app image with no network: the release APK, and the bundle signed with the upload key the environment names; the debug APKs of a development session in one container | `extensions/app/src/actions/androidGradle.js` |
 | The bridges a native binary binds: own headers, headers bound whole, imported headers | `src/actions/nativeBridges.js` |
 | Node import hooks: the native imports of an app without a bundler (`dist/node/<format>.register.mjs`) | `src/actions/createImportedBridges.js`, `src/actions/writeRuntimeEntry.js`, `src/assets/node-import-hooks.mjs` |
 | `crossbind/node/dev`: build this machine's Node binary when its native inputs changed, then load those hooks | `src/node/dev.mjs`, `src/utils/nodeDevBuild.js` |
-| `crossbind/app`: as a page imports it, `core/app-host/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `core/app-host/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `src/actions/buildApp.js` |
+| `crossbind/app`: as a page imports it, `extensions/app/js/app.js` and `app.d.ts`, which an app's bundler plugin routes to, with each own extension's `page.js`; as a served origin's page imports it, `extensions/app/js/served-page.js`, which an app's build bundles beside the host's bytecode and the host answers at `/__crossbind/app.js`; `crossbind/app/core`, what the host alone gives a page (folders, quitting, windows, events, calls by name); `<crossbind/app.h>` for an app's own code | `src/app/index.js`, `extensions/app/src/utils/resolveAppHost.js`, `src/utils/appApiHeader.js`, `extensions/app/src/actions/buildApp.js` |
 | Archives of a final link and what stays whole (wasm and addon) | `src/actions/getLinkInputs.js` |
 | WASI command and HTTP component link (single .wasm) | `src/actions/buildWasiCommand.js` |
 | Rust crate build (`rust({ crate })`) | `extensions/rust/src/buildCargo.js` |
@@ -157,14 +159,14 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | `without` and `overrides`, read at the root; the stop of a library's publish build | `src/utils/rootOverrides.js` |
 | Aggregate `env`/`data`/`cmake` per target | `src/actions/getData.js` |
 | Target matrix + filtering | `src/actions/target.js` |
-| App extensions: crossbind's own, which `@crossbind/core-app-host` has as its dependencies, less `without`, and `extensions` in crossbind.config.js; each own one's `holds`, `reads` and `fromApp` | `src/utils/appExtensions.js`, `src/utils/extensionSteps.js`, `src/actions/extensionsInApp.js` |
-| The commands extensions add under `crossbind app` | `src/actions/extensionCommands.js` |
+| App extensions: crossbind's own, which `@crossbind/extension-app` has as its dependencies, less `without`, and `extensions` in crossbind.config.js; each own one's `holds`, `reads` and `fromApp` | `src/utils/appExtensions.js`, `src/utils/extensionSteps.js`, `extensions/app/src/actions/extensionsInApp.js` |
+| The commands extensions add under `crossbind app` | `extensions/app/src/actions/extensionCommands.js` |
 | `crossbind add`: an extension's package installed and listed in crossbind.config.js | `src/actions/addExtension.js`, `src/utils/configWriter.js` |
-| `crossbind app upload`: the publishers an app has, crossbind's own and its extensions', their options on the command line, the platform, the first one's changes to the config, one build and each upload in turn | `src/actions/publish.js`, `src/utils/configChanges.js` |
-| `crossbind app release`: the stores it puts out on, named, from `app.stores` or the platform's first, `--rollout`'s share and the stores that stage it, and each publisher's `release` with no build | `src/actions/release.js` |
-| The api a publisher's or an installer's steps get in place of crossbind's modules: the run, the app as its platform's build makes it, the config read-only and written after a yes, the terminal, this machine's settings and keychain, Android's upload key, Apple's tools, a Windows app's icon and signer, and an installer's tools in the platform's image | `src/actions/extensionApi.js` |
-| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind app store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `core/crossbind/src/actions/storeGuide.js` |
-| xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `src/actions/xcodebuild.js` |
+| `crossbind app upload`: the publishers an app has, crossbind's own and its extensions', their options on the command line, the platform, the first one's changes to the config, one build and each upload in turn | `extensions/app/src/actions/publish.js`, `src/utils/configChanges.js` |
+| `crossbind app release`: the stores it puts out on, named, from `app({ stores })` or the platform's first, `--rollout`'s share and the stores that stage it, and each publisher's `release` with no build | `extensions/app/src/actions/release.js` |
+| The api a publisher's or an installer's steps get in place of crossbind's modules: the run, the app as its platform's build makes it, the config read-only and written after a yes, the terminal, this machine's settings and keychain, Android's upload key, Apple's tools, a Windows app's icon and signer, and an installer's tools in the platform's image | `extensions/app/src/actions/extensionApi.js` |
+| crossbind's own publishers, which use the api alone: Google Play, App Store Connect with App Review, for iOS and macOS, the Microsoft Store through Partner Center's submission API, GitHub Releases, each store's `guide` for `crossbind app store`, and the listings, images and questions the stores share | `extensions/google-play/`, `extensions/app-store/`, `extensions/microsoft-store/`, `extensions/github/`, `core/store-kit/`, `extensions/app/src/actions/storeGuide.js` |
+| xcodebuild with its log, the fix of a failure's cause, and the teams Xcode is signed in to | `extensions/app/src/actions/xcodebuild.js` |
 
 ### Configuration + state
 
@@ -257,11 +259,11 @@ Index + template: [`docs/adr/README.md`](./adr/README.md).
 | One remote step's client process (upload, streamed exec, write-back) | `src/utils/remoteClient.js` |
 | embind-rs, the crate Rust's bridges link, as `@crossbind/extension-rust` carries it in `crate/` | `extensions/rust/src/resolveEmbindRust.js` |
 | @crossbind/core-embind-napi resolution (consumer-declared) | `src/utils/resolveEmbindNapi.js` |
-| @crossbind/core-app-host resolution (consumer-declared) | `src/utils/resolveAppHost.js` |
-| Hermes for apps: React Native's pinned release for macOS and iOS in `~/.crossbind/cache/hermes`, and the pins of the Android and source releases the android-app and linux images carry | `src/utils/hermes.js` |
-| Property lists: XML for an Info.plist, the text form for a project.pbxproj | `src/utils/plist.js` |
+| The app host's folder, the one `app()` lists, with the embind runtime and `crossbind/app` it carries | `extensions/app/src/utils/resolveAppHost.js` |
+| Hermes for apps: React Native's pinned release for macOS and iOS in `~/.crossbind/cache/hermes`, and the pins of the Android and source releases the android-app and linux images carry | `extensions/app/src/utils/hermes.js` |
+| Property lists: XML for an Info.plist, the text form for a project.pbxproj | `extensions/app/src/utils/plist.js` |
 | App options: the name an app shows and its desktop window from `crossbind.config.js`, as the header a desktop host compiles; its URL schemes with their owners, the app's and its extensions'; and the options of the host's own extensions, as the instance's where it keeps one, from their calls | `src/utils/appOptions.js` |
-| App icon: each platform's icon files from the PNG `app.icon` names | `src/utils/appIcon.js` |
+| App icon: each platform's icon files from the PNG `app({ icon })` names | `extensions/app/src/utils/appIcon.js` |
 | wasi bin command runner (npm shims import this; an app's as `crossbind/wasi-run`) | `src/runtime/wasiRun.mjs` |
 | An app's own wasi command on npm: the `bin` map of `crossbind.config.js` laid out as a port's tools, with its stub | `src/actions/publishBinary.js` (`publishWasiBin`) |
 

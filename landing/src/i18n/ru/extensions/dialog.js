@@ -5,8 +5,8 @@ export default {
         'Диалоги открытия и сообщений везде, диалоги сохранения на десктопе.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     Use: 'Использование',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` и `dialog.save` завершаются тем, что выбрал пользователь, или `null`, если он отменил выбор; `dialog.message`\u00a0— индексом нажатой кнопки. Файл, выбранный в диалоге, доступен функциям `shell` страницы до конца этого запуска. Одновременно показывается один диалог, а другой, пока он открыт, отклоняется; но диалог, запрошенный, пока ещё закрывается диалог сообщения, чей вызов был отменён, ждёт его и затем показывается.',

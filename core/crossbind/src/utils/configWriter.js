@@ -27,7 +27,7 @@ function literal(value) {
     if (value !== null && typeof value === 'object') return `{ ${Object.entries(value).map(([key, item]) => `${keyOf(key)}: ${literal(item)}`).join(', ')} }`;
     return JSON.stringify(value);
 }
-export const entry = (key, value) => `${keyOf(key)}: ${literal(value)}`;
+const entry = (key, value) => `${keyOf(key)}: ${literal(value)}`;
 
 // How far an object's keys sit in from the line it opens on.
 function indentUnit(source, object) {
@@ -61,14 +61,8 @@ function withEntry(source, { object, property }, keys, value, unit) {
     return insert(source, object.start + 1, `\n${indent}${key}: {\n${indent}${unit}${nestedEntry(rest, value)},\n${indent}},`);
 }
 
-// The config's source with the option a key's path names, as ['app', 'id'], first in the object it goes in, or null
-// where it cannot place it safely: the default export and each object on the way must be object literals, the last
-// without the key.
-export function withOption(source, keys, value) {
-    const exported = parseAst(source).body.find((node) => node.type === 'ExportDefaultDeclaration')?.declaration;
-    if (exported?.type !== 'ObjectExpression') return null;
-    return withEntry(source, { object: exported, property: null }, keys, value, indentUnit(source, exported));
-}
+// An option as the call of its extension takes it, for a message: app({ window: { width: 800 } }).
+export const callOption = (name, keys, value) => `${name}({ ${nestedEntry(keys, value)} })`;
 
 // Every name the module's code holds, bound or read, which a name it gains must not take.
 function namesIn(node, names = new Set()) {
@@ -141,6 +135,26 @@ export function withExtension(source, specifier, name) {
     return { source: changed, identifier, isListed: false };
 }
 
+// The config's source with the option a key's path names, as ['window', 'width'], first in the options of the call of
+// the extension a module gives, or null where it cannot place it safely: the default export must be an object literal
+// whose extensions, an array literal, call the module's import once, with an object literal or nothing, and each object
+// on the way an object literal without the key.
+export function withCallOption(source, specifier, keys, value) {
+    const program = parseAst(source);
+    const exported = program.body.find((node) => node.type === 'ExportDefaultDeclaration')?.declaration;
+    if (exported?.type !== 'ObjectExpression') return null;
+    const list = propertyOf(exported, 'extensions')?.value;
+    const identifier = program.body.find((node) => node.type === 'ImportDeclaration' && node.source.value === specifier)
+        ?.specifiers.find((node) => node.type === 'ImportDefaultSpecifier')?.local.name;
+    if (list?.type !== 'ArrayExpression' || !identifier) return null;
+    const calls = list.elements.filter(isCallOf(identifier));
+    if (calls.length !== 1 || calls[0].arguments.length > 1) return null;
+    const [options] = calls[0].arguments;
+    if (!options) return insert(source, calls[0].end - 1, `{ ${nestedEntry(keys, value)} }`);
+    if (options.type !== 'ObjectExpression') return null;
+    return withEntry(source, { object: options, property: null }, keys, value, indentUnit(source, options));
+}
+
 // Writes the extension a module gives into the project's crossbind.config, and says under which name and whether the
 // config listed it already, or null where it could not: a config the change would leave unreadable stays as it is.
 export function writeExtension(project, specifier, name) {
@@ -159,12 +173,12 @@ export function writeExtension(project, specifier, name) {
     return { file, identifier: written.identifier, isListed: written.isListed };
 }
 
-// Writes the option a key's path names into the project's crossbind.config, and says whether it could: a config the
-// change would leave unreadable stays as it is.
-export function writeOption(project, keys, value) {
+// Writes the option a key's path names into the options of the call of the extension a module gives, in the project's
+// crossbind.config, and says whether it could: a config the change would leave unreadable stays as it is.
+export function writeCallOption(project, specifier, keys, value) {
     const file = configFileOf(project);
     if (!file) return false;
-    const changed = withOption(fs.readFileSync(file, 'utf8'), keys, value);
+    const changed = withCallOption(fs.readFileSync(file, 'utf8'), specifier, keys, value);
     if (changed === null) return false;
     try {
         parseAst(changed);

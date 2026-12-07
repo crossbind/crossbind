@@ -1,3 +1,4 @@
+import app from '@crossbind/extension-app/crossbind.extension.js';
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 // The e2e's hold of a host's build, on the build's own path: while APP_TOOLS_HOLD names a file that is there, a library's
@@ -17,7 +18,7 @@ export default {
     build: {
         beforeRun: () => (HOLD ? [{ program: null, parameters: ['sh', '-c', HOLDING, HOLD] }] : []),
     },
-    extensions: [cpp()],
+    extensions: [app(), cpp()],
     paths: {
         config: import.meta.url,
         base: '../../..',

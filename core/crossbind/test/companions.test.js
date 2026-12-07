@@ -5,6 +5,7 @@ import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
 import { COMPANIONS, assertCompanion } from '../src/utils/companions.js';
+import { loadAppHost, loadedAppHost } from '../src/utils/appProject.js';
 
 const REPO = upath.join(import.meta.dirname, '..', '..', '..');
 const readManifest = (dir) => JSON.parse(fs.readFileSync(upath.join(REPO, dir, 'package.json'), 'utf8'));
@@ -72,9 +73,9 @@ describe("a companion of crossbind's own", () => {
     test("is each of the four crossbind names, and each names crossbind; crossbind's ranges are their versions'", () => {
         const crossbind = readManifest('core/crossbind');
         const dirs = {
-            '@crossbind/core-app-host': 'core/app-host',
             '@crossbind/core-embind-jsi': 'core/embind-jsi',
             '@crossbind/core-embind-napi': 'core/embind-napi',
+            '@crossbind/extension-app': 'extensions/app',
             '@crossbind/extension-react-native': 'extensions/react-native',
         };
 
@@ -90,35 +91,35 @@ describe("a companion of crossbind's own", () => {
     });
 });
 
-// A web build bundles the host's crossbind/app where a project has the host, and goes without it where it has none.
-describe("the app host's page API a web build bundles", () => {
-    const load = async (project) => {
-        vi.resetModules();
-        vi.doMock('../src/state/index.js', () => ({ default: { config: { paths: { project } } } }));
-        return import('../src/utils/resolveAppHost.js');
-    };
-    afterEach(() => {
-        vi.doUnmock('../src/state/index.js');
-        vi.restoreAllMocks();
-    });
-
-    test('stops at a host of a release that does not go with this crossbind', async () => {
-        const host = upath.join(dir, 'node_modules', '@crossbind', 'core-app-host');
-        fs.mkdirSync(upath.join(host, 'js'), { recursive: true });
-        fs.writeFileSync(upath.join(host, 'js', 'app.js'), '');
-        fs.writeFileSync(upath.join(host, 'package.json'), JSON.stringify({
-            name: '@crossbind/core-app-host', version: '2.0.0-beta.1', peerDependencies: { crossbind: '^2.0.0-beta.1' },
+// The app host's role loads as crossbind asks for it, once, from a host of a release that goes with this crossbind.
+describe("the app host's role", () => {
+    const hostAt = (version) => {
+        fs.writeFileSync(upath.join(dir, 'package.json'), JSON.stringify({
+            name: '@crossbind/extension-app', version, peerDependencies: { crossbind: `^${version}` },
         }));
-        const { findAppPageApi } = await load(dir);
+        return { name: 'app', root: dir, host: vi.fn(async () => ({ commands: () => {} })) };
+    };
 
-        expect(() => findAppPageApi()).toThrow(`holds 2.0.0-beta.1: update @crossbind/core-app-host.`);
+    test('stops at a host of a release that does not go with this crossbind, before its role loads', async () => {
+        const host = hostAt('2.0.0-beta.1');
+
+        await expect(loadAppHost([host])).rejects.toThrow('holds 2.0.0-beta.1: update @crossbind/extension-app.');
+        expect(host.host).not.toHaveBeenCalled();
+        expect(loadedAppHost([host])).toBe(null);
     });
 
-    // With no project crossbind looks beside itself alone, as pnpm's NODE_PATH reaches the workspace's host from any folder.
-    test('is none where the project has no host', async () => {
-        const { findAppPageApi } = await load(undefined);
-        vi.spyOn(fs, 'existsSync').mockReturnValue(false);
+    test('loads once from a host that goes with this crossbind, and is there for what reads it without waiting', async () => {
+        const host = hostAt(readManifest('extensions/app').version);
 
-        expect(findAppPageApi()).toBe(null);
+        const role = await loadAppHost([{ name: 'other', root: REPO }, host]);
+        expect(await loadAppHost([host])).toBe(role);
+        expect(host.host).toHaveBeenCalledTimes(1);
+        expect(loadedAppHost([host])).toBe(role);
+    });
+
+    test('is none where the project lists no host', async () => {
+        expect(await loadAppHost([{ name: 'other', root: REPO }])).toBe(null);
+        expect(await loadAppHost(undefined)).toBe(null);
+        expect(loadedAppHost([])).toBe(null);
     });
 });

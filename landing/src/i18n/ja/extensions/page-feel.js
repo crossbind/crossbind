@@ -4,8 +4,8 @@ export default {
     "A page that behaves as an app's own view, not as a web page.": 'Web ページではなく、アプリ自身のビューとして振る舞うページ。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     'What it does': '動作',
     'The page': 'ページ',
     Phones: 'スマートフォン',

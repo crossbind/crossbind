@@ -56,7 +56,7 @@ export default {
             type: 'ul',
             items: [
                 "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;",
-                "`app.id`, the package name, which Play keeps for good;",
+                "`app({ id })`, the package name, which Play keeps for good;",
                 'an [upload key](#upload-key);',
                 'credentials Play takes uploads with, from a [sign-in](#sign-in);',
                 'and the highest versionCode Play has seen.',
@@ -122,7 +122,7 @@ export default {
         {
             type: 'ol',
             items: [
-                "In Play Console, create the app with `app.id` as its package name; Play's API cannot.",
+                "In Play Console, create the app with `app({ id })` as its package name; Play's API cannot.",
                 `For a service account, enable the Google Play Android Developer API in a Google Cloud project and create the account there. For \`CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT\`, also enable the IAM Service Account Credentials API and give your gcloud account the Service Account Token Creator role on the service account: \`${TOKEN_CREATOR}\`. For \`CROSSBIND_GOOGLE_PLAY_KEY\`, make a JSON key of it; an organization may refuse keys (\`iam.disableServiceAccountKeyCreation\`), so use the first way there, or a project with no organization.`,
                 'For a service account, invite its e-mail in Play Console, under Users and permissions, with "Release apps to testing tracks" for the app; for releases also "Release to production, exclude devices, and use Play App Signing", and for the listing "Manage store presence".',
                 "Until an app's first release is out, Play takes only drafts, so the first upload leaves a draft. Roll it out once in Play Console, under Test and release; later uploads go out to their testers by themselves.",

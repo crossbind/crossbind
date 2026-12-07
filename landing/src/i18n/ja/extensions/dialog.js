@@ -5,8 +5,8 @@ export default {
         'どこでも使える「開く」ダイアログとメッセージダイアログ、デスクトップでは保存ダイアログも。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     Use: '使い方',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` と `dialog.save` は、ユーザーが選んだもので解決され、キャンセルされたときは `null` で解決されます。`dialog.message` は、クリックされたボタンのインデックスで解決されます。ダイアログで選ばれたファイルには、この実行中、ページの `shell` の関数がアクセスできます。一度に表示されるダイアログは 1 つだけで、表示中に別のダイアログを開こうとすると拒否されます。ただし、呼び出しがキャンセルされたメッセージダイアログが閉じる途中に要求されたダイアログは、それが閉じるのを待ってから表示されます。',

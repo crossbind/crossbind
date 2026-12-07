@@ -5,9 +5,9 @@ import test from 'node:test';
 const OWN = '@crossbind/extension-';
 const read = (file) => fs.readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8');
 
-// The extensions the crossbind app is built with: those @crossbind/core-app-host has, and those the app lists itself.
+// The extensions the crossbind app is built with: those @crossbind/extension-app has, and those the app lists itself.
 function appExtensions() {
-    const names = ['core/app-host/package.json', 'app/package.json'].flatMap((file) => {
+    const names = ['extensions/app/package.json', 'app/package.json'].flatMap((file) => {
         const { dependencies = {}, devDependencies = {} } = JSON.parse(read(file));
         return Object.keys({ ...dependencies, ...devDependencies });
     });

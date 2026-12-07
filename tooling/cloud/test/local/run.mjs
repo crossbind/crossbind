@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { login as cliLogin } from '../../../../core/crossbind/src/actions/cloudCommands.js';
-import { halfBlocks, qrMatrix } from '../../../../core/crossbind/src/utils/qrMatrix.js';
+import { halfBlocks, qrMatrix } from '../../../../extensions/app/src/utils/qrMatrix.js';
 import { execCommandSync, spawnCommand } from '../../../../scripts/lib/command.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -295,7 +295,7 @@ function previewProject() {
     const vite = path.join(project, 'node_modules', 'vite');
     fs.mkdirSync(path.join(vite, 'bin'), { recursive: true });
     fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
-        name: 'made-up-app', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/core-app-host': '*' },
+        name: 'made-up-app', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/extension-app': '*' },
     }));
     fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), 'export default {};\n');
     fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', bin: { vite: 'bin/vite.js' } }));

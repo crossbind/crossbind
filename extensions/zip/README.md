@@ -2,7 +2,7 @@
 
 A Windows zip, for those who take no setup program.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 
@@ -20,4 +20,4 @@ Windows, x64 and arm64.
 
 An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.
+[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.

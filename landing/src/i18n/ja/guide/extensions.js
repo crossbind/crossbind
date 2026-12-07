@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'あるいは、`page-*` 以外の既定の拡張機能の名前を拡張機能に付けると、警告とともにその既定の拡張機能の場所全体を引き継ぎます。ストアやインストーラーを置き換えるには、この方法で `google-play`、`dmg` などの名前の拡張機能を使います。',
     'Leave one out': '除外する',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app.urlSchemes` と並ぶ `without: ['links']` はエラーです。一部のインストーラーだけを実行するには、`app.installers` に挙げます。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "そのネイティブコード、コマンド、ストア、インストーラーも一緒に除外されます。何も対応しなくなる設定はビルドを止めます：`app({ urlSchemes })` と並ぶ `without: ['links']` はエラーです。一部のインストーラーだけを実行するには、`app({ installers })` に挙げます。",
     'Write one': '作成する',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'テンプレートは上の拡張機能で、名前を変えればすぐ使えます。[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) は、名前を付けるところから公開までを案内します。ほかの人が[見つけられる](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)ように、npm のキーワード `crossbind-extension` を付けて公開してください。',
@@ -56,6 +56,6 @@ export default {
         '**審査は自分で。** 拡張機能のネイティブコードは、アプリのプロセスでアプリの権限で動きます。ほかの人が [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) で公開するものを crossbind はレビューしていません。ほかのネイティブの依存関係と同じように読んで確かめてください。',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**除外はアプリが公開するものを減らすためで、サイズのためではない：** 既定の拡張機能が加えるサイズはわずかです（[計測結果](/guide/performance/#size)）。',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**TypeScript のページ**は、`vite/client` の型と同じように、`/// <reference types="@crossbind/core-app-host/app" />` で既定の拡張機能の型を読みます。バンドラープラグインが `crossbind/app` を組み立てるからです。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript のページ**は、`vite/client` の型と同じように、`/// <reference types="@crossbind/extension-app/app" />` で既定の拡張機能の型を読みます。バンドラープラグインが `crossbind/app` を組み立てるからです。',
 };

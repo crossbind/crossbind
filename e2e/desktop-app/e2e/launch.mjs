@@ -13,7 +13,7 @@ export const FIRST_FILES = { page: ['first.cbe2e', 'first.txt'], url: 'url ü.cb
 // The file e2e/run.mjs launches the app again with, and opens a macOS app that runs on, as Finder does.
 export const AGAIN_FILE = 'again.cbe2e';
 export const OPENED_FILE = 'opened.cbe2e';
-// The https links e2e/run.mjs opens an Android app with after PHONE_URL, of app.links' and the probe's, and the files
+// The https links e2e/run.mjs opens an Android app with after PHONE_URL, of app({ links })' and the probe's, and the files
 // it opens the app on, which the probe's provider serves, each holding PHONE_FILE_TEXT: the page's, and the probe's
 // twice, the second of its MIME type and a name without its extension; and before them the page's file of a provider
 // no other app may read, which the app takes not.

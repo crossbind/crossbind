@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { mergedVerification } from '../src/actions/mavenVerification.js';
+import { mergedVerification } from '../../../extensions/app/src/actions/mavenVerification.js';
 
 const metadata = (components) => `<?xml version="1.0" encoding="UTF-8"?>
 <verification-metadata xmlns="https://schema.gradle.org/dependency-verification">

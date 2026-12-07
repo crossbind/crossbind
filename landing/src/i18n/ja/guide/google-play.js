@@ -9,7 +9,7 @@ export default {
     'Before the build, which takes minutes, the upload checks that it has:': '数分かかるビルドの前に、アップロードは次のものがあることを確認します：',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
         'ストアの拡張機能。`crossbind add @crossbind/extension-google-play` がインストールして登録します。',
-    '`app.id`, the package name, which Play keeps for good;': '`app.id`：パッケージ名。Play はこれを永久に保持します。',
+    '`app({ id })`, the package name, which Play keeps for good;': '`app({ id })`：パッケージ名。Play はこれを永久に保持します。',
     'an [upload key](#upload-key);': '[アップロード鍵](#upload-key)。',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         '[サインイン](#sign-in)によって得る、Play がアップロードを受け付ける認証情報。',
@@ -42,8 +42,8 @@ export default {
     'An access token of the service account with the androidpublisher scope, from the environment only, as CI makes one with no key ([From CI](#ci)). It lasts an hour.':
         'androidpublisher スコープを持つサービスアカウントのアクセストークン。CI が鍵なしで作るように、環境変数からのみ指定します（[CI から](#ci)）。有効期間は 1 時間です。',
     'Once for each app': 'アプリごとに一度',
-    "In Play Console, create the app with `app.id` as its package name; Play's API cannot.":
-        'Play Console で、`app.id` をパッケージ名としてアプリを作成します。Play の API ではできません。',
+    "In Play Console, create the app with `app({ id })` as its package name; Play's API cannot.":
+        'Play Console で、`app({ id })` をパッケージ名としてアプリを作成します。Play の API ではできません。',
     'For a service account, enable the Google Play Android Developer API in a Google Cloud project and create the account there. For `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`, also enable the IAM Service Account Credentials API and give your gcloud account the Service Account Token Creator role on the service account: `gcloud iam service-accounts add-iam-policy-binding <e-mail> --member="user:$(gcloud config get-value account)" --role=roles/iam.serviceAccountTokenCreator`. For `CROSSBIND_GOOGLE_PLAY_KEY`, make a JSON key of it; an organization may refuse keys (`iam.disableServiceAccountKeyCreation`), so use the first way there, or a project with no organization.':
         'サービスアカウントの場合は、Google Cloud のプロジェクトで Google Play Android Developer API を有効にし、そこでアカウントを作成します。`CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT` の場合は、さらに IAM Service Account Credentials API を有効にし、自分の gcloud アカウントにサービスアカウントの Service Account Token Creator ロールを付与します：`gcloud iam service-accounts add-iam-policy-binding <e-mail> --member="user:$(gcloud config get-value account)" --role=roles/iam.serviceAccountTokenCreator`。`CROSSBIND_GOOGLE_PLAY_KEY` の場合は、その JSON キーを作成します。組織が鍵を禁止していることがあるので（`iam.disableServiceAccountKeyCreation`）、その場合は最初の方法か、組織のないプロジェクトを使ってください。',
     'For a service account, invite its e-mail in Play Console, under Users and permissions, with "Release apps to testing tracks" for the app; for releases also "Release to production, exclude devices, and use Play App Signing", and for the listing "Manage store presence".':

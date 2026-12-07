@@ -5,19 +5,19 @@ export default {
         'Пакет MSIX приложения для Windows: для Microsoft Store, который его подписывает, размещает и обновляет, или для раздачи\u00a0— подписанный ключом приложения.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        'Оно поставляется с `@crossbind/core-app-host`, который включает его в каждое приложение.',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        'Оно поставляется с `@crossbind/extension-app`, который включает его в каждое приложение.',
     Use: 'Использование',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         'Для Store приложение устанавливает его и добавляет в список с идентификатором, который показывает страница Product identity в Partner Center после того, как имя приложения зарезервировано как «MSIX or PWA app»:',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         'Затем сборка для Windows записывает рядом с папкой приложения неподписанный `.msix`, названный по имени приложения и его архитектуре, который принимает Partner Center и подписывает Store.',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        'Пакет для самостоятельного распространения, с `msix` в `app.installers` и без идентификатора, берёт id приложения в качестве имени, а издателя — из сертификата ключа подписи приложения (`CROSSBIND_WINDOWS_SIGNING_*`), которым он и подписывается. Windows устанавливает его там, где этому сертификату доверяют.',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        'Пакет для самостоятельного распространения, с `msix` в `app({ installers })` и без идентификатора, берёт id приложения в качестве имени, а издателя — из сертификата ключа подписи приложения (`CROSSBIND_WINDOWS_SIGNING_*`), которым он и подписывается. Windows устанавливает его там, где этому сертификату доверяют.',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         'Версия берётся из `package.json`, в виде `1.2.3.0`. Предрелиз, например `1.2.3-beta.1`, останавливает сборку, потому что Store не может отличить его от релиза.',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        'Логотипы берутся из `app.icon`, а схемы URL и типы файлов\u00a0— из `app.urlSchemes` и `app.fileTypes`. Приложение также открывается по имени своего исполняемого файла, как по псевдониму.',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        'Логотипы берутся из `app({ icon })`, а схемы URL и типы файлов\u00a0— из `app({ urlSchemes })` и `app({ fileTypes })`. Приложение также открывается по имени своего исполняемого файла, как по псевдониму.',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         'Приложение, установленное из пакета, само не обновляется: `updater.check()` там отклоняется, а обновляет его Store или более новый пакет.',
     Platforms: 'Платформы',

@@ -24,7 +24,7 @@ export default {
                 { name: '`zip`', text: "`dist/<name>-win32-<arch>.zip`: the app's folder, signed." },
                 {
                     name: '`msix`',
-                    text: "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app.installers` it is for handing out, signed with the app's key.",
+                    text: "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.",
                 },
             ],
         },
@@ -42,16 +42,16 @@ export default {
         },
 
         { type: 'h2', id: 'choose', text: 'Choosing installers' },
-        { type: 'p', text: "A build runs every installer of its platform, unless `app.installers` names the ones to run:" },
+        { type: 'p', text: "A build runs every installer of its platform, unless `app({ installers })` names the ones to run:" },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
-    app: {
-        installers: ['dmg', 'deb'],
-    },
+    extensions: [app({ installers: ['dmg', 'deb'] })],
     paths: { config: import.meta.url },
 };`,
         },

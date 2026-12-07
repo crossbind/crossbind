@@ -272,7 +272,7 @@ describe("a version's submission to App Review", () => {
 
         calls = [];
         await expect(release()).rejects
-            .toThrow('crossbind: App Review takes no build without its answer to whether it uses encryption, which build 42 of 1.2.3 went up without: set app.encryption in crossbind.config.js, which answers it, or answer it for the build in App Store Connect.');
+            .toThrow('crossbind: App Review takes no build without its answer to whether it uses encryption, which build 42 of 1.2.3 went up without: set app({ encryption }) in crossbind.config.js, which answers it, or answer it for the build in App Store Connect.');
         expect(keys().filter((key) => !key.startsWith('GET'))).toEqual([]);
 
         builds = [build('B2', 'VALID', '42', true)];

@@ -5,15 +5,15 @@ const state = { config: {}, targets: [] };
 vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 // Each publisher's api, as the release makes it: its name and what the release gives it.
-vi.mock('../src/actions/extensionApi.js', () => ({
+vi.mock('../../../extensions/app/src/actions/extensionApi.js', () => ({
     default: (name, options) => ({ name, ...options }),
 }));
 const terminal = { isThere: false };
 vi.mock('../src/utils/ask.js', () => ({ hasTerminal: () => terminal.isThere }));
 
 const { checkedExtension } = await import('../src/utils/appExtensions.js');
-const { publishersOf } = await import('../src/actions/publish.js');
-const { default: release, releaseStores, rolloutPercent } = await import('../src/actions/release.js');
+const { publishersOf } = await import('../../../extensions/app/src/actions/publish.js');
+const { default: release, releaseStores, rolloutPercent } = await import('../../../extensions/app/src/actions/release.js');
 const { appStores } = await import('../src/utils/appOptions.js');
 const { ownStores } = await import('./ownTools.js');
 const googlePlay = (await ownStores()).find(({ name }) => name === 'google-play');
@@ -42,13 +42,13 @@ beforeEach(() => {
 });
 
 describe('the stores crossbind app release puts the app out on', () => {
-    test('are the one named, else those app.stores names, in its order', () => {
+    test('are the one named, else those app({ stores }) names, in its order', () => {
         const publishers = publishersOf(state.config.extensions);
         expect(names(releaseStores(publishers, { store: 'fruit-store' }))).toEqual(['fruit-store']);
         expect(names(releaseStores(publishers, { stores: ['fruit-store', 'demo-store'] }))).toEqual(['fruit-store', 'demo-store']);
     });
 
-    test('are those of the platform -p names, of app.stores, else the one that goes first for it', () => {
+    test('are those of the platform -p names, of app({ stores }), else the one that goes first for it', () => {
         const publishers = publishersOf(state.config.extensions);
         expect(names(releaseStores(publishers, { platform: 'ios', stores: ['demo-store', 'fruit-store'] }))).toEqual(['fruit-store']);
         expect(names(releaseStores(publishersOf([...state.config.extensions, googlePlay]), { envPlatform: 'android' }))).toEqual(['google-play']);
@@ -58,14 +58,14 @@ describe('the stores crossbind app release puts the app out on', () => {
         const publishers = publishersOf([...state.config.extensions, checkedExtension({ name: 'mute-store', publisher: { platform: 'linux', upload: async () => {} } }, os.tmpdir(), 'extensions[mute-store]')]);
         expect(() => releaseStores(publishers, { store: 'winget' })).toThrow("crossbind: no extension of this app puts it out on winget: it puts it out on demo-store or fruit-store. Add the one that does, as crossbind add @crossbind/extension-winget adds crossbind's own where it has one.");
         expect(() => releaseStores(publishers, { store: 'mute-store' })).toThrow("crossbind: mute-store's publisher puts nothing out, as it has no release.");
-        expect(() => releaseStores(publishers, {})).toThrow('crossbind: crossbind app release takes the store it puts the app out on: demo-store or fruit-store, or app.stores in crossbind.config.js names them.');
+        expect(() => releaseStores(publishers, {})).toThrow('crossbind: crossbind app release takes the store it puts the app out on: demo-store or fruit-store, or app({ stores }) in crossbind.config.js names them.');
         expect(() => releaseStores([], { store: 'github' })).toThrow('crossbind: no extension of this app puts it out on github: it lists no store. Add the one that does');
         expect(() => releaseStores([], {})).toThrow("crossbind: crossbind app release takes the store it puts the app out on, of those the app's extensions bring, and it lists none: crossbind add @crossbind/extension-<store> adds one of crossbind's own.");
     });
 });
 
 describe('a release', () => {
-    test("goes to each store app.stores names, on each platform its publisher takes, with --rollout's share", async () => {
+    test("goes to each store app({ stores }) names, on each platform its publisher takes, with --rollout's share", async () => {
         state.config.app.stores = ['demo-store', 'fruit-store'];
         terminal.isThere = true;
         await release([], { rollout: '10' });
@@ -115,11 +115,11 @@ describe("--rollout's share of the users", () => {
     });
 });
 
-describe('app.stores', () => {
+describe('app({ stores })', () => {
     test("is a list of stores' names, each once, or not set", () => {
         expect(appStores({ app: {} })).toBeNull();
         expect(appStores({ app: { stores: ['google-play', 'app-store'] } })).toEqual(['google-play', 'app-store']);
-        const message = "crossbind: app.stores \"google-play\" is no list of stores' names, each once, as ['google-play', 'app-store'].";
+        const message = "crossbind: app({ stores }) \"google-play\" is no list of stores' names, each once, as ['google-play', 'app-store'].";
         expect(() => appStores({ app: { stores: 'google-play' } })).toThrow(message);
         expect(() => appStores({ app: { stores: ['google-play', 'google-play'] } })).toThrow('is no list of stores');
         expect(() => appStores({ app: { stores: [] } })).toThrow('is no list of stores');

@@ -10,7 +10,7 @@ const CROSSBIND_CONFIG_FILES = ['crossbind.config.js', 'crossbind.config.mjs', '
 const FRAMEWORK_RULES = [
     {
         framework: 'crossbind-app',
-        dependencies: ['@crossbind/core-app-host'],
+        dependencies: ['@crossbind/extension-app'],
         files: CROSSBIND_CONFIG_FILES,
         targets: ['app'],
     },

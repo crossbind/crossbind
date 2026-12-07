@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { MIN_PASSWORD_LENGTH, makePassword, passwordProblem } from '../src/utils/password.js';
+import { MIN_PASSWORD_LENGTH, makePassword, passwordProblem } from '../../../extensions/app/src/utils/password.js';
 
 const RUN = 'it runs along a row, as 1234, abcd and qwerty do';
 

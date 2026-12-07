@@ -9,8 +9,8 @@ import {
 import { createQuota } from '../worker/quota.js';
 import { memoryStorage } from '../scripts/memory-storage.mjs';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
-import { isLocalSource } from '../../../core/crossbind/src/utils/previewAddress.js';
-import { listedNameProblem } from '../../../core/crossbind/src/utils/previewSession.js';
+import { isLocalSource } from '../../../extensions/app/src/utils/previewAddress.js';
+import { listedNameProblem } from '../../../extensions/app/src/utils/previewSession.js';
 import { createSnapshots } from '../worker/snapshots.js';
 import { memoryBucket } from './support/bucket.mjs';
 

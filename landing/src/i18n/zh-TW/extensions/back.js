@@ -4,8 +4,8 @@ export default {
     "Android's Back, which a page takes while it shows what Back closes.": 'Android 的返回鍵：頁面顯示可以用返回鍵關閉的內容時，會由頁面接管。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     Use: '用法',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` 回傳的 Promise 會在應用程式為頁面接管返回鍵後解析，值是用來釋放返回鍵的函式。接管期間，每次按下返回鍵都只會呼叫 `listener`，不做其他任何事：頁面的瀏覽記錄維持原樣，應用程式也會留在前景。有多個接管者時，只有最新的那一個會收到返回鍵；它釋放之後，下一次返回鍵會由它之前的那一個收到。鍵盤顯示時，返回鍵屬於鍵盤，和沒有任何接管者時一樣：它會收起鍵盤，任何 listener 都收不到；下一次返回鍵才屬於最新的接管者。沒有接管者時，返回鍵屬於應用程式本身：先在頁面的瀏覽記錄中返回上一頁，沒有記錄時則透過系統自己的返回操作離開應用程式，並顯示系統的離開動畫。',

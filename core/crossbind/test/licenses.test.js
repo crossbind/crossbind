@@ -8,13 +8,16 @@ import connectRust from './connectRust.js';
 
 connectRust(() => state.config);
 
-const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
+const { state, host } = vi.hoisted(() => ({ state: { config: {}, targets: [] }, host: { role: null } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
+// The project lists the app host, whose role lists what an app carries.
+vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await importOriginal(), loadAppHost: async () => host.role }));
 
 const { default: collectLicenseRows, missingNotices, missingTexts } = await import('../src/actions/licenses.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { listedOwn } = await import('./ownTools.js');
 const { getDockerImage } = await import('../src/utils/pullDockerImage.js');
+const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
 describe('collectLicenseRows', () => {
     beforeEach(() => {
@@ -347,6 +350,12 @@ describe('collectLicenseRows for an app', () => {
 
     beforeEach(() => {
         state.config = { allDependencies: [], app: APP, paths: { base: os.tmpdir() } };
+        host.role = hostRole;
+    });
+
+    test('stops where the project lists no app host, naming the package that is one', async () => {
+        host.role = null;
+        await expect(collectLicenseRows(null, { runtimeEnv: 'app' })).rejects.toThrow("crossbind: an app's licenses list what its host carries, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 
     test("lists crossbind's runtime and what the host carries, each upstream piece with its pin and its text", async () => {
@@ -496,7 +505,7 @@ describe('collectLicenseRows for an app', () => {
         expect(named('tinyexpr')).toHaveLength(1);
         expect(named('tinyexpr')[0].licenseNotes).toContain('first of @acme/first');
         expect(named('webview')).toHaveLength(1);
-        expect(named('webview')[0].npmName).toBe('@crossbind/core-app-host');
+        expect(named('webview')[0].npmName).toBe('@crossbind/extension-app');
         expect(named('@acme/first')).toHaveLength(0);
         expect(named('@acme/second')).toHaveLength(1);
         fs.rmSync(base, { recursive: true, force: true });

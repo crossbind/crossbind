@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { halfBlocks, qrMatrix } from '../src/utils/qrMatrix.js';
+import { halfBlocks, qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
 import { LINK, VERSIONS } from './qrMatrices.js';
 
 // crossbind's own QR encoder, held to the matrices macOS's own QR reader read back: qrReadBack.mjs reads every version
@@ -59,7 +59,7 @@ describe("crossbind's QR encoder", () => {
     });
 
     test("imports nothing and names no API of Node's, so that a web page draws the same matrix", () => {
-        const source = fs.readFileSync(new URL('../src/utils/qrMatrix.js', import.meta.url), 'utf8');
+        const source = fs.readFileSync(new URL('../../../extensions/app/src/utils/qrMatrix.js', import.meta.url), 'utf8');
         expect(source).not.toMatch(/^\s*import\s|\brequire\(|\bprocess\b|\bBuffer\b|node:/m);
     });
 });

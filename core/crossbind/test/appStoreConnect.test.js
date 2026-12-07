@@ -4,7 +4,7 @@ import path from 'node:path';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { config: { general: { name: 'demo' }, paths: {} } };
+const state = { config: { general: { name: 'demo' }, paths: {} }, targets: [] };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 // xcodebuild writes its output where its stdio points, and an archive's app with Hermes in it; codesign signs as
@@ -33,7 +33,7 @@ const spawnSync = vi.fn((program, args, options) => {
 });
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 
-const { xcodebuild, xcodeTeams } = await import('../src/actions/xcodebuild.js');
+const { xcodebuild, xcodeTeams } = await import('../../../extensions/app/src/actions/xcodebuild.js');
 const { PRIVACY_CATEGORIES } = await import('../src/utils/appOptions.js');
 const { APP_STORE_CONNECT } = await import('../../store-kit/index.js');
 const {
@@ -206,7 +206,7 @@ describe("an iOS app's upload", () => {
         });
         const failure = failureOf(() => uploadIosArchive(api, `${store}/demo.xcarchive`, { team: 'ABCDE12345', key: null, isBuildManaged: true, facts }));
 
-        expect(failure.message).toContain('set app.id in crossbind.config.js to an id of your own');
+        expect(failure.message).toContain('set app({ id }) in crossbind.config.js to an id of your own');
         expect(failure).toMatchObject({ isMendable: false });
     });
 

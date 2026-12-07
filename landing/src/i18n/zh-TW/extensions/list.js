@@ -14,6 +14,9 @@ export default {
         '透過 Partner Center 的送審 API，把 Windows 應用程式的 MSIX 套件和商店資訊頁送到 Microsoft Store',
     "Puts a desktop app's installers and update on a GitHub release": '把桌面應用程式的安裝程式和更新放到 GitHub release 上',
     'Installers and updates': '安裝程式與更新',
+    'App host': '應用程式宿主',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        '應用程式宿主，把專案變成 macOS、Linux、Windows、iOS 和 Android 應用程式',
     'A macOS disk image, which is also what Apple notarizes': 'macOS 磁碟映像，也是 Apple 公證的對象',
     'A Windows setup program, which a Windows app updates itself from': 'Windows 安裝程式，Windows 應用程式也透過它自我更新',
     'A Debian package for Linux, whose dependencies bring WebKitGTK': 'Linux 的 Debian 套件，它的依賴套件會帶入 WebKitGTK',

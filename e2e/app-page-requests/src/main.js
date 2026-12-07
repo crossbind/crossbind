@@ -1,7 +1,7 @@
 import { STEPS } from '../e2e/steps.mjs';
 
 // The page's dialogs, which the host's own page-dialogs shows and e2e/run.mjs answers, then a permission the host's own
-// page-permissions denies without asking, as app.permissions lists none; then the page of the origin e2e-served, whose
+// page-permissions denies without asking, as app({ permissions }) lists none; then the page of the origin e2e-served, whose
 // end brings this page back, which logs what it got.
 const kept = sessionStorage.getItem('e2e-got');
 if (kept) {

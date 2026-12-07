@@ -4,8 +4,8 @@ export default {
     "A page that behaves as an app's own view, not as a web page.": '웹 페이지가 아니라 앱 자체의 화면처럼 동작하는 페이지.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     'What it does': '하는 일',
     'The page': '페이지',
     Phones: '휴대폰',

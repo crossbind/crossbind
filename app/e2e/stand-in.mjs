@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { defaultRouteAddress } from 'crossbind/src/utils/previewAddress.js';
+import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewAddress.js';
 import {
     ACCOUNTS, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
@@ -75,7 +75,7 @@ const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
 // extensions, and those of each extension its config lists, as the projects fixture's run reads them for its own set.
 // A registration whose name is neither a literal nor a plain name, which this reading would miss, stops the run.
 export function functionNames(config) {
-    const host = dirname(createRequire(join(APP, 'package.json')).resolve('@crossbind/core-app-host/package.json'));
+    const host = dirname(createRequire(join(APP, 'package.json')).resolve('@crossbind/extension-app/package.json'));
     const fromHost = createRequire(join(host, 'package.json'));
     const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
         .filter((name) => name.startsWith('@crossbind/extension-'))

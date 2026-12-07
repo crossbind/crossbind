@@ -1,6 +1,7 @@
 // What opens an app beside its schemes' links: the files of its types, on iOS and Android the https links of its sites
 // and the quick actions of its icon, and on iOS and macOS the user activities of its types, each with the extension that
 // declared it, whose native code gets them, or null for the app's own, which the host hands the page.
+import { appOptionName } from './appOptions.js';
 
 const FILE_TYPE_KEYS = ['name', 'extensions', 'mimeTypes', 'role', 'contentTypes'];
 const ROLES = ['editor', 'viewer'];
@@ -14,7 +15,7 @@ const CONTENT_TYPE = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const LINK = /^(\*\.)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+([a-z]{2,}|xn--[a-z0-9-]*[a-z0-9])(\/[A-Za-z0-9\-._~!$()+,;=:@/]*)?$/;
 
 const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
-const ownerName = (extension, key) => (extension === null ? `app.${key}` : `the extension ${extension}`);
+const ownerName = (extension, key) => (extension === null ? appOptionName(key) : `the extension ${extension}`);
 
 function checkedList(at, values, pattern, what, isRequired) {
     if (!Array.isArray(values)) throw new Error(`crossbind: ${at} ${JSON.stringify(values)} is no list of ${what}.`);
@@ -52,11 +53,11 @@ export function checkedFileTypes(types, where) {
     });
 }
 
-// The types of files that open the app, app.fileTypes's, then its extensions', each with the extension that declared it,
+// The types of files that open the app, app({ fileTypes })'s, then its extensions', each with the extension that declared it,
 // or null. One owner of an extension's files alone: two stop the build, naming both.
 export function fileTypeOwners(config) {
     const owned = [
-        ...checkedFileTypes(config.app.fileTypes ?? [], 'app.fileTypes').map((type) => ({ ...type, extension: null })),
+        ...checkedFileTypes(config.app.fileTypes ?? [], 'app({ fileTypes })').map((type) => ({ ...type, extension: null })),
         ...(config.extensions ?? []).flatMap(({ name, app }) => (app.fileTypes ?? []).map((type) => ({ ...type, extension: name }))),
     ];
     const owners = new Map();
@@ -142,7 +143,7 @@ const BROWSING_WEB = 'NSUserActivityTypeBrowsingWeb';
 // each once.
 export function checkedActivityTypes(types, where) {
     checkedList(where, types, TYPE_NAME, "user activity types of letters, digits, ., _ and -, as 'com.example.app.edit' is", false);
-    if (types.includes(BROWSING_WEB)) throw new Error(`crossbind: ${where} cannot take ${BROWSING_WEB}, a web page's, which app.links takes by its site.`);
+    if (types.includes(BROWSING_WEB)) throw new Error(`crossbind: ${where} cannot take ${BROWSING_WEB}, a web page's, which app({ links }) takes by its site.`);
     const twice = types.find((type, index) => types.indexOf(type) !== index);
     if (twice) throw new Error(`crossbind: ${where} lists ${twice} twice.`);
     return types;
@@ -230,11 +231,11 @@ export function appLinkParts(link) {
     return slash < 0 ? { host: link, path: '' } : { host: link.slice(0, slash), path: link.slice(slash) };
 }
 
-// The links that open the app, app.links's, then its extensions', each with the extension that declared it, or null,
+// The links that open the app, app({ links })'s, then its extensions', each with the extension that declared it, or null,
 // whose links the host's links hands the page. Two owners of one stop the build, naming both.
 export function linkOwners(config) {
     const owned = [
-        ...checkedLinks(config.app.links ?? [], 'app.links').map((link) => ({ link, extension: null })),
+        ...checkedLinks(config.app.links ?? [], 'app({ links })').map((link) => ({ link, extension: null })),
         ...(config.extensions ?? []).flatMap(({ name, app }) => (app.links ?? []).map((link) => ({ link, extension: name }))),
     ];
     owned.forEach(({ link, extension }, index) => {

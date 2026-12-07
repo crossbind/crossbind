@@ -22,10 +22,14 @@ test('the catalog leaves out the extensions an app has by having the host', (t) 
         { name: '@crossbind/extension-clipboard', description: 'crossbind app extension: the clipboard.' },
         { name: '@crossbind/extension-dialog', description: 'crossbind app extension: the dialogs.' },
     ]);
-    fs.mkdirSync(path.join(root, 'core', 'app-host'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'extensions', 'app'), { recursive: true });
     fs.writeFileSync(
-        path.join(root, 'core', 'app-host', 'package.json'),
-        JSON.stringify({ dependencies: { '@crossbind/extension-dialog': 'workspace:^' } }),
+        path.join(root, 'extensions', 'app', 'package.json'),
+        JSON.stringify({
+            name: '@crossbind/extension-app',
+            description: 'crossbind extension: the app host.',
+            dependencies: { '@crossbind/extension-dialog': 'workspace:^' },
+        }),
     );
 
     assert.deepEqual(

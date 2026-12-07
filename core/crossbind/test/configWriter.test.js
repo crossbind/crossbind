@@ -1,66 +1,73 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import upath from 'upath';
 import { describe, expect, test } from 'vitest';
 import {
-    withExtension, withOption, writeExtension, writeOption,
+    callOption, withCallOption, withExtension, writeCallOption, writeExtension,
 } from '../src/utils/configWriter.js';
 
-describe('an option written into crossbind.config.js', () => {
-    test('goes first in the app object, at the indentation of its keys', () => {
-        const source = "export default {\n    general: { name: 'demo' },\n    app: {\n        name: 'Demo',\n    },\n};\n";
-        expect(withOption(source, ['app', 'id'], 'com.example.demo'))
-            .toBe("export default {\n    general: { name: 'demo' },\n    app: {\n        id: 'com.example.demo',\n        name: 'Demo',\n    },\n};\n");
-        expect(withOption("export default {\n    app: { name: 'Demo' },\n};\n", ['app', 'id'], 'com.example.demo'))
-            .toBe("export default {\n    app: { id: 'com.example.demo', name: 'Demo' },\n};\n");
+// The app host's import, and a config that lists it as `call` with `rest` before it, as crossbind add writes them.
+const HOST = '@crossbind/extension-app/crossbind.extension.js';
+const hosted = (call, rest = '') => `import app from '${HOST}';\n\nexport default {\n${rest}    extensions: [\n        ${call},\n    ],\n};\n`;
+
+describe("an option written into the options of an extension's call", () => {
+    test('goes first in its options, at the indentation of their keys', () => {
+        expect(withCallOption(hosted("app({\n            name: 'Demo',\n        })", "    general: { name: 'demo' },\n"), HOST, ['id'], 'com.example.demo'))
+            .toBe(hosted("app({\n            id: 'com.example.demo',\n            name: 'Demo',\n        })", "    general: { name: 'demo' },\n"));
+        expect(withCallOption(hosted("app({ name: 'Demo' })"), HOST, ['id'], 'com.example.demo'))
+            .toBe(hosted("app({ id: 'com.example.demo', name: 'Demo' })"));
     });
 
-    test('fills an empty app object, and makes the app section where there is none', () => {
-        expect(withOption("export default {\n    app: {},\n};\n", ['app', 'encryption'], false))
-            .toBe("export default {\n    app: {\n        encryption: false,\n    },\n};\n");
-        expect(withOption("import a from 'a';\n\nexport default {\n  general: { name: 'demo' },\n};\n", ['app', 'id'], "it's"))
-            .toBe("import a from 'a';\n\nexport default {\n  app: {\n    id: 'it\\'s',\n  },\n  general: { name: 'demo' },\n};\n");
+    test('makes the options of a call that has none', () => {
+        expect(withCallOption(hosted('app()'), HOST, ['encryption'], false)).toBe(hosted('app({ encryption: false })'));
+        expect(withCallOption(hosted('app()'), HOST, ['window', 'width'], 800)).toBe(hosted('app({ window: { width: 800 } })'));
     });
 
     test('is written as JavaScript, as one would write it by hand', () => {
-        expect(withOption("export default {\n    app: { name: 'Demo' },\n};\n", ['app', 'privacy'], { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] }))
-            .toBe("export default {\n    app: { privacy: { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] }, name: 'Demo' },\n};\n");
+        expect(withCallOption(hosted("app({ name: 'Demo' })"), HOST, ['privacy'], { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] }))
+            .toBe(hosted("app({ privacy: { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] }, name: 'Demo' })"));
     });
 
     test('is not written where it cannot be placed safely, or is set already', () => {
-        expect(withOption('export default makeConfig({ app: {} });\n', ['app', 'id'], 'x')).toBeNull();
-        expect(withOption('const app = {};\nexport default { app };\n', ['app', 'id'], 'x')).toBeNull();
-        expect(withOption("export default { app: { id: 'old' } };\n", ['app', 'id'], 'x')).toBeNull();
+        expect(withCallOption(`import app from '${HOST}';\nexport default makeConfig({ extensions: [app()] });\n`, HOST, ['id'], 'x')).toBeNull();
+        expect(withCallOption(`import app from '${HOST}';\nconst extensions = [app()];\nexport default { extensions };\n`, HOST, ['id'], 'x')).toBeNull();
+        expect(withCallOption(`import app from '${HOST}';\nconst settings = {};\nexport default { extensions: [app(settings)] };\n`, HOST, ['id'], 'x')).toBeNull();
+        expect(withCallOption(`import app from '${HOST}';\nexport default { extensions: [app(), app()] };\n`, HOST, ['id'], 'x')).toBeNull();
+        expect(withCallOption("export default { extensions: [app()] };\n", HOST, ['id'], 'x')).toBeNull();
+        expect(withCallOption(hosted("app({ id: 'old' })"), HOST, ['id'], 'x')).toBeNull();
         // A spread may carry the key, and would win over one written before it.
-        expect(withOption("export default { app: { ...shared, name: 'Demo' } };\n", ['app', 'privacy'], {})).toBeNull();
-        expect(withOption("export default { ...base, general: { name: 'demo' } };\n", ['app', 'id'], 'x')).toBeNull();
+        expect(withCallOption(hosted("app({ ...shared, name: 'Demo' })"), HOST, ['privacy'], {})).toBeNull();
+        expect(withCallOption(hosted("app({ window: 'wide' })"), HOST, ['window', 'width'], 800)).toBeNull();
     });
 
     test('reads back as it is: what would end a string escaped, and a key that is no name quoted', () => {
-        const value = { 'release-notes': "Fixes:\n- one\r\n- it's\t\u2028done\u0007", plain: 'a\\b' };
-        const changed = withOption("export default {\n    app: { name: 'Demo' },\n};\n", ['app', 'store'], value);
+        const value = { 'release-notes': "Fixes:\n- one\r\n- it's\t done\u0007", plain: 'a\\b' };
+        const changed = withCallOption(hosted("app({ name: 'Demo' })"), HOST, ['store'], value);
         expect(changed).toContain("store: { 'release-notes': 'Fixes:\\n- one\\r\\n- it\\'s\\t\\u2028done\\u0007', plain: 'a\\\\b' }");
-        expect(new Function(changed.replace('export default', 'return'))()).toEqual({ app: { store: value, name: 'Demo' } });
+        const options = new Function(changed.replace(/^import[^\n]*\n/, 'const app = (options) => options;').replace('export default', 'return'))();
+        expect(options.extensions[0]).toEqual({ store: value, name: 'Demo' });
     });
 
-    test('makes each object of its path the config lacks, and goes in any object of the default export', () => {
-        expect(withOption("export default {\n    app: { name: 'Demo' },\n};\n", ['app', 'window', 'width'], 800))
-            .toBe("export default {\n    app: { window: { width: 800 }, name: 'Demo' },\n};\n");
-        expect(withOption("export default {\n    app: {\n        window: { height: 600 },\n    },\n};\n", ['app', 'window', 'width'], 800))
-            .toBe("export default {\n    app: {\n        window: { width: 800, height: 600 },\n    },\n};\n");
-        expect(withOption("export default {\n    general: { name: 'demo' },\n};\n", ['target', 'runtimeEnv'], 'app'))
-            .toBe("export default {\n    target: {\n        runtimeEnv: 'app',\n    },\n    general: { name: 'demo' },\n};\n");
-        expect(withOption('export default {};\n', ['dts'], 'promise')).toBe("export default { dts: 'promise',};\n");
-        expect(withOption("export default { app: { window: 'wide' } };\n", ['app', 'window', 'width'], 800)).toBeNull();
+    test('makes each object of its path the options lack', () => {
+        expect(withCallOption(hosted("app({ name: 'Demo' })"), HOST, ['window', 'width'], 800))
+            .toBe(hosted("app({ window: { width: 800 }, name: 'Demo' })"));
+        expect(withCallOption(hosted("app({\n            window: { height: 600 },\n        })"), HOST, ['window', 'width'], 800))
+            .toBe(hosted("app({\n            window: { width: 800, height: 600 },\n        })"));
     });
 
     test("lands in the project's config file, which is changed only when it can be", () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-config-writer-'));
-        expect(writeOption(project, ['app', 'id'], 'com.example.demo')).toBe(false);
-        fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), "export default {\n    app: { name: 'Demo' },\n};\n");
-        expect(writeOption(project, ['app', 'id'], 'com.example.demo')).toBe(true);
-        expect(fs.readFileSync(path.join(project, 'crossbind.config.mjs'), 'utf8')).toBe("export default {\n    app: { id: 'com.example.demo', name: 'Demo' },\n};\n");
+        expect(writeCallOption(project, HOST, ['id'], 'com.example.demo')).toBe(false);
+        fs.writeFileSync(upath.join(project, 'crossbind.config.mjs'), hosted("app({ name: 'Demo' })"));
+        expect(writeCallOption(project, HOST, ['id'], 'com.example.demo')).toBe(true);
+        expect(fs.readFileSync(upath.join(project, 'crossbind.config.mjs'), 'utf8')).toBe(hosted("app({ id: 'com.example.demo', name: 'Demo' })"));
         fs.rmSync(project, { recursive: true, force: true });
+    });
+
+    test('is named in a message as the call takes it', () => {
+        expect(callOption('app', ['id'], 'com.example.demo')).toBe("app({ id: 'com.example.demo' })");
+        expect(callOption('app', ['window', 'width'], 800)).toBe('app({ window: { width: 800 } })');
     });
 });
 

@@ -4,8 +4,8 @@ export default {
     'A Windows zip, for those who take no setup program.': 'ملف zip لنظام Windows، لمن لا يريدون برنامج إعداد.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     Use: 'الاستخدام',
     'A Windows build writes a `.zip` of the signed app beside its folder. It registers nothing on the system.':
         'يكتب بناء Windows ملف `.zip` للتطبيق الموقّع بجوار مجلده. ولا يسجّل أي شيء في النظام.',
@@ -14,6 +14,6 @@ export default {
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
     "An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "ويحل محله ملحق اسمه `zip` فيه مثبِّت، ويستبعده `without: ['zip']` في `crossbind.config.js`. ويوضح [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) ما يقدمه المثبِّت.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) كل المثبِّتات، ويسمّي `app.installers` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) كل المثبِّتات، ويسمّي `app({ installers })` المثبِّتات التي يشغّلها البناء، مثل `['dmg']`.",
 };

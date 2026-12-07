@@ -5,8 +5,8 @@ export default {
         'Przycisk Wstecz systemu Android, który strona przejmuje, gdy pokazuje coś, co Wstecz zamyka.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     Use: 'Użycie',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` zwraca Promise z funkcją, która zwalnia przycisk Wstecz; spełnia się on, gdy aplikacja przejmie ten przycisk dla strony. Dopóki jest przejęty, każde naciśnięcie Wstecz wywołuje `listener` i nic więcej: historia strony pozostaje tam, gdzie jest, a aplikacja zostaje na pierwszym planie. Spośród kilku przejęć naciśnięcie trafia tylko do najnowszego, a gdy ono zwolni przycisk, następne trafia do poprzedniego. Gdy widoczna jest klawiatura, Wstecz należy do klawiatury, tak jak wtedy, gdy nikt go nie przejął: chowa klawiaturę i żadna funkcja nasłuchująca go nie słyszy; następne naciśnięcie trafia do najnowszego przejęcia. Gdy nikt go nie przejął, Wstecz należy do samej aplikacji: najpierw cofa w historii strony, a gdy historii nie ma, zamyka aplikację systemowym cofnięciem, z widoczną animacją wyjścia.',

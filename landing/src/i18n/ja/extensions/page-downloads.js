@@ -5,8 +5,8 @@ export default {
         'ページのダウンロードの保存先（macOS、iOS、Android では尋ね、Linux ではダウンロードフォルダーに保存）。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     'What it does': '動作',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         '`download` 属性を持つリンクなど、ページが始めたダウンロードでは、保存先を尋ねます。macOS では保存パネル、iOS ではシステムの書き出しシート、Android では保存ピッカーを使います。Linux では、ユーザーのダウンロードフォルダーに保存されます。',

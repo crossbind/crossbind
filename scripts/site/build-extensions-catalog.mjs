@@ -11,7 +11,7 @@ const DESCRIPTION_PREFIX = /^crossbind app extension: /;
 
 // What the app's host brings as its dependencies, of which the guide offers none to add.
 function broughtDependencies(root) {
-    const manifest = path.join(root, 'core', 'app-host', 'package.json');
+    const manifest = path.join(root, 'extensions', 'app', 'package.json');
     return fs.existsSync(manifest) ? Object.keys(JSON.parse(fs.readFileSync(manifest, 'utf8')).dependencies ?? {}) : [];
 }
 

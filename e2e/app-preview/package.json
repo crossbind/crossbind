@@ -6,7 +6,7 @@
     "license": "MIT",
     "type": "module",
     "dependencies": {
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"

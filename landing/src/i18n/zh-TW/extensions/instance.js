@@ -5,8 +5,8 @@ export default {
         '讓桌面應用程式只執行一個實例，並把之後的啟動交給正在執行的那一個。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '它隨 `@crossbind/core-app-host` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '它隨 `@crossbind/extension-app` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
     Use: '用法',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         '之後的啟動會把正在執行之應用程式的視窗帶到最前面，並把啟動引數交給它。',

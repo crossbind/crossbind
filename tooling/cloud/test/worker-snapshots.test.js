@@ -15,7 +15,7 @@ import {
 import { memoryStorage } from '../scripts/memory-storage.mjs';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 import { archiveOf, memoryBucket } from './support/bucket.mjs';
-import { gateToken, provenText } from '../../../core/crossbind/src/utils/previewSession.js';
+import { gateToken, provenText } from '../../../extensions/app/src/utils/previewSession.js';
 import { archiveLength, archiveStream, webBuildFiles } from '../../../core/crossbind/src/utils/snapshotArchive.js';
 
 // Snapshots crossbind app preview --cloud uploads: the CLI's token makes one and uploads to it as a stream, the cloud

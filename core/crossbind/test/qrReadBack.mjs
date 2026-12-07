@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import upath from 'upath';
-import { qrMatrix } from '../src/utils/qrMatrix.js';
+import { qrMatrix } from '../../../extensions/app/src/utils/qrMatrix.js';
 
 const READER = fileURLToPath(new URL('./qrReadBack.swift', import.meta.url));
 const EXPECTED = fileURLToPath(new URL('./qrMatrices.js', import.meta.url));

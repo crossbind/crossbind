@@ -5,19 +5,19 @@ export default {
         'Windows 앱의 MSIX 패키지. 서명, 호스팅, 업데이트를 맡는 Microsoft Store용이거나, 앱의 키로 서명해 배포하는 패키지입니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        '모든 앱에 이 확장을 넣는 `@crossbind/core-app-host`와 함께 제공됩니다.',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        '모든 앱에 이 확장을 넣는 `@crossbind/extension-app`와 함께 제공됩니다.',
     Use: '사용',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         'Store용으로는 앱이 이 확장을 설치하고, 앱 이름을 "MSIX or PWA app"으로 예약하면 Partner Center의 Product identity 페이지에 표시되는 ID와 함께 나열합니다.',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         '그러면 Windows 빌드가 앱의 폴더 옆에 앱과 아키텍처 이름을 딴 서명되지 않은 `.msix`를 작성하며, Partner Center가 이를 받고 Store가 서명합니다.',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        '대신 직접 배포하는 패키지, 즉 `app.installers`에 `msix`가 있고 ID가 없는 패키지는 앱의 ID를 이름으로, 게시자는 앱의 서명 키(`CROSSBIND_WINDOWS_SIGNING_*`) 인증서에서 가져오며, 이 키가 패키지에도 서명합니다. Windows는 그 인증서를 신뢰하는 곳에 패키지를 설치합니다.',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        '대신 직접 배포하는 패키지, 즉 `app({ installers })`에 `msix`가 있고 ID가 없는 패키지는 앱의 ID를 이름으로, 게시자는 앱의 서명 키(`CROSSBIND_WINDOWS_SIGNING_*`) 인증서에서 가져오며, 이 키가 패키지에도 서명합니다. Windows는 그 인증서를 신뢰하는 곳에 패키지를 설치합니다.',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         '버전은 `1.2.3.0`처럼 `package.json`의 버전입니다. `1.2.3-beta.1` 같은 프리릴리스는 Store가 정식 릴리스와 구분할 수 없으므로 빌드를 멈춥니다.',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        '로고는 `app.icon`에서, URL 스킴과 파일 유형은 `app.urlSchemes`와 `app.fileTypes`에서 옵니다. 앱은 별칭으로서 실행 파일 이름으로도 열립니다.',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        '로고는 `app({ icon })`에서, URL 스킴과 파일 유형은 `app({ urlSchemes })`와 `app({ fileTypes })`에서 옵니다. 앱은 별칭으로서 실행 파일 이름으로도 열립니다.',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         '패키지로 설치한 앱은 스스로 업데이트하지 않습니다. 그곳에서 `updater.check()`는 거부되며, Store나 더 새로운 패키지가 앱을 업데이트합니다.',
     Platforms: '플랫폼',

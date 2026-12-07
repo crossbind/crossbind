@@ -5,8 +5,8 @@ export default {
         'Las rutas de los archivos que se sueltan en una página de escritorio, que una página web nunca recibe.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Viene con `@crossbind/core-app-host`: no hay nada que instalar ni enumerar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Viene con `@crossbind/extension-app`: no hay nada que instalar ni enumerar.',
     'What it does': 'Qué hace',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Cuando se sueltan archivos en una página de escritorio, la página recibe el evento `drop`, `{ paths, x, y }`: sus rutas absolutas, que una página web nunca recibe, y dónde se soltaron. El propio evento `drop` de la página se sigue disparando, con sus objetos `File`.',

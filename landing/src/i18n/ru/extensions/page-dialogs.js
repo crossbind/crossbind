@@ -5,8 +5,8 @@ export default {
         'alert, confirm и prompt страницы в виде системных диалогов.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     'What it does': 'Что оно делает',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         '`alert()`, `confirm()` и `prompt()` страницы показываются как собственные диалоги системы\u00a0— под именем приложения, а для страницы из источника, который обслуживает расширение,\u00a0— под меткой этого источника, и страница ждёт их ответа, как в браузере.',

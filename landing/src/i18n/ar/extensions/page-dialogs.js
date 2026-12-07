@@ -5,8 +5,8 @@ export default {
         'دوال alert و confirm و prompt في الصفحة، كمربعات حوار النظام.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     'What it does': 'ما يفعله',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         'تظهر `alert()` و `confirm()` و `prompt()` في الصفحة كمربعات حوار النظام نفسه، تحت اسم التطبيق، أو تحت تسمية الأصل (origin) لصفحة من أصل يخدمه ملحق، وتنتظر الصفحة إجابتها، كما في المتصفح.',

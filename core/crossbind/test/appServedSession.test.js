@@ -19,10 +19,10 @@ const canLink = (() => {
 // The folder a page's build recorded, which is there.
 const DIR = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'served-pairs-')));
 // The page kept leaves out the apps a build put beside it.
-vi.mock('../src/actions/buildApp.js', () => ({ pageEntries: (dir) => fs.readdirSync(dir).filter((entry) => !entry.endsWith('.app')) }));
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({ pageEntries: (dir) => fs.readdirSync(dir).filter((entry) => !entry.endsWith('.app')) }));
 const {
     pairStore, previewPages, selfSetOffNote, servedPairs,
-} = await import('../src/actions/appServedSession.js');
+} = await import('../../../extensions/app/src/actions/appServedSession.js');
 
 function deferred() {
     let resolve;

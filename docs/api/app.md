@@ -10,17 +10,23 @@ system access of native code.
 ## Set up
 
 ```bash
-pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite
+pnpm add -D crossbind@beta @crossbind/extension-app@beta vite
 ```
 
 ```js
 // crossbind.config.js
+import app from '@crossbind/extension-app/crossbind.extension.js';
+
 export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
+    extensions: [app()],
     paths: { config: import.meta.url },
 };
 ```
+
+`app()` takes the app's settings, each optional, as the sections below give them: `app({ id: 'com.example.myapp' })`.
+`crossbind add @crossbind/extension-app` installs the host and lists it at once.
 
 ```js
 // vite.config.js
@@ -92,12 +98,12 @@ export default defineConfig({ plugins: [crossbind()] });
 - `crossbind app upload microsoft-store`: Builds the Windows app's MSIX packages, x64 and arm64, and leaves them with
   the page `store/microsoft-store` holds in a new submission of the app, not submitted yet; the app's first goes up the
   same way and is finished in Partner Center (see [Microsoft Store](#microsoft-store)).
-- `crossbind app upload`: Uploads to each store `app.stores` names, in its order, as `app.stores: ['google-play',
-  'app-store']`, for the platforms each one takes.
+- `crossbind app upload`: Uploads to each store `app({ stores })` names, in its order, as `app({ stores: ['google-play',
+  'app-store'] })`, for the platforms each one takes.
 - `crossbind app release [store]`: Puts out to everyone what a store's testers have, with no build, and the page
   `store/<store>` holds with it: Google Play's newest testing release on production, the newest TestFlight build to App
   Review, the Microsoft Store's submission to certification, the GitHub release out of its draft. Without a store, it
-  goes to each one `app.stores` names; `--rollout 10`, or `10%`, starts with that share of the users (see [Releasing to
+  goes to each one `app({ stores })` names; `--rollout 10`, or `10%`, starts with that share of the users (see [Releasing to
   everyone](#releasing-to-everyone)).
 - `crossbind app store`: Says of each store, or the one it names, what an upload sends, what a release puts out, what
   `--send` sends from `store/`, what the store would refuse of it, the steps only the store's own site takes, with the
@@ -112,8 +118,8 @@ export default defineConfig({ plugins: [crossbind()] });
 `webpack build` of `webpack-cli`; Next's, for a `next.config.js`, `next dev` and `next build`; Rollup's, for a
 `rolldown.config.js`, `rolldown -c`, and for a `rollup.config.js` `rollup -c`. A tool that no integration finds by a
 config file, as an esbuild or Bun script, runs as
-`crossbind.config.js`'s `app.build` names it, a program and its arguments, as `app: { build: ['node', 'build.mjs'] }`
-or `['bun', 'build.bun.mjs']` does, with the command line's other options after them; `app.build` comes before any
+`crossbind.config.js`'s `app({ build })` names it, a program and its arguments, as `app({ build: ['node', 'build.mjs'] })`
+or `['bun', 'build.bun.mjs']` does, with the command line's other options after them; `app({ build })` comes before any
 tool's config. It sets
 `CROSSBIND_APP_PLATFORM` to the platform `-p` names, `macos`, `linux`, `windows`, `ios` or `android`; without `-p` it
 keeps the variable the environment sets, and without that builds this machine's desktop app. `--device` sets
@@ -131,9 +137,9 @@ line's `--mode` names another mode, on the port `--port` names, or the first fre
 server listens, at its root, and opens it anew as the native code or the page's sources change. Closing the app ends
 the dev server, and ending the dev server closes the app.
 
-Rollup, Rolldown and the command of `app.build` have no dev server, so crossbind serves the page itself, on the same
+Rollup, Rolldown and the command of `app({ build })` have no dev server, so crossbind serves the page itself, on the same
 port, and rebuilds it as you edit: Rollup and Rolldown through their own watch, of the files the config and its plugins
-know, and `app.build`'s command by running it anew, the whole script, at each edit of the project's own folders but the
+know, and `app({ build })`'s command by running it anew, the whole script, at each edit of the project's own folders but the
 page's, or of the native code. The build runs with `CROSSBIND_APP_DEV=1`, in which `crossbind()` builds the page alone
 and crossbind the debug host. A page whose host must change waits for it while the app goes on working, and then the
 app opens anew with both; any other page reloads in the same window. A page or a host that fails to build leaves the
@@ -252,7 +258,7 @@ does.
 The page also has the platform at build time: the integration of the tool that builds it sets
 `process.env.CROSSBIND_APP_PLATFORM` to the platform `-p` names, else this machine's desktop, so a build leaves out the
 code of the other platforms. The page reads it as written, as the build replaces just that, and a page has no `process`
-of its own. The page's types have it with `/// <reference types="@crossbind/core-app-host/app" />`, with `@types/node`
+of its own. The page's types have it with `/// <reference types="@crossbind/extension-app/app" />`, with `@types/node`
 or without.
 
 ```js
@@ -261,25 +267,25 @@ if (process.env.CROSSBIND_APP_PLATFORM === 'ios') registerSwipeBack();
 
 ## The window
 
-`app.name` in `crossbind.config.js` is the name the app shows: its window's title, its macOS menus, its Windows file
+`app({ name })` in `crossbind.config.js` is the name the app shows: its window's title, its macOS menus, its Windows file
 description and the label under its icon on iOS and Android; without it, the app shows `general.name`. A Windows app's
 executable also carries `package.json`'s version, which Windows takes as up to four numbers from 0 to 65535 and a
-prerelease part, as 1.2.3-beta.1. `app.copyright` is the line a macOS app's About panel and a Windows executable's
-details show. `app.category`, one of Apple's app categories (`developer-tools`, `games`, `puzzle-games` and the rest of
+prerelease part, as 1.2.3-beta.1. `app({ copyright })` is the line a macOS app's About panel and a Windows executable's
+details show. `app({ category })`, one of Apple's app categories (`developer-tools`, `games`, `puzzle-games` and the rest of
 `public.app-category.*`), is the one macOS shows the app under, and a Linux menu shows it under the freedesktop main
 category closest to it: Development for `developer-tools`, Game for any of the games, Utility for those with none of
-their own. `app.window` sizes the desktop window, and colors what the app shows behind its page:
+their own. `app({ window })` sizes the desktop window, and colors what the app shows behind its page:
 
 ```js
-app: {
+app({
     name: 'My App',
     window: { width: 1024, height: 768, minWidth: 640, minHeight: 480, maxWidth: 1920, maxHeight: 1080, backgroundColor: '#1e1e1e' },
-},
+}),
 ```
 
 The sizes are the page's, in whole pixels up to 16384, whatever frame the window adds around it; a display too small for
 the window holds it to its own size. The window opens at 1024 × 768 in the middle of the screen and resizes without
-app.window, unless `resizable` is false, and shrinks and grows to any size without `minWidth`, `minHeight`, `maxWidth`
+app({ window }), unless `resizable` is false, and shrinks and grows to any size without `minWidth`, `minHeight`, `maxWidth`
 and `maxHeight`, which need a window that resizes. `fullscreen: true` opens it full screen, which macOS's View menu
 leaves; on Windows and Linux the app gives no way out of it. An option the build cannot honour stops it, naming the
 option.
@@ -325,7 +331,7 @@ app its user opened says so in a message box as well.
 ## Windows
 
 A desktop page opens more windows of the app's own pages with `crossbind/app`'s `windows`, as an iPad page does where
-`app.ios.multipleWindows` lets it ([iOS](#ios)):
+`app({ ios: { multipleWindows } })` lets it ([iOS](#ios)):
 
 ```js
 import { events, windows } from 'crossbind/app';
@@ -337,17 +343,17 @@ events.on('window-closed', (closed) => {
 ```
 
 A window opens in front with the page at its `path`, `/` by default, which may carry a query and a hash, and with these
-options beside it, its own, as `app.window`'s are the first window's:
+options beside it, its own, as `app({ window })`'s are the first window's:
 
-- `title`, `app.name` by default.
+- `title`, `app({ name })` by default.
 - `width` and `height`, 1024 × 768 by default, `minWidth`, `minHeight`, `maxWidth` and `maxHeight`, the page's, in
-  whole pixels, with `resizable` and `fullscreen`, as `app.window` takes them; and `backgroundColor`, `app.window`'s by
+  whole pixels, with `resizable` and `fullscreen`, as `app({ window })` takes them; and `backgroundColor`, `app({ window })`'s by
   default.
 - `x` and `y` together, the place of the window's frame from the top left of the main screen, without which it opens in
   the middle of the screen.
 - `alwaysOnTop`, which keeps it above the other apps' windows.
 - `frame: false`, which takes its title bar and its buttons away.
-- `titleBar: 'hidden'`, as `app.window` takes it: a macOS page under the title bar, whose buttons stay. Windows and
+- `titleBar: 'hidden'`, as `app({ window })` takes it: a macOS page under the title bar, whose buttons stay. Windows and
   Linux keep their title bar and list it in `ignored`, and a window without a frame, which has none, refuses it.
 - `parent`, the id of a window it stays above, and minimizes and closes with; and `modal`, which with a parent makes it
   a sheet of the parent's on macOS, and on Windows and Linux a window its parent takes no input under until it closes.
@@ -356,7 +362,7 @@ options beside it, its own, as `app.window`'s are the first window's:
 `open()` resolves with the window's `id` and the options its platform went without, `ignored`, as the window opens
 without them all the same: a Wayland compositor places a window and keeps it among the others itself, so `x`, `y` and
 `alwaysOnTop` go there; a macOS sheet stays where its parent shows it; and an iPad window takes its path, its title and
-its name alone. A path of another origin, an option it does not know, limits `app.window` would refuse and a modal
+its name alone. A path of another origin, an option it does not know, limits `app({ window })` would refuse and a modal
 window without a parent reject.
 
 `windows.set()` changes the page's own window, or the window of an id given first, and resolves with what it went
@@ -412,12 +418,12 @@ one, and rejects every function of `windows`.
 
 ## The icon
 
-`app.icon` names a square PNG, at best 1024 × 1024, and the build makes each platform's icon from it:
+`app({ icon })` names a square PNG, at best 1024 × 1024, and the build makes each platform's icon from it:
 
 ```js
-app: {
+app({
     icon: 'icon.png',
-},
+}),
 ```
 
 - macOS: `icon.icns` in the bundle, 16 to 1024 pixels, which the Dock and Finder show as the PNG is: a Mac icon keeps
@@ -430,7 +436,7 @@ app: {
 - Android: an adaptive icon, the whole PNG, its margin too, in the middle two thirds of a white square, which the
   launcher shapes.
 
-Without `app.icon` an app has the system's default icon. A path that names no square PNG stops the build. Each size is
+Without `app({ icon })` an app has the system's default icon. A path that names no square PNG stops the build. Each size is
 resampled from the PNG, so a small one blurs when enlarged.
 
 ## Installers
@@ -455,15 +461,15 @@ resampled from the PNG, so a small one blurs when enlarged.
 - Windows, `msix`: `dist/<name>-win32-<arch>.msix`, the app's MSIX package, which a build makes only where it is asked
   for: with `msix({ name, publisher, publisherDisplayName })`, the identity the Microsoft Store gives the app, unsigned,
   as the Store signs it (see
-  [Microsoft Store](#microsoft-store)); or where `app.installers` names `msix`, handed out, named after the app's id and
+  [Microsoft Store](#microsoft-store)); or where `app({ installers })` names `msix`, handed out, named after the app's id and
   signed with the app's key, whose certificate's subject is its publisher, so that Windows installs it where that
   certificate is trusted. Windows 10 1809 and later install it for the user, with the app in the Start menu and the
   apps Settings lists, its URL schemes and file types, and an alias, `<name>.exe`, and start the app with the package's
-  identity. Its logos come from `app.icon`, which it needs, and its version is package.json's as `1.2.3.0`: a
+  identity. Its logos come from `app({ icon })`, which it needs, and its version is package.json's as `1.2.3.0`: a
   prerelease stops the build, as the Store cannot tell it from its release.
 
-The tar.gz and the zip register neither the app's schemes nor a menu entry. `app.installers` names the installers alone
-that run, as `app: { installers: ['dmg', 'deb'] }` ships a disk image and a Debian package alone, and a name that is no
+The tar.gz and the zip register neither the app's schemes nor a menu entry. `app({ installers })` names the installers alone
+that run, as `app({ installers: ['dmg', 'deb'] })` ships a disk image and a Debian package alone, and a name that is no
 installer stops the build. An extension adds an installer of its own, as an AppImage, and one of a name of crossbind's
 takes its place, as [extensions.md](./extensions.md#installers)' Installers says.
 
@@ -505,13 +511,13 @@ on another Mac only once its user allows it in System Settings, and the build sa
 
 ### The App Sandbox
 
-`app: { macos: { sandbox: true } }` runs a macOS app in the App Sandbox, which the Mac App Store takes alone. Its
+`app({ macos: { sandbox: true } })` runs a macOS app in the App Sandbox, which the Mac App Store takes alone. Its
 signature claims the sandbox, the connections its page and native code open, the files its user picks, opens or saves,
-and the devices of `app.permissions`, the microphone by the sandbox's own key as well. An ad hoc signature serves to
+and the devices of `app({ permissions })`, the microphone by the sandbox's own key as well. An ad hoc signature serves to
 try it on the Mac that built it, and a Developer ID one to hand it out. In the sandbox:
 
-- The app's folders are in its container, `~/Library/Containers/<app.id>/Data/Library/…`, and what a build outside the
-  sandbox keeps in `~/Library/Application Support/<app.id>` is not there.
+- The app's folders are in its container, `~/Library/Containers/<app({ id })>/Data/Library/…`, and what a build outside the
+  sandbox keeps in `~/Library/Application Support/<app({ id })>` is not there.
 - The app starts in its container's `Data` folder, whatever folder launched it: `app.launchArgs().cwd` is that folder,
   and a relative path among its arguments is made absolute against it.
 - The page and native code reach the container, and a file or folder its user picked in a dialog, saved to or opened the
@@ -576,7 +582,7 @@ installs. With it, `crossbind app build` writes each desktop app's update beside
   signature.
 - The file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the app as signed and notarized, zipped with ditto; on Linux
   the app's `.tar.gz`, of its `tar-gz` installer; on Windows its setup program, of its `nsis` installer. A Linux or
-  Windows app keeps that installer, as a build whose `app.installers` leaves it out stops, naming it.
+  Windows app keeps that installer, as a build whose `app({ installers })` leaves it out stops, naming it.
 
 Both go where `url` points, with `{platform}` as `darwin`, `linux` or `win32` and `{arch}` as `x64` or
 `arm64`, and the file beside the manifest, as a GitHub release holds them (see [GitHub Releases](#github-releases)). The
@@ -626,8 +632,8 @@ signatures with Monocypher, which it compiles in.
 ## The app's functions
 
 The page imports what the app's host and crossbind's own extensions do for it from `crossbind/app`, which an app's bundler
-plugin takes from `@crossbind/core-app-host`; a TypeScript page reads its types with
-`/// <reference types="@crossbind/core-app-host/app" />`. `without` leaves out those of the extensions an app does not
+plugin takes from `@crossbind/extension-app`; a TypeScript page reads its types with
+`/// <reference types="@crossbind/extension-app/app" />`. `without` leaves out those of the extensions an app does not
 want, as [extensions.md](./extensions.md#the-hosts-own-extensions) says, and the functions of an extension an app adds,
 as the updater's, come from its package's `page`. The app's C++ reaches the app's folders and
 quitting through `<crossbind/app.h>`, which an app's own code finds as it builds, with `CROSSBIND_APP` defined, and an
@@ -664,14 +670,14 @@ std::string databasePath() { return crossbind::app::paths().data + "/notes.sqlit
   folder.
 - `shell.trash(path)` (desktop): Moves a file or folder to the system's trash, and nothing where it has none.
 - `app.paths()` (every platform): `{ data, cache, logs, resources, group }`, the app's own folders, made if missing, the
-  read-only one of the files `app.files` lists, and an iOS app's App Group's, which the targets of its extensions'
+  read-only one of the files `app({ files })` lists, and an iOS app's App Group's, which the targets of its extensions'
   share, or `''`.
 - `app.quit()` (desktop): Ends the app as closing its last window does, without asking the extensions that may keep a
   window open.
 - `app.requestQuit()` (desktop): Asks the extensions, as its user's Quit does, then ends the app as `app.quit()` does,
   unless one keeps it running.
 - `app.relaunch()` (desktop): Ends the app as `app.quit()` does, then opens it anew with no link.
-- `app.launchUrls()` (every platform): The links of `app.urlSchemes` that opened the app and have not reached the page
+- `app.launchUrls()` (every platform): The links of `app({ urlSchemes })` that opened the app and have not reached the page
   yet; the page alone.
 - `app.launchFiles()` (every platform): The files the system opened the app with that have not reached the page yet, as
   [Files](#files) tells; the page alone.
@@ -753,14 +759,14 @@ system has no trash, as on a network share, the file stays and the call rejects:
 crossbind stops it. The app's C++ reaches any path, calling these functions by their names with `invoke()` once the
 app's extensions have all started.
 
-On the desktop the folders take the name of `app.id`: under `~/Library` on macOS, under `$XDG_DATA_HOME`,
+On the desktop the folders take the name of `app({ id })`: under `~/Library` on macOS, under `$XDG_DATA_HOME`,
 `$XDG_CACHE_HOME` and `$XDG_STATE_HOME` on Linux, and under `%APPDATA%` and `%LOCALAPPDATA%` on Windows. An iOS
 app's are its own `Library/Application Support`, `Library/Caches` and `Library/Logs`, and an Android app's its
-`files`, `cache` and `files/logs`. `resources` is the folder of the files `app.files` in `crossbind.config.js` lists,
+`files`, `cache` and `files/logs`. `resources` is the folder of the files `app({ files })` in `crossbind.config.js` lists,
 each in the place it had in the project, read-only, among the app's own files: `Contents/Resources/files` of a macOS
 bundle, the iOS bundle's, `resources/files` beside a Linux or Windows app's executable, and on Android a copy on disk
 the app makes as it first starts after each install. A Windows page's own storage and cache, WebView2's profile, are in
-`%LOCALAPPDATA%\<app.id>\WebView2`; those of an app an earlier crossbind built, under `%APPDATA%\<name>.exe`, move
+`%LOCALAPPDATA%\<app({ id })>\WebView2`; those of an app an earlier crossbind built, under `%APPDATA%\<name>.exe`, move
 there when it first opens, or stay in use where they are when they cannot move, as from a roaming folder on another
 drive.
 
@@ -974,7 +980,7 @@ submenu `{ label, items }` and `{ type: 'separator' }`. A click of an item with 
 menus is, and turns an item with `checked` over first; it and the event `tray` reach the page in front that listens, of
 the window its user used last.
 
-- The icon is the app's, from `app.icon`, or the system's for an app without one.
+- The icon is the app's, from `app({ icon })`, or the system's for an app without one.
 - The menu opens on a click on macOS, on a right click on Windows, and on Linux on the click its desktop opens menus on.
   A left or right click that opens none, as a left click does on Windows, is the event `tray`.
 - `tray.set` again changes the tooltip and the menu of the same icon, `tray.remove()` takes the icon away, and the app
@@ -1022,10 +1028,10 @@ events.on('second-instance', ({ args, cwd }) => {
 ```
 
 `args` leaves out the program's own path, and the launch's links, which reach the owners of their schemes, those of
-`app.urlSchemes` the page as `open-url`, and in an app that opens files the files, as [Files](#files) tells; a relative
+`app({ urlSchemes })` the page as `open-url`, and in an app that opens files the files, as [Files](#files) tells; a relative
 one resolves against `cwd`. They are whatever the launch was given,
 so the page takes them as it would any command line. The page asks for the first launch's own, which leave out the
-same, with `app.launchArgs()`, and for its links of `app.urlSchemes` as [Links](#links) tells. A launch that arrives
+same, with `app.launchArgs()`, and for its links of `app({ urlSchemes })` as [Links](#links) tells. A launch that arrives
 before the page listens still brings the window to the front, and its event reaches no page. The event
 `second-instance` is the host's alone: the app's C++ emits others.
 
@@ -1050,13 +1056,13 @@ The host's `instance` extension does this, in an app that `instance({ single })`
 
 ## Links
 
-`app.urlSchemes` names the schemes whose links open the app, as `myapp://open?id=7` does. A scheme is a lowercase
+`app({ urlSchemes })` names the schemes whose links open the app, as `myapp://open?id=7` does. A scheme is a lowercase
 letter, then lowercase letters, digits, `+`, `-` and `.`, and none the web or the system owns, such as `http` or `file`:
 
 ```js
-app: {
+app({
     urlSchemes: ['myapp'],
-},
+}),
 ```
 
 The page asks for the links that opened the app, the one it was launched with among them, with `app.launchUrls()`, and
@@ -1103,17 +1109,17 @@ macOS hands a link to the app that runs, and brings its window to the front.
 
 ### The app's sites
 
-On iOS and Android, `app.links` names the https links of the app's sites that open it in place of the browser, as
+On iOS and Android, `app({ links })` names the https links of the app's sites that open it in place of the browser, as
 `https://example.com/invite/42` does: a domain, lowercase, maybe with `*.` for its subdomains, then maybe the path its
 links start with.
 
 ```js
-app: {
+app({
     links: ['example.com/invite', 'www.example.com'],
-},
+}),
 ```
 
-They reach the page as the links of `app.urlSchemes` do, through `app.launchUrls()` and the event `open-url`, and an
+They reach the page as the links of `app({ urlSchemes })` do, through `app.launchUrls()` and the event `open-url`, and an
 extension's own, in its `app.links`, reach its `onOpenUrl` alone: a link reaches the owner of the entry whose domain is
 the link's and whose path the link's decoded path starts with, as Android's `pathPrefix` does: of those, the one of the
 longest path, then a domain before a `*.` of it, then the longest domain. One entry has one owner, and two stop the
@@ -1134,7 +1140,7 @@ On iOS and macOS, `@crossbind/extension-activities`, which `crossbind add @cross
 lists, names in its call the types of the user activities the app continues, as Handoff does when
 its user picks up on one device what they did on another, in an app of the same team: a reverse-DNS name, as
 `com.example.notes.edit` is, or an intent's class, a letter or a digit, then letters, digits, `.`, `_` and `-`. A web
-page's, `NSUserActivityTypeBrowsingWeb`, is a site's link, which `app.links` takes.
+page's, `NSUserActivityTypeBrowsingWeb`, is a site's link, which `app({ links })` takes.
 
 ```js
 import activities from '@crossbind/extension-activities/crossbind.extension.js';
@@ -1181,7 +1187,7 @@ On iOS and Android, `@crossbind/extension-shortcuts`, which `crossbind add @cros
 lists, names in its call the quick actions a long press of the app's icon shows: each by its
 `type`, a letter or a digit, then letters, digits, `.`, `_` and `-`, with its `title`, and on iOS a `subtitle` and an
 `icon`, one of iOS's own by `UIApplicationShortcutIconType`'s name without its prefix, as `compose`, `add` and `search`
-are. Android shows the app's icon beside each, with `app.icon`, and most launchers show four at most.
+are. Android shows the app's icon beside each, with `app({ icon })`, and most launchers show four at most.
 
 ```js
 import shortcuts from '@crossbind/extension-shortcuts/crossbind.extension.js';
@@ -1212,13 +1218,13 @@ desktop has none.
 
 ## Files
 
-`app.fileTypes` names the types of files the app opens, as a double-click on `map.geojson` in Finder or Explorer, a
+`app({ fileTypes })` names the types of files the app opens, as a double-click on `map.geojson` in Finder or Explorer, a
 file manager's Open with and a phone's Files app open it:
 
 ```js
-app: {
+app({
     fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],
-},
+}),
 ```
 
 A type has the name the system shows its files' kind by, on one line, the extensions of its files, lowercase and
@@ -1277,16 +1283,16 @@ keeps a Windows or Linux app to one instance unless `instance({ single: false })
 ## Devices
 
 The page reaches the camera, the microphone and the location through the web's own APIs, `getUserMedia()` and
-`navigator.geolocation`, for those `app.permissions` lists, each with the reason for it:
+`navigator.geolocation`, for those `app({ permissions })` lists, each with the reason for it:
 
 ```js
-app: {
+app({
     permissions: {
         camera: 'To scan barcodes',
         microphone: 'To record voice notes',
         location: 'To find the nearest store',
     },
-},
+}),
 ```
 
 The build writes them where each platform reads them: the reasons into the Info.plist of a macOS or iOS app, the devices
@@ -1315,16 +1321,16 @@ from CoreLocation, which asks with the reason; a frame inside the page gets none
 ├── MacOS/<name>                  the window, the webview, Hermes and the bindings
 ├── Frameworks/hermesvm.framework
 └── Resources/
-    ├── icon.icns                 the icon, with app.icon
+    ├── icon.icns                 the icon, with app({ icon })
     ├── host.hbc                  the embind runtime and the protocol, as Hermes bytecode
     ├── page/                     what Vite built, served at crossbind://app/
     ├── data/                     the packages' data (CROSSBIND_DATA_PATH)
-    ├── files/                    what app.files lists, each in its place in the project
+    ├── files/                    what app({ files }) lists, each in its place in the project
     └── ext/<name>/               what each extension's app.files lists, each in its place in the extension
 
 <name>-linux-<arch>/
 ├── <name>                        the window, the webview, Hermes and the bindings, in one executable
-└── resources/                    host.hbc, page/, data/, files/ and ext/, as on macOS, and icon.png with app.icon
+└── resources/                    host.hbc, page/, data/, files/ and ext/, as on macOS, and icon.png with app({ icon })
 
 <name>-win32-<arch>/              as on Linux, with <name>.exe, which carries the icon
 
@@ -1332,7 +1338,7 @@ from CoreLocation, which asks with the reason; a frame inside the page gets none
 ├── <name>.xcodeproj
 ├── main.m                        calls the app, which comes prebuilt
 ├── Info.plist
-├── Assets.xcassets/              the icon, with app.icon
+├── Assets.xcassets/              the icon, with app({ icon })
 ├── lib/iphoneos/, lib/iphonesimulator/
 │                                 the host and the archives it links, for each SDK
 ├── Frameworks/hermesvm.xcframework
@@ -1348,7 +1354,7 @@ from CoreLocation, which asks with the reason; a frame inside the page gets none
         ├── java/dev/crossbind/app/CrossbindActivity.java
         │                         the WebView, its message port and navigation rule
         ├── jniLibs/<abi>/        the host, JSI, the NDK's libc++ and the packages' shared libraries
-        ├── res/mipmap-*/         the icon, with app.icon
+        ├── res/mipmap-*/         the icon, with app({ icon })
         └── assets/app/           host.hbc, page/, data/, files/ and ext/, copied out to its files at first start
 
 <name>-android.apk                the release APK Gradle makes of it, and <name>-android.aab with an upload key
@@ -1382,7 +1388,7 @@ and a Java side that R8, off by default, would shrink. What a sample app weighs 
   which the host answers from the app's own files, never the origin's handler. It loads neither the app's own origins
   nor another served one, which the host refuses it before any holder of `page-navigation` hears of them. Its dialogs,
   file inputs, downloads, drops and device requests reach their holders with its role, and the host's own
-  `page-permissions` allows `app.permissions`' devices to pages of the role `app` alone.
+  `page-permissions` allows `app({ permissions })`' devices to pages of the role `app` alone.
 - The host's `fetch()`, with which such an origin's handler asks its source, sends no cookies or credentials, keeps no
   cache, checks TLS as the system does, and follows no redirect out of the URL's origin, nor any of a `POST` or a
   `DELETE`, whose body goes to the URL alone. On Android an app sends plain http to `localhost` and `127.0.0.1` alone,
@@ -1425,16 +1431,16 @@ An iOS app is an Xcode project crossbind writes anew on every build, with the ap
 in it to edit: what would change it comes from `crossbind.config.js`.
 
 ```js
-app: {
+app({
     id: 'com.example.myapp', // the bundle id; dev.crossbind.<name> without it
     team: 'ABCDE12345',      // the Apple team that signs the app; XCODE_DEVELOPMENT_TEAM of ~/.crossbind/config.json without it
     encryption: false,       // whether the app uses encryption that export rules do not exempt
     privacy: { fileTimestamp: ['C617.1'] }, // Apple's reasons for the required reason API the app calls
     ios: { multipleWindows: true, appGroup: 'group.com.example.myapp' }, // an iPad's windows, and the App Group
-},
+}),
 ```
 
-`app.ios.multipleWindows` lets an iPad's user open more windows of the app, as the system's New Window does, which shows
+`app({ ios: { multipleWindows } })` lets an iPad's user open more windows of the app, as the system's New Window does, which shows
 the app's first page, and its page open more with `windows.open()` ([Windows](#windows)). Each window is a scene of the
 app's, which iOS sizes and places itself, and may let go of in the background and restore later with the page it
 showed, as a new page of the same path. An iPhone shows one window of an app, whatever the key says.
@@ -1442,7 +1448,7 @@ showed, as a new page of the same path. An iPhone shows one window of an app, wh
 A video the page marks `playsinline` plays in the page, as the iPhone's browser plays it; one without the attribute
 plays full screen in the system's player, over the app.
 
-`app.ios.appGroup` names the App Group the app shares with the app extensions its extensions add, as a widget
+`app({ ios: { appGroup } })` names the App Group the app shares with the app extensions its extensions add, as a widget
 ([iOS app extensions](./extensions.md#ios-app-extensions)), `group.` and the app's id without it. The app and each
 target that asks for it take it in their entitlements, the app's native code finds its folder as
 `crossbind::app::paths().group` and the page as `app.paths()`' `group`; an app whose targets ask for none has none.
@@ -1466,9 +1472,9 @@ time on a device:
 - Sign in to Xcode, under Settings › Accounts, with an account of the app's team. A free Apple Account will do: its
   Personal Team signs for its own devices, 3 of them, with profiles that last 7 days, which each build renews. The phone
   opens such a team's first app once Settings › General › VPN & Device Management trusts its developer. Without
-  `app.team` or `XCODE_DEVELOPMENT_TEAM`, the error names the teams Xcode is signed in to.
+  `app({ team })` or `XCODE_DEVELOPMENT_TEAM`, the error names the teams Xcode is signed in to.
 - Xcode registers the device and the app's id with the team as it builds. An id belongs to the team that registered it
-  first, which for `dev.crossbind.<name>` may be another developer's: `app.id` then gives the app an id of its own.
+  first, which for `dev.crossbind.<name>` may be another developer's: `app({ id })` then gives the app an id of its own.
 
 The page loads from the phone's own `http://localhost:<port>/`, as an Android device's does through `adb reverse`: the
 debug app listens there, on IPv4 and IPv6, at the dev server's port, and carries every connection, byte for byte, to
@@ -1488,18 +1494,18 @@ the dev server answers. Settings › Privacy & Security › Local Network allows
 listens on the dev server's port, the app ends saying so, and Vite's `--port` picks another. The app closes that port
 while it is in the background and opens it again as it comes back, as iOS may take it from an app it suspends.
 
-`app.encryption` tells App Store Connect whether the app uses encryption that export rules do not exempt, as the
+`app({ encryption })` tells App Store Connect whether the app uses encryption that export rules do not exempt, as the
 Info.plist's `ITSAppUsesNonExemptEncryption`; without it, App Store Connect asks for every build before TestFlight
 takes it. Set it to `false` when the app uses no encryption, or only what is exempt, as the system's HTTPS, and to
 `true` when it uses its own. It is a legal statement, so crossbind sets none by itself.
 
 App Store Connect refuses an app that calls Apple's required reason API without its reasons (ITMS-91053). The host and
 Hermes call none, but six of crossbind's ports do, through `stat` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and
-libtiff. `app.privacy` gives the reasons, each category with Apple's codes from
+libtiff. `app({ privacy })` gives the reasons, each category with Apple's codes from
 [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
 and the build writes them as the app's privacy manifest, `PrivacyInfo.xcprivacy`. The categories are `fileTimestamp`,
 `systemBootTime`, `diskSpace`, `activeKeyboards` and `userDefaults`. A release build reads what the archives the app
-links reference, and names each library that references a category `app.privacy` gives no reason for. The linker may
+links reference, and names each library that references a category `app({ privacy })` gives no reason for. The linker may
 leave some of it out of the app: the conformance app's Rust references `stat`, `lstat`, `fstat` and `fstatat`, and the
 app calls `fstat` alone. `crossbind app upload -p ios` reads what the archived app calls instead, and stops on a
 category without its reason. The scan finds C functions, as `stat` and `mach_absolute_time`, but not Objective-C
@@ -1511,9 +1517,9 @@ An Android app is a Gradle project crossbind writes anew on every build, with th
 and x86_64, so there is nothing in it to edit either.
 
 ```js
-app: {
+app({
     id: 'com.example.myapp', // the application id; dev.crossbind.<name> without it, with _ for each -
-},
+}),
 ```
 
 `crossbind app build -p android` packages it in crossbind's android-app image, with no network: the release APK,
@@ -1605,16 +1611,18 @@ went to the store, its error says which went and the `-p` that publishes the res
 
 Each store's section below says what its own site takes once, by hand, before the first upload, as
 `crossbind app store <store>` does: App Store Connect and Play Console make no app through their APIs, so the app is
-created there first, with `app.id` as its bundle ID or package name. An `app-store` upload runs on a Mac with Xcode, for
-the team of `app.team`.
+created there first, with `app({ id })` as its bundle ID or package name. An `app-store` upload runs on a Mac with Xcode, for
+the team of `app({ team })`.
 
 Without a store, `crossbind app upload`, `crossbind app release` and `crossbind app store` go to each store
-`app.stores` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without
-`app.stores`, an upload and a release go to the store that goes first for the platform.
+`app({ stores })` names in `crossbind.config.js`, in its order, or to those of them that take the platform `-p` names; without
+`app({ stores })`, an upload and a release go to the store that goes first for the platform.
 
 ```js
+import app from '@crossbind/extension-app/crossbind.extension.js';
+
 export default {
-    app: { stores: ['google-play', 'app-store'] },
+    extensions: [app({ stores: ['google-play', 'app-store'] })],
 };
 ```
 
@@ -1645,7 +1653,7 @@ releases the version in its own phases over 7 days once approved. `--rollout 100
 stops before any store releases.
 
 ```sh
-crossbind app upload                 # each store app.stores names, to its testers
+crossbind app upload                 # each store app({ stores }) names, to its testers
 crossbind app release --rollout 10   # then to everyone, starting with a tenth of the users
 ```
 
@@ -1762,7 +1770,7 @@ Extension authors can read the same normalized listings used by the publishers. 
 
 `crossbind app upload google-play` builds the Android app and puts its bundle out to the testers of a Google Play
 testing track. Before the build, which takes minutes, it checks all it needs:
-- `app.id`, set in `crossbind.config.js`, as Play keeps an app's package name for good;
+- `app({ id })`, set in `crossbind.config.js`, as Play keeps an app's package name for good;
 - an upload key;
 - credentials Play takes uploads with;
 - and the highest versionCode Play has seen.
@@ -1801,7 +1809,7 @@ from `~/.crossbind/config.json` under the same name without `CROSSBIND_` (`cross
 
 Setting two of them stops the upload. Once, for each app or account:
 
-1. In Play Console, create the app, with `app.id` as its package name; Play's API makes none.
+1. In Play Console, create the app, with `app({ id })` as its package name; Play's API makes none.
 2. For a service account, enable the Google Play Android Developer API in a Google Cloud project and make one there.
    - For `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`, enable the IAM Service Account Credentials API too, and give your
      gcloud account the Service Account Token Creator role on the service account:
@@ -1873,9 +1881,9 @@ presence" in Play Console, and the declaration "Manage policy declarations".
 Connect, whose TestFlight hands it to testers once Apple has processed it, usually within 5 to 30 minutes; `-p macos`
 sends the macOS app (see [Mac App Store](#mac-app-store)), and without `-p` the upload sends the iOS app, then the
 macOS one. It runs on macOS, with Xcode. Before the build it checks all it needs:
-- `app.id`, set in `crossbind.config.js`, as App Store Connect keeps an app's bundle id for good;
-- the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;
-- and `app.icon`, as App Store Connect takes no app without an icon.
+- `app({ id })`, set in `crossbind.config.js`, as App Store Connect keeps an app's bundle id for good;
+- the Apple Developer Program team, `app({ team })` or `XCODE_DEVELOPMENT_TEAM`;
+- and `app({ icon })`, as App Store Connect takes no app without an icon.
 
 crossbind archives the app unsigned and signs it ad hoc, so archiving takes no development certificate, profile,
 registered device or Apple account. The account Xcode is signed in to then uploads it: it signs the app for
@@ -1887,7 +1895,7 @@ Mac, the key does it in place of the account. Apple signs in the cloud for an Ad
 alone; a key of another role needs an Apple Distribution certificate in the keychain, which Xcode makes once under
 Settings › Accounts › Manage Certificates. `--track` is Google Play's, and stops an iOS upload.
 
-Once, for each app, create it in App Store Connect, under Apps, as a new iOS app with `app.id` as its bundle ID; Apple's
+Once, for each app, create it in App Store Connect, under Apps, as a new iOS app with `app({ id })` as its bundle ID; Apple's
 API makes none, and the upload fails until the app is there. An app on iOS alone publishes with `-p ios` until its
 macOS platform is added there. An upload that finds no app registers the bundle id with
 Apple first, through an export that uploads nothing, so App Store Connect's form lists it.
@@ -1902,10 +1910,10 @@ App Store Connect warns of without refusing the upload, the upload repeats. The 
 both logs stay in `.crossbind/build/app-store/`.
 
 On a terminal, the upload asks for what is missing and sets it up:
-- the bundle id, the icon, `app.encryption` and the reasons of `app.privacy`, which it writes into
+- the bundle id, the icon, `app({ encryption })` and the reasons of `app({ privacy })`, which it writes into
   `crossbind.config.js` once you say yes; new reasons build the app again. One bundle id both stores take, letters and
   digits in dot-separated parts, serves both. The encryption answer is a legal statement, so it takes y or n alone, and
-  a config that sets `app.privacy` already gets the whole of it named to set by hand.
+  a config that sets `app({ privacy })` already gets the whole of it named to set by hand.
 - the team: one of those the accounts Xcode is signed in to have, or one you type, which `~/.crossbind/config.json` keeps as
   `XCODE_DEVELOPMENT_TEAM`.
 - what only Xcode or Apple's sites do: signing in to Xcode again, accepting a new Program License Agreement or creating
@@ -1913,14 +1921,14 @@ On a terminal, the upload asks for what is missing and sets it up:
   without building again. Any other failure stops the upload.
 
 Without a terminal, as in CI, nothing is asked: the upload names every missing piece at once, warns without
-`app.encryption`, and stops at the first failure.
+`app({ encryption })`, and stops at the first failure.
 
 `crossbind app release app-store` hands the version to App Review, with no build, through App Store Connect's API, which
 takes the API key: one of the App Manager or Admin role, set as above. It runs on any machine. It checks that App Store
 Connect has the app, that the version takes another build, which none out or in review does, and that App Review has
 no other submission of the app, and it takes the newest build of the version TestFlight's testers have: a build still
 processing, or none, stops it before anything changes. A build uploaded without an answer on encryption takes
-`app.encryption`'s, and stops the release without it, as App Review takes no build without one. It then takes the
+`app({ encryption })`'s, and stops the release without it, as App Review takes no build without one. It then takes the
 version of `package.json`'s number, the one App Store Connect prepares under another number, renamed, or a new one, puts
 the listing `store/app-store` holds into it, picks the build and submits the version for review. `--rollout` releases
 the version App Review approves in phases over 7 days, as App Store Connect's phased release does; without it the
@@ -2097,14 +2105,14 @@ the sidebar. It takes the app in the App Sandbox (see [The App Sandbox](#the-app
 which Apple signs as it does an iOS app: `crossbind app store app-store` names what is left.
 
 `crossbind app upload app-store -p macos`, or the upload without `-p` after the iOS app, builds the app sandboxed and signed ad hoc, without its updater or
-installers and for macOS 13 or a later `app.macos.minimumVersion`, puts it in an archive as Xcode makes one, and has
+installers and for macOS 13 or a later `app({ macos: { minimumVersion } })`, puts it in an archive as Xcode makes one, and has
 Xcode export the archive to App Store Connect, as the iOS app's goes: Xcode's account or an Admin key signs the app and its
 installer package in the cloud with the team's distribution certificates, and makes the app's Mac App Store profile, so
 no certificate goes into the keychain. Xcode numbers the build after the builds App Store Connect has of it, unless
 `CROSSBIND_APP_BUILD_NUMBER` gives one, and TestFlight hands it to Mac testers once Apple has processed it. `crossbind
 app release app-store -p macos` hands the macOS version to App Review, through the App Store Connect API key, with the
 listing `store/app-store` holds, its `APP_DESKTOP` screenshots for macOS, and `--rollout` releases it in phases over 7
-days. It takes `app.team`, `app.category`, and `app.encryption`, which App Store Connect asks of every Mac build. The
+days. It takes `app({ team })`, `app({ category })`, and `app({ encryption })`, which App Store Connect asks of every Mac build. The
 archive carries Hermes' macOS dSYM and the app's, which `dsymutil` makes of the symbols the app's binary keeps: crossbind
 builds a macOS app without debug information, so its crash reports show functions without files and lines.
 
@@ -2115,11 +2123,14 @@ updates. Reserve the app's name in Partner Center as an "MSIX or PWA app", and c
 page shows into the call of `msix`, which `crossbind add @crossbind/extension-msix` installs and lists:
 
 ```js
+import app from '@crossbind/extension-app/crossbind.extension.js';
 import msix from '@crossbind/extension-msix/crossbind.extension.js';
 
 export default {
-    app: { icon: 'icon.png' },
-    extensions: [msix({ name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' })],
+    extensions: [
+        app({ icon: 'icon.png' }),
+        msix({ name: '12345Example.Demo', publisher: 'CN=1A2B3C4D-…', publisherDisplayName: 'Example' }),
+    ],
 };
 ```
 
@@ -2208,12 +2219,12 @@ Xcode account and no one to sign in to Google, so it needs these besides, as the
 - **Google Play**: The upload key as a base64 secret, which `base64 < <keystore>` prints, with its alias and its
   password, which `crossbind app key upload --show-password` prints. A service account invited in Play Console (see
   [Google Play](#google-play)), through Workload Identity Federation with no key, or its JSON key.
-- **App Store Connect**: `app.team` in `crossbind.config.js`, as this machine's `XCODE_DEVELOPMENT_TEAM` stays behind.
+- **App Store Connect**: `app({ team })` in `crossbind.config.js`, as this machine's `XCODE_DEVELOPMENT_TEAM` stays behind.
   An App Store Connect API key, its `.p8` as a secret: an Admin key, whose uploads Apple signs in the cloud and whose
   secret can do all an Admin can, or a key of another role with an Apple Distribution certificate imported into the
   runner's keychain before the upload. The archive is unsigned, so the runner needs no development certificate or
   device.
-- **Mac App Store**: A macOS runner, `app.team` and an Admin App Store Connect API key, as for App Store Connect, whose
+- **Mac App Store**: A macOS runner, `app({ team })` and an Admin App Store Connect API key, as for App Store Connect, whose
   uploads Apple signs in the cloud: the app and its installer package alike, so the runner's keychain needs no
   certificate.
 - **GitHub Releases**: The workflow's own token, given as `GITHUB_TOKEN: ${{ github.token }}` with
@@ -2328,7 +2339,7 @@ WebView2 SDK and the llvm-mingw and mingw-w64 runtimes a Windows app links, and 
 `--platform ios`, no webview/webview, which an iOS app does not use; with `--platform android`, Hermes' AAR, the fbjni
 and androidx.webkit Gradle adds and the NDK's libc++ the app carries. The runtimes a Linux or Windows app links have
 the texts and versions its build copies out of the image; the NDK's libc++ has the version of the NDK's clang, and it,
-fbjni and androidx.webkit the texts @crossbind/core-app-host keeps, as each is a file of its own in the app. `--notices`
+fbjni and androidx.webkit the texts @crossbind/extension-app keeps, as each is a file of its own in the app. `--notices`
 writes them to a file to ship with the app.
 
 ## Open-source licenses

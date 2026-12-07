@@ -19,12 +19,12 @@
                 "literal": "A project that leaves `target.runtimeEnv` out builds by the command that runs it"
             },
             {
-                "claim": "Registers the `exampleshop` scheme under `app.urlSchemes` and takes its links from `app.launchUrls()` and the `open-url` event",
+                "claim": "Registers the `exampleshop` scheme under `app({ urlSchemes })` and takes its links from `app.launchUrls()` and the `open-url` event",
                 "doc": "docs/api/app.md",
                 "literal": "urlSchemes: ['myapp'],"
             },
             {
-                "claim": "Lists the camera under `app.permissions` with the reason \"Scan a product barcode\"",
+                "claim": "Lists the camera under `app({ permissions })` with the reason \"Scan a product barcode\"",
                 "doc": "docs/api/app.md",
                 "literal": "camera: 'To scan barcodes',"
             },
@@ -188,7 +188,7 @@
         ],
         "facts": [
             {
-                "claim": "Declares `.sqlite` and `.db` under `app.fileTypes` and takes the files the app is opened with from `app.launchFiles()` and the `open-files` event",
+                "claim": "Declares `.sqlite` and `.db` under `app({ fileTypes })` and takes the files the app is opened with from `app.launchFiles()` and the `open-files` event",
                 "doc": "docs/api/app.md",
                 "literal": "fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],"
             },

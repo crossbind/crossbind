@@ -5,8 +5,8 @@ export default {
         'Memberi tahu halaman desktop saat sistem tidur dan bangun.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     Use: 'Penggunaan',
     Platforms: 'Platform',
     "macOS, Linux and Windows, from the time the app's first window opens.":

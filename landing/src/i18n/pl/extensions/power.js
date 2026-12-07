@@ -5,8 +5,8 @@ export default {
         'Informuje stronę na komputerze, kiedy system przechodzi w stan uśpienia i się wybudza.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     Use: 'Użycie',
     Platforms: 'Platformy',
     "macOS, Linux and Windows, from the time the app's first window opens.":

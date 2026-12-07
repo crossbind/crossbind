@@ -5,8 +5,8 @@ export default {
         'Os caminhos dos arquivos soltos em uma página de desktop, que uma página web nunca recebe.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ela vem com `@crossbind/extension-app`: não há nada para instalar nem listar.',
     'What it does': 'O que ela faz',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Quando quem usa o app solta arquivos em uma página de desktop, a página recebe o evento `drop`, `{ paths, x, y }`: os caminhos absolutos deles, que uma página web nunca recebe, e onde foram soltos. O próprio evento `drop` da página continua disparando, com os `File`s dele.',

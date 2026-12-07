@@ -22,7 +22,7 @@ afterEach(() => roots.splice(0).forEach((root) => fs.rmSync(root, { recursive: t
 describe("an app's own files", () => {
     const files = (root, listed) => () => appFiles({ paths: { project: root }, app: listed === undefined ? {} : { files: listed } });
 
-    test('are none without app.files, and the files and folders of the project it lists, which keep their places', () => {
+    test('are none without app({ files }), and the files and folders of the project it lists, which keep their places', () => {
         const root = folder({ 'seeds/a.sqlite': '', 'words.txt': '', '..data/b.bin': '' });
 
         expect(files(root)()).toEqual([]);
@@ -35,14 +35,14 @@ describe("an app's own files", () => {
     test("are refused before anything builds, outside the project's folder, missing, or holding a link", () => {
         const root = folder({ 'seeds/a.sqlite': '', 'words.txt': '' });
 
-        expect(files(root, 'words.txt')).toThrow("crossbind: app.files \"words.txt\" is no list of the project's files and folders, as ['seed.sqlite'] is.");
-        expect(files(root, ['../outside'])).toThrow("crossbind: app.files names \"../outside\", which is no path inside the project's folder.");
-        expect(files(root, ['missing.bin'])).toThrow("crossbind: app.files names missing.bin, which is no file or folder of the project's.");
+        expect(files(root, 'words.txt')).toThrow("crossbind: app({ files }) \"words.txt\" is no list of the project's files and folders, as ['seed.sqlite'] is.");
+        expect(files(root, ['../outside'])).toThrow("crossbind: app({ files }) names \"../outside\", which is no path inside the project's folder.");
+        expect(files(root, ['missing.bin'])).toThrow("crossbind: app({ files }) names missing.bin, which is no file or folder of the project's.");
         fs.symlinkSync(os.tmpdir(), path.join(root, 'seeds', 'out'));
-        expect(files(root, ['seeds/'])).toThrow(`crossbind: app.files names seeds/, which holds the link ${path.join('seeds', 'out')}: an app carries no link, which could reach any file of the machine it is built on.`);
+        expect(files(root, ['seeds/'])).toThrow(`crossbind: app({ files }) names seeds/, which holds the link ${(process.platform === 'win32' ? path.win32 : path.posix).join('seeds', 'out')}: an app carries no link, which could reach any file of the machine it is built on.`);
         // A folder a link leads to outside the project, as the build machine's home.
         fs.symlinkSync(folder({ 'secret.txt': 'secret' }), path.join(root, 'home'));
-        expect(files(root, ['home/secret.txt'])).toThrow("crossbind: app.files names home/secret.txt, which a link leads out of the project's folder: an app carries no link, which could reach any file of the machine it is built on.");
+        expect(files(root, ['home/secret.txt'])).toThrow("crossbind: app({ files }) names home/secret.txt, which a link leads out of the project's folder: an app carries no link, which could reach any file of the machine it is built on.");
     });
 });
 

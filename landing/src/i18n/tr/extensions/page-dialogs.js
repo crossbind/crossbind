@@ -5,8 +5,8 @@ export default {
         "Bir sayfanın alert, confirm ve prompt'u, sistemin diyalogları olarak.",
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     'What it does': 'Ne yapar',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         'Sayfanın `alert()`, `confirm()` ve `prompt()` çağrıları sistemin kendi diyalogları olarak, uygulamanın adıyla, bir uzantının sunduğu kaynaktan (origin) gelen bir sayfa içinse o kaynağın etiketiyle görünür; sayfa da tarayıcıdaki gibi yanıtlarını bekler.',

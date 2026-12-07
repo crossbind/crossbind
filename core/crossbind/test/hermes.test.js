@@ -15,7 +15,7 @@ vi.mock('../src/utils/downloadAndExtractFile.js', () => ({ default: download }))
 const said = [];
 vi.mock('../src/utils/logger.js', () => ({ default: { info: (line) => said.push(line) } }));
 
-const { HERMES, HERMES_DSYM, resolveHermesDsym } = await import('../src/utils/hermes.js');
+const { HERMES, HERMES_DSYM, resolveHermesDsym } = await import('../../../extensions/app/src/utils/hermes.js');
 
 let home;
 

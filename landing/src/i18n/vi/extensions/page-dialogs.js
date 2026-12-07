@@ -5,8 +5,8 @@ export default {
         'Alert, confirm và prompt của trang, dưới dạng hộp thoại của hệ thống.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     'What it does': 'Chức năng',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         '`alert()`, `confirm()` và `prompt()` của trang hiện dưới dạng hộp thoại của chính hệ thống, dưới tên ứng dụng, hoặc với trang thuộc một origin mà extension phục vụ thì dưới nhãn của origin đó, và trang chờ câu trả lời, như trong trình duyệt.',

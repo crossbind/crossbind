@@ -5,19 +5,19 @@ export default {
         'Package MSIX của ứng dụng Windows: cho Microsoft Store, nơi ký, lưu trữ và cập nhật nó, hoặc phân phối trực tiếp, được ký bằng khóa của ứng dụng.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        'Nó đi kèm `@crossbind/core-app-host`, gói có sẵn nó trong mọi ứng dụng.',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        'Nó đi kèm `@crossbind/extension-app`, gói có sẵn nó trong mọi ứng dụng.',
     Use: 'Cách dùng',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         'Với Store, ứng dụng cài nó và khai báo nó cùng danh tính mà trang Product identity của Partner Center hiển thị sau khi tên ứng dụng được đặt trước dưới dạng "MSIX or PWA app":',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         'Sau đó, một bản build Windows ghi một file `.msix` mang tên ứng dụng và kiến trúc của nó bên cạnh thư mục của ứng dụng, chưa ký, file mà Partner Center nhận và Store ký.',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        'Một package để tự phân phối, với `msix` trong `app.installers` và không có danh tính, lấy id của ứng dụng làm tên và lấy nhà phát hành từ chứng chỉ của khóa ký của ứng dụng (`CROSSBIND_WINDOWS_SIGNING_*`), khóa này cũng ký nó. Windows cài nó ở nơi chứng chỉ đó được tin cậy.',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        'Một package để tự phân phối, với `msix` trong `app({ installers })` và không có danh tính, lấy id của ứng dụng làm tên và lấy nhà phát hành từ chứng chỉ của khóa ký của ứng dụng (`CROSSBIND_WINDOWS_SIGNING_*`), khóa này cũng ký nó. Windows cài nó ở nơi chứng chỉ đó được tin cậy.',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         'Phiên bản là của `package.json`, dưới dạng `1.2.3.0`. Một bản prerelease như `1.2.3-beta.1` sẽ làm bản build dừng lại, vì Store không phân biệt được nó với bản phát hành.',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        'Logo lấy từ `app.icon`, còn URL scheme và loại file lấy từ `app.urlSchemes` và `app.fileTypes`. Ứng dụng cũng mở được bằng tên file thực thi của nó, dưới dạng alias.',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        'Logo lấy từ `app({ icon })`, còn URL scheme và loại file lấy từ `app({ urlSchemes })` và `app({ fileTypes })`. Ứng dụng cũng mở được bằng tên file thực thi của nó, dưới dạng alias.',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         'Ứng dụng cài từ package không tự cập nhật: `updater.check()` reject ở đó, và Store, hoặc một package mới hơn, sẽ cập nhật nó.',
     Platforms: 'Nền tảng',

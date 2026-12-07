@@ -8,8 +8,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from 'vit
 const spawnSync = vi.fn();
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 
-const { appStoreKey, appleSigning, notarizeApp } = await import('../src/actions/appleSigning.js');
-const { removeSecretFiles } = await import('../src/utils/secretFile.js');
+const { appStoreKey, appleSigning, notarizeApp } = await import('../../../extensions/app/src/actions/appleSigning.js');
+const { removeSecretFiles } = await import('../../../extensions/app/src/utils/secretFile.js');
 afterAll(removeSecretFiles);
 
 const DEVELOPER_ID = 'Developer ID Application: Ada Lovelace (ABCDE12345)';

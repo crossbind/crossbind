@@ -2,7 +2,7 @@
 
 A Windows setup program, which a Windows app updates itself from.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 
@@ -26,4 +26,4 @@ It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub
 
 An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.
+[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.

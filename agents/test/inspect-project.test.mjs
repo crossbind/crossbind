@@ -110,7 +110,7 @@ test('detects a crossbind app before Vite', (t) => {
             devDependencies: {
                 crossbind: '^2.0.0',
                 vite: '^7.0.0',
-                '@crossbind/core-app-host': '^2.0.0',
+                '@crossbind/extension-app': '^2.0.0',
             },
         },
         files: {

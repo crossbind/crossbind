@@ -5,8 +5,8 @@ export default {
         'قوائم التطبيق وقوائم السياق، وأيقونة علبة النظام، وإشعارات النظام.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     Use: 'الاستخدام',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'النقر على عنصر له معرّف هو الحدث `menu`؛ ويفتح `menu.popup` قائمة سياق عند نقطة في الصفحة.',

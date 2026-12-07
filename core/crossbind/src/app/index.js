@@ -11,7 +11,7 @@ function hostOf(member, name) {
     const host = globalThis.__crossbind_page_api?.[member] ?? globalThis.Crossbind?.[member];
     if (host) return host;
     if (!globalThis.__crossbind_token && !globalThis.Crossbind?.app) throw new Error(`crossbind: ${name} works in an app alone, which crossbind app builds`);
-    if (globalThis.Crossbind) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/core-app-host to call ${name}`);
+    if (globalThis.Crossbind) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/extension-app to call ${name}`);
     throw new Error(`crossbind: ${name} works once the page's initNative() has resolved`);
 }
 
@@ -84,7 +84,7 @@ function checkedWindow(name, options, kinds) {
     return options;
 }
 
-// The limits of a window that opens, as app.window takes them: those of one that resizes, around the size it opens at.
+// The limits of a window that opens, as app({ window }) takes them: those of one that resizes, around the size it opens at.
 function checkedLimits(options) {
     const limits = ['minWidth', 'minHeight', 'maxWidth', 'maxHeight'].filter((key) => options[key] !== undefined);
     if (options.resizable === false && limits.length > 0) {
@@ -108,7 +108,7 @@ function windowOf(name, id) {
 function deviceOf(name) {
     const device = globalThis.__crossbind_device;
     if (device) return device[name];
-    if (globalThis.__crossbind_token) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/core-app-host to read device.${name}`);
+    if (globalThis.__crossbind_token) throw new Error(`crossbind: this app's host is older than crossbind/app; update @crossbind/extension-app to read device.${name}`);
     throw new Error(`crossbind: device.${name} works in an app alone, which crossbind app builds`);
 }
 

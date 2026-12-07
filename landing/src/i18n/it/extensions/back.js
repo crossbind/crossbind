@@ -5,8 +5,8 @@ export default {
         'Il tasto Indietro di Android, che una pagina prende finché mostra ciò che Indietro chiude.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     Use: 'Utilizzo',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         'La Promise di `back.take(listener)` si risolve quando l’app tiene Indietro per la pagina, con la funzione che lo rilascia. Finché è preso, ogni Indietro chiama `listener` e non fa nient’altro: la cronologia della pagina resta dov’è, e l’app resta in primo piano. Se più parti lo prendono, solo l’ultima riceve un Indietro, e quando lo rilascia, la precedente riceve il successivo. Mentre la tastiera è visibile, Indietro appartiene alla tastiera, come quando nessuno lo ha preso: chiude la tastiera e nessun listener lo riceve; il successivo Indietro va all’ultima parte che lo ha preso. Se nessuno lo ha preso, Indietro è dell’app stessa: prima torna indietro nella cronologia della pagina e, se non ce n’è, esce dall’app con l’Indietro di sistema, di cui si vede l’animazione di uscita.',

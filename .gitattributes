@@ -8,7 +8,7 @@ core/crossbind/src/assets/wasi-runtime/http/wit/deps/** linguist-generated
 tooling/docker/android-app/gradle/verification-metadata.xml linguist-generated
 core/crossbind/test/qrMatrices.js linguist-generated
 # The windows image runs it with a POSIX shell, which a Windows checkout's CRLF would break.
-core/app-host/windows/jsign.sh text eol=lf
+extensions/app/windows/jsign.sh text eol=lf
 # Git runs the hooks with a POSIX shell, which a Windows checkout's CRLF would break: node would be given a file name
 # ending in a carriage return.
 .githooks/* text eol=lf

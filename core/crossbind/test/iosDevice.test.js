@@ -4,11 +4,11 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { config: { general: { name: 'demo' }, paths: {}, app: { id: 'com.example.demo' }, system: {} } };
+const state = { config: { general: { name: 'demo' }, paths: {}, app: { id: 'com.example.demo' }, system: {} }, targets: [] };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 * 1024 }));
 const team = { id: 'ABCDE12345' };
-vi.mock('../src/actions/buildApp.js', () => ({ appTeam: () => team.id }));
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({ appTeam: () => team.id }));
 
 // devicectl lists `apple.devices`, pairs them all and installs as `apple.install` says; ioreg holds the USB devices of
 // `apple.usb`, route the default route's interface and networkInterfaces this Mac's addresses; xcodebuild writes
@@ -63,7 +63,7 @@ vi.mock('node:os', async (importOriginal) => {
 
 const {
     buildForIosDevice, connectedIosDevice, iosDeviceAddress, iosDeviceAppEnv, iosDeviceOption, iosDevServer, default: openOnIosDevice,
-} = await import('../src/actions/iosDevice.js');
+} = await import('../../../extensions/app/src/actions/iosDevice.js');
 
 const DEVICE = { name: "Ada's iPhone", udid: PHONE.udid, isWired: true };
 const IPHONE_USB = {
@@ -273,7 +273,7 @@ describe("an iOS app's build for the device", () => {
             output: 'error: Failed Registering Bundle Identifier: The app identifier "com.example.demo" cannot be registered to your development team because it is not available. Change your bundle identifier to a unique string to try again.\n',
         };
 
-        expect(() => buildForIosDevice('/p/demo-ios.debug', DEVICE)).toThrow('set app.id in crossbind.config.js to an id of your own');
+        expect(() => buildForIosDevice('/p/demo-ios.debug', DEVICE)).toThrow('set app({ id }) in crossbind.config.js to an id of your own');
     });
 });
 

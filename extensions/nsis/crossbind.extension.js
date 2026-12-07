@@ -7,7 +7,7 @@ const SCRIPT = path.join(import.meta.dirname, 'installer.nsi');
 // The name a Windows app's setup program gives its Start menu shortcut and folder, which Windows takes as a file name.
 export function windowsName(label) {
     if (/[<>:/|?*]|[ .]$/.test(label)) {
-        throw new Error(`crossbind: ${JSON.stringify(label)}, the name of a Windows app's Start menu shortcut and folder, is no file name Windows takes, which holds none of < > : / | ? * and ends in neither a space nor a dot. Change app.name in crossbind.config.js.`);
+        throw new Error(`crossbind: ${JSON.stringify(label)}, the name of a Windows app's Start menu shortcut and folder, is no file name Windows takes, which holds none of < > : / | ? * and ends in neither a space nor a dot. Change app({ name }) in crossbind.config.js.`);
     }
     return label;
 }

@@ -6,7 +6,7 @@ import {
     NAME, checkedCommands, checkedInstaller, checkedIntegration, checkedKeys, checkedPackageSource, checkedPublisher,
 } from './extensionSteps.js';
 import { checkedActivityTypes, checkedFileTypes, checkedLinks, checkedShortcutItems } from './appLaunches.js';
-import { checkedPrivacy, checkedUrlSchemes } from './appOptions.js';
+import { appOptionName, checkedPrivacy, checkedUrlSchemes } from './appOptions.js';
 import { checkedTargetKind, checkedTargetOptions, isHeader } from './appTargets.js';
 import { isUnderBase } from './replaceBasePathForDocker.js';
 import { printable } from './printableText.js';
@@ -299,6 +299,12 @@ function checkedOwnNames(where, names, pattern) {
     return names;
 }
 
+// What an extension that hosts apps gives: a function that loads its role, which crossbind asks once its state has.
+function checkedHost(extension, where) {
+    if (typeof extension.host !== 'function') throw new Error(`crossbind: ${where}'s host is no function, which loads the role of the extension that hosts apps.`);
+    return extension.host.bind(extension);
+}
+
 // What an extension says of the machine and the project, which crossbind doctor shows under its name.
 function checkedDoctor(extension, where) {
     if (typeof extension.doctor !== 'function') throw new Error(`crossbind: ${where}'s doctor is no function, which takes an api and gives the lines crossbind doctor shows.`);
@@ -366,6 +372,7 @@ export function checkedExtension(extension, root, where) {
         ...(extension.integration === undefined ? {} : { integration: checkedIntegration(extension.integration, `${where}'s integration`) }),
         ...(extension.fromApp === undefined ? {} : { fromApp: extension.fromApp.bind(extension) }),
         ...(extension.doctor === undefined ? {} : { doctor: checkedDoctor(extension, where) }),
+        ...(extension.host === undefined ? {} : { host: checkedHost(extension, where) }),
         ...checkedOwnKeys(extension, where),
         ...(extension.parameters === undefined ? {} : { parameters: checkedParameters(extension.parameters, where) }),
     };
@@ -447,7 +454,7 @@ export function extensionPackage(root, base) {
 
 // What an extension of crossbind's build once hooked into, which no build runs.
 const OLD_HOOKS = ['loadConfig', 'buildWasm', 'createLib'];
-const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces', 'doctor', 'language', 'reads', 'holds', 'parameters'];
+const LISTED_KEYS = ['name', 'contract', 'root', 'app', 'options', 'fromApp', 'publisher', 'installer', 'commands', 'keys', 'packageSource', 'integration', 'replaces', 'doctor', 'language', 'reads', 'holds', 'parameters', 'host'];
 
 // An extension crossbind.config.js lists, as its package's crossbind.extension.js gives it: its name, the folder its
 // files are in, which a build sees under the project's base alone, and what it adds to an app.
@@ -506,8 +513,8 @@ export function broughtExtension(load, name, fix) {
 export function ownExtensions(appHostRoot) {
     const load = createRequire(path.join(appHostRoot, 'package.json'));
     const packages = ownPackages(appHostRoot);
-    if (packages.length === 0) throw new Error(`crossbind: the app host at ${appHostRoot} brings no extensions: update @crossbind/core-app-host to match crossbind.`);
-    return packages.map((name) => broughtExtension(load, name, 'update @crossbind/core-app-host to match crossbind'));
+    if (packages.length === 0) throw new Error(`crossbind: the app host at ${appHostRoot} brings no extensions: update @crossbind/extension-app to match crossbind.`);
+    return packages.map((name) => broughtExtension(load, name, 'update @crossbind/extension-app to match crossbind'));
 }
 
 // Whether an option of the app's config asks for anything, as false, null and an empty list or object do not.
@@ -521,7 +528,7 @@ export function withoutNamed(own, config = {}) {
     const left = own.filter(({ name }) => without.includes(name));
     for (const { name, reads = [] } of left) {
         const read = reads.find((option) => asksForAnything(option.split('.').reduce((value, key) => value?.[key], app)));
-        if (read) throw new Error(`crossbind: without leaves out ${name}, which app.${read} in crossbind.config.js needs: remove one of them.`);
+        if (read) throw new Error(`crossbind: without leaves out ${name}, which ${appOptionName(read)} in crossbind.config.js needs: remove one of them.`);
     }
     return own.filter((extension) => !left.includes(extension));
 }
@@ -560,9 +567,10 @@ export const withFromApp = (extensions, apiOf) => extensions.flatMap((extension)
     return options === null ? [] : [{ ...extension, options }];
 });
 
-// The extensions crossbind.config.js lists that add to an app: all but those that give a publisher, an installer, a
-// package source or an integration alone, which leave the host's own of their name as it is.
+// The extensions crossbind.config.js lists that add to an app: all but the host, and those that give a publisher, an
+// installer, a package source or an integration alone, which leave the host's own of their name as it is.
 export const appExtensionsOf = (listed) => listed
+    .filter((extension) => !extension.host)
     .filter((extension) => (!extension.publisher && !extension.installer && !extension.packageSource && !extension.integration)
         || Object.keys(extension.app).length > 0);
 
@@ -660,7 +668,7 @@ export function mergedPlist(base, owned) {
     return { ...base, ...mergedKeys('Info.plist key', added) };
 }
 
-// An iOS app's reasons for Apple's required reason API: app.privacy's, with those its extensions give.
+// An iOS app's reasons for Apple's required reason API: app({ privacy })'s, with those its extensions give.
 export function mergedPrivacy(base, owned) {
     const merged = Object.fromEntries(Object.entries(base).map(([category, reasons]) => [category, [...reasons]]));
     owned.forEach(([, privacy]) => Object.entries(privacy).forEach(([category, reasons]) => {

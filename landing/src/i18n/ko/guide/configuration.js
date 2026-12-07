@@ -50,8 +50,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         '가장 흔한 용도인 데이터 파일 배포는 별도 페이지에 있습니다: [데이터 파일](/guide/assets/).',
     App: '앱',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app`은 앱(`target: { runtimeEnv: 'app' }`)을 설명합니다. 이름, ID, 아이콘, 창, 앱을 여는 링크, 기기 사용에 대해 밝히는 이유입니다. 모든 키는 [앱](/guide/apps/#config)에 있습니다. `extensions`에는 앱의 확장도 `updater({ url, publicKey })`처럼 각각 옵션과 함께 나열합니다.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`extensions`의 `app()`은 옵션으로 앱(`target: { runtimeEnv: 'app' }`)을 설명합니다. 이름, ID, 아이콘, 창, 앱을 여는 링크, 기기 사용에 대해 밝히는 이유입니다. 모든 옵션은 [앱](/guide/apps/#config)에 있습니다. `extensions`에는 앱의 다른 확장도 `updater({ url, publicKey })`처럼 각각 옵션과 함께 나열합니다.",
     Export: '내보내기',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export`는 패키지를 게시할 때만 의미가 있으며, 사용자가 받는 것을 기술합니다.',

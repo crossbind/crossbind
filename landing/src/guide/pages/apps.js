@@ -36,24 +36,27 @@ export default {
         { type: 'h2', id: 'setup', text: 'Setup' },
         { type: 'p', text: 'Start from the template:' },
         { type: 'code', file: 'shell', code: `${CREATE_COMMAND} my-app Desktop App` },
-        { type: 'p', text: 'Or, in an existing project, install the app host and set the runtime environment to `app`:' },
+        { type: 'p', text: 'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:' },
         {
             type: 'code',
             file: 'shell',
-            code: `npm install -D crossbind${suffix} @crossbind/core-app-host${suffix}`,
+            code: `npm install -D crossbind${suffix} @crossbind/extension-app${suffix}`,
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
+    extensions: [app()],
     paths: { config: import.meta.url },
 };`,
         },
         {
             type: 'p',
-            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
+            text: "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:",
         },
         {
             type: 'code',
@@ -74,7 +77,7 @@ document.querySelector('#result').textContent = await Native.sample();`,
             items: [
                 {
                     name: '`crossbind app dev`',
-                    text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
+                    text: "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.",
                 },
                 { name: '`crossbind app build`', text: 'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.' },
                 { name: '`crossbind app build -p linux`', text: 'The Linux app for x64 and arm64, from a Mac too.' },
@@ -120,27 +123,31 @@ const { data, cache, logs } = await app.paths();`,
                 '**Where it runs:** `device` tells the page its platform, arch, whether the device is a phone, a tablet or a desktop, and the system\'s version, as the page starts.',
                 '**The shell:** open a link in the default browser, open a file in its default app where `shell({ openPath })` allows it, show a file in its folder, move one to the trash.',
                 '**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app\'s C++ emits.',
-                '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.',
-                '**Devices:** the camera, the microphone and the location reach the page through the web\'s own APIs, once `app.permissions` gives the reason for each.',
+                '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.',
+                '**Devices:** the camera, the microphone and the location reach the page through the web\'s own APIs, once `app({ permissions })` gives the reason for each.',
             ],
         },
         { type: 'p', text: `The [reference](${REFERENCE}#the-apps-functions) lists which platform has which.` },
         ...extensionBlocks(extensionsCatalog.extensions),
 
         { type: 'h2', id: 'config', text: 'Configuration' },
-        { type: 'p', text: 'The `app` key of `crossbind.config.js` describes the app. Every key is optional:' },
+        { type: 'p', text: 'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:' },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
-    app: {
-        name: 'My App',
-        id: 'com.example.myapp',
-        icon: 'icon.png',
-        window: { width: 1024, height: 768, minWidth: 640, minHeight: 480 },
-    },
+    extensions: [
+        app({
+            name: 'My App',
+            id: 'com.example.myapp',
+            icon: 'icon.png',
+            window: { width: 1024, height: 768, minWidth: 640, minHeight: 480 },
+        }),
+    ],
     paths: { config: import.meta.url },
 };`,
         },

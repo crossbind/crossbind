@@ -5,8 +5,8 @@ export default {
         'Сообщает десктопной странице, когда система засыпает и просыпается.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     Use: 'Использование',
     Platforms: 'Платформы',
     "macOS, Linux and Windows, from the time the app's first window opens.":

@@ -4,8 +4,8 @@ export default {
     "A page that behaves as an app's own view, not as a web page.": 'صفحة تتصرف كواجهة خاصة بالتطبيق، لا كصفحة ويب.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     'What it does': 'ما يفعله',
     'The page': 'الصفحة',
     Phones: 'الهواتف',

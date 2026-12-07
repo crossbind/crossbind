@@ -27,10 +27,10 @@ vi.mock('node:child_process', () => ({
     }),
 }));
 vi.mock('../src/actions/run.js', () => ({ EXEC_MAX_BUFFER: 1024 }));
-vi.mock('../src/state/index.js', () => ({ default: { config: { general: { name: 'demo' }, paths: { build: '/build' } } } }));
+vi.mock('../src/state/index.js', () => ({ default: { config: { general: { name: 'demo' }, paths: { build: '/build' } }, targets: [] } }));
 vi.mock('../src/utils/logger.js', () => ({ default: { info: vi.fn() } }));
 
-const { default: openInSimulator } = await import('../src/actions/iosSimulator.js');
+const { default: openInSimulator } = await import('../../../extensions/app/src/actions/iosSimulator.js');
 const { spawn } = await import('node:child_process');
 
 const URL = { CROSSBIND_APP_URL: 'http://localhost:5173/' };

@@ -145,9 +145,9 @@ describe("a desktop app's update", () => {
 
     test('stops a build whose installers leave out the one a Linux or Windows app updates itself from, saying who left it out', () => {
         const { publicKey } = newUpdaterKey();
-        expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'updater'] })).toThrow('which app.installers leaves out: list tar-gz in it, or take updater out of extensions.');
+        expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'updater'] })).toThrow('which app({ installers }) leaves out: list tar-gz in it, or take updater out of extensions.');
         expect(() => checkUpdate(apiOf({ publicKey, platform: 'windows' }), { installers: ['zip'] })).toThrow('a Windows app that lists updater() updates itself from what its nsis installer makes');
-        expect(() => checkUpdate(apiOf({ publicKey, changes: { app: { installers: ['deb'] } } }), { installers: ['deb'] })).toThrow("which the publisher's build leaves out of app.installers");
+        expect(() => checkUpdate(apiOf({ publicKey, changes: { app: { installers: ['deb'] } } }), { installers: ['deb'] })).toThrow("which the publisher's build leaves out of app({ installers })");
         expect(() => checkUpdate(apiOf({ publicKey }), { installers: ['deb', 'tar-gz'] })).not.toThrow();
         expect(() => checkUpdate(apiOf({ publicKey, platform: 'macos' }), { installers: [] })).not.toThrow();
         expect(() => checkUpdate(apiOf(), { installers: [] })).not.toThrow();

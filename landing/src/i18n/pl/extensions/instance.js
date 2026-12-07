@@ -5,8 +5,8 @@ export default {
         'Utrzymuje jedną instancję aplikacji desktopowej i przekazuje kolejne uruchomienia do działającej.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`, który ma je w każdej aplikacji. Aplikacja, która ustawia jego opcje, instaluje je i wpisuje na listę razem z tymi opcjami w pliku `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`, który ma je w każdej aplikacji. Aplikacja, która ustawia jego opcje, instaluje je i wpisuje na listę razem z tymi opcjami w pliku `crossbind.config.js`:',
     Use: 'Użycie',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Kolejne uruchomienie przenosi okno działającej aplikacji na pierwszy plan i przekazuje jej swoje argumenty.',

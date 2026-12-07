@@ -4,8 +4,8 @@ export default {
     'Tells a desktop page when the system sleeps and wakes.': '在系统睡眠和唤醒时通知桌面页面。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它随 `@crossbind/core-app-host` 一起提供：无需安装，也无需列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它随 `@crossbind/extension-app` 一起提供：无需安装，也无需列出。',
     Use: '用法',
     Platforms: '平台',
     "macOS, Linux and Windows, from the time the app's first window opens.": 'macOS、Linux 和 Windows，从应用的第一个窗口打开时开始。',

@@ -5,8 +5,8 @@ export default {
         'Die Dateiauswahl des Systems für das Dateieingabefeld einer Seite, unter macOS und Android.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     'What it does': 'Was sie tut',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Das Dateieingabefeld einer Seite öffnet die Auswahl des Systems, mit den Typen und der Mehrfachauswahl, die das Feld verlangt. Die Auswahl schließt sich, wenn ihre Seite verschwindet, bevor etwas ausgewählt wurde: wenn eine andere Seite sie ersetzt, ihr Ursprung endet oder ihr Fenster sich schließt.',

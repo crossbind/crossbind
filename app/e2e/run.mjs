@@ -28,6 +28,8 @@ import { standIn } from './stand-in.mjs';
 import {
     CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT, TEST_ID, WAYS,
 } from './test-build.mjs';
+// The app's settings, as its app({ … }) gives them.
+const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 
 // The crossbind app's own run: a test build of the app (`CROSSBIND_APP_E2E=1 pnpm build`), opened on this machine, in
 // the Simulator or on the emulator, as CROSSBIND_APP_PLATFORM says, whose page runs e2e/flow.js. The run reads what the
@@ -314,8 +316,8 @@ async function launch(args = []) {
         const project = `${ROOT}/dist/${NAME}-${platform}`;
         if (!existsSync(project)) finish([`${project} is missing: run \`CROSSBIND_APP_E2E=1 pnpm build\` first`]);
         if (platform === 'android') {
-            const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
-            const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
+            const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
+            const { default: openOnDevice, adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
             adb = adbPath();
             for (const port of [RUN_PORT, CLOUD_PORT, SNAPSHOTS_PORT, WAYS.http, WAYS.preconnect, WAYS.preconnectPage]) execFileSync(adb, ['reverse', `tcp:${port}`, `tcp:${port}`]);
             if (!built) {
@@ -326,7 +328,7 @@ async function launch(args = []) {
             }
             opened = openOnDevice(built, { env });
         } else {
-            const { default: openInSimulator, buildForSimulator } = await import('crossbind/src/actions/iosSimulator.js');
+            const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
             if (!built) {
                 built = buildForSimulator(project);
                 refuseAnotherId(bundleIdOf(built), built);
@@ -412,7 +414,7 @@ const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentif
 // the reading reads.
 function declaredWithProjects() {
     const own = config.extensions.find(({ name }) => name === 'preview').app;
-    const { microphone, location } = config.app.permissions;
+    const { microphone, location } = appSettings.permissions;
     return {
         CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: own.urlSchemes }],
         ...own[leg].plist,
@@ -432,7 +434,7 @@ function holdDeclared(app) {
     console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}, and the camera's ${JSON.stringify(camera)}`);
     const expected = HAS_PROJECTS ? declaredWithProjects() : {};
     // Both builds declare the camera for Learn's camera step: its usage text, and on macOS its entitlement.
-    const expectedCamera = { NSCameraUsageDescription: config.app.permissions.camera, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
+    const expectedCamera = { NSCameraUsageDescription: appSettings.permissions.camera, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
     const problems = [];
     if (!isDeepStrictEqual(declared, expected)) problems.push(`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`);
     if (!isDeepStrictEqual(camera, expectedCamera)) problems.push(`${app} declares the camera's ${JSON.stringify(camera)}, where each build declares ${JSON.stringify(expectedCamera)}`);

@@ -5,19 +5,19 @@ export default {
         'حزمة MSIX لتطبيق Windows: لمتجر Microsoft Store، الذي يوقّعها ويستضيفها ويحدّثها، أو للتوزيع، موقّعةً بمفتاح التطبيق.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        'يأتي مع `@crossbind/core-app-host` الذي يضمّه في كل تطبيق.',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        'يأتي مع `@crossbind/extension-app` الذي يضمّه في كل تطبيق.',
     Use: 'الاستخدام',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         'للمتجر، يثبّته التطبيق ويدرجه مع الهوية التي تعرضها صفحة «Product identity» في Partner Center بعد حجز اسم التطبيق بنوع «MSIX or PWA app»:',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         'ثم يكتب بناء Windows ملف `.msix` يحمل اسم التطبيق ومعماريته بجوار مجلد التطبيق، دون توقيع، يقبله Partner Center ويوقّعه المتجر.',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        'الحزمة التي تُوزَّع مباشرة بدلًا من ذلك، مع `msix` في `app.installers` ومن دون هوية، تأخذ معرّف التطبيق اسمًا لها وناشرها من شهادة مفتاح توقيع التطبيق (`CROSSBIND_WINDOWS_SIGNING_*`)، الذي يوقّعها أيضًا. ويثبّتها Windows حيث تكون تلك الشهادة موثوقة.',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        'الحزمة التي تُوزَّع مباشرة بدلًا من ذلك، مع `msix` في `app({ installers })` ومن دون هوية، تأخذ معرّف التطبيق اسمًا لها وناشرها من شهادة مفتاح توقيع التطبيق (`CROSSBIND_WINDOWS_SIGNING_*`)، الذي يوقّعها أيضًا. ويثبّتها Windows حيث تكون تلك الشهادة موثوقة.',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         'الإصدار هو إصدار `package.json`، بصيغة `1.2.3.0`. والإصدار التمهيدي مثل `1.2.3-beta.1` يوقف البناء، لأن المتجر لا يستطيع تمييزه عن الإصدار النهائي.',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        'تأتي الشعارات من `app.icon`، ومخططات URL وأنواع الملفات من `app.urlSchemes` و `app.fileTypes`. ويُفتح التطبيق أيضًا باسم ملفه التنفيذي، كاسم مستعار.',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        'تأتي الشعارات من `app({ icon })`، ومخططات URL وأنواع الملفات من `app({ urlSchemes })` و `app({ fileTypes })`. ويُفتح التطبيق أيضًا باسم ملفه التنفيذي، كاسم مستعار.',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         'التطبيق المثبَّت من حزمته لا يحدّث نفسه: يفشل `updater.check()` هناك، ويحدّثه المتجر أو حزمة أحدث.',
     Platforms: 'المنصات',

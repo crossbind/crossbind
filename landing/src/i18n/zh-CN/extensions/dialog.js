@@ -4,8 +4,8 @@ export default {
     'Open and message dialogs everywhere, save dialogs on the desktop.': '在所有平台上提供打开对话框和消息对话框，在桌面上提供保存对话框。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它随 `@crossbind/core-app-host` 一起提供：无需安装，也无需列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它随 `@crossbind/extension-app` 一起提供：无需安装，也无需列出。',
     Use: '用法',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` 和 `dialog.save` 会以用户选择的内容完成，用户取消时则为 `null`；`dialog.message` 会以所点击按钮的索引完成。通过对话框选择的文件，在本次运行期间可以被页面的 `shell` 函数访问。同一时间只显示一个对话框，显示期间再请求另一个会被拒绝；但如果某个消息对话框的调用已被取消、它仍在关闭中，这时请求的对话框会等它关闭后再显示。',

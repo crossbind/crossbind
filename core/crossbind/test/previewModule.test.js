@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
-import { PREVIEW_MODULE_ID, previewModuleSource, previewRefusal } from '../src/utils/previewModule.js';
+import { PREVIEW_MODULE_ID, previewModuleSource, previewRefusal } from '../../../extensions/app/src/utils/previewModule.js';
 
 const dir = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-preview-module-')));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { removeSecretFiles, secretFile } from '../src/utils/secretFile.js';
+import { removeSecretFiles, secretFile } from '../../../extensions/app/src/utils/secretFile.js';
 
 afterAll(removeSecretFiles);
 

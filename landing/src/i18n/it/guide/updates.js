@@ -15,8 +15,8 @@ export default {
         'Con la chiave privata, `crossbind app build` scrive l’aggiornamento di ogni app desktop accanto all’app, firmato con Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, il manifest: la versione di `package.json`, il file dell’aggiornamento e la sua firma.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'Il file dell’aggiornamento: su macOS `dist/<name>-darwin-<arch>.app.zip`, l’app firmata e notarizzata; su Linux il `.tar.gz` dell’installer `tar-gz`; su Windows il programma di installazione dell’installer `nsis`. Per questo `app.installers` deve mantenere questi due.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'Il file dell’aggiornamento: su macOS `dist/<name>-darwin-<arch>.app.zip`, l’app firmata e notarizzata; su Linux il `.tar.gz` dell’installer `tar-gz`; su Windows il programma di installazione dell’installer `nsis`. Per questo `app({ installers })` deve mantenere questi due.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Carica entrambi dove punta `url`, il file accanto al manifest; `{platform}` è `darwin`, `linux` o `win32`, e `{arch}` è `x64` o `arm64`. Una release GitHub funziona così com’è: [GitHub Releases](/guide/github-releases/#updates) li carica e fornisce l’indirizzo.',
     'Checking from the page': 'Cercare aggiornamenti dalla pagina',

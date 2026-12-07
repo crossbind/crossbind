@@ -5,8 +5,8 @@ export default {
         'Okna dialogowe otwierania i komunikatów wszędzie, okna dialogowe zapisywania na komputerach.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     Use: 'Użycie',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` i `dialog.save` zwracają Promise z tym, co wybrał użytkownik, albo z `null`, gdy anuluje; `dialog.message` – z indeksem klikniętego przycisku. Plik wybrany w oknie dialogowym jest dostępny dla funkcji `shell` strony podczas tego uruchomienia. Naraz wyświetla się jedno okno dialogowe, a kolejne jest w tym czasie odrzucane, ale okno zażądane, gdy okno komunikatu z anulowanym wywołaniem jeszcze się zamyka, czeka na nie i dopiero wtedy się wyświetla.',

@@ -5,8 +5,8 @@ export default {
         'La finestra di selezione del sistema per l’input di file di una pagina, su macOS e Android.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     'What it does': 'Cosa fa',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'L’input di file di una pagina apre la finestra di selezione del sistema, con i tipi e la scelta multipla che l’input richiede. La finestra di selezione si chiude se la sua pagina se ne va prima che chi la usa scelga: quando un’altra pagina la sostituisce, la sua origine termina o la sua finestra si chiude.',

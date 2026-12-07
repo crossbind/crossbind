@@ -5,8 +5,8 @@ export default {
         'Charge les pages de l’app et les origines qu’elle liste, et ouvre dans le navigateur les autres liens suivis.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Elle est fournie avec `@crossbind/core-app-host`, qui l’inclut dans chaque app. Une app qui définit ses options l’installe et la liste avec elles dans `crossbind.config.js`\u00a0:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Elle est fournie avec `@crossbind/extension-app`, qui l’inclut dans chaque app. Une app qui définit ses options l’installe et la liste avec elles dans `crossbind.config.js`\u00a0:',
     'What it does': 'Ce qu’elle fait',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         'Les pages propres à l’app se chargent, tout comme celles des origines que liste `load`. Un lien suivi vers une autre origine s’ouvre dans le navigateur par défaut\u202f; toute autre navigation ne charge rien. Elle tient aussi le rôle `page-authentication` et n’y répond rien\u00a0: l’hôte annule donc les demandes de connexion HTTP et les erreurs de certificat\u202f; une extension qui prend `page-authentication` peut y répondre.',

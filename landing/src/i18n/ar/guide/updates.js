@@ -15,8 +15,8 @@ export default {
         'مع المفتاح الخاص، يكتب `crossbind app build` تحديث كل تطبيق سطح مكتب بجوار التطبيق، موقّعًا بخوارزمية Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`، البيان: إصدار `package.json`، وملف التحديث، وتوقيعه.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'ملف التحديث: على macOS `dist/<name>-darwin-<arch>.app.zip`، التطبيق الموقَّع والمصدَّق لدى Apple؛ وعلى Linux ملف `.tar.gz` الخاص بالمثبِّت `tar-gz`؛ وعلى Windows برنامج الإعداد الخاص بالمثبِّت `nsis`. لذا يجب أن يُبقي `app.installers` هذين المثبِّتين.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'ملف التحديث: على macOS `dist/<name>-darwin-<arch>.app.zip`، التطبيق الموقَّع والمصدَّق لدى Apple؛ وعلى Linux ملف `.tar.gz` الخاص بالمثبِّت `tar-gz`؛ وعلى Windows برنامج الإعداد الخاص بالمثبِّت `nsis`. لذا يجب أن يُبقي `app({ installers })` هذين المثبِّتين.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'يُرفع كلاهما حيث يشير `url`، والملف بجوار البيان؛ و `{platform}` هو `darwin` أو `linux` أو `win32`، و `{arch}` هو `x64` أو `arm64`. ويصلح إصدار GitHub كما هو: إذ يرفعهما [GitHub Releases](/guide/github-releases/#updates) ويعطي العنوان.',
     'Checking from the page': 'البحث عن تحديث من الصفحة',

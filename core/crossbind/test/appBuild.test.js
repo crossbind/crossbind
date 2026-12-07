@@ -1,3 +1,4 @@
+import upath from 'upath';
 import {
     afterEach, describe, expect, test, vi,
 } from 'vitest';
@@ -6,7 +7,10 @@ const { state } = vi.hoisted(() => ({ state: { config: { target: {} } } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
 const { default: isAppBuild } = await import('../src/utils/appBuild.js');
-const { compilesAsApp } = await import('../src/utils/appApiHeader.js');
+const { appApiHeader, compilesAsApp } = await import('../src/utils/appApiHeader.js');
+const { loadAppHost } = await import('../src/utils/appProject.js');
+
+const HOST_ROOT = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
 
 const inProject = (runtimeEnv) => {
     state.config.target = runtimeEnv ? { runtimeEnv } : {};
@@ -52,5 +56,20 @@ describe("a project's own native code", () => {
         vi.stubEnv('CROSSBIND_APP_PLATFORM', '');
 
         expect(compilesAsApp({ platform: 'darwin' })).toBe(false);
+    });
+});
+
+describe("the header an app's native code compiles against", () => {
+    test('names the host to add where the run has loaded none and the config lists none', () => {
+        state.config = { target: {}, extensions: [] };
+
+        expect(() => appApiHeader()).toThrow('crossbind add @crossbind/extension-app');
+    });
+
+    test("is the run's host's, also while a dependency built for the app holds the state with a config of its own", async () => {
+        await loadAppHost([{ name: 'app', root: HOST_ROOT, host: async () => ({}) }]);
+        state.config = { target: {}, extensions: [{ name: 'rust', root: '/elsewhere' }] };
+
+        expect(appApiHeader()).toBe(`${HOST_ROOT}/cpp/include/crossbind/app.h`);
     });
 });

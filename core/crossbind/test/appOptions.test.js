@@ -7,31 +7,31 @@ import {
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
 
 describe("an app's id", () => {
-    test("is app.id, else one made from the project's name", () => {
+    test("is app({ id }), else one made from the project's name", () => {
         expect(appId(config({ id: 'com.example.demo' }))).toBe('com.example.demo');
         expect(appId({ general: { name: '@scope/my app' }, app: {} })).toBe('dev.crossbind.-scope-my-app');
     });
 
     test('takes letters, digits, hyphens and dots alone, as it names folders as well', () => {
-        expect(() => appId(config({ id: 'com.example/demo' }))).toThrow('app.id');
+        expect(() => appId(config({ id: 'com.example/demo' }))).toThrow('app({ id })');
     });
 
     test('has no empty part, which would name the folder above the app\'s own', () => {
         ['.', '..', 'com..example', '.com.example', 'com.example.'].forEach((id) => {
-            expect(() => appId(config({ id }))).toThrow(`app.id ${JSON.stringify(id)} is no bundle id`);
+            expect(() => appId(config({ id }))).toThrow(`app({ id }) ${JSON.stringify(id)} is no bundle id`);
         });
     });
 });
 
 describe("an app's name", () => {
-    test("is app.name, else the project's name", () => {
+    test("is app({ name }), else the project's name", () => {
         expect(appDisplayName(config({ name: 'Démo Uygulaması' }))).toBe('Démo Uygulaması');
         expect(appDisplayName(config())).toBe('demo-app');
     });
 
     test('takes no quotation mark, backslash or control character, which its C and Windows resource strings cannot hold', () => {
         for (const name of ['Say "hi"', 'a\\b', 'two\nlines', '', '  ', 42]) {
-            expect(() => appDisplayName(config({ name }))).toThrow('app.name');
+            expect(() => appDisplayName(config({ name }))).toThrow('app({ name })');
         }
     });
 
@@ -41,25 +41,25 @@ describe("an app's name", () => {
     });
 
     test("names general.name and the fix when the project's name is the one it cannot show", () => {
-        expect(() => appDisplayName({ general: { name: '@scope' }, app: {} })).toThrow('Set app.name');
+        expect(() => appDisplayName({ general: { name: '@scope' }, app: {} })).toThrow('Set app({ name })');
     });
 });
 
 describe("the command that builds an app's page, for a tool no integration finds", () => {
-    test('is none without app.build, and the program and arguments it lists', () => {
+    test('is none without app({ build }), and the program and arguments it lists', () => {
         expect(appBuildCommand(config())).toBeNull();
         expect(appBuildCommand(config({ build: ['bun', 'build.bun.mjs'] }))).toEqual(['bun', 'build.bun.mjs']);
     });
 
     test('takes a list of its program and arguments alone', () => {
         for (const build of ['node build.mjs', [], ['node', ''], ['node', 3], { node: 'build.mjs' }]) {
-            expect(() => appBuildCommand(config({ build }))).toThrow(`crossbind: app.build ${JSON.stringify(build)} is no command, which is a list of its program and arguments, as ['node', 'build.mjs'] is.`);
+            expect(() => appBuildCommand(config({ build }))).toThrow(`crossbind: app({ build }) ${JSON.stringify(build)} is no command, which is a list of its program and arguments, as ['node', 'build.mjs'] is.`);
         }
     });
 });
 
 describe("an app's copyright and category", () => {
-    test('are none without app.copyright and app.category', () => {
+    test('are none without app({ copyright }) and app({ category })', () => {
         expect(appCopyright(config())).toBeNull();
         expect(appCategory(config())).toBeNull();
     });
@@ -67,7 +67,7 @@ describe("an app's copyright and category", () => {
     test('take a copyright line its C and Windows resource strings can hold', () => {
         expect(appCopyright(config({ copyright: '© 2026 Örnek A.Ş.' }))).toBe('© 2026 Örnek A.Ş.');
         for (const copyright of ['Say "hi"', 'a\\b', 'two\nlines', '', '  ', 42]) {
-            expect(() => appCopyright(config({ copyright }))).toThrow('app.copyright');
+            expect(() => appCopyright(config({ copyright }))).toThrow('app({ copyright })');
         }
     });
 
@@ -80,20 +80,20 @@ describe("an app's copyright and category", () => {
 
     test("refuses a category Apple has none of, naming the ones it has", () => {
         for (const category of ['Development', 'public.app-category.games', '', 7]) {
-            expect(() => appCategory(config({ category }))).toThrow(`app.category ${JSON.stringify(category)} is none of Apple's app categories`);
+            expect(() => appCategory(config({ category }))).toThrow(`app({ category }) ${JSON.stringify(category)} is none of Apple's app categories`);
         }
         expect(() => appCategory(config({ category: 'games ' }))).toThrow('developer-tools');
     });
 });
 
 describe("an app's window", () => {
-    test('opens a 1024 × 768 page that resizes, without app.window', () => {
+    test('opens a 1024 × 768 page that resizes, without app({ window })', () => {
         expect(appWindow(config())).toEqual({
             width: 1024, height: 768, minWidth: 0, minHeight: 0, maxWidth: 0, maxHeight: 0, resizable: true, fullscreen: false, backgroundColor: null, titleBar: 'visible',
         });
     });
 
-    test('takes the page size, its limits, whether it resizes or opens full screen, its background and its title bar from app.window', () => {
+    test('takes the page size, its limits, whether it resizes or opens full screen, its background and its title bar from app({ window })', () => {
         const window = { width: 800, height: 600, minWidth: 400, minHeight: 300, maxWidth: 1200, maxHeight: 900, fullscreen: true, backgroundColor: '#1E1E1E', titleBar: 'hidden' };
         expect(appWindow(config({ window }))).toEqual({ ...window, resizable: true });
         expect(appWindow(config({ window: { resizable: false } }))).toMatchObject({ resizable: false });
@@ -105,37 +105,37 @@ describe("an app's window", () => {
     });
 
     test('refuses a size that is no whole number of pixels up to 16384', () => {
-        for (const width of [0, -1, 10.5, '800', 16385, 1e21]) expect(() => appWindow(config({ window: { width } }))).toThrow('app.window.width');
-        expect(() => appWindow(config({ window: { minHeight: -1 } }))).toThrow('app.window.minHeight');
-        expect(() => appWindow(config({ window: { resizable: 'yes' } }))).toThrow('app.window.resizable');
+        for (const width of [0, -1, 10.5, '800', 16385, 1e21]) expect(() => appWindow(config({ window: { width } }))).toThrow('app({ window: { width } })');
+        expect(() => appWindow(config({ window: { minHeight: -1 } }))).toThrow('app({ window: { minHeight } })');
+        expect(() => appWindow(config({ window: { resizable: 'yes' } }))).toThrow('app({ window: { resizable } })');
     });
 
     test('refuses a minimum above the size it opens with, or on a window that does not resize', () => {
-        expect(() => appWindow(config({ window: { width: 800, minWidth: 900 } }))).toThrow('raise app.window.width');
-        expect(() => appWindow(config({ window: { minHeight: 800 } }))).toThrow('app.window.minHeight 800');
+        expect(() => appWindow(config({ window: { width: 800, minWidth: 900 } }))).toThrow('raise app({ window: { width } })');
+        expect(() => appWindow(config({ window: { minHeight: 800 } }))).toThrow('app({ window: { minHeight } }) 800');
         expect(() => appWindow(config({ window: { resizable: false, minHeight: 300 } }))).toThrow('resizable');
     });
 
     test('refuses a maximum below the size it opens with, or on a window that does not resize', () => {
-        expect(() => appWindow(config({ window: { width: 800, maxWidth: 700 } }))).toThrow('lower app.window.width');
-        expect(() => appWindow(config({ window: { maxHeight: 700 } }))).toThrow('app.window.maxHeight 700 is below the height the window opens with, 768');
+        expect(() => appWindow(config({ window: { width: 800, maxWidth: 700 } }))).toThrow('lower app({ window: { width } })');
+        expect(() => appWindow(config({ window: { maxHeight: 700 } }))).toThrow('app({ window: { maxHeight } }) 700 is below the height the window opens with, 768');
         expect(() => appWindow(config({ window: { resizable: false, maxWidth: 2000 } }))).toThrow('maxWidth and maxHeight limit a window that resizes');
-        expect(() => appWindow(config({ window: { maxWidth: 16385 } }))).toThrow('app.window.maxWidth');
+        expect(() => appWindow(config({ window: { maxWidth: 16385 } }))).toThrow('app({ window: { maxWidth } })');
     });
 
     test('takes true or false alone for whether it opens full screen', () => {
-        expect(() => appWindow(config({ window: { fullscreen: 'yes' } }))).toThrow('app.window.fullscreen "yes" is no boolean');
+        expect(() => appWindow(config({ window: { fullscreen: 'yes' } }))).toThrow('app({ window: { fullscreen } }) "yes" is no boolean');
     });
 
     test("takes 'visible' or 'hidden' alone for its title bar", () => {
         for (const titleBar of ['none', 'Hidden', true, false, '']) {
-            expect(() => appWindow(config({ window: { titleBar } }))).toThrow(`app.window.titleBar ${JSON.stringify(titleBar)} is neither 'visible' nor 'hidden'`);
+            expect(() => appWindow(config({ window: { titleBar } }))).toThrow(`app({ window: { titleBar } }) ${JSON.stringify(titleBar)} is neither 'visible' nor 'hidden'`);
         }
     });
 });
 
 describe("an app's permissions", () => {
-    test('are none without app.permissions, and the devices it lists with their reasons', () => {
+    test('are none without app({ permissions }), and the devices it lists with their reasons', () => {
         expect(appPermissions(config())).toEqual({});
         expect(appPermissions(config({ permissions: { camera: 'To scan barcodes', location: 'To find the nearest store' } })))
             .toEqual({ camera: 'To scan barcodes', location: 'To find the nearest store' });
@@ -147,7 +147,7 @@ describe("an app's permissions", () => {
         }
         expect(() => appPermissions(config({ permissions: { contacts: 'To invite friends' } }))).toThrow('contacts is none of them');
         for (const reason of ['', '  ', 'two\nlines', true]) {
-            expect(() => appPermissions(config({ permissions: { camera: reason } }))).toThrow('app.permissions.camera');
+            expect(() => appPermissions(config({ permissions: { camera: reason } }))).toThrow('app({ permissions: { camera } })');
         }
     });
 
@@ -162,7 +162,7 @@ describe("an app's permissions", () => {
 });
 
 describe("an app's background color", () => {
-    test("is app.window.backgroundColor, which a phone shows as well, else the system's", () => {
+    test("is app({ window: { backgroundColor } }), which a phone shows as well, else the system's", () => {
         expect(appBackgroundColor(config({ window: { backgroundColor: '#12abEF' } }))).toBe('#12abEF');
         expect(appBackgroundColor(config())).toBe(null);
         // A phone's build takes the color without the desktop's options, whatever they are.
@@ -192,7 +192,7 @@ describe("an app's background color", () => {
 });
 
 describe("an app's URL schemes", () => {
-    test('are none without app.urlSchemes, and the ones it lists', () => {
+    test('are none without app({ urlSchemes }), and the ones it lists', () => {
         expect(appUrlSchemes(config())).toEqual([]);
         expect(appUrlSchemes(config({ urlSchemes: ['myapp', 'my-app.dev+1'] }))).toEqual(['myapp', 'my-app.dev+1']);
     });
@@ -212,7 +212,7 @@ describe("an app's URL schemes", () => {
         expect(() => appUrlSchemes(config({ urlSchemes: ['myapp', 'myapp'] }))).toThrow('lists a scheme twice');
     });
 
-    test("are app.urlSchemes's, then its extensions', each with the extension whose native code gets its links", () => {
+    test("are app({ urlSchemes })'s, then its extensions', each with the extension whose native code gets its links", () => {
         const app = { ...config({ urlSchemes: ['myapp'] }), extensions: [{ name: 'oauth', app: { urlSchemes: ['myapp.oauth'] } }, { name: 'clipboard', app: {} }] };
         expect(urlSchemeOwners(app)).toEqual([{ scheme: 'myapp', extension: null }, { scheme: 'myapp.oauth', extension: 'oauth' }]);
         expect(appUrlSchemes(app)).toEqual(['myapp', 'myapp.oauth']);
@@ -221,7 +221,7 @@ describe("an app's URL schemes", () => {
     test('have one owner each: two that claim one stop the build, naming both', () => {
         const extensions = (...lists) => lists.map((urlSchemes, index) => ({ name: `link${index}`, app: { urlSchemes } }));
         expect(() => urlSchemeOwners({ ...config({ urlSchemes: ['myapp'] }), extensions: extensions(['myapp']) }))
-            .toThrow('crossbind: app.urlSchemes and the extension link0 both claim the scheme myapp, whose links one alone gets.');
+            .toThrow('crossbind: app({ urlSchemes }) and the extension link0 both claim the scheme myapp, whose links one alone gets.');
         expect(() => appUrlSchemes({ ...config(), extensions: extensions(['other'], ['other']) }))
             .toThrow('crossbind: the extension link0 and the extension link1 both claim the scheme other');
     });
@@ -270,7 +270,7 @@ describe("the header a desktop app's host builds with", () => {
         expect(appHeader(config(app), 'ios')).toContain('#define CROSSBIND_APP_BACKGROUND_COLOR 0x1e1e1e\n');
         expect(appHeader(config(app), 'android')).not.toContain('BACKGROUND_COLOR');
         expect(appHeader(config(), 'linux')).not.toContain('BACKGROUND_COLOR');
-        expect(() => appHeader(config({ window: { backgroundColor: 'black' } }), 'ios')).toThrow('app.window.backgroundColor "black"');
+        expect(() => appHeader(config({ window: { backgroundColor: 'black' } }), 'ios')).toThrow('app({ window: { backgroundColor } }) "black"');
     });
 
     test('defines the dark background color on iOS alone, as a desktop shows the light one', () => {
@@ -316,16 +316,16 @@ describe("the header a desktop app's host builds with", () => {
         expect(appHeader(config({ icon: 'icon.png' }), 'darwin')).not.toContain('CROSSBIND_APP_ICON');
     });
 
-    test('adds the copyright a Windows executable carries, with app.copyright', () => {
+    test('adds the copyright a Windows executable carries, with app({ copyright })', () => {
         expect(appHeader(config({ copyright: '© 2026 Example' }), 'win32')).toContain('#define CROSSBIND_APP_COPYRIGHT "© 2026 Example"\n');
         expect(appHeader(config(), 'win32')).not.toContain('COPYRIGHT');
         expect(appHeader(config({ copyright: '© 2026 Example' }), 'darwin')).not.toContain('COPYRIGHT');
     });
 
-    test('refuses an app.copyright or app.category no desktop shows, on every desktop', () => {
-        expect(() => appHeader(config({ copyright: 'a\\b' }), 'linux')).toThrow('app.copyright');
-        expect(() => appHeader(config({ category: 'tools' }), 'darwin')).toThrow('app.category');
-        expect(() => appHeader(config({ category: 'tools' }), 'win32')).toThrow('app.category');
+    test('refuses an app({ copyright }) or app({ category }) no desktop shows, on every desktop', () => {
+        expect(() => appHeader(config({ copyright: 'a\\b' }), 'linux')).toThrow('app({ copyright })');
+        expect(() => appHeader(config({ category: 'tools' }), 'darwin')).toThrow('app({ category })');
+        expect(() => appHeader(config({ category: 'tools' }), 'win32')).toThrow('app({ category })');
     });
 
     test('refuses a version Windows cannot carry on Windows alone', () => {
@@ -337,7 +337,7 @@ describe("the header a desktop app's host builds with", () => {
 });
 
 describe("an iOS app's encryption statement", () => {
-    test('is none without app.encryption, as it is a legal statement crossbind does not make for the app', () => {
+    test('is none without app({ encryption }), as it is a legal statement crossbind does not make for the app', () => {
         expect(appEncryption(config())).toBe(null);
         expect(appEncryption(config({ encryption: false }))).toBe(false);
         expect(appEncryption(config({ encryption: true }))).toBe(true);
@@ -345,13 +345,13 @@ describe("an iOS app's encryption statement", () => {
 
     test('takes true or false alone', () => {
         for (const encryption of ['no', 0, null]) {
-            expect(() => appEncryption(config({ encryption }))).toThrow(`app.encryption ${JSON.stringify(encryption)} is no boolean`);
+            expect(() => appEncryption(config({ encryption }))).toThrow(`app({ encryption }) ${JSON.stringify(encryption)} is no boolean`);
         }
     });
 });
 
 describe("an iOS app's privacy reasons", () => {
-    test("are none without app.privacy, and Apple's reasons for each category it lists", () => {
+    test("are none without app({ privacy }), and Apple's reasons for each category it lists", () => {
         expect(appPrivacy(config())).toEqual({});
         expect(appPrivacy(config({ privacy: { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] } })))
             .toEqual({ fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] });
@@ -359,21 +359,21 @@ describe("an iOS app's privacy reasons", () => {
 
     test("take Apple's categories alone, so a misspelt one does not pass unnoticed", () => {
         expect(() => appPrivacy(config({ privacy: { fileTimestamps: ['C617.1'] } })))
-            .toThrow('app.privacy takes fileTimestamp, systemBootTime, diskSpace, activeKeyboards, userDefaults; fileTimestamps is none of them');
+            .toThrow('app({ privacy }) takes fileTimestamp, systemBootTime, diskSpace, activeKeyboards, userDefaults; fileTimestamps is none of them');
         expect(() => appPrivacy(config({ privacy: { toString: ['C617.1'] } }))).toThrow('toString is none of them');
-        expect(() => appPrivacy(config({ privacy: ['C617.1'] }))).toThrow('app.privacy ["C617.1"] is no object');
+        expect(() => appPrivacy(config({ privacy: ['C617.1'] }))).toThrow('app({ privacy }) ["C617.1"] is no object');
     });
 
     test("take for each category one or more of the reasons Apple allows for it", () => {
         expect(() => appPrivacy(config({ privacy: { fileTimestamp: ['E174.1'] } })))
-            .toThrow('app.privacy.fileTimestamp ["E174.1"] is no list of Apple\'s reasons for it, which are DDA9.1, C617.1, 3B52.1, 0A2A.1');
-        expect(() => appPrivacy(config({ privacy: { userDefaults: [] } }))).toThrow('app.privacy.userDefaults []');
-        expect(() => appPrivacy(config({ privacy: { systemBootTime: '35F9.1' } }))).toThrow('app.privacy.systemBootTime "35F9.1"');
+            .toThrow('app({ privacy: { fileTimestamp } }) ["E174.1"] is no list of Apple\'s reasons for it, which are DDA9.1, C617.1, 3B52.1, 0A2A.1');
+        expect(() => appPrivacy(config({ privacy: { userDefaults: [] } }))).toThrow('app({ privacy: { userDefaults } }) []');
+        expect(() => appPrivacy(config({ privacy: { systemBootTime: '35F9.1' } }))).toThrow('app({ privacy: { systemBootTime } }) "35F9.1"');
     });
 });
 
 describe("an iPad app's windows", () => {
-    test('open beside the first where app.ios.multipleWindows says so, which the iOS host is built with', () => {
+    test('open beside the first where app({ ios: { multipleWindows } }) says so, which the iOS host is built with', () => {
         expect(iosMultipleWindows(config())).toBe(false);
         expect(iosMultipleWindows(config({ ios: { multipleWindows: true } }))).toBe(true);
         expect(appHeader(config({ ios: { multipleWindows: true } }), 'ios')).toContain('#define CROSSBIND_APP_IOS_MULTIPLE_WINDOWS 1\n');
@@ -381,16 +381,16 @@ describe("an iPad app's windows", () => {
         expect(appHeader(config({ ios: { multipleWindows: true } }), 'darwin')).not.toContain('MULTIPLE_WINDOWS');
     });
 
-    test('are refused of any other value, naming what app.ios takes', () => {
-        expect(() => iosMultipleWindows(config({ ios: true }))).toThrow('app.ios true is no object of multipleWindows and appGroup');
+    test('are refused of any other value, naming what app({ ios }) takes', () => {
+        expect(() => iosMultipleWindows(config({ ios: true }))).toThrow('app({ ios }) true is no object of multipleWindows and appGroup');
         expect(iosMultipleWindows(config({ ios: null }))).toBe(false);
-        expect(() => iosMultipleWindows(config({ ios: { scenes: 2 } }))).toThrow('app.ios takes multipleWindows and appGroup; scenes is none of them');
-        expect(() => iosMultipleWindows(config({ ios: { multipleWindows: 'yes' } }))).toThrow('app.ios.multipleWindows "yes" is no boolean');
+        expect(() => iosMultipleWindows(config({ ios: { scenes: 2 } }))).toThrow('app({ ios }) takes multipleWindows and appGroup; scenes is none of them');
+        expect(() => iosMultipleWindows(config({ ios: { multipleWindows: 'yes' } }))).toThrow('app({ ios: { multipleWindows } }) "yes" is no boolean');
     });
 });
 
 describe("an iOS app's App Group", () => {
-    test('is group. and its id, unless app.ios.appGroup names another, which the iOS host is built with where a target asks for it', () => {
+    test('is group. and its id, unless app({ ios: { appGroup } }) names another, which the iOS host is built with where a target asks for it', () => {
         expect(iosAppGroup(config({ id: 'com.example.notes' }))).toBe('group.com.example.notes');
         expect(iosAppGroup(config({ ios: { appGroup: 'group.com.example.shared' } }))).toBe('group.com.example.shared');
         expect(appHeader(config(), 'ios', 'group.com.example.notes')).toContain('#define CROSSBIND_APP_GROUP "group.com.example.notes"\n');
@@ -398,7 +398,7 @@ describe("an iOS app's App Group", () => {
     });
 
     test('is refused of a name that is no App Group', () => {
-        expect(() => iosAppGroup(config({ ios: { appGroup: 'com.example.shared' } }))).toThrow('app.ios.appGroup "com.example.shared" is no App Group');
+        expect(() => iosAppGroup(config({ ios: { appGroup: 'com.example.shared' } }))).toThrow('app({ ios: { appGroup } }) "com.example.shared" is no App Group');
         expect(() => iosAppGroup(config({ ios: { appGroup: 'group.' } }))).toThrow('is no App Group');
     });
 });
@@ -411,34 +411,34 @@ describe("a macOS app's entitlements", () => {
         'com.apple.security.files.user-selected.read-write': true,
     };
 
-    test("claim app.permissions' devices in the hardened runtime, and no App Sandbox without app.macos.sandbox", () => {
+    test("claim app({ permissions })' devices in the hardened runtime, and no App Sandbox without app({ macos: { sandbox } })", () => {
         expect(macSandbox(config())).toBe(false);
-        expect(macEntitlements(config())).toEqual([['app.permissions', {}]]);
-        expect(macEntitlements(config({ permissions: microphone }))).toEqual([['app.permissions', { 'com.apple.security.device.audio-input': true }]]);
+        expect(macEntitlements(config())).toEqual([['app({ permissions })', {}]]);
+        expect(macEntitlements(config({ permissions: microphone }))).toEqual([['app({ permissions })', { 'com.apple.security.device.audio-input': true }]]);
     });
 
-    test('claim the App Sandbox, its connections, the picked files and its own microphone key with app.macos.sandbox', () => {
+    test('claim the App Sandbox, its connections, the picked files and its own microphone key with app({ macos: { sandbox } })', () => {
         expect(macSandbox(config({ macos: { sandbox: true } }))).toBe(true);
         expect(macEntitlements(config({ permissions: { ...microphone, camera: 'To scan barcodes' }, macos: { sandbox: true } }))).toEqual([
-            ['app.permissions', {
+            ['app({ permissions })', {
                 'com.apple.security.device.audio-input': true,
                 'com.apple.security.device.microphone': true,
                 'com.apple.security.device.camera': true,
             }],
-            ['app.macos.sandbox', sandbox],
+            ['app({ macos: { sandbox } })', sandbox],
         ]);
     });
 
-    test('are refused of any other value, naming what app.macos takes', () => {
+    test('are refused of any other value, naming what app({ macos }) takes', () => {
         expect(macSandbox(config({ macos: null }))).toBe(false);
-        expect(() => macSandbox(config({ macos: true }))).toThrow('app.macos true is no object of sandbox and minimumVersion');
-        expect(() => macSandbox(config({ macos: { hardened: true } }))).toThrow('app.macos takes sandbox and minimumVersion; hardened is none of them');
-        expect(() => macSandbox(config({ macos: { sandbox: 'yes' } }))).toThrow('app.macos.sandbox "yes" is no boolean');
+        expect(() => macSandbox(config({ macos: true }))).toThrow('app({ macos }) true is no object of sandbox and minimumVersion');
+        expect(() => macSandbox(config({ macos: { hardened: true } }))).toThrow('app({ macos }) takes sandbox and minimumVersion; hardened is none of them');
+        expect(() => macSandbox(config({ macos: { sandbox: 'yes' } }))).toThrow('app({ macos: { sandbox } }) "yes" is no boolean');
     });
 });
 
 describe("a macOS app's minimum release", () => {
-    test('is the floor its code is built for, unless app.macos.minimumVersion raises it', () => {
+    test('is the floor its code is built for, unless app({ macos: { minimumVersion } }) raises it', () => {
         expect(macMinimumVersion(config(), '11.0')).toBe('11.0');
         expect(macMinimumVersion(config({ macos: { minimumVersion: '13.0' } }), '11.0')).toBe('13.0');
         expect(macMinimumVersion(config({ macos: { minimumVersion: '11' } }), '11.0')).toBe('11');
@@ -446,8 +446,8 @@ describe("a macOS app's minimum release", () => {
     });
 
     test('is refused below the floor, or of anything but a release', () => {
-        expect(() => macMinimumVersion(config({ macos: { minimumVersion: '10.15' } }), '11.0')).toThrow('app.macos.minimumVersion "10.15" is no macOS release from 11.0 on');
-        expect(() => macMinimumVersion(config({ macos: { minimumVersion: 13 } }), '11.0')).toThrow('app.macos.minimumVersion 13 is no macOS release');
+        expect(() => macMinimumVersion(config({ macos: { minimumVersion: '10.15' } }), '11.0')).toThrow('app({ macos: { minimumVersion } }) "10.15" is no macOS release from 11.0 on');
+        expect(() => macMinimumVersion(config({ macos: { minimumVersion: 13 } }), '11.0')).toThrow('app({ macos: { minimumVersion } }) 13 is no macOS release');
         expect(() => macMinimumVersion(config({ macos: { minimumVersion: '13.0-beta' } }), '11.0')).toThrow('is no macOS release');
     });
 });

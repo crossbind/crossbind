@@ -15,8 +15,8 @@ export default {
         'Com a chave privada, o `crossbind app build` escreve a atualização de cada app de desktop ao lado do app, assinada com Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, o manifesto: a versão do `package.json`, o arquivo da atualização e a assinatura dele.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'O arquivo da atualização: no macOS, `dist/<name>-darwin-<arch>.app.zip`, o app assinado e notarizado; no Linux, o `.tar.gz` do instalador `tar-gz`; no Windows, o programa de instalação do instalador `nsis`. Por isso, `app.installers` tem de manter esses dois.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'O arquivo da atualização: no macOS, `dist/<name>-darwin-<arch>.app.zip`, o app assinado e notarizado; no Linux, o `.tar.gz` do instalador `tar-gz`; no Windows, o programa de instalação do instalador `nsis`. Por isso, `app({ installers })` tem de manter esses dois.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Envie os dois para onde `url` aponta, o arquivo ao lado do manifesto; `{platform}` é `darwin`, `linux` ou `win32`, e `{arch}` é `x64` ou `arm64`. Uma release do GitHub funciona como está: [GitHub Releases](/guide/github-releases/#updates) os envia e dá o endereço.',
     'Checking from the page': 'Verificando a partir da página',

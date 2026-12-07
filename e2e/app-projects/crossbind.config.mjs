@@ -1,3 +1,4 @@
+import app from '@crossbind/extension-app/crossbind.extension.js';
 import clipboard from '@crossbind/extension-clipboard/crossbind.extension.js';
 import preview from '@crossbind/extension-preview/crossbind.extension.js';
 import hooks from './extensions/hooks/crossbind.extension.js';
@@ -14,19 +15,24 @@ export default {
     target: {
         runtimeEnv: 'app',
     },
-    app: {
-        name: 'crossbind e2e projects',
-        // e2e/run.mjs opens the app from its folder, which an installer would only add to.
-        installers: [],
-        window: { backgroundColor: { light: '#ffffff', dark: '#22262e' } },
-        permissions: {
-            camera: 'A project this app opens may use the camera. It asks you again for each project.',
-            microphone: 'A project this app opens may use the microphone. It asks you again for each project.',
-            location: 'A project this app opens may use your location. It asks you again for each project.',
-        },
-    },
-    // The hooks first, whose note of each page start reads the indicator before the preview's own hook changes it.
-    extensions: [hooks({ endpoint: ENDPOINT }), preview(CLOUD), clipboard()],
+    extensions: [
+        app({
+            name: 'crossbind e2e projects',
+            // e2e/run.mjs opens the app from its folder, which an installer would only add to.
+            installers: [],
+            window: { backgroundColor: { light: '#ffffff', dark: '#22262e' } },
+            permissions: {
+                camera: 'A project this app opens may use the camera. It asks you again for each project.',
+                microphone: 'A project this app opens may use the microphone. It asks you again for each project.',
+                location: 'A project this app opens may use your location. It asks you again for each project.',
+            },
+        }),
+        // The hooks before the preview, whose note of each page start reads the indicator before the preview's own
+        // hook changes it.
+        hooks({ endpoint: ENDPOINT }),
+        preview(CLOUD),
+        clipboard(),
+    ],
     paths: {
         config: import.meta.url,
         base: '../..',

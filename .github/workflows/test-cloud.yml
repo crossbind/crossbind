@@ -8,6 +8,8 @@ on:
             - tooling/cloud/**
             - core/crossbind/src/**
             - core/crossbind/package.json
+            - extensions/app/src/**
+            - extensions/app/package.json
             - .nvmrc
             - .github/workflows/test-cloud.yml
             - '!**/*.md'
@@ -18,6 +20,8 @@ on:
             - tooling/cloud/**
             - core/crossbind/src/**
             - core/crossbind/package.json
+            - extensions/app/src/**
+            - extensions/app/package.json
             - .nvmrc
             - .github/workflows/test-cloud.yml
             - '!**/*.md'

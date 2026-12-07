@@ -5,8 +5,8 @@ export default {
         'Кнопка «Назад» в Android, которую страница забирает, пока показывает то, что «Назад» закрывает.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     Use: 'Использование',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` завершается, когда приложение удерживает «Назад» для страницы, и возвращает функцию, которая её отпускает. Пока кнопка забрана, каждое нажатие «Назад» вызывает `listener` и больше ничего не делает: история страницы остаётся на месте, а приложение\u00a0— на переднем плане. Из нескольких забравших нажатие слышит только самый новый, а когда он отпустит кнопку, следующее нажатие услышит предыдущий. Пока показана клавиатура, «Назад» принадлежит клавиатуре, как и когда никто кнопку не забрал: она убирает клавиатуру, и ни один listener этого не слышит; следующее нажатие достаётся самому новому забравшему. Если забравших нет, «Назад» принадлежит самому приложению: сначала шаг назад в истории страницы, а если истории нет\u00a0— выход из приложения собственным системным «Назад» с его анимацией ухода.',

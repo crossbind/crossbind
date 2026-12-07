@@ -5,8 +5,8 @@ export default {
         'Đường dẫn của các file được thả vào trang desktop, thứ mà trang web không bao giờ nhận được.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     'What it does': 'Chức năng',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Khi người dùng thả file vào một trang desktop, trang nhận sự kiện `drop`, `{ paths, x, y }`: đường dẫn tuyệt đối của chúng, thứ mà trang web không bao giờ nhận được, và vị trí chúng được thả. Sự kiện `drop` riêng của trang vẫn xảy ra, kèm các `File` của nó.',

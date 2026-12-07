@@ -5,8 +5,8 @@ export default {
         'Пути файлов, перетащенных на десктопную страницу,\u00a0— веб-страница их никогда не получает.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     'What it does': 'Что оно делает',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Когда пользователь перетаскивает файлы на десктопную страницу, страница получает событие `drop`, `{ paths, x, y }`: их абсолютные пути, которых веб-страница никогда не получает, и место, куда их бросили. Собственное событие `drop` страницы по-прежнему срабатывает со своими `File`.',

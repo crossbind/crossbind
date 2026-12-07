@@ -2,7 +2,7 @@
 
 URL schemes and, on a phone, the https links of your sites.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 
@@ -17,7 +17,7 @@ Listening first, then asking, misses no link, the one the app was launched with 
 
 ## Options
 
-`app.urlSchemes` names the schemes whose links open the app, as `['myapp']`, and on iOS and Android `app.links` the
+`app({ urlSchemes })` names the schemes whose links open the app, as `['myapp']`, and on iOS and Android `app({ links })` the
 https links of your sites, as `['example.com/invite']`. The app has this extension only where one of them is set.
 
 ## Platforms
@@ -26,6 +26,6 @@ URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and An
 
 ## Replace or leave out
 
-It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app.urlSchemes` or `app.links` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
+It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
 
 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.

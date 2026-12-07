@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import net from 'node:net';
 import {
     PREVIEW_PORT, isLocalSource, listedAddress, previewHost, previewPort, urlHost,
-} from '../src/utils/previewAddress.js';
+} from '../../../extensions/app/src/utils/previewAddress.js';
 
 const entry = (address) => [{ address, family: net.isIPv6(address) ? 'IPv6' : 'IPv4', internal: false }];
 const interfaces = {

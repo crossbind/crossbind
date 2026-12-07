@@ -22,7 +22,7 @@ vi.mock('../src/actions/target.js', () => ({
     getFilteredBuildTargets: (params, filter) => (params.from === 'app' ? holder.app : holder.web)
         .filter((target) => target.buildType === filter.buildType && (!filter.runtimeEnv || target.runtimeEnv === filter.runtimeEnv)),
 }));
-vi.mock('../src/actions/buildApp.js', () => ({
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({
     appTargetParams: () => ({ from: 'app' }),
     appOutputName: (target) => `app-${target.arch}`,
     appPlatform: () => 'macos',
@@ -31,7 +31,7 @@ vi.mock('../src/actions/buildApp.js', () => ({
     emptyAppOutDir: vi.fn(),
     publishApp: vi.fn((target, { to }) => to),
 }));
-vi.mock('../src/actions/appInstaller.js', () => ({ checkInstaller: vi.fn(), shipApp: vi.fn() }));
+vi.mock('../../../extensions/app/src/actions/appInstaller.js', () => ({ checkInstaller: vi.fn(), shipApp: vi.fn() }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
@@ -50,14 +50,17 @@ vi.mock('../src/utils/appSources.js', () => ({
     default: vi.fn(() => ['/project/src/main.js']),
     isAppSource: vi.fn((project, file) => file.endsWith('.js')),
 }));
-vi.mock('../src/utils/resolveAppHost.js', () => ({ findAppPageApi: () => null, resolveAppPageApi: () => holder.pageApi }));
-vi.mock('../src/utils/previewSession.js', () => ({
+vi.mock('../../../extensions/app/src/utils/resolveAppHost.js', async (importOriginal) => ({ ...await importOriginal(), resolveAppPageApi: () => holder.pageApi }));
+vi.mock('../../../extensions/app/src/utils/previewSession.js', async (importOriginal) => ({
+    ...await importOriginal(),
     PAGE_API_PATH: '/__crossbind/app.js',
     guardServer: vi.fn(),
     previewGate: vi.fn(() => 'gate'),
     previewOf: () => holder.preview,
     previewSocketGate: vi.fn(() => 'socket gate'),
 }));
+// The project lists the app host, whose role crossbind loaded before a tool asked for the api.
+vi.mock('../src/utils/appProject.js', async (importOriginal) => ({ ...await importOriginal(), loadedAppHost: () => holder.host }));
 
 const { default: integrationApi } = await import('../src/integration/api.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
@@ -67,9 +70,10 @@ const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js');
 const { default: pageLicensesAsset } = await import('../src/actions/pageLicenses.js');
 const { default: getCrossbindScript, getLanguageScript } = await import('../src/integration/getCrossbindScript.js');
-const { checkInstaller, shipApp } = await import('../src/actions/appInstaller.js');
-const { buildProjectApp, emptyAppOutDir, publishApp } = await import('../src/actions/buildApp.js');
-const { guardServer, previewSocketGate } = await import('../src/utils/previewSession.js');
+const { checkInstaller, shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
+const { buildProjectApp, emptyAppOutDir, publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
+const { guardServer, previewSocketGate } = await import('../../../extensions/app/src/utils/previewSession.js');
+const { default: hostRole } = await import('../../../extensions/app/src/host.js');
 
 const web = (buildType) => ({
     platform: 'wasm',
@@ -101,6 +105,7 @@ beforeEach(() => {
     holder.isApp = false;
     holder.preview = null;
     holder.pageApi = '/host/page-api.js';
+    holder.host = hostRole;
     holder.web = [release, debug];
     holder.app = [];
     vi.clearAllMocks();
@@ -575,6 +580,29 @@ describe('a preview', () => {
         const httpServer = { prependListener: vi.fn() };
         expect(() => integrationApi().preview.guard(httpServer, { logger: {} })).toThrow("crossbind: a preview's guard takes isSocketAllowed(req), which says whether a socket of the tool's dev server opens.");
         expect(httpServer.prependListener).not.toHaveBeenCalled();
+    });
+});
+
+describe('a project that lists no app host', () => {
+    const NO_HOST = "which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.";
+
+    test('builds its web page with no preview and no page API', () => {
+        holder.host = null;
+        holder.preview = { key: 'k' };
+        const api = integrationApi();
+        expect(api.preview).toBeNull();
+        expect(api.app).toBeNull();
+        expect(api.pageApi()).toBeNull();
+        expect(api.targets.release).toBe(release);
+    });
+
+    test("stops an app's build, naming the package that hosts apps", () => {
+        holder.host = null;
+        holder.isApp = true;
+        const api = integrationApi();
+        expect(() => api.targets).toThrow(`crossbind: an app's page builds, ${NO_HOST}`);
+        expect(() => api.app).toThrow(`crossbind: an app's page builds, ${NO_HOST}`);
+        expect(() => api.pageApi()).toThrow(NO_HOST);
     });
 });
 

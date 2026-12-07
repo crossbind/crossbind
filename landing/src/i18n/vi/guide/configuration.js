@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Cách dùng phổ biến nhất của nó, phát hành file dữ liệu, có trang riêng: [File dữ liệu](/guide/assets/).',
     App: 'Ứng dụng',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` mô tả một ứng dụng (`target: { runtimeEnv: 'app' }`): tên, id, biểu tượng và cửa sổ, các liên kết mở nó và lý do nó đưa ra cho các thiết bị. [Ứng dụng](/guide/apps/#config) liệt kê mọi khóa. `extensions` cũng liệt kê các extension của ứng dụng, mỗi extension được gọi với tùy chọn của nó, như `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` trong `extensions` mô tả một ứng dụng (`target: { runtimeEnv: 'app' }`) bằng các tùy chọn của nó: tên, id, biểu tượng và cửa sổ, các liên kết mở nó và lý do nó đưa ra cho các thiết bị. [Ứng dụng](/guide/apps/#config) liệt kê mọi tùy chọn. `extensions` cũng liệt kê các extension khác của ứng dụng, mỗi extension được gọi với tùy chọn của nó, như `updater({ url, publicKey })`.",
     Export: 'Export',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` chỉ quan trọng khi bạn phát hành một package: nó mô tả những gì người dùng package nhận được.',

@@ -100,7 +100,7 @@ test("a Dependabot or fork pull request, which ran without the repository's secr
 test('a merge that changes a file a cache of main is keyed on runs in full, so main saves that cache', async () => {
     for (const file of [
         'pnpm-lock.yaml',
-        'core/crossbind/src/utils/hermes.js',
+        'extensions/app/src/utils/hermes.js',
         'core/crossbind/src/assets/toolchain-digests.json',
         'extensions/rust/src/toolchain-digests.json',
         'tooling/bridge-tools/sources.json',
@@ -117,7 +117,7 @@ test('a merge that changes what is compiled runs in full where the workflow writ
     const compiled = [
         'core/embind-napi/src/binding.cpp',
         'e2e/conformance/native/shapes.h',
-        'core/app-host/cpp/CMakeLists.txt',
+        'extensions/app/cpp/CMakeLists.txt',
         'core/crossbind/src/assets/cmake/ios.toolchain.cmake',
         'ports/gdal/base/crossbind.build.js',
         'core/crossbind/src/actions/run.js',

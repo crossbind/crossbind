@@ -14,9 +14,9 @@
         ],
         "facts": [
             {
-                "claim": "Makes the app with crossbind's app host (`@crossbind/core-app-host` and the `crossbind app` commands) from the existing Vite site, without rewriting the page for another framework",
+                "claim": "Makes the app with crossbind's app host (`@crossbind/extension-app` and the `crossbind app` commands) from the existing Vite site, without rewriting the page for another framework",
                 "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite"
+                "literal": "pnpm add -D crossbind@beta @crossbind/extension-app@beta vite"
             },
             {
                 "claim": "Names the iOS and the Android build or run commands, with `-p ios` and `-p android`",
@@ -41,9 +41,9 @@
         ],
         "facts": [
             {
-                "claim": "Adds crossbind's app host (`@crossbind/core-app-host`) and its Vite plugin to the existing Vite project instead of rewriting the page",
+                "claim": "Adds crossbind's app host (`@crossbind/extension-app`) and its Vite plugin to the existing Vite project instead of rewriting the page",
                 "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite"
+                "literal": "pnpm add -D crossbind@beta @crossbind/extension-app@beta vite"
             },
             {
                 "claim": "Runs the app with `crossbind app dev` or builds it with `crossbind app build`",
@@ -474,12 +474,12 @@
         ],
         "facts": [
             {
-                "claim": "Uploads with `crossbind app upload`, naming the store, as `google-play` or `app-store`, or to the stores `app.stores` lists",
+                "claim": "Uploads with `crossbind app upload`, naming the store, as `google-play` or `app-store`, or to the stores `app({ stores })` lists",
                 "doc": "docs/api/app.md",
                 "literal": "- `crossbind app upload google-play`: Builds the Android app"
             },
             {
-                "claim": "Gives the app an id of its own in `app.id` before the first upload, as a store keeps it for good",
+                "claim": "Gives the app an id of its own in `app({ id })` before the first upload, as a store keeps it for good",
                 "doc": "docs/api/app.md",
                 "literal": "as Play keeps an app's package name for good"
             },
@@ -623,12 +623,12 @@
             {
                 "claim": "Says it takes a Mac with Xcode and an Apple Developer Program team",
                 "doc": "docs/api/app.md",
-                "literal": "the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`"
+                "literal": "the Apple Developer Program team, `app({ team })` or `XCODE_DEVELOPMENT_TEAM`"
             },
             {
                 "claim": "Says the app has to be created by hand in App Store Connect, with the app's bundle id",
                 "doc": "docs/api/app.md",
-                "literal": "as a new iOS app with `app.id` as its bundle ID"
+                "literal": "as a new iOS app with `app({ id })` as its bundle ID"
             }
         ],
         "split": "train"

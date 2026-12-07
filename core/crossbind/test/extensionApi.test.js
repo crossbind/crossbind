@@ -14,8 +14,9 @@ vi.mock('../src/utils/openUrl.js', () => ({ default: (url) => opened.push(url) }
 const exports = new WeakMap();
 vi.mock('../src/state/loadConfig.js', () => ({ exportOf: (config) => exports.get(config) ?? null }));
 // A run's config, filled from this export.
-const loaded = (exported, config = state.config) => {
-    state.config = { ...config, app: exported.app ?? {} };
+// The config as crossbind loads it: the export, and the app's settings, which its app({ … }) gives.
+const loaded = (exported, app = {}, config = state.config) => {
+    state.config = { ...config, app };
     exports.set(state.config, exported);
 };
 // ~/.crossbind/config.json, as this machine keeps it.
@@ -51,29 +52,30 @@ vi.mock('../src/utils/ask.js', () => ({
     },
 }));
 const signing = { made: 0 };
-vi.mock('../src/actions/uploadKey.js', () => ({
+vi.mock('../../../extensions/app/src/actions/uploadKey.js', () => ({
     releaseSigningEnv: async () => ({ env: { CROSSBIND_ANDROID_KEYSTORE: '/keys/upload.p12' }, isSigned: true }),
     makeUploadKey: async () => {
         signing.made += 1;
         saved.ANDROID_KEYSTORE = '/keys/upload.p12';
     },
 }));
-vi.mock('../src/actions/xcodebuild.js', () => ({ xcodebuild: () => 'built', xcodeTeams: () => [{ id: 'ABCDE12345', name: 'Ada Ltd' }] }));
-vi.mock('../src/utils/hermes.js', async (importOriginal) => ({ ...await importOriginal(), resolveHermesDsym: async (platform) => `/hermes/${platform}/hermesvm.framework.dSYM` }));
+vi.mock('../../../extensions/app/src/actions/xcodebuild.js', () => ({ xcodebuild: () => 'built', xcodeTeams: () => [{ id: 'ABCDE12345', name: 'Ada Ltd' }] }));
+vi.mock('../../../extensions/app/src/utils/hermes.js', async (importOriginal) => ({ ...await importOriginal(), resolveHermesDsym: async (platform) => `/hermes/${platform}/hermesvm.framework.dSYM` }));
 // The tools that package an app: here and in the linux image, and in the windows image.
 const tools = { run: vi.fn(), inWindowsImage: vi.fn() };
 vi.mock('../src/actions/run.js', () => ({ default: (...args) => tools.run(...args) }));
-vi.mock('../src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage: (...args) => tools.inWindowsImage(...args) }));
+vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage: (...args) => tools.inWindowsImage(...args) }));
 
-const { default: extensionApi } = await import('../src/actions/extensionApi.js');
+const { default: extensionApi } = await import('../../../extensions/app/src/actions/extensionApi.js');
 
 let base;
 let home;
 const config = () => fs.readFileSync(path.join(base, 'crossbind.config.js'), 'utf8');
+const HOST_IMPORT = "import app from '@crossbind/extension-app/crossbind.extension.js';\n\n";
 
 beforeEach(() => {
     base = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-extension-api-'));
-    fs.writeFileSync(path.join(base, 'crossbind.config.js'), "export default {\n    general: { name: 'demo' },\n};\n");
+    fs.writeFileSync(upath.join(base, 'crossbind.config.js'), `${HOST_IMPORT}export default {\n    general: { name: 'demo' },\n    extensions: [app()],\n};\n`);
     state.config = {
         general: { name: 'demo' },
         app: {},
@@ -145,8 +147,9 @@ describe("an extension's api", () => {
 
     test('reads the config, which it cannot change but through write', () => {
         const api = extensionApi('demo-store', { platform: 'ios' });
-        const exported = { general: { name: 'demo' }, app: { privacy: { fileTimestamp: ['C617.1'] } } };
-        loaded(exported);
+        const exported = { general: { name: 'demo' } };
+        const settings = { privacy: { fileTimestamp: ['C617.1'] } };
+        loaded(exported, settings);
         expect(api.config.app.privacy.fileTimestamp).toEqual(['C617.1']);
         expect(() => {
             api.config.app.id = 'x';
@@ -156,8 +159,8 @@ describe("an extension's api", () => {
         expect(() => {
             Object.getOwnPropertyDescriptor(api.config.app, 'privacy').value.fileTimestamp = [];
         }).toThrow(TypeError);
-        expect(Object.isExtensible(exported.app)).toBe(true);
-        expect(exported.app).toEqual({ privacy: { fileTimestamp: ['C617.1'] } });
+        expect(Object.isExtensible(settings)).toBe(true);
+        expect(settings).toEqual({ privacy: { fileTimestamp: ['C617.1'] } });
     });
 
     test("is crossbind.config.js alone, not this machine's settings or what crossbind fills in", () => {
@@ -171,8 +174,8 @@ describe("an extension's api", () => {
         const api = extensionApi('demo-store', { platform: 'ios' });
         const taken = api.config;
         await taken.write('app.id', 'com.example.demo');
-        expect(terminal.asked).toEqual(["Write app.id: 'com.example.demo' into crossbind.config.js? [Y/n] "]);
-        expect(config()).toContain("app: {\n        id: 'com.example.demo',\n    },");
+        expect(terminal.asked).toEqual(["Write app({ id: 'com.example.demo' }) into crossbind.config.js? [Y/n] "]);
+        expect(config()).toContain("    extensions: [app({ id: 'com.example.demo' })],\n");
         expect(taken.app.id).toBe('com.example.demo');
         expect(api.config).toBe(taken);
         await api.config.write('app.privacy', { fileTimestamp: ['C617.1'] });
@@ -181,15 +184,15 @@ describe("an extension's api", () => {
 
     test("refuses an option the config sets, the user's no, a config it cannot write into, and any write without a terminal", async () => {
         const api = extensionApi('demo-store', { platform: 'ios' });
-        loaded({ app: { id: 'com.example.old' } });
-        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: set app.id: 'com.example.demo' in crossbind.config.js in place of the app.id there.");
+        loaded({}, { id: 'com.example.old' });
+        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: set app({ id: 'com.example.demo' }) in crossbind.config.js in place of the app({ id }) there.");
         loaded({});
         terminal.yes = [false];
-        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: set app.id: 'com.example.demo' in crossbind.config.js.");
+        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: set app({ id: 'com.example.demo' }) in crossbind.config.js.");
         fs.writeFileSync(path.join(base, 'crossbind.config.js'), 'export default makeConfig();\n');
-        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: crossbind.config.js is no config crossbind can write app.id into safely: set app.id: 'com.example.demo' in it yourself.");
+        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: crossbind.config.js is no config crossbind can write app({ id }) into safely: set app({ id: 'com.example.demo' }) in it yourself.");
         terminal.isThere = false;
-        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: demo-store would write app.id: 'com.example.demo' into crossbind.config.js, which takes a yes on a terminal: set it there yourself.");
+        await expect(api.config.write('app.id', 'com.example.demo')).rejects.toThrow("crossbind: demo-store would write app({ id: 'com.example.demo' }) into crossbind.config.js, which takes a yes on a terminal: set it there yourself.");
         await expect(api.config.write('app..id', 'x')).rejects.toThrow('crossbind: demo-store names "app..id", which is no option of crossbind.config.js');
         await expect(api.config.write('app.privacy', { fileTimestamp: [Number.NaN] })).rejects.toThrow('a value that is no JSON value');
         await expect(api.config.write('app.window', { width: 800 })).rejects.toThrow(
@@ -201,7 +204,7 @@ describe("an extension's api", () => {
     test('refuses as invalid a value the build would refuse, for the caller to ask again', async () => {
         const api = extensionApi('demo-store', { platform: 'android' });
         const failure = await api.config.write('app.icon', 'missing.png').catch((error) => error);
-        expect(failure).toMatchObject({ isInvalid: true, message: `crossbind: app.icon names ${path.join(base, 'missing.png')}, which does not exist.` });
+        expect(failure).toMatchObject({ isInvalid: true, message: `crossbind: app({ icon }) names ${(process.platform === 'win32' ? path.win32 : path.posix).join(base, 'missing.png')}, which does not exist.` });
         await expect(api.config.write('app.id', 'com.example.my-app')).rejects.toMatchObject({ isInvalid: true });
         expect(terminal.asked).toEqual([]);
     });

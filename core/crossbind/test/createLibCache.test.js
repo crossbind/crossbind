@@ -5,8 +5,8 @@ import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getContentHash } from '../src/utils/hash.js';
 
-const { run, state, getData, getCmakeParameters, resolveAppHostRoot } = vi.hoisted(() => ({
-    run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []), resolveAppHostRoot: vi.fn(),
+const { run, state, getData, getCmakeParameters } = vi.hoisted(() => ({
+    run: vi.fn(), state: { config: {} }, getData: vi.fn(), getCmakeParameters: vi.fn(() => []),
 }));
 
 vi.mock('../src/actions/run.js', () => ({ default: run }));
@@ -17,7 +17,6 @@ vi.mock('../src/utils/logger.js', () => ({
     default: { info() {}, error() {}, startStep() {}, doneStep() {}, cachedStep() {} },
 }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
-vi.mock('../src/utils/resolveAppHost.js', () => ({ default: resolveAppHostRoot }));
 
 const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildCargo } = await import('../../../extensions/rust/src/buildCargo.js');
@@ -252,8 +251,6 @@ describe('createLib app source', () => {
         header = `${work}/app-host/cpp/include/crossbind/app.h`;
         fs.mkdirSync(path.dirname(header), { recursive: true });
         fs.writeFileSync(header, '// api v1');
-        resolveAppHostRoot.mockReset();
-        resolveAppHostRoot.mockReturnValue(`${work}/app-host`);
         getData.mockReset();
         getData.mockReturnValue({});
         state.config = {
@@ -263,6 +260,7 @@ describe('createLib app source', () => {
             build: {},
             export: {},
             target: { runtimeEnv: 'app' },
+            extensions: [{ name: 'app', root: `${work}/app-host`, host: async () => ({}) }],
             allDependencyPaths: { [linux.path]: {}, 'wasm-wasm32-st-release': {} },
         };
     });
@@ -273,9 +271,7 @@ describe('createLib app source', () => {
 
     test("a library's app-flavoured archives need no app host", () => {
         state.config.target = { runtimeEnv: 'browser' };
-        resolveAppHostRoot.mockImplementation(() => {
-            throw new Error('crossbind: apps need @crossbind/core-app-host - add it to your devDependencies.');
-        });
+        state.config.extensions = [];
 
         expect(build({ ...linux, runtimeEnv: 'app' })).toBe(true);
         expect(headerDirs()).toEqual([]);

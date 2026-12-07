@@ -2,7 +2,7 @@
 
 Opens addresses and files outside the app, shows them in the file manager, moves them to the trash.
 
-It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists
+It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists
 it with them in `crossbind.config.js`:
 
 ```sh

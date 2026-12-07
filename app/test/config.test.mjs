@@ -11,7 +11,7 @@ const PRODUCTION = { api: 'https://api.crossbind.dev', snapshots: 'https://snaps
 function configIn(env) {
     const script = `import config from './crossbind.config.js';
 const preview = config.extensions.find((extension) => extension.name === 'preview');
-console.log(JSON.stringify({ app: config.app, extensions: config.extensions.map(({ name }) => name), cloud: preview.fromApp({ app: { version: '1.0.0' } }) }));`;
+console.log(JSON.stringify({ app: config.extensions.find((extension) => extension.name === 'app').options, extensions: config.extensions.map(({ name }) => name), cloud: preview.fromApp({ app: { version: '1.0.0' } }) }));`;
     const {
         CROSSBIND_APP_E2E, CROSSBIND_APP_PLATFORM, CROSSBIND_APP_PROJECTS, ...inherited
     } = process.env;

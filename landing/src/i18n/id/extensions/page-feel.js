@@ -5,8 +5,8 @@ export default {
         'Halaman yang berperilaku sebagai tampilan aplikasi itu sendiri, bukan sebagai halaman web.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     'The page': 'Halaman',
     Phones: 'Ponsel',

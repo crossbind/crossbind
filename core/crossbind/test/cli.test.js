@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import upath from 'upath';
 import { fileURLToPath } from 'node:url';
+import { HOST_IMPORT, writeAppHost } from './appHostPackage.js';
 
 const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 const { version, crossbind: { companions } } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -111,7 +112,7 @@ describe('crossbind inside a project', () => {
         const { status, stderr } = crossbind('app', 'build', '-p', 'linux');
 
         expect(status).toBe(1);
-        expect(stderr).toContain('add @crossbind/core-app-host to its devDependencies');
+        expect(stderr).toContain("crossbind app builds an app, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 
     test('lists the commands that need no project in its help', () => {
@@ -171,7 +172,8 @@ setInterval(() => {}, 1000);
 
     beforeEach(() => {
         fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'sample-app' }));
-        fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), "export default { target: { runtimeEnv: 'app' } };\n");
+        writeAppHost(dir);
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default { target: { runtimeEnv: 'app' }, extensions: [app()] };\n`);
         const vite = path.join(dir, 'node_modules', 'vite');
         fs.mkdirSync(vite, { recursive: true });
         fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', bin: { vite: 'vite.js' } }));
@@ -192,9 +194,9 @@ setInterval(() => {}, 1000);
 
     test('previews on no tool whose integration takes no preview', () => {
         fs.rmSync(upath.join(dir, 'vite.config.mjs'));
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `export default {
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default {
     target: { runtimeEnv: 'app' },
-    extensions: [{
+    extensions: [app(), {
         name: 'alpha', contract: 11, root: import.meta.dirname,
         integration: { calls: ['apply'], claims: () => false, plugin: () => ({}), tool: { owns: () => true, command: () => ({ script: 'alpha.js', args: [] }) } },
     }],
@@ -305,7 +307,8 @@ handleFatal(new Error('boom'));`;
 describe("crossbind app's commands of extensions", () => {
     const appWith = (extensions, imports = '') => {
         fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
-        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${imports}export default { target: { runtimeEnv: 'app' }, extensions: [${extensions}] };\n`);
+        writeAppHost(dir);
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}${imports}export default { target: { runtimeEnv: 'app' }, extensions: [app(), ${extensions}] };\n`);
     };
     // An app that lists the updater, installed in it, and these extensions after it.
     const appWithUpdater = (extensions = '') => {
@@ -360,18 +363,9 @@ describe("crossbind app's commands of extensions", () => {
         expect(stderr).toContain("crossbind: acme's boom failed: no key");
     });
 
-    // A host of the release crossbind names as the oldest it goes with, which names this crossbind.
-    const hostOf = (manifest) => {
-        const host = upath.join(dir, 'node_modules', '@crossbind', 'core-app-host');
-        fs.mkdirSync(host, { recursive: true });
-        fs.writeFileSync(upath.join(host, 'package.json'), JSON.stringify({
-            name: '@crossbind/core-app-host', version: companions['@crossbind/core-app-host'].slice(1), peerDependencies: { crossbind: `^${version}` }, ...manifest,
-        }));
-    };
-
     test('reads the extensions of the host for crossbind app alone, so that one that cannot be read stops no other command', () => {
         appWith('');
-        hostOf({ dependencies: { '@crossbind/extension-gone': '1.0.0' } });
+        writeAppHost(dir, { dependencies: { '@crossbind/extension-gone': '1.0.0' } });
         expect(crossbind('app', 'key').stderr).toContain("crossbind: cannot read @crossbind/extension-gone's crossbind.extension.js");
         expect(crossbind('config', 'keys').status).toBe(0);
         const { status, stderr } = crossbind('licenses');
@@ -381,19 +375,19 @@ describe("crossbind app's commands of extensions", () => {
 
     test('stops at a host of a release that does not go with this crossbind, rather than leaving its commands out', () => {
         appWith('');
-        hostOf({ version: '2.0.0-beta.1', peerDependencies: { crossbind: '^2.0.0-beta.1' } });
+        writeAppHost(dir, { version: '2.0.0-beta.1', peerDependencies: { crossbind: '^2.0.0-beta.1' } });
 
         const { status, stderr } = crossbind('app', 'key');
 
-        expect(stderr).toContain(`crossbind: crossbind ${version} needs @crossbind/core-app-host ${companions['@crossbind/core-app-host']}, and `);
-        expect(stderr).toContain('core-app-host holds 2.0.0-beta.1: update @crossbind/core-app-host.');
+        expect(stderr).toContain(`crossbind: crossbind ${version} needs @crossbind/extension-app ${companions['@crossbind/extension-app']}, and `);
+        expect(stderr).toContain('extension-app holds 2.0.0-beta.1: update @crossbind/extension-app.');
         expect(status).not.toBe(0);
         expect(crossbind('config', 'keys').status).toBe(0);
     });
 
     test('has none outside an app project', () => {
         fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo' }));
-        expect(crossbind('app', 'key', 'updater').stderr).toContain('crossbind: crossbind app key makes upload, not updater.');
+        expect(crossbind('app', 'key', 'updater').stderr).toContain("crossbind: crossbind app builds an app, which the extension that hosts apps does, and crossbind.config.js lists none: crossbind add @crossbind/extension-app adds crossbind's own.");
     });
 });
 
@@ -402,9 +396,10 @@ describe('crossbind app upload', () => {
     // root is the folder's real path, which the process's own is too.
     const appWithStore = (options, others = '') => {
         fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3', type: 'module' }));
-        fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), `export default {
+        writeAppHost(dir);
+        fs.writeFileSync(upath.join(dir, 'crossbind.config.mjs'), `${HOST_IMPORT}export default {
     target: { runtimeEnv: 'app' },
-    extensions: [{
+    extensions: [app(), {
         name: 'demo-store',
         contract: 11,
         root: ${JSON.stringify(fs.realpathSync(dir))},

@@ -5,8 +5,8 @@ export default {
         'Pemilih sistem untuk input file halaman, di macOS dan Android.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Input file halaman membuka pemilih sistem, dengan jenis file dan pilihan ganda yang diminta input tersebut. Pemilih ditutup jika halamannya ditinggalkan sebelum pengguna memilih: saat halaman lain menggantikannya, saat origin halaman itu berakhir, atau saat jendelanya ditutup.',

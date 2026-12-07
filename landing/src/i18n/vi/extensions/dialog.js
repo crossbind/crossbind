@@ -5,8 +5,8 @@ export default {
         'Hộp thoại mở file và thông báo ở mọi nơi, hộp thoại lưu file trên desktop.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     Use: 'Cách dùng',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` và `dialog.save` resolve với những gì người dùng đã chọn, hoặc `null` khi họ hủy; `dialog.message` resolve với chỉ số của nút được nhấn. Một file được chọn qua hộp thoại là file mà các hàm `shell` của trang được truy cập trong lần chạy này. Mỗi lúc chỉ hiện một hộp thoại, và hộp thoại khác sẽ reject trong lúc đó, nhưng một hộp thoại được yêu cầu khi một hộp thoại thông báo có lời gọi đã bị hủy vẫn đang đóng sẽ chờ nó đóng xong rồi mới hiện.',

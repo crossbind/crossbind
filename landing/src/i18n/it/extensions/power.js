@@ -5,8 +5,8 @@ export default {
         'Indica a una pagina desktop quando il sistema va in sospensione e si riattiva.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     Use: 'Utilizzo',
     Platforms: 'Piattaforme',
     "macOS, Linux and Windows, from the time the app's first window opens.":

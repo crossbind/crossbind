@@ -21,7 +21,7 @@
         "preact": "11.3.0"
     },
     "devDependencies": {
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-preview": "workspace:^",
         "@preact/preset-vite": "2.10.6",

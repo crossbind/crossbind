@@ -18,9 +18,9 @@ const spawnSync = vi.fn((program, args) => {
 });
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync }));
 
-const { xmlPlist, textPlist } = await import('../src/utils/plist.js');
-const { default: writeXcodeProject } = await import('../src/actions/xcodeProject.js');
-const { publishApp } = await import('../src/actions/buildApp.js');
+const { xmlPlist, textPlist } = await import('../../../extensions/app/src/utils/plist.js');
+const { default: writeXcodeProject } = await import('../../../extensions/app/src/actions/xcodeProject.js');
+const { publishApp } = await import('../../../extensions/app/src/actions/buildApp.js');
 const { execFileSync } = await vi.importActual('node:child_process');
 
 function part(root, sdk) {
@@ -83,7 +83,7 @@ describe('an iOS app\'s Xcode project', () => {
         }
     });
 
-    test("lets an iPad's system and page open more of the app's windows where app.ios.multipleWindows says so", () => {
+    test("lets an iPad's system and page open more of the app's windows where app({ ios: { multipleWindows } }) says so", () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const scenes = (multipleWindows) => {
             const to = path.join(root, String(multipleWindows));
@@ -242,7 +242,7 @@ describe('an iOS app\'s Xcode project', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('launches on app.window.backgroundColor, from a color set of its asset catalog', () => {
+    test('launches on app({ window: { backgroundColor } }), from a color set of its asset catalog', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const to = path.join(root, 'demo-ios');
         writeXcodeProject(to, { parts: [part(root, 'iphoneos')], identity: { id: 'com.example.demo', team: '' }, label: 'Demo', version: '1', background: '#1e2a3b' });
@@ -259,7 +259,7 @@ describe('an iOS app\'s Xcode project', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('launches on the dark one of app.window.backgroundColor while the system is dark', () => {
+    test('launches on the dark one of app({ window: { backgroundColor } }) while the system is dark', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const to = path.join(root, 'demo-ios');
         writeXcodeProject(to, {
@@ -278,7 +278,7 @@ describe('an iOS app\'s Xcode project', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('gives iOS the reasons of app.permissions, without which it lets the app use none of those devices', () => {
+    test('gives iOS the reasons of app({ permissions }), without which it lets the app use none of those devices', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const to = path.join(root, 'demo-ios');
         writeXcodeProject(to, {
@@ -328,7 +328,7 @@ describe('an iOS app\'s Xcode project', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    test('opens the links of app.urlSchemes', () => {
+    test('opens the links of app({ urlSchemes })', () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-xcode-'));
         const to = path.join(root, 'demo-ios');
         writeXcodeProject(to, { parts: [part(root, 'iphoneos')], identity: { id: 'com.example.demo', team: '' }, label: 'Demo', version: '1', urlSchemes: ['myapp'] });
@@ -382,9 +382,9 @@ describe('an iOS app\'s Xcode project', () => {
     test('takes only a bundle id and a team id in their own forms', () => {
         const ios = { platform: 'ios', arch: 'iphoneos', buildType: 'release' };
         state.config.app = { id: 'not an id' };
-        expect(() => publishApp(ios, { to: path.join(os.tmpdir(), 'crossbind-id') })).toThrow('app.id "not an id" is no bundle id');
+        expect(() => publishApp(ios, { to: upath.join(os.tmpdir(), 'crossbind-id') })).toThrow('app({ id }) "not an id" is no bundle id');
         state.config.app = { id: 'com.example.demo', team: 'team' };
-        expect(() => publishApp(ios, { to: path.join(os.tmpdir(), 'crossbind-id') })).toThrow('"team" (app.team or XCODE_DEVELOPMENT_TEAM) is no Apple team id');
+        expect(() => publishApp(ios, { to: upath.join(os.tmpdir(), 'crossbind-id') })).toThrow('"team" (app({ team }) or XCODE_DEVELOPMENT_TEAM) is no Apple team id');
         state.config.app = {};
     });
 });
@@ -397,13 +397,13 @@ describe("an iOS app's store statements", () => {
         return { to, project: fs.readFileSync(path.join(to, 'demo.xcodeproj', 'project.pbxproj'), 'utf8'), info: fs.readFileSync(path.join(to, 'Info.plist'), 'utf8') };
     };
 
-    test("tells App Store Connect app.encryption, so that it stops asking for every build", () => {
+    test("tells App Store Connect app({ encryption }), so that it stops asking for every build", () => {
         expect(write({ encryption: false }).info).toContain('<key>ITSAppUsesNonExemptEncryption</key>\n    <false/>');
         expect(write({ encryption: true }).info).toContain('<key>ITSAppUsesNonExemptEncryption</key>\n    <true/>');
         expect(write({}).info).not.toContain('ITSAppUsesNonExemptEncryption');
     });
 
-    test("carries a privacy manifest of app.privacy's reasons, and none without them", () => {
+    test("carries a privacy manifest of app({ privacy })'s reasons, and none without them", () => {
         const { to, project } = write({ privacy: { fileTimestamp: ['C617.1'], diskSpace: ['E174.1', '85F4.1'] } });
         const manifest = fs.readFileSync(path.join(to, 'PrivacyInfo.xcprivacy'), 'utf8');
         expect(manifest).toContain('<key>NSPrivacyAccessedAPIType</key>\n            <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>');
@@ -429,7 +429,7 @@ describe("an iOS app's store statements", () => {
         expect(plain.project).not.toContain('CODE_SIGN_ENTITLEMENTS');
     });
 
-    test("claims the domains of app.links beside its extensions' own, once each, and opens app.fileTypes' documents where they are", () => {
+    test("claims the domains of app({ links }) beside its extensions' own, once each, and opens app({ fileTypes })' documents where they are", () => {
         const { to, info } = write({
             entitlements: { 'com.apple.developer.associated-domains': ['webcredentials:example.com'] },
             links: ['example.com', 'example.com/invite', '*.example.org'],
@@ -454,13 +454,13 @@ describe("an iOS app's store statements", () => {
 });
 
 describe("an iOS app's build", () => {
-    test('stops on an app.encryption, an app.privacy or a build number it cannot take, before its project is written', () => {
+    test('stops on an app({ encryption }), an app({ privacy }) or a build number it cannot take, before its project is written', () => {
         const ios = { platform: 'ios', arch: 'iphoneos', buildType: 'release' };
         const to = path.join(os.tmpdir(), 'crossbind-ios-statements');
         state.config.app = { encryption: 'no' };
-        expect(() => publishApp(ios, { to })).toThrow('app.encryption "no" is no boolean');
+        expect(() => publishApp(ios, { to })).toThrow('app({ encryption }) "no" is no boolean');
         state.config.app = { privacy: { fileTimestamp: ['E174.1'] } };
-        expect(() => publishApp(ios, { to })).toThrow('app.privacy.fileTimestamp ["E174.1"] is no list');
+        expect(() => publishApp(ios, { to })).toThrow('app({ privacy: { fileTimestamp } }) ["E174.1"] is no list');
         state.config.app = {};
         vi.stubEnv('CROSSBIND_APP_BUILD_NUMBER', '1.0');
         expect(() => publishApp(ios, { to })).toThrow('CROSSBIND_APP_BUILD_NUMBER "1.0" is no build number');

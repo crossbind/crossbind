@@ -5,8 +5,8 @@ export default {
         'El selector del sistema para la entrada de archivos de una página, en macOS y Android.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Viene con `@crossbind/core-app-host`: no hay nada que instalar ni enumerar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Viene con `@crossbind/extension-app`: no hay nada que instalar ni enumerar.',
     'What it does': 'Qué hace',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'La entrada de archivos de una página abre el selector del sistema, con los tipos y la selección múltiple que pide la entrada. El selector se cierra si su página desaparece antes de que se elija algo: si otra página la reemplaza, si su origen termina o si su ventana se cierra.',

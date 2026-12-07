@@ -5,8 +5,8 @@ export default {
         'Apre indirizzi e file fuori dall’app, li mostra nel file manager e li sposta nel cestino.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Arriva con `@crossbind/core-app-host`, che la include in ogni app. Un’app che ne imposta le opzioni la installa e la elenca con esse in `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Arriva con `@crossbind/extension-app`, che la include in ogni app. Un’app che ne imposta le opzioni la installa e la elenca con esse in `crossbind.config.js`:',
     Use: 'Utilizzo',
     Options: 'Opzioni',
     "`openPath` lists where `shell.openPath` may open files: `data`, `cache`, `logs` and `picked`. Without it, nowhere, since opening a program runs it. `shell.revealInFolder` and `shell.trash` reach the app's own folders and what a dialog picked during this run. The app's native code, calling these by name with `invoke()`, reaches any path. A page of the role `project`, of an origin an extension serves, reaches `shell.openExternal` alone, for an http, https or mailto address as any page.":

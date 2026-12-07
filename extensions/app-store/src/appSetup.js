@@ -24,7 +24,7 @@ const REASONS = {
 // Asks for the app's icon, without which App Store Connect takes no iOS app: a path the build would refuse is asked
 // for again.
 export async function askIcon(api) {
-    api.log('crossbind: App Store Connect takes no iOS app without an icon, app.icon: a square PNG, at best 1024 × 1024.');
+    api.log('crossbind: App Store Connect takes no iOS app without an icon, app({ icon }): a square PNG, at best 1024 × 1024.');
     for (;;) {
         const icon = (await api.ask("Its path, from the project's folder: ")).trim();
         try {
@@ -40,7 +40,7 @@ export async function askIcon(api) {
 // Asks whether the app's encryption is iOS's own alone, which App Store Connect otherwise asks for every build. The answer
 // is a legal statement, so there is no default.
 export async function askEncryption(api) {
-    api.log('crossbind: App Store Connect asks for every build whether the app uses encryption that export rules do not exempt, until app.encryption answers it.');
+    api.log('crossbind: App Store Connect asks for every build whether the app uses encryption that export rules do not exempt, until app({ encryption }) answers it.');
     for (;;) {
         const answer = (await api.ask('Does the app use only the encryption iOS provides, as HTTPS through iOS, or none at all? [y/n] ')).trim();
         if (/^[yn]/i.test(answer)) {
@@ -60,9 +60,9 @@ async function askReasons(api, reasons) {
     }
 }
 
-// Asks for Apple's reasons for each category of required reason API the app calls with none in app.privacy.
+// Asks for Apple's reasons for each category of required reason API the app calls with none in app({ privacy }).
 export async function askPrivacy(api, unreasoned) {
-    api.log(`crossbind: App Store Connect refuses an iOS app that calls required reason API without Apple's reasons for it (ITMS-91053), which app.privacy gives; ${REASONS_PAGE} has the rules of each.`);
+    api.log(`crossbind: App Store Connect refuses an iOS app that calls required reason API without Apple's reasons for it (ITMS-91053), which app({ privacy }) gives; ${REASONS_PAGE} has the rules of each.`);
     const privacy = { ...api.config.app.privacy };
     for (const { category, symbols } of unreasoned) {
         const reasons = api.apple.privacyCategories[category].reasons.filter((reason) => Object.hasOwn(REASONS, reason));

@@ -78,7 +78,7 @@ test('names how long a snapshot is kept after its last upload, that the daily pr
 
 test("names the one permission the CLI's Google Play sign-in asks for, and the keychain entry it keeps", () => {
     // The keychain keeps an extension's secrets under the service crossbind <name>, as the api names it.
-    const api = readFileSync(new URL('../../core/crossbind/src/actions/extensionApi.js', import.meta.url), 'utf8');
+    const api = readFileSync(new URL('../../extensions/app/src/actions/extensionApi.js', import.meta.url), 'utf8');
     const publisher = readFileSync(new URL('../../extensions/google-play/crossbind.extension.js', import.meta.url), 'utf8');
     assert.ok(api.includes('const service = `crossbind ${name}`;'));
     const service = `crossbind ${publisher.match(/name: '([^']+)',/)[1]}`;

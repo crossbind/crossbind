@@ -5,8 +5,8 @@ export default {
         'Le bouton Retour d’Android, qu’une page prend en charge tant qu’elle affiche ce que Retour ferme.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Elle est fournie avec `@crossbind/extension-app`\u00a0: il n’y a rien à installer ni à déclarer.',
     Use: 'Utilisation',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` se résout, une fois que l’app détient Retour pour la page, avec la fonction qui le libère. Tant que Retour est pris en charge, chaque appui sur Retour appelle `listener` et ne fait rien d’autre\u00a0: l’historique de la page reste où il est, et l’app reste au premier plan. Si plusieurs appels le prennent en charge, seul le plus récent reçoit un appui sur Retour, et, une fois qu’il le libère, le précédent reçoit le suivant. Tant que le clavier est affiché, Retour revient au clavier, comme lorsque personne ne l’a pris en charge\u00a0: il masque le clavier, et aucun écouteur ne le reçoit\u202f; l’appui suivant revient à la prise en charge la plus récente. Sans prise en charge, Retour reste celui de l’app\u00a0: d’abord en arrière dans l’historique de la page, puis, faute d’historique, hors de l’app, par le retour propre au système, dont l’animation de sortie s’affiche.',

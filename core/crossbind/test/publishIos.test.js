@@ -4,6 +4,7 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { HOST_IMPORT } from './appHostPackage.js';
 
 const state = { config: {}, targets: [] };
 vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
@@ -29,7 +30,7 @@ vi.mock('../../../extensions/app-store/src/appStoreConnect.js', () => ({
         if (failure) throw failure;
     },
 }));
-vi.mock('../src/actions/xcodebuild.js', () => ({
+vi.mock('../../../extensions/app/src/actions/xcodebuild.js', () => ({
     xcodebuild: () => '',
     xcodeTeams: () => (store.teams.length > 1 ? store.teams.shift() : store.teams[0]),
 }));
@@ -47,7 +48,7 @@ vi.mock('../../store-kit/app-store/appStoreRelease.js', async (importOriginal) =
         return review.result;
     },
 }));
-vi.mock('../src/utils/hermes.js', async (importOriginal) => ({ ...await importOriginal(), resolveHermesDsym: async () => '/hermes/hermesvm.framework.dSYM' }));
+vi.mock('../../../extensions/app/src/utils/hermes.js', async (importOriginal) => ({ ...await importOriginal(), resolveHermesDsym: async () => '/hermes/hermesvm.framework.dSYM' }));
 // What the archived app calls without a reason, one answer per archive.
 const scan = {};
 vi.mock('../src/utils/requiredReasonApis.js', () => ({
@@ -68,9 +69,9 @@ vi.mock('../src/utils/systemConfig.js', () => ({ default: () => ({ ...saved }), 
 const opened = [];
 vi.mock('../src/utils/openUrl.js', () => ({ default: (url) => opened.push(url) }));
 
-const { default: runPublish } = await import('../src/actions/publish.js');
+const { default: runPublish } = await import('../../../extensions/app/src/actions/publish.js');
 const listedStore = await (await import('./ownTools.js')).listedOwn('app-store');
-const { default: release } = await import('../src/actions/release.js');
+const { default: release } = await import('../../../extensions/app/src/actions/release.js');
 
 const hostPlatform = Object.getOwnPropertyDescriptor(process, 'platform');
 const TEAM = { id: 'ABCDE12345', name: 'Ada Ltd' };
@@ -187,16 +188,16 @@ describe('publishing an iOS app without a terminal, as in CI', () => {
         expect(vite.runs).toBe(0);
     });
 
-    test('warns that App Store Connect asks about encryption for every build without app.encryption, and goes on', async () => {
+    test('warns that App Store Connect asks about encryption for every build without app({ encryption }), and goes on', async () => {
         delete state.config.app.encryption;
         await publish();
-        expect(warned.join('\n')).toContain('app.encryption is not set, so App Store Connect asks whether this build uses encryption');
+        expect(warned.join('\n')).toContain('app({ encryption }) is not set, so App Store Connect asks whether this build uses encryption');
         expect(store.uploads).toHaveLength(1);
     });
 
     test('stops before the upload on required reason API the archived app calls without a reason', async () => {
         scan.answers.push([{ category: 'fileTimestamp', symbols: ['_fstat', '_stat'] }]);
-        await expect(publish()).rejects.toThrow("this app calls fileTimestamp (_fstat, _stat) with no reason in its privacy manifest. Give app.privacy Apple's reasons");
+        await expect(publish()).rejects.toThrow("this app calls fileTimestamp (_fstat, _stat) with no reason in its privacy manifest. Give app({ privacy }) Apple's reasons");
         expect(store.uploads).toEqual([]);
     });
 
@@ -218,7 +219,7 @@ describe('publishing an iOS app without a terminal, as in CI', () => {
 describe('publishing an iOS app on a terminal', () => {
     beforeEach(() => {
         terminal.isThere = true;
-        fs.writeFileSync(path.join(base, 'crossbind.config.js'), "export default {\n    general: { name: 'demo' },\n};\n");
+        fs.writeFileSync(upath.join(base, 'crossbind.config.js'), `${HOST_IMPORT}export default {\n    general: { name: 'demo' },\n    extensions: [app()],\n};\n`);
         fs.writeFileSync(path.join(base, 'icon.png'), PNG.sync.write(new PNG({ width: 4, height: 4 })));
     });
 
@@ -236,10 +237,10 @@ describe('publishing an iOS app on a terminal', () => {
         expect(store.archives[0].facts).toEqual({ id: 'dev.example.guided', team: TEAM.id });
         const said = printed.join('\n');
         expect(said).toContain('Xcode is signed in to no such team');
-        expect(said).toContain(`app.icon names ${path.join(base, 'missing.png')}, which does not exist.`);
+        expect(said).toContain(`app({ icon }) names ${(process.platform === 'win32' ? path.win32 : path.posix).join(base, 'missing.png')}, which does not exist.`);
     });
 
-    test("asks for Apple's reasons for what the archived app calls, writes them into app.privacy and builds again", async () => {
+    test("asks for Apple's reasons for what the archived app calls, writes them into app({ privacy }) and builds again", async () => {
         scan.answers.push([{ category: 'fileTimestamp', symbols: ['_fstat'] }], []);
         terminal.lines = ['4', '2'];
 
@@ -279,11 +280,11 @@ describe('publishing an iOS app on a terminal', () => {
         expect(printed.join('\n')).toContain('Answer y or n.');
     });
 
-    test('names the whole app.privacy to set where the config has one already', async () => {
+    test('names the whole app({ privacy }) to set where the config has one already', async () => {
         state.config.app.privacy = { systemBootTime: ['35F9.1'] };
         scan.answers.push([{ category: 'fileTimestamp', symbols: ['_fstat'] }]);
         terminal.lines = ['2'];
-        await expect(publish()).rejects.toThrow("crossbind: set app.privacy: { systemBootTime: ['35F9.1'], fileTimestamp: ['C617.1'] } in crossbind.config.js in place of the app.privacy there");
+        await expect(publish()).rejects.toThrow("crossbind: set app({ privacy: { systemBootTime: ['35F9.1'], fileTimestamp: ['C617.1'] } }) in crossbind.config.js in place of the app({ privacy }) there");
         expect(store.uploads).toEqual([]);
     });
 
