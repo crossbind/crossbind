@@ -381,7 +381,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | progressive, baseline (JPEG) | progressif, séquentiel (baseline) |
 | projection, projected CRS | projection (f), CRS projeté (m) |
 | promise | promesse (f), as MDN writes it |
-| prompt (the line a reader pastes into their agent) | prompt (m), as developers say it (FranceTerme’s instruction générative is not); the reader’s own words to the agent, in tu: « Lis les instructions sur {url} et suis-les pour ajouter crossbind à ce projet. » |
+| prompt (the line a reader pastes into their agent) | prompt (m), as developers say it (FranceTerme’s instruction générative is not); the reader’s own words to the agent, in tu: « Lis les instructions sur {url} et suis-les pour ajouter crossbind à ce projet. »; the word itself: prompts (m), Prompts as a label |
 | provenance (npm) | provenance (f) : attestation de provenance |
 | proxy | proxy (m), proxys : « les handles sont des proxys » |
 | publish (to an app store) | publier : « Publier sur les stores » ; envoyer right after a publier, as on the hero |
@@ -418,6 +418,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | Runtime API (the page) | API d’exécution (f) |
 | sample (the playground's) | exemple (m) ; the Samples menu reads Exemples |
 | sandbox | bac à sable (m), as fr.react.dev writes it; App Sandbox as Apple names it. The Playground’s note says « le compile en bac à sable sans accès au réseau » and « davantage après connexion », by measurement: in its 13 px Geist Mono a line holds 157 characters at 1280 px, and so worded the note takes two lines there and at 1366 px, as the English does, with 7 characters to spare; « compile le projet dans un bac à sable » and « si vous vous connectez » made it three, and the output panel then hid its links by 19 px |
+| SBOM | SBOM (m) : « un SBOM » |
 | scaffold, scaffolder | générer, générateur de projet (m) |
 | scope (OAuth) | as each product’s French docs write it: Google’s champ d’application (m) (« Champs d’application OAuth 2.0 »), GitHub’s étendue (f) (« Étendues des applications OAuth ») |
 | screenshot | capture d’écran (f), captures d’écran |

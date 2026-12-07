@@ -94,6 +94,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | agent (coding) | агент; ИИ-агент where agent alone could read as a person |
 | amplification (XML entities) | усиление: "предел усиления" |
 | app | приложение |
+| App Review, TestFlight | as Apple names them: "после App Review", "через TestFlight" |
 | area of use (a CRS's) | область применения |
 | as is (a license's) | «как есть» |
 | attack names (billion laughs, quadratic blowup) | as written: "атака billion laughs" |
@@ -191,6 +192,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | namespace (XML) | пространство имён |
 | native | нативный (ru.react.dev) |
 | notarize (Apple) | нотаризация, пройти нотаризацию |
+| notices (the license texts an app carries) | уведомления о лицензиях |
 | optional (`std::optional`) | `std::optional`, as written |
 | out-parameter | выходной параметр |
 | output (a run's) | вывод |
@@ -234,6 +236,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | пример |
 | sandbox | изолированная среда (sandbox), as the playground takes песочница; App Sandbox as Apple names it |
+| SBOM | SBOM (м.), не склоняется |
 | secret (CI) | секрет |
 | second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
 | self-signed | самоподписанный |
@@ -282,6 +285,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | viewshed | зона видимости |
 | warning; problem (what a check finds) | предупреждение; проблема (VS Code) |
 | warranty | гарантия |
+| webview (the system's) | webview (м.): "системный webview" |
 | well-formed (XML) | правильно сформированный |
 | worker, worker mode | worker (м.), in Latin and with no ending, as MDN's Web Workers guide writes it: "в потоке worker", "режим worker" |
 | workflow, job (GitHub Actions) | рабочий процесс, задание, as GitHub Docs write them in Russian |

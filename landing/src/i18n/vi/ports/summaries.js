@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'Vị từ hình học và phép toán không gian',
     'GeoTIFF metadata and coordinate-system support': 'Metadata GeoTIFF và hỗ trợ hệ tọa độ',
     'Character-set conversion': 'Chuyển đổi bảng mã ký tự',
-    'High-performance JPEG codec': 'Codec JPEG hiệu năng cao',
+    'JPEG image codec': 'Codec ảnh JPEG',
     'Limited-error raster compression': 'Nén raster với sai số giới hạn',
     'TLS and cryptographic primitives': 'TLS và các thành phần mật mã cơ bản',
     'Coordinate reference-system transformations': 'Chuyển đổi hệ quy chiếu tọa độ',

@@ -76,11 +76,11 @@ export const V1_DOCS_URL = 'https://v1.crossbind.dev';
 const createCommand = (manager) => `${manager} create crossbind${RELEASE.distTagSuffix}`;
 export const CREATE_COMMAND = createCommand('npm');
 // Each one was run against the published beta; add a manager only after doing the same.
-export const CREATE_COMMANDS = ['npm', 'pnpm', 'bun'].map((manager) => ({ id: manager, label: manager, command: createCommand(manager) }));
+export const CREATE_COMMANDS = ['npm', 'pnpm', 'yarn', 'bun'].map((manager) => ({ id: manager, label: manager, command: createCommand(manager) }));
 // The hero's terminal: one command for each kind of project, as typed in it. docs/api documents both.
 export const HERO_TERMINAL = Object.freeze([
     { comment: 'For library projects', command: 'npx crossbind build' },
-    { comment: 'For app projects', command: 'npx crossbind app upload app-store -p ios' },
+    { comment: 'For app projects', command: 'npx crossbind app upload app-store' },
 ]);
 export const installCommand = (packageName) => `npm install -D ${packageName}${RELEASE.distTagSuffix}`;
 
@@ -162,7 +162,7 @@ export const RUNTIMES = [
 // `guide` (+ `anchor`) as for FEATURES below, or `href`. Rows the site has no page for stay plain.
 export const PLATFORM_MAP = {
     title: msg('From native source to every runtime.'),
-    lede: msg('crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads, packaged for npm.'),
+    lede: msg('crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.'),
     sources: {
         label: msg('YOUR SOURCES'),
         rows: [
@@ -495,25 +495,23 @@ export const FEATURE_EXTRAS = [
     'clean dependency cache command',
 ];
 
-// The eight most-reached-for of the catalog. Name, category and the pinned upstream version come
-// from the generated ports catalog (each recipe's nativeVersion), so they cannot go stale; only
-// the one-line pitch is written here. A family missing from the catalog drops off the grid.
-const SHOWCASE_PITCH = {
-    gdal: msg('The geospatial stack, 200+ raster and vector formats'),
-    openssl: msg('TLS and crypto, real https from a WASI command'),
-    sqlite3: msg('The database, in the browser and on device'),
-    proj: msg('Coordinate transforms with the EPSG database'),
-    geos: msg('Planar geometry: buffers, overlays, predicates'),
-    tiff: msg('TIFF read/write with JPEG, ZSTD and LERC codecs'),
-    webp: msg('WebP encode and decode anywhere'),
-    spatialite: msg('Spatial SQL on top of SQLite'),
+// Every port of the catalog, the most reached-for first, a port this list does not name after them. Name, summary,
+// category and the pinned upstream version all come from the generated ports catalog (ports/catalog.json and each
+// recipe's nativeVersion), whose summaries every language translates for the library pages, so a new port joins the
+// grid with nothing to write here.
+const SHOWCASE_ORDER = [
+    'gdal', 'openssl', 'sqlite3', 'proj', 'geos', 'tiff', 'webp', 'spatialite',
+    'curl', 'zlib', 'zstd', 'jpegturbo', 'expat', 'iconv', 'geotiff', 'lerc',
+];
+const showcaseRank = (family) => {
+    const rank = SHOWCASE_ORDER.indexOf(family);
+    return rank === -1 ? SHOWCASE_ORDER.length : rank;
 };
-export const SHOWCASE = Object.entries(SHOWCASE_PITCH)
-    .map(([family, desc]) => {
-        const port = PORTS.find((entry) => entry.family === family);
-        return port ? { family, name: port.name, desc, tag: `${port.category} · ${port.nativeVersion}`, href: `/ports/${family}/` } : null;
-    })
-    .filter(Boolean);
+export const SHOWCASE = [...PORTS]
+    .sort((left, right) => showcaseRank(left.family) - showcaseRank(right.family))
+    .map((port) => ({
+        family: port.family, name: port.name, desc: port.summary, tag: `${port.category} · ${port.nativeVersion}`, href: `/ports/${port.family}/`,
+    }));
 
 export const SHOWCASE_COUNT = String(PORTS.length);
 

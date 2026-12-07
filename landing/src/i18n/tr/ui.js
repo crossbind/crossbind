@@ -100,8 +100,8 @@ export default {
 
     // The platform map
     'From native source to every runtime.': 'Native kaynaktan her çalışma ortamına.',
-    'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads, packaged for npm.':
-        'crossbind, C++ ve Rust kodunu nerede olursa olsun alır, her hedef için derler ve her platforma yükleyeceği şeyi npm paketi olarak verir.',
+    'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
+        'crossbind, C++ ve Rust kodunu nerede duruyorsa oradan alır, her hedef için derler ve her platforma yükleyeceği biçimde teslim eder.',
     'YOUR SOURCES': 'KAYNAKLARINIZ',
     'WHAT YOU SHIP': 'YAYINLADIKLARINIZ',
     'Your C++': 'C++ kodunuz',
@@ -134,29 +134,87 @@ export default {
     'npm packages': 'npm paketleri',
     'Prebuilt per platform': 'Her platform için hazır',
 
-    // The SQLite demo
-    'Use SQLite from JavaScript.': "SQLite'ı JavaScript'ten kullanın.",
-    "Run SQL queries against crossbind's library catalog. SQLite runs as WebAssembly in your browser.":
-        "crossbind'ın kütüphane kataloğunda SQL sorguları çalıştırın. SQLite, tarayıcınızda WebAssembly olarak çalışır.",
+    // The home page's sections: each prompt to an agent, its result, and the way by hand (src/components/PromptShowcase.jsx).
+    // A prompt is the reader's own words to their agent, so "sen", where the page says "siz".
+    Prompts: "Prompt'lar",
+    'or by hand:': 'ya da elle:',
+
+    // C++ and Rust in the project you have
+    'C++ and Rust in the project you have.': 'Mevcut projenizde C++ ve Rust.',
+    "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
+        "Derleme aracınızın yapılandırmasına crossbind() ekleyin, ardından bir C++ başlık dosyasını ya da bir Rust dosyasını içe aktarın: crossbind binding'leri ve TypeScript tiplerini yazar, kaydettiğinizde yeniden derler.",
+    'Use my C++ code in my React app.': 'C++ kodumu React uygulamamda kullan.',
+    'Use Rust in my JavaScript project.': 'JavaScript projemde Rust kullan.',
+    'Build tool': 'Derleme aracı',
+
+    // Libraries: a port, a crate and a ConanCenter package, the port's result the live SQLite demo
+    'C, C++ and Rust libraries, as modules.': 'C, C++ ve Rust kütüphaneleri, birer modül olarak.',
+    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        "Bir crossbind portunu, crates.io'dan bir crate'i ya da ConanCenter'dan bir paketi herhangi bir modül gibi içe aktarın. Portlar hazır derlenmiş gelir; crate'ler ve paketler ise ilk derlemenizde crossbind'ın araç zincirleriyle derlenir.",
+    'Add SQLite to my app, so it works offline.': 'Uygulamama SQLite ekle, çevrimdışı da çalışsın.',
+    'Add the semver crate from crates.io to my app.': "crates.io'daki semver crate'ini uygulamama ekle.",
+    'Add zlib from ConanCenter to my app.': "ConanCenter'dan zlib'i uygulamama ekle.",
     'The first run downloads {size} of WebAssembly.': 'İlk çalıştırma {size} WebAssembly indirir.',
     'SQLite {version} · {count} row in {ms} ms': 'SQLite {version} · {count} satır, {ms} ms',
     'SQLite {version} · {count} rows in {ms} ms': 'SQLite {version} · {count} satır, {ms} ms',
     'Running…': 'Çalışıyor…',
     Run: 'Çalıştır',
     'Try in Playground →': 'Deneme alanında çalıştırın →',
-    'SQL to run against the library catalog': 'Kütüphane kataloğunda çalıştırılacak SQL',
+
+    // Apps
+    'Your web app, as a desktop and mobile app.': 'Web uygulamanız, masaüstü ve mobil uygulama olarak.',
+    'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
+        "Sayfa, kendine ait bir Node.js ya da tarayıcı motoru olmadan sistemin webview'ında çalışır; C++ ve Rust kodunuz uygulamanın içinde native olarak çalışır.",
+    'Turn this web app into a desktop and mobile app.': 'Bu web uygulamasını masaüstü ve mobil uygulamaya dönüştür.',
+    'Add a File menu that opens a SQLite database.': 'SQLite veritabanı açan bir Dosya menüsü ekle.',
+
+    // The app stores
+    'Upload to testers, release to everyone.': 'Test kullanıcılarına yükleyin, herkese yayınlayın.',
+    'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
+        "crossbind her uygulamayı derler ve projenizde tuttuğunuz mağaza sayfasıyla birlikte App Store Connect'e, Google Play'e, Microsoft Store'a ya da GitHub Releases'a teslim eder. Masaüstü uygulamaları, imzaladığınız güncellemelerle kendini günceller.",
+    'Put my web app on the App Store and Google Play.': "Web uygulamamı App Store'da ve Google Play'de yayınla.",
+    'Make my desktop app update itself.': 'Masaüstü uygulamamın kendini güncellemesini sağla.',
+    'iOS and macOS': 'iOS ve macOS',
+    'To your testers, through TestFlight': 'TestFlight üzerinden test kullanıcılarınıza',
+    'To everyone after App Review, in phases over 7 days': "App Review'dan sonra herkese, 7 günde aşamalı olarak",
+    'This page: its name, description, screenshots and release notes': 'Bu sayfa: adı, açıklaması, ekran görüntüleri ve sürüm notları',
+    'To your testers, on the internal testing track': 'Test kullanıcılarınıza, dahili test kanalında',
+    'To everyone, a tenth of the users first': 'Herkese, önce kullanıcıların onda birine',
+    'This page: its title, description, screenshots and changelog': 'Bu sayfa: başlığı, açıklaması, ekran görüntüleri ve sürüm notları',
+    'GitHub release': "GitHub release'i",
+
+    // Licenses
+    'Know what your app carries.': 'Uygulamanızın ne taşıdığını bilin.',
+    "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
+        'crossbind, uygulamanızın bağladığı her kütüphaneyi sürümü, lisansı ve kaynağıyla listeler: uygulamanın kendi lisanslar ekranı, birlikte dağıttığınız bildirimler ve bir SBOM için.',
+    'Add an open-source licenses screen to my app.': 'Uygulamama bir açık kaynak lisansları ekranı ekle.',
+    'Write the license notices and an SBOM for my app.': 'Uygulamam için lisans bildirimlerini ve bir SBOM yaz.',
+
+    // The home page's app mockups: what the app says to its user, and the code that writes it says the same
+    // (src/components/AppMockups.jsx, src/sections/). The stores' and the systems' own words are not here:
+    // src/components/systemWords.js
+    'Library catalog': 'Kütüphane kataloğu',
+    'Open…': 'Aç…',
+    category: 'kategori',
+    libraries: 'kütüphane',
+    names: 'adlar',
+    'Install {version}?': '{version} sürümü yüklensin mi?',
+    'Open a SQLite database from the File menu.': 'Dosya menüsünden bir SQLite veritabanı açın.',
+    'Every library crossbind ports, by category, in a SQLite database.': "crossbind'ın port ettiği her kütüphane, kategorisiyle birlikte bir SQLite veritabanında.",
+    'Open-source licenses': 'Açık kaynak lisansları',
+    name: 'ad',
+    Stats: 'İstatistikler',
+    'The mean of 3, 4 and 8 is {average}.': "3, 4 ve 8'in ortalaması {average}.",
+    Weather: 'Hava durumu',
+    '20 °C is {fahrenheit} °F': '20 °C, {fahrenheit} °F eder',
+    'Does it match {range}?': '{range} ile uyumlu mu?',
+    '{version}: yes': '{version}: evet',
+    '{version}: no': '{version}: hayır',
+    '{size} bytes compress to at most {bound} bytes.': '{size} baytlık veri sıkıştırılınca en fazla {bound} bayt olur.',
 
     // Prebuilt libraries
-    'Drop in prebuilt C and C++ libraries.': 'Hazır C ve C++ kütüphanelerini ekleyin.',
-    'All {count} libraries →': 'Tüm {count} kütüphane →',
-    'The geospatial stack, 200+ raster and vector formats': 'Coğrafi veri yığını: 200+ raster ve vektör biçimi',
-    'TLS and crypto, real https from a WASI command': 'TLS ve kriptografi, bir WASI komutundan gerçek https',
-    'The database, in the browser and on device': 'Veritabanı, tarayıcıda ve cihazda',
-    'Coordinate transforms with the EPSG database': 'EPSG veritabanıyla koordinat dönüşümleri',
-    'Planar geometry: buffers, overlays, predicates': 'Düzlem geometri: tampon, çakıştırma, uzamsal ilişkiler',
-    'TIFF read/write with JPEG, ZSTD and LERC codecs': "JPEG, ZSTD ve LERC codec'leriyle TIFF okuma ve yazma",
-    'WebP encode and decode anywhere': 'Her yerde WebP kodlama ve çözme',
-    'Spatial SQL on top of SQLite': 'SQLite üzerinde uzamsal SQL',
+    '{count} C and C++ libraries, prebuilt for every platform.': '{count} C ve C++ kütüphanesi, her platform için hazır derlenmiş.',
+    'Library pages →': 'Kütüphane sayfaları →',
 
     // The playground and the tutorial: the run controls and the console (src/playground/parts.jsx and @crossbind/learn's
     // tooling/learn/src)

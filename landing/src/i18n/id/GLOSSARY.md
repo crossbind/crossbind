@@ -118,6 +118,7 @@ sentence that uses the term.
 | allowlist | daftar izin |
 | amplification (XML entities) | amplifikasi: batas amplifikasi |
 | app | aplikasi (Microsoft), never apl |
+| App Review, TestFlight | as Apple names them: "setelah App Review", "melalui TestFlight" |
 | app store | toko aplikasi; a store by its name: App Store, Google Play, Microsoft Store |
 | archive (Xcode) | mengarsipkan |
 | area of use (a CRS's) | area penggunaan |
@@ -413,7 +414,7 @@ sentence that uses the term.
 | progressive, baseline (JPEG) | progresif, baseline |
 | projection, projected CRS | proyeksi, CRS terproyeksi |
 | promise | promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in the imperative: "Baca dan ikuti petunjuk di {url} …" |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in the imperative: "Baca dan ikuti petunjuk di {url} …"; the word itself: prompt |
 | provenance | provenance, as npm names it; a build's record: catatan asal-usul (provenance) |
 | proxy | proxy |
 | public (a package's headers or API) | publik; public and private stay as C++ keywords for members |
@@ -459,6 +460,7 @@ sentence that uses the term.
 | sample (the playground's) | sampel (Microsoft); the Samples menu reads Sampel |
 | sandbox | sandbox (Microsoft); App Sandbox as Apple names it |
 | sandboxed | dalam sandbox |
+| SBOM | SBOM |
 | scan | pemindaian; a scan exception: pengecualian pemindaian |
 | scheme (a URL's) | skema |
 | scoped enum | enum berlingkup |
@@ -562,6 +564,7 @@ sentence that uses the term.
 | warranty | jaminan, as Creative Commons 4.0's Indonesian legal code writes it: "TANPA JAMINAN APA PUN" |
 | watch (a bundler's) | mode watch |
 | WebP buttons Zoom, Fit, Sweep, Stream | Perbesar, Paskan, Pindai, Alirkan |
+| webview (the system's) | webview: "webview sistem" |
 | well-formed (XML) | well-formed: "XML yang well-formed" |
 | window (zstd's) | jendela |
 | within (a budget) | dalam batas: "dalam batas {budget}" |

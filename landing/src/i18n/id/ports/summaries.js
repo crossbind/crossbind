@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'Predikat geometri dan operasi spasial',
     'GeoTIFF metadata and coordinate-system support': 'Metadata GeoTIFF dan dukungan sistem koordinat',
     'Character-set conversion': 'Konversi tataan karakter',
-    'High-performance JPEG codec': 'Codec JPEG berperforma tinggi',
+    'JPEG image codec': 'Codec gambar JPEG',
     'Limited-error raster compression': 'Kompresi raster dengan kesalahan terbatas',
     'TLS and cryptographic primitives': 'TLS dan primitif kriptografi',
     'Coordinate reference-system transformations': 'Transformasi sistem referensi koordinat',

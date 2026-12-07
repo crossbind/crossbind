@@ -184,7 +184,7 @@
     {
       "source": "ports/catalog.json + ports/*/package.json",
       "output": "ports.json",
-      "sha256": "38eb19c931ba870e1bfee687f423f6c66029faa9fd5501cf77baaefd1b9a67cf"
+      "sha256": "be668d918c79ecea27ec602b650bc0ed8a14527dc7251ff040104f25ab969b8d"
     }
   ]
 }

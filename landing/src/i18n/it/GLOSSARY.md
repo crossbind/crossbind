@@ -96,6 +96,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | ambient module (TypeScript) | modulo ambient (m) |
 | amplification (XML entities) | amplificazione (f): limite di amplificazione |
 | app | app (f), invariable: "l’app", "le app", "un’app desktop", as Apple's Italian pages write it |
+| App Review, TestFlight | as Apple names them: "dopo App Review", "tramite TestFlight" |
 | app signing key (Google Play) | chiave di firma dell’app (f) |
 | area of use (a CRS's) | area di utilizzo (f) |
 | as is (a license's) | «COSÌ COM’È»: "IL SOFTWARE VIENE FORNITO «COSÌ COM’È»" |
@@ -211,6 +212,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | namespace (XML) | spazio dei nomi (m), as Microsoft Terminology names it |
 | native | nativo |
 | notarize (Apple) | notarizzare, notarizzazione (f), as Apple's Italian pages write them |
+| notices (the license texts an app carries) | avvisi: "gli avvisi di licenza" |
 | Object lifetime (the Runtime API's section) | Ciclo di vita degli oggetti |
 | optional (`std::optional`) | valore opzionale (m); in a sample's title, optional |
 | out-parameter | parametro di output (m) |
@@ -238,7 +240,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | progressive, baseline (JPEG) | progressivo, baseline |
 | projection, projected CRS | proiezione (f), CRS proiettato (m) |
 | promise | Promise (f), invariable: "una Promise" |
-| prompt (the line a reader pastes into their agent) | prompt (m), invariable |
+| prompt (the line a reader pastes into their agent) | prompt (m), invariable; the word itself: prompt (m), invariable |
 | publish (to an app store) | pubblicare |
 | public (a package's headers or API) | pubblico |
 | publisher (a store's, an extension's) | modulo di pubblicazione (m) |
@@ -262,6 +264,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | Runtime API (the page) | API runtime (f) |
 | sample (the playground's) | esempio (m); the Samples menu reads Esempi |
 | sandbox | sandbox (f), invariable, as Microsoft Terminology keeps it; App Sandbox as Apple names it |
+| SBOM | SBOM (m): "un SBOM" |
 | scaffolder (create-crossbind), scaffold | generatore di progetti (m); creare un progetto da zero |
 | scope (OAuth, token) | ambito (m), as Microsoft Terminology names it |
 | secret (CI) | secret (m), invariable, as GitHub names them |

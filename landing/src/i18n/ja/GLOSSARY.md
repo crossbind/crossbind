@@ -218,7 +218,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | progressive, baseline (JPEG) | プログレッシブ、ベースライン |
 | projection, projected CRS | 投影、投影座標系 |
 | promise | Promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a polite request with no pronoun: 「{url} の手順を読んで、このプロジェクトに crossbind を追加してください。」 |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a polite request with no pronoun: 「{url} の手順を読んで、このプロジェクトに crossbind を追加してください。」; the word itself: プロンプト |
 | provenance (npm) | 来歴 |
 | publish (to an app store) | 公開する：「アプリストアで公開する」；npm too |
 | public (a package's headers or API) | 公開：「公開ヘッダー」；public and private stay as C++ keywords for members |
@@ -239,6 +239,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | サンプル; the Samples menu reads サンプル |
 | sandbox | サンドボックス；App Sandbox as Apple names it |
+| SBOM | SBOM |
 | secret (CI) | シークレット |
 | second (a run's time) | 秒：「1.2 秒」 |
 | self-signed | 自己署名 |
@@ -290,6 +291,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 保証 |
 | watch (files, a dev server's) | 監視する |
+| webview (the system's) | WebView：「システムの WebView」 |
 | well-formed (XML) | 整形式 |
 | worker, worker mode | ワーカー、ワーカーモード; `useWorker` and Web Worker as written |
 | workflow, job (GitHub Actions) | ワークフロー、ジョブ |

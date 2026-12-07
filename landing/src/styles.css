@@ -606,24 +606,55 @@ li > .map-link:hover {
     outline-offset: -2px;
 }
 
-/* The SQLite demo: its C++ beside the JavaScript that calls it, stacked once half the column is
-   narrower than the longer of the two. */
-.demo-code {
+/* The home page's sections in alternating bands, so each reads as its own: every second one on the band's shade, where
+   a code window takes the shade the band leaves. */
+.home-bands > section:nth-child(even) {
+    background: var(--band);
+    --code-bg: var(--code-bg-on-band);
+}
+
+/* A home section's prompt: its result, a wide part with a narrow one beside it, and its way by hand, the windows side by
+   side as the section's --columns gives them. */
+.prompt-result {
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+}
+
+/* The label of the way by hand opens it on a phone alone (the media query below). */
+.prompt-manual-toggle {
+    display: none;
+}
+
+.prompt-manual {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: var(--columns);
     gap: 16px;
 }
 
-/* Its database.h is as tall as main.js beside it and scrolls for the rest: size containment keeps the file's length
-   out of the row's height. Stacked, it takes main.js's default height of 13 lines instead. */
-.demo-header {
-    contain: size;
-    height: 100%;
+.prompt-scroll {
+    position: relative;
+    min-width: 0;
 }
 
-.demo-query:focus-visible {
+.prompt-scroll [tabindex]:focus-visible {
     outline: 2px solid currentColor;
-    outline-offset: -2px;
+    outline-offset: -4px;
+}
+
+/* The app on each store's page, beside what crossbind did to put it there: the stores side by side, one a row on a
+   narrower screen, the steps under the phone on a phone. */
+.store-listings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.store-listing {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
 }
 
 /* The libraries on the home page: four across, two on tablets, one on phones. Rows take the
@@ -671,22 +702,42 @@ li > .map-link:hover {
     }
 }
 
+/* A phone lists the libraries by name, side by side, each a link to its page, which has its description. */
 @media (max-width: 600px) {
     .showcase-grid {
-        grid-template-columns: minmax(0, 1fr);
-        grid-auto-rows: auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .showcase-grid > li {
+        display: block;
+        border-top: none;
+    }
+
+    .showcase-item {
+        box-sizing: border-box;
+        min-height: 40px;
+        justify-content: center;
+        margin: 0;
+        padding: 0 16px;
+        border-color: var(--rule);
+        border-radius: 20px;
+    }
+
+    .showcase-desc {
+        display: none;
     }
 }
 
 @media (max-width: 1240px) {
-    .demo-code {
+    .prompt-manual {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .demo-header {
-        contain: none;
-        height: auto;
-        max-height: 280px;
+    .prompt-scroll {
+        height: 360px;
     }
 
     .hero-grid {
@@ -1138,6 +1189,39 @@ button {
 }
 
 @media (max-width: 560px) {
+    /* A phone shows each prompt's result and keeps its way by hand closed until asked; a desktop window too small to
+       read gives way to the phone beside it. */
+    .prompt-manual-label {
+        display: none;
+    }
+
+    .prompt-manual-toggle {
+        display: inline-flex;
+    }
+
+    .prompt-manual-body:not(.is-open) {
+        display: none;
+    }
+
+    .prompt-result.is-phone-only > :first-child {
+        display: none;
+    }
+
+    /* The notices and the SBOM, one above the other, take together what the licenses screen's phone takes. */
+    .file-card {
+        max-height: 192px;
+        mask-image: linear-gradient(#000 70%, transparent);
+        -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    }
+
+    .store-listing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .store-listing > .phone-mock {
+        justify-self: center;
+    }
+
     .lib-row.package-row {
         grid-template-columns: minmax(0, 1fr) 10px;
         grid-template-areas: 'name marker' 'version marker';
@@ -1145,5 +1229,21 @@ button {
 
     .lib-row.package-row .package-links {
         display: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .prompt-result {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .prompt-result > .phone-mock {
+        align-self: center;
+    }
+
+    .store-listings {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
     }
 }

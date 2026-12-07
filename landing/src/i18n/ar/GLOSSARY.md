@@ -248,7 +248,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | progressive, baseline (JPEG) | تدريجي، أساسي |
 | projection, projected CRS | إسقاط، نظام إحداثيات مُسقَط |
 | promise | وعد (promise)، والجمع وعود |
-| prompt (the line a reader pastes into their agent) | كلمات القارئ لوكيله، بصيغة الأمر: «اقرأ … ونفّذ …»؛ الصفحة حولها تبقى محايدة |
+| prompt (the line a reader pastes into their agent) | كلمات القارئ لوكيله، بصيغة الأمر: «اقرأ … ونفّذ …»؛ الصفحة حولها تبقى محايدة; the word itself: المطالبات |
 | publish (to an app store) | النشر: «النشر في متاجر التطبيقات» |
 | public (a package's headers or API) | عام: «الواجهة العامة»؛ public و private كلمتان محجوزتان في C++ للأعضاء |
 | recipe | وصفة |
@@ -267,6 +267,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | Runtime API (the page) | Runtime API، اسم الصفحة |
 | sample (the playground's) | مثال، والجمع أمثلة؛ قائمة الأمثلة «أمثلة» |
 | sandbox | بيئة معزولة (sandbox)؛ App Sandbox كما تسميها Apple |
+| SBOM | قائمة SBOM |
 | secret (CI) | سر (secret)، والجمع أسرار |
 | second (a run's time) | s، رمز النظام الدولي: «المدة 1.2 s» |
 | self-signed | موقّع ذاتيًا |

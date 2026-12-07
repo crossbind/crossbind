@@ -297,7 +297,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | progressive, baseline (JPEG) | progressiv, Baseline |
 | projection, projected CRS | Projektion, projiziertes CRS |
 | promise | Promise (das), Promises |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in du as the page is: "Lies die Anleitung unter {url} und befolge sie, um crossbind zu diesem Projekt hinzuzufügen." |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in du as the page is: "Lies die Anleitung unter {url} und befolge sie, um crossbind zu diesem Projekt hinzuzufügen."; the word itself: Prompts |
 | provenance (npm) | Herkunftsnachweis |
 | publish (to an app store) | veröffentlichen: "In App-Stores veröffentlichen"; bringen right after a veröffentlichen, as on the hero |
 | public (a package's headers or API) | öffentlich; public and private stay as C++ keywords for members |
@@ -327,6 +327,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Runtime API (the page) | Runtime-API |
 | sample (the playground's) | Beispiel; the Samples menu reads Beispiele |
 | sandbox | Sandbox (die); App Sandbox as Apple names it |
+| SBOM | SBOM (die): "eine SBOM" |
 | scaffold, scaffolder | anlegen, Projektgenerator |
 | secret (CI) | Secret (das), Secrets |
 | second (a run's time) | s, the SI symbol: "Dauer 1,2 s" |

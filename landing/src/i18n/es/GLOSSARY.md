@@ -71,6 +71,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | agent (coding) | agente de programación; agente |
 | amplification (XML entities) | amplificación: límite de amplificación |
 | app | app (f), apps: "la app", "una app de escritorio", as Apple and Google write it |
+| App Review, TestFlight | as Apple names them: "tras App Review", "a través de TestFlight" |
 | area of use (a CRS's) | área de uso |
 | array | array (m): "un array de JavaScript" |
 | as is (a license's) | «tal cual»: "SE PROPORCIONA «TAL CUAL»" |
@@ -197,6 +198,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | none (a value) | ninguno |
 | northing | coordenada norte |
 | notarize (Apple) | notarizar |
+| notices (the license texts an app carries) | avisos: "los avisos de licencia" |
 | optional (`std::optional`) | valor opcional; in a sample's title, optional: "Errores y optional" |
 | out-parameter | parámetro de salida |
 | output (a run's) | salida |
@@ -226,7 +228,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | progressive, baseline (JPEG) | progresivo, secuencial (baseline) |
 | projection, projected CRS | proyección, CRS proyectado |
 | promise | promesa |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in tú as the page is: "Lee las instrucciones de {url} y síguelas para añadir crossbind a este proyecto." |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in tú as the page is: "Lee las instrucciones de {url} y síguelas para añadir crossbind a este proyecto."; the word itself: prompts (m), Prompts as a label |
 | publish (to an app store) | publicar: "Publicar en tiendas de apps"; enviar right after a publicar, as on the hero |
 | public (a package's headers or API) | público; public and private stay as C++ keywords for members |
 | recipe | receta |
@@ -246,6 +248,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | ejemplo; the Samples menu reads Ejemplos |
 | sandbox | sandbox (m); App Sandbox as Apple names it |
+| SBOM | SBOM (m): "un SBOM" |
 | scaffold, scaffolder | generar, generador |
 | secret (CI) | secreto |
 | second (a run's time) | s, the SI symbol: "Tiempo 1,2 s" |

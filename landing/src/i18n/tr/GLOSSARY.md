@@ -49,6 +49,7 @@ the term, never in a heading, a table cell or the page's description.
 | agent (coding) | kodlama ajanı; ajan |
 | amplification (XML entities) | büyütme: büyütme sınırı |
 | app | uygulama |
+| App Review, TestFlight | as Apple names them: "App Review'dan sonra", "TestFlight üzerinden" |
 | area of use (a CRS's) | kullanım alanı |
 | as is (a license's) | olduğu gibi: "“OLDUĞU GİBİ” SAĞLANIR" |
 | attack names (billion laughs, quadratic blowup) | as written: "billion laughs saldırısı" |
@@ -153,6 +154,7 @@ the term, never in a heading, a table cell or the page's description.
 | overload | aşırı yükleme |
 | overview (a raster's) | önizleme; (overview) on first use |
 | package | paket |
+| notices (the license texts an app carries) | lisans bildirimleri; a third-party notices file: üçüncü taraf bildirimleri dosyası |
 | page thread | sayfa iş parçacığı |
 | parse, parser | ayrıştırmak, ayrıştırıcı |
 | plain Rust | sade Rust |
@@ -170,7 +172,7 @@ the term, never in a heading, a table cell or the page's description.
 | progressive, baseline (JPEG) | aşamalı, temel |
 | projection, projected CRS | projeksiyon, projeksiyonlu CRS |
 | promise | promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in sen: "… talimatları okuyup uygula"; the page around it keeps siz |
+| prompt (the line a reader pastes into their agent; the home page's prompts) | the reader's own words to the agent, in sen: "… talimatları okuyup uygula"; the page around it keeps siz; the word itself: prompt, Prompt'lar |
 | publish (to an app store) | yayınlamak: "Uygulama mağazalarında yayınlama"; göndermek right after a ship (yayınlamak), as on the hero |
 | public (a package's headers or API) | dışa açık; public and private stay as C++ keywords for members |
 | recipe | tarif |
@@ -189,6 +191,7 @@ the term, never in a heading, a table cell or the page's description.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | örnek; the Samples menu reads Örnek, singular as Dosya is |
 | sandbox | sandbox; App Sandbox as Apple names it |
+| SBOM | SBOM: "bir SBOM" |
 | secret (CI) | secret |
 | second (a run's time) | s, the SI symbol: "Süre 1,2 s" |
 | self-signed | kendinden imzalı |
@@ -223,7 +226,7 @@ the term, never in a heading, a table cell or the page's description.
 | token | belirteç |
 | tool (a project's: Vite, Rsbuild, webpack…) | araç: "projenin aracı" |
 | toolchain | araç zinciri |
-| track (Google Play) | kanal: test kanalı, üretim kanalı |
+| track (Google Play) | kanal: test kanalı, dahili test kanalı, üretim kanalı |
 | track (GPS, GPX) | iz; a route is rota, a waypoint ara nokta |
 | transliterate | harf çevirisiyle yazmak |
 | Try it (the tutorial's) | Deneyin |
@@ -237,6 +240,7 @@ the term, never in a heading, a table cell or the page's description.
 | viewshed | görüş alanı |
 | warning; problem (what a check finds) | uyarı; sorun (VS Code) |
 | warranty | garanti |
+| webview (the system's) | webview: "sistemin webview'ı" |
 | well-formed (XML) | iyi biçimli |
 | worker, worker mode | worker, worker modu |
 | workflow, job (GitHub Actions) | workflow, job |

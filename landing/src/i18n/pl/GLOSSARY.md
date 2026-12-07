@@ -221,7 +221,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | progressive, baseline (JPEG) | progresywny, podstawowy |
 | projection, projected CRS | odwzorowanie, odwzorowany układ współrzędnych (QGIS) |
 | promise | Promise (m), as JavaScript names it: "zwraca Promise" (Vue's Polish docs) |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in the imperative of ty: "Przeczytaj instrukcje pod adresem {url} i dodaj crossbind do tego projektu." |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in the imperative of ty: "Przeczytaj instrukcje pod adresem {url} i dodaj crossbind do tego projektu."; the word itself: prompty, Prompty as a label |
 | publish (to an app store) | publikować, opublikować (Microsoft): "Publikowanie w sklepach z aplikacjami" |
 | public (a package's headers or API) | publiczny: "publiczne pliki nagłówkowe"; public and private stay as C++ keywords for members |
 | recipe | przepis: "przepis Conan" |
@@ -240,6 +240,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | przykład; the Samples menu reads Przykłady |
 | sandbox | izolowane środowisko (sandbox), as the playground is Piaskownica; App Sandbox as Apple names it |
+| SBOM | SBOM (m), indeclinable |
 | secret (CI) | sekret: "sekrety repozytorium" |
 | second (a run's time) | s, the SI symbol after a no-break space: "Czas: 1,2 s" |
 | self-signed | z podpisem własnym (Microsoft): "certyfikat z podpisem własnym" |

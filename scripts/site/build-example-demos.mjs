@@ -36,11 +36,6 @@ export const DEMOS = [
     { id: 'web-svelte-vite', args: ['Web', 'Svelte', 'Vite'], kind: 'vite' },
     { id: 'web-vanilla', args: ['Web', 'Vanilla'], kind: 'vanilla' },
     { id: 'web-react-rspack', args: ['Web', 'React', 'Rspack'], kind: 'rspack' },
-    // The home page's own demo. Its source lives in landing/demos/<id> instead of being
-    // scaffolded, and the page loads the built artifact itself rather than framing the page, so
-    // the result is rendered in the site's own markup. It is still verified the same way: its
-    // index.html has to run on its own under the subpath.
-    { id: 'panel-sqlite', kind: 'source', expect: '=> 2 rows' },
     // One module per library for the apps on /ports/<family>/; its index.html runs every app's core
     // call against numbers computed independently of the port.
     { id: 'lib-zstd', kind: 'source', expect: '=> 9/9 checks passed' },
@@ -99,7 +94,7 @@ export const DEMOS = [
     { id: 'sample-capi', kind: 'sample', expect: 'rows added: 2' },
     { id: 'sample-wrapper', kind: 'sample', expect: 'rows added: 2' },
     { id: 'sample-crate', kind: 'sample', expect: '1.4.2 true' },
-    { id: 'sample-conan', kind: 'sample', expect: '1000 bytes pack into 1013' },
+    { id: 'sample-conan', kind: 'sample', expect: '1000 bytes compress to at most 1013' },
     { id: 'sample-files', kind: 'sample', expect: 'lines: 3' },
     { id: 'sample-worker', kind: 'sample', expect: 'timer ticks while C++ ran: 0' },
     { id: 'sample-calls', kind: 'sample', expect: 'sum 1250025000' },
