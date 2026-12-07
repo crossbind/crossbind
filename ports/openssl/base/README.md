@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/openssl](https://crossbind.dev/ports/openss
 Their C++ wrappers are in [`landing/demos/lib-openssl`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-openssl).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-openssl@beta @crossbind/port-openssl-wasm@beta @crossbind/port-openssl-android@beta @crossbind/port-openssl-ios@beta
+npx crossbind add @crossbind/port-openssl@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import opensslWasm from '@crossbind/port-openssl-wasm/crossbind.config.js';
-+import opensslAndroid from '@crossbind/port-openssl-android/crossbind.config.js';
-+import opensslIos from '@crossbind/port-openssl-ios/crossbind.config.js';
++import openssl from '@crossbind/port-openssl/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        opensslWasm,
-+        opensslAndroid,
-+        opensslIos,
-    ],
++    extensions: [openssl()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-openssl@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one reads a certificate from PEM text and answers what people open certificates for: whom it is for, who issued it, when it expires, which host names it covers and its fingerprint. Put it in your project's native folder (`src/native/` by default):

@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/geos](https://crossbind.dev/ports/geos/#app
 Their C++ wrappers are in [`landing/demos/lib-geos`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-geos).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-geos@beta @crossbind/port-geos-wasm@beta @crossbind/port-geos-android@beta @crossbind/port-geos-ios@beta
+npx crossbind add @crossbind/port-geos@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import geosWasm from '@crossbind/port-geos-wasm/crossbind.config.js';
-+import geosAndroid from '@crossbind/port-geos-android/crossbind.config.js';
-+import geosIos from '@crossbind/port-geos-ios/crossbind.config.js';
++import geos from '@crossbind/port-geos/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        geosWasm,
-+        geosAndroid,
-+        geosIos,
-    ],
++    extensions: [geos()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-geos-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-geos-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-geos@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one runs GEOS overlays on shapes written as WKT, through GEOS's reentrant C API. Put it in your project's native folder (`src/native/` by default):

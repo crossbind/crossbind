@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/gdal](https://crossbind.dev/ports/gdal/#app
 Their C++ wrappers are in [`landing/demos/lib-gdal`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-gdal).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-gdal@beta @crossbind/port-gdal-wasm@beta @crossbind/port-gdal-android@beta @crossbind/port-gdal-ios@beta
+npx crossbind add @crossbind/port-gdal@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import gdalWasm from '@crossbind/port-gdal-wasm/crossbind.config.js';
-+import gdalAndroid from '@crossbind/port-gdal-android/crossbind.config.js';
-+import gdalIos from '@crossbind/port-gdal-ios/crossbind.config.js';
++import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        gdalWasm,
-+        gdalAndroid,
-+        gdalIos,
-    ],
++    extensions: [gdal()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-gdal-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-gdal-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-gdal@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one converts GeoJSON text to other vector formats, reprojected, as the ogr2ogr tool does. Put it in your project's native folder (`src/native/` by default):
