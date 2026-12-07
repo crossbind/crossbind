@@ -1,7 +1,7 @@
 import { SAMPLE_LIST } from '@crossbind/learn/src/sampleList.js';
 import { tutorialSections } from '@crossbind/learn/src/sections.js';
 import { tutorialSteps } from '@crossbind/learn/src/tutorial.js';
-import { hasRustSource } from '../../tooling/cloud/compiler/packages.js';
+import { hasHeaders, hasRustSource } from '../../tooling/cloud/compiler/packages.js';
 import { DEVICE_STEPS } from './device.js';
 
 // What the app's page is made of besides its markup: its areas, the lessons and where their links lead, the samples it
@@ -80,7 +80,7 @@ export function filesOf(project) {
     const natives = names.filter((name) => name.startsWith('native/'))
         .sort((a, b) => Number(isHeader(b)) - Number(isHeader(a)) || a.localeCompare(b));
     const scripts = names.filter((name) => name !== MAIN && !name.startsWith('native/')).sort();
-    const hasConfig = project.packages.length > 0 || hasRustSource(names);
+    const hasConfig = project.packages.length > 0 || hasRustSource(names) || hasHeaders(names);
     return [...natives, ...(MAIN in project.files ? [MAIN] : []), ...scripts, ...(hasConfig ? [CONFIG] : [])];
 }
 export const shortName = (name) => name.replace(/^native\//, '');

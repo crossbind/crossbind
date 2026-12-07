@@ -2,7 +2,7 @@ import {
     afterEach, beforeEach, describe, expect, test, vi,
 } from 'vitest';
 import logger from '../src/utils/logger.js';
-import combineDeclarations from '../src/utils/sourceDeclarations.js';
+import combineDeclarations, { declaredOptions } from '../src/utils/sourceDeclarations.js';
 
 beforeEach(() => {
     vi.spyOn(logger, 'info').mockImplementation(() => {});
@@ -80,5 +80,12 @@ describe('combineDeclarations', () => {
             node('conan', { zlib: { version: '1.3.1', options: { shared: true } } }, { via: 'b', combine }),
         ];
         expect(() => combined(nodes)).toThrow(`crossbind: conan: zlib: 1.3.1 (a) and {"version":"1.3.1","options":{"shared":true}} (b): their options differ. ${WAY}`);
+    });
+});
+
+describe('declaredOptions', () => {
+    test("gives each declarer's folder with forward slashes, as a Windows path's comes", () => {
+        const nodes = [{ descriptor: { name: 'acme', contract: 12, options: { level: 2 } }, via: 'crossbind.config.js', isRoot: true, fromDir: 'C:\\Users\\app' }];
+        expect(declaredOptions(nodes)).toEqual({ acme: [{ via: 'crossbind.config.js', isRoot: true, dir: 'C:/Users/app', options: { level: 2 } }] });
     });
 });

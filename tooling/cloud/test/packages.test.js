@@ -33,8 +33,9 @@ test('looks packages up by id and refuses one the image does not carry', () => {
     assert.throws(() => packagesFor(['port:gdal']), /port:gdal/);
 });
 
-test('the config declares the chosen packages only: ports as the extensions their packages give, crates and Conan pinned in their sources\' calls', () => {
+test('the config declares the chosen packages: cpp for their headers, ports as the extensions their packages give, crates and Conan pinned in their sources\' calls', () => {
     assert.equal(configSource(['port:sqlite3', 'crate:uuid', 'crate:semver', 'conan:zlib']), [
+        "import cpp from '@crossbind/extension-cpp/crossbind.extension.js';",
         "import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';",
         "import cargo from '@crossbind/extension-cargo/crossbind.extension.js';",
         "import conan from '@crossbind/extension-conan/crossbind.extension.js';",
@@ -42,6 +43,7 @@ test('the config declares the chosen packages only: ports as the extensions thei
         'export default {',
         "    general: { name: 'playground' },",
         '    extensions: [',
+        '        cpp(),',
         '        sqlite3(),',
         '        cargo({',
         "            uuid: { version: '=1.28.0', features: ['v4'] },",
@@ -55,7 +57,8 @@ test('the config declares the chosen packages only: ports as the extensions thei
         '};',
         '',
     ].join('\n'));
-    assert.match(configSource(['port:sqlite3']), /\n {4}extensions: \[\n {8}sqlite3\(\),\n {4}\],\n/);
+    assert.match(configSource(['port:sqlite3']), /\n {4}extensions: \[\n {8}cpp\(\),\n {8}sqlite3\(\),\n {4}\],\n/);
+    assert.match(configSource(['crate:uuid']), /\n {4}extensions: \[\n {8}cargo\(\{\n/);
 });
 
 test('the config of a project with Rust of its own lists rust first, as its sources are written in it', () => {
@@ -78,26 +81,44 @@ test('the config of a project with Rust of its own lists rust first, as its sour
     assert.match(configSource([], ['native/units.rs']), /\n {4}extensions: \[\n {8}rust\(\),\n {4}\],\n/);
 });
 
-test('the config of a project without packages or Rust declares none', () => {
-    assert.equal(configSource([], ['main.js', 'native/greet.h']), "export default {\n    general: { name: 'playground' },\n    paths: { config: import.meta.url },\n};\n");
+test('the config of a project with headers of its own lists cpp, which binds them', () => {
+    assert.equal(configSource([], ['main.js', 'native/greet.h', 'native/math.rs']), [
+        "import cpp from '@crossbind/extension-cpp/crossbind.extension.js';",
+        "import rust from '@crossbind/extension-rust/crossbind.extension.js';",
+        '',
+        'export default {',
+        "    general: { name: 'playground' },",
+        '    extensions: [',
+        '        cpp(),',
+        '        rust(),',
+        '    ],',
+        '    paths: { config: import.meta.url },',
+        '};',
+        '',
+    ].join('\n'));
+});
+
+test('the config of a project with nothing to bind declares none', () => {
+    assert.equal(configSource([], ['main.js', 'native/greet.cpp']), "export default {\n    general: { name: 'playground' },\n    paths: { config: import.meta.url },\n};\n");
     assert.equal(configSource([]), "export default {\n    general: { name: 'playground' },\n    paths: { config: import.meta.url },\n};\n");
 });
 
-// The image's crossbind is this repository's, and packModules puts its conan, cargo and rust in the template's node_modules,
-// so the config a compile writes is one this loader takes.
+// The image's crossbind is this repository's, and packModules puts its cargo, conan, cpp and rust in the template's
+// node_modules, with cpp's upath, so the config a compile writes is one this loader takes.
 test('crossbind reads the crates and the Conan packages of the config as it is written', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'playground-config-'));
     try {
-        ['cargo', 'conan', 'rust'].forEach((name) => fs.cpSync(path.join(REPO_DIR, 'extensions', name), path.join(dir, 'node_modules', '@crossbind', `extension-${name}`), {
+        ['cargo', 'conan', 'cpp', 'rust'].forEach((name) => fs.cpSync(path.join(REPO_DIR, 'extensions', name), path.join(dir, 'node_modules', '@crossbind', `extension-${name}`), {
             recursive: true, filter: (source) => path.basename(source) !== 'node_modules',
         }));
+        fs.cpSync(path.join(REPO_DIR, 'extensions', 'cpp', 'node_modules', 'upath'), path.join(dir, 'node_modules', 'upath'), { recursive: true, dereference: true });
         fs.writeFileSync(path.join(dir, 'crossbind.config.mjs'), configSource(['crate:uuid', 'conan:zlib'], ['native/units.rs']));
 
         const config = await loadConfig(dir);
 
         assert.deepEqual(config.packages.cargo, { uuid: { version: '=1.28.0', features: ['v4'] } });
         assert.deepEqual(Object.keys(config.packages.conan), ['zlib']);
-        assert.deepEqual(config.extensions.filter(({ language }) => language).map(({ name }) => name), ['rust']);
+        assert.deepEqual(config.extensions.filter(({ language }) => language).map(({ name }) => name), ['cpp', 'rust']);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

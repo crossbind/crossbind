@@ -11,32 +11,36 @@ import { PACKAGES } from '../compiler/packages.js';
 
 const REPO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const CLI_DIR = path.join(REPO_DIR, 'core', 'crossbind');
-// The extensions a project's config lists: cargo and conan for its crates and its Conan packages, rust for its Rust.
-const LISTED_EXTENSIONS = Object.freeze(['cargo', 'conan', 'rust']);
+// The extensions a project's config lists: cargo and conan for its crates and its Conan packages, cpp for its C and C++
+// headers, rust for its Rust.
+const LISTED_EXTENSIONS = Object.freeze(['cargo', 'conan', 'cpp', 'rust']);
 // The lockfile and the settings it was resolved under: the overrides and the release-age policy.
 const WORKSPACE_FILES = ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml'];
 // What pnpm records of an install, with timestamps: nothing needs it, and the image hash must not move with it.
 const PNPM_STATE = ['.modules.yaml', '.pnpm-workspace-state-v1.json'];
 // The compiler image's: linux on either CPU. Without them a deploy is for the machine it runs on.
 export const IMAGE_PLATFORMS = Object.freeze(['--os', 'linux', '--cpu', 'x64', '--cpu', 'arm64']);
-// crossbind's optional dependency on the workspace's bridge-tools, which a deploy from the lockfile takes only injected.
+// cpp's optional dependency on the workspace's bridge-tools, with which it makes every bridge on a Mac.
 const BRIDGE_TOOLS = '@crossbind/bridge-tools';
 const BRIDGE_TOOLS_DIR = path.join(REPO_DIR, 'tooling', 'bridge-tools');
-const BRIDGE_TOOLS_LOCK = `    optionalDependencies:\n      '${BRIDGE_TOOLS}':\n        specifier: workspace:*\n        version: link:../../tooling/bridge-tools\n`;
 // crossbind's dependencies on its own extensions, as the integration vite, which are packages of the workspace too.
 const OWN_EXTENSION = /^@crossbind\/extension-(.+)$/;
 const CLI_IMPORTER = '\n  core/crossbind:\n';
 
-// The copy leaves bridge-tools out: the compiler image runs on Linux, where crossbind has no use for it.
-function withoutBridgeTools(workspace, cli) {
-    const lockfile = path.join(workspace, 'pnpm-lock.yaml');
-    const lock = fs.readFileSync(lockfile, 'utf8');
-    if (!lock.includes(BRIDGE_TOOLS_LOCK)) throw new Error(`crossbind: pnpm-lock.yaml lists ${BRIDGE_TOOLS} for crossbind otherwise than node-modules.mjs expects.`);
-    fs.writeFileSync(lockfile, lock.replace(BRIDGE_TOOLS_LOCK, ''));
-    const manifestFile = path.join(cli, 'package.json');
-    const { optionalDependencies, ...manifest } = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-    const optional = Object.fromEntries(Object.entries(optionalDependencies).filter(([name]) => name !== BRIDGE_TOOLS));
-    fs.writeFileSync(manifestFile, JSON.stringify(Object.keys(optional).length ? { ...manifest, optionalDependencies: optional } : manifest, null, 4));
+// What the listed extensions depend on from npm, at the version and integrity the workspace lockfile resolves for
+// each: cpp's upath. One of the workspace among them is a listed extension itself.
+function lockedDependencies(lock) {
+    return LISTED_EXTENSIONS.flatMap((name) => {
+        const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(REPO_DIR, 'extensions', name, 'package.json'), 'utf8'));
+        const start = lock.indexOf(`\n  extensions/${name}:\n`);
+        const importer = lock.slice(start, lock.indexOf('\n\n', start));
+        return Object.keys(dependencies).filter((dependency) => !OWN_EXTENSION.test(dependency)).map((dependency) => {
+            const version = importer.split(`\n      ${dependency}:\n`)[1]?.match(/^ {8}specifier: .*\n {8}version: (\S+)/)?.[1];
+            const integrity = version && lock.split(`\n  ${dependency}@${version}:\n`)[1]?.match(/^ {4}resolution: \{integrity: (\S+)\}/)?.[1];
+            if (start === -1 || !integrity) throw new Error(`crossbind: pnpm-lock.yaml resolves ${dependency} for @crossbind/extension-${name} otherwise than node-modules.mjs expects.`);
+            return { name: dependency, version, integrity };
+        });
+    });
 }
 
 // Each with its folder, and what the lockfile says of it for crossbind.
@@ -91,7 +95,6 @@ export function deployCli(target, platforms = []) {
     try {
         WORKSPACE_FILES.forEach((file) => fs.copyFileSync(path.join(REPO_DIR, file), path.join(workspace, file)));
         fs.cpSync(CLI_DIR, cli, { recursive: true, filter: (source) => path.basename(source) !== 'node_modules' });
-        withoutBridgeTools(workspace, cli);
         withoutOwnExtensions(workspace, cli, extensions);
         execCommandSync('pnpm', [
             '--silent', '--filter', 'crossbind', 'deploy', '--prod', '--frozen-lockfile', '--ignore-scripts',
@@ -108,18 +111,12 @@ export function deployCli(target, platforms = []) {
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const dependencies = Object.fromEntries(Object.entries({ ...manifest.dependencies, ...Object.fromEntries(added) }).sort(([a], [b]) => (a < b ? -1 : 1)));
     fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, dependencies }, null, 4));
-    // On a Mac crossbind makes every bridge with bridge-tools, so a deploy for this Mac takes the workspace's.
-    if (!platforms.length && process.platform === 'darwin') {
-        ['package.json', 'index.js', 'dist'].filter((entry) => fs.existsSync(path.join(BRIDGE_TOOLS_DIR, entry))).forEach((entry) => {
-            fs.cpSync(path.join(BRIDGE_TOOLS_DIR, entry), path.join(target, 'node_modules', BRIDGE_TOOLS, entry), { recursive: true });
-        });
-    }
 }
 
 // The ports among `packages` (compiler/packages.js), packed from npm at their pinned version and refused unless npm's
-// integrity is the one the catalog pins; from this repository, cargo, conan and rust, which the config lists (rust's
-// package holds embind-rs).
-export function packModules(target, packages = PACKAGES) {
+// integrity is the one the catalog pins; from this repository, cargo, conan, cpp and rust, which the config lists
+// (rust's package holds embind-rs), with what they depend on from npm as the workspace lockfile pins it.
+export function packModules(target, { packages = PACKAGES, platforms = [] } = {}) {
     const packs = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-packs-'));
     const pack = (args, cwd) => JSON.parse(execCommandSync('npm', ['pack', ...args, '--json', '--ignore-scripts', '--pack-destination', packs], { cwd, encoding: 'utf8' }))[0];
     const unpack = (tarball, name) => {
@@ -127,13 +124,14 @@ export function packModules(target, packages = PACKAGES) {
         fs.mkdirSync(dir, { recursive: true });
         execFileSync('tar', ['-xzf', path.join(packs, tarball), '-C', dir, '--strip-components=1']);
     };
+    const packPinned = ({ name, version, integrity }, pinner) => {
+        const packed = pack([`${name}@${version}`]);
+        if (packed.integrity !== integrity) throw new Error(`${name}@${version} is ${packed.integrity}; ${pinner} pins ${integrity}.`);
+        unpack(packed.filename, name);
+    };
     try {
         const tarballs = packages.flatMap(({ version, tarballs: own = [] }) => own.map((tarball) => ({ ...tarball, version })));
-        tarballs.forEach(({ name, version, integrity }) => {
-            const packed = pack([`${name}@${version}`]);
-            if (packed.integrity !== integrity) throw new Error(`${name}@${version} is ${packed.integrity}; compiler/packages.js pins ${integrity}.`);
-            unpack(packed.filename, name);
-        });
+        tarballs.forEach((tarball) => packPinned(tarball, 'compiler/packages.js'));
         // A port's config imports the configs of the ports it depends on.
         const packed = new Set(tarballs.map(({ name }) => name));
         const missing = [...packed]
@@ -141,7 +139,18 @@ export function packModules(target, packages = PACKAGES) {
             .filter((dependency) => dependency.startsWith('@crossbind/port-') && !packed.has(dependency));
         if (missing.length) throw new Error(`compiler/packages.js lacks ${[...new Set(missing)].join(', ')}, which a port it lists depends on.`);
         LISTED_EXTENSIONS.forEach((name) => unpack(pack([], path.join(REPO_DIR, 'extensions', name)).filename, `@crossbind/extension-${name}`));
+        lockedDependencies(fs.readFileSync(path.join(REPO_DIR, 'pnpm-lock.yaml'), 'utf8')).forEach((dependency) => {
+            packPinned(dependency, 'pnpm-lock.yaml');
+            const others = Object.keys(JSON.parse(fs.readFileSync(path.join(target, dependency.name, 'package.json'), 'utf8')).dependencies ?? {});
+            if (others.length) throw new Error(`crossbind: ${dependency.name} depends on ${others.join(', ')}, which node-modules.mjs installs none of.`);
+        });
     } finally {
         fs.rmSync(packs, { recursive: true, force: true });
+    }
+    // On a Mac cpp makes every bridge with bridge-tools, so the modules for this Mac take the workspace's.
+    if (!platforms.length && process.platform === 'darwin') {
+        ['package.json', 'index.js', 'dist'].filter((entry) => fs.existsSync(path.join(BRIDGE_TOOLS_DIR, entry))).forEach((entry) => {
+            fs.cpSync(path.join(BRIDGE_TOOLS_DIR, entry), path.join(target, BRIDGE_TOOLS, entry), { recursive: true });
+        });
     }
 }

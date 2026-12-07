@@ -887,6 +887,9 @@ importers:
       '@crossbind/extension-clipboard':
         specifier: workspace:^
         version: link:../../extensions/clipboard
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/extension-instance':
         specifier: workspace:^
         version: link:../../extensions/instance
@@ -903,9 +906,6 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
-      '@crossbind/extension-cpp':
-        specifier: workspace:^
-        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

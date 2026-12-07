@@ -145,15 +145,20 @@ const SOURCES = Object.freeze([
     { source: 'conan', binding: 'conan', extension: '@crossbind/extension-conan/crossbind.extension.js', value: ({ version }) => version },
 ]);
 
+const CPP = { binding: 'cpp', extension: '@crossbind/extension-cpp/crossbind.extension.js' };
 const RUST = { binding: 'rust', extension: '@crossbind/extension-rust/crossbind.extension.js' };
 // A project with Rust sources of its own, by its files' names: its config lists rust, the language they are written in.
 export const hasRustSource = (names) => names.some((name) => name.endsWith('.rs'));
+// A project with C or C++ headers of its own; it lists cpp, which binds them, as one that uses a port or a Conan
+// package does for theirs.
+export const hasHeaders = (names) => names.some((name) => /\.(?:h|hpp)$/.test(name));
 
 // The project's crossbind.config.js, written by the compiler and never sent by a visitor: a config is JavaScript the
 // build would run. The playground shows it as it is, so it reads like one a person wrote.
 export function configSource(ids, names = []) {
     const chosen = packagesFor(ids);
-    const languages = hasRustSource(names) ? [RUST] : [];
+    const bindsHeaders = hasHeaders(names) || chosen.some(({ source }) => source !== 'crate');
+    const languages = [...(bindsHeaders ? [CPP] : []), ...(hasRustSource(names) ? [RUST] : [])];
     const ports = chosen.filter(({ source }) => source === 'port');
     const sources = SOURCES.map((source) => ({ ...source, packages: chosen.filter((pkg) => pkg.source === source.source) }))
         .filter(({ packages }) => packages.length > 0);

@@ -39,7 +39,7 @@ test('the command that starts a project installs from the channel of the crossbi
     assert.equal(createCommandOf('2.0.0'), 'npm create crossbind');
 });
 
-test("a bench's tabs are the native files, headers first, then main.js, its scripts and the config, for packages or Rust", () => {
+test("a bench's tabs are the native files, headers first, then main.js, its scripts and the config, for packages, Rust or headers", () => {
     const project = {
         files: {
             'main.js': '', 'catalog.js': '', 'native/native.cpp': '', 'native/native.h': '', 'native/units.rs': '',
@@ -49,7 +49,9 @@ test("a bench's tabs are the native files, headers first, then main.js, its scri
     assert.deepEqual(filesOf(project), ['native/native.h', 'native/native.cpp', 'native/units.rs', 'main.js', 'catalog.js', CONFIG]);
     assert.deepEqual(filesOf({ ...project, packages: [] }).at(-1), CONFIG);
     const cpp = Object.fromEntries(Object.entries(project.files).filter(([name]) => !name.endsWith('.rs')));
-    assert.deepEqual(filesOf({ ...project, files: cpp, packages: [] }).at(-1), 'catalog.js');
+    assert.deepEqual(filesOf({ ...project, files: cpp, packages: [] }).at(-1), CONFIG);
+    const sources = Object.fromEntries(Object.entries(cpp).filter(([name]) => !name.endsWith('.h')));
+    assert.deepEqual(filesOf({ ...project, files: sources, packages: [] }).at(-1), 'catalog.js');
 });
 
 test("About names the preview protocols the extension takes, as its header has them", () => {
