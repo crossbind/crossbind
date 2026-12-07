@@ -84,7 +84,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'تطبيق crossbind، أو إضافة Node-API في Electron، أو ملف تنفيذي أو مكتبة لأنظمة macOS و Linux و Windows',
     'A command or a library for WASI 0.3': 'أمر أو مكتبة لمنصة WASI 0.3',
-    'From native source to every runtime.': 'من المصدر الأصلي إلى كل بيئة تشغيل.',
+    'From native source to every runtime': 'من المصدر الأصلي إلى كل بيئة تشغيل',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'يأخذ crossbind كود C++\u200e و Rust من أي مكان يوجد فيه، ويبنيه لكل هدف، ويسلّم كل منصة الصيغة التي تحمّلها.',
     'YOUR SOURCES': 'مصادرك',
@@ -120,13 +120,13 @@ export default {
     'Prebuilt per platform': 'مبنية مسبقًا لكل منصة',
     Prompts: 'المطالبات',
     'or by hand:': 'أو يدويًا:',
-    'C++ and Rust in the project you have.': 'C++\u200e و Rust في مشروعك الحالي.',
+    'C++ and Rust in the project you have': 'C++\u200e و Rust في مشروعك الحالي',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         'يمكنك إضافة crossbind() إلى إعدادات أداة البناء، ثم استيراد ملف رأس C++\u200e أو ملف Rust: يكتب crossbind طبقات الربط (binding) وأنواع TypeScript الخاصة بها، ويعيد البناء عند كل حفظ.',
     'Use my C++ code in my React app.': 'استخدم كود C++\u200e الخاص بي في تطبيق React الخاص بي.',
     'Use Rust in my JavaScript project.': 'استخدم Rust في مشروع JavaScript الخاص بي.',
     'Build tool': 'أداة البناء',
-    'C, C++ and Rust libraries, as modules.': 'مكتبات C و C++\u200e و Rust، كوحدات.',
+    'C, C++ and Rust libraries, as modules': 'مكتبات C و C++\u200e و Rust، كوحدات',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'يمكنك استيراد مكتبة منقولة (port) من crossbind، أو حزمة crate من crates.io، أو حزمة من ConanCenter مثل أي وحدة. تأتي المكتبات المنقولة مبنية مسبقًا؛ أما حزم crate والحزم الأخرى فتُبنى بسلاسل أدوات crossbind في أول بناء.',
     'Add SQLite to my app, so it works offline.': 'أضف SQLite إلى تطبيقي ليعمل دون اتصال.',
@@ -144,12 +144,12 @@ export default {
     'Running…': 'جارٍ التشغيل…',
     Run: 'تشغيل',
     'Try in Playground →': 'التجربة في حقل التجارب ←',
-    'Your web app, as a desktop and mobile app.': 'تطبيق الويب الخاص بك، كتطبيق لسطح المكتب والأجهزة المحمولة.',
+    'Your web app, as a desktop and mobile app': 'تطبيق الويب الخاص بك، كتطبيق لسطح المكتب والأجهزة المحمولة',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'تعمل الصفحة في عارض الويب (webview) الخاص بالنظام، دون Node.js أو محرك متصفح خاص بها؛ ويعمل كود C++\u200e و Rust أصليًا داخل التطبيق.',
     'Turn this web app into a desktop and mobile app.': 'حوّل تطبيق الويب هذا إلى تطبيق لسطح المكتب والأجهزة المحمولة.',
     'Add a File menu that opens a SQLite database.': 'أضف قائمة «ملف» تفتح قاعدة بيانات SQLite.',
-    'Upload to testers, release to everyone.': 'الرفع إلى المختبِرين، والإصدار للجميع.',
+    'Upload to testers, release to everyone': 'الرفع إلى المختبِرين، والإصدار للجميع',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'يبني crossbind كل تطبيق ويسلّمه إلى App Store Connect أو Google Play أو Microsoft Store أو GitHub Releases، مع صفحة المتجر التي تحتفظ بها في مشروعك. وتحدّث تطبيقات سطح المكتب نفسها بتحديثات توقّعها بنفسك.',
     'Put my web app on the App Store and Google Play.': 'انشر تطبيق الويب الخاص بي على App Store و Google Play.',
@@ -164,7 +164,7 @@ export default {
     'This page: its title, description, screenshots and changelog':
         'هذه الصفحة: العنوان والوصف ولقطات الشاشة وسجل التغييرات',
     'GitHub release': 'إصدار على GitHub',
-    'Know what your app carries.': 'معرفة ما يحمله تطبيقك.',
+    'Know what your app carries': 'معرفة ما يحمله تطبيقك',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'يسرد crossbind كل مكتبة يربطها تطبيقك، مع إصدارها وترخيصها ومصدرها: لشاشة التراخيص في التطبيق نفسه، وإشعارات التراخيص التي توزّعها معه، وقائمة SBOM.',
     'Add an open-source licenses screen to my app.': 'أضف شاشة لتراخيص المصادر المفتوحة إلى تطبيقي.',
@@ -188,7 +188,7 @@ export default {
     '{version}: yes': '{version}: نعم',
     '{version}: no': '{version}: لا',
     '{size} bytes compress to at most {bound} bytes.': 'تُضغط {size} بايت إلى {bound} بايت على الأكثر.',
-    '{count} C and C++ libraries, prebuilt for every platform.': 'مكتبات C و C++\u200e مبنية مسبقًا لكل منصة: {count}.',
+    '{count} C and C++ libraries, prebuilt for every platform': 'مكتبات C و C++\u200e مبنية مسبقًا لكل منصة: {count}',
     'Library pages →': 'صفحات المكتبات ←',
     'Loading the prebuilt module…': 'جارٍ تحميل الوحدة المبنية مسبقًا…',
     'Compiling on the playground server…': 'جارٍ التحويل البرمجي على خادم حقل التجارب…',

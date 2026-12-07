@@ -83,7 +83,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind 앱, Electron의 Node-API 애드온, 또는 macOS, Linux, Windows용 실행 파일이나 라이브러리',
     'A command or a library for WASI 0.3': 'WASI 0.3용 명령 또는 라이브러리',
-    'From native source to every runtime.': '네이티브 소스에서 모든 실행 환경까지.',
+    'From native source to every runtime': '네이티브 소스에서 모든 실행 환경까지',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind는 C++와 Rust를 어디에 있든 가져와 모든 타깃에 맞게 빌드하고, 각 플랫폼이 로드하는 형태로 전달합니다.',
     'YOUR SOURCES': '내 소스',
@@ -119,13 +119,13 @@ export default {
     'Prebuilt per platform': '플랫폼별로 미리 빌드',
     Prompts: '프롬프트',
     'or by hand:': '또는 직접:',
-    'C++ and Rust in the project you have.': '기존 프로젝트 안의 C++와 Rust.',
+    'C++ and Rust in the project you have': '기존 프로젝트 안의 C++와 Rust',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         '빌드 도구 설정에 crossbind()를 추가한 다음 C++ 헤더 파일이나 Rust 파일을 가져오면, crossbind가 바인딩과 그 TypeScript 타입을 작성하고 저장할 때마다 다시 빌드합니다.',
     'Use my C++ code in my React app.': '내 React 앱에서 내 C++ 코드를 쓰게 해 줘.',
     'Use Rust in my JavaScript project.': '내 JavaScript 프로젝트에서 Rust를 쓰게 해 줘.',
     'Build tool': '빌드 도구',
-    'C, C++ and Rust libraries, as modules.': '모듈로 쓰는 C, C++, Rust 라이브러리.',
+    'C, C++ and Rust libraries, as modules': '모듈로 쓰는 C, C++, Rust 라이브러리',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'crossbind 포트, crates.io의 크레이트, ConanCenter의 패키지를 다른 모듈처럼 가져옵니다. 포트는 미리 빌드되어 제공되고, 크레이트와 패키지는 첫 빌드 때 crossbind의 툴체인으로 빌드됩니다.',
     'Add SQLite to my app, so it works offline.': '내 앱에 SQLite를 추가해서 오프라인에서도 동작하게 해 줘.',
@@ -137,12 +137,12 @@ export default {
     'Running…': '실행 중…',
     Run: '실행',
     'Try in Playground →': '플레이그라운드에서 해 보기 →',
-    'Your web app, as a desktop and mobile app.': '웹 앱을 데스크톱 앱과 모바일 앱으로.',
+    'Your web app, as a desktop and mobile app': '웹 앱을 데스크톱 앱과 모바일 앱으로',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         '페이지는 자체 Node.js나 브라우저 엔진 없이 시스템 웹뷰에서 실행되고, C++와 Rust 코드는 앱 안에서 네이티브로 실행됩니다.',
     'Turn this web app into a desktop and mobile app.': '이 웹 앱을 데스크톱 앱과 모바일 앱으로 바꿔 줘.',
     'Add a File menu that opens a SQLite database.': 'SQLite 데이터베이스를 여는 파일 메뉴를 추가해 줘.',
-    'Upload to testers, release to everyone.': '테스터에게 업로드, 모두에게 출시.',
+    'Upload to testers, release to everyone': '테스터에게 업로드, 모두에게 출시',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind는 각 앱을 빌드해 프로젝트에 보관한 스토어 페이지와 함께 App Store Connect, Google Play, Microsoft Store 또는 GitHub Releases에 전달합니다. 데스크톱 앱은 직접 서명한 업데이트로 스스로 업데이트됩니다.',
     'Put my web app on the App Store and Google Play.': '내 웹 앱을 App Store와 Google Play에 올려 줘.',
@@ -155,7 +155,7 @@ export default {
     'To everyone, a tenth of the users first': '모두에게, 먼저 사용자의 10분의 1에게',
     'This page: its title, description, screenshots and changelog': '이 페이지: 제목, 설명, 스크린샷, 변경 로그',
     'GitHub release': 'GitHub 릴리스',
-    'Know what your app carries.': '앱에 무엇이 들어 있는지 알 수 있습니다.',
+    'Know what your app carries': '앱에 무엇이 들어 있는지 알 수 있습니다',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind는 앱이 링크하는 모든 라이브러리를 버전, 라이선스, 출처와 함께 나열합니다. 앱 자체의 라이선스 화면, 함께 배포하는 라이선스 고지, SBOM에 쓰입니다.',
     'Add an open-source licenses screen to my app.': '내 앱에 오픈 소스 라이선스 화면을 추가해 줘.',
@@ -179,7 +179,7 @@ export default {
     '{version}: yes': '{version}: 예',
     '{version}: no': '{version}: 아니요',
     '{size} bytes compress to at most {bound} bytes.': '{size}바이트는 최대 {bound}바이트로 압축됩니다.',
-    '{count} C and C++ libraries, prebuilt for every platform.': '모든 플랫폼용으로 미리 빌드된 C 및 C++ 라이브러리 {count}개.',
+    '{count} C and C++ libraries, prebuilt for every platform': '모든 플랫폼용으로 미리 빌드된 C 및 C++ 라이브러리 {count}개',
     'Library pages →': '라이브러리 페이지 →',
     'Loading the prebuilt module…': '미리 빌드된 모듈을 불러오는 중…',
     'Compiling on the playground server…': '플레이그라운드 서버에서 컴파일하는 중…',

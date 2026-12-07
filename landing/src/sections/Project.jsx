@@ -303,7 +303,7 @@ export default function Project({ tokens }) {
         <PromptShowcase
             tokens={tokens}
             id="project"
-            title={msg('C++ and Rust in the project you have.')}
+            title={msg('C++ and Rust in the project you have')}
             lede={msg('Add crossbind() to your build tool\'s config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.')}
             prompts={[
                 {

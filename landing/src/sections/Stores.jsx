@@ -277,7 +277,7 @@ export default function Stores({ tokens }) {
         <PromptShowcase
             tokens={tokens}
             id="stores"
-            title={msg('Upload to testers, release to everyone.')}
+            title={msg('Upload to testers, release to everyone')}
             lede={msg('crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.')}
             prompts={[
                 {

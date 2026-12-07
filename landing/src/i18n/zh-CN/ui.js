@@ -82,7 +82,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind 应用、Electron 中的 Node-API 插件，或面向 macOS、Linux 和 Windows 的可执行文件或库',
     'A command or a library for WASI 0.3': '面向 WASI 0.3 的命令或库',
-    'From native source to every runtime.': '从原生源码到每个运行环境。',
+    'From native source to every runtime': '从原生源码到每个运行环境',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind 从 C++ 和 Rust 所在的任何位置获取代码，为每个目标构建，并把每个平台要加载的内容交给它。',
     'YOUR SOURCES': '你的源码',
@@ -118,13 +118,13 @@ export default {
     'Prebuilt per platform': '按平台预编译',
     Prompts: '提示词',
     'or by hand:': '或者手动：',
-    'C++ and Rust in the project you have.': '在现有项目中使用 C++ 和 Rust。',
+    'C++ and Rust in the project you have': '在现有项目中使用 C++ 和 Rust',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         '在构建工具的配置中加入 crossbind()，然后导入一个 C++ 头文件或 Rust 文件：crossbind 会编写绑定及其 TypeScript 类型，并在你保存时重新构建。',
     'Use my C++ code in my React app.': '在我的 React 应用中使用我的 C++ 代码。',
     'Use Rust in my JavaScript project.': '在我的 JavaScript 项目中使用 Rust。',
     'Build tool': '构建工具',
-    'C, C++ and Rust libraries, as modules.': 'C、C++ 和 Rust 库，以模块的形式使用。',
+    'C, C++ and Rust libraries, as modules': 'C、C++ 和 Rust 库，以模块的形式使用',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         '像导入任何模块一样，导入 crossbind 的 port、crates.io 上的 crate 或 ConanCenter 上的包。port 是预编译的；crate 和包会在你首次构建时用 crossbind 的工具链构建。',
     'Add SQLite to my app, so it works offline.': '把 SQLite 加入我的应用，让它可以离线运行。',
@@ -136,12 +136,12 @@ export default {
     'Running…': '运行中…',
     Run: '运行',
     'Try in Playground →': '在演练场中运行 →',
-    'Your web app, as a desktop and mobile app.': '你的 Web 应用，变成桌面和移动应用。',
+    'Your web app, as a desktop and mobile app': '你的 Web 应用，变成桌面和移动应用',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         '页面运行在系统的 webview 中，不自带 Node.js 或浏览器引擎；你的 C++ 和 Rust 在应用内以原生方式运行。',
     'Turn this web app into a desktop and mobile app.': '把这个 Web 应用变成桌面和移动应用。',
     'Add a File menu that opens a SQLite database.': '添加一个能打开 SQLite 数据库的“文件”菜单。',
-    'Upload to testers, release to everyone.': '上传给测试人员，发布给所有人。',
+    'Upload to testers, release to everyone': '上传给测试人员，发布给所有人',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind 构建每个应用，并连同你保存在项目中的商店页面，一起交给 App Store Connect、Google Play、Microsoft Store 或 GitHub Releases。桌面应用会通过你签名的更新自行更新。',
     'Put my web app on the App Store and Google Play.': '把我的 Web 应用发布到 App Store 和 Google Play。',
@@ -154,7 +154,7 @@ export default {
     'To everyone, a tenth of the users first': '发给所有人，先发给十分之一的用户',
     'This page: its title, description, screenshots and changelog': '这个页面：标题、描述、屏幕截图和更新日志',
     'GitHub release': 'GitHub Release',
-    'Know what your app carries.': '了解你的应用包含什么。',
+    'Know what your app carries': '了解你的应用包含什么',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind 会列出你的应用链接的每个库，以及它的版本、许可证和来源：用于应用自己的许可证页面、你随应用分发的许可声明，以及 SBOM。',
     'Add an open-source licenses screen to my app.': '为我的应用添加一个开源许可证页面。',
@@ -178,7 +178,7 @@ export default {
     '{version}: yes': '{version}：是',
     '{version}: no': '{version}：否',
     '{size} bytes compress to at most {bound} bytes.': '{size} 字节最多压缩为 {bound} 字节。',
-    '{count} C and C++ libraries, prebuilt for every platform.': '{count} 个 C 和 C++ 库，已为每个平台预编译。',
+    '{count} C and C++ libraries, prebuilt for every platform': '{count} 个 C 和 C++ 库，已为每个平台预编译',
     'Library pages →': '库页面 →',
     'Loading the prebuilt module…': '正在加载预编译模块…',
     'Compiling on the playground server…': '正在演练场服务器上编译…',

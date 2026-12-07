@@ -161,7 +161,7 @@ export const RUNTIMES = [
 // host's Xcode, the rest in the pinned Docker images. A row links to the page that explains it:
 // `guide` (+ `anchor`) as for FEATURES below, or `href`. Rows the site has no page for stay plain.
 export const PLATFORM_MAP = {
-    title: msg('From native source to every runtime.'),
+    title: msg('From native source to every runtime'),
     lede: msg('crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.'),
     sources: {
         label: msg('YOUR SOURCES'),

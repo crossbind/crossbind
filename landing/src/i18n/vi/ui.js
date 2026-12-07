@@ -85,7 +85,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Ứng dụng crossbind, addon Node-API trong Electron hoặc file thực thi hay thư viện cho macOS, Linux và Windows',
     'A command or a library for WASI 0.3': 'Chương trình CLI hoặc thư viện cho WASI 0.3',
-    'From native source to every runtime.': 'Từ mã nguồn native đến mọi runtime.',
+    'From native source to every runtime': 'Từ mã nguồn native đến mọi runtime',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind lấy C++ và Rust từ bất cứ nơi nào chúng nằm, build chúng cho mọi target và trao cho mỗi nền tảng đúng định dạng mà nền tảng đó tải.',
     'YOUR SOURCES': 'NGUỒN CỦA BẠN',
@@ -121,13 +121,13 @@ export default {
     'Prebuilt per platform': 'Build sẵn cho từng nền tảng',
     Prompts: 'Prompt',
     'or by hand:': 'hoặc làm thủ công:',
-    'C++ and Rust in the project you have.': 'C++ và Rust trong dự án bạn đang có.',
+    'C++ and Rust in the project you have': 'C++ và Rust trong dự án bạn đang có',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         'Thêm crossbind() vào cấu hình của công cụ build, rồi import một file header C++ hoặc một file Rust: crossbind viết binding cùng kiểu TypeScript của chúng, và build lại mỗi khi bạn lưu.',
     'Use my C++ code in my React app.': 'Dùng code C++ của tôi trong ứng dụng React của tôi.',
     'Use Rust in my JavaScript project.': 'Dùng Rust trong dự án JavaScript của tôi.',
     'Build tool': 'Công cụ build',
-    'C, C++ and Rust libraries, as modules.': 'Thư viện C, C++ và Rust, dưới dạng module.',
+    'C, C++ and Rust libraries, as modules': 'Thư viện C, C++ và Rust, dưới dạng module',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'Import một port crossbind, một crate từ crates.io hoặc một package từ ConanCenter như mọi module khác. Port được build sẵn; crate và package được build bằng toolchain của crossbind trong lần build đầu tiên của bạn.',
     'Add SQLite to my app, so it works offline.':
@@ -140,12 +140,12 @@ export default {
     'Running…': 'Đang chạy…',
     Run: 'Chạy',
     'Try in Playground →': 'Thử trong Playground →',
-    'Your web app, as a desktop and mobile app.': 'Ứng dụng web của bạn, thành ứng dụng desktop và di động.',
+    'Your web app, as a desktop and mobile app': 'Ứng dụng web của bạn, thành ứng dụng desktop và di động',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'Trang chạy trong webview của hệ thống, không kèm Node.js hay engine trình duyệt riêng; code C++ và Rust của bạn chạy native bên trong ứng dụng.',
     'Turn this web app into a desktop and mobile app.': 'Biến ứng dụng web này thành ứng dụng desktop và di động.',
     'Add a File menu that opens a SQLite database.': 'Thêm menu Tệp để mở một cơ sở dữ liệu SQLite.',
-    'Upload to testers, release to everyone.': 'Tải lên cho người kiểm thử, phát hành cho mọi người.',
+    'Upload to testers, release to everyone': 'Tải lên cho người kiểm thử, phát hành cho mọi người',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind build từng ứng dụng và chuyển nó đến App Store Connect, Google Play, Microsoft Store hoặc GitHub Releases, cùng với trang cửa hàng mà bạn lưu trong dự án. Ứng dụng desktop tự cập nhật, bằng các bản cập nhật do bạn ký.',
     'Put my web app on the App Store and Google Play.': 'Đưa ứng dụng web của tôi lên App Store và Google Play.',
@@ -160,7 +160,7 @@ export default {
     'This page: its title, description, screenshots and changelog':
         'Trang này: tiêu đề, mô tả, ảnh chụp màn hình và nhật ký thay đổi',
     'GitHub release': 'Bản phát hành GitHub',
-    'Know what your app carries.': 'Biết ứng dụng của bạn mang theo những gì.',
+    'Know what your app carries': 'Biết ứng dụng của bạn mang theo những gì',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind liệt kê mọi thư viện mà ứng dụng của bạn liên kết, kèm phiên bản, giấy phép và nguồn của nó: cho màn hình giấy phép của chính ứng dụng, các thông báo giấy phép bạn phát hành kèm và một SBOM.',
     'Add an open-source licenses screen to my app.': 'Thêm màn hình giấy phép mã nguồn mở vào ứng dụng của tôi.',
@@ -184,8 +184,8 @@ export default {
     '{version}: yes': '{version}: có',
     '{version}: no': '{version}: không',
     '{size} bytes compress to at most {bound} bytes.': '{size} byte nén lại còn tối đa {bound} byte.',
-    '{count} C and C++ libraries, prebuilt for every platform.':
-        '{count} thư viện C và C++, build sẵn cho mọi nền tảng.',
+    '{count} C and C++ libraries, prebuilt for every platform':
+        '{count} thư viện C và C++, build sẵn cho mọi nền tảng',
     'Library pages →': 'Trang thư viện →',
     'Loading the prebuilt module…': 'Đang tải module build sẵn…',
     'Compiling on the playground server…': 'Đang biên dịch trên máy chủ Playground…',
