@@ -97,7 +97,7 @@ pnpm test:watch           # watch mode
 pnpm test:coverage        # coverage report
 ```
 
-`pnpm install` points git at the repository's hooks in `.githooks/`. A commit is refused while it adds a `node:path` call to `core/crossbind/test`: those tests also run on Windows, so build their paths with `upath`. A push runs the unit tests of each package it changes since `origin/main` and of each package that depends on one, on the work tree, and is not sent while one fails.
+`pnpm install` points git at the repository's hooks in `.githooks/`. A commit is refused while it adds a `node:path` call to `core/crossbind/test`: those tests also run on Windows, so build their paths with `upath`. A push runs the unit tests of every package whose tests a workflow runs, on the work tree, and is not sent while one fails: a package's tests also read others by path, which no manifest names, so what a change breaks cannot be told from the packages it changes.
 
 Test files live in `core/crossbind/test/*.test.js`. Aim for AAA structure (Arrange / Act / Assert) and synthetic inputs only — no production data, no real network.
 

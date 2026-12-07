@@ -98,16 +98,6 @@ test('a push of a commit the work tree has not checked out is refused, as its te
     assert.match(run.stderr, /has not checked out refs\/heads\/other: push it from its own worktree/);
 });
 
-test('a push is refused while origin/main is unknown, as what it changes is', (t) => {
-    const repo = scratchRepo(t);
-    const head = repo.git('rev-parse', 'HEAD');
-
-    const run = repo.hook('pre-push.mjs', ['origin', 'url'], `refs/heads/main ${head} refs/heads/main ${ZERO}\n`);
-
-    assert.equal(run.status, 1);
-    assert.match(run.stderr, /refs\/remotes\/origin\/main is unknown here.*git fetch origin main/);
-});
-
 test('a push that deletes a branch alone runs nothing', (t) => {
     const repo = scratchRepo(t);
 
