@@ -5,8 +5,8 @@ export default {
         'Program penyiapan Windows, yang dipakai aplikasi Windows untuk memperbarui dirinya.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     Use: 'Penggunaan',
     "A Windows build writes a `-setup.exe` named after the app beside its folder. It installs the app for the current user, with a Start menu shortcut, its URL schemes and file types, and an uninstaller; Settings lists the app with `package.json`'s `author` as its publisher. With a signing key in the environment, the setup program and its uninstaller are signed. A Windows app that lists `updater()` updates itself from it.":
         'Build Windows menulis `-setup.exe` yang dinamai sesuai aplikasi di samping foldernya. Program ini menginstal aplikasi untuk pengguna saat ini, dengan pintasan menu Start, skema URL dan jenis filenya, serta program penghapus instalasi; Pengaturan mencantumkan aplikasi dengan `author` dari `package.json` sebagai penerbitnya. Dengan kunci penandatanganan di lingkungan, program penyiapan dan program penghapus instalasinya ditandatangani. Aplikasi Windows yang mencantumkan `updater()` memperbarui dirinya dari program ini.',
@@ -17,6 +17,6 @@ export default {
     'Replace or leave out': 'Mengganti atau mengecualikan',
     "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "Ekstensi bernama `nsis` yang menyediakan penginstal menggantikan ekstensi ini, dan `without: ['nsis']` di `crossbind.config.js` mengecualikannya. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) menjelaskan apa yang disediakan sebuah penginstal.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) berisi semua penginstal, dan `app.installers` menyebutkan penginstal yang dijalankan build, seperti `['dmg']`.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) berisi semua penginstal, dan `app({ installers })` menyebutkan penginstal yang dijalankan build, seperti `['dmg']`.",
 };

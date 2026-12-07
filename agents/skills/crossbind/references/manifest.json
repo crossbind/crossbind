@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "eeb8adcaeeb87a065b3058b1ff883cc24a051cdcde60f8365edc65cccf9f3fb7"
+      "sha256": "ade0eafdab94b581c307fc63223f8101e20ef880f9da0f8bdeef878491f0a91b"
     },
     {
       "source": "docs/api/build-state.md",
@@ -49,12 +49,12 @@
     {
       "source": "docs/api/crossbind-config.md",
       "output": "api/crossbind-config.md",
-      "sha256": "245329354c980fef28652c73c9880961ed7f97f8b3145da348a993faa692ad22"
+      "sha256": "ae1f29675ced8c2fd7579111594da4ec27747cb7bb6afb52d7de01366cee8b12"
     },
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "340fc2f4039ed637e8cd4be4075faea82d382751ae27017a968f2f0b282bccc3"
+      "sha256": "d719f0ee37786c3e437da53dd61678a6527c7d94b24656adf607855d48a32ece"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -119,7 +119,7 @@
     {
       "source": "docs/playbooks/integration/README.md",
       "output": "integration/README.md",
-      "sha256": "76a809095a7474321702c0c6814940d0e645bd339a82cdb45c6cb3cbf84c3b78"
+      "sha256": "8dbae48328c14d5ebca021faf3c7c1155e0d0d2092ebef287865e283309d9522"
     },
     {
       "source": "docs/playbooks/integration/cloudflare-worker.md",
@@ -129,12 +129,12 @@
     {
       "source": "docs/playbooks/integration/desktop-app.md",
       "output": "integration/desktop-app.md",
-      "sha256": "4647975567271e4ebf0ae0ddf77384fd7635dc293af9b0e5da9de766291ee694"
+      "sha256": "4b0d83d88ae9f44064ded12444dcc90aef934c958f137f34ab460b9b4aa24588"
     },
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",
       "output": "integration/esbuild-bun.md",
-      "sha256": "44a133c5ba14ffe99a4374a8b2e96c6ca380c530e601a87475ea868f76d1061e"
+      "sha256": "14d1f7dc4bba3320c6cf22d911bb02b4a3a6f84cb7e95d06e64de71a511c5267"
     },
     {
       "source": "docs/playbooks/integration/nextjs.md",

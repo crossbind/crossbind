@@ -5,8 +5,8 @@ export default {
         'Nơi lưu file tải về của trang, có hỏi trên macOS, iOS và Android và lưu vào Downloads trên Linux.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     'What it does': 'Chức năng',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Một lần tải về mà trang bắt đầu, như một liên kết có thuộc tính `download`, sẽ hỏi nơi lưu: trong bảng lưu file trên macOS, trong bảng xuất của hệ thống trên iOS và trong trình chọn nơi lưu trên Android. Trên Linux, file vào thư mục Downloads của người dùng.',

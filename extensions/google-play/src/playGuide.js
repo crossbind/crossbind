@@ -70,7 +70,7 @@ export function playGuide(api) {
     const id = api.config.app.id;
     const steps = [
         id === undefined
-            ? { text: 'Set app.id in crossbind.config.js, as com.example.myapp, which Play keeps for good as the package name; then create the app in Play Console with it, as Play\'s API makes none.', url: PLAY_CONSOLE }
+            ? { text: 'Set app({ id }) in crossbind.config.js, as com.example.myapp, which Play keeps for good as the package name; then create the app in Play Console with it, as Play\'s API makes none.', url: PLAY_CONSOLE }
             : { text: `Create the app, with ${id} as its package name, as Play's API makes none.`, url: PLAY_CONSOLE },
         { text: `Policy and programs › App content › Privacy policy: ${settings.privacyUrl ?? `the policy's URL, which ${file('store.json.privacyUrl')} would name here`}.` },
         { text: 'Policy and programs › App content: answer App access, Ads, Content rating (the IARC questionnaire), Target audience and content, and each other declaration Play lists for the app.' },

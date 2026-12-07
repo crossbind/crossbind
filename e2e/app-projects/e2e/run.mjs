@@ -7,8 +7,8 @@ import { request } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { defaultRouteAddress } from 'crossbind/src/utils/previewAddress.js';
-import { previewRefusal } from 'crossbind/src/utils/previewModule.js';
+import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewAddress.js';
+import { previewRefusal } from '@crossbind/extension-app/src/utils/previewModule.js';
 import config from '../crossbind.config.mjs';
 import {
     ACCOUNTS, CLI_TOKEN, COMPILED, gateToken, newId, newKey, sessionAnswer, standInCloud, standInSource,
@@ -26,6 +26,8 @@ import { serveEndpoint } from './endpoint.mjs';
 import {
     CLOUD, CLOUD_PORT, ENDPOINT_PORT, SNAPSHOTS_PORT,
 } from './steps.mjs';
+// The app's settings, as its app({ … }) gives them.
+const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 
 // The fixture's app, which `pnpm build` made, opens the previews of made-up accounts as the crossbind app does, against
 // a stand-in for crossbind cloud (cloud.mjs): crossbind app preview runs e2e/app-preview, on Linux --cloud first uploads
@@ -65,7 +67,7 @@ const HOOKS = 'e2e-hooks.';
 // What a preview refuses through the project's crossbind/app, one of each kind: a function that belongs to the built
 // app, one that would end the preview, one of a name refused whole, a file dialog, and a notification.
 const MODULE_REFUSED = ['app.paths', 'app.quit', 'shell.openPath', 'windows.set', 'dialog.open', 'notification.show'];
-// The runtime permissions the fixture's app.permissions gives an Android app, which a run before left given.
+// The runtime permissions the fixture's app({ permissions }) gives an Android app, which a run before left given.
 const ANDROID_PERMISSIONS = ['CAMERA', 'RECORD_AUDIO', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'];
 const PLATFORMS = { darwin: 'macos', linux: 'linux', win32: 'windows' };
 const WORDS = {
@@ -249,9 +251,9 @@ async function launch(args = []) {
     if (platform) {
         const built = `${root}/dist/${name}-${platform}`;
         if (!existsSync(built)) missing(built);
-        const { default: openInSimulator, buildForSimulator } = await import('crossbind/src/actions/iosSimulator.js');
-        const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
-        const { default: openOnDevice, adbPath } = await import('crossbind/src/actions/androidDevice.js');
+        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
+        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
+        const { default: openOnDevice, adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
         if (platform === 'android') {
             adb = adbPath();
             for (const port of [ENDPOINT_PORT, CLOUD_PORT, SNAPSHOTS_PORT]) execFileSync(adbPath(), ['reverse', `tcp:${port}`, `tcp:${port}`]);
@@ -303,7 +305,7 @@ async function handLink(session) {
         await valueOf('the link handed as iOS hands one', { do: 'handLink', url });
         return;
     }
-    const { adbPath } = await import('crossbind/src/actions/androidDevice.js');
+    const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
     execFileSync(adbPath(), ['shell', `am start -W -a android.intent.action.VIEW -p ${applicationIdOf(builtForDevice)} -d '${url}'`]);
 }
 
@@ -722,7 +724,7 @@ const filesBelow = (folder, under = '') => readdirSync(join(folder, under))
 // config lists, so that one a helper or a table registers is among them. A registration whose name is neither a
 // literal nor a plain name, which this reading would miss, stops the run.
 function functionNames() {
-    const host = dirname(createRequire(join(root, 'package.json')).resolve('@crossbind/core-app-host/package.json'));
+    const host = dirname(createRequire(join(root, 'package.json')).resolve('@crossbind/extension-app/package.json'));
     const fromHost = createRequire(join(host, 'package.json'));
     const own = Object.keys(JSON.parse(readFileSync(join(host, 'package.json'), 'utf8')).dependencies ?? {})
         .filter((name) => name.startsWith('@crossbind/extension-'))
@@ -858,7 +860,7 @@ async function returnToFront() {
         return true;
     }
     if (platform === 'android') {
-        const { adbPath } = await import('crossbind/src/actions/androidDevice.js');
+        const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
         execFileSync(adbPath(), ['shell', 'input', 'keyevent', 'KEYCODE_HOME']);
         await new Promise((done) => { setTimeout(done, 2000); });
         // monkey takes a device with no system keys of its own, as the arm64 twin of CI's image, only with no share of
@@ -1097,7 +1099,7 @@ async function flow() {
     expect(holdsNone(ownStorage, 'first') && holdsNone(ownStorage, 'second'), `the app's own page saw ${JSON.stringify(ownStorage)}`);
 
     // 5, the consent: what a project's user is asked before its page uses the camera, the microphone or the location.
-    const { adbPath } = await import('crossbind/src/actions/androidDevice.js');
+    const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
     const consents = await checkConsents({
         platform: devicePlatform,
         endpoint,
@@ -1112,7 +1114,7 @@ async function flow() {
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
         appPid: () => opened.child.pid,
-        appTitle: config.app.name,
+        appTitle: appSettings.name,
     });
 
     // 8: what shows that a preview is one, and what leaves it.
@@ -1134,7 +1136,7 @@ async function flow() {
         inPage,
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
-        appTitle: config.app.name,
+        appTitle: appSettings.name,
         accountName: ACCOUNTS.main.name,
         signedOutWords: WORDS.signedOut,
     });
@@ -1149,7 +1151,7 @@ async function flow() {
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
         appPid: () => opened.child.pid,
-        appTitle: config.app.name,
+        appTitle: appSettings.name,
     });
     // What the preview's menu and the app's page clear of what a project keeps, and what Settings calls.
     const clearing = await checkClearing({
@@ -1167,7 +1169,7 @@ async function flow() {
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
         appPid: () => opened.child.pid,
-        appTitle: config.app.name,
+        appTitle: appSettings.name,
         accountName: ACCOUNTS.main.name,
     });
     // A file input's picker closes as its page goes, where the host shows it.
@@ -1194,7 +1196,7 @@ async function flow() {
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
         appPid: () => opened.child.pid,
-        appTitle: config.app.name,
+        appTitle: appSettings.name,
     });
     // Android's Back taken by the app's own page with back.take; elsewhere what it gives with no Back to take.
     const taken = await checkTaken({

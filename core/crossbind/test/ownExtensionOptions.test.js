@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 const { state } = vi.hoisted(() => ({ state: { config: {}, targets: [] } }));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 
-const { default: extensionsInApp } = await import('../src/actions/extensionsInApp.js');
+const { default: extensionsInApp } = await import('../../../extensions/app/src/actions/extensionsInApp.js');
 const { listedOwn } = await import('./ownTools.js');
 
 const config = (app = {}, version = '1.2.3') => ({ general: { name: 'demo-app' }, app, package: { version } });
@@ -50,7 +50,7 @@ describe("the options crossbind's own extensions take from the app's config", ()
         expect(hostExtensionOptions(extended, 'win32')).toHaveProperty('instance');
     });
 
-    test('give the links, which hand the page the links of app.urlSchemes, to an app that lists any, on every platform', () => {
+    test('give the links, which hand the page the links of app({ urlSchemes }), to an app that lists any, on every platform', () => {
         ['darwin', 'linux', 'win32', 'ios', 'android'].forEach((platform) => {
             expect(hostExtensionOptions(config({ urlSchemes: ['myapp'] }), platform).links).toEqual({});
         });
@@ -60,7 +60,7 @@ describe("the options crossbind's own extensions take from the app's config", ()
         expect(hostExtensionOptions(extended, 'ios')).not.toHaveProperty('links');
     });
 
-    test("give a phone's links the https links of app.links as well, which a desktop's system hands no app", () => {
+    test("give a phone's links the https links of app({ links }) as well, which a desktop's system hands no app", () => {
         ['ios', 'android'].forEach((platform) => expect(hostExtensionOptions(config({ links: ['example.com'] }), platform).links).toEqual({}));
         ['darwin', 'linux', 'win32'].forEach((platform) => expect(hostExtensionOptions(config({ links: ['example.com'] }), platform)).not.toHaveProperty('links'));
         const extended = { ...config(), extensions: [{ name: 'invites', app: { links: ['example.com/invite'] } }] };
@@ -77,7 +77,7 @@ describe("the options crossbind's own extensions take from the app's config", ()
         expect(hostExtensionOptions(config(), 'linux')).not.toHaveProperty('files');
     });
 
-    test("give a macOS app whose app.permissions lists the location the page's location, which WKWebView gives a macOS page none of", () => {
+    test("give a macOS app whose app({ permissions }) lists the location the page's location, which WKWebView gives a macOS page none of", () => {
         const located = config({ permissions: { location: 'To show where you are' } });
         expect(hostExtensionOptions(located, 'darwin')['page-location']).toEqual({});
         ['ios', 'linux', 'win32', 'android'].forEach((platform) => expect(hostExtensionOptions(located, platform)).not.toHaveProperty('page-location'));
@@ -207,10 +207,10 @@ describe('without', () => {
 
     test('stops the build on a key of the app the one it leaves out reads, as nothing would honor it', () => {
         expect(() => namesIn(leaving(['links'], { urlSchemes: ['myapp'] }), 'ios'))
-            .toThrow('crossbind: without leaves out links, which app.urlSchemes in crossbind.config.js needs: remove one of them.');
-        expect(() => namesIn(leaving(['page-location'], { permissions: { location: 'To map' } }), 'darwin')).toThrow('which app.permissions.location in crossbind.config.js needs');
+            .toThrow('crossbind: without leaves out links, which app({ urlSchemes }) in crossbind.config.js needs: remove one of them.');
+        expect(() => namesIn(leaving(['page-location'], { permissions: { location: 'To map' } }), 'darwin')).toThrow('which app({ permissions: { location } }) in crossbind.config.js needs');
         expect(namesIn(leaving(['page-location'], { permissions: { camera: 'To scan' } }), 'darwin')).not.toContain('page-location');
-        expect(() => namesIn(leaving(['page-permissions'], { permissions: { camera: 'To scan' } }), 'linux')).toThrow('which app.permissions in crossbind.config.js needs');
+        expect(() => namesIn(leaving(['page-permissions'], { permissions: { camera: 'To scan' } }), 'linux')).toThrow('which app({ permissions }) in crossbind.config.js needs');
     });
 
     test('takes an option that asks for nothing beside the one that reads it', () => {

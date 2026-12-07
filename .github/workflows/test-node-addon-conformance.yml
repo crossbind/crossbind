@@ -9,7 +9,7 @@ on:
             - core/embind-jsi/**
             - core/embind-napi/**
             - e2e/embind-rust-demo/**
-            - core/app-host/**
+            - extensions/app/**
             - extensions/**
             - e2e/backend-nodejs-native/**
             - e2e/desktop-app/**
@@ -35,7 +35,7 @@ on:
             - core/embind-jsi/**
             - core/embind-napi/**
             - e2e/embind-rust-demo/**
-            - core/app-host/**
+            - extensions/app/**
             - extensions/**
             - e2e/backend-nodejs-native/**
             - e2e/desktop-app/**
@@ -210,11 +210,11 @@ jobs:
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
-                  key: hermes-${{ runner.os }}-${{ hashFiles('core/crossbind/src/utils/hermes.js') }}
+                  key: hermes-${{ runner.os }}-${{ hashFiles('extensions/app/src/utils/hermes.js') }}
             - name: Fetch Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               timeout-minutes: 15
-              run: node --input-type=module -e "await (await import('./core/crossbind/src/utils/hermes.js')).default()"
+              run: node --input-type=module -e "await (await import('./extensions/app/src/utils/hermes.js')).default()"
             - name: Save Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -313,11 +313,11 @@ jobs:
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
-                  key: hermes-${{ runner.os }}-${{ hashFiles('core/crossbind/src/utils/hermes.js') }}
+                  key: hermes-${{ runner.os }}-${{ hashFiles('extensions/app/src/utils/hermes.js') }}
             - name: Fetch Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               timeout-minutes: 15
-              run: node --input-type=module -e "await (await import('./core/crossbind/src/utils/hermes.js')).default()"
+              run: node --input-type=module -e "await (await import('./extensions/app/src/utils/hermes.js')).default()"
             - name: Save Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -403,11 +403,11 @@ jobs:
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.crossbind/cache/hermes
-                  key: hermes-${{ runner.os }}-${{ hashFiles('core/crossbind/src/utils/hermes.js') }}
+                  key: hermes-${{ runner.os }}-${{ hashFiles('extensions/app/src/utils/hermes.js') }}
             - name: Fetch Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               timeout-minutes: 15
-              run: node --input-type=module -e "await (await import('./core/crossbind/src/utils/hermes.js')).default()"
+              run: node --input-type=module -e "await (await import('./extensions/app/src/utils/hermes.js')).default()"
             - name: Save Hermes
               if: steps.hermes.outputs.cache-hit != 'true'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

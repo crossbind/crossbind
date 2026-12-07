@@ -8,11 +8,11 @@ import { findSitePage } from '../src/site-pages.js';
 const ROOT = new URL('../../', import.meta.url);
 const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
 const CONTRACT = read('docs/api/extensions.md');
-const NATIVE_API = read('core/app-host/cpp/include/crossbind/extension.h');
+const NATIVE_API = read('extensions/app/cpp/include/crossbind/extension.h');
 const manifestOf = (name) => JSON.parse(read(`extensions/${name}/package.json`));
 const dependenciesOf = (folder) => Object.keys(JSON.parse(read(`${folder}/package.json`)).dependencies);
 // What an app has by having the host, and what every project has by having crossbind.
-const broughtDependencies = [...dependenciesOf('core/app-host'), ...dependenciesOf('core/crossbind')];
+const broughtDependencies = [...dependenciesOf('extensions/app'), ...dependenciesOf('core/crossbind')];
 // The extensions npm has: a private one is in no catalog, and a package with no crossbind.extension.js is no extension.
 const PACKAGES = readdirSync(new URL('extensions/', ROOT))
     .filter((name) => manifestOf(name).private !== true && existsSync(new URL(`extensions/${name}/crossbind.extension.js`, ROOT)));
@@ -65,7 +65,7 @@ test("a row's summary is its package's description, which npm shows", () => {
 
 test("every row's package has the keyword of its group, by which npm finds those of one kind", () => {
     const keywords = {
-        publishing: 'publishing', installers: 'installer', system: 'system', launches: 'launch', 'page-behavior': 'page', 'package-sources': 'package-source', languages: 'language', integrations: 'integration',
+        publishing: 'publishing', installers: 'installer', host: 'host', system: 'system', launches: 'launch', 'page-behavior': 'page', 'package-sources': 'package-source', languages: 'language', integrations: 'integration',
     };
     for (const group of EXTENSION_GROUPS) {
         for (const { id } of group.items) assert.ok(manifestOf(id).keywords.includes(keywords[group.id]), `${id} has no keyword ${keywords[group.id]}`);

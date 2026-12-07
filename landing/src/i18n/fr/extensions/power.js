@@ -5,8 +5,8 @@ export default {
         'Indique à la page d’une app de bureau quand le système se met en veille et se réveille.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Elle est fournie avec `@crossbind/extension-app`\u00a0: il n’y a rien à installer ni à déclarer.',
     Use: 'Utilisation',
     Platforms: 'Plateformes',
     "macOS, Linux and Windows, from the time the app's first window opens.":

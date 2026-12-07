@@ -2,7 +2,7 @@
 
 The app's menus and context menus, the tray icon and system notifications.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 

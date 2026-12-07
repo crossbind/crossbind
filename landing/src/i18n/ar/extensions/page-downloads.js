@@ -5,8 +5,8 @@ export default {
         'وجهة تنزيلات الصفحة، بالسؤال على macOS و iOS و Android وبالحفظ في Downloads على Linux.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     'What it does': 'ما يفعله',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'التنزيل الذي تبدؤه الصفحة، كرابط فيه السمة `download`، يسأل عن مكان الحفظ: في لوحة حفظ على macOS، وفي ورقة التصدير في النظام على iOS، وفي منتقي الحفظ على Android. وعلى Linux يذهب إلى مجلد Downloads لدى المستخدم.',

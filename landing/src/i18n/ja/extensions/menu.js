@@ -4,8 +4,8 @@ export default {
     "The app's menus and context menus, the tray icon and system notifications.": 'アプリのメニューとコンテキストメニュー、トレイアイコン、システム通知。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     Use: '使い方',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'id を持つ項目がクリックされると `menu` イベントになります。`menu.popup` は、ページ上の位置にコンテキストメニューを開きます。',

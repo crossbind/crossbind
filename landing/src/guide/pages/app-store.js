@@ -52,47 +52,50 @@ export default {
             type: 'ul',
             items: [
                 "the store's extension, which `crossbind add @crossbind/extension-app-store` installs and lists;",
-                "`app.id`, the bundle id, which App Store Connect keeps for good;",
-                'the Apple Developer Program team, `app.team` or `XCODE_DEVELOPMENT_TEAM`;',
-                '`app.icon`, as App Store Connect takes no app without one.',
+                "`app({ id })`, the bundle id, which App Store Connect keeps for good;",
+                'the Apple Developer Program team, `app({ team })` or `XCODE_DEVELOPMENT_TEAM`;',
+                '`app({ icon })`, as App Store Connect takes no app without one.',
             ],
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
 
 export default {
     general: { name: 'my-app' },
     target: { runtimeEnv: 'app' },
-    extensions: [appStore()],
-    app: {
-        id: 'com.example.myapp',
-        icon: 'icon.png',
-        team: 'ABCDE12345',
-        encryption: false,
-        privacy: { fileTimestamp: ['C617.1'] },
-    },
+    extensions: [
+        app({
+            id: 'com.example.myapp',
+            icon: 'icon.png',
+            team: 'ABCDE12345',
+            encryption: false,
+            privacy: { fileTimestamp: ['C617.1'] },
+        }),
+        appStore(),
+    ],
     paths: { config: import.meta.url },
 };`,
         },
         {
             type: 'p',
-            text: "Once per app, create it in App Store Connect, under Apps, as a new iOS app with `app.id` as its bundle ID: Apple's API cannot, and uploads fail until the app exists. An upload that finds no app registers the bundle id first, so App Store Connect's form lists it.",
+            text: "Once per app, create it in App Store Connect, under Apps, as a new iOS app with `app({ id })` as its bundle ID: Apple's API cannot, and uploads fail until the app exists. An upload that finds no app registers the bundle id first, so App Store Connect's form lists it.",
         },
         {
             type: 'p',
-            text: "In a terminal, the upload asks for whatever is missing: the bundle id, the icon, `app.encryption` and the reasons of `app.privacy`, which it writes into `crossbind.config.js` once you agree, and the team, which `~/.crossbind/config.json` keeps. When a step needs Xcode or Apple's website, such as signing in to Xcode again, accepting a new agreement or creating the app, the upload opens that page and retries the upload when you press Enter, without building again. In CI it asks nothing: it lists everything missing and stops.",
+            text: "In a terminal, the upload asks for whatever is missing: the bundle id, the icon, `app({ encryption })` and the reasons of `app({ privacy })`, which it writes into `crossbind.config.js` once you agree, and the team, which `~/.crossbind/config.json` keeps. When a step needs Xcode or Apple's website, such as signing in to Xcode again, accepting a new agreement or creating the app, the upload opens that page and retries the upload when you press Enter, without building again. In CI it asks nothing: it lists everything missing and stops.",
         },
 
         { type: 'h2', id: 'encryption-privacy', text: 'Encryption and privacy' },
         {
             type: 'p',
-            text: "`app.encryption` tells App Store Connect whether the app uses encryption that export rules do not exempt; without it, App Store Connect asks about every build before TestFlight takes it. Set it to `false` when the app uses none, or only exempt encryption such as the system's HTTPS, and to `true` when it uses its own. It is a legal statement, so crossbind never sets it on its own.",
+            text: "`app({ encryption })` tells App Store Connect whether the app uses encryption that export rules do not exempt; without it, App Store Connect asks about every build before TestFlight takes it. Set it to `false` when the app uses none, or only exempt encryption such as the system's HTTPS, and to `true` when it uses its own. It is a legal statement, so crossbind never sets it on its own.",
         },
         {
             type: 'p',
-            text: `App Store Connect refuses an app that calls Apple's required reason APIs without giving reasons (ITMS-91053). The host and Hermes call none, but six of crossbind's ports do, through \`stat\` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. \`app.privacy\` gives the reasons, each category with Apple's codes from [Describing use of required reason API](${REQUIRED_REASONS}), and the build writes them into the app's privacy manifest. The categories are \`fileTimestamp\`, \`systemBootTime\`, \`diskSpace\`, \`activeKeyboards\` and \`userDefaults\`.`,
+            text: `App Store Connect refuses an app that calls Apple's required reason APIs without giving reasons (ITMS-91053). The host and Hermes call none, but six of crossbind's ports do, through \`stat\` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. \`app({ privacy })\` gives the reasons, each category with Apple's codes from [Describing use of required reason API](${REQUIRED_REASONS}), and the build writes them into the app's privacy manifest. The categories are \`fileTimestamp\`, \`systemBootTime\`, \`diskSpace\`, \`activeKeyboards\` and \`userDefaults\`.`,
         },
         {
             type: 'p',
@@ -116,7 +119,7 @@ export default {
         { type: 'h2', id: 'review', text: 'App Review' },
         {
             type: 'p',
-            text: "`crossbind app release app-store` hands the version to App Review, with no build, through App Store Connect's API, with the API key above of the App Manager or Admin role, on any machine. It checks that App Store Connect has the app, that the version is not out or in review, and that App Review has no other submission of the app, and it takes the newest build of the version TestFlight's testers have: one still processing, or none, stops it before anything changes. A build uploaded without an answer on encryption takes `app.encryption`'s.",
+            text: "`crossbind app release app-store` hands the version to App Review, with no build, through App Store Connect's API, with the API key above of the App Manager or Admin role, on any machine. It checks that App Store Connect has the app, that the version is not out or in review, and that App Review has no other submission of the app, and it takes the newest build of the version TestFlight's testers have: one still processing, or none, stops it before anything changes. A build uploaded without an answer on encryption takes `app({ encryption })`'s.",
         },
         {
             type: 'p',
@@ -168,7 +171,7 @@ export default {
         { type: 'h2', id: 'ci', text: 'From CI' },
         {
             type: 'p',
-            text: "CI asks nothing, so upload once on your own machine first: it writes the app's settings into `crossbind.config.js`, which you commit. Set `app.team` there yourself too, as the team the upload asked for stays in this machine's `~/.crossbind/config.json`.",
+            text: "CI asks nothing, so upload once on your own machine first: it writes the app's settings into `crossbind.config.js`, which you commit. Set `app({ team })` there yourself too, as the team the upload asked for stays in this machine's `~/.crossbind/config.json`.",
         },
         {
             type: 'p',

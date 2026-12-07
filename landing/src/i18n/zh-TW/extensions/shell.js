@@ -5,8 +5,8 @@ export default {
         '在應用程式之外開啟網址和檔案、在檔案管理員中顯示它們、把它們移到垃圾桶。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '它隨 `@crossbind/core-app-host` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '它隨 `@crossbind/extension-app` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
     Use: '用法',
     Options: '選項',
     "`openPath` lists where `shell.openPath` may open files: `data`, `cache`, `logs` and `picked`. Without it, nowhere, since opening a program runs it. `shell.revealInFolder` and `shell.trash` reach the app's own folders and what a dialog picked during this run. The app's native code, calling these by name with `invoke()`, reaches any path. A page of the role `project`, of an origin an extension serves, reaches `shell.openExternal` alone, for an http, https or mailto address as any page.":

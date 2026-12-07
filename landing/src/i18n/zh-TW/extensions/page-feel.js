@@ -4,8 +4,8 @@ export default {
     "A page that behaves as an app's own view, not as a web page.": '讓頁面表現得像應用程式自己的畫面，而不是網頁。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     'What it does': '作用',
     'The page': '頁面',
     Phones: '手機',

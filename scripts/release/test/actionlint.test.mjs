@@ -316,7 +316,7 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     for (const line of webkitgtkPackages) assert.match(line, /^(amd64|arm64) \S+\.deb [0-9a-f]{64}$/);
     assert.match(linux, /echo "\$\{sha256\} {2}\/tmp\/\$\{file\}" \| sha256sum -c -/);
     // The CLI finds the images' Hermes under the version it pins, and reports its origin by these sha256s.
-    const hermes = fs.readFileSync(path.join(ROOT, 'core/crossbind/src/utils/hermes.js'), 'utf8');
+    const hermes = fs.readFileSync(path.join(ROOT, 'extensions/app/src/utils/hermes.js'), 'utf8');
     const pinned = (name) => new RegExp(`export const ${name} = \\{.*?sha256: '([0-9a-f]{64})'`, 's').exec(hermes)?.[1];
     const hermesVersion = /version: '([^']+)'/.exec(hermes)?.[1];
     assert.ok(hermesVersion);
@@ -330,7 +330,7 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     assert.match(windows, /^ARG WEBVIEW2_SHA256=[0-9a-f]{64}$/m);
     assert.match(windows, /\$\{WEBVIEW2_SHA256\}.*sha256sum -c -/);
     // A Windows app's licenses name the WebView2 SDK the image carries.
-    const licenses = fs.readFileSync(path.join(ROOT, 'core/crossbind/src/actions/licenses.js'), 'utf8');
+    const licenses = fs.readFileSync(path.join(ROOT, 'extensions/app/src/actions/appLicenses.js'), 'utf8');
     const [, webview2Version, webview2Sha256] = /const WEBVIEW2_SDK = \{ version: '([^']+)', sha256: '([0-9a-f]{64})' \}/.exec(licenses) ?? [];
     assert.ok(webview2Version);
     assert.match(windows, new RegExp(`^ARG WEBVIEW2_VERSION=${webview2Version.replaceAll('.', '\\.')}$`, 'm'));

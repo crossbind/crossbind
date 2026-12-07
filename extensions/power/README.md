@@ -2,7 +2,7 @@
 
 Tells a desktop page when the system sleeps and wakes.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 

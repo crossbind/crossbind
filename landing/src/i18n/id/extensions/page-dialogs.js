@@ -5,8 +5,8 @@ export default {
         'Fungsi alert, confirm, dan prompt halaman, sebagai dialog sistem.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         'Fungsi `alert()`, `confirm()`, dan `prompt()` halaman tampil sebagai dialog bawaan sistem, dengan nama aplikasi, atau dengan label origin tersebut untuk halaman dari origin yang dilayani sebuah ekstensi, dan halaman menunggu jawabannya, seperti di browser.',

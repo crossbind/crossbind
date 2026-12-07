@@ -5,8 +5,8 @@ export default {
         'Uygulamanın sayfalarını ve listelediği kaynakları (origin) yükler, kullanıcının izlediği diğer bağlantıları tarayıcıda açar.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Her uygulamada bulunduran `@crossbind/core-app-host` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Her uygulamada bulunduran `@crossbind/extension-app` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
     'What it does': 'Ne yapar',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         'Uygulamanın kendi sayfaları ve `load` değerinin listelediği kaynakların sayfaları yüklenir. Kullanıcının izlediği, başka bir kaynağa giden bağlantı varsayılan tarayıcıda açılır; başka hiçbir gezinme bir şey yüklemez. `page-authentication` rolünü de üstlenir ve orada hiçbir şeye yanıt vermez; bu yüzden host, HTTP oturum açmalarını ve sertifika hatalarını iptal eder. `page-authentication` rolünü alan bir uzantı bunlara yanıt verebilir.',

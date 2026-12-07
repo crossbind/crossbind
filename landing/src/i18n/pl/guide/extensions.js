@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'Możesz też nadać rozszerzeniu nazwę domyślnego rozszerzenia innego niż `page-*`: zajmie wtedy całe jego miejsce, z ostrzeżeniem. Tak zastępuje się sklep lub instalator, rozszerzeniem o nazwie `google-play`, `dmg` i tak dalej.',
     'Leave one out': 'Pomijanie',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "Razem z nim znikają jego kod natywny, polecenia, sklepy i instalatory. Ustawienie, którego nic by nie obsłużyło, zatrzymuje budowanie: `without: ['links']` obok `app.urlSchemes` to błąd. Aby uruchomić tylko niektóre instalatory, wymień je w `app.installers`.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "Razem z nim znikają jego kod natywny, polecenia, sklepy i instalatory. Ustawienie, którego nic by nie obsłużyło, zatrzymuje budowanie: `without: ['links']` obok `app({ urlSchemes })` to błąd. Aby uruchomić tylko niektóre instalatory, wymień je w `app({ installers })`.",
     'Write one': 'Pisanie',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'Szablonem jest powyższe rozszerzenie, gotowe do zmiany nazwy; [playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) prowadzi od nazwy do publikacji. Opublikuj je ze słowem kluczowym npm `crossbind-extension`, aby inni mogli [je znaleźć](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
@@ -56,6 +56,6 @@ export default {
         '**Sprawdzenie należy do Ciebie.** Kod natywny rozszerzenia działa w procesie Twojej aplikacji z jej uprawnieniami. Rozszerzenia publikowane przez innych pod słowem kluczowym [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) nie są weryfikowane przez projekt crossbind: czytaj je tak jak każdą zależność natywną.',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**Pomijaj rozszerzenia ze względu na to, co aplikacja udostępnia, a nie na rozmiar:** domyślne niewiele dodają ([pomiary](/guide/performance/#size)).',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**Strona w języku TypeScript** odczytuje typy rozszerzeń domyślnych przez `/// <reference types="@crossbind/core-app-host/app" />`, tak jak odczytuje typy `vite/client`, ponieważ `crossbind/app` składa wtyczka bundlera.',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**Strona w języku TypeScript** odczytuje typy rozszerzeń domyślnych przez `/// <reference types="@crossbind/extension-app/app" />`, tak jak odczytuje typy `vite/client`, ponieważ `crossbind/app` składa wtyczka bundlera.',
 };

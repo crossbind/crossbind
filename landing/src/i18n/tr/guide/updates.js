@@ -18,8 +18,8 @@ export default {
         'Özel anahtarla `crossbind app build`, her masaüstü uygulamasının güncellemesini Ed25519 ile imzalanmış olarak uygulamanın yanına yazar:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         'Manifest olan `dist/<name>-<platform>-<arch>.update.json`: `package.json` dosyasındaki sürüm, güncellemenin dosyası ve imzası.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        "Güncelleme dosyası: macOS'ta imzalı ve notarize edilmiş uygulama olan `dist/<name>-darwin-<arch>.app.zip`; Linux'ta `tar-gz` yükleyicisinin `.tar.gz` dosyası; Windows'ta `nsis` yükleyicisinin kurulum programı. Bu yüzden `app.installers` bu ikisini tutmalıdır.",
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        "Güncelleme dosyası: macOS'ta imzalı ve notarize edilmiş uygulama olan `dist/<name>-darwin-<arch>.app.zip`; Linux'ta `tar-gz` yükleyicisinin `.tar.gz` dosyası; Windows'ta `nsis` yükleyicisinin kurulum programı. Bu yüzden `app({ installers })` bu ikisini tutmalıdır.",
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         "İkisini de `url` adresinin gösterdiği yere yükleyin, dosyayı manifest'in yanına; `{platform}` değeri `darwin`, `linux` ya da `win32`, `{arch}` değeri `x64` ya da `arm64` olur. Bir GitHub release'i olduğu gibi çalışır: [GitHub Releases](/guide/github-releases/#updates) onları yükler ve adresi verir.",
     'Checking from the page':

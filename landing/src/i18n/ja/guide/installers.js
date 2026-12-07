@@ -15,8 +15,8 @@ export default {
     '`dist/<name>-win32-<arch>-setup.exe`: a setup program that installs the app for the current user, without administrator rights, in `%LOCALAPPDATA%\\Programs\\<app name>`.':
         '`dist/<name>-win32-<arch>-setup.exe`：管理者権限なしで、現在のユーザー向けに `%LOCALAPPDATA%\\Programs\\<app name>` にアプリをインストールするセットアッププログラム。',
     "`dist/<name>-win32-<arch>.zip`: the app's folder, signed.": '`dist/<name>-win32-<arch>.zip`：署名済みのアプリのフォルダー。',
-    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app.installers` it is for handing out, signed with the app's key.":
-        '`dist/<name>-win32-<arch>.msix`：要求した場合にのみ作られる MSIX パッケージ。`app.windows.msix` では、[Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) がアプリに与える ID を持ち、ストアが署名するので未署名のままです。`app.installers` に `msix` を入れた場合は配布用で、アプリの鍵で署名されます。',
+    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.":
+        '`dist/<name>-win32-<arch>.msix`：要求した場合にのみ作られる MSIX パッケージ。`app.windows.msix` では、[Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) がアプリに与える ID を持ち、ストアが署名するので未署名のままです。`app({ installers })` に `msix` を入れた場合は配布用で、アプリの鍵で署名されます。',
     "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
         '**Debian パッケージ**は、WebKitGTK 4.1（2.40 以降）、GTK 3、拡張機能が `linux.depends` で指定するパッケージに依存します。`apt install ./<name>-linux-<arch>.deb` はそれらも一緒にインストールします。名前は `general.name` を小文字にし、アンダースコアをハイフンにしたもので、メンテナーと説明は `package.json` の `author` と `description` から取ります。署名はされません。apt が確認するのはリポジトリで、パッケージではないからです。',
     "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.":
@@ -26,8 +26,8 @@ export default {
     "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
         'パッケージ、ショートカット、フォルダーはアプリの名前を使うので、`crossbind app build` は、Debian の名前にならない `general.name` や、`< > : / | ? *` のいずれかを含むか末尾が空白やドットのアプリ名では、コンパイルの前に止まります。',
     'Choosing installers': 'インストーラーの選択',
-    'A build runs every installer of its platform, unless `app.installers` names the ones to run:':
-        'ビルドは、`app.installers` が実行するものを指定しない限り、そのプラットフォームのすべてのインストーラーを実行します：',
+    'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
+        'ビルドは、`app({ installers })` が実行するものを指定しない限り、そのプラットフォームのすべてのインストーラーを実行します：',
     "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
         'これで配布されるのはディスクイメージと Debian パッケージだけです。アップデーターを登録している場合は、Linux 向けに `tar-gz`、Windows 向けに `nsis` を残してください：これらがアプリの[アップデート](/guide/updates/)を運びます。インストーラーはそれぞれ[拡張機能](/guide/extensions/)なので、自作の拡張機能で AppImage などの形式を追加できます。',
     'Signing a macOS app': 'macOS アプリへの署名',

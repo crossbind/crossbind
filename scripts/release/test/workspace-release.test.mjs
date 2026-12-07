@@ -311,10 +311,10 @@ const COMPANION_FIXTURE = [
         path: 'core/crossbind',
         name: 'crossbind',
         version: '2.0.0-beta.2',
-        manifest: { crossbind: { companions: { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/core-app-host': '^2.0.0-beta.2' } } },
+        manifest: { crossbind: { companions: { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/extension-app': '^2.0.0-beta.2' } } },
     },
     { path: 'core/embind-jsi', name: '@crossbind/core-embind-jsi', version: '2.0.0-beta.1' },
-    { path: 'core/app-host', name: '@crossbind/core-app-host', version: '2.0.0-beta.2' },
+    { path: 'extensions/app', name: '@crossbind/extension-app', version: '2.0.0-beta.2' },
     { path: 'tooling/bridge-tools', name: '@crossbind/bridge-tools', version: '2.0.0-beta.2' },
 ];
 const companionsOf = (root) => JSON.parse(fs.readFileSync(path.join(root, 'core', 'crossbind', 'package.json'), 'utf8')).crossbind.companions;
@@ -323,13 +323,13 @@ const companionsOf = (root) => JSON.parse(fs.readFileSync(path.join(root, 'core'
 test("workspace version command writes crossbind's companion ranges at the versions its train leaves them", () => {
     const root = fixtureRepository(COMPANION_FIXTURE);
     setWorkspaceVersion({ root, version: '2.0.0-beta.3', packageNames: ['crossbind', '@crossbind/core-embind-jsi'], apply: true });
-    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.3', '@crossbind/core-app-host': '^2.0.0-beta.2' });
+    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.3', '@crossbind/extension-app': '^2.0.0-beta.2' });
 });
 
 test("a train without crossbind leaves crossbind's companion ranges as they are", () => {
     const root = fixtureRepository(COMPANION_FIXTURE);
     setWorkspaceVersion({ root, version: '2.0.0-beta.3', packageNames: ['@crossbind/core-embind-jsi'], apply: true });
-    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/core-app-host': '^2.0.0-beta.2' });
+    assert.deepEqual(companionsOf(root), { '@crossbind/core-embind-jsi': '^2.0.0-beta.1', '@crossbind/extension-app': '^2.0.0-beta.2' });
 });
 
 test('workspace version command refuses an already-used local version', () => {

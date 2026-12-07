@@ -5,8 +5,8 @@ export default {
         'Masaüstü sayfasına bırakılan dosyaların yolları; bir web sayfası bunları hiç almaz.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     'What it does': 'Ne yapar',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Kullanıcı bir masaüstü sayfasına dosya bıraktığında sayfa `drop` olayını, `{ paths, x, y }` alır: dosyaların bir web sayfasının hiç almadığı mutlak yollarını ve bırakıldıkları yeri. Sayfanın kendi `drop` olayı da `File` nesneleriyle yine tetiklenir.',

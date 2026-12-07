@@ -4,8 +4,8 @@ export default {
     "The app's menus and context menus, the tray icon and system notifications.": '앱의 메뉴와 상황에 맞는 메뉴, 트레이 아이콘, 시스템 알림.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     Use: '사용',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'ID가 있는 항목을 클릭하면 `menu` 이벤트가 발생하며, `menu.popup`은 페이지의 지점에 상황에 맞는 메뉴를 엽니다.',

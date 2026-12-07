@@ -40,7 +40,7 @@ function importedCategories(file) {
     return reasonCategories(result.stdout);
 }
 
-// What the archives an iOS app links call of required reason API with no reason in app.privacy: each library, by the
+// What the archives an iOS app links call of required reason API with no reason in app({ privacy }): each library, by the
 // name its archive has, with each such category and its symbols.
 export function unreasonedApis(archives, privacy) {
     const found = new Map();
@@ -58,7 +58,7 @@ export function unreasonedApis(archives, privacy) {
     }).sort((a, b) => a.library.localeCompare(b.library) || a.category.localeCompare(b.category));
 }
 
-// What an iOS app's linked binary calls of required reason API with no reason in app.privacy, each category with its
+// What an iOS app's linked binary calls of required reason API with no reason in app({ privacy }), each category with its
 // symbols: what the linker kept of its archives, which App Store Connect checks.
 export const unreasonedImports = (binary, privacy) => [...importedCategories(binary)]
     .filter(([category]) => !Object.hasOwn(privacy, category))
@@ -73,5 +73,5 @@ export function unreasonedWarning(found) {
     const uses = new Map();
     found.forEach(({ library, category, symbols }) => uses.set(library, [...(uses.get(library) ?? []), `${category} (${symbols.join(', ')})`]));
     const references = [...uses].map(([library, list]) => `${library} references ${list.join(' and ')}`).join('; ');
-    return `crossbind: App Store Connect refuses an iOS app that calls required reason API without its reasons (ITMS-91053), and the archives this app links reference some with no reason in app.privacy: ${references}. The linker may leave some out. Give app.privacy Apple's reasons for what the app calls, as { fileTimestamp: ['C617.1'] }; Apple's "Describing use of required reason API" says what each covers.`;
+    return `crossbind: App Store Connect refuses an iOS app that calls required reason API without its reasons (ITMS-91053), and the archives this app links reference some with no reason in app({ privacy }): ${references}. The linker may leave some out. Give app({ privacy }) Apple's reasons for what the app calls, as { fileTimestamp: ['C617.1'] }; Apple's "Describing use of required reason API" says what each covers.`;
 }

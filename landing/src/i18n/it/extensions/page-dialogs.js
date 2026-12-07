@@ -5,8 +5,8 @@ export default {
         'alert, confirm e prompt di una pagina, come finestre di dialogo di sistema.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     'What it does': 'Cosa fa',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         '`alert()`, `confirm()` e `prompt()` della pagina appaiono come finestre di dialogo proprie del sistema, sotto il nome dell’app, o per una pagina di un’origine servita da un’estensione sotto l’etichetta di quell’origine, e la pagina attende la loro risposta, come in un browser.',

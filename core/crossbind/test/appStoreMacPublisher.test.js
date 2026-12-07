@@ -126,12 +126,12 @@ describe("App Store Connect's publisher of a macOS app", () => {
         }).api);
         expect(missing).toEqual([
             expect.stringContaining('App Store Connect takes uploads from an Apple Developer Program team'),
-            'crossbind: the Mac App Store takes no app without its category: set app.category in crossbind.config.js.',
+            'crossbind: the Mac App Store takes no app without its category: set app({ category }) in crossbind.config.js.',
         ]);
 
         const { api, logs } = apiOf({ key: null, encryption: null });
         expect(await publisher.check(api)).toEqual({ session: { key: null, dsyms: [hermesDsym()], facts: { id: 'com.example.demo', team: TEAM } } });
-        expect(logs[0]).toContain('app.encryption is not set, so App Store Connect asks whether this build uses encryption');
+        expect(logs[0]).toContain('app({ encryption }) is not set, so App Store Connect asks whether this build uses encryption');
         expect(connect.calls).toEqual([]);
     });
 
@@ -236,7 +236,7 @@ describe("App Store Connect's publisher of a macOS app", () => {
     test("tells crossbind app store of the macOS app beside the iOS one: its upload, its category and the Mac screenshots Apple alone takes", () => {
         const { uploads, problems, steps } = publisher.guide(apiOf({ category: null }).api);
         expect(uploads[1]).toBe('then the macOS app, sandboxed, in an archive Xcode exports to App Store Connect, which signs it and its installer package in the cloud, and whose TestFlight hands it to Mac testers once Apple has processed it; -p macos sends it alone');
-        expect(problems).toEqual(['crossbind: app.category is not set, and the Mac App Store takes no app without its category.']);
+        expect(problems).toEqual(['crossbind: app({ category }) is not set, and the Mac App Store takes no app without its category.']);
         const texts = steps.map(({ text }) => text);
         expect(texts[0]).toContain('An app on iOS alone takes macOS later with the + beside its platform in the sidebar');
         expect(texts).toContain("The macOS version's screenshots, 16:10 ones of 1280 × 800 to 2880 × 1800, which a locale's screenshots/APP_DESKTOP would send.");

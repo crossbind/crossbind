@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { PNG } from 'pngjs';
-import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, resize, windowsIcon } from '../src/utils/appIcon.js';
+import { androidIcons, iosIcon, linuxIcon, macIcon, readAppIcon, resize, windowsIcon } from '../../../extensions/app/src/utils/appIcon.js';
 
 // A square image whose pixel at (x, y) is pixel(x, y), as RGBA.
 function image(size, pixel) {
@@ -28,11 +28,11 @@ function project(files) {
 const config = (dir, app) => ({ app, paths: { project: dir } });
 
 describe("an app's icon", () => {
-    test('is none without app.icon', () => {
+    test('is none without app({ icon })', () => {
         expect(readAppIcon(config('/nowhere', {}))).toBeNull();
     });
 
-    test('is the square PNG app.icon names, from the project', () => {
+    test('is the square PNG app({ icon }) names, from the project', () => {
         const dir = project({ 'icon.png': PNG.sync.write(image(32, () => [1, 2, 3, 255])) });
         const icon = readAppIcon(config(dir, { icon: 'icon.png' }));
         expect(icon.file).toBe(path.join(dir, 'icon.png'));
@@ -42,7 +42,7 @@ describe("an app's icon", () => {
 
     test('refuses what is no path, a file that is missing or no PNG, and an image that is not square', () => {
         const dir = project({ 'icon.txt': 'not an image', 'wide.png': PNG.sync.write({ width: 4, height: 2, data: Buffer.alloc(32) }) });
-        expect(() => readAppIcon(config(dir, { icon: 7 }))).toThrow('app.icon 7 is no path to a PNG file');
+        expect(() => readAppIcon(config(dir, { icon: 7 }))).toThrow('app({ icon }) 7 is no path to a PNG file');
         expect(() => readAppIcon(config(dir, { icon: 'missing.png' }))).toThrow('which does not exist');
         expect(() => readAppIcon(config(dir, { icon: 'icon.txt' }))).toThrow('is no PNG image');
         expect(() => readAppIcon(config(dir, { icon: 'wide.png' }))).toThrow('is 4 × 2 pixels; an app\'s icon is square');

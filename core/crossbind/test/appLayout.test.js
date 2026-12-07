@@ -10,7 +10,7 @@ const state = { config: { general: { name: 'demo' }, app: {}, target: {}, extens
 vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 // The emulator a dev session runs an Android app on.
-vi.mock('../src/actions/androidDevice.js', () => ({ attachedDevice: () => ({ serial: 'emulator-5554', abi: 'x86_64' }) }));
+vi.mock('../../../extensions/app/src/actions/androidDevice.js', () => ({ attachedDevice: () => ({ serial: 'emulator-5554', abi: 'x86_64' }) }));
 // What the tools that package an app make, as they would: the last argument of dpkg-deb and hdiutil, the zip in the
 // folder zip runs in, makensis's OUTFILE and tar's archive.
 function writeMade(command, cwd) {
@@ -34,12 +34,12 @@ const run = vi.fn(runTools);
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 const inWindowsImage = vi.fn((command, cwd) => writeMade(command, cwd));
 const signWindows = vi.fn();
-vi.mock('../src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
+vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage, signWindows }));
 
 const {
     appLayout, appOutputName, appOutputOf, appPlatform, appTargetParams, clearAppOutputs, emptyAppOutDir, publishApp,
-} = await import('../src/actions/buildApp.js');
-const { shipApp } = await import('../src/actions/appInstaller.js');
+} = await import('../../../extensions/app/src/actions/buildApp.js');
+const { shipApp } = await import('../../../extensions/app/src/actions/appInstaller.js');
 const { newUpdaterKey } = await import('../../../extensions/updater/src/update.js');
 const { listedOwn } = await import('./ownTools.js');
 
@@ -395,7 +395,7 @@ describe.skipIf(process.platform === 'win32')("a macOS app's signature", () => {
         expect(spawnSync.mock.calls.some(([command]) => command === 'ditto')).toBe(false);
     });
 
-    test('claims the devices of app.permissions, which the hardened runtime keeps the app from otherwise', async () => {
+    test('claims the devices of app({ permissions }), which the hardened runtime keeps the app from otherwise', async () => {
         developerId({});
         state.config.app = { permissions: { camera: 'To scan barcodes', location: 'To find the nearest store' } };
         let entitlements = '';

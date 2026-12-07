@@ -4,8 +4,8 @@ export default {
     'Tells a desktop page when the system sleeps and wakes.': '시스템이 잠자기 상태가 되거나 깨어날 때 데스크톱 페이지에 알립니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     Use: '사용',
     Platforms: '플랫폼',
     "macOS, Linux and Windows, from the time the app's first window opens.":

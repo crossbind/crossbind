@@ -5,8 +5,8 @@ export default {
         'デスクトップアプリのインスタンスを 1 つに保ち、後からの起動は実行中のインスタンスに渡します。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '`@crossbind/core-app-host` に含まれており、すべてのアプリに入っています。オプションを設定するアプリは、これをインストールし、そのオプションとともに `crossbind.config.js` に登録します：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '`@crossbind/extension-app` に含まれており、すべてのアプリに入っています。オプションを設定するアプリは、これをインストールし、そのオプションとともに `crossbind.config.js` に登録します：',
     Use: '使い方',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         '後からの起動は、実行中のアプリのウィンドウを前面に出し、その起動の引数を渡します。',

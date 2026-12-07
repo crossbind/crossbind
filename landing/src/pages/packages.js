@@ -18,7 +18,7 @@ export const NOT_PUBLISHED = msg('Not published yet');
 const GROUPS = [
     { id: 'cli', label: msg('CLI'), folders: ['core/crossbind', 'tooling/create-app', 'tooling/bridge-tools'] },
     { id: 'libraries', label: msg('Libraries'), folders: ['ports/*'] },
-    { id: 'apps', label: msg('Apps'), folders: ['core/app-host', 'core/store-kit'] },
+    { id: 'apps', label: msg('Apps'), folders: ['extensions/app', 'core/store-kit'] },
     { id: 'extensions', label: msg('Extensions'), folders: ['extensions/*'] },
     { id: 'bindings', label: msg('Bindings'), folders: ['core/embind-*'] },
     { id: 'examples', label: msg('Examples and tooling'), folders: ['examples/*', 'tooling/typescript-config'] },

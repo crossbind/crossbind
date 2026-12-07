@@ -70,8 +70,8 @@ export default {
         'En yaygın kullanımının, veri dosyası göndermenin, kendi sayfası var: [Veri dosyaları](/guide/assets/).',
     'App':
         'Uygulama',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` bir uygulamayı tanımlar (`target: { runtimeEnv: 'app' }`): adını, kimliğini, simgesini ve penceresini, onu açan bağlantıları ve cihazlar için verdiği gerekçeleri. Her anahtarı [Uygulamalar](/guide/apps/#config) listeler. `extensions` uygulamanın uzantılarını da, her birini `updater({ url, publicKey })` gibi kendi seçenekleriyle çağrılmış olarak listeler.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`extensions` içindeki `app()` bir uygulamayı (`target: { runtimeEnv: 'app' }`) seçenekleriyle tanımlar: adını, kimliğini, simgesini ve penceresini, onu açan bağlantıları ve cihazlar için verdiği gerekçeleri. Her seçeneği [Uygulamalar](/guide/apps/#config) listeler. `extensions` uygulamanın diğer uzantılarını da, her birini `updater({ url, publicKey })` gibi kendi seçenekleriyle çağrılmış olarak listeler.",
     'Export':
         'Dışa aktarım',
     '`export` matters only when you publish a package: it describes what its users receive.':

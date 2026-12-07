@@ -5,8 +5,8 @@ export default {
         'Giữ ứng dụng desktop ở một instance duy nhất, chuyển các lần khởi chạy sau cho instance đang chạy.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Nó đi kèm `@crossbind/core-app-host`, gói có sẵn nó trong mọi ứng dụng. Một ứng dụng đặt tùy chọn cho nó sẽ cài nó và khai báo nó cùng các tùy chọn đó trong `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Nó đi kèm `@crossbind/extension-app`, gói có sẵn nó trong mọi ứng dụng. Một ứng dụng đặt tùy chọn cho nó sẽ cài nó và khai báo nó cùng các tùy chọn đó trong `crossbind.config.js`:',
     Use: 'Cách dùng',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Một lần khởi chạy sau sẽ đưa cửa sổ của ứng dụng đang chạy lên phía trước và trao cho nó các đối số.',

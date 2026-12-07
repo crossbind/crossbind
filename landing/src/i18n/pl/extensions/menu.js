@@ -5,8 +5,8 @@ export default {
         'Menu aplikacji i menu kontekstowe, ikona w zasobniku systemowym i powiadomienia systemowe.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     Use: 'Użycie',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Kliknięcie elementu z identyfikatorem to zdarzenie `menu`; `menu.popup` otwiera menu kontekstowe we wskazanym punkcie strony.',

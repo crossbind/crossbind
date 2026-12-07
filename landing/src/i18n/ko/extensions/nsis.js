@@ -4,8 +4,8 @@ export default {
     'A Windows setup program, which a Windows app updates itself from.': 'Windows 앱이 스스로 업데이트할 때 쓰는 Windows 설치 프로그램.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     Use: '사용',
     "A Windows build writes a `-setup.exe` named after the app beside its folder. It installs the app for the current user, with a Start menu shortcut, its URL schemes and file types, and an uninstaller; Settings lists the app with `package.json`'s `author` as its publisher. With a signing key in the environment, the setup program and its uninstaller are signed. A Windows app that lists `updater()` updates itself from it.":
         'Windows 빌드는 폴더 옆에 앱 이름의 `-setup.exe`를 씁니다. 이 파일은 시작 메뉴 바로 가기, 앱의 URL 스킴과 파일 형식, 제거 프로그램과 함께 현재 사용자용으로 앱을 설치하고, 설정 앱은 `package.json`의 `author`를 게시자로 하여 앱을 표시합니다. 환경에 서명 키가 있으면 설치 프로그램과 제거 프로그램에 서명합니다. `updater()`를 나열한 Windows 앱은 이 파일로 스스로 업데이트합니다.',
@@ -16,6 +16,6 @@ export default {
     'Replace or leave out': '대체하거나 빼기',
     "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "설치 프로그램을 가진, 이름이 `nsis`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `without: ['nsis']` 설정으로 이 확장을 뺄 수 있습니다. 설치 프로그램이 제공해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers)에 있습니다.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "모든 설치 프로그램은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)에 있으며, `app.installers`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "모든 설치 프로그램은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)에 있으며, `app({ installers })`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
 };

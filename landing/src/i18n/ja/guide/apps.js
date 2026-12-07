@@ -7,15 +7,15 @@ export default {
         'crossbind は、ページとそれがインポートするネイティブコードを、macOS、Linux、Windows、iOS、Android のアプリにビルドします。ページはシステムの WebView で動き、C++ と Rust はアプリ自身のプロセスでネイティブに動きます。Node.js も独自のブラウザーエンジンもありません。',
     Setup: 'セットアップ',
     'Start from the template:': 'テンプレートから始めます：',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        'または、既存のプロジェクトでアプリのホストをインストールし、実行環境を `app` に設定します：',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'ツールの設定には、ブラウザーの場合と同じく [`crossbind()`](/guide/bundler-plugins/) があり、`crossbind app` がそのツールを実行します：Vite、Rsbuild、Rspack、webpack、Next.js（その静的エクスポート）、Rollup、Rolldown。設定ファイルに現れない esbuild や Bun のスクリプトは、`crossbind.config.js` の `app.build` が指定するとおりに実行されます。C++ は `src/native` に置き、ページは Web ページと同じようにそのヘッダーファイルをインポートします：',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        'または、既存のプロジェクトでアプリのホストをインストールし、`extensions` に `app()` として並べ、実行環境を `app` に設定します：',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'ツールの設定には、ブラウザーの場合と同じく [`crossbind()`](/guide/bundler-plugins/) があり、`crossbind app` がそのツールを実行します：Vite、Rsbuild、Rspack、webpack、Next.js（その静的エクスポート）、Rollup、Rolldown。設定ファイルに現れない esbuild や Bun のスクリプトは、`crossbind.config.js` の `app({ build })` が指定するとおりに実行されます。C++ は `src/native` に置き、ページは Web ページと同じようにそのヘッダーファイルをインポートします：',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         'すべての呼び出し、`new`、プロパティの読み取りは、ブラウザーの[ワーカー](/guide/threading/)と同じように Promise を返します。オブジェクトは、ページがそのハンドルを保持している間アプリのプロセスに存在し、エラーは `code` のような独自のフィールドを保ちます。',
     'Develop and build': '開発とビルド',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        'このマシン向けのアプリを、ツールの開発サーバーで開きます。開発サーバーを持たない Rollup、Rolldown、`app.build` のコマンドでは、crossbind 自身の開発サーバーで開きます。ページを編集すると再読み込みし、ネイティブコードを編集するとアプリを再ビルドして開き直します。ページのコンソールはターミナルに表示されます。',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'このマシン向けのアプリを、ツールの開発サーバーで開きます。開発サーバーを持たない Rollup、Rolldown、`app({ build })` のコマンドでは、crossbind 自身の開発サーバーで開きます。ページを編集すると再読み込みし、ネイティブコードを編集するとアプリを再ビルドして開き直します。ページのコンソールはターミナルに表示されます。',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         'アプリとそのインストーラーを書き出します：macOS では `dist/<name>.app` とその `.dmg`、Linux ではフォルダーとその `.tar.gz` と `.deb`。',
     'The Linux app for x64 and arm64, from a Mac too.': 'x64 と arm64 向けの Linux のアプリ。Mac からも作れます。',
@@ -44,10 +44,10 @@ export default {
         '**シェル：** 既定のブラウザーでリンクを開く、`shell({ openPath })` が許す場所でファイルを既定のアプリで開く、ファイルをフォルダーで表示する、ファイルをゴミ箱に移す。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**メニュー、トレイアイコン、通知**（デスクトップ）。それらのクリックはイベントとしてページに届き、アプリの C++ が発行するイベントも同様です。',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**リンクと単一インスタンス：** `app.urlSchemes` はアプリ独自のリンクからアプリを開き、`instance({ single: true })` は 2 回目の起動を実行中のアプリに引き渡します。',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**デバイス：** カメラ、マイク、位置情報は、`app.permissions` でそれぞれの理由を示せば、Web 自身の API を通してページに届きます。',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**リンクと単一インスタンス：** `app({ urlSchemes })` はアプリ独自のリンクからアプリを開き、`instance({ single: true })` は 2 回目の起動を実行中のアプリに引き渡します。',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**デバイス：** カメラ、マイク、位置情報は、`app({ permissions })` でそれぞれの理由を示せば、Web 自身の API を通してページに届きます。',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         'どのプラットフォームに何があるかは[リファレンス](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)にあります。',
     Extensions: '拡張機能',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         'どの拡張機能にも npm のキーワード [crossbind-extension]({search}) が付いています。crossbind 自身のものも同様で、ほかの人が公開するものを crossbind はレビューしていません。`{create} -- my-extension Extension` で独自の拡張機能を始められます。使い方と書き方は[拡張機能](/guide/extensions/)に、crossbind 自身の拡張機能は[カタログ]({catalog})にあります。',
     Configuration: '設定',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        '`crossbind.config.js` の `app` キーがアプリを記述します。どのキーも省略できます：',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        '`crossbind.config.js` の `app()` のオプションがアプリを記述します。どのオプションも省略できます：',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'アプリが表示する名前：ウィンドウのタイトル、メニュー、アイコンの下のラベル。',
     'The bundle id on Apple platforms, the application id on Android.':

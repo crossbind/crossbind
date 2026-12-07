@@ -14,6 +14,9 @@ export default {
         'Partner Center의 제출 API로 Windows 앱의 MSIX 패키지와 스토어 등록정보를 Microsoft Store에 보냅니다',
     "Puts a desktop app's installers and update on a GitHub release": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다',
     'Installers and updates': '설치 프로그램과 업데이트',
+    'App host': '앱 호스트',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        '프로젝트를 macOS, Linux, Windows, iOS, Android 앱으로 만드는 앱 호스트',
     'A macOS disk image, which is also what Apple notarizes': 'Apple이 공증하는 대상이기도 한 macOS 디스크 이미지',
     'A Windows setup program, which a Windows app updates itself from': 'Windows 앱이 스스로 업데이트할 때 쓰는 Windows 설치 프로그램',
     'A Debian package for Linux, whose dependencies bring WebKitGTK': '의존성이 WebKitGTK를 가져오는 Linux용 Debian 패키지',

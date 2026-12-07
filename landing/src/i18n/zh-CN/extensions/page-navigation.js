@@ -5,8 +5,8 @@ export default {
         '加载应用的页面及其列出的源，并在浏览器中打开用户点击的其他链接。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '它随 `@crossbind/core-app-host` 提供，每个应用中都有它。设置其选项的应用会安装它，并把它连同这些选项一起列在 `crossbind.config.js` 中：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '它随 `@crossbind/extension-app` 提供，每个应用中都有它。设置其选项的应用会安装它，并把它连同这些选项一起列在 `crossbind.config.js` 中：',
     'What it does': '作用',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         '应用自己的页面会加载，`load` 列出的源的页面也会加载。用户点击的指向其他源的链接会在默认浏览器中打开；其他任何导航都不会加载内容。它还承担 `page-authentication` 角色，但在那里不做任何响应，因此宿主会取消 HTTP 登录和证书错误；接管 `page-authentication` 的扩展可以响应它们。',

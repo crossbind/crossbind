@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 const holder = {
     integrations: [], session: null, published: [], served: [], previewed: [],
 };
-const appState = { config: { paths: { project: '/project', native: [] }, app: {} } };
+const appState = { config: { paths: { project: '/project', native: [] }, app: {} }, targets: [] };
 vi.mock('../src/integration/crossbind.js', () => ({ projectIntegrations: () => holder.integrations }));
 vi.mock('../src/state/index.js', () => ({ default: appState }));
 vi.mock('../src/integration/api.js', () => ({
@@ -22,7 +22,7 @@ vi.mock('../src/integration/api.js', () => ({
 }));
 
 // crossbind's own session, which serves the page of a tool with no dev server of its own.
-vi.mock('../src/actions/appServedSession.js', () => ({
+vi.mock('../../../extensions/app/src/actions/appServedSession.js', () => ({
     default: async (run) => {
         holder.served.push(run);
         return 0;
@@ -33,7 +33,7 @@ vi.mock('../src/actions/appServedSession.js', () => ({
     },
 }));
 
-const { appTool, runTool } = await import('../src/actions/appTool.js');
+const { appTool, runTool } = await import('../../../extensions/app/src/actions/appTool.js');
 
 // Made-up tools, which a project has once their config file is there.
 const madeUp = (name) => ({
@@ -78,7 +78,7 @@ describe("the tool that builds an app's page", () => {
 
     test('names the integrations that run one, and how to give the project its tool, when it has none', () => {
         expect(() => appTool(project)).toThrow(
-            `crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (alpha and beta) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, list the extension for that tool in crossbind.config.js, or name the command that builds the page in its app.build, as ['node', 'build.mjs'].`,
+            `crossbind: crossbind app builds the page with the project's own tool, and none of the integrations that run one (alpha and beta) finds its tool in ${project}: add the config of the tool that builds the page, with crossbind() in it, list the extension for that tool in crossbind.config.js, or name the command that builds the page in its app({ build }), as ['node', 'build.mjs'].`,
         );
     });
 
@@ -96,7 +96,7 @@ describe("the tool that builds an app's page", () => {
         expect(context.binOf('missing-tool', 'missing')).toBeNull();
     });
 
-    test("is the command crossbind.config.js's app.build names, before any tool's config, which a dev session runs anew", async () => {
+    test("is the command crossbind.config.js's app({ build }) names, before any tool's config, which a dev session runs anew", async () => {
         fs.writeFileSync(upath.join(project, 'beta.config.js'), '');
         const out = upath.join(project, 'ran.json');
         const script = upath.join(project, 'build.cjs');
@@ -106,7 +106,7 @@ describe("the tool that builds an app's page", () => {
         const owner = appTool(project);
         const code = await runTool(owner, 'build', ['--mode', 'staging'], process.env);
 
-        expect(owner.name).toBe('app.build');
+        expect(owner.name).toBe('app({ build })');
         expect(code).toBe(5);
         expect(JSON.parse(fs.readFileSync(out, 'utf8'))).toEqual(['--minify', '--mode', 'staging']);
     });
@@ -268,7 +268,7 @@ describe("a dev run of a tool whose dev server leaves the app to crossbind's own
         expect(calls.at(-1)).toEqual(['stop']);
     });
 
-    test("leaves a dev run of app.build's command, or of a tool that watches alone, to crossbind's own session, as a dev run", async () => {
+    test("leaves a dev run of app({ build })'s command, or of a tool that watches alone, to crossbind's own session, as a dev run", async () => {
         appState.config.app = { build: ['node', 'build.mjs'] };
         const env = { PATH: process.env.PATH, CROSSBIND_APP_PLATFORM: 'macos' };
         const command = appTool(project);
@@ -299,7 +299,7 @@ describe("a dev run of a tool whose dev server leaves the app to crossbind's own
         expect(server.args()).toEqual(['dev', '--port', String(port), '--host', '127.0.0.1', '--mode', 'development']);
     });
 
-    test("serves a preview of app.build's command, or of a tool that watches alone, on crossbind's own page server, as no app's dev run", async () => {
+    test("serves a preview of app({ build })'s command, or of a tool that watches alone, on crossbind's own page server, as no app's dev run", async () => {
         appState.config.app = { build: ['node', 'build.mjs'] };
         const env = { PATH: process.env.PATH };
         const server = { port: 4100, host: '127.0.0.1' };

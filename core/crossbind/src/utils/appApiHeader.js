@@ -1,8 +1,9 @@
 // <crossbind/app.h>, which an app's own code includes for the host's functions (docs/api/app.md).
 
 import fs from 'node:fs';
+import state from '../state/index.js';
 import isAppBuild from './appBuild.js';
-import resolveAppHostRoot from './resolveAppHost.js';
+import { hostOf, loadedHostRoot, noHost } from './appProject.js';
 import { runtimeEnvsOf } from './targets.js';
 
 // In a run that builds an app its project's native code compiles against the header, with CROSSBIND_APP defined, on every
@@ -17,10 +18,10 @@ export function compilesAsApp(target) {
 export const appCompileOptions = (target) => (compilesAsApp(target) ? ['-DCROSSBIND_APP', ...(target.platform === 'ios' ? ['-g'] : [])] : []);
 
 export function appApiHeader() {
-    const header = `${resolveAppHostRoot()}/cpp/include/crossbind/app.h`;
-    if (!fs.existsSync(header)) {
-        throw new Error('crossbind: this @crossbind/core-app-host has no <crossbind/app.h>; update it to the version of crossbind.');
-    }
+    const root = loadedHostRoot() ?? hostOf(state.config.extensions)?.root;
+    if (!root) throw noHost("an app's native code compiles against <crossbind/app.h>");
+    const header = `${root}/cpp/include/crossbind/app.h`;
+    if (!fs.existsSync(header)) throw new Error(`crossbind: the host at ${root} has no <crossbind/app.h>; update it to the version of crossbind.`);
     return header;
 }
 

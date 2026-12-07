@@ -24,9 +24,10 @@ ADRs are **immutable**. When a decision is overturned, write a new ADR that supe
 | [0014](./0014-ready-made-node-packages.md) | Publish each port as a standalone Node-API package with an addon package per platform | Proposed | `ports/*/standalone-napi*`, `check-node-package.mjs`, `scripts/release/node-packages.mjs`, `release-crossbind.yml` |
 | [0015](./0015-runner-in-the-system-config.md) | Choose where steps run with `RUNNER` in the system config | Proposed | `selectRunner.js`, `systemKeys.js`, `run.js`, `runCargo.js`, `runConan.js`, `~/.crossbind.json` |
 | [0016](./0016-wasi-http-components.md) | Make WASI HTTP components with `-e http` and one C++ handler | Proposed | `targets.js`, `wasiHttp.js`, `buildWasiCommand.js`, `assets/wasi-runtime/http/`, `e2e/cloud-wasi-http` |
-| [0017](./0017-own-app-host.md) | Build desktop and mobile apps on an own host: the system webview, Hermes and embind-jsi | Proposed | `core/app-host/`, `buildApp.js`, `targets.js`, `hermes.js`, `plugins/{rollup,vite}`, `examples/desktop-app`, `e2e/desktop-app` |
+| [0017](./0017-own-app-host.md) | Build desktop and mobile apps on an own host: the system webview, Hermes and embind-jsi | Proposed; the host's package and its `app` key superseded by ADR-0020 | `core/app-host/`, `buildApp.js`, `targets.js`, `hermes.js`, `plugins/{rollup,vite}`, `examples/desktop-app`, `e2e/desktop-app` |
 | [0018](./0018-package-source-extensions.md) | Make package sources an extension role, with Conan the first | Proposed; `packages` and the built-in Conan superseded by ADR-0019 | `packageSource*.js`, `runPackageSource.js`, `targetToolchain.js`, `extensions/conan/`, the extension contract, `node-modules.mjs` |
 | [0019](./0019-libraries-languages-and-sources-as-extensions.md) | Make libraries, languages and package sources extensions of one graph | Proposed | `extensionGraph.js`, `projectGraph.js`, `languages.js`, `embindAbi.js`, `cpp-runtime/abi/`, `extensions/{conan,cargo,rust}/`, `ports/*`, the extension contract (version 10) |
+| [0020](./0020-the-app-host-as-an-extension.md) | Make the app host an extension, whose options are the app's settings | Proposed | `extensions/app/`, `host.js`, `crossbind.js` (the host's seam), `appProject.js`, `loadConfig.js`, the extension contract (version 12), every app's `crossbind.config.js` |
 
 ## Writing a new ADR
 

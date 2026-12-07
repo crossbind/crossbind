@@ -28,7 +28,7 @@ describe("an iOS app's required reason API", () => {
         });
     });
 
-    test('names each library that calls a category app.privacy gives no reason for, with the symbols', () => {
+    test('names each library that calls a category app({ privacy }) gives no reason for, with the symbols', () => {
         const archives = Object.keys(NM).filter((file) => file.endsWith('.a'));
         expect(unreasonedApis(archives, {})).toEqual([
             { library: 'demo', category: 'systemBootTime', symbols: ['_mach_absolute_time'] },
@@ -46,7 +46,7 @@ describe("an iOS app's required reason API", () => {
         expect(() => unreasonedApis(['/app/lib/iphoneos/9-libgone.a'], {})).toThrow('cannot list what /app/lib/iphoneos/9-libgone.a calls: no such file');
     });
 
-    test("of a linked app is each category it imports that app.privacy gives no reason for, with the symbols", () => {
+    test("of a linked app is each category it imports that app({ privacy }) gives no reason for, with the symbols", () => {
         const binary = '/demo.xcarchive/Products/Applications/demo.app/demo';
         expect(unreasonedImports(binary, {})).toEqual([
             { category: 'diskSpace', symbols: ['_statfs'] },
@@ -58,7 +58,7 @@ describe("an iOS app's required reason API", () => {
 });
 
 describe('the warning of required reason API without reasons', () => {
-    test('names each library with what its archive references, which the linker may leave out, and how app.privacy gives the reasons', () => {
+    test('names each library with what its archive references, which the linker may leave out, and how app({ privacy }) gives the reasons', () => {
         const warning = unreasonedWarning([
             { library: 'demo', category: 'systemBootTime', symbols: ['_mach_absolute_time'] },
             { library: 'gdal', category: 'diskSpace', symbols: ['_statvfs'] },
@@ -67,7 +67,7 @@ describe('the warning of required reason API without reasons', () => {
         expect(warning).toContain('(ITMS-91053)');
         expect(warning).toContain('demo references systemBootTime (_mach_absolute_time); gdal references diskSpace (_statvfs) and fileTimestamp (_lstat, _stat).');
         expect(warning).toContain('The linker may leave some out.');
-        expect(warning).toContain("app.privacy Apple's reasons for what the app calls, as { fileTimestamp: ['C617.1'] }");
+        expect(warning).toContain("app({ privacy }) Apple's reasons for what the app calls, as { fileTimestamp: ['C617.1'] }");
     });
 
     test('is none when every call has its reason', () => {

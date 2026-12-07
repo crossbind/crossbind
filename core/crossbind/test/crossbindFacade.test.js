@@ -7,6 +7,8 @@ import apiHandle from '../src/integration/apiHandle.js';
 import { createCrossbind, projectIntegrations } from '../src/integration/crossbind.js';
 
 vi.mock('../src/integration/api.js', () => ({ default: () => Object.freeze({ targets: { release: 'wasm32' } }) }));
+// The state ready() waits for: a project that lists no app host, whose role it would load first.
+vi.mock('../src/state/index.js', () => ({ default: { config: { extensions: [] } } }));
 // crossbind's own: two integrations, and a package source, which is none.
 vi.mock('../src/utils/crossbindExtensions.js', async () => {
     const { default: rust } = await import('../../../extensions/rust/src/language.js');
@@ -123,7 +125,7 @@ describe("an integration's api", () => {
 
     test('names the module a worker of the tool makes an api of its own with, and the headers that isolate a page, and does not change', () => {
         const { api } = crossbind({ gamma: 1 });
-        expect(upath.normalize(decodeURIComponent(new URL(api.workerModule).pathname)).endsWith('/src/integration/api.js')).toBe(true);
+        expect(upath.normalize(decodeURIComponent(new URL(api.workerModule).pathname)).endsWith('/src/integration/readyApi.js')).toBe(true);
         expect(api.isolationHeaders).toEqual({ 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' });
         expect(() => { api.targets = null; }).toThrow('crossbind: the api crossbind() gives the gamma integration does not change.');
     });

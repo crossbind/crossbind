@@ -19,9 +19,9 @@
                 "literal": "A project that leaves `target.runtimeEnv` out builds by the command that runs it"
             },
             {
-                "claim": "Adds crossbind's app host (`@crossbind/core-app-host`) and its Vite plugin to the project",
+                "claim": "Adds crossbind's app host (`@crossbind/extension-app`) and its Vite plugin to the project",
                 "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite"
+                "literal": "pnpm add -D crossbind@beta @crossbind/extension-app@beta vite"
             },
             {
                 "claim": "Builds the Windows app with `crossbind app build -p windows` and the Linux app with `crossbind app build -p linux`",

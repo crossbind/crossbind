@@ -4,7 +4,7 @@ import net from 'node:net';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import startServedPage from '../src/utils/servedPageServer.js';
+import startServedPage from '../../../extensions/app/src/utils/servedPageServer.js';
 
 // Whether this machine lets a test make a link, as Windows may not.
 const canLink = (() => {

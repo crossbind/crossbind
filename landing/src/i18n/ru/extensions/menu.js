@@ -5,8 +5,8 @@ export default {
         'Меню и контекстные меню приложения, значок в трее и системные уведомления.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     Use: 'Использование',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Нажатие на пункт с id\u00a0— это событие `menu`; `menu.popup` открывает контекстное меню в точке страницы.',

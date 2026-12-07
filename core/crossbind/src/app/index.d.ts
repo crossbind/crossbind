@@ -1,8 +1,8 @@
 // What an app's host does for its page (target.runtimeEnv: 'app'): crossbind/app/core alone, which crossbind/app has with
 // what crossbind's own extensions give the page. A TypeScript app has their types with
-// /// <reference types="@crossbind/core-app-host/app" />.
+// /// <reference types="@crossbind/extension-app/app" />.
 
-/** The app's own folders, made when first asked for: what it keeps, what it can lose, and its logs; and the read-only one of the files app.files lists, each in the place it had in the project. */
+/** The app's own folders, made when first asked for: what it keeps, what it can lose, and its logs; and the read-only one of the files app({ files }) lists, each in the place it had in the project. */
 export interface AppPaths {
     data: string;
     cache: string;
@@ -60,7 +60,7 @@ export interface WindowChanges {
     fullscreen?: boolean;
 }
 
-/** What a window opens with: app.window's options, beside the page it loads and its name. Without x and y it opens in the middle of the screen. */
+/** What a window opens with: app({ window })'s options, beside the page it loads and its name. Without x and y it opens in the middle of the screen. */
 export interface WindowOptions extends Omit<WindowChanges, 'center' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'> {
     /** The app's own page, as /settings.html?tab=2: '/' by default. */
     path?: string;
@@ -70,11 +70,11 @@ export interface WindowOptions extends Omit<WindowChanges, 'center' | 'minWidth'
     minHeight?: number;
     maxWidth?: number;
     maxHeight?: number;
-    /** What the window shows until the page paints, as #rrggbb: app.window's by default. */
+    /** What the window shows until the page paints, as #rrggbb: app({ window })'s by default. */
     backgroundColor?: string;
     /** false opens a window without a title bar and its buttons, which the page moves with data-crossbind-drag or windows.startDrag(). */
     frame?: boolean;
-    /** 'hidden' lays a macOS window's page under its title bar, whose buttons stay at its top left, as app.window.titleBar does; Windows and Linux keep their title bar and list it in ignored. */
+    /** 'hidden' lays a macOS window's page under its title bar, whose buttons stay at its top left, as app({ window: { titleBar } }) does; Windows and Linux keep their title bar and list it in ignored. */
     titleBar?: 'visible' | 'hidden';
     /** The id of the window it stays above, and closes with. */
     parent?: number;
@@ -110,7 +110,7 @@ export interface WindowEvent {
 }
 
 export declare const windows: {
-    /** Opens a window of the app's own page, in front, on the desktop and an iPad whose app.ios.multipleWindows is true; an iPhone and Android reject. */
+    /** Opens a window of the app's own page, in front, on the desktop and an iPad whose app({ ios: { multipleWindows } }) is true; an iPhone and Android reject. */
     open(options?: WindowOptions): Promise<WindowOpened>;
     /** Changes the window of this id, or the page's own without one. */
     set(changes: WindowChanges): Promise<{ ignored: string[] }>;
@@ -129,7 +129,7 @@ export declare const windows: {
     current(): Promise<WindowState>;
 };
 
-/** A launch of a desktop app: its arguments, the program's own and its links left out, which reach the owners of their schemes, the page those of app.urlSchemes as the event open-url; and the folder it was launched in. */
+/** A launch of a desktop app: its arguments, the program's own and its links left out, which reach the owners of their schemes, the page those of app({ urlSchemes }) as the event open-url; and the folder it was launched in. */
 export interface Launch {
     args: string[];
     cwd: string;

@@ -1,5 +1,6 @@
 import list from './list.js';
 import activities from './activities.js';
+import app from './app.js';
 import appStore from './app-store.js';
 import back from './back.js';
 import cargo from './cargo.js';
@@ -46,6 +47,7 @@ import zip from './zip.js';
 export default {
     '/extensions/': list,
     '/extensions/activities/': activities,
+    '/extensions/app/': app,
     '/extensions/app-store/': appStore,
     '/extensions/back/': back,
     '/extensions/cargo/': cargo,

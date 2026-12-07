@@ -7,9 +7,9 @@ import net from 'node:net';
 import vm from 'node:vm';
 import {
     GATE_HEADER, PREVIEW_PROTOCOL, gateToken, newPreviewKey, socketToken,
-} from '../src/utils/previewSession.js';
-import { consoleLine } from '../src/utils/previewConsole.js';
-import startPreviewProxy, { previewScript, underToken, withPreviewScript } from '../src/utils/previewProxy.js';
+} from '../../../extensions/app/src/utils/previewSession.js';
+import { consoleLine } from '../../../extensions/app/src/utils/previewConsole.js';
+import startPreviewProxy, { previewScript, underToken, withPreviewScript } from '../../../extensions/app/src/utils/previewProxy.js';
 
 const key = newPreviewKey();
 const token = socketToken(key);

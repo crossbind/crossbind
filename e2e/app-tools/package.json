@@ -9,7 +9,7 @@
         "e2e": "node run.mjs"
     },
     "devDependencies": {
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@rsbuild/core": "^2.3.4",

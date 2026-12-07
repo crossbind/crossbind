@@ -5,8 +5,8 @@ export default {
         'Tải các trang của ứng dụng và những origin nó liệt kê, và mở các liên kết khác mà người dùng nhấp vào trong trình duyệt.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Nó đi kèm `@crossbind/core-app-host`, gói có sẵn nó trong mọi ứng dụng. Một ứng dụng đặt tùy chọn cho nó sẽ cài nó và khai báo nó cùng các tùy chọn đó trong `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Nó đi kèm `@crossbind/extension-app`, gói có sẵn nó trong mọi ứng dụng. Một ứng dụng đặt tùy chọn cho nó sẽ cài nó và khai báo nó cùng các tùy chọn đó trong `crossbind.config.js`:',
     'What it does': 'Chức năng',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         'Các trang của chính ứng dụng được tải, và các trang của những origin mà `load` liệt kê cũng vậy. Một liên kết tới origin khác mà người dùng nhấp vào sẽ mở trong trình duyệt mặc định; mọi điều hướng khác không tải gì cả. Extension này cũng giữ `page-authentication` và không trả lời gì ở đó, nên host hủy các lần đăng nhập HTTP và lỗi chứng chỉ; một extension nhận `page-authentication` có thể trả lời chúng.',

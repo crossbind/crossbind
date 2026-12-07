@@ -4,8 +4,8 @@ export default {
     'The paths of files dropped on a desktop page, which a web page never gets.': '拖放到桌面页面上的文件的路径，这是网页永远拿不到的。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它随 `@crossbind/core-app-host` 一起提供：无需安装，也无需列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它随 `@crossbind/extension-app` 一起提供：无需安装，也无需列出。',
     'What it does': '作用',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         '当用户把文件拖放到桌面页面上时，页面会收到 `drop` 事件 `{ paths, x, y }`：其中有这些文件的绝对路径（网页永远拿不到这些路径），以及它们被拖放的位置。页面自己的 `drop` 事件仍会照常触发，并带有对应的 `File` 对象。',

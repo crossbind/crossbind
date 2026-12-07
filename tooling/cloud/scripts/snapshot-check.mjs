@@ -12,7 +12,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { CLIENT, CLI_CLIENT, deviceClient } from './device-client.mjs';
 import { MAX_SNAPSHOT_BYTES, MAX_SNAPSHOT_FILES } from '../worker/snapshots.js';
-import { gateToken, provenText } from '../../../core/crossbind/src/utils/previewSession.js';
+import { gateToken, provenText } from '../../../extensions/app/src/utils/previewSession.js';
 import { ustarHeader } from '../../../core/crossbind/src/utils/snapshotArchive.js';
 
 const DEFAULT_URL = 'https://api-staging.crossbind.dev';

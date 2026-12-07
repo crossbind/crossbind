@@ -50,8 +50,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Её самому частому применению, поставке файлов данных, посвящена отдельная страница: [Файлы данных](/guide/assets/).',
     App: 'Приложение',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` описывает приложение (`target: { runtimeEnv: 'app' }`): его имя, id, значок и окно, ссылки, которые его открывают, и причины, которые оно указывает для доступа к устройствам. [Приложения](/guide/apps/#config) перечисляют каждый ключ. `extensions` перечисляет и расширения приложения, каждое вызванное со своими опциями, например `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` в `extensions` описывает приложение (`target: { runtimeEnv: 'app' }`) своими опциями: его имя, id, значок и окно, ссылки, которые его открывают, и причины, которые оно указывает для доступа к устройствам. [Приложения](/guide/apps/#config) перечисляют каждую опцию. `extensions` перечисляет и другие расширения приложения, каждое вызванное со своими опциями, например `updater({ url, publicKey })`.",
     Export: 'Экспорт',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` важен только при публикации пакета: он описывает, что получают его пользователи.',

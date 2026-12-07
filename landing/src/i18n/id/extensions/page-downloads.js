@@ -5,8 +5,8 @@ export default {
         'Tujuan unduhan halaman: bertanya di macOS, iOS, dan Android, serta menyimpan ke folder unduhan di Linux.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     'What it does': 'Yang dilakukannya',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Unduhan yang dimulai halaman, seperti tautan dengan atribut `download`, menanyakan lokasi penyimpanannya: di panel simpan di macOS, di lembar ekspor sistem di iOS, dan di pemilih penyimpanan sistem di Android. Di Linux, unduhan masuk ke folder unduhan pengguna.',

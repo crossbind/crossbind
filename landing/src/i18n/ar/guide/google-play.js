@@ -10,7 +10,7 @@ export default {
         'قبل البناء، الذي يستغرق دقائق، يتحقق أمر الرفع من وجود:',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
         'ملحق المتجر، الذي يثبّته `crossbind add @crossbind/extension-google-play` ويدرجه؛',
-    '`app.id`, the package name, which Play keeps for good;': '`app.id`، اسم الحزمة، الذي يحتفظ به Play إلى الأبد؛',
+    '`app({ id })`, the package name, which Play keeps for good;': '`app({ id })`، اسم الحزمة، الذي يحتفظ به Play إلى الأبد؛',
     'an [upload key](#upload-key);': '[مفتاح الرفع](#upload-key)؛',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         'بيانات اعتماد يقبل بها Play الرفع، من [تسجيل الدخول](#sign-in)؛',
@@ -43,8 +43,8 @@ export default {
     'An access token of the service account with the androidpublisher scope, from the environment only, as CI makes one with no key ([From CI](#ci)). It lasts an hour.':
         'رمز وصول مميز لحساب الخدمة بنطاق androidpublisher، من البيئة فقط، كما ينشئه CI دون مفتاح ([من CI](#ci)). وهو صالح لمدة ساعة.',
     'Once for each app': 'مرة واحدة لكل تطبيق',
-    "In Play Console, create the app with `app.id` as its package name; Play's API cannot.":
-        'يُنشأ التطبيق في Play Console باسم الحزمة `app.id`؛ إذ لا تستطيع واجهة Play البرمجية ذلك.',
+    "In Play Console, create the app with `app({ id })` as its package name; Play's API cannot.":
+        'يُنشأ التطبيق في Play Console باسم الحزمة `app({ id })`؛ إذ لا تستطيع واجهة Play البرمجية ذلك.',
     'For a service account, enable the Google Play Android Developer API in a Google Cloud project and create the account there. For `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`, also enable the IAM Service Account Credentials API and give your gcloud account the Service Account Token Creator role on the service account: `gcloud iam service-accounts add-iam-policy-binding <e-mail> --member="user:$(gcloud config get-value account)" --role=roles/iam.serviceAccountTokenCreator`. For `CROSSBIND_GOOGLE_PLAY_KEY`, make a JSON key of it; an organization may refuse keys (`iam.disableServiceAccountKeyCreation`), so use the first way there, or a project with no organization.':
         'لحساب الخدمة، يُفعَّل Google Play Android Developer API في مشروع Google Cloud ويُنشأ الحساب هناك. ومع `CROSSBIND_GOOGLE_PLAY_SERVICE_ACCOUNT`، يُفعَّل أيضًا IAM Service Account Credentials API ويُمنح حسابك في gcloud الدور Service Account Token Creator على حساب الخدمة: `gcloud iam service-accounts add-iam-policy-binding <e-mail> --member="user:$(gcloud config get-value account)" --role=roles/iam.serviceAccountTokenCreator`. ومع `CROSSBIND_GOOGLE_PLAY_KEY`، يُنشأ له مفتاح JSON؛ وقد ترفض مؤسسة ما المفاتيح (`iam.disableServiceAccountKeyCreation`)، فتُستخدم الطريقة الأولى هناك، أو مشروع لا يتبع أي مؤسسة.',
     'For a service account, invite its e-mail in Play Console, under Users and permissions, with "Release apps to testing tracks" for the app; for releases also "Release to production, exclude devices, and use Play App Signing", and for the listing "Manage store presence".':

@@ -5,19 +5,19 @@ export default {
         'Bir Windows uygulamasının MSIX paketi: ya onu imzalayan, barındıran ve güncelleyen Microsoft Store için ya da uygulamanın anahtarıyla imzalanıp elden dağıtılmak için.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`, which has it in every app.':
-        'Her uygulamada bulunduran `@crossbind/core-app-host` ile gelir.',
+    'It comes with `@crossbind/extension-app`, which has it in every app.':
+        'Her uygulamada bulunduran `@crossbind/extension-app` ile gelir.',
     Use: 'Kullanım',
     'For the Store, the app installs it and lists it with the identity Partner Center\'s Product identity page shows once the app\'s name is reserved as an "MSIX or PWA app":':
         'Store için uygulama onu kurar ve uygulamanın adı bir "MSIX or PWA app" olarak ayrıldıktan sonra Partner Center\'ın Product identity sayfasının gösterdiği kimlikle birlikte listeler:',
     "A Windows build then writes an `.msix` named after the app and its architecture beside the app's folder, unsigned, which Partner Center takes and the Store signs.":
         'Ardından bir Windows derlemesi, uygulamanın klasörünün yanına uygulamanın ve mimarisinin adını taşıyan imzasız bir `.msix` yazar; Partner Center onu alır, Store da imzalar.',
-    "A package to hand out instead, with `msix` in `app.installers` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
-        'Bunun yerine elden dağıtılacak bir paket, yani `app.installers` içinde `msix` olup bir kimlik olmadığında, uygulamanın kimliğini ad olarak, yayıncısını da uygulamanın imzalama anahtarının sertifikasından (`CROSSBIND_WINDOWS_SIGNING_*`) alır; paketi de bu anahtar imzalar. Windows onu o sertifikaya güvenilen yerlerde kurar.',
+    "A package to hand out instead, with `msix` in `app({ installers })` and no identity, takes the app's id as its name and its publisher from the certificate of the app's signing key (`CROSSBIND_WINDOWS_SIGNING_*`), which signs it too. Windows installs it where that certificate is trusted.":
+        'Bunun yerine elden dağıtılacak bir paket, yani `app({ installers })` içinde `msix` olup bir kimlik olmadığında, uygulamanın kimliğini ad olarak, yayıncısını da uygulamanın imzalama anahtarının sertifikasından (`CROSSBIND_WINDOWS_SIGNING_*`) alır; paketi de bu anahtar imzalar. Windows onu o sertifikaya güvenilen yerlerde kurar.',
     "The version is `package.json`'s, as `1.2.3.0`. A prerelease such as `1.2.3-beta.1` stops the build, as the Store cannot tell it from the release.":
         'Sürüm `package.json` dosyasınınkidir, örneğin `1.2.3.0`. `1.2.3-beta.1` gibi bir ön sürüm derlemeyi durdurur, çünkü Store onu yayından ayırt edemez.',
-    "The logos come from `app.icon`, and the URL schemes and file types from `app.urlSchemes` and `app.fileTypes`. The app also opens by its executable's name, as an alias.":
-        'Logolar `app.icon` değerinden, URL şemaları ve dosya türleri de `app.urlSchemes` ve `app.fileTypes` değerlerinden gelir. Uygulama, programının adıyla bir takma ad olarak da açılır.',
+    "The logos come from `app({ icon })`, and the URL schemes and file types from `app({ urlSchemes })` and `app({ fileTypes })`. The app also opens by its executable's name, as an alias.":
+        'Logolar `app({ icon })` değerinden, URL şemaları ve dosya türleri de `app({ urlSchemes })` ve `app({ fileTypes })` değerlerinden gelir. Uygulama, programının adıyla bir takma ad olarak da açılır.',
     'An app from its package does not update itself: `updater.check()` rejects there, and the Store, or a newer package, updates it.':
         'Paketinden kurulan bir uygulama kendini güncellemez: orada `updater.check()` reddedilir; onu Store ya da daha yeni bir paket günceller.',
     Platforms: 'Platformlar',

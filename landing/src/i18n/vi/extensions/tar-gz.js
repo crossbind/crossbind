@@ -5,8 +5,8 @@ export default {
         'File lưu trữ Linux, nguồn mà ứng dụng Linux tự cập nhật từ đó.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     Use: 'Cách dùng',
     'A Linux build writes a `.tar.gz` named after the app beside its folder: the app, which unpacks anywhere its user can write and registers nothing. A Linux app that lists `updater()` updates itself from it.':
         'Một bản build Linux ghi bên cạnh thư mục của nó một file `.tar.gz` mang tên ứng dụng: chính ứng dụng, giải nén được ở bất cứ đâu người dùng có quyền ghi và không đăng ký gì cả. Một ứng dụng Linux khai báo `updater()` tự cập nhật từ file này.',
@@ -15,6 +15,6 @@ export default {
     'Replace or leave out': 'Thay thế hoặc bỏ đi',
     "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "Một extension tên `tar-gz` có trình cài đặt sẽ thế chỗ nó, và `without: ['tar-gz']` trong `crossbind.config.js` bỏ nó đi. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) nêu những gì một trình cài đặt cung cấp.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) có mọi trình cài đặt, và `app.installers` nêu những trình cài đặt mà một bản build chạy, như `['dmg']`.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) có mọi trình cài đặt, và `app({ installers })` nêu những trình cài đặt mà một bản build chạy, như `['dmg']`.",
 };

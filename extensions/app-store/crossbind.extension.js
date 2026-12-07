@@ -17,17 +17,17 @@ const PLATFORMS = {
 // The Mac App Store takes an Apple silicon app of macOS 13 or later.
 const MINIMUM_MACOS = '13.0';
 
-const NO_APP_ID = 'crossbind: App Store Connect knows an app by its bundle id, app.id, which crossbind.config.js does not set: set it, as com.example.myapp, before the first upload, as Apple keeps it for good.';
-const NO_TEAM = "crossbind: App Store Connect takes uploads from an Apple Developer Program team, which neither app.team in crossbind.config.js nor this machine's XCODE_DEVELOPMENT_TEAM names: set either to its id, which developer.apple.com/account shows under Membership details.";
-const NO_CATEGORY = 'crossbind: the Mac App Store takes no app without its category: set app.category in crossbind.config.js.';
-const NO_ENCRYPTION = 'crossbind: app.encryption is not set, so App Store Connect asks whether this build uses encryption before TestFlight hands it out; set it in crossbind.config.js to answer for every build.';
+const NO_APP_ID = 'crossbind: App Store Connect knows an app by its bundle id, app({ id }), which crossbind.config.js does not set: set it, as com.example.myapp, before the first upload, as Apple keeps it for good.';
+const NO_TEAM = "crossbind: App Store Connect takes uploads from an Apple Developer Program team, which neither app({ team }) in crossbind.config.js nor this machine's XCODE_DEVELOPMENT_TEAM names: set either to its id, which developer.apple.com/account shows under Membership details.";
+const NO_CATEGORY = 'crossbind: the Mac App Store takes no app without its category: set app({ category }) in crossbind.config.js.';
+const NO_ENCRYPTION = 'crossbind: app({ encryption }) is not set, so App Store Connect asks whether this build uses encryption before TestFlight hands it out; set it in crossbind.config.js to answer for every build.';
 // Where an App Store Connect API key comes from: this machine's ~/.crossbind/config.json, or the environment, as in CI.
 const KEY_SETTINGS = 'crossbind config set APPLE_API_KEY <its .p8 file> and APPLE_API_ISSUER <its issuer ID>, or CROSSBIND_APPLE_API_KEY, CROSSBIND_APPLE_API_KEY_ID and CROSSBIND_APPLE_API_ISSUER, as in CI';
 const NO_KEY_TO_RELEASE = `crossbind: crossbind app release hands the version to App Review through App Store Connect's API, which takes an API key: set one with ${KEY_SETTINGS}, as app.md's Publishing says.`;
 const NO_KEY_TO_SEND = `crossbind: crossbind app store --send sends the page through App Store Connect's API, which takes an API key: set one with ${KEY_SETTINGS}, as app.md's Publishing says.`;
 const NO_KEY_TO_SEE = `Set an App Store Connect API key with ${KEY_SETTINGS}, to see what App Store Connect has.`;
 const TEAM_ID = /^[A-Z0-9]{10}$/;
-const noIcon = (platform) => `crossbind: App Store Connect takes no ${platform} app without an icon: set app.icon in crossbind.config.js to a square PNG, at best 1024 × 1024.`;
+const noIcon = (platform) => `crossbind: App Store Connect takes no ${platform} app without an icon: set app({ icon }) in crossbind.config.js to a square PNG, at best 1024 × 1024.`;
 const notOnMac = (id, then = 'upload again, or upload the iOS app alone with -p ios') => `crossbind: App Store Connect's app ${id} is not on macOS yet: add the platform there, with the + beside its platform in the sidebar, which makes it a universal purchase, then ${then}.`;
 const SEND_AGAIN = "send again, or send the iOS app's page alone with -p ios";
 const RELEASE_AGAIN = 'release again, or release the iOS app alone with -p ios';
@@ -58,7 +58,7 @@ async function typedTeam(api) {
 
 // The team the user picks of those Xcode is signed in to, or types, which this machine keeps as XCODE_DEVELOPMENT_TEAM.
 async function askTeam(api) {
-    api.log('crossbind: App Store Connect takes uploads from an Apple Developer Program team, which neither app.team nor XCODE_DEVELOPMENT_TEAM names.');
+    api.log('crossbind: App Store Connect takes uploads from an Apple Developer Program team, which neither app({ team }) nor XCODE_DEVELOPMENT_TEAM names.');
     let id = null;
     while (!id) {
         const teams = api.apple.teams();
@@ -71,7 +71,7 @@ async function askTeam(api) {
         }
     }
     api.settings.set({ XCODE_DEVELOPMENT_TEAM: id });
-    if (api.app.team !== id) throw new Error(`crossbind: ~/.crossbind/config.json did not take XCODE_DEVELOPMENT_TEAM: set app.team: '${id}' in crossbind.config.js.`);
+    if (api.app.team !== id) throw new Error(`crossbind: ~/.crossbind/config.json did not take XCODE_DEVELOPMENT_TEAM: set app({ team: '${id}' }) in crossbind.config.js.`);
     api.log(`crossbind: ~/.crossbind/config.json keeps ${id} as XCODE_DEVELOPMENT_TEAM.`);
 }
 
@@ -137,7 +137,7 @@ async function releaseToReview(api) {
 
 // An app extension's reasons are its target's, which its extension gives, so the upload names them and asks for none.
 const unreasonedTargetError = ({ name, unreasoned }) => new Error(`crossbind: App Store Connect refuses an iOS app that calls required reason API without Apple's reasons for it (ITMS-91053), and the app's target ${name} calls ${unreasoned.map(({ category, symbols }) => `${category} (${symbols.join(', ')})`).join(' and ')} with no reason in its privacy manifest. Its extension gives the target Apple's reasons in its privacy, as { fileTimestamp: ['C617.1'] }. Nothing went to App Store Connect.`);
-const unreasonedError = (unreasoned) => new Error(`crossbind: App Store Connect refuses an iOS app that calls required reason API without Apple's reasons for it (ITMS-91053), and this app calls ${unreasoned.map(({ category, symbols }) => `${category} (${symbols.join(', ')})`).join(' and ')} with no reason in its privacy manifest. Give app.privacy Apple's reasons, as { fileTimestamp: ['C617.1'] }; Apple's "Describing use of required reason API" says what each covers. Nothing went to App Store Connect.`);
+const unreasonedError = (unreasoned) => new Error(`crossbind: App Store Connect refuses an iOS app that calls required reason API without Apple's reasons for it (ITMS-91053), and this app calls ${unreasoned.map(({ category, symbols }) => `${category} (${symbols.join(', ')})`).join(' and ')} with no reason in its privacy manifest. Give app({ privacy }) Apple's reasons, as { fileTimestamp: ['C617.1'] }; Apple's "Describing use of required reason API" says what each covers. Nothing went to App Store Connect.`);
 
 // What the app lacks that App Store Connect asks for, asked for on a terminal and named at once without one.
 async function missingOf(api) {
@@ -242,7 +242,7 @@ async function sendPage(api) {
 async function pageState(api) {
     const key = api.apple.key();
     if (!key) return [NO_KEY_TO_SEE];
-    if (api.config.app.id === undefined) return ['Set app.id in crossbind.config.js, and App Store Connect tells what it has of the app.'];
+    if (api.config.app.id === undefined) return ['Set app({ id }) in crossbind.config.js, and App Store Connect tells what it has of the app.'];
     const call = appStoreCaller(key);
     const lines = await appStoreState(call, await appStoreApp(call, api.app.id));
     return lines.length > 0 ? lines : [`no version or build of ${api.app.id} yet`];

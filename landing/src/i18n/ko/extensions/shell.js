@@ -5,8 +5,8 @@ export default {
         '주소와 파일을 앱 밖에서 열고, 파일 관리자에서 보여 주고, 휴지통으로 옮깁니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '모든 앱에 이 확장을 넣는 `@crossbind/core-app-host`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '모든 앱에 이 확장을 넣는 `@crossbind/extension-app`와 함께 제공됩니다. 옵션을 설정하는 앱은 이 확장을 설치하고 그 옵션과 함께 `crossbind.config.js`에 나열합니다.',
     Use: '사용',
     Options: '옵션',
     "`openPath` lists where `shell.openPath` may open files: `data`, `cache`, `logs` and `picked`. Without it, nowhere, since opening a program runs it. `shell.revealInFolder` and `shell.trash` reach the app's own folders and what a dialog picked during this run. The app's native code, calling these by name with `invoke()`, reaches any path. A page of the role `project`, of an origin an extension serves, reaches `shell.openExternal` alone, for an http, https or mailto address as any page.":

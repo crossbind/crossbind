@@ -15,8 +15,8 @@ export default {
         'Với khóa riêng tư, `crossbind app build` ghi bản cập nhật của mỗi ứng dụng desktop bên cạnh ứng dụng, được ký bằng Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, manifest: phiên bản của `package.json`, file cập nhật và chữ ký của nó.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'File cập nhật: trên macOS là `dist/<name>-darwin-<arch>.app.zip`, ứng dụng đã ký và notarize; trên Linux là file `.tar.gz` của trình cài đặt `tar-gz`; trên Windows là chương trình cài đặt của trình cài đặt `nsis`. Vì vậy `app.installers` phải giữ hai trình cài đặt đó.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'File cập nhật: trên macOS là `dist/<name>-darwin-<arch>.app.zip`, ứng dụng đã ký và notarize; trên Linux là file `.tar.gz` của trình cài đặt `tar-gz`; trên Windows là chương trình cài đặt của trình cài đặt `nsis`. Vì vậy `app({ installers })` phải giữ hai trình cài đặt đó.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Tải cả hai lên nơi `url` trỏ tới, file cập nhật bên cạnh manifest; `{platform}` là `darwin`, `linux` hoặc `win32`, và `{arch}` là `x64` hoặc `arm64`. Một bản phát hành trên GitHub dùng được ngay: [GitHub Releases](/guide/github-releases/#updates) tải chúng lên và cho biết địa chỉ.',
     'Checking from the page': 'Kiểm tra từ trang',

@@ -5,8 +5,8 @@ export default {
         'Android의 뒤로 버튼. 페이지는 뒤로 버튼이 닫을 것을 보여 주는 동안 이 버튼을 가져갑니다.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     Use: '사용',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)`는 앱이 페이지를 위해 뒤로 버튼을 잡으면, 이를 놓는 함수와 함께 이행됩니다. 잡혀 있는 동안 뒤로 버튼을 누를 때마다 `listener`를 호출할 뿐 다른 일은 하지 않습니다. 페이지의 방문 기록은 그대로이고, 앱은 앞에 남습니다. 여러 곳에서 잡았다면 가장 최근에 잡은 곳만 뒤로 버튼을 들으며, 그곳이 놓으면 그 전에 잡은 곳이 다음 뒤로 버튼을 듣습니다. 키보드가 보이는 동안 뒤로 버튼은 아무도 잡지 않았을 때처럼 키보드의 것입니다. 키보드를 내리며, 어떤 리스너도 듣지 못합니다. 다음 뒤로 버튼은 가장 최근에 잡은 곳의 것입니다. 아무도 잡지 않았다면 뒤로 버튼은 앱 자체의 것입니다. 먼저 페이지의 방문 기록에서 뒤로 가고, 기록이 없으면 시스템 자체의 뒤로 동작으로 앱을 나가며, 나가는 애니메이션이 보입니다.',

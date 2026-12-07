@@ -395,6 +395,6 @@ describe("crossbind app store's word on App Store Connect", () => {
             "The version's App Review Information: a contact's name, phone and e-mail, which store/app-store/review_information/private.json would send.",
             "The version's 13-inch iPad screenshots, which App Store Connect takes of an app that runs on iPads, as crossbind's iOS apps do; a locale's screenshots/APP_IPAD_PRO_3GEN_129 would send them.",
         ]));
-        expect(texts.some((text) => ['Privacy Policy URL', '› Category', 'Copyright', 'app.encryption'].some((part) => text.includes(part)))).toBe(false);
+        expect(texts.some((text) => ['Privacy Policy URL', '› Category', 'Copyright', 'app({ encryption })'].some((part) => text.includes(part)))).toBe(false);
     });
 });

@@ -5,8 +5,8 @@ export default {
         'Une page qui se comporte comme une vue propre à l’app, pas comme une page web.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Elle est fournie avec `@crossbind/extension-app`\u00a0: il n’y a rien à installer ni à déclarer.',
     'What it does': 'Ce qu’elle fait',
     'The page': 'La page',
     Phones: 'Téléphones',

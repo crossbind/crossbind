@@ -5,8 +5,8 @@ export default {
         'Boîtes de dialogue d’ouverture et de message partout, d’enregistrement sur les plateformes de bureau.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Elle est fournie avec `@crossbind/core-app-host`\u00a0: il n’y a rien à installer ni à déclarer.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Elle est fournie avec `@crossbind/extension-app`\u00a0: il n’y a rien à installer ni à déclarer.',
     Use: 'Utilisation',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` et `dialog.save` se résolvent avec ce qui a été choisi, ou avec `null` en cas d’annulation\u202f; `dialog.message`, avec l’indice du bouton cliqué. Un fichier choisi dans une boîte de dialogue est accessible aux fonctions `shell` de la page pendant cette exécution. Une seule boîte de dialogue s’affiche à la fois, et une autre est rejetée pendant ce temps, mais une boîte demandée pendant qu’une boîte de message dont l’appel a été annulé est encore en train de se fermer attend qu’elle se ferme, puis s’affiche.',

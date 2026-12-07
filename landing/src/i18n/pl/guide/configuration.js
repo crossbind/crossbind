@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Jego najczęstsze zastosowanie, dostarczanie plików danych, ma własną stronę: [Pliki danych](/guide/assets/).',
     App: 'Aplikacja',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` opisuje aplikację (`target: { runtimeEnv: 'app' }`): jej nazwę, identyfikator, ikonę i okno, linki, które ją otwierają, oraz powody, które podaje przy dostępie do urządzeń. [Aplikacje](/guide/apps/#config) wymieniają każdy klucz. `extensions` wymienia też rozszerzenia aplikacji, każde wywołane ze swoimi opcjami, na przykład `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` w `extensions` opisuje aplikację (`target: { runtimeEnv: 'app' }`) swoimi opcjami: jej nazwę, identyfikator, ikonę i okno, linki, które ją otwierają, oraz powody, które podaje przy dostępie do urządzeń. [Aplikacje](/guide/apps/#config) wymieniają każdą opcję. `extensions` wymienia też pozostałe rozszerzenia aplikacji, każde wywołane ze swoimi opcjami, na przykład `updater({ url, publicKey })`.",
     Export: 'Eksport',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` ma znaczenie tylko przy publikowaniu pakietu: opisuje, co otrzymują jego użytkownicy.',

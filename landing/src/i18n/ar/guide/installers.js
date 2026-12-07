@@ -16,8 +16,8 @@ export default {
         '`dist/<name>-win32-<arch>-setup.exe`: برنامج إعداد يثبّت التطبيق للمستخدم الحالي، دون صلاحيات المسؤول، في `%LOCALAPPDATA%\\Programs\\<app name>`.',
     "`dist/<name>-win32-<arch>.zip`: the app's folder, signed.":
         '`dist/<name>-win32-<arch>.zip`: مجلد التطبيق، موقَّعًا.',
-    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app.installers` it is for handing out, signed with the app's key.":
-        '`dist/<name>-win32-<arch>.msix`: حزمة MSIX، لا تُصنع إلا عند الطلب. ومع `app.windows.msix` تحمل الهوية التي يعطيها [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) للتطبيق وتبقى غير موقّعة، إذ يوقّعها المتجر؛ ومع `msix` في `app.installers` تكون للتوزيع، موقّعة بمفتاح التطبيق.',
+    "`dist/<name>-win32-<arch>.msix`: an MSIX package, made only on request. With `app.windows.msix` it carries the identity the [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) gives the app and stays unsigned, as the Store signs it; with `msix` in `app({ installers })` it is for handing out, signed with the app's key.":
+        '`dist/<name>-win32-<arch>.msix`: حزمة MSIX، لا تُصنع إلا عند الطلب. ومع `app.windows.msix` تحمل الهوية التي يعطيها [Microsoft Store](/guide/winget-microsoft-store/#microsoft-store) للتطبيق وتبقى غير موقّعة، إذ يوقّعها المتجر؛ ومع `msix` في `app({ installers })` تكون للتوزيع، موقّعة بمفتاح التطبيق.',
     "**The Debian package** depends on WebKitGTK 4.1 (2.40 or later), GTK 3 and the packages its extensions name in `linux.depends`; `apt install ./<name>-linux-<arch>.deb` installs them with it. Its name is `general.name` in lower case, with hyphens for underscores, and its maintainer and description come from `package.json`'s `author` and `description`. It is not signed: apt checks repositories, not packages.":
         '**حزمة Debian** تعتمد على WebKitGTK 4.1 (الإصدار 2.40 أو أحدث)، و GTK 3، والحزم التي تسمّيها ملحقاتها في `linux.depends`؛ ويثبّتها `apt install ./<name>-linux-<arch>.deb` معها. واسمها هو `general.name` بأحرف صغيرة، مع شرطات بدل الشرطات السفلية، ويأتي المسؤول عن صيانتها ووصفها من `author` و `description` في `package.json`. وهي غير موقّعة: إذ يتحقق apt من المستودعات، لا من الحزم.',
     "**The setup program** adds the app to the Start menu and to the apps list in Settings, whose Uninstall removes the app and keeps its data. Where the WebView2 Runtime is missing, it downloads Microsoft's installer and runs it after checking Microsoft's signature. While the app runs, an update or an uninstall asks to close it first. `/S` installs without a window.":
@@ -27,8 +27,8 @@ export default {
     "The package, the shortcut and the folder take the app's name, so `crossbind app build` stops before compiling on a `general.name` that makes no Debian name, or on an app name with any of `< > : / | ? *` or a space or dot at its end.":
         'تأخذ الحزمة والاختصار والمجلد اسم التطبيق، لذا يتوقف `crossbind app build` قبل التحويل البرمجي إذا كان `general.name` لا يصلح اسمًا لحزمة Debian، أو إذا كان اسم التطبيق يحتوي على أي من `< > : / | ? *` أو ينتهي بمسافة أو نقطة.',
     'Choosing installers': 'اختيار المثبِّتات',
-    'A build runs every installer of its platform, unless `app.installers` names the ones to run:':
-        'يشغّل البناء كل مثبِّتات منصته، ما لم يسمِّ `app.installers` المثبِّتات التي تُشغَّل:',
+    'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
+        'يشغّل البناء كل مثبِّتات منصته، ما لم يسمِّ `app({ installers })` المثبِّتات التي تُشغَّل:',
     "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
         'لا يشحن ذلك إلا صورة قرص وحزمة Debian. ومع إدراج أداة التحديث، أبقِ `tar-gz` لـ Linux و `nsis` لـ Windows: فهما تحملان [تحديثات](/guide/updates/) التطبيق. وكل مثبِّت هو [ملحق](/guide/extensions/)، لذا يمكن لملحق من صنعك أن يضيف تنسيقًا مثل AppImage.',
     'Signing a macOS app': 'توقيع تطبيق macOS',

@@ -2,7 +2,7 @@
 
 The system's picker for a page's file input, on macOS and Android.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## What it does
 

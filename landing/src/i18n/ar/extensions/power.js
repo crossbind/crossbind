@@ -5,8 +5,8 @@ export default {
         'يُعلم صفحة سطح المكتب حين يدخل النظام في وضع السكون وحين يستيقظ.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     Use: 'الاستخدام',
     Platforms: 'المنصات',
     "macOS, Linux and Windows, from the time the app's first window opens.":

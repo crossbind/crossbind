@@ -245,7 +245,7 @@ describe('the msix installer', () => {
         expect(run).not.toHaveBeenCalled();
     });
 
-    test("makes a handed-out package where app.installers names msix, of the app's id and its signing certificate's subject, and signs it", () => {
+    test("makes a handed-out package where app({ installers }) names msix, of the app's id and its signing certificate's subject, and signs it", () => {
         const { api, app, run } = apiOf({ app: { installers: ['msix'] }, signer: '/host/jsign.sh' });
         const certfile = upath.join(folder(), 'signer.pem');
         fs.writeFileSync(certfile, CERTIFICATE);
@@ -272,7 +272,7 @@ describe('the msix installer', () => {
         expect(fs.readdirSync(api.workDir)).toEqual([]);
     });
 
-    test('makes none where neither msix() nor app.installers asks for one', () => {
+    test('makes none where neither msix() nor app({ installers }) asks for one', () => {
         const { api, app } = apiOf({ version: '1.2.3-beta.1' });
         expect(() => check(api)).not.toThrow();
         expect(make(api, { app, arch: 'x64' })).toEqual([]);
@@ -281,7 +281,7 @@ describe('the msix installer', () => {
 
     test('stops a build whose package would be refused: a prerelease, no icon, no key for one handed out', () => {
         expect(() => check(apiOf({ identity: STORE, version: '1.2.3-beta.1' }).api)).toThrow("crossbind: package.json's version \"1.2.3-beta.1\" is no version of an MSIX package");
-        expect(() => check(apiOf({ identity: STORE, app: { icon: undefined } }).api)).toThrow('logos made from app.icon');
+        expect(() => check(apiOf({ identity: STORE, app: { icon: undefined } }).api)).toThrow('logos made from app({ icon })');
         expect(() => check(apiOf({ app: { installers: ['msix'] } }).api)).toThrow('no CROSSBIND_WINDOWS_SIGNING_STORETYPE names');
         vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_CERTFILE', '');
         vi.stubEnv('CROSSBIND_WINDOWS_SIGNING_STORETYPE', 'AZUREKEYVAULT');

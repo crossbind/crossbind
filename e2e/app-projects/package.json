@@ -10,7 +10,7 @@
         "e2e": "node e2e/run.mjs"
     },
     "devDependencies": {
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-preview": "workspace:^",
         "crossbind": "workspace:^",

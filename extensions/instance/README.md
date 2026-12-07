@@ -2,7 +2,7 @@
 
 Keeps a desktop app to one instance, handing later launches to the one running.
 
-It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists
+It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists
 it with them in `crossbind.config.js`:
 
 ```sh

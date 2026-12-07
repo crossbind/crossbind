@@ -5,8 +5,8 @@ export default {
         '頁面下載的檔案存到哪裡：在 macOS、iOS 和 Android 上會詢問使用者，在 Linux 上則存到「下載」資料夾。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     'What it does': '作用',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         '頁面發起的下載（例如帶有 `download` 屬性的連結）會詢問要存到哪裡：在 macOS 上是儲存面板，在 iOS 上是系統的匯出表單，在 Android 上是系統的儲存選擇器。在 Linux 上，檔案會存到使用者的「下載」資料夾。',

@@ -15,8 +15,8 @@ export default {
         'Mit dem privaten Schlüssel schreibt `crossbind app build` das Update jeder Desktop-App neben die App, signiert mit Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`, das Manifest: die Version aus `package.json`, die Datei des Updates und ihre Signatur.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'Die Update-Datei: unter macOS `dist/<name>-darwin-<arch>.app.zip`, die signierte und notarisierte App; unter Linux das `.tar.gz` des Installers `tar-gz`; unter Windows das Setup-Programm des Installers `nsis`. Daher muss `app.installers` diese beiden behalten.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'Die Update-Datei: unter macOS `dist/<name>-darwin-<arch>.app.zip`, die signierte und notarisierte App; unter Linux das `.tar.gz` des Installers `tar-gz`; unter Windows das Setup-Programm des Installers `nsis`. Daher muss `app({ installers })` diese beiden behalten.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Lade beide dorthin hoch, wohin `url` verweist, die Datei neben das Manifest; `{platform}` ist `darwin`, `linux` oder `win32`, und `{arch}` ist `x64` oder `arm64`. Ein GitHub-Release funktioniert, wie es ist: [GitHub Releases](/guide/github-releases/#updates) lädt sie hoch und nennt die Adresse.',
     'Checking from the page': 'Prüfen von der Seite aus',

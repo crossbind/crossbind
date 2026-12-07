@@ -5,8 +5,8 @@ export default {
         'Bir masaüstü uygulamasını tek örnekte tutar, sonraki açılışları çalışan örneğe devreder.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Her uygulamada bulunduran `@crossbind/core-app-host` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Her uygulamada bulunduran `@crossbind/extension-app` ile gelir. Seçeneklerini ayarlayan bir uygulama onu kurar ve `crossbind.config.js` içinde bu seçeneklerle birlikte listeler:',
     Use: 'Kullanım',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Sonraki bir açılış, çalışan uygulamanın penceresini öne getirir ve argümanlarını ona verir.',

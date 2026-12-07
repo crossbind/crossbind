@@ -21,7 +21,7 @@ const spawnSync = vi.fn((program, args) => {
 const spawn = vi.fn(() => ({ on: () => {} }));
 vi.mock('node:child_process', async (importOriginal) => ({ ...await importOriginal(), spawnSync, spawn }));
 
-const { attachedDevice, default: openOnDevice } = await import('../src/actions/androidDevice.js');
+const { attachedDevice, default: openOnDevice } = await import('../../../extensions/app/src/actions/androidDevice.js');
 
 let sdk;
 let serial;

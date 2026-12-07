@@ -33,7 +33,10 @@ const filesOf = (dir, root = dir) => fs.readdirSync(dir, { withFileTypes: true }
 });
 const filesHolding = (project, word) => filesOf(project).filter((file) => read(project, file).includes(word));
 // The project's config as crossbind reads it.
-const configOf = async (project) => ({ app: {}, ...(await import(pathToFileURL(path.join(project, 'crossbind.config.js')).href)).default });
+const configOf = async (project) => {
+    const exported = (await import(pathToFileURL(path.join(project, 'crossbind.config.js')).href)).default;
+    return { ...exported, app: exported.extensions.find(({ name }) => name === 'app')?.options ?? {} };
+};
 
 test('an app is named after its project folder', () => {
     assert.equal(appName('my-app'), 'my-app');

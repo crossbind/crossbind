@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         'Hoặc đặt cho một extension tên của một extension mặc định không thuộc nhóm `page-*`: nó sẽ thế chỗ hoàn toàn extension mặc định đó, kèm một cảnh báo. Đây là cách thay một cửa hàng hoặc một trình cài đặt, bằng một extension tên `google-play`, `dmg` và tương tự.',
     'Leave one out': 'Bỏ một extension',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "Code native, lệnh, cửa hàng và trình cài đặt của nó cũng bị bỏ theo. Một thiết lập mà không gì đáp ứng sẽ làm bản build dừng lại: `without: ['links']` bên cạnh `app.urlSchemes` là một lỗi. Để chỉ chạy một số trình cài đặt, hãy liệt kê chúng trong `app.installers`.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "Code native, lệnh, cửa hàng và trình cài đặt của nó cũng bị bỏ theo. Một thiết lập mà không gì đáp ứng sẽ làm bản build dừng lại: `without: ['links']` bên cạnh `app({ urlSchemes })` là một lỗi. Để chỉ chạy một số trình cài đặt, hãy liệt kê chúng trong `app({ installers })`.",
     'Write one': 'Viết một extension',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         'Template là extension ở trên, sẵn sàng để đổi tên; [playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) dẫn nó từ một cái tên đến lúc phát hành. Hãy phát hành nó với từ khóa npm `crossbind-extension` để người khác có thể [tìm thấy nó](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
@@ -56,6 +56,6 @@ export default {
         '**Bạn tự thẩm định.** Code native của một extension chạy trong process của ứng dụng với quyền của ứng dụng. crossbind chưa xét duyệt các extension do người khác phát hành dưới [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension): hãy đọc một extension như cách bạn đọc mọi dependency native.',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**Hãy bỏ extension vì những gì ứng dụng để lộ ra, không phải vì kích thước:** các extension mặc định thêm rất ít ([đã đo](/guide/performance/#size)).',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**Một trang TypeScript** đọc kiểu của các extension mặc định bằng `/// <reference types="@crossbind/core-app-host/app" />`, như cách nó đọc kiểu của `vite/client`, vì một plugin bundler ghép `crossbind/app` lại.',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**Một trang TypeScript** đọc kiểu của các extension mặc định bằng `/// <reference types="@crossbind/extension-app/app" />`, như cách nó đọc kiểu của `vite/client`, vì một plugin bundler ghép `crossbind/app` lại.',
 };

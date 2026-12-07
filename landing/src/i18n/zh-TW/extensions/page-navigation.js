@@ -5,8 +5,8 @@ export default {
         '載入應用程式的頁面和它列出的來源，並在瀏覽器中開啟使用者點選的其他連結。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        '它隨 `@crossbind/core-app-host` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        '它隨 `@crossbind/extension-app` 提供，每個應用程式中都有它。設定其選項的應用程式會安裝它，並把它連同這些選項一起列在 `crossbind.config.js` 中：',
     'What it does': '作用',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         '應用程式自己的頁面會載入，`load` 列出之來源的頁面也會載入。使用者點選指向其他來源的連結時，會在預設瀏覽器中開啟；其他任何導覽都不會載入任何內容。它也擔任 `page-authentication` 角色，但在那裡不回應任何要求，所以宿主會取消 HTTP 登入和憑證錯誤；接手 `page-authentication` 的擴充功能可以回應它們。',

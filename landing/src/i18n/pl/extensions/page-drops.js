@@ -5,8 +5,8 @@ export default {
         'Ścieżki plików upuszczonych na stronę na komputerze, których strona internetowa nigdy nie dostaje.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     'What it does': 'Działanie',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'Gdy użytkownik upuści pliki na stronę na komputerze, strona dostaje zdarzenie `drop`, `{ paths, x, y }`: ich ścieżki bezwzględne, których strona internetowa nigdy nie dostaje, oraz miejsce upuszczenia. Własne zdarzenie `drop` strony nadal jest wywoływane, z obiektami `File`.',

@@ -5,8 +5,8 @@ export default {
         'Открывает адреса и файлы вне приложения, показывает их в файловом менеджере, перемещает в корзину.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Оно поставляется с `@crossbind/core-app-host`, который включает его в каждое приложение. Приложение, задающее его опции, устанавливает его и добавляет в список вместе с ними в `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Оно поставляется с `@crossbind/extension-app`, который включает его в каждое приложение. Приложение, задающее его опции, устанавливает его и добавляет в список вместе с ними в `crossbind.config.js`:',
     Use: 'Использование',
     Options: 'Параметры',
     "`openPath` lists where `shell.openPath` may open files: `data`, `cache`, `logs` and `picked`. Without it, nowhere, since opening a program runs it. `shell.revealInFolder` and `shell.trash` reach the app's own folders and what a dialog picked during this run. The app's native code, calling these by name with `invoke()`, reaches any path. A page of the role `project`, of an origin an extension serves, reaches `shell.openExternal` alone, for an http, https or mailto address as any page.":

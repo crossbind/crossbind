@@ -15,8 +15,8 @@ export default {
         '秘密鍵があると、`crossbind app build` は各デスクトップアプリのアップデートを、Ed25519 で署名してアプリの隣に書き出します：',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         'マニフェスト `dist/<name>-<platform>-<arch>.update.json`：`package.json` のバージョン、アップデートのファイル、その署名。',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'アップデートのファイル：macOS では署名と公証を済ませたアプリ `dist/<name>-darwin-<arch>.app.zip`、Linux では `tar-gz` インストーラーの `.tar.gz`、Windows では `nsis` インストーラーのセットアッププログラム。そのため、`app.installers` はこの 2 つを残しておく必要があります。',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'アップデートのファイル：macOS では署名と公証を済ませたアプリ `dist/<name>-darwin-<arch>.app.zip`、Linux では `tar-gz` インストーラーの `.tar.gz`、Windows では `nsis` インストーラーのセットアッププログラム。そのため、`app({ installers })` はこの 2 つを残しておく必要があります。',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         '両方を `url` が指す場所に、ファイルをマニフェストの隣にしてアップロードします。`{platform}` は `darwin`、`linux`、`win32` のいずれかで、`{arch}` は `x64` か `arm64` です。GitHub Release はそのまま使えます。[GitHub Releases](/guide/github-releases/#updates) がそれらをアップロードし、アドレスを示します。',
     'Checking from the page': 'ページからの確認',

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
     checkedGuide, checkedState, guideText, guidedPublishers, ofStores, pagePlatforms, sendingPublishers,
-} from '../src/actions/storeGuide.js';
+} from '../../../extensions/app/src/actions/storeGuide.js';
 
 const publisherOf = (name, { guide = false, send = false, platforms = ['android'] } = {}) => ({
     name, publisher: { store: null, platforms, ...(guide ? { guide: () => null } : {}), ...(send ? { send: () => null } : {}) },
@@ -35,7 +35,7 @@ describe('the stores crossbind app store --send sends the page of', () => {
         expect(() => sendingPublishers(PUBLISHERS, 'github')).toThrow("crossbind: github's publisher sends no page of its store.");
     });
 
-    test('are those app.stores names, in its order, where it is set', () => {
+    test('are those app({ stores }) names, in its order, where it is set', () => {
         expect(ofStores(PUBLISHERS, ['google-play', 'app-store']).map(({ name }) => name)).toEqual(['google-play', 'app-store']);
         expect(ofStores(PUBLISHERS, null)).toBe(PUBLISHERS);
     });

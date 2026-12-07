@@ -4,8 +4,8 @@ export default {
     "A page's alert, confirm and prompt, as the system's dialogs.": '시스템 대화 상자로 표시되는 페이지의 alert, confirm, prompt.',
     npm: 'npm',
     Source: '소스',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app`에 함께 들어 있으므로 따로 설치하거나 나열할 것이 없습니다.',
     'What it does': '하는 일',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         '페이지의 `alert()`, `confirm()`, `prompt()`는 앱의 이름으로, 확장이 제공하는 출처의 페이지라면 그 출처의 레이블로 시스템 자체의 대화 상자로 표시되며, 페이지는 브라우저에서처럼 그 응답을 기다립니다.',

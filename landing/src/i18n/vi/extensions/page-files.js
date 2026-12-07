@@ -5,8 +5,8 @@ export default {
         'Trình chọn file của hệ thống cho thẻ input file của trang, trên macOS và Android.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     'What it does': 'Chức năng',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Thẻ input file của trang mở trình chọn file của hệ thống, với các loại file và lựa chọn nhiều file mà thẻ input yêu cầu. Trình chọn đóng lại nếu trang của nó rời đi trước khi người dùng chọn: khi một trang khác thay thế nó, origin của nó kết thúc hoặc cửa sổ của nó đóng lại.',

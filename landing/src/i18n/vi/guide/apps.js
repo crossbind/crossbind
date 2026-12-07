@@ -7,15 +7,15 @@ export default {
         'crossbind build một trang và code native mà nó import thành một ứng dụng cho macOS, Linux, Windows, iOS và Android. Trang chạy trong webview của hệ thống; code C++ và Rust chạy native trong chính process của ứng dụng, không có Node.js và không có engine trình duyệt riêng.',
     Setup: 'Thiết lập',
     'Start from the template:': 'Bắt đầu từ template:',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        'Hoặc, trong một dự án có sẵn, cài app host và đặt môi trường runtime thành `app`:',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'Cấu hình của công cụ có [`crossbind()`](/guide/bundler-plugins/), như với trình duyệt, và `crossbind app` chạy công cụ đó: Vite, Rsbuild, Rspack, webpack, Next.js (bản export tĩnh của nó), Rollup hoặc Rolldown. Một script esbuild hoặc Bun, vốn không có file cấu hình nào cho thấy, chạy theo cách mà `app.build` trong `crossbind.config.js` nêu. Code C++ nằm trong `src/native`, và trang import các file header của nó như một trang web:',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        'Hoặc, trong một dự án có sẵn, cài app host, liệt kê nó là `app()` trong `extensions` và đặt môi trường runtime thành `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'Cấu hình của công cụ có [`crossbind()`](/guide/bundler-plugins/), như với trình duyệt, và `crossbind app` chạy công cụ đó: Vite, Rsbuild, Rspack, webpack, Next.js (bản export tĩnh của nó), Rollup hoặc Rolldown. Một script esbuild hoặc Bun, vốn không có file cấu hình nào cho thấy, chạy theo cách mà `app({ build })` trong `crossbind.config.js` nêu. Code C++ nằm trong `src/native`, và trang import các file header của nó như một trang web:',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         'Mọi lời gọi, `new` và lần đọc property đều trả về promise, như trong một [worker](/guide/threading/) trên trình duyệt. Một object nằm trong process của ứng dụng chừng nào trang còn giữ handle của nó, và một lỗi giữ nguyên các trường riêng của nó, như `code`.',
     'Develop and build': 'Phát triển và build',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        'Mở ứng dụng của máy này trên dev server của công cụ, hoặc trên dev server riêng của crossbind với Rollup, Rolldown và một lệnh `app.build`, vốn không có dev server. Sửa trang sẽ tải lại nó; sửa code native sẽ build lại ứng dụng và mở lại nó. Console của trang hiển thị trong terminal.',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'Mở ứng dụng của máy này trên dev server của công cụ, hoặc trên dev server riêng của crossbind với Rollup, Rolldown và một lệnh `app({ build })`, vốn không có dev server. Sửa trang sẽ tải lại nó; sửa code native sẽ build lại ứng dụng và mở lại nó. Console của trang hiển thị trong terminal.',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         'Ghi ứng dụng và những gì cài đặt nó: `dist/<name>.app` và file `.dmg` của nó trên macOS; một thư mục, file `.tar.gz` và file `.deb` của nó trên Linux.',
     'The Linux app for x64 and arm64, from a Mac too.': 'Ứng dụng Linux cho x64 và arm64, kể cả từ máy Mac.',
@@ -44,10 +44,10 @@ export default {
         '**Shell:** mở một liên kết trong trình duyệt mặc định, mở một file trong ứng dụng mặc định của nó ở nơi `shell({ openPath })` cho phép, hiện một file trong thư mục của nó, chuyển một file vào thùng rác.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menu, biểu tượng khay hệ thống và thông báo** trên desktop. Các cú nhấp của chúng đến trang dưới dạng sự kiện, và các sự kiện mà code C++ của ứng dụng phát ra cũng vậy.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**Liên kết và một instance:** `app.urlSchemes` mở ứng dụng từ các liên kết riêng của nó, và `instance({ single: true })` chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**Thiết bị:** camera, micro và vị trí đến được trang qua chính các API của web, khi `app.permissions` nêu lý do cho từng thứ.',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Liên kết và một instance:** `app({ urlSchemes })` mở ứng dụng từ các liên kết riêng của nó, và `instance({ single: true })` chuyển lần khởi chạy thứ hai cho ứng dụng đang chạy.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**Thiết bị:** camera, micro và vị trí đến được trang qua chính các API của web, khi `app({ permissions })` nêu lý do cho từng thứ.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         '[Tài liệu tham khảo](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) liệt kê nền tảng nào có hàm nào.',
     Extensions: 'Extension',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         'Mọi extension đều mang từ khóa npm [crossbind-extension]({search}), kể cả các extension của crossbind, và crossbind chưa xét duyệt các extension do người khác phát hành. `{create} -- my-extension Extension` khởi tạo một extension của riêng bạn. [Extension](/guide/extensions/) chỉ cách dùng và viết một extension, và [danh mục]({catalog}) liệt kê các extension của crossbind.',
     Configuration: 'Cấu hình',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        'Key `app` của `crossbind.config.js` mô tả ứng dụng. Mọi key đều là tùy chọn:',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        'Các tùy chọn của `app()` trong `crossbind.config.js` mô tả ứng dụng. Mọi tùy chọn đều không bắt buộc:',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'Tên mà ứng dụng hiển thị: tiêu đề cửa sổ, các menu, nhãn bên dưới biểu tượng của nó.',
     'The bundle id on Apple platforms, the application id on Android.':

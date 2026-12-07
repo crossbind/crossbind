@@ -5,8 +5,8 @@ export default {
         'Оставляет десктопное приложение в одном экземпляре и передаёт последующие запуски уже работающему.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Оно поставляется с `@crossbind/core-app-host`, который включает его в каждое приложение. Приложение, задающее его опции, устанавливает его и добавляет в список вместе с ними в `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Оно поставляется с `@crossbind/extension-app`, который включает его в каждое приложение. Приложение, задающее его опции, устанавливает его и добавляет в список вместе с ними в `crossbind.config.js`:',
     Use: 'Использование',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Последующий запуск выводит окно работающего приложения на передний план и передаёт ему свои аргументы.',

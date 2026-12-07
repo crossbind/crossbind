@@ -15,6 +15,9 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Đưa trình cài đặt và bản cập nhật của ứng dụng desktop lên một bản phát hành trên GitHub',
     'Installers and updates': 'Trình cài đặt và cập nhật',
+    'App host': 'App host',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        'App host, thứ biến một dự án thành ứng dụng cho macOS, Linux, Windows, iOS và Android',
     'A macOS disk image, which is also what Apple notarizes': 'Ảnh đĩa macOS, cũng là thứ Apple notarize',
     'A Windows setup program, which a Windows app updates itself from':
         'Chương trình cài đặt Windows, nguồn mà ứng dụng Windows tự cập nhật từ đó',

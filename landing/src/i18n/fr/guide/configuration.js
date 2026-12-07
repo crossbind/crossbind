@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Son usage le plus courant, fournir des fichiers de données, a sa propre page\u00a0: [Fichiers de données](/guide/assets/).',
     App: 'App',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` décrit une app (`target: { runtimeEnv: 'app' }`)\u00a0: son nom, son identifiant, son icône et sa fenêtre, les liens qui l’ouvrent et les raisons qu’elle donne pour les appareils. [Apps](/guide/apps/#config) liste chaque clé. `extensions` liste aussi les extensions de l’app, chacune appelée avec ses options, comme `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` dans `extensions` décrit une app (`target: { runtimeEnv: 'app' }`) par ses options\u00a0: son nom, son identifiant, son icône et sa fenêtre, les liens qui l’ouvrent et les raisons qu’elle donne pour les appareils. [Apps](/guide/apps/#config) liste chaque option. `extensions` liste aussi les autres extensions de l’app, chacune appelée avec ses options, comme `updater({ url, publicKey })`.",
     Export: 'Exporter',
     '`export` matters only when you publish a package: it describes what its users receive.':
         'La clé `export` ne compte que si vous publiez un paquet\u00a0: elle décrit ce que reçoivent les personnes qui l’utilisent.',

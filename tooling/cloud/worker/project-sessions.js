@@ -35,7 +35,7 @@ function isPrivateIpv4(host) {
 }
 
 // A dev server's `host:port` that the crossbind app opens a preview at, under crossbind app preview's own rule
-// (core/crossbind/src/utils/previewAddress.js isLocalSource): a private IPv4 address, an IPv6 one in fc00::/7, or a
+// (extensions/app/src/utils/previewAddress.js isLocalSource): a private IPv4 address, an IPv6 one in fc00::/7, or a
 // name that ends in .local; each written as a URL writes it, so that one address has one form.
 export function isLocalAddress(text) {
     if (typeof text !== 'string') return false;

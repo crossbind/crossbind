@@ -1,7 +1,7 @@
 import os from 'node:os';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { config: {} };
+const state = { config: {}, targets: [] };
 vi.mock('../src/utils/appExtensions.js', async (importOriginal) => (await import('./ownTools.js')).default(importOriginal));
 vi.mock('../src/state/index.js', () => ({ default: state }));
 // The config read again with a publisher's changes, as the build reads it, and whether each read took its files afresh.
@@ -15,7 +15,7 @@ vi.mock('../src/state/loadConfig.js', () => ({
     },
 }));
 const outputs = { cleared: 0 };
-vi.mock('../src/actions/buildApp.js', () => ({
+vi.mock('../../../extensions/app/src/actions/buildApp.js', () => ({
     DESKTOP_PLATFORMS: { darwin: 'macos', linux: 'linux', win32: 'windows' },
     MAX_VERSION_CODE: 2100000000,
     appOutputOf: (platform) => ({ project: `/demo/dist/demo-${platform}` }),
@@ -24,7 +24,7 @@ vi.mock('../src/actions/buildApp.js', () => ({
     },
 }));
 // Each publisher's api, as the run makes it: its name and what the run gives it.
-vi.mock('../src/actions/extensionApi.js', () => ({
+vi.mock('../../../extensions/app/src/actions/extensionApi.js', () => ({
     default: (name, options) => ({ name, ...options }),
 }));
 const terminal = { isThere: false };
@@ -33,7 +33,7 @@ vi.mock('../src/utils/ask.js', () => ({ hasTerminal: () => terminal.isThere }));
 const { checkedExtension } = await import('../src/utils/appExtensions.js');
 const {
     default: publish, publishChain, publishHelp, publishOptions, publishPlatforms, publishersOf, storeOf, uploadStores,
-} = await import('../src/actions/publish.js');
+} = await import('../../../extensions/app/src/actions/publish.js');
 const { ownStores } = await import('./ownTools.js');
 const stores = await ownStores();
 
@@ -265,7 +265,7 @@ describe('an upload', () => {
         vi.restoreAllMocks();
     });
 
-    test('goes to each store app.stores names, in its order, those of them that take the platform -p names, or the one named', async () => {
+    test('goes to each store app({ stores }) names, in its order, those of them that take the platform -p names, or the one named', async () => {
         state.config.extensions = [store('demo'), store('fruit', { publisher: { platform: 'ios' } })];
         state.config.app = { stores: ['fruit', 'demo'] };
         await uploadStores([], { runBuild });

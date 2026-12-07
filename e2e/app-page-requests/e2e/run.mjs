@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import config from '../crossbind.config.mjs';
 import { SERVED, STEPS } from './steps.mjs';
+// The app's settings, as its app({ … }) gives them.
+const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 
 // Opens the app `pnpm build` made, whose page opens STEPS' dialogs through the host's own page-dialogs, and answers each
 // as the app's user would: on Linux under X with xdotool, and on Windows with the messages a dialog's buttons and text box
@@ -17,7 +19,7 @@ const POLL_MS = 200;
 const RESULT = /^RESULT (.*)$/m;
 
 const name = config.general.name;
-const title = config.app.name;
+const title = appSettings.name;
 const appDir = join(import.meta.dirname, '..', 'dist', `${name}-${process.platform}-${process.arch}`);
 const executable = join(appDir, `${name}${process.platform === 'win32' ? '.exe' : ''}`);
 

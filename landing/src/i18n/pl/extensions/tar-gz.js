@@ -5,8 +5,8 @@ export default {
         'Archiwum dla systemu Linux, z którego aktualizuje się aplikacja Linux.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     Use: 'Użycie',
     'A Linux build writes a `.tar.gz` named after the app beside its folder: the app, which unpacks anywhere its user can write and registers nothing. A Linux app that lists `updater()` updates itself from it.':
         'Budowanie dla systemu Linux zapisuje obok swojego katalogu plik `.tar.gz` nazwany tak jak aplikacja: samą aplikację, którą można rozpakować wszędzie, gdzie użytkownik ma prawo zapisu, i która niczego nie rejestruje. Aplikacja Linux, która ma na liście `updater()`, aktualizuje się z niego.',
@@ -15,6 +15,6 @@ export default {
     'Replace or leave out': 'Zastąpienie lub pominięcie',
     "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "Rozszerzenie o nazwie `tar-gz` z instalatorem zajmuje jego miejsce, a `without: ['tar-gz']` w `crossbind.config.js` je pomija. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) opisuje, co takie rozszerzenie dostarcza.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) opisuje wszystkie instalatory, a `app.installers` wskazuje te, które uruchamia budowanie, na przykład `['dmg']`.",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) opisuje wszystkie instalatory, a `app({ installers })` wskazuje te, które uruchamia budowanie, na przykład `['dmg']`.",
 };

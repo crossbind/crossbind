@@ -128,7 +128,7 @@ const STORE_APP_ID = /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)+$/;
 
 // Asks for the app's id, which the store keeps for good, under the name the store gives it.
 export async function askAppId(api, store, term) {
-    api.log(`crossbind: ${store} knows an app by its ${term}, app.id, and keeps it for good.`);
+    api.log(`crossbind: ${store} knows an app by its ${term}, app({ id }), and keeps it for good.`);
     for (;;) {
         const id = (await api.ask(`The ${term}, as com.example.myapp: `)).trim();
         if (STORE_APP_ID.test(id)) {

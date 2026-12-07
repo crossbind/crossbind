@@ -5,8 +5,8 @@ export default {
         'Trang hoạt động như giao diện riêng của ứng dụng, không như một trang web.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     'What it does': 'Chức năng',
     'The page': 'Trang',
     Phones: 'Điện thoại',

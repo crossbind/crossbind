@@ -25,12 +25,110 @@ export default {
   // What the project builds with: libraries, package sources, languages and an app's extensions
   // ─────────────────────────────────────────────────────────────
   extensions: [
+    app({
+      // An app's settings, which app() of @crossbind/extension-app takes (target.runtimeEnv: 'app', see app.md):
+      id: 'com.example.myapp',
+        // The bundle id of a macOS or iOS app, and the application id of an Android app, which takes no hyphens.
+        // Default: dev.crossbind.<general.name>, on Android with an underscore for each hyphen.
+      team: 'ABCDE12345',
+        // The Apple team that signs an iOS app. Default: XCODE_DEVELOPMENT_TEAM of ~/.crossbind/config.json.
+      name: 'My App',
+        // The name the app shows: its window's title, its macOS menus, its Windows file description and the label
+        // under its icon on iOS and Android. Text without a quotation mark, a backslash or a control character.
+        // Default: general.name.
+      copyright: '© 2026 Example Inc.',
+        // The copyright line a macOS app's About panel and a Windows executable's details show, text as app({ name }) is.
+        // Default: none.
+      category: 'developer-tools',
+        // One of Apple's app categories, as public.app-category.<category> names them: macOS shows the app under it,
+        // and a Linux menu under the freedesktop category closest to it (see app.md). Default: none.
+      window: { width: 1024, height: 768, minWidth: 0, minHeight: 0, maxWidth: 0, maxHeight: 0, resizable: true, fullscreen: false, backgroundColor: '#1e1e1e' },
+        // The desktop window, these being the defaults but for backgroundColor: the size of its page in pixels (up to
+        // 16384), the least it shrinks to and the most it grows to (0: no limit), whether it resizes and whether it
+        // opens full screen. A limit needs a window that resizes. backgroundColor, as #rrggbb, is what the app shows
+        // until its page paints and behind a page without a background of its own, on iOS and Android as well; without
+        // it, the system's. As { light: '#f2f2f2', dark: '#1e1e1e' } an iOS or Android app shows the one of the
+        // system's appearance as it changes, and a desktop the light one.
+      singleInstance: true,
+        // Keeps a desktop app to one instance for each user, through the host's instance extension: a later launch hands
+        // it its arguments, and it brings its window to the front and tells its page (see app.md). false leaves the
+        // launches to an extension of the app's that takes them. Default: false, or on Windows and Linux true with a
+        // scheme or a file type of the app's or of an extension.
+      urlSchemes: ['myapp'],
+        // The schemes whose links open the app, as myapp://… does: lowercase, and none the web or the system owns. The
+        // page gets them from app.launchUrls() and as the event open-url (see app.md); an extension's own schemes reach
+        // the extension alone. Default: [], none.
+      fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'], role: 'editor', contentTypes: [] }],
+        // The types of files the app opens: the name the system shows their kind by, the extensions of their files,
+        // lowercase and without the dot, the MIME types Android and Linux match them by, 'editor' or 'viewer', and the
+        // type identifiers of a type Apple's platforms know, as CSV's. The page gets the files from app.launchFiles() and
+        // as the event open-files (see app.md), and a desktop app takes each argument of a launch that starts with no -
+        // for a file; an extension's own types reach the extension alone. Default: [], none.
+      links: ['example.com/invite'],
+        // The https links of the app's sites that open it on iOS and Android: a domain, maybe with *. for its subdomains,
+        // then maybe the path they start with. Each site names the app in its apple-app-site-association and
+        // assetlinks.json (see app.md). The page gets them as open-url links do; an extension's own reach the extension
+        // alone. Default: [], none.
+      activityTypes: ['com.example.notes.edit'],
+        // The types of the user activities an iOS or macOS app continues, as Handoff does: the page makes one current with
+        // app.setUserActivity() and gets each continued as the event user-activity (see app.md); an extension's own reach
+        // the extension alone. Default: [], none.
+      shortcutItems: [{ type: 'new-note', title: 'New note', subtitle: 'A blank one', icon: 'compose' }],
+        // The quick actions a long press of an iOS or Android app's icon shows: each by its type, with its title, and on iOS
+        // a subtitle and one of its own icons. The page gets each tap as the event shortcut-item (see app.md); an
+        // extension's own reach the extension alone. Default: [], none.
+      permissions: { camera: 'To scan barcodes', microphone: 'To record voice notes', location: 'To find the nearest store' },
+        // The devices the page may use through getUserMedia() and navigator.geolocation, each with the reason for it,
+        // which iOS shows its user when it asks (see app.md). Default: {}, none.
+      navigation: { load: ['https://docs.example.com'] },
+        // The origins beyond the app's own whose pages load in the app, http or https, each as new URL(…).origin names
+        // it, which the host's page-navigation reads: it opens any other link the page's user follows in the browser and
+        // refuses the rest, and an extension that takes its role takes its place (see extensions.md). A page of another origin
+        // reaches none of the app's functions. Default: { load: [] }.
+      encryption: false,
+        // Whether an iOS app uses encryption that export rules do not exempt, which App Store Connect otherwise asks for
+        // every build: false for none or only the system's, as HTTPS; true for its own. A legal statement, so there is
+        // no default (see app.md).
+      privacy: { fileTimestamp: ['C617.1'] },
+        // Apple's reasons for the required reason API an iOS app calls, by category: fileTimestamp, systemBootTime,
+        // diskSpace, activeKeyboards and userDefaults. The build writes them as the app's privacy manifest, and a
+        // release build names each library that calls a category without one (see app.md). Default: {}, none.
+      ios: { multipleWindows: true, appGroup: 'group.com.example.myapp' },
+        // Whether an iPad's user, and the page with windows.open(), open more windows of an iOS app, each a scene of its
+        // own; an iPhone shows one whatever it says (see app.md). appGroup names the App Group the app shares with the
+        // app extensions its extensions add, as a widget, where one asks for it (see extensions.md). Default:
+        // { multipleWindows: false }, and the App Group group.<app({ id })>.
+      macos: { sandbox: true },
+        // Whether a macOS app runs in the App Sandbox, which the Mac App Store takes alone: its signature claims the
+        // sandbox, the connections its page and native code open, and the files its user picks, and its folders move
+        // into its container (see app.md). Default: { sandbox: false }.
+      files: ['seed.sqlite', 'models/'],
+        // The project's files and folders the app carries for its own native code, as a database to start from, each in
+        // the place it had in the project: in the folder crossbind/app's app.paths().resources and <crossbind/app.h>'s
+        // paths().resources name, read-only, which Android copies out of its APK as the app first starts after each
+        // install. None holds a link. Default: [], none.
+      openPath: ['logs', 'picked'],
+        // Where the page's shell.openPath opens files (see app.md): 'data', 'cache' and 'logs', the app's folders,
+        // and 'picked', what a dialog picked during this run. Opening a program runs it. Default: [], nowhere.
+      icon: 'icon.png',
+        // A square PNG, at best 1024 × 1024, from which the build makes each platform's icon (see app.md).
+        // Default: the system's.
+      installers: ['dmg', 'deb', 'nsis'],
+        // The installers alone a desktop build runs, of crossbind's, dmg, deb, tar-gz, nsis, zip and msix, and of the
+        // extensions': each platform runs those of its own. A Linux or Windows app that lists updater() keeps tar-gz
+        // or nsis, whose file it updates from, and msix makes a package only where it is named here, handed out, or
+        // with msix()'s identity (see app.md). Default: every one.
+      // An extension's options are its call's, as updater({ url, publicKey }), msix({ name, publisher,
+      // publisherDisplayName }), shell({ openPath }) and instance({ single }) (see app.md): an option given to
+      // app() that neither crossbind nor an extension the config lists reads stops the build.
+    }),
     gdal({ features: { jpeg2000: true, curl: false } }),
     conan({ zlib: '1.3.2', sqlite3: { version: '3.53.4', options: { enable_fts5: true } } }),
     cargo({ uuid: { version: '1', features: ['v4'] }, semver: '1' }),
     clipboard(),
   ],
     // What each extension package's crossbind.extension.js gives, called with its options:
+    //   import app from '@crossbind/extension-app/crossbind.extension.js';
     //   import gdal from '@crossbind/port-gdal/crossbind.extension.js';
     // `crossbind add <package>` installs one and lists it here; for a library it also installs the platform
     // packages of the project's targets. The extensions an extension brings come with it: one graph from this
@@ -181,106 +279,6 @@ export default {
       // the app's (see app.md).
   },
 
-  // ─────────────────────────────────────────────────────────────
-  // App identity (target.runtimeEnv: 'app', see app.md)
-  // ─────────────────────────────────────────────────────────────
-  app: {
-    id: 'com.example.myapp',
-      // The bundle id of a macOS or iOS app, and the application id of an Android app, which takes no hyphens.
-      // Default: dev.crossbind.<general.name>, on Android with an underscore for each hyphen.
-    team: 'ABCDE12345',
-      // The Apple team that signs an iOS app. Default: XCODE_DEVELOPMENT_TEAM of ~/.crossbind/config.json.
-    name: 'My App',
-      // The name the app shows: its window's title, its macOS menus, its Windows file description and the label
-      // under its icon on iOS and Android. Text without a quotation mark, a backslash or a control character.
-      // Default: general.name.
-    copyright: '© 2026 Example Inc.',
-      // The copyright line a macOS app's About panel and a Windows executable's details show, text as app.name is.
-      // Default: none.
-    category: 'developer-tools',
-      // One of Apple's app categories, as public.app-category.<category> names them: macOS shows the app under it,
-      // and a Linux menu under the freedesktop category closest to it (see app.md). Default: none.
-    window: { width: 1024, height: 768, minWidth: 0, minHeight: 0, maxWidth: 0, maxHeight: 0, resizable: true, fullscreen: false, backgroundColor: '#1e1e1e' },
-      // The desktop window, these being the defaults but for backgroundColor: the size of its page in pixels (up to
-      // 16384), the least it shrinks to and the most it grows to (0: no limit), whether it resizes and whether it
-      // opens full screen. A limit needs a window that resizes. backgroundColor, as #rrggbb, is what the app shows
-      // until its page paints and behind a page without a background of its own, on iOS and Android as well; without
-      // it, the system's. As { light: '#f2f2f2', dark: '#1e1e1e' } an iOS or Android app shows the one of the
-      // system's appearance as it changes, and a desktop the light one.
-    singleInstance: true,
-      // Keeps a desktop app to one instance for each user, through the host's instance extension: a later launch hands
-      // it its arguments, and it brings its window to the front and tells its page (see app.md). false leaves the
-      // launches to an extension of the app's that takes them. Default: false, or on Windows and Linux true with a
-      // scheme or a file type of the app's or of an extension.
-    urlSchemes: ['myapp'],
-      // The schemes whose links open the app, as myapp://… does: lowercase, and none the web or the system owns. The
-      // page gets them from app.launchUrls() and as the event open-url (see app.md); an extension's own schemes reach
-      // the extension alone. Default: [], none.
-    fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'], role: 'editor', contentTypes: [] }],
-      // The types of files the app opens: the name the system shows their kind by, the extensions of their files,
-      // lowercase and without the dot, the MIME types Android and Linux match them by, 'editor' or 'viewer', and the
-      // type identifiers of a type Apple's platforms know, as CSV's. The page gets the files from app.launchFiles() and
-      // as the event open-files (see app.md), and a desktop app takes each argument of a launch that starts with no -
-      // for a file; an extension's own types reach the extension alone. Default: [], none.
-    links: ['example.com/invite'],
-      // The https links of the app's sites that open it on iOS and Android: a domain, maybe with *. for its subdomains,
-      // then maybe the path they start with. Each site names the app in its apple-app-site-association and
-      // assetlinks.json (see app.md). The page gets them as open-url links do; an extension's own reach the extension
-      // alone. Default: [], none.
-    activityTypes: ['com.example.notes.edit'],
-      // The types of the user activities an iOS or macOS app continues, as Handoff does: the page makes one current with
-      // app.setUserActivity() and gets each continued as the event user-activity (see app.md); an extension's own reach
-      // the extension alone. Default: [], none.
-    shortcutItems: [{ type: 'new-note', title: 'New note', subtitle: 'A blank one', icon: 'compose' }],
-      // The quick actions a long press of an iOS or Android app's icon shows: each by its type, with its title, and on iOS
-      // a subtitle and one of its own icons. The page gets each tap as the event shortcut-item (see app.md); an
-      // extension's own reach the extension alone. Default: [], none.
-    permissions: { camera: 'To scan barcodes', microphone: 'To record voice notes', location: 'To find the nearest store' },
-      // The devices the page may use through getUserMedia() and navigator.geolocation, each with the reason for it,
-      // which iOS shows its user when it asks (see app.md). Default: {}, none.
-    navigation: { load: ['https://docs.example.com'] },
-      // The origins beyond the app's own whose pages load in the app, http or https, each as new URL(…).origin names
-      // it, which the host's page-navigation reads: it opens any other link the page's user follows in the browser and
-      // refuses the rest, and an extension that takes its role takes its place (see extensions.md). A page of another origin
-      // reaches none of the app's functions. Default: { load: [] }.
-    encryption: false,
-      // Whether an iOS app uses encryption that export rules do not exempt, which App Store Connect otherwise asks for
-      // every build: false for none or only the system's, as HTTPS; true for its own. A legal statement, so there is
-      // no default (see app.md).
-    privacy: { fileTimestamp: ['C617.1'] },
-      // Apple's reasons for the required reason API an iOS app calls, by category: fileTimestamp, systemBootTime,
-      // diskSpace, activeKeyboards and userDefaults. The build writes them as the app's privacy manifest, and a
-      // release build names each library that calls a category without one (see app.md). Default: {}, none.
-    ios: { multipleWindows: true, appGroup: 'group.com.example.myapp' },
-      // Whether an iPad's user, and the page with windows.open(), open more windows of an iOS app, each a scene of its
-      // own; an iPhone shows one whatever it says (see app.md). appGroup names the App Group the app shares with the
-      // app extensions its extensions add, as a widget, where one asks for it (see extensions.md). Default:
-      // { multipleWindows: false }, and the App Group group.<app.id>.
-    macos: { sandbox: true },
-      // Whether a macOS app runs in the App Sandbox, which the Mac App Store takes alone: its signature claims the
-      // sandbox, the connections its page and native code open, and the files its user picks, and its folders move
-      // into its container (see app.md). Default: { sandbox: false }.
-    files: ['seed.sqlite', 'models/'],
-      // The project's files and folders the app carries for its own native code, as a database to start from, each in
-      // the place it had in the project: in the folder crossbind/app's app.paths().resources and <crossbind/app.h>'s
-      // paths().resources name, read-only, which Android copies out of its APK as the app first starts after each
-      // install. None holds a link. Default: [], none.
-    openPath: ['logs', 'picked'],
-      // Where the page's shell.openPath opens files (see app.md): 'data', 'cache' and 'logs', the app's folders,
-      // and 'picked', what a dialog picked during this run. Opening a program runs it. Default: [], nowhere.
-    icon: 'icon.png',
-      // A square PNG, at best 1024 × 1024, from which the build makes each platform's icon (see app.md).
-      // Default: the system's.
-    installers: ['dmg', 'deb', 'nsis'],
-      // The installers alone a desktop build runs, of crossbind's, dmg, deb, tar-gz, nsis, zip and msix, and of the
-      // extensions': each platform runs those of its own. A Linux or Windows app that lists updater() keeps tar-gz
-      // or nsis, whose file it updates from, and msix makes a package only where it is named here, handed out, or
-      // with msix()'s identity (see app.md). Default: every one.
-  },
-    // The options of an extension are its call's, as updater({ url, publicKey }), msix({ name, publisher,
-    // publisherDisplayName }), shell({ openPath }) and instance({ single }) (see app.md): an option under app that
-    // neither crossbind nor an extension the config lists reads stops the build.
-
   targetSpecs: [
     {
       // Filter (any combination — entry matches if all set fields match)
@@ -332,9 +330,9 @@ export default {
         sources: ['native/clipboard.cpp'],   // C and C++ every platform compiles, relative to root
         includes: ['native/include'],        // its folders of includes
         defines: ['CLIPBOARD_LIMIT=1000'],   // its macros
-        urlSchemes: [],                      // schemes whose links its native code gets, beside app.urlSchemes'
-        fileTypes: [],                       // types whose files its native code gets, beside app.fileTypes'
-        links: [],                           // its sites' links its native code gets on iOS and Android, beside app.links'
+        urlSchemes: [],                      // schemes whose links its native code gets, beside app({ urlSchemes })'
+        fileTypes: [],                       // types whose files its native code gets, beside app({ fileTypes })'
+        links: [],                           // its sites' links its native code gets on iOS and Android, beside app({ links })'
         activityTypes: [],                   // user activities its native code continues on iOS and macOS, beside other extensions'
         shortcutItems: [],                   // quick actions whose taps its native code gets on iOS and Android, beside other extensions'
         licenses: [],                        // the code of others it carries, for the app's license report
@@ -364,7 +362,7 @@ export default {
     // and Objective-C++ on Apple's. Two owners of one URL scheme stop the build.
     // An Android extension's Java is the folder java names, class the
     // dev.crossbind.app.Extension in it the activity calls. Entitlements merge
-    // with app.permissions' on macOS, and Info.plist keys with crossbind's own;
+    // with app({ permissions })' on macOS, and Info.plist keys with crossbind's own;
     // two owners giving one key different values stop the build, but lists,
     // which join. An extension written for no version of the contract this crossbind takes stops the build,
     // naming what to update.

@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '또는 확장에 `page-*`가 아닌 기본 확장의 이름을 붙이세요. 그러면 경고와 함께 그 기본 확장의 자리를 통째로 차지합니다. 스토어나 설치 프로그램을 `google-play`, `dmg` 같은 이름의 확장으로 대체하는 방법입니다.',
     'Leave one out': '빼기',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "네이티브 코드, 명령, 스토어, 설치 프로그램도 함께 빠집니다. 아무것도 따르지 않을 설정은 빌드를 멈춥니다. `app.urlSchemes` 옆의 `without: ['links']`는 오류입니다. 일부 설치 프로그램만 실행하려면 `app.installers`에 나열하세요.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "네이티브 코드, 명령, 스토어, 설치 프로그램도 함께 빠집니다. 아무것도 따르지 않을 설정은 빌드를 멈춥니다. `app({ urlSchemes })` 옆의 `without: ['links']`는 오류입니다. 일부 설치 프로그램만 실행하려면 `app({ installers })`에 나열하세요.",
     'Write one': '작성하기',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '템플릿은 위의 확장이며 이름만 바꾸면 됩니다. [playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md)이 이름 정하기부터 게시까지 안내합니다. 다른 사람이 [찾을 수 있도록](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) npm 키워드 `crossbind-extension`을 붙여 게시하세요.',
@@ -56,6 +56,6 @@ export default {
         '**검증은 직접 하세요.** 확장의 네이티브 코드는 앱의 권한으로 앱의 프로세스에서 실행됩니다. crossbind는 다른 사람이 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)으로 게시한 확장을 검토하지 않았습니다. 다른 네이티브 의존성처럼 읽어 보세요.',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**확장은 크기가 아니라 앱이 노출하는 것을 기준으로 빼세요.** 기본 확장이 더하는 크기는 작습니다([측정 결과](/guide/performance/#size)).',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**TypeScript 페이지**는 `vite/client`의 타입을 읽듯 `/// <reference types="@crossbind/core-app-host/app" />`로 기본 확장의 타입을 읽습니다. 번들러 플러그인이 `crossbind/app`을 조립하기 때문입니다.',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript 페이지**는 `vite/client`의 타입을 읽듯 `/// <reference types="@crossbind/extension-app/app" />`로 기본 확장의 타입을 읽습니다. 번들러 플러그인이 `crossbind/app`을 조립하기 때문입니다.',
 };

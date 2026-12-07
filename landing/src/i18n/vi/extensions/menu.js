@@ -5,8 +5,8 @@ export default {
         'Menu và menu ngữ cảnh của ứng dụng, biểu tượng khay hệ thống và thông báo hệ thống.',
     npm: 'npm',
     Source: 'Mã nguồn',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Extension này đi kèm `@crossbind/core-app-host`: không cần cài đặt hay khai báo gì.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Extension này đi kèm `@crossbind/extension-app`: không cần cài đặt hay khai báo gì.',
     Use: 'Cách dùng',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Một cú nhấp vào mục có id là sự kiện `menu`; `menu.popup` mở một menu ngữ cảnh tại điểm của trang.',

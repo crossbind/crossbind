@@ -4,8 +4,8 @@ export default {
     "A page's alert, confirm and prompt, as the system's dialogs.": 'ページの alert、confirm、prompt を、システムのダイアログとして表示します。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     'What it does': '動作',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         'ページの `alert()`、`confirm()`、`prompt()` は、システム自身のダイアログとして、アプリの名前で表示されます。拡張機能が提供するオリジンのページでは、そのオリジンのラベルで表示されます。ブラウザーと同じく、ページは応答を待ちます。',

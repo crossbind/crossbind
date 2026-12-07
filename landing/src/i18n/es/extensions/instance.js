@@ -5,8 +5,8 @@ export default {
         'Mantiene una app de escritorio en una sola instancia y pasa las aperturas posteriores a la que ya se está ejecutando.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Viene con `@crossbind/core-app-host`, que la incluye en cada app. Una app que establece sus opciones la instala y la incluye con ellas en `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Viene con `@crossbind/extension-app`, que la incluye en cada app. Una app que establece sus opciones la instala y la incluye con ellas en `crossbind.config.js`:',
     Use: 'Uso',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Una apertura posterior trae al frente la ventana de la app en ejecución y le pasa sus argumentos.',

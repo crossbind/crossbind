@@ -5,8 +5,8 @@ export default {
         'Membatasi aplikasi desktop pada satu instans, dan meneruskan peluncuran berikutnya ke instans yang sedang berjalan.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`, yang memilikinya di setiap aplikasi. Aplikasi yang menetapkan opsinya menginstalnya dan mencantumkannya beserta opsi tersebut di `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`, yang memilikinya di setiap aplikasi. Aplikasi yang menetapkan opsinya menginstalnya dan mencantumkannya beserta opsi tersebut di `crossbind.config.js`:',
     Use: 'Penggunaan',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Peluncuran berikutnya membawa jendela aplikasi yang sedang berjalan ke depan dan meneruskan argumennya ke aplikasi tersebut.',

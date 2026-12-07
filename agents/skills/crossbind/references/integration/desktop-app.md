@@ -14,12 +14,15 @@ now.
    next to crossbind and the tool:
 
    ```bash
-   pnpm add -D crossbind@beta @crossbind/core-app-host@beta vite
+   pnpm add -D crossbind@beta @crossbind/extension-app@beta vite
    ```
 
    With Rsbuild, `@rsbuild/core` takes the place of `vite`; with Rspack, `@rspack/cli`, `@rspack/core` and
    `@rspack/dev-server`; with webpack, `webpack`, `webpack-cli` and `webpack-dev-server`; with Next, `next`, `react` and
    `react-dom`; with Rollup, `rollup`; with Rolldown, `rolldown`; with esbuild, `esbuild`. Bun is a program of its own.
+   List the host in `crossbind.config.js`'s `extensions` as `app()`, whose options are the app's settings, as
+   `app({ name: 'My App', id: 'com.example.myapp' })`; `crossbind add @crossbind/extension-app` installs it and lists
+   it at once.
 2. Leave `target.runtimeEnv` out of `crossbind.config.js`: `crossbind app dev` and `crossbind app build` then make the
    app, and the tool's own commands, as `vite` and `vite build`, the website, from the same page.
    `target: { runtimeEnv: 'app' }` makes a project an app alone.
@@ -28,19 +31,19 @@ now.
    it, `export default crossbind(nextConfig)`
    in `next.config.js`. A Next app's page is its static export, which `crossbind app build` makes. With esbuild or
    Bun, `crossbind()` goes into the plugins of the script that builds the page, and `crossbind.config.js` names that
-   script: `app: { build: ['node', 'build.mjs'] }`, or `['bun', 'build.bun.mjs']`. With Rollup, Rolldown, esbuild and
+   script: `app({ build: ['node', 'build.mjs'] })`, or `['bun', 'build.bun.mjs']`. With Rollup, Rolldown, esbuild and
    Bun, `crossbind app dev` serves the page itself.
 4. Write the page as for a worker-backed web build: `await initNative()`, then await every call. A function passed to
    the module runs in the page later, without an answer for native code. What the app's host does, the file and message
    dialogs, opening a link in the browser, the app's folders, quitting, the menus, the tray's icon, the system's
    notifications, the later launches of an app that `instance({ single })` keeps to one instance, the links of
-   `app.urlSchemes` and the events of the app's C++, the page imports from `crossbind/app` after `initNative()`; the C++
+   `app({ urlSchemes })` and the events of the app's C++, the page imports from `crossbind/app` after `initNative()`; the C++
    includes the folders and quitting from `<crossbind/app.h>`, calls the rest by name with `<crossbind/extension.h>`'s
    `invoke()`, and emits the events. A page that lays itself out by device reads `device.formFactor` from
    `crossbind/app`, `phone`, `tablet` or `desktop` as the app started, and by its window's size with CSS as well, since
    a resized window or an unfolded phone keeps the `formFactor` it started with.
 5. Run `pnpm crossbind app dev` to develop, `pnpm crossbind app build` to get `dist/<name>.app` and its disk image. Its
-   icon comes from the square PNG `app.icon` names in `crossbind.config.js`, at best 1024 × 1024. To ship it to other
+   icon comes from the square PNG `app({ icon })` names in `crossbind.config.js`, at best 1024 × 1024. To ship it to other
    Macs, set `CROSSBIND_APPLE_SIGNING_IDENTITY` to a Developer ID and `CROSSBIND_APPLE_API_KEY`,
    `CROSSBIND_APPLE_API_KEY_ID` and `CROSSBIND_APPLE_API_ISSUER` to an App Store Connect API key, which
    `crossbind config set APPLE_API_KEY` and `APPLE_API_ISSUER` keep on your Mac instead: the build then signs the app
@@ -53,11 +56,11 @@ now.
    `updater.check()` and `updater.install()` from `@crossbind/extension-updater/page`.
 7. For iOS, add `-p ios`: `crossbind app dev -p ios` opens the app in the Simulator, `crossbind app dev -p ios
    --device` on the iPhone or iPad connected, and `crossbind app build -p ios` writes the Xcode project
-   `dist/<name>-ios/`. A device takes the app's Apple team in `crossbind.config.js` (`app: { team }`), a free Personal
-   Team among them, and a bundle id of its own (`app: { id }`), as `docs/api/app.md` tells.
+   `dist/<name>-ios/`. A device takes the app's Apple team in `crossbind.config.js` (`app({ team })`), a free Personal
+   Team among them, and a bundle id of its own (`app({ id })`), as `docs/api/app.md` tells.
 8. For Android, add `-p android`, with `adb` installed and an emulator running or a phone attached:
    `crossbind app dev -p android` opens the app on it and `crossbind app build -p android` writes
-   `dist/<name>-android.apk`. For Google Play, give the app its id in `crossbind.config.js` (`app: { id }`, without
+   `dist/<name>-android.apk`. For Google Play, give the app its id in `crossbind.config.js` (`app({ id })`, without
    hyphens) and set `CROSSBIND_ANDROID_KEYSTORE`, `CROSSBIND_ANDROID_KEY_ALIAS` and
    `CROSSBIND_ANDROID_KEYSTORE_PASSWORD` to its upload key: the build then also writes the bundle,
    `dist/<name>-android.aab`.

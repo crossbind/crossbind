@@ -5,8 +5,8 @@ export default {
         'デスクトップのページにドロップされたファイルのパス（Web ページでは決して得られないもの）。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     'What it does': '動作',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'ユーザーがデスクトップのページにファイルをドロップすると、ページは `drop` イベント `{ paths, x, y }` を受け取ります。Web ページでは決して得られない絶対パスと、ドロップされた位置です。ページ自身の `drop` イベントも、その `File` とともに発生します。',

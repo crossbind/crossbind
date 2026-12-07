@@ -4,8 +4,8 @@ export default {
     "The app's menus and context menus, the tray icon and system notifications.": '应用的菜单和上下文菜单、托盘图标和系统通知。',
     npm: 'npm',
     Source: '来源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它随 `@crossbind/core-app-host` 一起提供：无需安装，也无需列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它随 `@crossbind/extension-app` 一起提供：无需安装，也无需列出。',
     Use: '用法',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         '点击带 id 的菜单项会触发 `menu` 事件；`menu.popup` 会在页面的指定位置打开上下文菜单。',

@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '或者，给扩展起一个与某个默认扩展（`page-*` 除外）相同的名称：它会完全取代该默认扩展，并给出警告。替换商店或安装程序就是用这种方式，例如使用名为 `google-play`、`dmg` 等的扩展。',
     'Leave one out': '去掉扩展',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "它的原生代码、命令、商店和安装程序会随之一起去掉。没有任何扩展能够执行的设置会使构建停止：在设置了 `app.urlSchemes` 的同时使用 `without: ['links']` 会报错。若只想运行部分安装程序，请在 `app.installers` 中列出它们。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "它的原生代码、命令、商店和安装程序会随之一起去掉。没有任何扩展能够执行的设置会使构建停止：在设置了 `app({ urlSchemes })` 的同时使用 `without: ['links']` 会报错。若只想运行部分安装程序，请在 `app({ installers })` 中列出它们。",
     'Write one': '编写扩展',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '模板就是上面的扩展，改个名字即可使用；[playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) 会带你从命名一直走到发布。发布时请带上 npm 关键字 `crossbind-extension`，以便其他人[找到它](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)。',
@@ -56,6 +56,6 @@ export default {
         '**需要你自己审查。**扩展的原生代码以你的应用的权限在应用的进程中运行。crossbind 没有审查他人以 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) 发布的扩展：请像对待任何原生依赖一样阅读它的代码。',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**去掉扩展是为了控制应用暴露的功能，而不是为了减小体积：**默认扩展增加的体积很小（[实测数据](/guide/performance/#size)）。',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**TypeScript 页面**通过 `/// <reference types="@crossbind/core-app-host/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `crossbind/app` 是由打包工具插件组装起来的。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript 页面**通过 `/// <reference types="@crossbind/extension-app/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `crossbind/app` 是由打包工具插件组装起来的。',
 };

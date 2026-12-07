@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { installHost } from '../../app-host/js/lean-host.js';
-import { connect } from '../../app-host/js/lean-client.js';
+import { installHost } from '../../../extensions/app/js/lean-host.js';
+import { connect } from '../../../extensions/app/js/lean-client.js';
 
 // The two sides of an app's protocol joined in one process: the page's messages reach the host directly, and so do
 // the frames and results that carry bytes, as the host's byte routes take them, each with the id of the page that sent

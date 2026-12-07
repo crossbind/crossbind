@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import upath from 'upath';
 import { afterEach, describe, expect, test } from 'vitest';
-import * as pageApi from '../../app-host/js/app.js';
+import * as pageApi from '../../../extensions/app/js/app.js';
 import { app as activities } from '../../../extensions/activities/page.js';
 import { updater } from '../../../extensions/updater/page.js';
 import * as coreApi from '../src/app/index.js';
 import { ownPackages } from '../src/utils/appExtensions.js';
-import { resolveAppPageApi } from '../src/utils/resolveAppHost.js';
+import { resolveAppPageApi } from '../../../extensions/app/src/utils/resolveAppHost.js';
 
-const HOST = path.join(import.meta.dirname, '..', '..', 'app-host');
+const HOST = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
 const EXTENSIONS = path.join(HOST, '..', '..', 'extensions');
 const has = (name, file) => fs.existsSync(path.join(EXTENSIONS, name.replace('@crossbind/extension-', ''), file));
 
@@ -129,7 +130,7 @@ describe("back.take, Android's Back for the page", () => {
 
 describe("crossbind/app as a served origin's page imports it from /__crossbind/app.js", () => {
     test("holds what the app's own page imports, under a name of its own, and leaves globalThis.Crossbind to the page's crossbind.js", async () => {
-        const served = await import('../../app-host/js/served-page.js');
+        const served = await import('../../../extensions/app/js/served-page.js');
         const channel = globalThis.__crossbind_page_api;
         delete globalThis.__crossbind_page_api;
 

@@ -4,8 +4,8 @@ export default {
     "The system's picker for a page's file input, on macOS and Android.": 'macOS と Android での、ページのファイル入力に使うシステムのピッカー。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     'What it does': '動作',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'ページのファイル入力は、入力が求める種類と複数選択の指定に従って、システムのピッカーを開きます。ユーザーが選ぶ前にページが去ると（別のページに置き換わる、オリジンが終わる、ウィンドウが閉じるなど）、ピッカーは閉じます。',

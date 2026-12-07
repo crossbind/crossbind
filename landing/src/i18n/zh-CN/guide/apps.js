@@ -7,15 +7,15 @@ export default {
         'crossbind 会把页面及其导入的原生代码构建成适用于 macOS、Linux、Windows、iOS 和 Android 的应用。页面在系统的 WebView 中运行；C++ 和 Rust 在应用自身的进程中以原生方式运行，不含 Node.js，也不自带浏览器引擎。',
     Setup: '设置',
     'Start from the template:': '从模板开始：',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        '或者，在已有的项目中安装应用宿主，并把运行环境设置为 `app`：',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        '与浏览器一样，工具的配置中包含 [`crossbind()`](/guide/bundler-plugins/)，而 `crossbind app` 会运行该工具：Vite、Rsbuild、Rspack、webpack、Next.js（其静态导出）、Rollup 或 Rolldown。esbuild 或 Bun 脚本没有可以体现它的配置文件，因此按 `crossbind.config.js` 中 `app.build` 指定的方式运行。C++ 代码放在 `src/native` 中，页面像网页一样导入它的头文件：',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        '或者，在已有的项目中安装应用宿主，在 `extensions` 中以 `app()` 列出它，并把运行环境设置为 `app`：',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        '与浏览器一样，工具的配置中包含 [`crossbind()`](/guide/bundler-plugins/)，而 `crossbind app` 会运行该工具：Vite、Rsbuild、Rspack、webpack、Next.js（其静态导出）、Rollup 或 Rolldown。esbuild 或 Bun 脚本没有可以体现它的配置文件，因此按 `crossbind.config.js` 中 `app({ build })` 指定的方式运行。C++ 代码放在 `src/native` 中，页面像网页一样导入它的头文件：',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         '与浏览器中的 [worker](/guide/threading/) 一样，每次调用、`new` 和属性读取都会返回 Promise。只要页面还持有对象的句柄，该对象就一直存在于应用的进程中；错误也会保留它自己的字段，例如 `code`。',
     'Develop and build': '开发与构建',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        '在工具的开发服务器上打开本机的应用；Rollup、Rolldown 和 `app.build` 命令没有开发服务器，则使用 crossbind 自己的。编辑页面会刷新页面；编辑原生代码会重新构建应用并再次打开它。页面的控制台输出会显示在终端中。',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        '在工具的开发服务器上打开本机的应用；Rollup、Rolldown 和 `app({ build })` 命令没有开发服务器，则使用 crossbind 自己的。编辑页面会刷新页面；编辑原生代码会重新构建应用并再次打开它。页面的控制台输出会显示在终端中。',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         '生成应用及其安装包：在 macOS 上是 `dist/<name>.app` 及其 `.dmg`；在 Linux 上是一个文件夹及其 `.tar.gz` 和 `.deb`。',
     'The Linux app for x64 and arm64, from a Mac too.': '适用于 x64 和 arm64 的 Linux 应用，在 Mac 上也能构建。',
@@ -44,10 +44,10 @@ export default {
         '**系统 shell：**在默认浏览器中打开链接，在 `shell({ openPath })` 允许的位置用默认应用打开文件，在文件夹中显示文件，把文件移到回收站。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '桌面端的**菜单、托盘图标和通知**。对它们的点击会以事件的形式传给页面，应用的 C++ 发出的事件也是如此。',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**链接与单实例：**`app.urlSchemes` 让应用可以通过自己的链接打开，`instance({ single: true })` 会把第二次启动交给正在运行的应用。',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**设备：**只要 `app.permissions` 为每一项说明了理由，页面就可以通过 Web 自身的 API 使用摄像头、麦克风和位置信息。',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**链接与单实例：**`app({ urlSchemes })` 让应用可以通过自己的链接打开，`instance({ single: true })` 会把第二次启动交给正在运行的应用。',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**设备：**只要 `app({ permissions })` 为每一项说明了理由，页面就可以通过 Web 自身的 API 使用摄像头、麦克风和位置信息。',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         '[参考文档](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)列出了各平台分别支持哪些功能。',
     Extensions: '扩展',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         '每个扩展（包括 crossbind 自己的）都带有 npm 关键字 [crossbind-extension]({search})，而他人发布的扩展未经 crossbind 审核。`{create} -- my-extension Extension` 可以创建你自己的扩展。[扩展](/guide/extensions/)介绍了如何使用和编写扩展，[目录]({catalog})列出了 crossbind 自己的扩展。',
     Configuration: '配置',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        '`crossbind.config.js` 的 `app` 键描述应用。所有键都是可选的：',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        '`crossbind.config.js` 中 `app()` 的选项描述应用。每个选项都是可选的：',
     "The name the app shows: its window's title, its menus, the label under its icon.": '应用显示的名称：窗口标题、菜单，以及图标下方的标签。',
     'The bundle id on Apple platforms, the application id on Android.':
         '在 Apple 平台上是 bundle id，在 Android 上是 application id。',

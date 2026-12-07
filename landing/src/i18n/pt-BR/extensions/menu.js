@@ -5,8 +5,8 @@ export default {
         'Os menus e os menus de contexto do app, o ícone na bandeja e as notificações do sistema.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ela vem com `@crossbind/extension-app`: não há nada para instalar nem listar.',
     Use: 'Uso',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Um clique em um item com id é o evento `menu`; `menu.popup` abre um menu de contexto no ponto da página.',

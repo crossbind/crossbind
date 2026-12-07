@@ -15,6 +15,9 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Place les installateurs et la mise à jour d’une app de bureau sur une release GitHub',
     'Installers and updates': 'Installateurs et mises à jour',
+    'App host': 'Hôte de l’app',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        'L’hôte de l’app, qui fait d’un projet une app pour macOS, Linux, Windows, iOS et Android',
     'A macOS disk image, which is also what Apple notarizes':
         'Une image disque macOS, qui est aussi ce qu’Apple notarise',
     'A Windows setup program, which a Windows app updates itself from':

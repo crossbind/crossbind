@@ -5,8 +5,8 @@ export default {
         'Uygulamanın menüleri ve bağlam menüleri, tepsi simgesi ve sistem bildirimleri.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     Use: 'Kullanım',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Kimliği olan bir öğeye tıklamak `menu` olayıdır; `menu.popup` sayfanın bir noktasında bağlam menüsü açar.',

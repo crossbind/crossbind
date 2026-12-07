@@ -5,8 +5,8 @@ export default {
         'Hält eine Desktop-App bei einer Instanz und übergibt spätere Starts an die laufende.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Sie kommt mit `@crossbind/core-app-host`, das sie in jeder App hat. Eine App, die ihre Optionen setzt, installiert sie und listet sie mit ihnen in `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Sie kommt mit `@crossbind/extension-app`, das sie in jeder App hat. Eine App, die ihre Optionen setzt, installiert sie und listet sie mit ihnen in `crossbind.config.js`:',
     Use: 'Verwendung',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Ein späterer Start holt das Fenster der laufenden App in den Vordergrund und übergibt ihr seine Argumente.',

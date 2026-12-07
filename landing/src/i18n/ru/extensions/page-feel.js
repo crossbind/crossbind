@@ -5,8 +5,8 @@ export default {
         'Страница, которая ведёт себя как собственное представление приложения, а не как веб-страница.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     'What it does': 'Что оно делает',
     'The page': 'Страница',
     Phones: 'Телефоны',

@@ -5,8 +5,8 @@ export default {
         'I menu e i menu contestuali dell’app, l’icona nell’area di notifica e le notifiche di sistema.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     Use: 'Utilizzo',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Un clic su una voce con un id è l’evento `menu`; `menu.popup` apre un menu contestuale nel punto della pagina.',

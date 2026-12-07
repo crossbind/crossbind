@@ -96,7 +96,7 @@ async function testedBuild(call, {
     }
     if (answer !== null) return build;
     if (usesEncryption === null) {
-        throw new Error(`crossbind: App Review takes no build without its answer to whether it uses encryption, which build ${version} of ${versionString} went up without: set app.encryption in crossbind.config.js, which answers it, or answer it for the build in App Store Connect.`);
+        throw new Error(`crossbind: App Review takes no build without its answer to whether it uses encryption, which build ${version} of ${versionString} went up without: set app({ encryption }) in crossbind.config.js, which answers it, or answer it for the build in App Store Connect.`);
     }
     await call('PATCH', `/builds/${build.id}`, { data: { type: 'builds', id: build.id, attributes: { usesNonExemptEncryption: usesEncryption } } });
     return build;

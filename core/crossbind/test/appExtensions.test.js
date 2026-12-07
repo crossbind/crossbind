@@ -43,7 +43,7 @@ function hostOf(extensions) {
     roots.push(root);
     const names = Object.keys(extensions).map((folder) => `@crossbind/extension-${folder}`);
     const dependencies = Object.fromEntries(['@crossbind/core-embind-jsi', ...names].map((name) => [name, '1.0.0']));
-    fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: '@crossbind/core-app-host', dependencies }));
+    fs.writeFileSync(upath.join(root, 'package.json'), JSON.stringify({ name: '@crossbind/extension-app', dependencies }));
     const written = ({ publisher, installer, ...data }) => {
         const role = publisher ? "publisher: { platform: 'android', upload() {} }" : installer ? "installer: { platform: 'windows', make() {} }" : '';
         return `export default () => ({ ${role}, root: import.meta.dirname, ...${asSource({ contract: 11, ...data })} });`.replace('{ , ', '{ ');
@@ -109,14 +109,14 @@ describe("an app host's own extensions", () => {
     test("are written for this crossbind's extension contract, else name the app host to update", () => {
         const root = hostOf({ dialog: { json: { contract: undefined, name: 'dialog' } } });
         expect(() => hostExtensions(root)).toThrow(
-            "crossbind: @crossbind/extension-dialog's crossbind.extension.js names no contract, the version of crossbind's extension contract it is written for, as contract: 12 is for this crossbind: update @crossbind/core-app-host to match crossbind.",
+            "crossbind: @crossbind/extension-dialog's crossbind.extension.js names no contract, the version of crossbind's extension contract it is written for, as contract: 12 is for this crossbind: update @crossbind/extension-app to match crossbind.",
         );
         const newer = hostOf({ dialog: { json: { contract: 13, name: 'dialog' } } });
         expect(() => hostExtensions(newer)).toThrow("is written for crossbind's extension contract 13, newer than this crossbind's 12: update crossbind.");
     });
 
     test("of crossbind's own host are the back's, the dialog's, the files', the instance's, the links', the menu's, the page's dialogs, downloads, drops, files, location, navigation and permissions, the power's and the shell's, which each platform's sources show", () => {
-        const root = path.join(import.meta.dirname, '..', '..', 'app-host');
+        const root = upath.join(import.meta.dirname, '..', '..', '..', 'extensions', 'app');
         const packages = path.join(root, '..', '..', 'extensions');
         // Those an app has only where its config asks for them, as these options say here.
         const asked = ['files', 'instance', 'links', 'page-location'];
@@ -194,7 +194,7 @@ describe("an app host's own extensions", () => {
 
     test('stop the build where its dependencies hold no extension package, as an older host keeps them in itself', () => {
         const root = hostOf({});
-        expect(() => hostExtensions(root)).toThrow(`crossbind: the app host at ${root} brings no extensions: update @crossbind/core-app-host to match crossbind.`);
+        expect(() => hostExtensions(root)).toThrow(`crossbind: the app host at ${root} brings no extensions: update @crossbind/extension-app to match crossbind.`);
     });
 
     test('are named as their packages', () => {
@@ -207,7 +207,7 @@ describe("an app host's own extensions", () => {
         const root = hostOf({ unread: { json: 'export default (' } });
         expect(() => hostExtensions(root)).toThrow("crossbind: cannot read @crossbind/extension-unread's crossbind.extension.js");
         fs.rmSync(path.join(root, 'node_modules'), { recursive: true });
-        expect(() => hostExtensions(root)).toThrow("install the project's packages, or update @crossbind/core-app-host to match crossbind.");
+        expect(() => hostExtensions(root)).toThrow("install the project's packages, or update @crossbind/extension-app to match crossbind.");
     });
 });
 
@@ -387,7 +387,7 @@ describe('an extension', () => {
         expect(carry({ files: ['home/secret.txt'] })).toThrow("crossbind: dialog's app.files names home/secret.txt, which a link leads out of the extension's folder: an app carries no link, which could reach any file of the machine it is built on.");
     });
 
-    test("declares the schemes whose links its native code gets, by app.urlSchemes' rules", () => {
+    test("declares the schemes whose links its native code gets, by app({ urlSchemes })' rules", () => {
         expect(check({ urlSchemes: ['myapp.oauth'] })()).toMatchObject({ app: { urlSchemes: ['myapp.oauth'] } });
         expect(check({ urlSchemes: 'myapp' })).toThrow("crossbind: dialog's app.urlSchemes \"myapp\" is no list of schemes, as ['myapp'] is.");
         expect(check({ urlSchemes: ['MyApp'] })).toThrow("crossbind: dialog's app.urlSchemes takes schemes of a lowercase letter");
@@ -640,7 +640,7 @@ describe('an extension crossbind.config.js lists', () => {
             'crossbind: extensions[0] has the hooks loadConfig, buildWasm, which crossbind no longer runs: an extension adds native code to an app. Set build flags in targetSpecs or crossbind.build.js.',
         );
         expect(() => listedExtension({ contract: 11, name: 'clipboard', root, app: {}, version: 1 }, 'extensions[0]', base))
-            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor, language, reads, holds, parameters; version is none of them.');
+            .toThrow('crossbind: extensions[0] takes name, contract, root, app, options, fromApp, publisher, installer, commands, keys, packageSource, integration, replaces, doctor, language, reads, holds, parameters, host; version is none of them.');
         expect(() => listedExtension('clipboard', 'extensions[0]', base))
             .toThrow("crossbind: extensions[0] is no extension, as an extension package's crossbind.extension.js gives one.");
     });
@@ -785,6 +785,18 @@ describe('an extension crossbind.config.js lists', () => {
         expect(doctor()).toEqual([{ ok: 'farm' }]);
         expect(() => listedExtension({ ...extension, doctor: [] }, 'extensions[0]', base))
             .toThrow("crossbind: extensions[0]'s doctor is no function, which takes an api and gives the lines crossbind doctor shows.");
+    });
+
+    test("gives a host, a function that loads the role of the extension that hosts apps, which is none of an app's extensions", async () => {
+        const { base, root } = project();
+        const extension = {
+            contract: 12, name: 'acme-host', root, app: {}, async host() { return { name: this.name }; },
+        };
+        const listed = listedExtension(extension, 'extensions[0]', base);
+        expect(await listed.host()).toEqual({ name: 'acme-host' });
+        expect(appExtensionsOf([listed])).toEqual([]);
+        expect(() => listedExtension({ ...extension, host: {} }, 'extensions[0]', base))
+            .toThrow("crossbind: extensions[0]'s host is no function, which loads the role of the extension that hosts apps.");
     });
 });
 
@@ -1220,7 +1232,7 @@ describe("what an app's extensions add on a platform", () => {
 describe('entitlements', () => {
     test('merge, one value each, in the order they are claimed', () => {
         expect(mergedEntitlements([
-            ['app.permissions', { 'com.apple.security.device.camera': true }],
+            ['app({ permissions })', { 'com.apple.security.device.camera': true }],
             ['the extension push', { 'aps-environment': 'production', 'com.apple.security.device.camera': true }],
         ])).toEqual({ 'com.apple.security.device.camera': true, 'aps-environment': 'production' });
         expect(mergedEntitlements([])).toEqual({});
@@ -1255,7 +1267,7 @@ describe("an Apple app's Info.plist and an iOS app's privacy reasons", () => {
         expect(mergedPlist(base, [])).toEqual(base);
     });
 
-    test("join each category's reasons, app.privacy's first", () => {
+    test("join each category's reasons, app({ privacy })'s first", () => {
         expect(mergedPrivacy({ fileTimestamp: ['C617.1'] }, [['the extension store', { userDefaults: ['CA92.1'], fileTimestamp: ['C617.1', '3B52.1'] }]]))
             .toEqual({ fileTimestamp: ['C617.1', '3B52.1'], userDefaults: ['CA92.1'] });
     });
@@ -1337,7 +1349,7 @@ ${NO_OWNERS}
             .toThrow('crossbind: the extension odd\'s options hold )crossbind_json", which ends the text the host reads them from.');
     });
 
-    test("names each URL scheme's owner: the extension that declared it, or the holder of the links' role for those of app.urlSchemes", () => {
+    test("names each URL scheme's owner: the extension that declared it, or the holder of the links' role for those of app({ urlSchemes })", () => {
         const native = [{ name: 'links', options: null, roles: ['links'] }, { name: 'oauth', options: null, roles: [], given: [] }];
         const source = registrationSource(native, [{ scheme: 'myapp', extension: null }, { scheme: 'myapp.oauth', extension: 'oauth' }]);
         expect(source).toContain('    return {{"myapp", "links"}, {"myapp.oauth", "oauth"}};\n');

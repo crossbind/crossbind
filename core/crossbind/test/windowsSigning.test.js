@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const state = { config: { paths: {} } };
+const state = { config: { paths: {} }, targets: [] };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 // docker, which runs jsign and makensis in the windows image.
 const spawnSync = vi.fn();
@@ -16,7 +16,7 @@ vi.mock('../src/utils/getOsUserAndGroupId.js', () => ({ default: () => '1000:100
 
 const {
     inWindowsImage, jsignScript, signWindows, windowsSigning,
-} = await import('../src/actions/windowsSigning.js');
+} = await import('../../../extensions/app/src/actions/windowsSigning.js');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-windows-signing-'));
 const keystore = path.join(root, 'key.p12');

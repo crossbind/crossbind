@@ -15,8 +15,8 @@ export default {
         'С закрытым ключом `crossbind app build` записывает обновление каждого десктопного приложения рядом с ним, подписанное Ed25519:',
     "`dist/<name>-<platform>-<arch>.update.json`, the manifest: `package.json`'s version, the update's file and its signature.":
         '`dist/<name>-<platform>-<arch>.update.json`\u00a0— манифест: версия из `package.json`, файл обновления и его подпись.',
-    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app.installers` has to keep those two.':
-        'Файл обновления: на macOS\u00a0— `dist/<name>-darwin-<arch>.app.zip`, подписанное и нотаризованное приложение; на Linux\u00a0— `.tar.gz` установщика `tar-gz`; на Windows\u00a0— программа установки установщика `nsis`. Поэтому `app.installers` должен сохранять эти два установщика.',
+    'The update file: on macOS `dist/<name>-darwin-<arch>.app.zip`, the signed and notarized app; on Linux the `.tar.gz` of the `tar-gz` installer; on Windows the setup program of the `nsis` installer. So `app({ installers })` has to keep those two.':
+        'Файл обновления: на macOS\u00a0— `dist/<name>-darwin-<arch>.app.zip`, подписанное и нотаризованное приложение; на Linux\u00a0— `.tar.gz` установщика `tar-gz`; на Windows\u00a0— программа установки установщика `nsis`. Поэтому `app({ installers })` должен сохранять эти два установщика.',
     'Upload both where `url` points, the file beside the manifest; `{platform}` is `darwin`, `linux` or `win32`, and `{arch}` is `x64` or `arm64`. A GitHub release works as it is: [GitHub Releases](/guide/github-releases/#updates) uploads them and gives the address.':
         'Загрузите оба туда, куда указывает `url`,\u00a0— файл рядом с манифестом; `{platform}`\u00a0— это `darwin`, `linux` или `win32`, а `{arch}`\u00a0— `x64` или `arm64`. Релиз GitHub подходит как есть: [GitHub Releases](/guide/github-releases/#updates) загружает их и даёт адрес.',
     'Checking from the page': 'Проверка со страницы',

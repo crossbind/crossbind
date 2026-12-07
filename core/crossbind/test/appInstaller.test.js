@@ -31,9 +31,9 @@ vi.mock('node:child_process', async (importOriginal) => {
 const run = vi.fn();
 vi.mock('../src/actions/run.js', () => ({ default: run }));
 const inWindowsImage = vi.fn();
-vi.mock('../src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage }));
+vi.mock('../../../extensions/app/src/actions/windowsSigning.js', async (importOriginal) => ({ ...await importOriginal(), inWindowsImage }));
 
-const { checkInstaller, installersFor, writeInstallers } = await import('../src/actions/appInstaller.js');
+const { checkInstaller, installersFor, writeInstallers } = await import('../../../extensions/app/src/actions/appInstaller.js');
 const {
     debianControl, debianName, debianVersion, desktopEntry, linuxFileTypes, maintainer, mimePackage,
 } = await import('../../../extensions/deb/crossbind.extension.js');
@@ -140,7 +140,7 @@ describe("a Linux app's Debian package", () => {
         expect(desktopEntry({ label: 'My Demo', command: 'demo', hasIcon: false, urlSchemes: ['myapp'], mimeTypes: ['application/geo+json', 'application/geo+json'] })).toBe(
             '[Desktop Entry]\nType=Application\nName=My Demo\nExec=demo %U\nMimeType=x-scheme-handler/myapp;application/geo+json;\nTerminal=false\n',
         );
-        // A menu shows it under the categories app.category gives.
+        // A menu shows it under the categories app({ category }) gives.
         expect(desktopEntry({ label: 'My Demo', command: 'demo', hasIcon: false, categories: 'Audio;AudioVideo' })).toBe(
             '[Desktop Entry]\nType=Application\nName=My Demo\nExec=demo\nCategories=Audio;AudioVideo;\nTerminal=false\n',
         );
@@ -357,7 +357,7 @@ describe("a Windows app's setup program", () => {
         expect(setup()[0]).toContain('-DPUBLISHER=Ada $\\"A$\\" $$Lovelace');
     });
 
-    test("has no icon of its own without app.icon, registers no scheme without app.urlSchemes and names no publisher without package.json's author", async () => {
+    test("has no icon of its own without app({ icon }), registers no scheme without app({ urlSchemes }) and names no publisher without package.json's author", async () => {
         const root = project({ 'demo-win32-x64/demo.exe': 'MZ' });
         await writeInstallers(path.join(root, 'dist/demo-win32-x64'), { platform: 'win32', arch: 'x64' });
         expect(setup()[0].some((param) => param.startsWith('-DICON='))).toBe(false);
@@ -365,7 +365,7 @@ describe("a Windows app's setup program", () => {
         expect(setup()[0].some((param) => param.startsWith('-DPUBLISHER='))).toBe(false);
     });
 
-    test('registers the schemes of app.urlSchemes, which a file of macros names for its script', async () => {
+    test('registers the schemes of app({ urlSchemes }), which a file of macros names for its script', async () => {
         const root = project({ 'demo-win32-x64/demo.exe': 'MZ' }, { appOptions: { urlSchemes: ['myapp', 'other'] } });
         await writeInstallers(path.join(root, 'dist/demo-win32-x64'), { platform: 'win32', arch: 'x64' });
         const schemes = setup()[0].find((param) => param.startsWith('-DSCHEMES=')).slice('-DSCHEMES='.length);
@@ -404,7 +404,7 @@ describe("a Windows app's setup program", () => {
 describe('the installers an app has', () => {
     const names = (target) => installersFor(target).map(({ name }) => name);
 
-    test("are crossbind's and the app's of its platform, crossbind's first, or those alone app.installers names", () => {
+    test("are crossbind's and the app's of its platform, crossbind's first, or those alone app({ installers }) names", () => {
         project({}, { extensions: [installer('appimage', 'linux'), installer('notes', 'desktop')] });
         expect(names({ platform: 'linux' })).toEqual(['deb', 'tar-gz', 'appimage', 'notes']);
         expect(names({ platform: 'darwin' })).toEqual(['dmg', 'notes']);
@@ -416,7 +416,7 @@ describe('the installers an app has', () => {
         expect(names({ platform: 'darwin' })).toEqual([]);
     });
 
-    test('run those that run last after every other, of the app\'s too, whatever app.installers names', async () => {
+    test('run those that run last after every other, of the app\'s too, whatever app({ installers }) names', async () => {
         project({}, { appOptions: { installers: ['deb'] }, extensions: [installer('checksums', 'linux', { isLast: true }), installer('notes', 'linux'), await listedOwn('updater')] });
         expect(names({ platform: 'linux' })).toEqual(['deb', 'checksums', 'updater']);
     });
@@ -446,11 +446,11 @@ describe('the installers an app has', () => {
         expect(made.map(({ name }) => name)).toEqual(['first', 'last']);
     });
 
-    test('refuse an app.installers that names one that is no installer, or is no list of names', () => {
+    test('refuse an app({ installers }) that names one that is no installer, or is no list of names', () => {
         project({}, { appOptions: { installers: ['deb', 'rpm'] }, extensions: [installer('appimage', 'linux')] });
-        expect(() => installersFor({ platform: 'linux' })).toThrow('crossbind: app.installers names rpm, which is no installer: deb, dmg, msix, nsis, tar-gz, zip and appimage are.');
+        expect(() => installersFor({ platform: 'linux' })).toThrow('crossbind: app({ installers }) names rpm, which is no installer: deb, dmg, msix, nsis, tar-gz, zip and appimage are.');
         state.config.app = { installers: 'deb' };
-        expect(() => installersFor({ platform: 'linux' })).toThrow('crossbind: app.installers "deb" is no list of installers\' names, each once.');
+        expect(() => installersFor({ platform: 'linux' })).toThrow('crossbind: app({ installers }) "deb" is no list of installers\' names, each once.');
         state.config.app = { installers: ['deb', 'deb'] };
         expect(() => installersFor({ platform: 'linux' })).toThrow('is no list of installers\' names, each once');
     });
@@ -528,9 +528,9 @@ describe('what a desktop app ships with', () => {
     test('keeps the installer a Linux or Windows app that lists updater() updates itself from', async () => {
         const listed = await listedOwn('updater', { url: 'https://example.com/updates/demo-{platform}-{arch}.update.json', publicKey: newUpdaterKey().publicKey });
         project({}, { appOptions: { installers: ['deb'] }, extensions: [listed] });
-        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow('crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which app.installers leaves out: list tar-gz in it, or take updater out of extensions.');
+        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow('crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which app({ installers }) leaves out: list tar-gz in it, or take updater out of extensions.');
         state.config.app = { installers: ['zip'] };
-        await expect(checkInstaller({ platform: 'win32', arch: 'x64' })).rejects.toThrow('crossbind: a Windows app that lists updater() updates itself from what its nsis installer makes, which app.installers leaves out: list nsis in it, or take updater out of extensions.');
+        await expect(checkInstaller({ platform: 'win32', arch: 'x64' })).rejects.toThrow('crossbind: a Windows app that lists updater() updates itself from what its nsis installer makes, which app({ installers }) leaves out: list nsis in it, or take updater out of extensions.');
         // A macOS app's update is a zip of its own.
         state.config.app = { installers: [] };
         await expect(checkInstaller({ platform: 'darwin', arch: 'arm64' })).resolves.toBeUndefined();
@@ -539,7 +539,7 @@ describe('what a desktop app ships with', () => {
         // A publisher's build that narrows the installers its store takes keeps the one the update is too.
         vi.stubEnv('CROSSBIND_CONFIG_CHANGES', JSON.stringify({ app: { installers: ['deb'] } }));
         state.config.app = { installers: ['deb'] };
-        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow("crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which the publisher's build leaves out of app.installers: its build lists tar-gz too, or leaves out updater with { without: ['updater'] }.");
+        await expect(checkInstaller({ platform: 'linux', arch: 'x64' })).rejects.toThrow("crossbind: a Linux app that lists updater() updates itself from what its tar-gz installer makes, which the publisher's build leaves out of app({ installers }): its build lists tar-gz too, or leaves out updater with { without: ['updater'] }.");
     });
 
     test('stops a Windows build whose key could not sign it, before anything compiles', async () => {

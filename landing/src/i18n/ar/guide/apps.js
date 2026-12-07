@@ -7,15 +7,15 @@ export default {
         'يبني crossbind صفحة والكود الأصلي الذي تستورده في تطبيق لأنظمة macOS و Linux و Windows و iOS و Android. تعمل الصفحة في عارض الويب (webview) الخاص بالنظام؛ ويعمل كود C++\u200e و Rust تشغيلًا أصليًا في عملية (process) التطبيق نفسه، دون Node.js ودون محرك متصفح خاص به.',
     Setup: 'الإعداد',
     'Start from the template:': 'البدء من القالب:',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        'أو، في مشروع قائم، تثبيت مضيف التطبيق وتعيين بيئة التشغيل إلى `app`:',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'تتضمن إعدادات الأداة [`crossbind()`](/guide/bundler-plugins/)، كما في المتصفح، ويشغّل `crossbind app` تلك الأداة: Vite أو Rsbuild أو Rspack أو webpack أو Next.js (عبر تصديره الثابت) أو Rollup أو Rolldown. أما النص البرمجي الخاص بأداة esbuild أو Bun، الذي لا يظهره أي ملف إعدادات، فيُشغَّل بالأمر الذي يسمّيه `app.build` في `crossbind.config.js`. ويوضع كود C++\u200e في `src/native`، وتستورد الصفحة ملفات الرأس الخاصة به كما تفعل صفحة الويب:',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        'أو، في مشروع قائم، تثبيت مضيف التطبيق وإدراجه باسم `app()` في `extensions` وتعيين بيئة التشغيل إلى `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'تتضمن إعدادات الأداة [`crossbind()`](/guide/bundler-plugins/)، كما في المتصفح، ويشغّل `crossbind app` تلك الأداة: Vite أو Rsbuild أو Rspack أو webpack أو Next.js (عبر تصديره الثابت) أو Rollup أو Rolldown. أما النص البرمجي الخاص بأداة esbuild أو Bun، الذي لا يظهره أي ملف إعدادات، فيُشغَّل بالأمر الذي يسمّيه `app({ build })` في `crossbind.config.js`. ويوضع كود C++\u200e في `src/native`، وتستورد الصفحة ملفات الرأس الخاصة به كما تفعل صفحة الويب:',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         'يعيد كل استدعاء، وكل `new`، وكل قراءة لخاصية، وعدًا، كما في [عامل المتصفح](/guide/threading/). ويبقى الكائن في عملية التطبيق ما دامت الصفحة تحتفظ بمقبضه (handle)، ويحتفظ الخطأ بحقوله الخاصة، مثل `code`.',
     'Develop and build': 'التطوير والبناء',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        'يفتح تطبيق هذا الجهاز على خادم التطوير الخاص بالأداة، أو على خادم crossbind نفسه مع Rollup و Rolldown وأمر `app.build`، إذ لا خادم لها. وتعديل الصفحة يعيد تحميلها؛ وتعديل الكود الأصلي يعيد بناء التطبيق ويفتحه من جديد. وتظهر وحدة التحكم الخاصة بالصفحة في الطرفية.',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'يفتح تطبيق هذا الجهاز على خادم التطوير الخاص بالأداة، أو على خادم crossbind نفسه مع Rollup و Rolldown وأمر `app({ build })`، إذ لا خادم لها. وتعديل الصفحة يعيد تحميلها؛ وتعديل الكود الأصلي يعيد بناء التطبيق ويفتحه من جديد. وتظهر وحدة التحكم الخاصة بالصفحة في الطرفية.',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         'يكتب التطبيق وما يثبّته: `dist/<name>.app` وملف `.dmg` الخاص به على macOS؛ ومجلدًا وملفي `.tar.gz` و `.deb` الخاصين به على Linux.',
     'The Linux app for x64 and arm64, from a Mac too.': 'تطبيق Linux لمعماريتي x64 و arm64، من جهاز Mac أيضًا.',
@@ -44,10 +44,10 @@ export default {
         '**واجهة النظام (shell):** فتح رابط في المتصفح الافتراضي، وفتح ملف في تطبيقه الافتراضي حيث يسمح `shell({ openPath })` بذلك، وإظهار ملف في مجلده، ونقل ملف إلى سلة المحذوفات.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**القوائم وأيقونة علبة النظام والإشعارات** على سطح المكتب. وتصل النقرات عليها إلى الصفحة كأحداث، وكذلك الأحداث التي يطلقها كود C++\u200e في التطبيق.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**الروابط والمثيل الواحد:** يفتح `app.urlSchemes` التطبيق من روابطه الخاصة، ويسلّم `instance({ single: true })` التشغيل الثاني إلى التطبيق الذي يعمل.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**الأجهزة:** تصل الكاميرا والميكروفون والموقع إلى الصفحة عبر واجهات الويب البرمجية نفسها، بعد أن يذكر `app.permissions` سبب كل منها.',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**الروابط والمثيل الواحد:** يفتح `app({ urlSchemes })` التطبيق من روابطه الخاصة، ويسلّم `instance({ single: true })` التشغيل الثاني إلى التطبيق الذي يعمل.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**الأجهزة:** تصل الكاميرا والميكروفون والموقع إلى الصفحة عبر واجهات الويب البرمجية نفسها، بعد أن يذكر `app({ permissions })` سبب كل منها.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         'يسرد [المرجع](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) ما يتوفر منها على كل منصة.',
     Extensions: 'الملحقات',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         'يحمل كل ملحق الكلمة المفتاحية [crossbind-extension]({search}) في npm، بما فيها ملحقات crossbind نفسه، ولم يراجع crossbind الملحقات التي ينشرها غيره. ويبدأ `{create} -- my-extension Extension` ملحقًا خاصًا بك. وتشرح صفحة [الملحقات](/guide/extensions/) كيفية استخدام الملحق وكتابته، ويسرد [الفهرس]({catalog}) ملحقات crossbind نفسه.',
     Configuration: 'الإعدادات',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        'يصف المفتاح `app` في `crossbind.config.js` التطبيق. وكل مفتاح فيه اختياري:',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        'تصف خيارات `app()` في `crossbind.config.js` التطبيق. وكل خيار منها اختياري:',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'الاسم الذي يعرضه التطبيق: عنوان نافذته، وقوائمه، والتسمية أسفل أيقونته.',
     'The bundle id on Apple platforms, the application id on Android.':

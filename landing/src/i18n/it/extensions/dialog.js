@@ -5,8 +5,8 @@ export default {
         'Finestre di apertura e di messaggio ovunque, finestre di salvataggio sul desktop.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'È inclusa in `@crossbind/core-app-host`: non c’è nulla da installare né da elencare.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'È inclusa in `@crossbind/extension-app`: non c’è nulla da installare né da elencare.',
     Use: 'Utilizzo',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         'Le Promise di `dialog.open` e `dialog.save` si risolvono con ciò che l’utente ha scelto, o con `null` quando annulla; quella di `dialog.message` con l’indice del pulsante cliccato. Un file scelto da una finestra di dialogo è uno che le funzioni `shell` della pagina possono raggiungere durante questa esecuzione. Si mostra una finestra di dialogo alla volta, e un’altra viene rifiutata mentre è aperta, ma una richiesta mentre si sta ancora chiudendo una finestra di messaggio la cui chiamata è stata annullata la attende, poi si mostra.',

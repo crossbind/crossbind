@@ -155,7 +155,7 @@
         ],
         "facts": [
             {
-                "claim": "Declares the scheme under `app.urlSchemes` in `crossbind.config.js`",
+                "claim": "Declares the scheme under `app({ urlSchemes })` in `crossbind.config.js`",
                 "doc": "docs/api/app.md",
                 "literal": "urlSchemes: ['myapp'],"
             },
@@ -186,7 +186,7 @@
         ],
         "facts": [
             {
-                "claim": "Declares the type under `app.fileTypes` in `crossbind.config.js`, with its name and the extension `csv`",
+                "claim": "Declares the type under `app({ fileTypes })` in `crossbind.config.js`, with its name and the extension `csv`",
                 "doc": "docs/api/app.md",
                 "literal": "fileTypes: [{ name: 'GeoJSON', extensions: ['geojson'], mimeTypes: ['application/geo+json'] }],"
             },
@@ -238,7 +238,7 @@
         ],
         "facts": [
             {
-                "claim": "Lists the camera with its reason under `app.permissions` in `crossbind.config.js`",
+                "claim": "Lists the camera with its reason under `app({ permissions })` in `crossbind.config.js`",
                 "doc": "docs/api/app.md",
                 "literal": "camera: 'To scan barcodes',"
             },
@@ -317,24 +317,24 @@
         ],
         "facts": [
             {
-                "claim": "Sets the name with `app.name`",
+                "claim": "Sets the name with `app({ name })`",
                 "doc": "docs/api/app.md",
                 "literal": "name: 'My App',"
             },
             {
-                "claim": "Sets `app.icon` to a square PNG, from which the build makes each platform's icon",
+                "claim": "Sets `app({ icon })` to a square PNG, from which the build makes each platform's icon",
                 "doc": "docs/api/app.md",
-                "literal": "`app.icon` names a square PNG"
+                "literal": "`app({ icon })` names a square PNG"
             },
             {
-                "claim": "Sets the size with `app.window` (`width`, `height`)",
+                "claim": "Sets the size with `app({ window })` (`width`, `height`)",
                 "doc": "docs/api/app.md",
                 "literal": "window: { width: 1024, height: 768"
             },
             {
-                "claim": "Says `app.window` sizes the desktop window alone: a phone sizes the app itself",
+                "claim": "Says `app({ window })` sizes the desktop window alone: a phone sizes the app itself",
                 "doc": "docs/api/app.md",
-                "literal": "`app.window` sizes the desktop window"
+                "literal": "`app({ window })` sizes the desktop window"
             }
         ],
         "split": "test"
@@ -426,7 +426,7 @@
                 "literal": "- `crossbind app key upload`: Makes this machine's upload key"
             },
             {
-                "claim": "Says the app has to be created by hand in Play Console first, with `app.id` as its package name",
+                "claim": "Says the app has to be created by hand in Play Console first, with `app({ id })` as its package name",
                 "doc": "docs/api/app.md",
                 "literal": "Play's API makes none"
             },
@@ -467,9 +467,9 @@
                 "literal": "It runs on macOS, with Xcode."
             },
             {
-                "claim": "Says the app has to be created by hand in App Store Connect first, with `app.id` as its bundle id",
+                "claim": "Says the app has to be created by hand in App Store Connect first, with `app({ id })` as its bundle id",
                 "doc": "docs/api/app.md",
-                "literal": "as a new iOS app with `app.id` as its bundle ID"
+                "literal": "as a new iOS app with `app({ id })` as its bundle ID"
             }
         ],
         "split": "train"

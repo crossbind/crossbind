@@ -5,8 +5,8 @@ export default {
         'Systemowe okno wyboru dla pola pliku na stronie, w systemach macOS i Android.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     'What it does': 'Działanie',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Pole pliku na stronie otwiera systemowe okno wyboru, z typami i wyborem wielokrotnym, o które prosi pole. Okno wyboru zamyka się, gdy strona znika, zanim użytkownik coś wybierze: gdy zastępuje ją inna strona, kończy się jej źródło lub zamyka się jej okno.',

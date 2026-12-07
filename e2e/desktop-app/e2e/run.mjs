@@ -13,6 +13,8 @@ import {
 import { UPDATE_PORT, signUpdate } from './updates.mjs';
 import { answerFetch, answerPage } from './endpoint.mjs';
 import { deviceLog } from '../../app-projects/e2e/device-log.mjs';
+// The app's settings, as its app({ … }) gives them.
+const appSettings = config.extensions.find(({ name }) => name === 'app').options;
 
 // Opens the app `pnpm build` made, whose page runs the conformance suite and logs its summary last, and closes it
 // once the summary is in, or a desktop app once it has opened anew, as its page asks then. With
@@ -353,7 +355,7 @@ public static class Probe {
 
 const root = resolve(import.meta.dirname, '..');
 const { name } = config.general;
-// The app's id: app.id's default, which the e2e app keeps.
+// The app's id: app({ id })'s default, which the e2e app keeps.
 const id = `dev.crossbind.${name}`;
 const platform = process.env.CROSSBIND_APP_PLATFORM;
 const env = { CROSSBIND_APP_CONSOLE: '1' };
@@ -417,7 +419,7 @@ function groupProblem(device) {
     return folder && has(`${folder}/probe.txt`, 'probe') ? undefined : `the App Group ${APP_GROUP} holds no probe.txt the probe wrote, in ${folder || 'no folder'}`;
 }
 
-// The build gave the app the icon app.icon names.
+// The build gave the app the icon app({ icon }) names.
 function checkIcon() {
     const app = `${root}/dist/${name}`;
     const checks = {
@@ -430,16 +432,16 @@ function checkIcon() {
     // A platform the runner does not open is left to open() to refuse.
     const check = checks[platform ?? process.platform];
     if (check && !check()) {
-        console.error(`FAIL: the ${platform ?? process.platform} app has no icon from app.icon.`);
+        console.error(`FAIL: the ${platform ?? process.platform} app has no icon from app({ icon }).`);
         process.exit(1);
     }
 }
 
-// The build declared app.urlSchemes and the probe's scheme where macOS and iOS read them from the app, and a Linux app's
+// The build declared app({ urlSchemes }) and the probe's scheme where macOS and iOS read them from the app, and a Linux app's
 // Debian package in its desktop entry; an Android app is opened with a link of each, and the Windows setup program's
 // registrations are checked where it runs.
 function checkUrlSchemes() {
-    const schemes = [config.app.urlSchemes[0], PROBE_SCHEME];
+    const schemes = [appSettings.urlSchemes[0], PROBE_SCHEME];
     const declared = {
         darwin: [`${root}/dist/${name}.app/Contents/Info.plist`, (scheme) => `<string>${scheme}</string>`],
         ios: [`${root}/dist/${name}-ios/Info.plist`, (scheme) => `<string>${scheme}</string>`],
@@ -451,8 +453,8 @@ function checkUrlSchemes() {
     }
 }
 
-// The build declared app.fileTypes and the probe's where macOS and iOS read them from the app, with an iOS app's domains
-// of app.links in its entitlements, and a Linux app's Debian package in its desktop entry and its MIME package; an
+// The build declared app({ fileTypes }) and the probe's where macOS and iOS read them from the app, with an iOS app's domains
+// of app({ links }) in its entitlements, and a Linux app's Debian package in its desktop entry and its MIME package; an
 // Android app is opened on a file and a link of each, and a desktop app launched with files.
 function checkFileTypes() {
     const app = `${root}/dist/${name}`;
@@ -474,19 +476,19 @@ function checkFileTypes() {
     }
 }
 
-// The build gave the app app.copyright and app.category where the system shows them: a macOS app's Info.plist, a
+// The build gave the app app({ copyright }) and app({ category }) where the system shows them: a macOS app's Info.plist, a
 // Windows executable's details and, once its Debian package installed it, a Linux app's menu entry.
 function checkMetadata() {
     const app = `${root}/dist/${name}`;
     const checks = {
         darwin: () => has(`${app}.app/Contents/Info.plist`, '<key>NSHumanReadableCopyright</key>')
-            && has(`${app}.app/Contents/Info.plist`, `<string>public.app-category.${config.app.category}</string>`),
+            && has(`${app}.app/Contents/Info.plist`, `<string>public.app-category.${appSettings.category}</string>`),
         linux: () => !process.argv.includes('--installed') || has(`/usr/share/applications/${name}.desktop`, 'Categories=Development;'),
-        win32: () => has(`${app}-win32-${process.arch}/${name}.exe`, Buffer.from(config.app.copyright, 'utf16le')),
+        win32: () => has(`${app}-win32-${process.arch}/${name}.exe`, Buffer.from(appSettings.copyright, 'utf16le')),
     };
     const check = checks[platform ?? process.platform];
     if (check && !check()) {
-        console.error(`FAIL: the ${platform ?? process.platform} app does not carry app.copyright and app.category where the system shows them.`);
+        console.error(`FAIL: the ${platform ?? process.platform} app does not carry app({ copyright }) and app({ category }) where the system shows them.`);
         process.exit(1);
     }
 }
@@ -508,13 +510,13 @@ function checkInstallers() {
     const note = { darwin: `${app}.app.probe.json`, linux: `${app}-linux-${process.arch}.probe.json`, win32: `${app}-win32-${process.arch}.probe.json` }[platform ?? process.platform];
     if (!note) return;
     const made = existsSync(note) ? JSON.parse(readFileSync(note, 'utf8')) : null;
-    if (made?.name !== (config.app.name ?? name) || made?.arch !== process.arch) {
+    if (made?.name !== (appSettings.name ?? name) || made?.arch !== process.arch) {
         console.error(`FAIL: the probe's installer made no note of the ${platform ?? process.platform} app at ${note}: ${JSON.stringify(made)}.`);
         process.exit(1);
     }
 }
 
-// Whether the macOS app runs in the App Sandbox, as app.macos.sandbox builds it: its signature claims it.
+// Whether the macOS app runs in the App Sandbox, as app({ macos: { sandbox } }) builds it: its signature claims it.
 function isSandboxed() {
     if (platform || process.platform !== 'darwin') return false;
     const claims = execFileSync('codesign', ['-d', '--entitlements', '-', '--xml', `${root}/dist/${name}.app`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -552,9 +554,9 @@ async function open() {
     if (platform) {
         const project = `${root}/dist/${name}-${platform}`;
         if (!existsSync(project)) missing(project);
-        const { default: openInSimulator, buildForSimulator } = await import('crossbind/src/actions/iosSimulator.js');
-        const { buildApk } = await import('crossbind/src/actions/androidGradle.js');
-        const { default: openOnDevice } = await import('crossbind/src/actions/androidDevice.js');
+        const { default: openInSimulator, buildForSimulator } = await import('@crossbind/extension-app/src/actions/iosSimulator.js');
+        const { buildApk } = await import('@crossbind/extension-app/src/actions/androidGradle.js');
+        const { default: openOnDevice } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
         if (platform !== 'ios') return openOnDevice(buildApk(project), { env });
         const built = buildForSimulator(project);
         return { ...openInSimulator(built, { env }), built };
@@ -595,7 +597,7 @@ function installedApp() {
         }
         return { executable, close };
     }
-    if (process.platform === 'win32') return { executable: join(process.env.LOCALAPPDATA, 'Programs', config.app.name ?? name, `${name}.exe`), close: () => {} };
+    if (process.platform === 'win32') return { executable: join(process.env.LOCALAPPDATA, 'Programs', appSettings.name ?? name, `${name}.exe`), close: () => {} };
     return { executable: `/usr/bin/${name}`, close: () => {} };
 }
 
@@ -766,7 +768,7 @@ warmPowerShell();
 const macClipboard = platform === 'ios' ? spawnSync('pbpaste', { encoding: 'utf8' }).stdout : null;
 // The adb crossbind opens the Android app with, which opens it with a link as well, and through which the device's
 // loopback reaches the run's endpoint, as a dev server's port does.
-const adb = platform === 'android' ? (await import('crossbind/src/actions/androidDevice.js')).adbPath() : undefined;
+const adb = platform === 'android' ? (await import('@crossbind/extension-app/src/actions/androidDevice.js')).adbPath() : undefined;
 if (adb) execFileSync(adb, ['reverse', `tcp:${REACH_PORT}`, `tcp:${REACH_PORT}`]);
 const { child: app, close, executable, built, device } = await open();
 // An iOS app's extensions, which the run checks as it ends, once the app has run.
@@ -839,7 +841,7 @@ function askEndSession() {
 }
 
 // The page of an Android app asks for it once it listens: the system opens the app with a link, as when its user taps
-// one, then with an https link of app.links, which reaches the app that names its package, as it would once its site
+// one, then with an https link of app({ links }), which reaches the app that names its package, as it would once its site
 // verified it, on a file of its type, as a file manager hands it over, then the probe's of each, its scheme's last.
 let isLinkOpened = false;
 function openLink() {

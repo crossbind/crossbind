@@ -4,8 +4,8 @@ export default {
     "The system's picker for a page's file input, on macOS and Android.": '在 macOS 和 Android 上，為頁面的檔案輸入提供系統的選擇器。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     'What it does': '作用',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         '頁面的檔案輸入會開啟系統的選擇器，並套用輸入欄位要求的類型和多選設定。如果在使用者選取之前頁面就離開了（被其他頁面取代、它的來源結束，或它的視窗關閉），選擇器也會關閉。',

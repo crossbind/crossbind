@@ -156,15 +156,17 @@ export default {
         { type: 'h2', id: 'app', text: 'App' },
         {
             type: 'p',
-            text: "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.",
+            text: "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.",
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `export default {
+            code: `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     paths: { config: import.meta.url },
     target: { runtimeEnv: 'app' },
-    app: { name: 'My App', icon: 'icon.png' },
+    extensions: [app({ name: 'My App', icon: 'icon.png' })],
 };`,
         },
 

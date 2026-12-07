@@ -14,7 +14,7 @@
         "@crossbind/extension-google-play": "workspace:^"
     },
     "devDependencies": {
-        "@crossbind/core-app-host": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"

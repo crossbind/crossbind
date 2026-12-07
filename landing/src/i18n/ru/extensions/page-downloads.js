@@ -5,8 +5,8 @@ export default {
         'Куда попадают загрузки страницы: с вопросом на macOS, iOS и Android и в папку «Загрузки» на Linux.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     'What it does': 'Что оно делает',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Загрузка, которую начинает страница, например ссылкой с атрибутом `download`, спрашивает, куда сохранить: в панели сохранения на macOS, в системном окне экспорта на iOS и в выборе места сохранения на Android. На Linux она попадает в папку «Загрузки» пользователя.',

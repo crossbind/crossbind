@@ -53,7 +53,7 @@ function identityOf(api) {
     return { name: packageName(api.app.id, "the app's id"), publisher: windowsPublisher(subject), publisherDisplayName: commonName(subject), isSigned: true };
 }
 
-// A build makes the app's package for the Store with msix()'s identity, and one handed out where app.installers names
+// A build makes the app's package for the Store with msix()'s identity, and one handed out where app({ installers }) names
 // msix.
 const isWanted = (api) => api.parametersOf('msix') !== null || (api.config.app.installers ?? []).includes('msix');
 
@@ -75,7 +75,7 @@ export default function msix(identity) {
                 if (!isWanted(api)) return;
                 msixVersion(api.app.version);
                 identityOf(api);
-                if (api.config.app.icon === undefined) throw new Error('crossbind: an MSIX package shows the app by logos made from app.icon, which crossbind.config.js does not give.');
+                if (api.config.app.icon === undefined) throw new Error('crossbind: an MSIX package shows the app by logos made from app({ icon }), which crossbind.config.js does not give.');
             },
             make(api, { app, arch }) {
                 if (!isWanted(api)) return [];

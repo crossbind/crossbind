@@ -7,15 +7,15 @@ export default {
         'crossbind 會把頁面及其匯入的原生程式碼建置成適用於 macOS、Linux、Windows、iOS 和 Android 的應用程式。頁面在系統的 WebView 中執行；C++ 和 Rust 則在應用程式自己的行程中以原生方式執行，不含 Node.js，也不自帶瀏覽器引擎。',
     Setup: '設定',
     'Start from the template:': '從範本開始：',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        '或者，在現有的專案中安裝應用程式宿主，並把執行環境設定為 `app`：',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        '和瀏覽器一樣，工具的設定中有 [`crossbind()`](/guide/bundler-plugins/)，而 `crossbind app` 會執行這個工具：Vite、Rsbuild、Rspack、webpack、Next.js（它的靜態匯出）、Rollup 或 Rolldown。esbuild 或 Bun 腳本沒有能顯示它的設定檔，因此會依 `crossbind.config.js` 中 `app.build` 指定的方式執行。C++ 程式碼放在 `src/native` 中，頁面會像網頁一樣匯入它的標頭檔：',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        '或者，在現有的專案中安裝應用程式宿主，在 `extensions` 中以 `app()` 列出它，並把執行環境設定為 `app`：',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        '和瀏覽器一樣，工具的設定中有 [`crossbind()`](/guide/bundler-plugins/)，而 `crossbind app` 會執行這個工具：Vite、Rsbuild、Rspack、webpack、Next.js（它的靜態匯出）、Rollup 或 Rolldown。esbuild 或 Bun 腳本沒有能顯示它的設定檔，因此會依 `crossbind.config.js` 中 `app({ build })` 指定的方式執行。C++ 程式碼放在 `src/native` 中，頁面會像網頁一樣匯入它的標頭檔：',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         '和瀏覽器中的 [worker](/guide/threading/) 一樣，每次呼叫、`new` 和屬性讀取都會回傳 Promise。只要頁面還持有物件的 handle，該物件就會一直存在於應用程式的行程中；錯誤也會保留它自己的欄位，例如 `code`。',
     'Develop and build': '開發與建置',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        '在工具的開發伺服器上開啟這台機器的應用程式；Rollup、Rolldown 和 `app.build` 指令沒有開發伺服器，則使用 crossbind 自己的。編輯頁面會重新載入頁面；編輯原生程式碼會重新建置應用程式並再次開啟它。頁面的主控台輸出會顯示在終端機中。',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        '在工具的開發伺服器上開啟這台機器的應用程式；Rollup、Rolldown 和 `app({ build })` 指令沒有開發伺服器，則使用 crossbind 自己的。編輯頁面會重新載入頁面；編輯原生程式碼會重新建置應用程式並再次開啟它。頁面的主控台輸出會顯示在終端機中。',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         '寫出應用程式及其安裝檔：在 macOS 上是 `dist/<name>.app` 及其 `.dmg`；在 Linux 上是一個資料夾及其 `.tar.gz` 和 `.deb`。',
     'The Linux app for x64 and arm64, from a Mac too.': '適用於 x64 和 arm64 的 Linux 應用程式，在 Mac 上也能建置。',
@@ -44,10 +44,10 @@ export default {
         '**系統 shell：**在預設瀏覽器中開啟連結、在 `shell({ openPath })` 允許的位置用預設應用程式開啟檔案、在資料夾中顯示檔案、把檔案移到垃圾桶。',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '桌面上的**選單、系統匣圖示和通知**。對它們的點按會以事件的形式傳給頁面，應用程式的 C++ 發出的事件也是如此。',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**連結與單一實例：**`app.urlSchemes` 讓應用程式可以透過自己的連結開啟，`instance({ single: true })` 會把第二次啟動交給正在執行的應用程式。',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**裝置：**只要 `app.permissions` 為每一項說明理由，頁面就能透過 Web 本身的 API 使用相機、麥克風和位置資訊。',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**連結與單一實例：**`app({ urlSchemes })` 讓應用程式可以透過自己的連結開啟，`instance({ single: true })` 會把第二次啟動交給正在執行的應用程式。',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**裝置：**只要 `app({ permissions })` 為每一項說明理由，頁面就能透過 Web 本身的 API 使用相機、麥克風和位置資訊。',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         '[參考文件](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)列出了各平台分別支援哪些功能。',
     Extensions: '擴充功能',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         '每個擴充功能（包括 crossbind 自己的）都帶有 npm 關鍵字 [crossbind-extension]({search})，而他人發布的擴充功能未經 crossbind 審查。`{create} -- my-extension Extension` 可以建立你自己的擴充功能。[擴充功能](/guide/extensions/)說明了如何使用和撰寫擴充功能，[目錄]({catalog})列出了 crossbind 自己的擴充功能。',
     Configuration: '設定',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        '`crossbind.config.js` 的 `app` 鍵描述應用程式。所有鍵都是選用的：',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        '`crossbind.config.js` 中 `app()` 的選項描述應用程式。每個選項都是選用的：',
     "The name the app shows: its window's title, its menus, the label under its icon.": '應用程式顯示的名稱：視窗標題、選單，以及圖示下方的標籤。',
     'The bundle id on Apple platforms, the application id on Android.':
         '在 Apple 平台上是 bundle id，在 Android 上是 application id。',

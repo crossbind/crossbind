@@ -5,8 +5,8 @@ export default {
         'Mantiene un’app desktop a una sola istanza, passando gli avvii successivi a quella in esecuzione.',
     npm: 'npm',
     Source: 'Codice sorgente',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Arriva con `@crossbind/core-app-host`, che la include in ogni app. Un’app che ne imposta le opzioni la installa e la elenca con esse in `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Arriva con `@crossbind/extension-app`, che la include in ogni app. Un’app che ne imposta le opzioni la installa e la elenca con esse in `crossbind.config.js`:',
     Use: 'Utilizzo',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Un avvio successivo porta in primo piano la finestra dell’app in esecuzione e le passa i suoi argomenti.',

@@ -1,3 +1,4 @@
+import app from '@crossbind/extension-app/crossbind.extension.js';
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 // A project a hand opens as a preview in the crossbind app (app/e2e/device-check.md, "A preview, with the device-check
@@ -12,7 +13,7 @@ export default {
     general: {
         name: project === '2' ? 'device-check-2' : 'device-check',
     },
-    extensions: [cpp()],
+    extensions: [app(), cpp()],
     paths: {
         config: import.meta.url,
         base: '../..',

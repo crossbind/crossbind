@@ -5,8 +5,8 @@ export default {
         'مسارات الملفات التي تُسقط على صفحة سطح المكتب، والتي لا تحصل عليها صفحة الويب أبدًا.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     'What it does': 'ما يفعله',
     "When its user drops files on a desktop page, the page gets the event `drop`, `{ paths, x, y }`: their absolute paths, which a web page never gets, and where they were dropped. The page's own `drop` event still fires, with its `File`s.":
         'حين يُسقط المستخدم ملفات على صفحة سطح المكتب، تتلقى الصفحة الحدث `drop`، أي `{ paths, x, y }`: مساراتها المطلقة، التي لا تحصل عليها صفحة الويب أبدًا، والموضع الذي أُسقطت فيه. ويظل حدث `drop` الخاص بالصفحة يُطلق، مع كائنات `File` الخاصة به.',

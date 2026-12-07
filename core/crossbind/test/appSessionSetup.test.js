@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('../src/integration/api.js', () => ({ default: () => ({}) }));
-const { optionOf, withoutOptions } = await import('../src/actions/appSessionSetup.js');
+const { optionOf, withoutOptions } = await import('../../../extensions/app/src/actions/appSessionSetup.js');
 
 describe("the command line of an app's dev session", () => {
     test('reads an option with its value after it or after an equals sign, and a bare one as true', () => {

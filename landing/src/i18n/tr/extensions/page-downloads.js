@@ -5,8 +5,8 @@ export default {
         "Bir sayfanın indirmelerinin nereye gideceği; macOS, iOS ve Android'de sorarak, Linux'ta İndirilenler klasörüne kaydederek.",
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     'What it does': 'Ne yapar',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         "Sayfanın başlattığı bir indirme, örneğin `download` özniteliği olan bir bağlantı, nereye kaydedileceğini sorar: macOS'ta bir kaydetme panelinde, iOS'ta sistemin dışa aktarma sayfasında, Android'de ise kaydetme seçicisinde. Linux'ta kullanıcının İndirilenler klasörüne gider.",

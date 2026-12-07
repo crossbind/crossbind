@@ -5,8 +5,8 @@ export default {
         'منتقي الملفات في النظام لحقل إدخال الملفات في الصفحة، على macOS و Android.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'يأتي مع `@crossbind/core-app-host`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'يأتي مع `@crossbind/extension-app`: فلا حاجة إلى تثبيته ولا إلى إدراجه.',
     'What it does': 'ما يفعله',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'يفتح حقل إدخال الملفات في الصفحة منتقي النظام، بالأنواع وبإمكانية الاختيار المتعدد التي يطلبها الحقل. ويُغلق المنتقي إذا غادرت صفحته قبل أن يختار المستخدم: كأن تحل محلها صفحة أخرى، أو ينتهي أصلها، أو تُغلق نافذتها.',

@@ -5,8 +5,8 @@ export default {
         'O Voltar do Android, que uma página assume enquanto mostra o que o Voltar fecha.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ela vem com `@crossbind/extension-app`: não há nada para instalar nem listar.',
     Use: 'Uso',
     "`back.take(listener)` resolves once the app holds Back for the page, with the function that lets go of it. While it is taken, each Back calls `listener` and does nothing else: the page's history stays where it is, and the app stays in front. Of several takers the newest alone hears a Back, and once it lets go, the one before it hears the next. While the keyboard shows, Back is the keyboard's, as it is with none taken: it takes the keyboard down, and no listener hears it; the next Back is the newest taker's. With none, Back is the app's own: back in the page's history first, and out of the app with none, by the system's own back, whose animation of leaving shows.":
         '`back.take(listener)` resolve, assim que o app segura o Voltar para a página, com a função que o solta. Enquanto ele estiver assumido, cada Voltar chama `listener` e não faz mais nada: o histórico da página fica onde está, e o app continua em primeiro plano. Se vários o assumem, só o mais recente ouve um Voltar e, quando ele o solta, o anterior ouve o próximo. Enquanto o teclado aparece, o Voltar é do teclado, como quando ninguém o assumiu: ele fecha o teclado, e nenhum listener o ouve; o Voltar seguinte é de quem o assumiu por último. Se ninguém o assumiu, o Voltar é do próprio app: primeiro volta no histórico da página e, sem histórico, sai do app pelo próprio voltar do sistema, com a animação de saída dele.',

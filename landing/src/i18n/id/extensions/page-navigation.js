@@ -5,8 +5,8 @@ export default {
         'Memuat halaman aplikasi dan origin yang dicantumkannya, serta membuka di browser tautan lain yang diikuti pengguna.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`, yang memilikinya di setiap aplikasi. Aplikasi yang menetapkan opsinya menginstalnya dan mencantumkannya beserta opsi tersebut di `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`, yang memilikinya di setiap aplikasi. Aplikasi yang menetapkan opsinya menginstalnya dan mencantumkannya beserta opsi tersebut di `crossbind.config.js`:',
     'What it does': 'Yang dilakukannya',
     "The app's own pages load, and so do those of the origins `load` lists. A link to another origin that the user follows opens in the default browser; any other navigation loads nothing. It also holds `page-authentication` and answers nothing there, so the host cancels HTTP sign-ins and certificate errors; an extension that takes `page-authentication` can answer them.":
         'Halaman milik aplikasi dimuat, begitu pula halaman dari origin yang dicantumkan `load`. Tautan ke origin lain yang diikuti pengguna dibuka di browser default; navigasi lainnya tidak memuat apa pun. Ekstensi ini juga memegang `page-authentication` dan tidak menjawab apa pun di sana, sehingga host membatalkan permintaan masuk HTTP dan kesalahan sertifikat; ekstensi yang mengambil alih `page-authentication` dapat menjawabnya.',

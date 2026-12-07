@@ -5,8 +5,8 @@ export default {
         'Adónde van las descargas de una página: pregunta en macOS, iOS y Android, y guarda en Descargas en Linux.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Viene con `@crossbind/core-app-host`: no hay nada que instalar ni enumerar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Viene con `@crossbind/extension-app`: no hay nada que instalar ni enumerar.',
     'What it does': 'Qué hace',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Una descarga que inicia la página, como un enlace con el atributo `download`, pregunta dónde guardar: en un panel de guardado en macOS, en la hoja de exportación del sistema en iOS y en su selector de guardado en Android. En Linux va a la carpeta Descargas del usuario.',

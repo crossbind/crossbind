@@ -2,7 +2,7 @@
 
 The paths of files dropped on a desktop page, which a web page never gets.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## What it does
 

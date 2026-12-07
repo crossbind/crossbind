@@ -4,8 +4,8 @@ export default {
     'Tells a desktop page when the system sleeps and wakes.': 'システムのスリープと復帰をデスクトップのページに通知します。',
     npm: 'npm',
     Source: 'ソース',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` に含まれているので、インストールも設定への記載も要りません。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` に含まれているので、インストールも設定への記載も要りません。',
     Use: '使い方',
     Platforms: 'プラットフォーム',
     "macOS, Linux and Windows, from the time the app's first window opens.":

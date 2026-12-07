@@ -5,8 +5,8 @@ export default {
         'Системный выбор файлов для поля выбора файла на странице, на macOS и Android.',
     npm: 'npm',
     Source: 'Исходный код',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Оно поставляется с `@crossbind/core-app-host`: устанавливать и перечислять ничего не нужно.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Оно поставляется с `@crossbind/extension-app`: устанавливать и перечислять ничего не нужно.',
     'What it does': 'Что оно делает',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Поле выбора файла на странице открывает системный выбор файлов с типами и множественным выбором, которые запрашивает поле. Выбор закрывается, если страница уходит раньше, чем пользователь выберет: её заменяет другая страница, завершается её источник или закрывается её окно.',

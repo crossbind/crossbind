@@ -32,18 +32,19 @@ vi.mock('../src/utils/keychain.js', () => ({ readSecret: (key) => secrets.get(ke
 
 let base;
 let home;
-const state = { config: { paths: {} } };
+const state = { config: { paths: {} }, targets: [] };
 vi.mock('../src/state/index.js', () => ({ default: state }));
 vi.mock('node:os', async (importOriginal) => {
     const real = await importOriginal();
-    return { ...real, default: { ...real, homedir: () => home } };
+    // Modules read it as they load, before a test sets one.
+    return { ...real, default: { ...real, homedir: () => home ?? real.homedir() } };
 });
 
 const {
     SIGNING, buildApk, machineUploadKey, packageAndroidRelease, releaseSigning, uploadKeyEnv,
-} = await import('../src/actions/androidGradle.js');
+} = await import('../../../extensions/app/src/actions/androidGradle.js');
 const { getContentHash } = await import('../src/utils/hash.js');
-const { removeSecretFiles } = await import('../src/utils/secretFile.js');
+const { removeSecretFiles } = await import('../../../extensions/app/src/utils/secretFile.js');
 afterAll(removeSecretFiles);
 
 let keystore;

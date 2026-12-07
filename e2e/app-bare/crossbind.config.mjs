@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
+import app from '@crossbind/extension-app/crossbind.extension.js';
 
 const OWN_PACKAGE = '@crossbind/extension-';
-const { dependencies } = createRequire(import.meta.url)('@crossbind/core-app-host/package.json');
+const { dependencies } = createRequire(import.meta.url)('@crossbind/extension-app/package.json');
 
 export default {
     general: {
@@ -10,6 +11,7 @@ export default {
     target: {
         runtimeEnv: 'app',
     },
+    extensions: [app()],
     // Every one of crossbind's own, whichever a later host brings: a plain app must not lean on what one links.
     without: Object.keys(dependencies).filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length)),
     paths: {

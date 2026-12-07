@@ -2,7 +2,7 @@
 
 A page's alert, confirm and prompt, as the system's dialogs.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## What it does
 

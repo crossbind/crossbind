@@ -4,8 +4,8 @@ export default {
     'A Windows setup program, which a Windows app updates itself from.': 'Windows 安裝程式，Windows 應用程式也透過它自我更新。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     Use: '用法',
     "A Windows build writes a `-setup.exe` named after the app beside its folder. It installs the app for the current user, with a Start menu shortcut, its URL schemes and file types, and an uninstaller; Settings lists the app with `package.json`'s `author` as its publisher. With a signing key in the environment, the setup program and its uninstaller are signed. A Windows app that lists `updater()` updates itself from it.":
         'Windows 建置會在其資料夾旁寫出一個以應用程式命名的 `-setup.exe`。它會為目前使用者安裝應用程式，附帶開始功能表捷徑、應用程式的 URL scheme 和檔案類型，以及解除安裝程式；「設定」會以 `package.json` 中的 `author` 作為發行者列出該應用程式。環境中有簽署金鑰時，安裝檔及其解除安裝程式都會經過簽署。列出了 `updater()` 的 Windows 應用程式會從它更新自身。',
@@ -16,6 +16,6 @@ export default {
     'Replace or leave out': '取代或移除',
     "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
         "名為 `nsis` 且帶有安裝程式的擴充功能會取代它，`crossbind.config.js` 中的 `without: ['nsis']` 則會移除它。[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) 說明了這類擴充功能要提供什麼。",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app.installers` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) 列出了所有安裝程式，`app.installers` 則指定建置要執行哪些，例如 `['dmg']`。",
+    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) 列出了所有安裝程式，`app({ installers })` 則指定建置要執行哪些，例如 `['dmg']`。",
 };

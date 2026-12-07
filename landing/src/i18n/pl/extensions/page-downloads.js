@@ -5,8 +5,8 @@ export default {
         'Gdzie trafiają pliki pobierane przez stronę: z pytaniem w systemach macOS, iOS i Android i z zapisem w folderze „Pobrane” w systemie Linux.',
     npm: 'npm',
     Source: 'Kod źródłowy',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Jest dostarczane z pakietem `@crossbind/core-app-host`: nie trzeba niczego instalować ani dodawać do listy.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Jest dostarczane z pakietem `@crossbind/extension-app`: nie trzeba niczego instalować ani dodawać do listy.',
     'What it does': 'Działanie',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Pobieranie rozpoczęte przez stronę, na przykład przez link z atrybutem `download`, pyta, gdzie zapisać plik: w panelu zapisywania w systemie macOS, w systemowym arkuszu eksportu w systemie iOS i w oknie zapisywania w systemie Android. W systemie Linux plik trafia do folderu „Pobrane” użytkownika.',

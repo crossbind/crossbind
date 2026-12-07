@@ -36,8 +36,8 @@ export default {
         'Ya da bir uzantıya `page-*` dışındaki bir varsayılanın adını verin: bir uyarıyla birlikte o varsayılanın yerini tamamen alır. Bir mağazayı ya da bir yükleyiciyi `google-play`, `dmg` gibi adlara sahip bir uzantıyla değiştirmenin yolu budur.',
     'Leave one out':
         'Dışarıda bırakın',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "Native kodu, komutları, mağazaları ve yükleyicileri de onunla gider. Hiçbir şeyin karşılamayacağı bir ayar derlemeyi durdurur: `app.urlSchemes` yanındaki `without: ['links']` bir hatadır. Yükleyicilerin yalnızca bazılarını çalıştırmak için onları `app.installers` içinde listeleyin.",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "Native kodu, komutları, mağazaları ve yükleyicileri de onunla gider. Hiçbir şeyin karşılamayacağı bir ayar derlemeyi durdurur: `app({ urlSchemes })` yanındaki `without: ['links']` bir hatadır. Yükleyicilerin yalnızca bazılarını çalıştırmak için onları `app({ installers })` içinde listeleyin.",
     'Write one':
         'Yazın',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
@@ -70,6 +70,6 @@ export default {
         '**İncelemek size düşer.** Bir uzantının native kodu, uygulamanızın sürecinde uygulamanızın yetkileriyle çalışır. crossbind, başkalarının [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) altında yayınladıklarını incelemiş değildir: birini, herhangi bir native bağımlılığı okur gibi okuyun.',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**Bir uzantıyı boyut için değil, uygulamanın açtığı yüzey için dışarıda bırakın:** varsayılanlar çok az şey ekler ([ölçüldü](/guide/performance/#size)).',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**Bir TypeScript sayfası**, varsayılanların tiplerini `vite/client` tiplerini okuduğu gibi `/// <reference types="@crossbind/core-app-host/app" />` ile okur, çünkü `crossbind/app` modülünü bir paketleyici eklentisi bir araya getirir.',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**Bir TypeScript sayfası**, varsayılanların tiplerini `vite/client` tiplerini okuduğu gibi `/// <reference types="@crossbind/extension-app/app" />` ile okur, çünkü `crossbind/app` modülünü bir paketleyici eklentisi bir araya getirir.',
 };

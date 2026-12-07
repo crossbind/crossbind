@@ -5,8 +5,8 @@ export default {
         'Sistem uyuyup uyandığında masaüstü sayfasına haber verir.',
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     Use: 'Kullanım',
     Platforms: 'Platformlar',
     "macOS, Linux and Windows, from the time the app's first window opens.":

@@ -8,25 +8,29 @@ import { systemWordsOf } from '../components/systemWords.js';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 
-// Publishing the Apps section's app, as docs/api/app.md has it. An App Store upload takes app.team, app.encryption
-// and the reasons of app.privacy: the SQLite port calls stat, a required reason API. GitHub stays out of app.stores,
-// as a release to it takes no --rollout below 100 and stops every store's; the Microsoft Store needs the msix
-// extension and Partner Center's identity, so the lede names it alone.
+// Publishing the Apps section's app, as docs/api/app.md has it. An App Store upload takes app({ team }),
+// app({ encryption }) and the reasons of app({ privacy }): the SQLite port calls stat, a required reason API. GitHub
+// stays out of app({ stores }), as a release to it takes no --rollout below 100 and stops every store's; the Microsoft
+// Store needs the msix extension and Partner Center's identity, so the lede names it alone.
 const APP_NAME = 'Catalog';
 const VERSION = '1.1.0';
 
-const STORE_CONFIG = `export default {
+const STORE_CONFIG = `import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
     general: { name: 'catalog' },
     paths: { config: import.meta.url },
-    app: {
-        name: '${APP_NAME}',
-        id: 'com.example.catalog',
-        team: 'A1B2C3D4E5',
-        category: 'developer-tools',
-        encryption: false,
-        privacy: { fileTimestamp: ['C617.1'] },
-        stores: ['app-store', 'google-play'],
-    },
+    extensions: [
+        app({
+            name: '${APP_NAME}',
+            id: 'com.example.catalog',
+            team: 'A1B2C3D4E5',
+            category: 'developer-tools',
+            encryption: false,
+            privacy: { fileTimestamp: ['C617.1'] },
+            stores: ['app-store', 'google-play'],
+        }),
+    ],
 };`;
 
 const STORE_STEPS = Object.freeze([

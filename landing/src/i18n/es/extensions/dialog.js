@@ -5,8 +5,8 @@ export default {
         'Diálogos de apertura y de mensaje en todas partes, y diálogos de guardado en el escritorio.',
     npm: 'npm',
     Source: 'Código fuente',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Viene con `@crossbind/core-app-host`: no hay nada que instalar ni enumerar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Viene con `@crossbind/extension-app`: no hay nada que instalar ni enumerar.',
     Use: 'Uso',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` y `dialog.save` se resuelven con lo que se eligió, o con `null` si se cancela; `dialog.message`, con el índice del botón pulsado. Un archivo elegido en un diálogo es uno al que pueden llegar las funciones `shell` de la página durante esta ejecución. Solo se muestra un diálogo a la vez, y otro se rechaza mientras tanto, pero uno pedido mientras aún se cierra un diálogo de mensaje cuya llamada se canceló espera a que termine y luego se muestra.',

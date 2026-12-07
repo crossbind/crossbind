@@ -46,6 +46,11 @@ export const EXTENSION_GROUPS = [
         ],
     },
     {
+        id: 'host',
+        label: 'App host',
+        items: [row('app', 'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android', { isAdded: true })],
+    },
+    {
         id: 'system',
         label: 'System',
         items: [

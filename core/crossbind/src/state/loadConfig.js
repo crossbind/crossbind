@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import loadSystemConfig, { systemConfigPath } from '../utils/systemConfig.js';
 import loadJs from '../utils/loadJs.js';
@@ -20,10 +19,11 @@ import { RUNTIME_ENVS } from '../utils/targets.js';
 import { checkedPackages, packageSourcesOf } from '../utils/packageSources.js';
 import isSourceCmakePackage from '../utils/isSourceCmakePackage.js';
 import { listedExtension, ownPackages, withoutNamed } from '../utils/appExtensions.js';
+import { hostOf } from '../utils/appProject.js';
 import { checkedAppKeys } from '../utils/appOptions.js';
 import { languagesOf } from '../utils/languages.js';
 import { C_TYPES } from '../utils/packageType.js';
-import { changedConfig } from '../utils/configChanges.js';
+import { changedConfig, mergePatch } from '../utils/configChanges.js';
 // import getCmakeParameters from './getCmakeParameters.js';
 
 // For the project being built only: dependency builds load published configs that may still set
@@ -82,23 +82,30 @@ function assertNoCppKeys(given, file) {
     throw new Error(`crossbind: ${old.join('.')} in ${file} is cpp's now: give it as cpp({ ${shape} }) in extensions, with cpp from '@crossbind/extension-cpp/crossbind.extension.js' (crossbind add @crossbind/extension-cpp).`);
 }
 
-// The names of the app host's own extensions, which without leaves out of an app: none where the project has no host.
-function hostExtensionNames(configDir) {
-    let root;
-    try {
-        root = path.dirname(createRequire(path.join(configDir, 'package.json')).resolve('@crossbind/core-app-host/package.json'));
-    } catch (error) {
-        if (error.code === 'MODULE_NOT_FOUND') return [];
-        throw error;
-    }
-    return ownPackages(root).map((name) => name.slice('@crossbind/extension-'.length));
+// An app's settings, which app({ … }) takes now.
+function assertNoAppKey(exported, file) {
+    if (exported.app === undefined) return;
+    throw new Error(`crossbind: app in ${file} is the app host's now: give an app's settings as app({ … }) in extensions, with app from '@crossbind/extension-app/crossbind.extension.js' (crossbind add @crossbind/extension-app).`);
 }
 
-// The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export; isFresh
-// reads its files again, as an upload of more than one platform does once a check may have written into them.
+// The extensions with a publisher's changes to an app's settings merged into the options of the host that takes them.
+const withAppChanges = (extensions, changes) => (changes === undefined ? extensions
+    : extensions.map((extension) => (extension === hostOf(extensions) ? { ...extension, options: mergePatch(extension.options ?? {}, changes) } : extension)));
+
+// The names of the app host's own extensions, which without leaves out of an app: none where the project lists no host.
+function hostExtensionNames(extensions) {
+    const host = hostOf(extensions);
+    return host ? ownPackages(host.root).map((name) => name.slice('@crossbind/extension-'.length)) : [];
+}
+
+// The project's config, with the changes a publisher makes for its build, as a JSON merge patch of the export, whose app
+// patches the app's settings; isFresh reads its files again, as an upload of more than one platform does once a check
+// may have written into them.
 export default async function loadConfig(configDir = process.cwd(), configName = 'crossbind.config', { changes = null, isFresh = false } = {}) {
     const exported = await loadJs(configDir, configName, undefined, { isFresh }) || {};
-    const given = changes ? changedConfig(exported, changes) : exported;
+    assertNoAppKey(exported, `${configDir}/${configName}`);
+    const { app: appChanges, ...exportChanges } = changes ?? {};
+    const given = changes ? changedConfig(exported, exportChanges) : exported;
     if ('dependencies' in given) {
         throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/port-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/port-gdal.");
     }
@@ -110,7 +117,11 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     // The extensions the config lists, what they bring and the libraries those link, as the dependencies and extensions
     // the rest of crossbind reads.
     const graph = await projectGraph(given, configDir);
-    const config = { ...given, dependencies: graph.dependencies, extensions: graph.extensions };
+    const extensions = withAppChanges(graph.extensions, appChanges);
+    // An app's settings are the options of the host it lists, as app({ id }) gives them.
+    const config = {
+        ...given, app: hostOf(extensions)?.options, dependencies: graph.dependencies, extensions,
+    };
     const overrides = rootOverrides(given, { configDir, isLibrary: graph.isLibrary });
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
@@ -141,7 +152,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         }
     });
     if (overrides) {
-        const extensionNames = [...hostExtensionNames(configDir), ...graph.extensions.map(({ name }) => name)];
+        const extensionNames = [...hostExtensionNames(graph.extensions), ...graph.extensions.map(({ name }) => name)];
         const unmatched = Object.keys(overrides).filter((k) => !seen.has(k) && !extensionNames.includes(k));
         if (unmatched.length) {
             logger.info(`crossbind: overrides and without in crossbind.config.js name no library the project links: ${unmatched.join(', ')}. It links ${[...seen].sort().join(', ')}.`);

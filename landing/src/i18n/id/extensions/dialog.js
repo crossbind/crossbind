@@ -5,8 +5,8 @@ export default {
         'Dialog buka dan dialog pesan di semua platform, dialog simpan di desktop.',
     npm: 'npm',
     Source: 'Kode sumber',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ekstensi ini disertakan bersama `@crossbind/core-app-host`: tidak ada yang perlu diinstal atau dicantumkan.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ekstensi ini disertakan bersama `@crossbind/extension-app`: tidak ada yang perlu diinstal atau dicantumkan.',
     Use: 'Penggunaan',
     "`dialog.open` and `dialog.save` resolve with what the user picked, or `null` when they cancel; `dialog.message` with the index of the button clicked. A file a dialog picked is one the page's `shell` functions may reach during this run. One dialog shows at a time, and another rejects while it does, but one asked while a message dialog whose call was cancelled is still closing waits for it, then shows.":
         '`dialog.open` dan `dialog.save` memberikan apa yang dipilih pengguna, atau `null` jika pengguna membatalkan; `dialog.message` memberikan indeks tombol yang diklik. File yang dipilih lewat dialog dapat dijangkau fungsi `shell` halaman selama aplikasi berjalan kali ini. Hanya satu dialog yang tampil pada satu waktu, dan dialog lain ditolak selama dialog itu tampil, tetapi dialog yang diminta saat dialog pesan yang panggilannya dibatalkan masih dalam proses menutup akan menunggunya, lalu tampil.',

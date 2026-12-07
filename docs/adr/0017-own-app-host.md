@@ -1,6 +1,6 @@
 # ADR-0017: Build desktop and mobile apps on an own host: the system webview, Hermes and embind-jsi
 
-- **Status:** Proposed
+- **Status:** Proposed; where the host lives (`core/app-host`, `@crossbind/core-app-host`) and its top-level `app` key superseded by ADR-0020
 - **Date:** 2026-10-18
 - **Affects:** `core/app-host/`, `core/crossbind/src/actions/{buildApp,nativeBridges,xcodeProject,iosSimulator,gradleProject,androidDevice}.js`, `src/utils/{targets,hermes,resolveAppHost}.js`, `src/integration/getCrossbindScript.js`, `plugins/{rollup,vite}`, `examples/desktop-app`, `e2e/desktop-app`
 

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import upath from 'upath';
 import { describe, expect, test } from 'vitest';
+import { appOptionName } from '../src/utils/appOptions.js';
 
 const REPOSITORY = path.join(import.meta.dirname, '..', '..', '..');
 const OWN_PACKAGE = '@crossbind/extension-';
@@ -11,9 +12,10 @@ const SHARED = '@crossbind/core-store-kit';
 const PAGE_API = 'crossbind/app/core';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
 const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'updater'];
-// What a project lists itself: those, and as its page imports it, for its native module, as a React Native app does, for
-// the packages it declares, as cargo and conan, or for the language it is written in, as cpp and rust.
-const OPTIONAL = [...ADDED, 'cargo', 'clipboard', 'conan', 'cpp', 'preview', 'react-native', 'react-native-ios', 'rust'];
+// What a project lists itself: those, the app host, which makes it an app, and as its page imports it, for its native
+// module, as a React Native app does, for the packages it declares, as cargo and conan, or for the language it is
+// written in, as cpp and rust.
+const OPTIONAL = [...ADDED, 'app', 'cargo', 'clipboard', 'conan', 'cpp', 'preview', 'react-native', 'react-native-ios', 'rust'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')
@@ -21,7 +23,7 @@ const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
 const extensionsOf = (...folder) => Object.keys(JSON.parse(fs.readFileSync(path.join(REPOSITORY, ...folder, 'package.json'), 'utf8')).dependencies)
     .filter((name) => name.startsWith(OWN_PACKAGE)).map((name) => name.slice(OWN_PACKAGE.length));
 // What an app has by having the host, and what every project has by having crossbind.
-const own = extensionsOf('core', 'app-host');
+const own = extensionsOf('extensions', 'app');
 const ofTheCore = extensionsOf('core', 'crossbind');
 // Another of crossbind's own extensions, as the vite one runs the rollup one's plugin, is no part of crossbind's core.
 const isSibling = (specifier) => ofTheCore.some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
@@ -36,7 +38,7 @@ describe("crossbind's own extensions", () => {
         const extension = descriptor();
         const kebab = (option) => option.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
         const named = [
-            ...(extension.reads ?? []).map((option) => `app.${option}`),
+            ...(extension.reads ?? []).map(appOptionName),
             ...(extension.app ? (extension.holds ?? [name]).map((role) => `\`${role}\``) : []),
             ...Object.keys(extension.publisher?.options ?? {}).map((option) => `--${kebab(option)}`),
             ...Object.keys(extension.commands ?? {}).map((command) => `crossbind app ${command}`),

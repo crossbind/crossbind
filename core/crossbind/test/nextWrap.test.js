@@ -232,7 +232,7 @@ describe('crossbind(nextConfig)', () => {
 
     test("in an app build, exports the page, defines the app's platform, takes crossbind/app from the app host, checks the app before the dependencies compile and builds its host after", async () => {
         const order = [];
-        const pageApi = upath.join(project, 'node_modules', '@crossbind', 'core-app-host', 'js', 'page-api.js');
+        const pageApi = upath.join(project, 'node_modules', '@crossbind', 'extension-app', 'js', 'page-api.js');
         const { api, release } = fakeApi({ runtime: 'mt', app: appOf('ios', order), pageApi });
         api.prepare.mockImplementation(async () => { order.push('prepare'); });
 
@@ -240,7 +240,7 @@ describe('crossbind(nextConfig)', () => {
 
         expect(config.output).toBe('export');
         expect(config.compiler.define).toEqual({ OWN: 'yes', 'process.env.CROSSBIND_APP_PLATFORM': 'ios' });
-        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./node_modules/@crossbind/core-app-host/js/page-api.js');
+        expect(config.turbopack.resolveAlias['crossbind/app']).toBe('./node_modules/@crossbind/extension-app/js/page-api.js');
         const [replacement] = config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).plugins;
         const request = { request: 'crossbind/app' };
         replacement.replace(request);

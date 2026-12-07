@@ -5,8 +5,8 @@ export default {
         'Uma página que se comporta como uma tela do próprio app, e não como uma página web.',
     npm: 'npm',
     Source: 'Código-fonte',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Ela vem com `@crossbind/core-app-host`: não há nada para instalar nem listar.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Ela vem com `@crossbind/extension-app`: não há nada para instalar nem listar.',
     'What it does': 'O que ela faz',
     'The page': 'A página',
     Phones: 'Celulares',

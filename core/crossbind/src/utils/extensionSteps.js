@@ -101,7 +101,7 @@ const INSTALLER_STEPS = ['check', 'make'];
 const INSTALLER_KEYS = ['platform', 'isLast', 'licenses', ...INSTALLER_STEPS];
 
 // An installer as crossbind runs it: the desktop platforms whose apps it makes what installs, whether it runs after the
-// others, whatever app.installers names, and its steps, which keep the object as their this.
+// others, whatever app({ installers }) names, and its steps, which keep the object as their this.
 export function checkedInstaller(installer, where) {
     if (!isObject(installer)) throw new Error(`crossbind: ${where} is no object.`);
     const unknown = Object.keys(installer).find((key) => !INSTALLER_KEYS.includes(key));

@@ -7,15 +7,15 @@ export default {
         'crossbind는 페이지와 그 페이지가 가져오는 네이티브 코드를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드합니다. 페이지는 시스템 웹뷰에서 실행되고, C++와 Rust는 Node.js도 자체 브라우저 엔진도 없이 앱 자체의 프로세스에서 네이티브로 실행됩니다.',
     Setup: '설정',
     'Start from the template:': '템플릿에서 시작하세요.',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        '또는 기존 프로젝트에 앱 호스트를 설치하고 실행 환경을 `app`으로 설정하세요.',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        '도구의 설정에는 브라우저에서처럼 [`crossbind()`](/guide/bundler-plugins/)가 있고, `crossbind app`이 그 도구를 실행합니다. Vite, Rsbuild, Rspack, webpack, Next.js(정적 내보내기), Rollup, Rolldown입니다. 설정 파일에 나타나지 않는 esbuild나 Bun 스크립트는 `crossbind.config.js`의 `app.build`가 지정하는 대로 실행됩니다. C++ 코드는 `src/native`에 두고, 페이지는 웹 페이지처럼 그 헤더 파일을 가져옵니다.',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        '또는 기존 프로젝트에 앱 호스트를 설치하고 `extensions`에 `app()`으로 나열한 뒤 실행 환경을 `app`으로 설정하세요.',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        '도구의 설정에는 브라우저에서처럼 [`crossbind()`](/guide/bundler-plugins/)가 있고, `crossbind app`이 그 도구를 실행합니다. Vite, Rsbuild, Rspack, webpack, Next.js(정적 내보내기), Rollup, Rolldown입니다. 설정 파일에 나타나지 않는 esbuild나 Bun 스크립트는 `crossbind.config.js`의 `app({ build })`가 지정하는 대로 실행됩니다. C++ 코드는 `src/native`에 두고, 페이지는 웹 페이지처럼 그 헤더 파일을 가져옵니다.',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         '브라우저 [워커](/guide/threading/)에서처럼 모든 호출, `new`, 프로퍼티 읽기가 Promise를 반환합니다. 객체는 페이지가 그 핸들을 가지고 있는 동안 앱의 프로세스에 살아 있으며, 오류는 `code` 같은 자체 필드를 유지합니다.',
     'Develop and build': '개발과 빌드',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        '이 컴퓨터용 앱을 도구의 개발 서버에서, 또는 개발 서버가 없는 Rollup, Rolldown, `app.build` 명령이라면 crossbind 자체 개발 서버에서 엽니다. 페이지를 편집하면 새로 고치고, 네이티브 코드를 편집하면 앱을 다시 빌드하고 다시 엽니다. 페이지의 콘솔은 터미널에 표시됩니다.',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        '이 컴퓨터용 앱을 도구의 개발 서버에서, 또는 개발 서버가 없는 Rollup, Rolldown, `app({ build })` 명령이라면 crossbind 자체 개발 서버에서 엽니다. 페이지를 편집하면 새로 고치고, 네이티브 코드를 편집하면 앱을 다시 빌드하고 다시 엽니다. 페이지의 콘솔은 터미널에 표시됩니다.',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         '앱과 그 설치 파일을 작성합니다. macOS에서는 `dist/<name>.app`과 그 `.dmg`, Linux에서는 폴더와 그 `.tar.gz` 및 `.deb`입니다.',
     'The Linux app for x64 and arm64, from a Mac too.': 'x64와 arm64용 Linux 앱. Mac에서도 빌드할 수 있습니다.',
@@ -44,10 +44,10 @@ export default {
         '**셸:** 기본 브라우저에서 링크 열기, `shell({ openPath })`가 허용하는 곳에서 기본 앱으로 파일 열기, 폴더에서 파일 보기, 휴지통으로 옮기기.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '데스크톱의 **메뉴, 트레이 아이콘, 알림**. 클릭은 이벤트로 페이지에 전달되며, 앱의 C++가 내보내는 이벤트도 마찬가지입니다.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**링크와 단일 인스턴스:** `app.urlSchemes`는 앱 자체의 링크로 앱을 열고, `instance({ single: true })`는 두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**기기:** `app.permissions`가 각각의 사유를 밝히면 카메라, 마이크, 위치가 웹 자체의 API를 통해 페이지에 전달됩니다.',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**링크와 단일 인스턴스:** `app({ urlSchemes })`는 앱 자체의 링크로 앱을 열고, `instance({ single: true })`는 두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**기기:** `app({ permissions })`가 각각의 사유를 밝히면 카메라, 마이크, 위치가 웹 자체의 API를 통해 페이지에 전달됩니다.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         '어느 플랫폼에 무엇이 있는지는 [레퍼런스](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)에 나와 있습니다.',
     Extensions: '확장',
@@ -58,8 +58,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         '모든 확장에는 crossbind 자체 확장을 포함해 npm 키워드 [crossbind-extension]({search})이 붙어 있으며, 다른 사람이 게시한 확장은 crossbind가 검토하지 않았습니다. `{create} -- my-extension Extension`으로 직접 확장을 시작할 수 있습니다. 확장을 쓰고 작성하는 방법은 [확장](/guide/extensions/)에, crossbind 자체 확장은 [카탈로그]({catalog})에 나와 있습니다.',
     Configuration: '설정',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        '`crossbind.config.js`의 `app` 키가 앱을 기술합니다. 모든 키는 선택 사항입니다.',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        '`crossbind.config.js`의 `app()` 옵션이 앱을 기술합니다. 모든 옵션은 선택 사항입니다.',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         '앱이 표시하는 이름: 창의 제목, 메뉴, 아이콘 아래의 레이블.',
     'The bundle id on Apple platforms, the application id on Android.': 'Apple 플랫폼의 번들 ID, Android의 애플리케이션 ID.',

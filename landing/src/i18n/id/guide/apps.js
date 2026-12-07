@@ -7,15 +7,15 @@ export default {
         'crossbind membangun halaman beserta kode native yang diimpornya menjadi aplikasi untuk macOS, Linux, Windows, iOS, dan Android. Halaman berjalan di webview sistem; C++ dan Rust berjalan secara native di proses aplikasi itu sendiri, tanpa Node.js dan tanpa mesin browser sendiri.',
     Setup: 'Penyiapan',
     'Start from the template:': 'Mulai dari templat:',
-    'Or, in an existing project, install the app host and set the runtime environment to `app`:':
-        'Atau, di proyek yang sudah ada, instal host aplikasi dan atur lingkungan runtime ke `app`:',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        'Konfigurasi alat memuat [`crossbind()`](/guide/bundler-plugins/), sama seperti untuk browser, dan `crossbind app` menjalankan alat tersebut: Vite, Rsbuild, Rspack, webpack, Next.js (ekspor statisnya), Rollup, atau Rolldown. Skrip esbuild atau Bun, yang tidak tampak di file konfigurasi mana pun, dijalankan sebagaimana disebutkan oleh `app.build` di `crossbind.config.js`. C++ ditempatkan di `src/native`, dan halaman mengimpor file header C++ tersebut seperti halaman web:',
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        'Atau, di proyek yang sudah ada, instal host aplikasi, cantumkan sebagai `app()` di `extensions`, dan atur lingkungan runtime ke `app`:',
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        'Konfigurasi alat memuat [`crossbind()`](/guide/bundler-plugins/), sama seperti untuk browser, dan `crossbind app` menjalankan alat tersebut: Vite, Rsbuild, Rspack, webpack, Next.js (ekspor statisnya), Rollup, atau Rolldown. Skrip esbuild atau Bun, yang tidak tampak di file konfigurasi mana pun, dijalankan sebagaimana disebutkan oleh `app({ build })` di `crossbind.config.js`. C++ ditempatkan di `src/native`, dan halaman mengimpor file header C++ tersebut seperti halaman web:',
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         'Setiap panggilan, `new`, dan pembacaan properti mengembalikan promise, seperti di [worker](/guide/threading/) browser. Objek tetap hidup di proses aplikasi selama halaman memegang handelnya, dan kesalahan mempertahankan bidangnya sendiri, seperti `code`.',
     'Develop and build': 'Mengembangkan dan membangun',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        'Membuka aplikasi untuk mesin ini pada server pengembangan milik alat, atau pada server pengembangan milik crossbind untuk Rollup, Rolldown, dan perintah `app.build`, yang tidak memilikinya. Mengedit halaman akan memuat ulang halaman tersebut; mengedit kode native akan membangun ulang aplikasi dan membukanya lagi. Konsol halaman ditampilkan di terminal.',
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        'Membuka aplikasi untuk mesin ini pada server pengembangan milik alat, atau pada server pengembangan milik crossbind untuk Rollup, Rolldown, dan perintah `app({ build })`, yang tidak memilikinya. Mengedit halaman akan memuat ulang halaman tersebut; mengedit kode native akan membangun ulang aplikasi dan membukanya lagi. Konsol halaman ditampilkan di terminal.',
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         'Menghasilkan aplikasi dan file untuk menginstalnya: `dist/<name>.app` beserta file `.dmg` di macOS; folder, file `.tar.gz`, dan file `.deb` di Linux.',
     'The Linux app for x64 and arm64, from a Mac too.': 'Aplikasi Linux untuk x64 dan arm64, juga dari Mac.',
@@ -45,10 +45,10 @@ export default {
         '**Shell:** membuka tautan di browser default, membuka file dengan aplikasi default jika `shell({ openPath })` mengizinkannya, menampilkan file di foldernya, memindahkan file ke keranjang sampah.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         '**Menu, ikon baki sistem, dan pemberitahuan** di desktop. Klik pada semua itu sampai ke halaman sebagai kejadian, begitu pula kejadian yang dipancarkan oleh C++ aplikasi.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**Tautan dan satu instans:** `app.urlSchemes` membuka aplikasi dari tautannya sendiri, dan `instance({ single: true })` menyerahkan peluncuran kedua kepada aplikasi yang sedang berjalan.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        '**Perangkat:** kamera, mikrofon, dan lokasi sampai ke halaman melalui API bawaan web, setelah `app.permissions` memberikan alasan untuk masing-masing.',
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Tautan dan satu instans:** `app({ urlSchemes })` membuka aplikasi dari tautannya sendiri, dan `instance({ single: true })` menyerahkan peluncuran kedua kepada aplikasi yang sedang berjalan.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        '**Perangkat:** kamera, mikrofon, dan lokasi sampai ke halaman melalui API bawaan web, setelah `app({ permissions })` memberikan alasan untuk masing-masing.',
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         '[Referensi](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) mencantumkan fungsi mana yang tersedia di platform mana.',
     Extensions: 'Ekstensi',
@@ -59,8 +59,8 @@ export default {
     "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
         'Setiap ekstensi memiliki kata kunci npm [crossbind-extension]({search}), termasuk ekstensi milik crossbind sendiri, dan crossbind belum meninjau ekstensi yang diterbitkan pihak lain. `{create} -- my-extension Extension` memulai ekstensi Anda sendiri. [Ekstensi](/guide/extensions/) menunjukkan cara menggunakan dan menulis ekstensi, dan [katalog]({catalog}) mencantumkan ekstensi milik crossbind.',
     Configuration: 'Konfigurasi',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        'Kunci `app` di `crossbind.config.js` mendeskripsikan aplikasi. Setiap kunci bersifat opsional:',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        'Opsi `app()` di `crossbind.config.js` mendeskripsikan aplikasi. Setiap opsi bersifat opsional:',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'Nama yang ditampilkan aplikasi: judul jendelanya, menunya, label di bawah ikonnya.',
     'The bundle id on Apple platforms, the application id on Android.':

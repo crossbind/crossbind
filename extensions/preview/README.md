@@ -74,7 +74,7 @@ location.href = (await preview.open(sessions[0].id)).url;
 ## What a project's page reaches
 
 The extension takes the host's `page-permissions` and `page-drops`, and decides by the page's role. The app's own page
-gets what the host's own give it: the devices `app.permissions` lists, the clipboard's text on its user's gesture, and
+gets what the host's own give it: the devices `app({ permissions })` lists, the clipboard's text on its user's gesture, and
 the paths of the files dropped on it. A project's page gets no path of a drop: its page's own `drop` event keeps the
 dropped files. A page of no role gets nothing.
 
@@ -85,7 +85,7 @@ too. The same file asked as a script or a fetch is served as any other.
 A project tries its worker with `crossbind app dev`, or as a built app.
 
 A project's page asks its user before it uses the camera, the microphone or the location, each of them one the app's
-`app.permissions` lists, at the app's own question: "Allow “made-up-app” to use the camera? It is a preview of your
+`app({ permissions })` lists, at the app's own question: "Allow “made-up-app” to use the camera? It is a preview of your
 project. You can change this in the preview's menu.", with Don't Allow, its default, and Allow. The name is the
 project's from the account's list. A request of two kinds, as `getUserMedia({ video: true, audio: true })` is where the
 web view asks for both at once, is one question that names both; Windows asks for each apart, so two come there, one
@@ -154,7 +154,7 @@ window under its title. The app's own page keeps full screen. A project tries fu
 
 A project's page shows on the background a browser gives it: white behind a page that paints none, and dark behind one
 of a dark `color-scheme` while the system is dark. On macOS, iOS and Android the web view draws its own in place of the
-app's `app.window.backgroundColor` while the preview shows, and the app's own page has the app's color again once it
+app's `app({ window: { backgroundColor } })` while the preview shows, and the app's own page has the app's color again once it
 ended; on iOS it fills the screen's edges as well, and the status bar is light on a dark page and dark on a light one.
 On Linux and Windows the app's light color stays behind the page, over which WebKitGTK and WebView2 draw a page of a
 dark `color-scheme` dark themselves.

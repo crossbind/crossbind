@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import watchEdits from '../src/utils/watchEdits.js';
+import watchEdits from '../../../extensions/app/src/utils/watchEdits.js';
 
 const SETTLE_MS = 60;
 const wait = (ms) => new Promise((resolve) => {

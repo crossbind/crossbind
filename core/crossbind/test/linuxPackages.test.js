@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { packageUrl, packagesFor, sysrootDirs, unpackPackages } from '../src/actions/linuxPackages.js';
+import { packageUrl, packagesFor, sysrootDirs, unpackPackages } from '../../../extensions/app/src/actions/linuxPackages.js';
 
 const roots = [];
 afterEach(() => roots.splice(0).forEach((root) => fs.rmSync(root, { recursive: true, force: true })));

@@ -99,7 +99,7 @@ export function signedText(id, target, version, file) {
     return `crossbind update\n${id}\n${target}\n${version}\n${hash}\n`;
 }
 
-// What stops a build whose update could not be made: a key that could not sign it, or an app.installers that leaves out
+// What stops a build whose update could not be made: a key that could not sign it, or an app({ installers }) that leaves out
 // the installer whose file a Linux or Windows app updates itself from.
 export function checkUpdate(api, { installers }) {
     updaterSigning(api);
@@ -109,9 +109,9 @@ export function checkUpdate(api, { installers }) {
     if (api.config.without?.includes(needed)) throw new Error(`crossbind: ${updates}, which without leaves out: take ${needed} out of it, or updater out of extensions.`);
     // A publisher's build may narrow the installers its store takes.
     if (api.publisherChanges?.app?.installers !== undefined) {
-        throw new Error(`crossbind: ${updates}, which the publisher's build leaves out of app.installers: its build lists ${needed} too, or leaves out updater with { without: ['updater'] }.`);
+        throw new Error(`crossbind: ${updates}, which the publisher's build leaves out of app({ installers }): its build lists ${needed} too, or leaves out updater with { without: ['updater'] }.`);
     }
-    throw new Error(`crossbind: ${updates}, which app.installers leaves out: list ${needed} in it, or take updater out of extensions.`);
+    throw new Error(`crossbind: ${updates}, which app({ installers }) leaves out: list ${needed} in it, or take updater out of extensions.`);
 }
 
 // The file a desktop app updates itself from, beside it: a macOS app as a zip, which keeps its signature and Apple's

@@ -5,8 +5,8 @@ export default {
         'Die Menüs und Kontextmenüs der App, das Tray-Symbol und Systembenachrichtigungen.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     Use: 'Verwendung',
     "A click of an item with an id is the event `menu`; `menu.popup` opens a context menu at the page's point.":
         'Ein Klick auf einen Eintrag mit einer ID ist das Ereignis `menu`; `menu.popup` öffnet ein Kontextmenü an einem Punkt der Seite.',

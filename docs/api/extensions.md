@@ -8,6 +8,8 @@ Everything a project builds with is one, of one role or more:
   ([Package sources](#package-sources));
 - a language, which builds the files of its endings, as `rust` builds `.rs` ([Languages](#languages));
 - an integration, which teaches `crossbind()` a tool, as a bundler ([Integrations](#integrations));
+- the app host, `app()` of `@crossbind/extension-app`, which makes a project an app, and whose options are the app's
+  settings ([app.md](./app.md));
 - an app extension, which adds native code to an app (`target.runtimeEnv: 'app'`) that the app's host builds in.
 
 An app extension can give:
@@ -27,7 +29,7 @@ graph from the project's list, as [The graph](#the-graph) says.
 crossbind's own are packages of the same kind, in its repository's `extensions/`. The host's, `back`, `dialog`, `files`,
 `instance`, `links`, `menu`, `page-dialogs`, `page-feel`, `page-files`, `page-downloads`, `page-drops`, `page-location`,
 `page-navigation`, `page-permissions`, `power` and `shell`, and the installers, `dmg`, `deb`, `tar-gz`, `nsis`, `zip`
-and `msix`, an app has without installing or listing them, as `@crossbind/core-app-host` has them as its dependencies.
+and `msix`, an app has without installing or listing them, as `@crossbind/extension-app` has them as its dependencies.
 An app installs and lists one to set its options, as `shell({ openPath: ['logs'] })`, and an app's extension takes the
 place of one, or of one of its roles, as [The host's own extensions](#the-hosts-own-extensions) says. The rest a project
 adds as it adds any other: `activities`, `shortcuts` and `updater`, which few apps use; the stores, `google-play`,
@@ -74,7 +76,7 @@ beside the project, as a workspace's, takes `paths.base` set above both.
 An extension names the versions of the contract it is written for: `contract: 11`, or a list, as `[11, 12]` for one
 written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `11` to `12`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
-extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
+extension names newer ones alone, else the extension's package, or `@crossbind/extension-app` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
 newest its host is built for, as `#if CROSSBIND_EXTENSION_CONTRACT >= 12` does, and an Android extension's Java with
 `Extension.CONTRACT`.
@@ -119,9 +121,9 @@ and the folder to write the list to, `licenses(files, { dir })`, where it took R
 this crossbind takes: an extension written for 1 to 10 names 11, and changes nothing else unless it is an integration
 that calls those.
 
-Version 12 added what a [language](#languages) whose files bind through a bridge gives, as `cpp`, and the folders of a
-config's headers, `headers`, and changed nothing else: an extension written for 11 builds as it did, and a language that
-gives one of them names 12.
+Version 12 added what a [language](#languages) whose files bind through a bridge gives, as `cpp`, the folders of a
+config's headers, `headers`, and `host`, which the app host gives, and changed nothing else: an extension written for 11
+builds as it did, and a language that gives one of them names 12.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -179,15 +181,15 @@ The extension the function gives:
   link, which could reach any file of the machine the app is built on, and a program among them runs on no platform: an
   extension links what it runs. The page reaches none of them but through the extension's own route.
 - `app.urlSchemes`: The schemes whose links the extension's native code gets through `onOpenUrl`, as
-  [`app.urlSchemes`](./app.md#links)' rules take them, on every platform: an extension that declares them has native
+  [`app({ urlSchemes })`](./app.md#links)' rules take them, on every platform: an extension that declares them has native
   code on each platform the app builds for. The build tells each system of them beside the app's own, and two owners of
   one scheme stop the build, naming both.
 - `app.fileTypes`: The types whose files the extension's native code gets through `onOpenFiles`, as
-  [`app.fileTypes`](./app.md#files)' rules take them, on every platform: an extension that declares them has native code
+  [`app({ fileTypes })`](./app.md#files)' rules take them, on every platform: an extension that declares them has native code
   on each platform the app builds for. The build tells each system of them beside the app's own, and two owners of one
   extension's files stop the build, naming both.
 - `app.links`: The https links of its sites that the extension's native code gets through `onOpenUrl` on iOS and
-  Android, as [`app.links`](./app.md#the-apps-sites)' rules take them: an extension that declares them has native code
+  Android, as [`app({ links })`](./app.md#the-apps-sites)' rules take them: an extension that declares them has native code
   there, and on the desktop calls `onOpenUrl` or not. Two owners of one entry stop the build, naming both.
 - `app.shortcutItems`: The quick actions of the app's icon whose taps the extension's native code gets through
   `onShortcutItem` on iOS and Android, as [Quick actions](./app.md#quick-actions)' rules take them: an extension
@@ -223,10 +225,13 @@ The extension the function gives:
   library's those its packages are installed for.
 - `parameters`: What its call took that the app's other extensions read, as `updater({ url, publicKey })` gives github
   the address its update goes to: a JSON value, which they read with the api's `parametersOf(name)`.
-- `reads`, `holds`: The options of the app it reads, by their paths in `app`, beside its call's, and the roles it holds
-  where they are more than its name, as [The host's own extensions](#the-hosts-own-extensions) says.
+- `reads`, `holds`: The options of the app it reads, by their paths in `app({ … })`, as `'permissions.location'`, beside its
+  call's, and the roles it holds where they are more than its name, as [The host's own extensions](#the-hosts-own-extensions) says.
 - `doctor`: What `crossbind doctor` says of the extension's needs on this machine and in the project, as
   [Doctor](#doctor) says.
+- `host`: A function that loads the role of the extension that hosts apps, as `app()` gives it, which crossbind asks,
+  once its state has loaded, for `crossbind app`'s commands, an app's build and page, its licenses and the preview. A
+  project that is an app and lists none stops, naming `crossbind add @crossbind/extension-app`.
 
 What a platform adds:
 
@@ -257,19 +262,19 @@ What a platform adds:
   then resolves online, beside the android-app image's cache, and checks every file it resolves against the image's
   checksums and those of its extensions. A file two give other checksums of, and one that trusts files unchecked, stop
   the build. Both or neither.
-- `entitlements` (`macos`, `ios`): The entitlements the app takes: on macOS merged with `app.permissions`', on iOS
+- `entitlements` (`macos`, `ios`): The entitlements the app takes: on macOS merged with `app({ permissions })`', on iOS
   written into the app's entitlements file. Two owners that give one key lists join them, and other values that differ
   stop the build.
 - `plist` (`macos`, `ios`): Info.plist keys, each with text, a number, a boolean, or a list or an object of them, as
   `{ NSContactsUsageDescription: reason }` with a reason the extension's options take from the app. A key crossbind
-  writes from the app's config, as `CFBundleIdentifier` or a reason of `app.permissions`, the extension gives with the
+  writes from the app's config, as `CFBundleIdentifier` or a reason of `app({ permissions })`, the extension gives with the
   same value alone; two extensions that give one key lists join them, and other values that differ stop the build.
-- `privacy` (`ios`): Apple's reasons for the required reason API its code calls, as `app.privacy` gives them, as
-  `{ userDefaults: ['CA92.1'] }`: the app's privacy manifest gives them beside `app.privacy`'s.
+- `privacy` (`ios`): Apple's reasons for the required reason API its code calls, as `app({ privacy })` gives them, as
+  `{ userDefaults: ['CA92.1'] }`: the app's privacy manifest gives them beside `app({ privacy })`'s.
 - `targets` (`ios`): Apple's app extensions it adds to the app, as a widget, each a target of the app's Xcode project
   of its own, as [iOS app extensions](#ios-app-extensions) says.
 - `permissions` (`android`): The Android permissions the app asks for, by their full names, as
-  `android.permission.READ_CONTACTS`, beside `app.permissions`', each once. Its Java asks its user for one that asks
+  `android.permission.READ_CONTACTS`, beside `app({ permissions })`', each once. Its Java asks its user for one that asks
   with the host's `afterAsking()`.
 - `manifest` (`android`): A manifest of its own, as an `AndroidManifest.xml` is, whose elements the app's takes: those
   of the manifest, as `<queries>` and `<uses-feature>`, beside the app's, and those of its `<application>`, which has no
@@ -486,7 +491,7 @@ void crossbind_extension_clipboard(crossbind::Registry &registry) {
   page of it would be, and names no page and no window, `0` for both, as an origin may show in several; one of another
   origin is denied before the holder hears of it. From any thread; `done` gets the answer once, on the main thread,
   false without a holder and for its `useDefault()`. Not on Android.
-- `appName()`, `appId()`: The app's name, as its window and dialogs show it, and its id, as `app.id` gives it: its
+- `appName()`, `appId()`: The app's name, as its window and dialogs show it, and its id, as `app({ id })` gives it: its
   bundle identifier on Apple's platforms, its application id on Android.
 - `registerForPush()`: On iOS and macOS, asks the system for the app's push token, from any thread: each extension's
   `onPushToken` gets it, or its `onPushTokenFailure` why the system gave none, as to an app without the
@@ -679,7 +684,7 @@ What its pages reach:
   token and the base the host gives the top frame, with no `initNative()`, and leave `globalThis.Crossbind` to the
   page's own `crossbind.js`, as a web build's.
 - Its dialogs, file inputs, downloads, drops and the devices it asks for reach their holders with its page, whose
-  `role()` they read. The host's own `page-permissions` allows the devices of `app.permissions` to pages of the role
+  `role()` they read. The host's own `page-permissions` allows the devices of `app({ permissions })` to pages of the role
   `app` alone.
 - It stays on its origin: the app's own origins and the other served ones are refused it, as [Navigation](#navigation)
   tells.
@@ -729,17 +734,17 @@ void crossbind_extension_signin(crossbind::Registry &registry) {
 ```
 
 The host hands each link to the owner of its scheme, wherever it comes from: the holder of `links` owns those of
-`app.urlSchemes`, which the host's holds for the page as the event `open-url`. A link reaches `onOpenUrl` once the
+`app({ urlSchemes })`, which the host's holds for the page as the event `open-url`. A link reaches `onOpenUrl` once the
 app's module has started, and a later launch's arguments, which `second-instance` carries, leave every link out.
 
 An extension that hands the page what came before it listened, as `links` does, holds it with `registry.events()`'s
 `hold()`, which the page takes with `events.held(name)` from `crossbind/app` (see
-[app.md](./app.md#events-and-callbacks)). One that takes the role `links` gets the links of `app.urlSchemes` through
+[app.md](./app.md#events-and-callbacks)). One that takes the role `links` gets the links of `app({ urlSchemes })` through
 `onOpenUrl`, which it calls, and hands each it lets through to the page as the host's does, with `<crossbind/app.h>`'s
 `holdEvent("open-url", {"url": …})`, which `app.launchUrls()` and the event `open-url` give.
 
 The files of a type of its own reach an extension as the links of a scheme do, through `onOpenFiles`, and the host's
-`files` holds those of `app.fileTypes` for the page as the event `open-files`, with those no extension's type takes.
+`files` holds those of `app({ fileTypes })` for the page as the event `open-files`, with those no extension's type takes.
 On iOS and Android the https links of an extension's `app.links` reach its `onOpenUrl` beside its schemes'.
 
 A user activity of a type of its own reaches an extension on iOS and macOS through `onUserActivity`, as the links of a
@@ -812,7 +817,7 @@ void crossbind_extension_acme_dialogs(crossbind::Registry &registry) {
   it any more; for one answered, `fn` never runs.
 - `PagePermission`: `kinds()`, what it asks for together, as `camera` and `microphone`; the `origin()` of the frame
   that asks, as `crossbind://app`, on Linux the page's, as WebKitGTK names no frame; and `isListed()`, whether
-  `app.permissions` lists each of them, false for a kind that is no device. `allow()` or `deny()` answers it.
+  `app({ permissions })` lists each of them, false for a kind that is no device. `allow()` or `deny()` answers it.
 - `FileInput`: `allowsMultiple()`, `allowsFolders()` and the types its `accept()` names, where the webview tells them:
   macOS's tells no types, and WebKitGTK no folders. `pick(paths)` answers with the files picked, and `cancel()` with
   none. `onCancel(fn)` runs `fn` as a dialog's does, as the page whose input it is goes before its answer: the input
@@ -865,7 +870,7 @@ each by the name crossbind gives it:
 
 The host's own `page-dialogs` shows the system's dialog, titled with its page's `label()`, the app's name but for a
 page of an origin served with a label, and closes it as the page goes before its answer; `page-permissions` allows what
-`app.permissions` lists, which the system may then ask its user for, and a clipboard read, and denies the rest; and
+`app({ permissions })` lists, which the system may then ask its user for, and a clipboard read, and denies the rest; and
 `page-files` shows macOS's open panel and Android's picker, and closes it as its page goes before its answer. Where
 the holder of the role has no native code, as one an app lists for macOS alone, the webview does as it would without
 crossbind:
@@ -878,7 +883,7 @@ crossbind:
 A page's `beforeunload` asks nothing where `page-dialogs` takes the dialogs, as it never does on Apple's platforms and
 Android: the page leaves at once.
 
-WKWebView gives a macOS page no location of its own. A macOS app whose `app.permissions` lists the location has the
+WKWebView gives a macOS page no location of its own. A macOS app whose `app({ permissions })` lists the location has the
 host's `page-location`, which answers the top frame's `navigator.geolocation` from CoreLocation, with that reason,
 once `page-permissions` allows the page the location: it asks through `askPagePermission()`, as an extension does that
 gives the page what its webview lacks. An extension that takes the role `page-location` takes its place.
@@ -1067,7 +1072,7 @@ The activity calls each method on the UI thread with the `ExtensionHost`:
   activity and of other extensions never meet the extension's own, and gives a `Runnable` that finishes that activity,
   on the UI thread, as `finishActivity()` does: the result it then gets is `RESULT_CANCELED`;
 - `setOwnBackground(isOwn)`, which shows the page on the WebView's own background, white, which a page of a dark
-  color-scheme the WebView draws dark over, as a browser's does, in place of `app.window.backgroundColor`, and with
+  color-scheme the WebView draws dark over, as a browser's does, in place of `app({ window: { backgroundColor } })`, and with
   `false` on that color again; the host keeps it as the system switches between light and dark.
 
 `call` answers once, from any thread: with `resolve()`, which takes one of org.json's values or a `byte[]`, in an object
@@ -1105,7 +1110,7 @@ everywhere, as the activity hands them over.
 
 ## iOS app extensions
 
-An extension adds Apple's app extensions to an iOS app with `app.ios.targets`: a widget, a share extension, a
+An extension adds Apple's app extensions to an iOS app with `app({ ios: { targets } })`: a widget, a share extension, a
 notification service or content extension, or one of iOS's other extension points. Each is a target of the app's Xcode
 project of its own, whose sources Xcode compiles alone, in Swift, Objective-C, Objective-C++, C and C++, with none of
 the host's: no page, no module and no `<crossbind/…>`, as iOS gives an extension little memory, 24 MB to a
@@ -1166,13 +1171,13 @@ The principal class of a target of Swift alone is its module's, as Xcode's templ
 class there declares `@objc(ShareViewController)`.
 
 An app whose targets ask for one shares an App Group with them: `group.` and the app's id, as `group.com.example.notes`,
-unless `app.ios.appGroup` names another. crossbind writes it into the entitlements of the app and of each target that
+unless `app({ ios: { appGroup } })` names another. crossbind writes it into the entitlements of the app and of each target that
 asks for it, and into their Info.plists as `CrossbindAppGroup`. The app's native code finds its folder as
 `crossbind::app::paths().group`, and the page as `app.paths()`' `group`.
 
 A widget reads what the app wrote there, in files or in the `UserDefaults(suiteName:)` of that id, which each side's
 `privacy` gives the reason `1C8F.1` for, and the app has it reload through WidgetKit's `WidgetCenter`; a widget's link
-opens the app as a link of `app.urlSchemes` does. An App Group is registered with Apple before an App Store build is
+opens the app as a link of `app({ urlSchemes })` does. An App Group is registered with Apple before an App Store build is
 signed with it: Xcode registers one as it signs a build it develops, and the developer portal's Identifiers list them.
 
 ```swift
@@ -1228,18 +1233,18 @@ widget's layout and its `appwidget-provider` XML, and its `java` the classes, as
 ## The host's own extensions
 
 Each is a package of the repository's `extensions/`, `@crossbind/extension-<name>`, among the dependencies of
-`@crossbind/core-app-host`, as crossbind's stores and installers are: an app has them by having the host, and crossbind
+`@crossbind/extension-app`, as crossbind's stores and installers are: an app has them by having the host, and crossbind
 finds them through it, as `pnpm` shows them to the host alone. The host's `package.json` is the one list of them, with its
 `js/app.js` and `app.d.ts`, which put together what each gives the page. Each says the rest of itself in its own
 `crossbind.extension.js`: `holds`, the roles it holds where they are more than its name; `reads`, the options of the app it
-reads, by their paths in `app`, where it reads any; and `fromApp`, which takes them, or its call's, and leaves out of an
+reads, by their paths in `app({ … })`, where it reads any; and `fromApp`, which takes them, or its call's, and leaves out of an
 app one that has nothing to do there. An app sets one's options by installing its package and listing it with them, as
 `crossbind add @crossbind/extension-shell` lists `shell()`, whose call then takes `{ openPath: ['logs'] }`: the one
 listed takes the place of the host's, saying nothing, as it is the same.
 
 The page calls them through `crossbind/app`, whose functions serve any extension that holds their role. An app's bundler
 plugin takes it from the host: `crossbind/app/core`'s functions, with what each package's `page.js` gives. A TypeScript page
-reads its types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`'s.
+reads its types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`'s.
 
 `without` leaves out those it names, of every kind, with their commands, stores and installers:
 
@@ -1249,7 +1254,7 @@ export default { without: ['menu', 'power'] };
 ```
 
 A page that calls one of their functions then hears that the app has no such function. One whose option the app's config
-sets to something stops the build, as `without: ['links']` with `app.urlSchemes`, as nothing would honor it. An
+sets to something stops the build, as `without: ['links']` with `app({ urlSchemes })`, as nothing would honor it. An
 extension may still take a role of one it leaves out.
 
 Each of the host's own extensions holds roles, which an app's extension takes with `replaces`: `menu` holds `menu`,
@@ -1273,7 +1278,7 @@ Windows shows a notification as a balloon of a tray icon, so where an app's exte
 that takes both shows them from its own. Two extensions that take one role stop the build, and one that takes several
 takes each, as `['page-navigation', 'page-downloads']`. An extension in a role's place gets its own options alone, as
 its call takes them or its `fromApp` gives them, and the host's `fromApp` does not run, so that the app's options the
-host's read, as `app.urlSchemes` is `links`', are its own to read, and it reads the app's id with `appId()`.
+host's read, as `app({ urlSchemes })` is `links`', are its own to read, and it reads the app's id with `appId()`.
 
 An extension named as one of the host's own takes its place with the roles it held, saying so at each build, as a later
 crossbind may add one of a name an app has already. One named as a role that another of the host's holds, as `tray`, stops
@@ -1294,9 +1299,9 @@ the build.
   [Menus](./app.md#menus) and [Tray and notifications](./app.md#tray-and-notifications).
 - `power`: ; it sends the page The events `suspend` and `resume` of [Events and
   callbacks](./app.md#events-and-callbacks).
-- `links`: `onOpenUrl`, for the links of `app.urlSchemes` and a phone's `app.links`; it sends the page The held event
+- `links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page The held event
   `open-url`, `{ url }`, as [Links](./app.md#links) tells.
-- `files`: `onOpenFiles`, for the files of `app.fileTypes` and of a type no extension owns; it sends the page The held
+- `files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page The held
   event `open-files`, `{ paths }`, as [Files](./app.md#files) tells.
 - `instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.
 - `page-dialogs`, `page-permissions`, `page-files`: The hooks of [the page's requests](#the-pages-requests).
@@ -1459,7 +1464,7 @@ with one that names the publisher and the step, as `demo-store's check failed: �
 
 Without a name, `-p android` publishes to `google-play` and `-p ios` to `app-store`. `crossbind app upload --help`
 lists the app's stores, crossbind's own and its extensions', with their options. Without a name, an upload goes to each
-store `app.stores` names, as a release does.
+store `app({ stores })` names, as a release does.
 
 ### What the build made
 
@@ -1506,7 +1511,7 @@ export default function appimage() {
 
 - `platform`: The platform of the apps it makes what installs: `macos`, `linux`, `windows`, or `desktop` for the three;
   or a list of them.
-- `isLast`: True for one that runs after every other, whatever `app.installers` names, as `updater` does.
+- `isLast`: True for one that runs after every other, whatever `app({ installers })` names, as `updater` does.
 - `licenses`: The code of others what it makes carries, as `app.licenses` lists it, which the app's license report
   lists where it runs.
 - `check(api, { installers })`: What it takes, checked before anything compiles: what it throws stops the build.
@@ -1521,14 +1526,14 @@ export default function appimage() {
 installer and the step, as a publisher's does.
 
 A desktop build runs every installer of its platform: crossbind's, then those of the extensions `extensions` lists, in
-its order, and says so of one listed in the place of crossbind's own. `app.installers` names those alone that run, as `installers: ['deb']` builds a Linux app without its tar.gz,
+its order, and says so of one listed in the place of crossbind's own. `app({ installers })` names those alone that run, as `installers: ['deb']` builds a Linux app without its tar.gz,
 and a publisher's `build` may narrow them for its own build, as `{ app: { installers: ['pkg'] } }` would for a store
 that takes a package. Those with `isLast` run after the others, whatever it names. A name that is no installer stops the
 build. The build's output gives each one's files to the publishers, in the order they ran.
 
 A Linux or Windows app that lists `updater()` updates itself from an installer's first file: a Linux app from
 `tar-gz`'s, which it unpacks with tar, and a Windows app from `nsis`'s, a setup program it runs with
-`/S /UPDATE /D=<its folder>`. Its build takes that installer: one where `app.installers` leaves it out stops, naming it;
+`/S /UPDATE /D=<its folder>`. Its build takes that installer: one where `app({ installers })` leaves it out stops, naming it;
 an extension's installer in its place makes a file of the same kind. A macOS app's update is a zip of its own. `updater`
 makes the update last, with the key `CROSSBIND_UPDATER_PRIVATE_KEY` gives, beside the app: its file, and
 `<name>-<platform>-<arch>.update.json`, the manifest that signs it. Without the key it makes none.
@@ -2019,7 +2024,7 @@ for a Vite older than 8.1, and gives `{ name, buildArgs }`, either left out: the
 `'Vite 8.3.8'`, and `buildArgs(dir)`, the arguments that make the tool's build write the page into `dir`, emptied
 first, which `--cloud` uploads, as Vite's `['--outDir', dir, '--emptyOutDir']`; without `buildArgs`, `--cloud`
 uploads the folder the build's plugin names with `api.preview.served(dir)`, else the tool's `page` folder. A tool with
-`devArgs` or `watch`, and `app.build`'s command, runs in a preview behind crossbind's own proxy: the tool's dev server,
+`devArgs` or `watch`, and `app({ build })`'s command, runs in a preview behind crossbind's own proxy: the tool's dev server,
 or crossbind's own page server for a tool with none, listens on a port of the loopback, and the proxy, where a device
 reaches it, holds the gate, puts a script, `/__crossbind/preview.js`, first in each page's head, which sends the
 sockets and event streams the page opens to its own origin or to the tool's port to the tool under a token that only
@@ -2040,8 +2045,8 @@ crossbind serves the page itself then, in `crossbind app dev`. `crossbind app`
 runs the tool of the one integration whose `owns` says yes, and stops naming the integrations where none or two do.
 Vite's integration has one, which opens the app itself, and Rsbuild's, webpack's and Next's have one each, with
 `devArgs`, Next's with `page` as well; Rollup's has one with `watch`, of Rollup's or Rolldown's own. Each previews,
-and `app.build`'s command does too. A tool that no
-integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app.build` names it,
+and `app({ build })`'s command does too. A tool that no
+integration finds by a config file, as an esbuild or Bun script, runs as `crossbind.config.js`'s `app({ build })` names it,
 and anew at each edit in `crossbind app dev` (see [`app.md`](./app.md)).
 
 ### What the api gives
@@ -2163,7 +2168,7 @@ extension and its run, and frozen. A package source's steps get [their own](#pac
   its numbers alone as Apple takes them, `versionCode`, Android's, `buildNumber`, `team`, the Apple team, `encryption`,
   `urlSchemes`, the schemes whose links open it, `fileTypes`, the types of files it opens, its extensions' among them,
   each `{ name, extensions, mimeTypes, role, contentTypes }`, `depends`, what a Linux app's package depends on beside
-  WebKitGTK and GTK, as its extensions' `linux.depends` list it, and `category`, `app.category` as macOS and a Linux
+  WebKitGTK and GTK, as its extensions' `linux.depends` list it, and `category`, `app({ category })` as macOS and a Linux
   menu name it, `{ macos, linux }`, or null.
 - `config`: `crossbind.config.js`'s export as crossbind read it, with the changes a publisher's `build` made and the
   `app` options the api wrote since, which each read sees, read-only: none of this machine's settings or of what
@@ -2195,8 +2200,8 @@ extension and its run, and frozen. A package source's steps get [their own](#pac
   arguments; `cwd`, relative to the project's folder, which it is without it, is under the base for an image.
   `isSigning` gives a Windows tool the key that signs the app, which `windows.signer` signs with. The tool's output goes
   to crossbind's, and a failure throws, saying the tool's exit status.
-- `windows`: `icon()`, the app's icon as a Windows `.ico`, or null without `app.icon`; `logo(size)`, the app's icon as
-  a square PNG of `size` pixels, as an MSIX package's logos are, or null without `app.icon`; and `signer`, the script
+- `windows`: `icon()`, the app's icon as a Windows `.ico`, or null without `app({ icon })`; `logo(size)`, the app's icon as
+  a square PNG of `size` pixels, as an MSIX package's logos are, or null without `app({ icon })`; and `signer`, the script
   that signs a file in the windows image with the key the environment names, which a tool that signs as it builds runs,
   as NSIS does, or null without a key.
 - `android`: `signing()`, the environment a release builds in with this machine's upload key, as `{ env, isSigned }`,
@@ -2263,7 +2268,7 @@ Windows. The JavaScript is unit-tested as any package's.
 
 The host's core does what every extension stands on, and no extension takes its place:
 
-- the app's windows and their webviews, the first at `app.window`'s size, and their pages, whose own origins load
+- the app's windows and their webviews, the first at `app({ window })`'s size, and their pages, whose own origins load
   without asking and alone reach the app's functions, and which open windows through `windows.open()` alone; the
   origins extensions serve, the token of each page by window and origin, and the role each page calls with;
 - the channel between the page and the native code: `crossbind/app`'s calls by name, their messages, cancels and

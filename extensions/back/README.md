@@ -2,7 +2,7 @@
 
 Android's Back, which a page takes while it shows what Back closes.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## Use
 

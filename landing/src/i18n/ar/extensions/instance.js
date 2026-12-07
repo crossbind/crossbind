@@ -5,8 +5,8 @@ export default {
         'يُبقي تطبيق سطح المكتب في مثيل واحد، ويسلّم عمليات التشغيل اللاحقة إلى المثيل العامل.',
     npm: 'npm',
     Source: 'المصدر',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'يأتي مع `@crossbind/core-app-host` الذي يضمّه في كل تطبيق. والتطبيق الذي يضبط خياراته يثبّته ويدرجه مع هذه الخيارات في `crossbind.config.js`:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'يأتي مع `@crossbind/extension-app` الذي يضمّه في كل تطبيق. والتطبيق الذي يضبط خياراته يثبّته ويدرجه مع هذه الخيارات في `crossbind.config.js`:',
     Use: 'الاستخدام',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'يُحضر التشغيل اللاحق نافذة التطبيق العامل إلى الواجهة ويسلّمه وسائطه.',

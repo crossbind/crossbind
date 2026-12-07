@@ -5,8 +5,8 @@ export default {
         "macOS ve Android'de, sayfanın dosya girdisi için sistemin dosya seçicisi.",
     npm: 'npm',
     Source: 'Kaynak',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '`@crossbind/core-app-host` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '`@crossbind/extension-app` ile gelir: kurulacak ya da listelenecek bir şey yoktur.',
     'What it does': 'Ne yapar',
     "A page's file input opens the system's picker, with the types and the multiple choice the input asks for. The picker closes as its page goes before its user picks: as another page replaces it, its origin ends or its window closes.":
         'Bir sayfanın dosya girdisi, girdinin istediği türler ve çoklu seçimle sistemin dosya seçicisini açar. Kullanıcı seçim yapmadan sayfası giderse seçici kapanır: başka bir sayfa onun yerini aldığında, kaynağı (origin) sona erdiğinde ya da penceresi kapandığında.',

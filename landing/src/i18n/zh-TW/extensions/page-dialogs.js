@@ -4,8 +4,8 @@ export default {
     "A page's alert, confirm and prompt, as the system's dialogs.": '把頁面的 alert、confirm 和 prompt 顯示成系統對話框。',
     npm: 'npm',
     Source: '來源',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        '它隨 `@crossbind/core-app-host` 一起提供：不需要安裝，也不需要列出。',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        '它隨 `@crossbind/extension-app` 一起提供：不需要安裝，也不需要列出。',
     'What it does': '作用',
     "The page's `alert()`, `confirm()` and `prompt()` show as the system's own dialogs, under the app's name, or for a page of an origin an extension serves under that origin's label, and the page waits for their answer, as in a browser.":
         '頁面的 `alert()`、`confirm()` 和 `prompt()` 會顯示成系統自己的對話框，標題是應用程式的名稱；如果頁面的來源由某個擴充功能提供，標題則是該來源的標籤。頁面會等待它們的回應，就像在瀏覽器中一樣。',

@@ -10,16 +10,16 @@ export default {
         'Kurulum',
     'Start from the template:':
         'Şablondan başlayın:',
-    "Or, in an existing project, install the app host and set the runtime environment to `app`:":
-        "Ya da mevcut bir projede uygulama host'unu kurun ve çalışma ortamını `app` olarak belirleyin:",
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app.build` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        "Aracın yapılandırmasında, tarayıcıda olduğu gibi [`crossbind()`](/guide/bundler-plugins/) bulunur; `crossbind app` de o aracı çalıştırır: Vite, Rsbuild, Rspack, webpack, Next.js (statik dışa aktarımıyla), Rollup ya da Rolldown. Hiçbir yapılandırma dosyasında görünmeyen bir esbuild ya da Bun betiği ise `crossbind.config.js` içinde `app.build`'in verdiği komutla çalışır. C++ kodu `src/native` içine yazılır; sayfa başlık dosyalarını (header) bir web sayfası gibi içe aktarır:",
+    'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
+        "Ya da mevcut bir projede uygulama host'unu kurun, `extensions` içinde `app()` olarak listeleyin ve çalışma ortamını `app` olarak belirleyin:",
+    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        "Aracın yapılandırmasında, tarayıcıda olduğu gibi [`crossbind()`](/guide/bundler-plugins/) bulunur; `crossbind app` de o aracı çalıştırır: Vite, Rsbuild, Rspack, webpack, Next.js (statik dışa aktarımıyla), Rollup ya da Rolldown. Hiçbir yapılandırma dosyasında görünmeyen bir esbuild ya da Bun betiği ise `crossbind.config.js` içinde `app({ build })`'in verdiği komutla çalışır. C++ kodu `src/native` içine yazılır; sayfa başlık dosyalarını (header) bir web sayfası gibi içe aktarır:",
     "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
         "Her çağrı, `new` ve özellik okuması, bir tarayıcı [worker'ında](/guide/threading/) olduğu gibi bir promise döndürür. Sayfa handle'ını tuttuğu sürece bir nesne uygulamanın sürecinde yaşar; bir hata da `code` gibi kendi alanlarını korur.",
     'Develop and build':
         'Geliştirin ve derleyin',
-    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app.build` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
-        "Bu makinenin uygulamasını aracın geliştirme sunucusunda açar; geliştirme sunucusu olmayan Rollup, Rolldown ve `app.build` komutu için crossbind'ın kendi sunucusunda. Sayfayı düzenlemek onu yeniden yükler; native kodu düzenlemek uygulamayı yeniden derler ve tekrar açar. Sayfanın konsolu terminalde görünür.",
+    "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
+        "Bu makinenin uygulamasını aracın geliştirme sunucusunda açar; geliştirme sunucusu olmayan Rollup, Rolldown ve `app({ build })` komutu için crossbind'ın kendi sunucusunda. Sayfayı düzenlemek onu yeniden yükler; native kodu düzenlemek uygulamayı yeniden derler ve tekrar açar. Sayfanın konsolu terminalde görünür.",
     'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
         "Uygulamayı ve onu kuracak olanları yazar: macOS'ta `dist/<name>.app` ve onun `.dmg` dosyası; Linux'ta bir klasör, onun `.tar.gz` ve `.deb` dosyaları.",
     'The Linux app for x64 and arm64, from a Mac too.':
@@ -52,10 +52,10 @@ export default {
         '**Kabuk:** bir bağlantıyı varsayılan tarayıcıda açmak, `shell({ openPath })` izin veriyorsa bir dosyayı varsayılan uygulamasında açmak, bir dosyayı klasöründe göstermek, çöp kutusuna taşımak.',
     "**Menus, a tray icon and notifications** on the desktop. Their clicks reach the page as events, and so do the events the app's C++ emits.":
         'Masaüstünde **menüler, bir tepsi simgesi ve bildirimler**. Bunlara yapılan tıklamalar sayfaya olay olarak ulaşır; uygulamanın C++ kodunun yaydığı olaylar da öyle.',
-    '**Links and one instance:** `app.urlSchemes` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
-        '**Bağlantılar ve tek örnek:** `app.urlSchemes` uygulamayı kendi bağlantılarından açar; `instance({ single: true })` ise ikinci bir açılışı çalışan uygulamaya devreder.',
-    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app.permissions` gives the reason for each.":
-        "**Cihazlar:** `app.permissions` her biri için gerekçeyi verdikten sonra kamera, mikrofon ve konum sayfaya webin kendi API'leri üzerinden ulaşır.",
+    '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
+        '**Bağlantılar ve tek örnek:** `app({ urlSchemes })` uygulamayı kendi bağlantılarından açar; `instance({ single: true })` ise ikinci bir açılışı çalışan uygulamaya devreder.',
+    "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
+        "**Cihazlar:** `app({ permissions })` her biri için gerekçeyi verdikten sonra kamera, mikrofon ve konum sayfaya webin kendi API'leri üzerinden ulaşır.",
     'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
         'Hangi platformda hangisinin olduğunu [başvuru belgesi](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) listeler.',
     'Extensions':
@@ -68,8 +68,8 @@ export default {
         "crossbind'ın kendi uzantıları dahil her uzantı npm'de [crossbind-extension]({search}) anahtar kelimesini taşır; crossbind başkalarının yayınladıklarını incelemiş değildir. `{create} -- my-extension Extension` kendi uzantınızı başlatır. Bir uzantıyı nasıl kullanacağınızı ve yazacağınızı [Uzantılar](/guide/extensions/) gösterir; crossbind'ın kendi uzantılarını [katalog]({catalog}) listeler.",
     'Configuration':
         'Yapılandırma',
-    'The `app` key of `crossbind.config.js` describes the app. Every key is optional:':
-        '`crossbind.config.js` içindeki `app` anahtarı uygulamayı tanımlar. Her anahtar isteğe bağlıdır:',
+    'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
+        '`crossbind.config.js` içindeki `app()` çağrısının seçenekleri uygulamayı tanımlar. Her seçenek isteğe bağlıdır:',
     "The name the app shows: its window's title, its menus, the label under its icon.":
         'Uygulamanın gösterdiği ad: penceresinin başlığı, menüleri, simgesinin altındaki etiket.',
     'The bundle id on Apple platforms, the application id on Android.':

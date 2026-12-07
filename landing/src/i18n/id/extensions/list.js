@@ -15,6 +15,9 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release',
     'Installers and updates': 'Penginstal dan pembaruan',
+    'App host': 'Host aplikasi',
+    'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
+        'Host aplikasi, yang menjadikan proyek sebuah aplikasi di macOS, Linux, Windows, iOS, dan Android',
     'A macOS disk image, which is also what Apple notarizes': 'Image disk macOS, yang juga dinotarisasi oleh Apple',
     'A Windows setup program, which a Windows app updates itself from':
         'Program penyiapan Windows, yang dipakai aplikasi Windows untuk memperbarui dirinya',

@@ -28,7 +28,7 @@ web build of a project with the app host, or in a preview `globalThis.__crossbin
 page runs, a dotted name as esbuild's define takes, in `initialOptions.define` and, for Bun, which reads its own config's define
 and not the initial options', in `build.config.define`, and turns `metafile` on in both; an app build then awaits `app.check()`, and stops where the
 build writes its page to no folder. No integration finds an esbuild or Bun script by a config file, so `crossbind app
-build` runs the one `crossbind.config.js`'s `app.build` names.
+build` runs the one `crossbind.config.js`'s `app({ build })` names.
 
 esbuild refuses a plugin with a key it does not know, which is why the core's `crossbind()` lists only `name` before a
 tool's first call.

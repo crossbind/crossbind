@@ -8,7 +8,7 @@ import { fromBase64Url, randomToken, toBase64Url } from './session.js';
 // Snapshots: a project's web build that crossbind app preview --cloud uploads, kept in R2 for the account's own devices
 // under a session of the source 'snapshot' (migrations/0002's `sessions`), and served to them alone from the snapshot
 // host, behind the gate of the session's pairing key, as crossbind app preview's dev server is
-// (core/crossbind/src/utils/previewSession.js). R2 keeps an upload as two objects under snapshots/<session>/<upload>/:
+// (extensions/app/src/utils/previewSession.js). R2 keeps an upload as two objects under snapshots/<session>/<upload>/:
 // the archive as it was sent, and its index, each file's path with the offset and the size of its bytes in the archive.
 // An upload is then two writes, whatever its files, and a file is served as a range of the archive.
 

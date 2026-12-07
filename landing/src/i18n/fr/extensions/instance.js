@@ -5,8 +5,8 @@ export default {
         'Limite une app de bureau à une seule instance, en transmettant les lancements suivants à celle qui s’exécute.',
     npm: 'npm',
     Source: 'Code source',
-    'It comes with `@crossbind/core-app-host`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
-        'Elle est fournie avec `@crossbind/core-app-host`, qui l’inclut dans chaque app. Une app qui définit ses options l’installe et la liste avec elles dans `crossbind.config.js`\u00a0:',
+    'It comes with `@crossbind/extension-app`, which has it in every app. An app that sets its options installs it and lists it with them in `crossbind.config.js`:':
+        'Elle est fournie avec `@crossbind/extension-app`, qui l’inclut dans chaque app. Une app qui définit ses options l’installe et la liste avec elles dans `crossbind.config.js`\u00a0:',
     Use: 'Utilisation',
     "A later launch brings the running app's window to the front and hands it its arguments.":
         'Un lancement ultérieur met au premier plan la fenêtre de l’app en cours d’exécution et lui transmet ses arguments.',

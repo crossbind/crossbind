@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { identityLine, previewBlockers } from '../src/utils/previewBlockers.js';
+import { identityLine, previewBlockers } from '../../../extensions/app/src/utils/previewBlockers.js';
 
 const web = { platform: 'wasm', arch: 'wasm32', runtime: 'st', runtimeEnv: 'browser' };
 const project = (more = {}) => ({ target: {}, extensions: [], app: {}, ...more });
@@ -59,7 +59,7 @@ describe("what is the crossbind app's in a preview", () => {
         const app = {
             urlSchemes: ['acme'], links: ['acme.example/open'], name: 'Acme', icon: 'icon.png',
         };
-        expect(identityLine(project({ app }))).toBe("in a preview these are the crossbind app's: app.urlSchemes (links of acme open nothing of this project), app.links (acme.example/open open nothing of this project), app.name, app.icon");
+        expect(identityLine(project({ app }))).toBe("in a preview these are the crossbind app's: app({ urlSchemes }) (links of acme open nothing of this project), app({ links }) (acme.example/open open nothing of this project), app({ name }), app({ icon })");
         expect(previewBlockers(project({ app }), web)).toEqual([]);
     });
 

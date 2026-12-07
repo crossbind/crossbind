@@ -5,8 +5,8 @@ export default {
         'Wohin die Downloads einer Seite gehen, mit Nachfrage unter macOS, iOS und Android und unter Linux in den Ordner „Downloads“.',
     npm: 'npm',
     Source: 'Quelle',
-    'It comes with `@crossbind/core-app-host`: there is nothing to install or list.':
-        'Sie kommt mit `@crossbind/core-app-host`: Es gibt nichts zu installieren oder einzutragen.',
+    'It comes with `@crossbind/extension-app`: there is nothing to install or list.':
+        'Sie kommt mit `@crossbind/extension-app`: Es gibt nichts zu installieren oder einzutragen.',
     'What it does': 'Was sie tut',
     "A download the page starts, as a link with the `download` attribute, asks where to save: in a save panel on macOS, in the system's export sheet on iOS and in its save picker on Android. On Linux it goes to the user's Downloads folder.":
         'Ein Download, den die Seite startet, etwa über einen Link mit dem Attribut `download`, fragt, wohin gespeichert werden soll: in einem Speichern-Dialog unter macOS, im Exportfenster des Systems unter iOS und in seiner Speicherauswahl unter Android. Unter Linux landet er im Ordner „Downloads“ des Benutzerkontos.',

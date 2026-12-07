@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'ولاستخدامه الأكثر شيوعًا، أي تضمين ملفات البيانات، صفحة خاصة: [ملفات البيانات](/guide/assets/).',
     App: 'التطبيق',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "يصف `app` تطبيقًا (`target: { runtimeEnv: 'app' }`): اسمه ومعرّفه وأيقونته ونافذته، والروابط التي تفتحه، والأسباب التي يقدّمها للأجهزة. ويسرد [التطبيقات](/guide/apps/#config) كل مفتاح. ويسرد `extensions` أيضًا ملحقات التطبيق، كل منها مستدعًى بخياراته، مثل `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "يصف `app()` في `extensions` تطبيقًا (`target: { runtimeEnv: 'app' }`) بخياراته: اسمه ومعرّفه وأيقونته ونافذته، والروابط التي تفتحه، والأسباب التي يقدّمها للأجهزة. ويسرد [التطبيقات](/guide/apps/#config) كل خيار. ويسرد `extensions` أيضًا ملحقات التطبيق الأخرى، كل منها مستدعًى بخياراته، مثل `updater({ url, publicKey })`.",
     Export: 'التصدير',
     '`export` matters only when you publish a package: it describes what its users receive.':
         'لا يهم `export` إلا عند نشر حزمة: فهو يصف ما يتلقاه مستخدموها.',

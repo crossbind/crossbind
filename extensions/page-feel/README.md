@@ -2,7 +2,7 @@
 
 A page that behaves as an app's own view, not as a web page.
 
-It comes with `@crossbind/core-app-host`: there is nothing to install or list.
+It comes with `@crossbind/extension-app`: there is nothing to install or list.
 
 ## What it does
 

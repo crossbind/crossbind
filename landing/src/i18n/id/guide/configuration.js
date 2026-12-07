@@ -51,8 +51,8 @@ export default {
     'Its most common use, shipping data files, has its own page: [Data files](/guide/assets/).':
         'Penggunaannya yang paling umum, yaitu menyertakan file data, memiliki halaman tersendiri: [File data](/guide/assets/).',
     App: 'Aplikasi',
-    "`app` describes an app (`target: { runtimeEnv: 'app' }`): its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every key. `extensions` lists the app's extensions as well, each called with its options, as `updater({ url, publicKey })`.":
-        "`app` menjelaskan sebuah aplikasi (`target: { runtimeEnv: 'app' }`): nama, id, ikon, dan jendelanya, tautan yang membukanya, serta alasan yang diberikannya untuk perangkat. [Aplikasi](/guide/apps/#config) mencantumkan setiap kunci. `extensions` juga mencantumkan ekstensi aplikasi, masing-masing dipanggil dengan opsinya, seperti `updater({ url, publicKey })`.",
+    "`app()` in `extensions` describes an app (`target: { runtimeEnv: 'app' }`) by its options: its name, id, icon and window, the links that open it and the reasons it gives for devices. [Apps](/guide/apps/#config) lists every option. `extensions` lists the app's other extensions as well, each called with its options, as `updater({ url, publicKey })`.":
+        "`app()` di `extensions` menjelaskan sebuah aplikasi (`target: { runtimeEnv: 'app' }`) dengan opsinya: nama, id, ikon, dan jendelanya, tautan yang membukanya, serta alasan yang diberikannya untuk perangkat. [Aplikasi](/guide/apps/#config) mencantumkan setiap opsi. `extensions` juga mencantumkan ekstensi lain aplikasi, masing-masing dipanggil dengan opsinya, seperti `updater({ url, publicKey })`.",
     Export: 'Ekspor',
     '`export` matters only when you publish a package: it describes what its users receive.':
         '`export` hanya penting saat Anda menerbitkan paket: bagian ini mendeskripsikan apa yang diterima pengguna paket tersebut.',

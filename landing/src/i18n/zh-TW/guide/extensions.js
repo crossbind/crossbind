@@ -26,8 +26,8 @@ export default {
     "Or give an extension the name of a default other than a `page-*` one: it takes that default's whole place, with a warning. This is how to replace a store or an installer, with an extension named `google-play`, `dmg` and so on.":
         '或者，給擴充功能取一個和某個預設擴充功能（`page-*` 除外）相同的名稱：它會完全取代那個預設擴充功能，並發出警告。取代商店或安裝程式就是用這個方式，例如使用名為 `google-play`、`dmg` 等的擴充功能。',
     'Leave one out': '移除擴充功能',
-    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app.urlSchemes` is an error. To run only some installers, list them in `app.installers`.":
-        "它的原生程式碼、指令、商店和安裝程式都會一起移除。沒有任何擴充功能能執行的設定會讓建置停止：在設定了 `app.urlSchemes` 的同時使用 `without: ['links']` 會產生錯誤。若只想執行部分安裝程式，請在 `app.installers` 中列出它們。",
+    "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
+        "它的原生程式碼、指令、商店和安裝程式都會一起移除。沒有任何擴充功能能執行的設定會讓建置停止：在設定了 `app({ urlSchemes })` 的同時使用 `without: ['links']` 會產生錯誤。若只想執行部分安裝程式，請在 `app({ installers })` 中列出它們。",
     'Write one': '撰寫擴充功能',
     'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
         '範本就是上面的擴充功能，改個名字就能使用；[操作手冊](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md)會帶你從命名一路走到發布。發布時請加上 npm 關鍵字 `crossbind-extension`，讓其他人能[找到它](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)。',
@@ -56,6 +56,6 @@ export default {
         '**需要你自己審查。**擴充功能的原生程式碼會以你的應用程式的權限，在應用程式的行程中執行。crossbind 沒有審查他人以 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) 發布的擴充功能：請像對待任何原生依賴一樣閱讀它的程式碼。',
     '**Leave one out for what an app exposes, not for size:** the defaults add little ([measured](/guide/performance/#size)).':
         '**移除擴充功能是為了控制應用程式公開的功能，而不是為了縮小體積：**預設擴充功能增加的體積很小（[實測數據](/guide/performance/#size)）。',
-    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/core-app-host/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
-        '**TypeScript 頁面**會透過 `/// <reference types="@crossbind/core-app-host/app" />` 讀取預設擴充功能的型別，就像讀取 `vite/client` 的型別一樣，因為 `crossbind/app` 是由打包工具外掛組合起來的。',
+    '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
+        '**TypeScript 頁面**會透過 `/// <reference types="@crossbind/extension-app/app" />` 讀取預設擴充功能的型別，就像讀取 `vite/client` 的型別一樣，因為 `crossbind/app` 是由打包工具外掛組合起來的。',
 };

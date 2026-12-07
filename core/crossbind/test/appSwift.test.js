@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { swiftArgs, swiftLinkArgs, swiftModule, swiftTarget } from '../src/actions/appSwift.js';
+import { swiftArgs, swiftLinkArgs, swiftModule, swiftTarget } from '../../../extensions/app/src/actions/appSwift.js';
 
 describe("an Apple app's extensions' Swift", () => {
     test("compiles for the app's deployment target on each Apple platform", () => {
