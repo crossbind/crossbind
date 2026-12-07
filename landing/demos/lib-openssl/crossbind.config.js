@@ -1,7 +1,7 @@
-import opensslWasm from '@crossbind/port-openssl-wasm/crossbind.config.js';
+import openssl from '@crossbind/port-openssl/crossbind.extension.js';
 
 export default {
     general: { name: 'opensslapps' },
-    dependencies: [opensslWasm],
+    extensions: [openssl()],
     paths: { config: import.meta.url },
 };

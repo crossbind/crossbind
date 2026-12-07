@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "dependencies": {
+        "@crossbind/port-gdal": "beta",
         "@crossbind/port-gdal-wasm": "beta"
     },
     "devDependencies": {

@@ -1,7 +1,7 @@
-import lercWasi from '@crossbind/port-lerc-wasi/crossbind.config.js';
+import lerc from '@crossbind/port-lerc/crossbind.extension.js';
 
 export default {
     general: { name: 'lerc-tool' },
-    dependencies: [lercWasi],
+    extensions: [lerc()],
     paths: { config: import.meta.url },
 };

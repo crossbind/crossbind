@@ -1,7 +1,7 @@
-import geotiffWasm from '@crossbind/port-geotiff-wasm/crossbind.config.js';
+import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
 
 export default {
     general: { name: 'geotiffapps' },
-    dependencies: [geotiffWasm],
+    extensions: [geotiff()],
     paths: { config: import.meta.url },
 };

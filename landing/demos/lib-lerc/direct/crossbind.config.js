@@ -1,8 +1,8 @@
-import lercWasm from '@crossbind/port-lerc-wasm/crossbind.config.js';
+import lerc from '@crossbind/port-lerc/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {
     general: { name: 'lercdirect' },
-    dependencies: [lercWasm],
+    extensions: [lerc()],
     paths: { config: import.meta.url },
 };

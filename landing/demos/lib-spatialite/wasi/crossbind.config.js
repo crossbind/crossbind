@@ -1,8 +1,8 @@
-import spatialiteWasi from '@crossbind/port-spatialite-wasi/crossbind.config.js';
+import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
 
 export default {
     general: { name: 'spatialite-tool' },
-    dependencies: [spatialiteWasi],
+    extensions: [spatialite()],
     // The program and PROJ's data folder land in dist/, next to each other.
     paths: { config: import.meta.url, output: 'dist' },
 };

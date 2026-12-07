@@ -1,7 +1,7 @@
-import webpWasm from '@crossbind/port-webp-wasm/crossbind.config.js';
+import webp from '@crossbind/port-webp/crossbind.extension.js';
 
 export default {
     general: { name: 'webpapps' },
-    dependencies: [webpWasm],
+    extensions: [webp()],
     paths: { config: import.meta.url },
 };

@@ -1,7 +1,7 @@
-import spatialiteWasm from '@crossbind/port-spatialite-wasm/crossbind.config.js';
+import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
 
 export default {
     general: { name: 'spatialiteapps' },
-    dependencies: [spatialiteWasm],
+    extensions: [spatialite()],
     paths: { config: import.meta.url },
 };

@@ -1,7 +1,7 @@
-import curlWasm from '@crossbind/port-curl-wasm/crossbind.config.js';
+import curl from '@crossbind/port-curl/crossbind.extension.js';
 
 export default {
     general: { name: 'curlapps' },
-    dependencies: [curlWasm],
+    extensions: [curl()],
     paths: { config: import.meta.url },
 };
