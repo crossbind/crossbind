@@ -7,13 +7,13 @@ const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 // esbuild's build, or Bun's, which keeps its own config beside the initial options, as far as crossbind's plugin uses
 // it: the callbacks it registers.
 function buildOf({ isBun = false, options = { outdir: '/project/dist' } } = {}) {
-    const callbacks = { resolve: [] };
+    const callbacks = { resolve: [], load: [] };
     const build = {
         initialOptions: { ...options, define: { OWN: '"yes"' } },
         ...(isBun ? { config: { define: { OWN: '"yes"' } } } : {}),
         onStart: (fn) => { callbacks.start = fn; },
         onResolve: ({ filter }, fn) => { callbacks.resolve.push({ filter, fn }); },
-        onLoad: () => {},
+        onLoad: ({ filter }, fn) => { callbacks.load.push({ filter, fn }); },
         onEnd: (fn) => { callbacks.end = fn; },
     };
     return { build, callbacks };
@@ -22,6 +22,7 @@ function buildOf({ isBun = false, options = { outdir: '/project/dist' } } = {}) 
 // The api crossbind() hands the plugin, of an app build or a web build; what it is asked, recorded.
 function apiOf({
     platform = null, pageApi = '/host/page-api.js', isDev = false, isPreview = false,
+    languages = [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
 } = {}) {
     const calls = [];
     const record = (name) => async (...args) => { calls.push([name, ...args]); };
@@ -34,7 +35,7 @@ function apiOf({
         },
         pageApi: () => pageApi,
         packageEntries: () => [],
-        languages: () => [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
+        languages: () => languages,
         languageOf: (file) => (file.endsWith('.rs') ? 'rust' : null),
         ext: { header: ['h'], module: ['i'] },
         dirs: { output: null },
@@ -74,6 +75,17 @@ const listed = (from) => ['node_modules/crossbind/src/licenses/core.js', 'node_m
 const resolved = (callbacks, request) => callbacks.resolve.find(({ filter }) => filter.test(request))?.fn({ path: request });
 
 describe("crossbind's esbuild and Bun plugin", () => {
+    // An app that binds nothing of its own lists no language, while its dependencies' code imports '.' and '..'.
+    test('in a project that lists no language, takes no import and no file by an ending, though one ends in a dot', async () => {
+        const { api } = apiOf({ languages: [] });
+        const { build, callbacks } = buildOf();
+
+        await esbuildPlugin(api).setup(build);
+
+        expect(['.', '..', 'pkg.'].filter((request) => callbacks.resolve.some(({ filter }) => filter.test(request)))).toEqual([]);
+        expect(callbacks.load.filter(({ filter }) => filter.test('/project/src/a.'))).toEqual([]);
+    });
+
     test("in an app build, defines the app's platform, takes crossbind/app from the app host, checks the app before the dependencies compile, and puts the page into it once built", async () => {
         const { api, calls } = apiOf({ platform: 'macos' });
         const { build, callbacks } = buildOf();
