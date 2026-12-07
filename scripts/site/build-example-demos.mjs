@@ -351,48 +351,7 @@ function sampleModules(workspace) {
     const modules = path.join(workspace, 'node_modules');
     deployCli(cli);
     packModules(modules);
-    withRepositoryDescriptors(modules);
     return { cli, modules };
-}
-
-// Each port package of this repository by its name, with its folder.
-function portFolders() {
-    const ports = path.join(REPOSITORY_ROOT, 'ports');
-    return new Map(
-        fs
-            .readdirSync(ports, { withFileTypes: true })
-            .filter((entry) => entry.isDirectory())
-            .flatMap(({ name }) => fs.readdirSync(path.join(ports, name)).map((dir) => path.join(ports, name, dir)))
-            .filter((dir) => fs.existsSync(path.join(dir, 'package.json')))
-            .map((dir) => [JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).name, dir]),
-    );
-}
-
-// Until compiler/packages.js pins ports released with their crossbind.extension.js, and the pin PR takes this out: a
-// pinned family package without one takes this repository's, and its packages this repository's configs, over npm's.
-function withRepositoryDescriptors(modules) {
-    const folders = portFolders();
-    const installed = fs
-        .readdirSync(path.join(modules, '@crossbind'))
-        .map((dir) => `@crossbind/${dir}`)
-        .filter((name) => folders.has(name));
-    const families = installed.filter(
-        (name) =>
-            fs.existsSync(path.join(folders.get(name), 'crossbind.extension.js')) &&
-            !fs.existsSync(path.join(modules, name, 'crossbind.extension.js')),
-    );
-    families.forEach((family) => {
-        const port = path.dirname(folders.get(family));
-        const manifestFile = path.join(modules, family, 'package.json');
-        const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
-        const { extension } = JSON.parse(fs.readFileSync(path.join(folders.get(family), 'package.json'), 'utf8')).crossbind;
-        fs.copyFileSync(path.join(folders.get(family), 'crossbind.extension.js'), path.join(modules, family, 'crossbind.extension.js'));
-        fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, crossbind: { ...manifest.crossbind, extension } }, null, 4));
-        installed
-            .filter((name) => path.dirname(folders.get(name)) === port && fs.existsSync(path.join(folders.get(name), 'crossbind.config.js')))
-            .forEach((name) => fs.copyFileSync(path.join(folders.get(name), 'crossbind.config.js'), path.join(modules, name, 'crossbind.config.js')));
-        log(`${family}@${manifest.version} has no crossbind.extension.js: its descriptor and its packages' configs are this repository's`);
-    });
 }
 
 // A playground sample's module, built with this repository's crossbind as the playground compiler builds it: its
