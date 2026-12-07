@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'Геометрические предикаты и пространственные операции',
     'GeoTIFF metadata and coordinate-system support': 'Метаданные GeoTIFF и поддержка систем координат',
     'Character-set conversion': 'Преобразование кодировок',
-    'High-performance JPEG codec': 'Высокопроизводительный кодек JPEG',
+    'JPEG image codec': 'Кодек изображений JPEG',
     'Limited-error raster compression': 'Сжатие растров с ограниченной погрешностью',
     'TLS and cryptographic primitives': 'TLS и криптографические примитивы',
     'Coordinate reference-system transformations': 'Преобразования систем координат',

@@ -1,4 +1,5 @@
 import Tabs from './Tabs.jsx';
+import { highlight } from '../../../tooling/learn/src/highlight.jsx';
 
 // Borland's Turbo C++ look, shared by the hero's code window, the tutorial's and the playground's Turbo skin. The CGA palette, its blue
 // a shade deeper than #0000aa so it doesn't outshout the headline on the white page. A DOS screen looks the same in
@@ -135,4 +136,17 @@ export function TurboWindow({
             {children}
         </section>
     );
+}
+
+// A line too long for its window wraps under its own indent plus four, as an editor's soft wrap does, so the code
+// never scrolls sideways. The line's div inherits the negative indent, which puts its first row back at the edge.
+export function WrappedCode({ code, syntax }) {
+    return code.split('\n').map((line, index) => {
+        const hang = `${line.length - line.trimStart().length + 4}ch`;
+        return (
+            <div key={`${index}-${line}`} className="ltr" style={{ paddingInlineStart: hang, textIndent: `-${hang}`, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                {highlight(line, syntax)}
+            </div>
+        );
+    });
 }

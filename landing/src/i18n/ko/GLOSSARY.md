@@ -257,7 +257,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | progressive, baseline (JPEG) | 프로그레시브, 베이스라인 |
 | projection, projected CRS | 투영, 투영 좌표계 |
 | promise | Promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in 해 줘: 「{url}의 안내를 읽고 이 프로젝트에 crossbind를 추가해 줘.」 |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in 해 줘: 「{url}의 안내를 읽고 이 프로젝트에 crossbind를 추가해 줘.」; the word itself: 프롬프트 |
 | property | 프로퍼티 (ko.react.dev) |
 | provenance (npm) | 출처 증명 |
 | publish (to an app store) | 게시하다: 「앱 스토어에 게시합니다」; npm too |
@@ -282,6 +282,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | 샘플; the Samples menu reads 샘플 |
 | sandbox | 샌드박스; App Sandbox as Apple names it |
+| SBOM | SBOM |
 | secret (CI) | 시크릿 |
 | second (a run's time) | 초: 「1.2초」 |
 | self-signed | 자체 서명 |
@@ -335,6 +336,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | warning; problem (what a check finds) | 경고; 문제 (VS Code) |
 | warranty | 보증 |
 | watch (files, a dev server's) | 감시하다 |
+| webview (the system's) | 웹뷰: 「시스템 웹뷰」 |
 | well-formed (XML) | 올바른 형식: 올바른 형식의 XML |
 | worker, worker mode | 워커, 워커 모드; `useWorker` and Web Worker as written |
 | workflow, job (GitHub Actions) | 워크플로, 작업 |

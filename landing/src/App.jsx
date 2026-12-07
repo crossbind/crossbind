@@ -13,11 +13,15 @@ import PlaygroundPage from './playground/PlaygroundPage.jsx';
 import LibrariesPage from './ports/LibrariesPage.jsx';
 import PortPage from './ports/PortPage.jsx';
 import Search from './guide/Search.jsx';
+import Apps from './sections/Apps.jsx';
 import Closing from './sections/Closing.jsx';
 import Hero from './sections/Hero.jsx';
-import LibraryDemo from './sections/LibraryDemo.jsx';
+import Libraries from './sections/Libraries.jsx';
+import Licenses from './sections/Licenses.jsx';
 import PlatformMap from './sections/PlatformMap.jsx';
+import Project from './sections/Project.jsx';
 import Showcase from './sections/Showcase.jsx';
+import Stores from './sections/Stores.jsx';
 import { LanguageProvider } from './i18n/context.jsx';
 import {
     isTranslated, localizePage, splitLanguage, translate,
@@ -83,11 +87,15 @@ export default function App({ url }) {
                 {page ? (
                     <Page tokens={tokens} page={page} />
                 ) : (
-                    <main id="content">
+                    <main id="content" className="home-bands" style={{ '--band': tokens.band, '--code-bg-on-band': tokens.codeBgOnBand }}>
                         <Hero tokens={tokens} />
-                        <PlatformMap tokens={tokens} />
-                        <LibraryDemo tokens={tokens} />
+                        <Project tokens={tokens} />
+                        <Libraries tokens={tokens} />
                         <Showcase tokens={tokens} />
+                        <Apps tokens={tokens} />
+                        <Stores tokens={tokens} />
+                        <Licenses tokens={tokens} />
+                        <PlatformMap tokens={tokens} />
                     </main>
                 )}
                 {/* The playground is one screen; its console links Privacy. */}

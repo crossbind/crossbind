@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'المسندات الهندسية والعمليات المكانية',
     'GeoTIFF metadata and coordinate-system support': 'بيانات تعريف GeoTIFF ودعم أنظمة الإحداثيات',
     'Character-set conversion': 'تحويل مجموعات المحارف',
-    'High-performance JPEG codec': 'برنامج ترميز JPEG عالي الأداء',
+    'JPEG image codec': 'برنامج ترميز صور JPEG',
     'Limited-error raster compression': 'ضغط البيانات النقطية بخطأ محدود',
     'TLS and cryptographic primitives': 'TLS وأساسيات التشفير',
     'Coordinate reference-system transformations': 'تحويلات أنظمة الإحداثيات المرجعية',

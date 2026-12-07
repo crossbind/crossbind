@@ -134,7 +134,7 @@ import { initNative, Notes } from './native/notes.h';
 await initNative();
 const notes = await new Notes();
 for (const body of ['buy milk', 'write the README', "fix the parser's bug"]) await notes.add(body);
-console.log(await Notes.version(), await notes.count()); // 3.53.4 3
+console.log(await Notes.version(), await notes.count()); // 3.54.1 3
 console.log(await notes.find('the'));
 // 2: write the README
 // 3: fix the parser's bug
@@ -156,7 +156,7 @@ Each one runs in your browser on [crossbind.dev/ports/sqlite3](https://crossbind
 Setup for every platform: [crossbind.dev/ports/sqlite3](https://crossbind.dev/ports/sqlite3/#install). The same page has [a command-line program](https://crossbind.dev/ports/sqlite3/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
-- SQLite 3.53.4, built from the amalgamation as a static library. The recipe passes the same `SQLITE_ENABLE_*` options to every platform; the WebAssembly and WASI builds report them as below.
+- SQLite 3.54.1, built from the amalgamation as a static library. The recipe passes the same `SQLITE_ENABLE_*` options to every platform; the WebAssembly and WASI builds report them as below.
 - Full-text search with FTS3 and FTS4, including the porter and unicode61 tokenizers. FTS5 is not compiled in: `CREATE VIRTUAL TABLE … USING fts5` fails with `no such module: fts5`.
 - R\*Tree indexes (`rtree`, `rtree_i32`), the math functions (`sqrt`, `ln`, `pow`, …) and `median`, `percentile`, `percentile_cont` and `percentile_disc`.
 - Column metadata (`sqlite3_table_column_metadata`) and `sqlite3_normalized_sql`.

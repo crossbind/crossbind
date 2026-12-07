@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': '기하 술어와 공간 연산',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF 메타데이터와 좌표계 지원',
     'Character-set conversion': '문자 집합 변환',
-    'High-performance JPEG codec': '고성능 JPEG 코덱',
+    'JPEG image codec': 'JPEG 이미지 코덱',
     'Limited-error raster compression': '오차 제한 래스터 압축',
     'TLS and cryptographic primitives': 'TLS와 암호화 기본 요소',
     'Coordinate reference-system transformations': '좌표 참조 시스템 변환',

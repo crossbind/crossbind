@@ -2,32 +2,64 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-    createStatement, DEFAULT_QUERY, insertStatement, MAIN_AFTER, MAIN_BEFORE, TABLE, toTable, withoutCommentLines,
+    CATALOG_QUERY, openCatalog, queryCatalog, toTable,
 } from '../src/live/sqlite.js';
 import { SAMPLE_LIST } from '../../tooling/learn/src/sampleList.js';
 import { CATEGORY_LABELS, PORTS } from '../src/ports/catalog.js';
+import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 
 const sampleFile = (name) => readFileSync(new URL(`../../tooling/learn/src/samples/sqlite/${name}`, import.meta.url), 'utf8');
+const section = () => readFileSync(new URL('../src/sections/Libraries.jsx', import.meta.url), 'utf8');
 
-test("the home page shows every line of the demo's database.h but its comments", () => {
-    const real = readFileSync(new URL('../demos/panel-sqlite/src/native/database.h', import.meta.url), 'utf8');
-    const code = real.split('\n').filter((line) => !line.trim().startsWith('//'));
+// The names main.js imports from the port's header: the prebuilt module binds those and no others.
+const sampleImports = () => {
+    const [, names] = sampleFile('main.js').match(/import \{([^}]*)\} from '@crossbind\/port-sqlite3\/sqlite3\.h';/);
+    return names.split(',').map((name) => name.trim()).filter(Boolean);
+};
 
-    assert.equal(withoutCommentLines(real), code.join('\n'));
-    assert.match(withoutCommentLines(real), /sqlite3_open\(/);
+test("the home page's code prepares the query the live run prepares and imports only what the sample's module binds", () => {
+    const page = section();
+    const [, names] = page.match(/import \{([^}]*)\} from '@crossbind\/port-sqlite3\/sqlite3\.h';/);
+    const imported = names.split(',').map((name) => name.trim()).filter(Boolean);
+
+    assert.ok(page.includes('sqlite3_prepare_v2(db, \\`${CATALOG_QUERY}\\`, -1, slot, null);'));
+    assert.deepEqual(imported.filter((name) => !sampleImports().includes(name)), []);
+    assert.match(page, /const DEMO_ID = 'sample-sqlite';/);
+    assert.ok(DEMOS.some(({ id, kind }) => id === 'sample-sqlite' && kind === 'sample'));
 });
 
-test('the page imports that header itself, so the code it shows cannot drift from the demo', () => {
-    const page = readFileSync(new URL('../src/sections/LibraryDemo.jsx', import.meta.url), 'utf8');
+test("the home page's code is a React component that shows the table, where the sample logs to the playground's console", () => {
+    const page = section();
+    const start = page.indexOf('const portApp = ');
+    const code = page.slice(start, page.indexOf('}`;', start));
 
-    assert.ok(page.includes("from '../../demos/panel-sqlite/src/native/database.h?raw';"));
+    assert.doesNotMatch(code, /console\.log|\bshow\(|document\./);
+    assert.match(code, /export default function App\(\)/);
+    assert.match(code, /<table>[\s\S]*rows\.map/);
+    assert.match(sampleFile('main.js'), /console\.log/);
 });
 
-test("the playground's SQLite sample runs the home page's database.h, and its main.js opens with the one the home page shows", () => {
-    const demo = readFileSync(new URL('../demos/panel-sqlite/src/native/database.h', import.meta.url), 'utf8');
+test("the sample calls the port's own header from JavaScript, with no C++ of its own", () => {
+    assert.ok(sampleImports().includes('sqlite3_open'));
+    assert.throws(() => sampleFile('native/database.h'), { code: 'ENOENT' });
+});
 
-    assert.equal(withoutCommentLines(sampleFile('native/database.h')), withoutCommentLines(demo));
-    assert.ok(sampleFile('main.js').startsWith(`${MAIN_BEFORE}\n${DEFAULT_QUERY}\n${MAIN_AFTER}\n`));
+test('the query the home page runs is the one the sample prepares', () => {
+    assert.ok(sampleFile('main.js').includes(`sqlite3_prepare_v2(db, \`${CATALOG_QUERY}\`, -1, slot, null)`));
+});
+
+test("every call the home page makes on the module is one the sample imports, so the sample's module binds it", async () => {
+    const used = new Set();
+    const native = new Proxy({}, {
+        get: (target, name) => {
+            used.add(name);
+            return async () => (name === 'readCString' ? '[]' : 0);
+        },
+    });
+
+    await queryCatalog(native, await openCatalog(native, 'create table libraries (name text, category text);'));
+
+    assert.deepEqual([...used].filter((name) => !sampleImports().includes(name)), []);
 });
 
 test("the sample's catalog.js holds the catalog's libraries and categories in the home page's order, so its query prints the same rows", () => {
@@ -38,7 +70,7 @@ test("the sample's catalog.js holds the catalog's libraries and categories in th
 });
 
 test('Try in Playground, a text link across the row from Run, opens that sample with the SQLite port; phones leave it out', () => {
-    const page = readFileSync(new URL('../src/sections/LibraryDemo.jsx', import.meta.url), 'utf8');
+    const page = section();
     const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 
     assert.ok(SAMPLE_LIST.some(({ id, packages }) => id === 'sqlite' && packages.includes('port:sqlite3')));
@@ -48,48 +80,15 @@ test('Try in Playground, a text link across the row from Run, opens that sample 
     assert.match(css, /@media \(max-width: 860px\) \{[^@]*\.demo-try \{\s*display: none !important;/);
 });
 
-test("the demo's code wraps a long line rather than scrolling sideways", () => {
-    const page = readFileSync(new URL('../src/sections/LibraryDemo.jsx', import.meta.url), 'utf8');
+test("a home section's code wraps a long line rather than scrolling sideways", () => {
+    const page = readFileSync(new URL('../src/components/PromptShowcase.jsx', import.meta.url), 'utf8');
+    const turbo = readFileSync(new URL('../src/components/turbo.jsx', import.meta.url), 'utf8');
+    const start = turbo.indexOf('export function WrappedCode');
+    const wrapped = turbo.slice(start, turbo.indexOf('\nexport ', start + 1));
 
-    assert.match(page, /whiteSpace: 'pre-wrap'/);
+    assert.match(page, /<WrappedCode code=/);
+    assert.match(wrapped, /whiteSpace: 'pre-wrap'/);
     assert.doesNotMatch(page, /whiteSpace: 'pre'(?!-)/);
-});
-
-test('the main.js the home page shows imports that header and hands the visitor\'s query to db.query', () => {
-    assert.match(MAIN_BEFORE, /^import \{ initNative, Database \} from '\.\/native\/database\.h';$/m);
-    assert.match(MAIN_BEFORE, /^import \{ catalogAsSql \} from '\.\/catalog\.js';$/m);
-    assert.match(MAIN_BEFORE, /const db = await new Database\(\);/);
-    assert.match(MAIN_BEFORE, /await db\.query\(`$/);
-    assert.equal(MAIN_AFTER, '`);');
-});
-
-const port = (overrides) => ({
-    name: 'GDAL',
-    nativeVersion: '3.13.3',
-    category: 'geo',
-    license: 'MIT',
-    targets: [
-        { target: 'wasm', published: '2.0.0-beta.56' },
-        { target: 'standalone-wasi', published: '2.0.0-beta.56' },
-        { target: 'ios', published: null },
-    ],
-    ...overrides,
-});
-
-test('creates the table the default query reads', () => {
-    assert.match(createStatement(), /^create table libraries \(/);
-    assert.ok(DEFAULT_QUERY.includes(`from ${TABLE}`));
-});
-
-test('counts only published library targets, leaving command packages out', () => {
-    assert.ok(insertStatement([port()]).endsWith("('GDAL', '3.13.3', 'Geospatial', 'MIT', 1);"));
-});
-
-test('escapes a quote in a library name so the statement stays one row', () => {
-    const statement = insertStatement([port({ name: "O'Brien" })]);
-
-    assert.ok(statement.includes("('O''Brien', '3.13.3'"));
-    assert.equal(statement.split('), (').length, 1);
 });
 
 test('keeps the column order the query asked for and blanks a null', () => {

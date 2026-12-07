@@ -81,6 +81,7 @@ worker.
 | allocate (memory) | 配置：「為它配置的記憶體」 |
 | amplification (XML entities) | 放大：放大上限 |
 | app | 應用程式；a store's name as it is: App Store |
+| App Review, TestFlight | as Apple names them: 「通過 App Review 後」，「透過 TestFlight」 |
 | archive (a static library) | 封存檔：「連結整個封存檔」 |
 | archive (zip, tar.gz) | 壓縮檔 |
 | area of use (a CRS's) | 適用範圍 |
@@ -289,7 +290,7 @@ worker.
 | progressive, baseline (JPEG) | 漸進式，基線 |
 | projection, projected CRS | 投影，投影座標系統 |
 | promise | Promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: 「閱讀 {url} 上的說明，並依照說明把 crossbind 加入這個專案。」；the page around it keeps 你 |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: 「閱讀 {url} 上的說明，並依照說明把 crossbind 加入這個專案。」；the page around it keeps 你; the word itself: 提示詞 |
 | property (JavaScript) | 屬性 |
 | proxy (object) | 代理物件 |
 | public (a package's headers or API) | 公開：「公開標頭檔」；public and private stay as C++ keywords for members |
@@ -322,6 +323,7 @@ worker.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | 範例；the Samples menu reads 範例 |
 | sandbox | 沙箱；App Sandbox as Apple names it |
+| SBOM | SBOM |
 | scaffolder (create-crossbind) | 專案產生器 |
 | scope (OAuth) | 範圍 |
 | screenshot | 螢幕截圖 |
@@ -404,6 +406,7 @@ worker.
 | warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 擔保 |
 | watch (a bundler's) | 監看 |
+| webview (the system's) | webview：「系統的 webview」 |
 | well-formed (XML) | 格式正確 |
 | workaround | 因應做法 |
 | worker, worker mode | worker，worker 模式 |

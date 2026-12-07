@@ -86,6 +86,7 @@ log, string, wrapper.
 | agent (coding) | agente de programação; agente |
 | amplification (XML entities) | amplificação: limite de amplificação |
 | app | app (m), apps: "o app", "um app de desktop", as Apple and Google write it |
+| App Review, TestFlight | as Apple names them: "depois do App Review", "pelo TestFlight" |
 | area of use (a CRS's) | área de uso |
 | array | array (m): "um array de JavaScript" |
 | as is (a license's) | “NO ESTADO EM QUE SE ENCONTRA”, as Brazilian licenses write it |
@@ -212,6 +213,7 @@ log, string, wrapper.
 | none (a value) | nenhum |
 | northing | coordenada norte |
 | notarize (Apple) | notarizar |
+| notices (the license texts an app carries) | avisos: "os avisos de licença" |
 | optional (`std::optional`) | valor opcional; in a sample's title, optional: "Erros e optional" |
 | out-parameter | parâmetro de saída |
 | output (a run's) | saída |
@@ -241,7 +243,7 @@ log, string, wrapper.
 | progressive, baseline (JPEG) | progressivo, sequencial (baseline) |
 | projection, projected CRS | projeção, CRS projetado |
 | promise | promise (f): "uma promise" |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in você as the page is: "Leia as instruções em {url} e siga-as para adicionar o crossbind a este projeto." |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in você as the page is: "Leia as instruções em {url} e siga-as para adicionar o crossbind a este projeto."; the word itself: prompts (m), Prompts as a label |
 | publish (to an app store) | publicar: "Publicar em lojas de apps"; enviar right after a publicar, as on the hero |
 | public (a package's headers or API) | público; public and private stay as C++ keywords for members |
 | publisher (a store's extension) | publicador |
@@ -264,6 +266,7 @@ log, string, wrapper.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | exemplo; the Samples menu reads Exemplos |
 | sandbox | sandbox (m); App Sandbox as Apple names it |
+| SBOM | SBOM (m): "um SBOM" |
 | scaffold, scaffolder | gerar, gerador |
 | secret (CI) | segredo, as GitHub's Portuguese docs write it |
 | second (a run's time) | s, the SI symbol: "Tempo 1,2 s" |

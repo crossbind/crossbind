@@ -169,7 +169,7 @@
       "name": "jpegturbo",
       "npm": "@crossbind/port-jpegturbo",
       "category": "image",
-      "summary": "High-performance JPEG codec",
+      "summary": "JPEG image codec",
       "nativeVersion": "3.2.1",
       "license": "IJG AND BSD-3-Clause AND Zlib",
       "homepage": "https://crossbind.dev/ports/jpegturbo/",

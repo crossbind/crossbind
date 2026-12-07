@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'ジオメトリの述語と空間演算',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF のメタデータと座標系のサポート',
     'Character-set conversion': '文字セットの変換',
-    'High-performance JPEG codec': '高性能な JPEG コーデック',
+    'JPEG image codec': 'JPEG 画像コーデック',
     'Limited-error raster compression': '誤差を制限したラスター圧縮',
     'TLS and cryptographic primitives': 'TLS と暗号プリミティブ',
     'Coordinate reference-system transformations': '座標参照系の変換',

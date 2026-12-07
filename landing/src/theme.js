@@ -54,6 +54,9 @@ function lightTokens() {
         // Syntax colours are fixed like a real editor; only the number colour tracks the brand.
         codeBg: '#f6f8fa',
         codeSurface: '#eff2f5',
+        // The home page's every second section, and a code window on it, which would vanish into its own shade.
+        band: '#f6f8fa',
+        codeBgOnBand: '#ffffff',
         codeText: '#1a1a1a',
         codeMuted: '#636c76',
         warn: '#9a3412',
@@ -93,6 +96,8 @@ function darkTokens() {
         pillBg: 'rgba(255,255,255,0.04)',
         pillBorder: 'rgba(255,255,255,0.07)',
         codeBg: '#282a36',
+        band: '#1b1e25',
+        codeBgOnBand: '#282a36',
         codeSurface: 'rgba(255,255,255,0.03)',
         codeText: '#e7ebf3',
         codeMuted: '#9aa3b5',

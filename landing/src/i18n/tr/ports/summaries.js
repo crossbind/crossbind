@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'Geometri ilişkileri ve uzamsal işlemler',
     'GeoTIFF metadata and coordinate-system support': 'GeoTIFF üst verisi ve koordinat sistemi desteği',
     'Character-set conversion': 'Karakter kümesi dönüşümü',
-    'High-performance JPEG codec': "Yüksek başarımlı JPEG codec'i",
+    'JPEG image codec': "JPEG görüntü codec'i",
     'Limited-error raster compression': 'Sınırlı hatalı raster sıkıştırma',
     'TLS and cryptographic primitives': 'TLS ve kriptografik temel işlevler',
     'Coordinate reference-system transformations': 'Koordinat referans sistemi dönüşümleri',

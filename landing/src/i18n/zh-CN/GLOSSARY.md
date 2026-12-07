@@ -63,6 +63,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | agent (coding) | 编程智能体；智能体 |
 | amplification (XML entities) | 放大：放大上限 |
 | app | 应用 |
+| App Review, TestFlight | as Apple names them: “通过 App Review 后”，“通过 TestFlight” |
 | area of use (a CRS's) | 适用范围 |
 | as is (a license's) | 按“原样”：“本软件按‘原样’提供” |
 | attack names (billion laughs, quadratic blowup) | as written: “billion laughs 攻击” |
@@ -161,6 +162,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | namespace (XML) | 命名空间 |
 | native | 原生 |
 | notarize (Apple) | 公证 |
+| notices (the license texts an app carries) | 许可声明 |
 | optional (`std::optional`) | 可选值；in a sample's title, optional: “错误与 optional” |
 | out-parameter | 输出参数 |
 | output (a run's) | 输出 |
@@ -185,7 +187,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | progressive, baseline (JPEG) | 渐进式，基线 |
 | projection, projected CRS | 投影，投影坐标系 |
 | promise | Promise |
-| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: “阅读并按照 {url} 上的说明，把 crossbind 添加到这个项目中。”; the page around it keeps 你 |
+| prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: “阅读并按照 {url} 上的说明，把 crossbind 添加到这个项目中。”; the page around it keeps 你; the word itself: 提示词 |
 | publish (to an app store) | 上架：“上架应用商店”；发布 for the rest (npm, a release) |
 | public (a package's headers or API) | 公开：“公开头文件”；public and private stay as C++ keywords for members |
 | recipe | 配方 |
@@ -204,6 +206,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | 示例; the Samples menu reads 示例 |
 | sandbox | 沙盒；App Sandbox as Apple names it |
+| SBOM | SBOM |
 | secret (CI) | secret |
 | second (a run's time) | 秒：“用时 1.2 秒” |
 | self-signed | 自签名 |
@@ -252,6 +255,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | viewshed | 可视域 |
 | warning; problem (what a check finds) | 警告；问题（VS Code） |
 | warranty | 担保 |
+| webview (the system's) | webview：“系统的 webview” |
 | well-formed (XML) | 格式良好 |
 | worker, worker mode | worker，worker 模式 |
 | workflow, job (GitHub Actions) | 工作流，作业 |

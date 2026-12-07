@@ -5,13 +5,13 @@ export default function Showcase({ tokens }) {
     const { t, href } = useI18n();
 
     return (
-        <section style={{ padding: '40px var(--content-x) 80px' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px 16px', marginBottom: 24 }}>
-                <h2 style={{ fontSize: 36, margin: 0, fontWeight: 600, letterSpacing: -1, color: tokens.text }}>
-                    {t('Drop in prebuilt C and C++ libraries.')}
+        <section style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 32, textAlign: 'center' }}>
+                <h2 style={{ fontSize: 'clamp(36px, 9vw, 42px)', margin: 0, fontWeight: 600, letterSpacing: -1, color: tokens.text }}>
+                    {t('{count} C and C++ libraries, prebuilt for every platform.', { count: SHOWCASE_COUNT })}
                 </h2>
                 <a href={href(LIBRARIES_URL)} className="tap-target" style={{ color: tokens.accentText, fontSize: 14 }}>
-                    {t('All {count} libraries →', { count: SHOWCASE_COUNT })}
+                    {t('Library pages →')}
                 </a>
             </div>
 
@@ -20,7 +20,7 @@ export default function Showcase({ tokens }) {
                     <li key={item.name}>
                         <a href={href(item.href)} className="showcase-item">
                             <span style={{ fontSize: 15, fontWeight: 600, color: tokens.text }}>{item.name}</span>
-                            <span style={{ fontSize: 13.5, lineHeight: 1.5, color: tokens.textDim }}>{t(item.desc)}</span>
+                            <span className="showcase-desc" style={{ fontSize: 13.5, lineHeight: 1.5, color: tokens.textDim }}>{t(item.desc)}</span>
                         </a>
                     </li>
                 ))}

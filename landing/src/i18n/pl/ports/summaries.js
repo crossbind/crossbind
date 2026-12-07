@@ -6,7 +6,7 @@ export default {
     'Geometry predicates and spatial operations': 'Predykaty geometryczne i operacje przestrzenne',
     'GeoTIFF metadata and coordinate-system support': 'Metadane GeoTIFF i obsługa układów współrzędnych',
     'Character-set conversion': 'Konwersja zestawów znaków',
-    'High-performance JPEG codec': 'Wydajny kodek JPEG',
+    'JPEG image codec': 'Kodek obrazów JPEG',
     'Limited-error raster compression': 'Kompresja rastrów z ograniczonym błędem',
     'TLS and cryptographic primitives': 'TLS i prymitywy kryptograficzne',
     'Coordinate reference-system transformations': 'Transformacje układów współrzędnych',

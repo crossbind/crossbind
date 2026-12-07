@@ -97,6 +97,7 @@ as it is, in Vietnamese word order.
 | agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
 | amplification (XML entities) | khuếch đại: "giới hạn khuếch đại" |
 | app | ứng dụng (Microsoft, Vue) |
+| App Review, TestFlight | as Apple names them: "sau App Review", "qua TestFlight" |
 | app store | cửa hàng ứng dụng; a store by its name: App Store, Google Play, Microsoft Store |
 | area of use (a CRS's) | phạm vi sử dụng |
 | as is (a license's) | “nguyên trạng”: "ĐƯỢC CUNG CẤP “NGUYÊN TRẠNG”" |
@@ -210,6 +211,7 @@ as it is, in Vietnamese word order.
 | namespace (XML) | namespace |
 | native | native (Vue): "thư viện native", "code native" |
 | notarize (Apple) | notarize: "notarize ứng dụng" |
+| notices (the license texts an app carries) | thông báo giấy phép |
 | open source | mã nguồn mở |
 | optional (`std::optional`) | `std::optional`, as written |
 | out-parameter | tham số đầu ra (out-parameter) |
@@ -238,7 +240,7 @@ as it is, in Vietnamese word order.
 | project | dự án (Vue) |
 | projection, projected CRS | phép chiếu, hệ tọa độ phẳng (projected CRS) |
 | promise | promise |
-| prompt (the line a reader pastes into their agent) | prompt; the prompt itself is a request to the agent that starts with its verb |
+| prompt (the line a reader pastes into their agent) | prompt; the prompt itself is a request to the agent that starts with its verb; the word itself: prompt |
 | publish (to an app store) | phát hành: "phát hành lên App Store" |
 | public (a package's headers or API) | public: "header public", "API public" |
 | recipe | recipe |
@@ -257,6 +259,7 @@ as it is, in Vietnamese word order.
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | ví dụ |
 | sandbox | sandbox; App Sandbox as Apple names it |
+| SBOM | SBOM: "một SBOM" |
 | secret (CI) | secret |
 | second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
 | self-signed | tự ký |
@@ -310,6 +313,7 @@ as it is, in Vietnamese word order.
 | viewshed | vùng nhìn thấy (viewshed) |
 | warning; problem (what a check finds) | cảnh báo; vấn đề (Android Developers) |
 | warranty | bảo đảm |
+| webview (the system's) | webview: "webview của hệ thống" |
 | well-formed (XML) | đúng cú pháp (well-formed) |
 | worker, worker mode | worker, chế độ worker |
 | workflow, job (GitHub Actions) | workflow, job |

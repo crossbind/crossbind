@@ -241,10 +241,10 @@ export default function PlatformMap({ tokens }) {
     const { title, lede, sources, core, outputs } = PLATFORM_MAP;
 
     return (
-        <section style={{ padding: '80px var(--content-x) 80px' }}>
-            <div style={{ marginBottom: 32 }}>
-                <h2 style={{ fontSize: 36, margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{t(title)}</h2>
-                <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: 0, maxWidth: 640 }}>{t(lede)}</p>
+        <section style={{ padding: 'clamp(80px, 8.5vw, 120px) var(--content-x)' }}>
+            <div style={{ marginBottom: 44, textAlign: 'center' }}>
+                <h2 style={{ fontSize: 'clamp(36px, 9vw, 42px)', margin: '0 0 12px', fontWeight: 600, letterSpacing: -1, color: tokens.text }}>{t(title)}</h2>
+                <p style={{ fontSize: 16, lineHeight: 1.6, color: tokens.textDim, margin: '0 auto', maxWidth: 640 }}>{t(lede)}</p>
             </div>
 
             <PlatformFlow tokens={tokens} />
