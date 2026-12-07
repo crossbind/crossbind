@@ -161,7 +161,7 @@ export default function Licenses({ tokens }) {
         <PromptShowcase
             tokens={tokens}
             id="licenses"
-            title={msg('Know what your app carries.')}
+            title={msg('Know what your app carries')}
             lede={msg('crossbind lists every library your app links, with its version, its license and its source: for the app\'s own licenses screen, the notices you ship and an SBOM.')}
             prompts={[
                 {

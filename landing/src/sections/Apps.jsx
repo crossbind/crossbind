@@ -91,7 +91,7 @@ export default function Apps({ tokens }) {
         <PromptShowcase
             tokens={tokens}
             id="apps"
-            title={msg('Your web app, as a desktop and mobile app.')}
+            title={msg('Your web app, as a desktop and mobile app')}
             lede={msg('The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.')}
             prompts={[
                 {

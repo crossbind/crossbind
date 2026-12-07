@@ -85,7 +85,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Aplikasi crossbind, addon Node-API di Electron, atau program maupun pustaka untuk macOS, Linux, dan Windows',
     'A command or a library for WASI 0.3': 'Perintah atau pustaka untuk WASI 0.3',
-    'From native source to every runtime.': 'Dari kode sumber native ke setiap runtime.',
+    'From native source to every runtime': 'Dari kode sumber native ke setiap runtime',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind mengambil C++ dan Rust dari mana pun asalnya, membangunnya untuk setiap target, lalu memberikan kepada setiap platform format yang dimuatnya.',
     'YOUR SOURCES': 'SUMBER ANDA',
@@ -121,13 +121,13 @@ export default {
     'Prebuilt per platform': 'Siap pakai per platform',
     Prompts: 'Prompt',
     'or by hand:': 'atau secara manual:',
-    'C++ and Rust in the project you have.': 'C++ dan Rust di proyek yang sudah Anda miliki.',
+    'C++ and Rust in the project you have': 'C++ dan Rust di proyek yang sudah Anda miliki',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         'Tambahkan crossbind() ke konfigurasi alat build Anda, lalu impor file header C++ atau file Rust: crossbind menulis binding beserta tipe TypeScript-nya, dan membangun ulang setiap kali Anda menyimpan.',
     'Use my C++ code in my React app.': 'Gunakan kode C++ saya di aplikasi React saya.',
     'Use Rust in my JavaScript project.': 'Gunakan Rust di proyek JavaScript saya.',
     'Build tool': 'Alat build',
-    'C, C++ and Rust libraries, as modules.': 'Pustaka C, C++, dan Rust, sebagai modul.',
+    'C, C++ and Rust libraries, as modules': 'Pustaka C, C++, dan Rust, sebagai modul',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'Impor port crossbind, crate dari crates.io, atau paket dari ConanCenter seperti modul lainnya. Port sudah siap pakai; crate dan paket dibangun dengan toolchain crossbind pada build pertama Anda.',
     'Add SQLite to my app, so it works offline.': 'Tambahkan SQLite ke aplikasi saya agar bisa berjalan offline.',
@@ -139,12 +139,12 @@ export default {
     'Running…': 'Menjalankan…',
     Run: 'Jalankan',
     'Try in Playground →': 'Coba di Playground →',
-    'Your web app, as a desktop and mobile app.': 'Aplikasi web Anda, sebagai aplikasi desktop dan seluler.',
+    'Your web app, as a desktop and mobile app': 'Aplikasi web Anda, sebagai aplikasi desktop dan seluler',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'Halaman berjalan di webview sistem, tanpa Node.js atau mesin browser sendiri; C++ dan Rust Anda berjalan secara native di dalam aplikasi.',
     'Turn this web app into a desktop and mobile app.': 'Ubah aplikasi web ini menjadi aplikasi desktop dan seluler.',
     'Add a File menu that opens a SQLite database.': 'Tambahkan menu File yang membuka database SQLite.',
-    'Upload to testers, release to everyone.': 'Unggah ke penguji, rilis ke semua orang.',
+    'Upload to testers, release to everyone': 'Unggah ke penguji, rilis ke semua orang',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind membangun setiap aplikasi dan menyerahkannya ke App Store Connect, Google Play, Microsoft Store, atau GitHub Releases, bersama listingan toko yang Anda simpan di proyek. Aplikasi desktop memperbarui dirinya sendiri, dengan pembaruan yang Anda tanda tangani.',
     'Put my web app on the App Store and Google Play.': 'Terbitkan aplikasi web saya di App Store dan Google Play.',
@@ -159,7 +159,7 @@ export default {
     'This page: its title, description, screenshots and changelog':
         'Halaman ini: judul, deskripsi, cuplikan layar, dan catatan rilis',
     'GitHub release': 'GitHub Release',
-    'Know what your app carries.': 'Ketahui apa yang dibawa aplikasi Anda.',
+    'Know what your app carries': 'Ketahui apa yang dibawa aplikasi Anda',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind mencantumkan setiap pustaka yang ditautkan aplikasi Anda, beserta versi, lisensi, dan sumbernya: untuk layar lisensi aplikasi itu sendiri, pemberitahuan yang Anda sertakan, dan SBOM.',
     'Add an open-source licenses screen to my app.': 'Tambahkan layar lisensi sumber terbuka ke aplikasi saya.',
@@ -183,8 +183,8 @@ export default {
     '{version}: yes': '{version}: ya',
     '{version}: no': '{version}: tidak',
     '{size} bytes compress to at most {bound} bytes.': '{size} byte terkompresi menjadi paling banyak {bound} byte.',
-    '{count} C and C++ libraries, prebuilt for every platform.':
-        '{count} pustaka C dan C++, siap pakai untuk setiap platform.',
+    '{count} C and C++ libraries, prebuilt for every platform':
+        '{count} pustaka C dan C++, siap pakai untuk setiap platform',
     'Library pages →': 'Halaman pustaka →',
     'Loading the prebuilt module…': 'Memuat modul siap pakai…',
     'Compiling on the playground server…': 'Mengompilasi di server playground…',

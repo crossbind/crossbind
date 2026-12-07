@@ -86,7 +86,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'Eine crossbind-App, ein Node-API-Add-on in Electron, eine ausführbare Datei oder eine Bibliothek für macOS, Linux und Windows',
     'A command or a library for WASI 0.3': 'Ein Befehl oder eine Bibliothek für WASI 0.3',
-    'From native source to every runtime.': 'Vom nativen Quellcode in jede Umgebung.',
+    'From native source to every runtime': 'Vom nativen Quellcode in jede Umgebung',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind holt C++ und Rust von dort, wo sie liegen, baut sie für jedes Ziel und gibt jeder Plattform das Format, das sie lädt.',
     'YOUR SOURCES': 'DEINE QUELLEN',
@@ -122,13 +122,13 @@ export default {
     'Prebuilt per platform': 'Vorkompiliert je Plattform',
     Prompts: 'Prompts',
     'or by hand:': 'oder von Hand:',
-    'C++ and Rust in the project you have.': 'C++ und Rust in deinem bestehenden Projekt.',
+    'C++ and Rust in the project you have': 'C++ und Rust in deinem bestehenden Projekt',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         'Füge crossbind() zur Konfiguration deines Build-Tools hinzu und importiere dann eine C++-Header-Datei oder eine Rust-Datei: crossbind schreibt die Bindings und ihre TypeScript-Typen und baut beim Speichern neu.',
     'Use my C++ code in my React app.': 'Nutze meinen C++-Code in meiner React-App.',
     'Use Rust in my JavaScript project.': 'Nutze Rust in meinem JavaScript-Projekt.',
     'Build tool': 'Build-Tool',
-    'C, C++ and Rust libraries, as modules.': 'C-, C++- und Rust-Bibliotheken als Module.',
+    'C, C++ and Rust libraries, as modules': 'C-, C++- und Rust-Bibliotheken als Module',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'Importiere einen crossbind-Port, ein Crate von crates.io oder ein Paket von ConanCenter wie jedes Modul. Ports kommen vorkompiliert; Crates und Pakete baut crossbind bei deinem ersten Build mit seinen Toolchains.',
     'Add SQLite to my app, so it works offline.': 'Füge meiner App SQLite hinzu, damit sie offline funktioniert.',
@@ -140,12 +140,12 @@ export default {
     'Running…': 'Läuft…',
     Run: 'Ausführen',
     'Try in Playground →': 'Im Playground ausprobieren →',
-    'Your web app, as a desktop and mobile app.': 'Deine Web-App als Desktop- und Mobil-App.',
+    'Your web app, as a desktop and mobile app': 'Deine Web-App als Desktop- und Mobil-App',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'Die Seite läuft in der Webview des Systems, ohne eigenes Node.js und ohne eigene Browser-Engine; dein C++ und Rust laufen nativ in der App.',
     'Turn this web app into a desktop and mobile app.': 'Mach aus dieser Web-App eine Desktop- und Mobil-App.',
     'Add a File menu that opens a SQLite database.': 'Füge ein „Ablage“-Menü hinzu, das eine SQLite-Datenbank öffnet.',
-    'Upload to testers, release to everyone.': 'An die Testgruppe hochladen, für alle veröffentlichen.',
+    'Upload to testers, release to everyone': 'An die Testgruppe hochladen, für alle veröffentlichen',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind baut jede App und übergibt sie mit dem Store-Eintrag aus deinem Projekt an App Store Connect, Google Play, den Microsoft Store oder GitHub Releases. Desktop-Apps aktualisieren sich selbst, mit Updates, die du signierst.',
     'Put my web app on the App Store and Google Play.': 'Bring meine Web-App in den App Store und zu Google Play.',
@@ -160,7 +160,7 @@ export default {
     'This page: its title, description, screenshots and changelog':
         'Diese Seite: Titel, Beschreibung, Screenshots und Versionshinweise',
     'GitHub release': 'GitHub-Release',
-    'Know what your app carries.': 'Wisse, was in deiner App steckt.',
+    'Know what your app carries': 'Wisse, was in deiner App steckt',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind listet jede Bibliothek, die deine App linkt, mit Version, Lizenz und Quelle: für den Lizenzbildschirm der App, die Lizenzhinweise, die du mitlieferst, und eine SBOM.',
     'Add an open-source licenses screen to my app.': 'Füge meiner App einen Bildschirm mit Open-Source-Lizenzen hinzu.',
@@ -184,8 +184,8 @@ export default {
     '{version}: yes': '{version}: ja',
     '{version}: no': '{version}: nein',
     '{size} bytes compress to at most {bound} bytes.': '{size} Bytes werden auf höchstens {bound} Bytes komprimiert.',
-    '{count} C and C++ libraries, prebuilt for every platform.':
-        '{count} C- und C++-Bibliotheken, vorkompiliert für jede Plattform.',
+    '{count} C and C++ libraries, prebuilt for every platform':
+        '{count} C- und C++-Bibliotheken, vorkompiliert für jede Plattform',
     'Library pages →': 'Bibliotheksseiten →',
     'Loading the prebuilt module…': 'Das vorkompilierte Modul wird geladen…',
     'Compiling on the playground server…': 'Wird auf dem Playground-Server kompiliert…',

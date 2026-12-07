@@ -83,7 +83,7 @@ export default {
     'A crossbind app, a Node-API addon in Electron, or an executable or a library for macOS, Linux and Windows':
         'crossbind アプリ、Electron の Node-API アドオン、または macOS、Linux、Windows 向けの実行可能ファイルやライブラリ',
     'A command or a library for WASI 0.3': 'WASI 0.3 向けのコマンドまたはライブラリ',
-    'From native source to every runtime.': 'ネイティブのソースから、あらゆる実行環境へ。',
+    'From native source to every runtime': 'ネイティブのソースから、あらゆる実行環境へ',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind は C++ と Rust をどこにあっても取り込み、ターゲットごとにビルドして、各プラットフォームが読み込む形で届けます。',
     'YOUR SOURCES': 'ソース',
@@ -119,13 +119,13 @@ export default {
     'Prebuilt per platform': 'プラットフォームごとにビルド済み',
     Prompts: 'プロンプト',
     'or by hand:': 'または手作業で：',
-    'C++ and Rust in the project you have.': '既存のプロジェクトで C++ と Rust を。',
+    'C++ and Rust in the project you have': '既存のプロジェクトで C++ と Rust を',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         'ビルドツールの設定に crossbind() を追加し、C++ のヘッダーファイルか Rust のファイルをインポートします。crossbind がバインディングとその TypeScript の型を書き出し、保存するたびにビルドし直します。',
     'Use my C++ code in my React app.': '私の C++ コードを React アプリで使えるようにしてください。',
     'Use Rust in my JavaScript project.': '私の JavaScript プロジェクトで Rust を使えるようにしてください。',
     'Build tool': 'ビルドツール',
-    'C, C++ and Rust libraries, as modules.': 'C、C++、Rust のライブラリを、モジュールとして。',
+    'C, C++ and Rust libraries, as modules': 'C、C++、Rust のライブラリを、モジュールとして',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         'crossbind のポート、crates.io のクレート、ConanCenter のパッケージを、ほかのモジュールと同じようにインポートできます。ポートはビルド済みで届き、クレートとパッケージは最初のビルドで crossbind のツールチェーンによってビルドされます。',
     'Add SQLite to my app, so it works offline.': 'アプリに SQLite を追加して、オフラインでも動くようにしてください。',
@@ -137,12 +137,12 @@ export default {
     'Running…': '実行中…',
     Run: '実行',
     'Try in Playground →': 'プレイグラウンドで試す →',
-    'Your web app, as a desktop and mobile app.': 'Web アプリを、デスクトップアプリとモバイルアプリに。',
+    'Your web app, as a desktop and mobile app': 'Web アプリを、デスクトップアプリとモバイルアプリに',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'ページは独自の Node.js やブラウザエンジンを持たず、システムの WebView で動きます。C++ と Rust のコードはアプリの中でネイティブに動きます。',
     'Turn this web app into a desktop and mobile app.': 'この Web アプリをデスクトップアプリとモバイルアプリにしてください。',
     'Add a File menu that opens a SQLite database.': 'SQLite データベースを開く「ファイル」メニューを追加してください。',
-    'Upload to testers, release to everyone.': 'テスターにアップロードし、全員にリリース。',
+    'Upload to testers, release to everyone': 'テスターにアップロードし、全員にリリース',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind は各アプリをビルドし、プロジェクトで管理するストアページと一緒に、App Store Connect、Google Play、Microsoft Store、GitHub Releases のいずれかに届けます。デスクトップアプリは、署名したアップデートで自動的に更新されます。',
     'Put my web app on the App Store and Google Play.': '私の Web アプリを App Store と Google Play で公開してください。',
@@ -155,7 +155,7 @@ export default {
     'To everyone, a tenth of the users first': '全員へ、まずユーザーの 10 分の 1 に',
     'This page: its title, description, screenshots and changelog': 'このページ：タイトル、説明、スクリーンショット、変更履歴',
     'GitHub release': 'GitHub のリリース',
-    'Know what your app carries.': 'アプリに何が入っているかがわかります。',
+    'Know what your app carries': 'アプリに何が入っているかがわかります',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind は、アプリがリンクするすべてのライブラリを、バージョン、ライセンス、入手元とともに一覧にします。アプリ自身のライセンス画面、同梱するライセンス表示、SBOM のために。',
     'Add an open-source licenses screen to my app.': 'アプリにオープンソースライセンスの画面を追加してください。',
@@ -179,7 +179,7 @@ export default {
     '{version}: yes': '{version}：はい',
     '{version}: no': '{version}：いいえ',
     '{size} bytes compress to at most {bound} bytes.': '{size} バイトは最大 {bound} バイトに圧縮されます。',
-    '{count} C and C++ libraries, prebuilt for every platform.': 'すべてのプラットフォーム向けにビルド済みの C と C++ のライブラリ、{count} 個。',
+    '{count} C and C++ libraries, prebuilt for every platform': 'すべてのプラットフォーム向けにビルド済みの C と C++ のライブラリ、{count} 個',
     'Library pages →': 'ライブラリのページ →',
     'Loading the prebuilt module…': 'ビルド済みモジュールを読み込み中…',
     'Compiling on the playground server…': 'プレイグラウンドのサーバーでコンパイル中…',

@@ -314,7 +314,7 @@ export default function Libraries({ tokens }) {
         <PromptShowcase
             tokens={tokens}
             id="libraries"
-            title={msg('C, C++ and Rust libraries, as modules.')}
+            title={msg('C, C++ and Rust libraries, as modules')}
             lede={msg('Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind\'s toolchains on your first build.')}
             prompts={[
                 {

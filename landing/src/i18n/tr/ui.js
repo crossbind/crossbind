@@ -99,7 +99,7 @@ export default {
     'A command or a library for WASI 0.3': 'WASI 0.3 için bir komut ya da kütüphane',
 
     // The platform map
-    'From native source to every runtime.': 'Native kaynaktan her çalışma ortamına.',
+    'From native source to every runtime': 'Native kaynaktan her çalışma ortamına',
     'crossbind takes C++ and Rust from wherever they live, builds them for every target and hands each platform what it loads.':
         'crossbind, C++ ve Rust kodunu nerede duruyorsa oradan alır, her hedef için derler ve her platforma yükleyeceği biçimde teslim eder.',
     'YOUR SOURCES': 'KAYNAKLARINIZ',
@@ -140,7 +140,7 @@ export default {
     'or by hand:': 'ya da elle:',
 
     // C++ and Rust in the project you have
-    'C++ and Rust in the project you have.': 'Mevcut projenizde C++ ve Rust.',
+    'C++ and Rust in the project you have': 'Mevcut projenizde C++ ve Rust',
     "Add crossbind() to your build tool's config, then import a C++ header or a Rust file: crossbind writes the bindings and their TypeScript types, and rebuilds when you save.":
         "Derleme aracınızın yapılandırmasına crossbind() ekleyin, ardından bir C++ başlık dosyasını ya da bir Rust dosyasını içe aktarın: crossbind binding'leri ve TypeScript tiplerini yazar, kaydettiğinizde yeniden derler.",
     'Use my C++ code in my React app.': 'C++ kodumu React uygulamamda kullan.',
@@ -148,7 +148,7 @@ export default {
     'Build tool': 'Derleme aracı',
 
     // Libraries: a port, a crate and a ConanCenter package, the port's result the live SQLite demo
-    'C, C++ and Rust libraries, as modules.': 'C, C++ ve Rust kütüphaneleri, birer modül olarak.',
+    'C, C++ and Rust libraries, as modules': 'C, C++ ve Rust kütüphaneleri, birer modül olarak',
     "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
         "Bir crossbind portunu, crates.io'dan bir crate'i ya da ConanCenter'dan bir paketi herhangi bir modül gibi içe aktarın. Portlar hazır derlenmiş gelir; crate'ler ve paketler ise ilk derlemenizde crossbind'ın araç zincirleriyle derlenir.",
     'Add SQLite to my app, so it works offline.': 'Uygulamama SQLite ekle, çevrimdışı da çalışsın.',
@@ -162,14 +162,14 @@ export default {
     'Try in Playground →': 'Deneme alanında çalıştırın →',
 
     // Apps
-    'Your web app, as a desktop and mobile app.': 'Web uygulamanız, masaüstü ve mobil uygulama olarak.',
+    'Your web app, as a desktop and mobile app': 'Web uygulamanız, masaüstü ve mobil uygulama olarak',
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         "Sayfa, kendine ait bir Node.js ya da tarayıcı motoru olmadan sistemin webview'ında çalışır; C++ ve Rust kodunuz uygulamanın içinde native olarak çalışır.",
     'Turn this web app into a desktop and mobile app.': 'Bu web uygulamasını masaüstü ve mobil uygulamaya dönüştür.',
     'Add a File menu that opens a SQLite database.': 'SQLite veritabanı açan bir Dosya menüsü ekle.',
 
     // The app stores
-    'Upload to testers, release to everyone.': 'Test kullanıcılarına yükleyin, herkese yayınlayın.',
+    'Upload to testers, release to everyone': 'Test kullanıcılarına yükleyin, herkese yayınlayın',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         "crossbind her uygulamayı derler ve projenizde tuttuğunuz mağaza sayfasıyla birlikte App Store Connect'e, Google Play'e, Microsoft Store'a ya da GitHub Releases'a teslim eder. Masaüstü uygulamaları, imzaladığınız güncellemelerle kendini günceller.",
     'Put my web app on the App Store and Google Play.': "Web uygulamamı App Store'da ve Google Play'de yayınla.",
@@ -184,7 +184,7 @@ export default {
     'GitHub release': "GitHub release'i",
 
     // Licenses
-    'Know what your app carries.': 'Uygulamanızın ne taşıdığını bilin.',
+    'Know what your app carries': 'Uygulamanızın ne taşıdığını bilin',
     "crossbind lists every library your app links, with its version, its license and its source: for the app's own licenses screen, the notices you ship and an SBOM.":
         'crossbind, uygulamanızın bağladığı her kütüphaneyi sürümü, lisansı ve kaynağıyla listeler: uygulamanın kendi lisanslar ekranı, birlikte dağıttığınız bildirimler ve bir SBOM için.',
     'Add an open-source licenses screen to my app.': 'Uygulamama bir açık kaynak lisansları ekranı ekle.',
@@ -213,7 +213,7 @@ export default {
     '{size} bytes compress to at most {bound} bytes.': '{size} baytlık veri sıkıştırılınca en fazla {bound} bayt olur.',
 
     // Prebuilt libraries
-    '{count} C and C++ libraries, prebuilt for every platform.': '{count} C ve C++ kütüphanesi, her platform için hazır derlenmiş.',
+    '{count} C and C++ libraries, prebuilt for every platform': '{count} C ve C++ kütüphanesi, her platform için hazır derlenmiş',
     'Library pages →': 'Kütüphane sayfaları →',
 
     // The playground and the tutorial: the run controls and the console (src/playground/parts.jsx and @crossbind/learn's
