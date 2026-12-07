@@ -237,7 +237,7 @@ describe('publishing an iOS app on a terminal', () => {
         expect(store.archives[0].facts).toEqual({ id: 'dev.example.guided', team: TEAM.id });
         const said = printed.join('\n');
         expect(said).toContain('Xcode is signed in to no such team');
-        expect(said).toContain(`app({ icon }) names ${(process.platform === 'win32' ? path.win32 : path.posix).join(base, 'missing.png')}, which does not exist.`);
+        expect(said).toContain(`app({ icon }) names ${(hostPlatform.value === 'win32' ? path.win32 : path.posix).join(base, 'missing.png')}, which does not exist.`);
     });
 
     test("asks for Apple's reasons for what the archived app calls, writes them into app({ privacy }) and builds again", async () => {
