@@ -6,10 +6,14 @@ export const commands = [
     'wasmtime run --dir=. .crossbind/build/iconv-tool-wasi-wasm32-st-release.wasm UTF-8 CP932 orders.csv orders-sjis.csv',
     'wasmtime run --dir=. .crossbind/build/iconv-tool-wasi-wasm32-st-release.wasm CP932 UTF-8 orders-sjis.csv orders-copy.csv',
 ];
-export const expected = ({ iconv }) => [
-    `iconv ${iconv} UTF-8 -> CP932: orders.csv -> orders-sjis.csv, 141371 B read, 110693 B written`,
-    `iconv ${iconv} CP932 -> UTF-8: orders-sjis.csv -> orders-copy.csv, 110693 B read, 141371 B written`,
-];
+// _libiconv_version carries the major and minor version alone.
+export const expected = ({ iconv }) => {
+    const release = iconv.split('.').slice(0, 2).join('.');
+    return [
+        `iconv ${release} UTF-8 -> CP932: orders.csv -> orders-sjis.csv, 141371 B read, 110693 B written`,
+        `iconv ${release} CP932 -> UTF-8: orders-sjis.csv -> orders-copy.csv, 110693 B read, 141371 B written`,
+    ];
+};
 
 // The file the commands work on: 4,000 orders in UTF-8, the export a web app would hand to a
 // Japanese system that reads Windows Shift_JIS (CP932).
