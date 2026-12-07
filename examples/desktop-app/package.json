@@ -24,6 +24,7 @@
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/core-app-host": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"

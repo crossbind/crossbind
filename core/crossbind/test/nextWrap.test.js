@@ -54,8 +54,8 @@ function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
         workerModule: 'file:///crossbind/src/integration/api.js',
         ext: { header: ['h'], module: ['i'], source: ['cpp'] },
         packageEntries: () => [{ name: 'rusty', entry: upath.join(project, 'rusty', 'src', 'lib.rs') }],
-        languages: () => [{ name: 'rust', files: ['rs'], schemes: ['cargo'] }],
-        languageOf: (file) => (file.endsWith('.rs') ? 'rust' : null),
+        languages: () => [{ name: 'cpp', files: ['h', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] }],
+        languageOf: (file) => (file.endsWith('.rs') ? 'rust' : (/\.[hi]$/.test(file) && 'cpp') || null),
         appImports: () => appSourceImports(project),
         kindOf: (file) => (file.endsWith('.h') ? 'header' : null),
         // As crossbind answers a `cargo:` import of a crate crossbind.config.js does not declare.

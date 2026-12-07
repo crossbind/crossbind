@@ -26,7 +26,7 @@ vi.mock('../src/actions/target.js', () => ({
     getFilteredBuildTargets: (params, { buildType }) => [target(buildType)],
 }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
-vi.mock('../src/actions/createInterface.js', () => ({ default: vi.fn((header) => `${header}.i.cpp`) }));
+vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.i.cpp`) }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
 vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../src/actions/isSourceNewer.js', () => ({ default: () => false }));
@@ -36,7 +36,7 @@ vi.mock('../src/integration/getDependFilePath.js', () => ({ default: () => undef
 
 const { default: crossbind } = await import('../src/index.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
-const { default: createBridgeFile } = await import('../src/actions/createInterface.js');
+const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
 const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 let work;
 

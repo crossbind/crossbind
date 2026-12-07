@@ -12,13 +12,18 @@ import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
 import openssl from '@crossbind/port-openssl/crossbind.extension.js';
 import proj from '@crossbind/port-proj/crossbind.extension.js';
 import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-cloud-cloudflare-worker',
     },
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // The conformance kit's header lives in its own workspace package; the standalone
+        // build bridges every .h found on this list.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', '../conformance/native'] } }),
         expat(),
         iconv(),
         sqlite3(),
@@ -28,14 +33,9 @@ export default {
         embindRustDemo(),
         conformanceRust(),
     ],
-    // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
         output: 'dist',
-        // The conformance kit's header lives in its own workspace package; the standalone
-        // build bridges every .h found on this list.
-        header: ['src/native', '../conformance/native'],
     },
 };

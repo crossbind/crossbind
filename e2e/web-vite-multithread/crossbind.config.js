@@ -13,13 +13,18 @@ import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';
 import tiff from '@crossbind/port-tiff/crossbind.extension.js';
 import webp from '@crossbind/port-webp/crossbind.extension.js';
 import zlib from '@crossbind/port-zlib/crossbind.extension.js';
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-web-vite',
     },
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // The conformance kit's header lives in its own workspace package; listing its dir
+        // here feeds both SWIG's -I and the CMake HEADER_DIR pipe.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', '../conformance/native'] } }),
         curl(),
         embindRustDemo(),
         conformanceRust(),
@@ -36,14 +41,9 @@ export default {
         // webp(),
         // zlib(),
     ],
-    // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
-        // The conformance kit's header lives in its own workspace package; listing its dir
-        // here feeds both SWIG's -I and the CMake HEADER_DIR pipe.
-        header: ['src/native', '../conformance/native'],
     },
     target: {
         runtime: 'mt',

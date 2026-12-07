@@ -45,7 +45,8 @@
         "@crossbind/port-gdal-linux": "workspace:^",
         "@crossbind/port-gdal-linuxmusl": "workspace:^",
         "@crossbind/port-gdal-win32": "workspace:^",
-        "@crossbind/port-gdal": "workspace:^"
+        "@crossbind/port-gdal": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "gdal",

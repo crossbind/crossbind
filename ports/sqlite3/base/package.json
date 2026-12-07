@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "blessing",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "sqlite",
         "sqlite3",

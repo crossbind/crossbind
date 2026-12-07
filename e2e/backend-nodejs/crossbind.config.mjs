@@ -16,13 +16,20 @@ import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';
 import tiff from '@crossbind/port-tiff/crossbind.extension.js';
 import webp from '@crossbind/port-webp/crossbind.extension.js';
 import zlib from '@crossbind/port-zlib/crossbind.extension.js';
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-example-backend-nodejs-wasm',
     },
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // Standalone builds bridge every header on this list; the conformance kit's C++
+        // surface rides along from its own workspace package.
+        // The lib-source and lib-cmake templates are called from a header of this fixture's own:
+        // src/native is shared with fixtures that do not depend on them.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', 'src/templates', '../conformance/native'] } }),
         matrix(),
         libSource(),
         libCmake(),
@@ -42,16 +49,9 @@ export default {
         webp(),
         zlib(),
     ],
-    // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
-        // Standalone builds bridge every header on this list; the conformance kit's C++
-        // surface rides along from its own workspace package.
-        // The lib-source and lib-cmake templates are called from a header of this fixture's own:
-        // src/native is shared with fixtures that do not depend on them.
-        header: ['src/native', 'src/templates', '../conformance/native'],
         output: 'dist',
     },
     targetSpecs: [

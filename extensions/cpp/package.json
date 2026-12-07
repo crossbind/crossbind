@@ -1,0 +1,37 @@
+{
+    "name": "@crossbind/extension-cpp",
+    "version": "2.0.0-beta.87",
+    "description": "crossbind extension: C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own.",
+    "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/cpp#readme",
+    "repository": "https://github.com/crossbind/crossbind.git",
+    "license": "MIT",
+    "type": "module",
+    "engines": {
+        "node": ">=24.20.0"
+    },
+    "exports": {
+        "./crossbind.extension.js": "./crossbind.extension.js",
+        "./src/*": "./src/*"
+    },
+    "files": [
+        "crossbind.extension.js",
+        "src"
+    ],
+    "dependencies": {
+        "upath": "^3.0.8"
+    },
+    "optionalDependencies": {
+        "@crossbind/bridge-tools": "workspace:*"
+    },
+    "crossbind": {
+        "extension": "./crossbind.extension.js"
+    },
+    "keywords": [
+        "crossbind-extension",
+        "crossbind",
+        "language",
+        "c",
+        "cpp",
+        "swig"
+    ]
+}

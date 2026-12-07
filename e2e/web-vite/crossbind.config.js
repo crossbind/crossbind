@@ -13,14 +13,19 @@ import webp from '@crossbind/port-webp/crossbind.extension.js';
 import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
 import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
 import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-e2e-web-vite',
     },
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // The conformance kit's header lives in its own workspace package; listing its dir
+        // here feeds both swig and the bridge compile include path.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', '../conformance/native'] } }),
         matrix(),
         expat(),
         gdal(),
@@ -49,14 +54,9 @@ export default {
             'lzma-rust2': '0.16',
         }),
     ],
-    // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
-        // The conformance kit's header lives in its own workspace package; listing its dir
-        // here feeds both swig and the bridge compile include path.
-        header: ['src/native', '../conformance/native'],
     },
     // No -sJSPI here: this native declares no _JSPI binding, and a JSPI-linked
     // glue refuses to boot on browsers without the API (Playwright's Firefox

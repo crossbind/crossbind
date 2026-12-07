@@ -269,10 +269,6 @@ importers:
       vitest:
         specifier: ^5.0.1
         version: 5.1.2(@types/node@24.19.1)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
-    optionalDependencies:
-      '@crossbind/bridge-tools':
-        specifier: workspace:*
-        version: link:../../tooling/bridge-tools
 
   core/embind-jsi:
     dependencies:
@@ -314,6 +310,9 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -378,6 +377,9 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -390,6 +392,9 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@rollup/plugin-node-resolve':
         specifier: ^16.0.3
         version: 16.0.3(rollup@4.70.0)
@@ -547,6 +552,9 @@ importers:
         specifier: ^0.2.1
         version: 0.2.1
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -566,6 +574,9 @@ importers:
       '@crossbind/extension-conan':
         specifier: workspace:^
         version: link:../../extensions/conan
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -666,6 +677,9 @@ importers:
         specifier: ^0.2.1
         version: 0.2.1
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -688,6 +702,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -700,6 +717,9 @@ importers:
       '@crossbind/extension-conan':
         specifier: workspace:^
         version: link:../../extensions/conan
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -816,6 +836,9 @@ importers:
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -880,6 +903,9 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -1075,6 +1101,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -1217,6 +1246,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1335,6 +1367,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1447,6 +1482,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1562,6 +1600,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1689,6 +1730,9 @@ importers:
         specifier: workspace:^
         version: link:../../ports/zlib/wasm
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1792,6 +1836,9 @@ importers:
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -1813,6 +1860,9 @@ importers:
       '@crossbind/extension-conan':
         specifier: workspace:^
         version: link:../../extensions/conan
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1916,6 +1966,9 @@ importers:
         specifier: ^3.5.43
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1944,6 +1997,9 @@ importers:
       '@crossbind/core-embind-napi':
         specifier: workspace:^
         version: link:../../core/embind-napi
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -1960,12 +2016,18 @@ importers:
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
   examples/cloud-cloudflare-worker:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -1985,6 +2047,9 @@ importers:
       '@crossbind/core-app-host':
         specifier: workspace:^
         version: link:../../core/app-host
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -2000,6 +2065,9 @@ importers:
       '@crossbind/example-lib-prebuilt-matrix':
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -2013,15 +2081,27 @@ importers:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
 
-  examples/lib-cmake: {}
+  examples/lib-cmake:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
 
   examples/lib-prebuilt-matrix:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
     devDependencies:
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
 
-  examples/lib-source: {}
+  examples/lib-source:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
 
   examples/mobile-reactnative-cli:
     dependencies:
@@ -2059,6 +2139,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.7
         version: 7.29.17
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@react-native-community/cli':
         specifier: 21.1.1
         version: 21.1.1(supports-color@10.2.2)(typescript@6.0.3)
@@ -2201,6 +2284,9 @@ importers:
         specifier: 0.13.0
         version: 0.13.0(@babel/core@7.29.17(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(react-native@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(@react-native-community/cli@21.1.1(supports-color@10.2.2)(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.17(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.3)(react@19.3.0)(supports-color@10.2.2))(react@19.3.0)(supports-color@10.2.2)
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@crossbind/typescript-config':
         specifier: workspace:^
         version: link:../../tooling/typescript-config
@@ -2239,6 +2325,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -2285,6 +2374,9 @@ importers:
         specifier: ^19.3.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.11.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -2325,6 +2417,9 @@ importers:
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -2347,6 +2442,9 @@ importers:
         specifier: workspace:^
         version: link:../lib-prebuilt-matrix
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -2366,6 +2464,9 @@ importers:
         specifier: ^3.5.43
         version: 3.5.47(typescript@7.0.2)
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../extensions/cpp
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.65.2
@@ -2409,7 +2510,21 @@ importers:
         specifier: workspace:^
         version: link:../../core/crossbind
 
-  extensions/conan: {}
+  extensions/conan:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../cpp
+
+  extensions/cpp:
+    dependencies:
+      upath:
+        specifier: ^3.0.8
+        version: 3.0.8
+    optionalDependencies:
+      '@crossbind/bridge-tools':
+        specifier: workspace:*
+        version: link:../../tooling/bridge-tools
 
   extensions/deb: {}
 
@@ -2648,7 +2763,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/curl/base: {}
+  ports/curl/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/curl/darwin:
     dependencies:
@@ -2704,6 +2823,9 @@ importers:
 
   ports/curl/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-curl':
         specifier: workspace:^
         version: link:../base
@@ -2953,7 +3075,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/expat/base: {}
+  ports/expat/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/expat/darwin:
     dependencies:
@@ -2997,6 +3123,9 @@ importers:
 
   ports/expat/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-expat':
         specifier: workspace:^
         version: link:../base
@@ -3281,6 +3410,9 @@ importers:
       '@crossbind/extension-conan':
         specifier: workspace:^
         version: link:../../../extensions/conan
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/gdal/darwin:
     dependencies:
@@ -3492,6 +3624,9 @@ importers:
 
   ports/gdal/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-gdal':
         specifier: workspace:^
         version: link:../base
@@ -3852,7 +3987,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/geos/base: {}
+  ports/geos/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/geos/darwin:
     dependencies:
@@ -3896,6 +4035,9 @@ importers:
 
   ports/geos/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-geos':
         specifier: workspace:^
         version: link:../base
@@ -4145,7 +4287,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/geotiff/base: {}
+  ports/geotiff/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/geotiff/darwin:
     dependencies:
@@ -4237,6 +4383,9 @@ importers:
 
   ports/geotiff/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-geotiff':
         specifier: workspace:^
         version: link:../base
@@ -4516,7 +4665,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/iconv/base: {}
+  ports/iconv/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/iconv/darwin:
     dependencies:
@@ -4560,6 +4713,9 @@ importers:
 
   ports/iconv/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-iconv':
         specifier: workspace:^
         version: link:../base
@@ -4788,7 +4944,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/jpegturbo/base: {}
+  ports/jpegturbo/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/jpegturbo/darwin:
     dependencies:
@@ -4832,6 +4992,9 @@ importers:
 
   ports/jpegturbo/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-jpegturbo':
         specifier: workspace:^
         version: link:../base
@@ -5069,7 +5232,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/lerc/base: {}
+  ports/lerc/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/lerc/darwin:
     dependencies:
@@ -5113,6 +5280,9 @@ importers:
 
   ports/lerc/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-lerc':
         specifier: workspace:^
         version: link:../base
@@ -5341,7 +5511,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/openssl/base: {}
+  ports/openssl/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/openssl/darwin:
     dependencies:
@@ -5385,6 +5559,9 @@ importers:
 
   ports/openssl/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-openssl':
         specifier: workspace:^
         version: link:../base
@@ -5628,7 +5805,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/proj/base: {}
+  ports/proj/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/proj/darwin:
     dependencies:
@@ -5696,6 +5877,9 @@ importers:
 
   ports/proj/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-proj':
         specifier: workspace:^
         version: link:../base
@@ -5972,7 +6156,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/spatialite/base: {}
+  ports/spatialite/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/spatialite/darwin:
     dependencies:
@@ -6076,6 +6264,9 @@ importers:
 
   ports/spatialite/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-spatialite':
         specifier: workspace:^
         version: link:../base
@@ -6349,7 +6540,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/sqlite3/base: {}
+  ports/sqlite3/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/sqlite3/darwin:
     dependencies:
@@ -6393,6 +6588,9 @@ importers:
 
   ports/sqlite3/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-sqlite3':
         specifier: workspace:^
         version: link:../base
@@ -6642,7 +6840,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/tiff/base: {}
+  ports/tiff/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/tiff/darwin:
     dependencies:
@@ -6734,6 +6936,9 @@ importers:
 
   ports/tiff/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-tiff':
         specifier: workspace:^
         version: link:../base
@@ -7001,7 +7206,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/webp/base: {}
+  ports/webp/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/webp/darwin:
     dependencies:
@@ -7045,6 +7254,9 @@ importers:
 
   ports/webp/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-webp':
         specifier: workspace:^
         version: link:../base
@@ -7282,7 +7494,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/zlib/base: {}
+  ports/zlib/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/zlib/darwin:
     dependencies:
@@ -7326,6 +7542,9 @@ importers:
 
   ports/zlib/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-zlib':
         specifier: workspace:^
         version: link:../base
@@ -7554,7 +7773,11 @@ importers:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
-  ports/zstd/base: {}
+  ports/zstd/base:
+    dependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
 
   ports/zstd/darwin:
     dependencies:
@@ -7598,6 +7821,9 @@ importers:
 
   ports/zstd/standalone-napi:
     devDependencies:
+      '@crossbind/extension-cpp':
+        specifier: workspace:^
+        version: link:../../../extensions/cpp
       '@crossbind/port-zstd':
         specifier: workspace:^
         version: link:../base

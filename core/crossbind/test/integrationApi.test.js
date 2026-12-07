@@ -33,7 +33,7 @@ vi.mock('../src/actions/buildApp.js', () => ({
 }));
 vi.mock('../src/actions/appInstaller.js', () => ({ checkInstaller: vi.fn(), shipApp: vi.fn() }));
 vi.mock('../src/actions/buildDependencies.js', () => ({ default: vi.fn(async () => {}) }));
-vi.mock('../src/actions/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
+vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: vi.fn((header) => `${header}.bridge`) }));
 vi.mock('../src/actions/createLib.js', () => ({ default: vi.fn(() => false) }));
 vi.mock('../src/actions/buildWasm.js', () => ({ default: vi.fn(async () => {}) }));
 vi.mock('../src/actions/isSourceNewer.js', () => ({ default: vi.fn(() => false) }));
@@ -45,7 +45,7 @@ vi.mock('../src/integration/getCrossbindScript.js', async (importOriginal) => ({
     getLicensesScript: (await importOriginal()).getLicensesScript,
 }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: vi.fn((source) => (source === 'dep/x.h' ? '/deps/x.h' : undefined)) }));
-vi.mock('../src/integration/bindHeaderImports.js', () => ({ default: vi.fn(() => []) }));
+vi.mock('../../../extensions/cpp/src/bindImports.js', () => ({ default: vi.fn(() => []) }));
 vi.mock('../src/utils/appSources.js', () => ({
     default: vi.fn(() => ['/project/src/main.js']),
     isAppSource: vi.fn((project, file) => file.endsWith('.js')),
@@ -61,7 +61,7 @@ vi.mock('../src/utils/previewSession.js', () => ({
 
 const { default: integrationApi } = await import('../src/integration/api.js');
 const { default: buildDependencies } = await import('../src/actions/buildDependencies.js');
-const { default: createBridgeFile } = await import('../src/actions/createInterface.js');
+const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
 const { default: createLib } = await import('../src/actions/createLib.js');
 const { default: buildWasm } = await import('../src/actions/buildWasm.js');
 const { default: isSourceNewer } = await import('../src/actions/isSourceNewer.js');
@@ -91,7 +91,7 @@ beforeEach(() => {
     work = upath.normalize(fs.realpathSync(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-integration-api-'))));
     fs.mkdirSync(`${work}/build/bridge`, { recursive: true });
     holder.config = {
-        ext: { header: ['h', 'hpp'], module: ['i'], source: ['cpp', 'c'] },
+        ext: { source: ['cpp', 'c'] },
         paths: {
             project: work, build: `${work}/build`, cache: `${work}/cache`, output: `${work}/build`, native: [`${work}/src/native`], cli: '/cli',
         },
@@ -158,8 +158,10 @@ describe('what a native import becomes', () => {
 
     test('names the languages it binds and the one a file is, so a tool names none', () => {
         const { languages, languageOf } = integrationApi();
-        expect(languages()).toEqual([{ name: 'rust', files: ['rs'], schemes: ['cargo'] }]);
-        expect(['e.rs', 'a.h', 'f.js'].map(languageOf)).toEqual(['rust', null, null]);
+        expect(languages()).toEqual([
+            { name: 'cpp', files: ['h', 'hpp', 'hxx', 'hh', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] },
+        ]);
+        expect(['e.rs', 'a.h', 'c.i', 'f.js'].map(languageOf)).toEqual(['rust', 'cpp', 'cpp', null]);
     });
 
     test('a header binds for the target and becomes its module, its bridge kept for the link', async () => {
@@ -187,6 +189,20 @@ describe('what a native import becomes', () => {
         expect(api.transform(`${work}/src/native/notes.md?raw`, release)).toBeNull();
         expect(api.transform(`${work}/src/native/glue.ts`, release)).toBeNull();
         expect(api.transform(`${work}/src/lib.zig`, release)).toBeNull();
+    });
+
+    test('a C or C++ header of a project that lists no cpp stops, naming cpp', async () => {
+        const { languages, useLanguages } = await import('../src/utils/languages.js');
+        const listed = languages().map((language) => ({ name: language.name, language }));
+        const listedOf = (extensions) => ({ ext: holder.config.ext, extensions, packageSources: [] });
+        useLanguages(listedOf(listed.filter(({ name }) => name !== 'cpp')));
+        try {
+            expect(() => integrationApi().transform(`${work}/src/native/math.hpp`, release)).toThrow(
+                "crossbind: src/native/math.hpp: no extension of this project builds .hpp files. C and C++ headers are cpp's: list cpp() in crossbind.config.js (crossbind add @crossbind/extension-cpp).",
+            );
+        } finally {
+            useLanguages(listedOf(listed));
+        }
     });
 
     test("resolves a dependency's file, and nothing else", () => {

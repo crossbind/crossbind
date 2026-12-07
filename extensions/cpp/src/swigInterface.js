@@ -1,33 +1,34 @@
 import upath from 'upath';
 import { ALL_NAMES } from './headerImports.js';
+import { settingsOf } from './settings.js';
 
 // Libraries whose headers are not self-contained (spatialite expects sqlite3.h first) list the
-// prerequisites in export.headerPrelude of the package that ships the header: its output or project
-// tree, or a directory it lists under paths.header (the conformance kit's headers sit in a sibling
-// package); the deepest root wins. An object keys the lists by include path, '*' applying to every
-// header.
-export function findHeaderPrelude(headerFile, configs, headerPath) {
-    return findHeaderOption('headerPrelude', headerFile, configs, headerPath);
+// prerequisites in the headerPrelude the cpp({ ... }) of the package that ships the header gives: the project's, or a
+// dependency's, whose output or project tree holds the header, or a folder its cpp({ paths: { header } }) lists (the
+// conformance kit's headers sit in a sibling package); the deepest root wins. An object keys the lists by include path,
+// '*' applying to every header.
+export function findHeaderPrelude(headerFile, project, headerPath) {
+    return findHeaderOption('headerPrelude', headerFile, project, headerPath);
 }
 
 // A library that declares what it never defines (GDAL's VRTAverageFilteredSource) lists those names in
-// export.ignoredDeclarations, in the forms headerPrelude takes, so the bindings of the header still link.
-export function findIgnoredDeclarations(headerFile, configs, headerPath) {
-    return findHeaderOption('ignoredDeclarations', headerFile, configs, headerPath);
+// cpp({ ignoredDeclarations }), in the forms headerPrelude takes, so the bindings of the header still link.
+export function findIgnoredDeclarations(headerFile, project, headerPath) {
+    return findHeaderOption('ignoredDeclarations', headerFile, project, headerPath);
 }
 
-// SWIG preprocessor lines a package puts right before one of its public headers, in export.swigPreamble: GDAL hides
+// SWIG preprocessor lines a package puts right before one of its public headers, in cpp({ swigPreamble }): GDAL hides
 // its C SRS API behind `#ifndef SWIG` for its own bindings, and picks VSIStatBufL's typedef by whether VSI_STAT64_T is
 // defined, which a macro defined as itself answers while each platform's compiler still resolves the name.
-export function findSwigPreamble(headerFile, configs, headerPath) {
-    return findHeaderOption('swigPreamble', headerFile, configs, headerPath);
+export function findSwigPreamble(headerFile, project, headerPath) {
+    return findHeaderOption('swigPreamble', headerFile, project, headerPath);
 }
 
-// Includes SWIG reads inlined into one of a package's headers, in export.swigInlineIncludes. SWIG reads no #include, and
+// Includes SWIG reads inlined into one of a package's headers, in cpp({ swigInlineIncludes }). SWIG reads no #include, and
 // libgeotiff fills its key and code enums from .inc files included inside the enum bodies, where the file markers
 // -includeall wraps around an included file do not parse.
-export function findSwigInlineIncludes(headerFile, configs, headerPath) {
-    return findHeaderOption('swigInlineIncludes', headerFile, configs, headerPath);
+export function findSwigInlineIncludes(headerFile, project, headerPath) {
+    return findHeaderOption('swigInlineIncludes', headerFile, project, headerPath);
 }
 
 const INCLUDE_LINE = /^[ \t]*#[ \t]*include[ \t]*"([^"]+)"[^\n]*$/gm;
@@ -39,12 +40,12 @@ export function inlineIncludes(headerText, names, readInclude) {
     return headerText.replace(INCLUDE_LINE, (line, name) => (names.includes(name) ? readInclude(name) : line));
 }
 
-function findHeaderOption(option, headerFile, configs, headerPath) {
+function findHeaderOption(option, headerFile, project, headerPath) {
     const file = upath.normalize(headerFile);
     let owner = null;
     let ownerRoot = '';
-    for (const config of configs) {
-        for (const root of [config?.paths?.output, config?.paths?.project, ...(config?.paths?.header ?? [])]) {
+    for (const config of [project, ...(project.allDependencies ?? [])]) {
+        for (const root of [config.paths?.output, config.paths?.project, ...settingsOf(config, project).header]) {
             if (!root) continue;
             const normalized = upath.normalize(root);
             if (file.startsWith(`${normalized}/`) && normalized.length > ownerRoot.length) {
@@ -53,7 +54,7 @@ function findHeaderOption(option, headerFile, configs, headerPath) {
             }
         }
     }
-    const lists = owner?.export?.[option] ?? [];
+    const lists = (owner && settingsOf(owner, project)[option]) ?? [];
     return Array.isArray(lists) ? lists : [...(lists['*'] ?? []), ...(lists[headerPath] ?? [])];
 }
 

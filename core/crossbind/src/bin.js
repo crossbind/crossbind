@@ -27,7 +27,6 @@ import { appTool, runTool } from './actions/appTool.js';
 import addExtension from './actions/addExtension.js';
 import addExtensionCommands from './actions/extensionCommands.js';
 import buildExternal from './actions/buildExternal.js';
-import buildPackageTypes from './actions/buildTypes.js';
 import buildLib from './actions/buildLib.js';
 import buildDependencies from './actions/buildDependencies.js';
 import writeRuntimeEntry, { removeImportHooks, writeImportHooks, writeImportManifest } from './actions/writeRuntimeEntry.js';
@@ -490,7 +489,8 @@ async function build(targetParams, rebuildOption, binaryRuntimeEnvs, wasmOptions
         await createApps({ ...binaryParams, platform: appPlatforms });
         await createWasiCommands(binaryParams);
     }
-    buildPackageTypes();
+    // A package's own types, as C++ writes them over its headers when the config asks for them.
+    languages().forEach((language) => language.packageTypes());
 }
 
 async function createNativeCommands(targetParams) {
@@ -591,7 +591,7 @@ async function createNodeAddons(targetParams) {
     if (headers.length && fs.existsSync(`${state.config.paths.output}/${loaderTarget.jsName}`)) {
         const entry = `${state.config.paths.output}/node/napi.mjs`;
         writeRuntimeEntry(entry, headers, ENTRY_RUNTIMES.node(loaderTarget.jsName));
-        if (imports.size) writeImportHooks(entry, headers, imports, nativeExtensions(state.config.ext), importSchemesOf(state.config));
+        if (imports.size) writeImportHooks(entry, headers, imports, nativeExtensions(), importSchemesOf(state.config));
         else removeImportHooks(entry);
     }
 }
@@ -667,7 +667,7 @@ async function createWasmJs(targetParams, wasmOptions = {}) {
     if (appHeaders.length && nodeTarget) {
         const entry = `${state.config.paths.output}/node/wasm.mjs`;
         writeRuntimeEntry(entry, appHeaders, ENTRY_RUNTIMES.node(nodeTarget.jsName));
-        if (imports.size) writeImportHooks(entry, appHeaders, imports, nativeExtensions(state.config.ext), importSchemesOf(state.config));
+        if (imports.size) writeImportHooks(entry, appHeaders, imports, nativeExtensions(), importSchemesOf(state.config));
         else removeImportHooks(entry);
     }
     if (headers.length && edgeTarget) {

@@ -9,25 +9,26 @@
 </a>
 
 ## Integration
-Start by installing these package with the following command:
+Add it with crossbind, which installs the package and lists it in `crossbind.config.js`:
 
 ```sh
-npm install @crossbind/example-lib-source@beta
+npx crossbind add @crossbind/example-lib-source@beta
 ```
 
-To enable the library, modify the crossbind.config.js file as shown below.
 ```diff
-+import sourceSample from '@crossbind/example-lib-source/crossbind.config.js';
++import libSource from '@crossbind/example-lib-source/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        sourceSample
+    extensions: [
++        libSource(),
     ],
     paths: {
         config: import.meta.url,
     },
 };
 ```
+
+It brings cpp, `@crossbind/extension-cpp`, which its headers need.
 
 ## Usage
 The package ships its sources, so its headers are for your app's C++: JavaScript reaches the library through the app's

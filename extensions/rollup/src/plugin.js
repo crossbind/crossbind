@@ -3,6 +3,8 @@ import p from 'node:path';
 
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 const PLATFORM_READ = /\bprocess\.env\.CROSSBIND_APP_PLATFORM\b/g;
+// The kinds of file whose module the names the app imports decide: C++'s headers and modules.
+const BOUND_BY_IMPORTS = ['header', 'module'];
 // A script the bundle shook out to nothing puts no code of its package in the page; a stylesheet's code goes into the
 // page's CSS, which no chunk renders.
 const SCRIPT = /\.[mc]?[jt]sx?(?:[?#]|$)/;
@@ -86,7 +88,7 @@ export default function rollupPlugin(api) {
             // The names the app imports decide what a header binds, so watch mode transforms it again after any source edit.
             // Vite's dev server rebinds them itself: there, Vite would take the sources for imports of the header and, the
             // page importing the header, update nothing after an edit to the page.
-            if (!isServe && !api.languageOf(path)) api.appSources().forEach((file) => this.addWatchFile(file));
+            if (!isServe && BOUND_BY_IMPORTS.includes(api.kindOf(path))) api.appSources().forEach((file) => this.addWatchFile(file));
             return module;
         },
         async buildStart() {

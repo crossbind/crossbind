@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { isOlder, loadBridgeTools } from './bridgeTools.js';
 import { chosenRunner, remoteOf, remoteVariables } from './selectRunner.js';
 import { HOST_BUILT_PLATFORMS } from './targets.js';
 import { MIN_ENGINE } from './toolImages.js';
@@ -28,6 +27,12 @@ const runProgram = (program, args) => spawnSync(program, args, { encoding: 'utf8
 function outputOf(exec, program, args) {
     const result = exec(program, args);
     return result.error || result.status !== 0 ? null : result.stdout.trim();
+}
+
+function isOlder(version, floor) {
+    const [have, need] = [version, floor].map((text) => text.split('.').map(Number));
+    const index = need.findIndex((part, i) => have[i] !== part);
+    return index !== -1 && have[index] < need[index];
 }
 
 const nodeLine = (node) => (isOlder(node, NEEDED_NODE)
@@ -88,10 +93,9 @@ function cmakeLine(exec, isNeeded) {
     return (isNeeded ? fail : warn)(`${version ?? 'no cmake on the PATH'}: iOS and macOS build with CMake ${NEEDED_CMAKE.join('.')} or later on this Mac. Install it with brew install cmake.`);
 }
 
-// A Mac makes every bridge but Android's with Apple's clang and @crossbind/bridge-tools, and builds iOS and macOS with
-// Xcode and its own cmake. xcode-select -p asks which is there without the dialog that /usr/bin/clang opens on a Mac with
-// neither.
-function appleLines({ exec, platforms, loadBridge }) {
+// A Mac reads the headers of every bridge but Android's with Apple's clang, and builds iOS and macOS with Xcode and its
+// own cmake. xcode-select -p asks which is there without the dialog that /usr/bin/clang opens on a Mac with neither.
+function appleLines({ exec, platforms }) {
     const lines = [];
     const isXcodeNeeded = platforms?.some((platform) => HOST_BUILT_PLATFORMS.includes(platform));
     const developer = outputOf(exec, 'xcode-select', ['-p']);
@@ -107,12 +111,6 @@ function appleLines({ exec, platforms, loadBridge }) {
             : fail(`xcodebuild at ${developer} does not run: open Xcode once to finish its setup, or run sudo xcodebuild -license accept.`));
     }
     lines.push(cmakeLine(exec, isXcodeNeeded));
-    try {
-        loadBridge();
-        lines.push(ok('@crossbind/bridge-tools loads'));
-    } catch (error) {
-        lines.push(fail(error.message));
-    }
     return lines;
 }
 
@@ -120,13 +118,13 @@ function appleLines({ exec, platforms, loadBridge }) {
 // ~/.crossbind/config.json's settings.
 export default function machineLines({
     host = process.platform, node = process.versions.node, env = process.env, system = {}, platforms = null,
-    exec = runProgram, loadBridge = loadBridgeTools,
+    exec = runProgram,
 } = {}) {
     return [
         nodeLine(node),
         ...runnerLines({
             exec, system, env, platforms,
         }),
-        ...(host === 'darwin' ? appleLines({ exec, platforms, loadBridge }) : []),
+        ...(host === 'darwin' ? appleLines({ exec, platforms }) : []),
     ];
 }

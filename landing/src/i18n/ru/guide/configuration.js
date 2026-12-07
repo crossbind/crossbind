@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Называет результат (`lib<name>.a`) и папку браузера `/opfs/<name>/`.',
     'your package name': 'имя вашего пакета',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        'Библиотеки, источники пакетов, языки и расширения приложения — каждое как `crossbind.extension.js` своего пакета, вызванный с его опциями, который `crossbind add` устанавливает и добавляет в список. Собственные библиотеки библиотеки приходят вместе с ней, а многопоточная делает вашу сборку `mt` ([Потоки и worker](/guide/threading/#mt)). `cargo({ … })` содержит крейты, которые импортирует `cargo:`, а `conan({ … })` — пакеты, которые импортирует `conan:`: см. [Rust](/guide/rust/) и [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Библиотеки, источники пакетов, языки и расширения приложения — каждое как `crossbind.extension.js` своего пакета, вызванный с его опциями, который `crossbind add` устанавливает и добавляет в список. Собственные библиотеки библиотеки приходят вместе с ней, а многопоточная делает вашу сборку `mt` ([Потоки и worker](/guide/threading/#mt)). `cpp({ … })` делает доступными в JavaScript ваши собственные заголовочные файлы C и C++ ([ниже](#cpp)), `cargo({ … })` содержит крейты, которые импортирует `cargo:`, а `conan({ … })` — пакеты, которые импортирует `conan:`: см. [Rust](/guide/rust/) и [Conan](/guide/conan/).',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         'Библиотека, пересобранная из исходников с другими флагами, а также исключённые библиотеки и расширения читаются только в собираемом проекте: см. [Пересборка из исходников](/guide/libraries/#rebuild).',
     Paths: 'Пути',
@@ -28,10 +28,19 @@ export default {
     'The staging folder.': 'Промежуточная папка.',
     'Where the built files go.': 'Куда попадают собранные файлы.',
     'the same as `build`': 'то же, что `build`',
-    'Set them only when your layout differs.': 'Задавайте их, только если ваша структура отличается.',
-    'derived from `native`': 'выводится из `native`',
+    'Set it only when your layout differs.': 'Задавайте его, только если ваша структура отличается.',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker не видит ничего выше папки проекта. В монорепозитории укажите в `base` корень репозитория:',
+    'C and C++ headers': 'Заголовочные файлы C и C++',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        'Ваши собственные заголовочные файлы становятся доступны в JavaScript через `cpp` из `@crossbind/extension-cpp`, который `crossbind add @crossbind/extension-cpp` устанавливает и добавляет в список. Библиотека, поставляющая заголовочные файлы, приносит его сама, поэтому проекту, который импортирует только заголовочные файлы своих библиотек, больше ничего добавлять не нужно. Его настройки — опции его вызова:',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        'Папки ваших заголовочных файлов и ваших модулей SWIG (`.i`) относительно этого файла.',
+    'The endings of headers and of SWIG modules.': 'Расширения заголовочных файлов и модулей SWIG.',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        'Заголовочные файлы ваших библиотек, которые пакет целиком делает доступными в своих аддонах Node.js, по пути или по имени пакета.',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'То, что нужно SWIG, чтобы прочитать заголовочные файлы библиотеки: библиотека передаёт это cpp в своём `crossbind.extension.js`, и это касается только её заголовочных файлов. См. [Публикация пакетов](/guide/publishing/#family).',
     Target: 'Цель',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` сужает то, что собирается. Большинство проектов задают только `runtime`: `'st'` (по умолчанию) или `'mt'`. `mt` требует больше от хостинга; см. [Потоки и worker](/guide/threading/).",
@@ -59,8 +68,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         'Для авторов пакетов: записывает один `.d.ts` по публичным заголовочным файлам и настраивает `package.json`, чтобы импорты `<pkg>/<any>.h` получали типы.',
     'The rest': 'Остальное',
-    'Which file extensions count as headers, sources and SWIG modules.':
-        'Какие расширения файлов считаются заголовочными файлами, исходниками и модулями SWIG.',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        'Какие расширения файлов считаются исходниками C и C++; расширения заголовочных файлов и модулей SWIG задаёт cpp ([выше](#cpp)).',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         'Не задавайте его здесь: хуки сборки находятся в `crossbind.build.js`, который объединяется с конфигурацией.',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

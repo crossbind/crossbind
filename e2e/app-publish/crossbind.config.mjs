@@ -1,5 +1,6 @@
 import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
 import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
@@ -17,7 +18,7 @@ export default {
         encryption: false,
         team: '7ZZLDWBUVT',
     },
-    extensions: [appStore(), googlePlay()],
+    extensions: [cpp(), appStore(), googlePlay()],
     paths: {
         config: import.meta.url,
         base: '../..',

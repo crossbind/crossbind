@@ -15,14 +15,13 @@ function computeStampHash(buildType, extraRoots) {
         ...state.config.allDependencies.map((d) => d.paths.project),
         ...extraRoots,
     ];
-    // Header, native and module roots may sit outside the project (a shared kit dir): inputs too.
-    for (const root of [...state.config.paths.header, ...state.config.paths.native, ...state.config.paths.module]) {
+    // Native roots may sit outside the project (a shared kit dir): inputs too.
+    for (const root of state.config.paths.native) {
         if (!roots.some((r) => root === r || root.startsWith(`${r}/`))) roots.push(root);
     }
-    const exts = [...new Set([
-        ...SOURCE_EXTS, ...state.config.ext.source, ...state.config.ext.header, ...state.config.ext.module,
-    ])];
-    // What a language's bridges built into the Full libs are made from, and the sources they include.
+    const exts = [...new Set([...SOURCE_EXTS, ...state.config.ext.source])];
+    // What a language's bridges built into the Full libs are made from, a header's among them, and the sources they
+    // include.
     const extraFiles = [
         `${state.config.paths.cli}/../package.json`,
         fileURLToPath(new URL('../package.json', import.meta.url)),

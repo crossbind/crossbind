@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "(IJG AND BSD-3-Clause AND Zlib)",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "jpegturbo",
         "libjpeg-turbo",

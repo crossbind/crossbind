@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { languageHeaders } from './languages.js';
 
 // A package of a source, as an import and a folder name it. Lower-case, as Conan's are: a file system that
 // ignores case holds one folder for two names that differ in case alone.
@@ -51,7 +52,7 @@ export function sourceImportOfHeader(file, cacheDir, sources) {
 
 // Only declared packages are importable, as with cargo:; a package pulled in by another links but stays hidden.
 export function resolveSourceHeader(config, source, specifier, target) {
-    const { name, header } = parseSourceImport(source, specifier, config.ext.header);
+    const { name, header } = parseSourceImport(source, specifier, languageHeaders(config).endings);
     if (!Object.hasOwn(dependenciesOf(config, source), name)) {
         throw new Error(`crossbind: '${specifier}' is not declared - add '${name}' to ${declarationOf(source)} in crossbind.config.`);
     }

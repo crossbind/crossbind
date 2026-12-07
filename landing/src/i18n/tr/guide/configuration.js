@@ -18,8 +18,8 @@ export default {
         'Çıktının (`lib<name>.a`) ve tarayıcı klasörünün (`/opfs/<name>/`) adını belirler.',
     'your package name':
         'paketinizin adı',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        "Kütüphaneler, paket kaynakları, diller ve bir uygulamanın uzantıları; her biri kendi paketinin seçenekleriyle çağrılan `crossbind.extension.js` dosyasıdır ve `crossbind add` onları kurar ve listeler. Bir kütüphanenin kendi kütüphaneleri de gelir; çok iş parçacıklı biri derlemenizi `mt` yapar ([İş parçacıkları ve worker'lar](/guide/threading/#mt)). `cargo({ … })`, `cargo:` içe aktarmalarının crate'lerini, `conan({ … })` da `conan:` içe aktarmalarının paketlerini tutar: bkz. [Rust](/guide/rust/) ve [Conan](/guide/conan/).",
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        "Kütüphaneler, paket kaynakları, diller ve bir uygulamanın uzantıları; her biri kendi paketinin seçenekleriyle çağrılan `crossbind.extension.js` dosyasıdır ve `crossbind add` onları kurar ve listeler. Bir kütüphanenin kendi kütüphaneleri de gelir; çok iş parçacıklı biri derlemenizi `mt` yapar ([İş parçacıkları ve worker'lar](/guide/threading/#mt)). `cpp({ … })` kendi C ve C++ başlık dosyalarınızı JavaScript'e açar ([aşağıda](#cpp)); `cargo({ … })`, `cargo:` içe aktarmalarının crate'lerini, `conan({ … })` da `conan:` içe aktarmalarının paketlerini tutar: bkz. [Rust](/guide/rust/) ve [Conan](/guide/conan/).",
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         'Başka bayraklarla kaynaktan yeniden derlenen bir kütüphane ile dışarıda bırakılan kütüphaneler ve uzantılar; yalnızca derlenen projede okunur: bkz. [Kaynaktan yeniden derleme](/guide/libraries/#rebuild).',
     'Paths':
@@ -42,12 +42,22 @@ export default {
         'Derlenen dosyaların gittiği yer.',
     'the same as `build`':
         '`build` ile aynı',
-    'Set them only when your layout differs.':
+    'Set it only when your layout differs.':
         'Yalnızca düzeniniz farklıysa belirleyin.',
-    'derived from `native`':
-        '`native` değerinden türetilir',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         "Docker proje klasörünün üstündeki hiçbir şeyi görmez. Bir monorepo'da `base` değerini deponun köküne yönlendirin:",
+    'C and C++ headers':
+        'C ve C++ başlık dosyaları',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        "Kendi başlık dosyalarınız, `@crossbind/extension-cpp` paketinden gelen `cpp` ile JavaScript'e açılır; `crossbind add @crossbind/extension-cpp` onu kurar ve listeler. Başlık dosyası gönderen bir kütüphane onu kendisi getirir; bu yüzden yalnızca kütüphanelerinin başlık dosyalarını içe aktaran bir projenin listeleyeceği başka bir şey yoktur. Ayarları, çağrısına verilen seçeneklerdir:",
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        'Başlık dosyalarınızın ve SWIG modüllerinizin (`.i`) klasörleri; bu dosyaya göre.',
+    'The endings of headers and of SWIG modules.':
+        'Başlık dosyalarının ve SWIG modüllerinin uzantıları.',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        "Bir paketin Node.js eklentilerinde bütünüyle JavaScript'e açtığı kütüphane başlık dosyaları; yoluyla ya da paket adıyla.",
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        "SWIG'in bir kütüphanenin başlık dosyalarını okumak için gerek duyduğu şeyler; kütüphane bunları kendi `crossbind.extension.js` dosyasında cpp'ye verir ve bunlar yalnızca onun başlık dosyalarına uygulanır: bkz. [Yayınlama](/guide/publishing/#family).",
     'Target':
         'Hedef',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
@@ -82,8 +92,8 @@ export default {
         'Paket yazarları için: dışa açık başlık dosyaları (header) için tek bir `.d.ts` yazar ve `package.json` dosyasını ayarlar; böylece `<pkg>/<any>.h` içe aktarmaları tip kazanır.',
     'The rest':
         'Diğerleri',
-    'Which file extensions count as headers, sources and SWIG modules.':
-        'Hangi dosya uzantılarının başlık dosyası, kaynak ve SWIG modülü sayılacağı.',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        "Hangi dosya uzantılarının C ve C++ kaynağı sayılacağı; başlık dosyalarınınki ve SWIG modüllerininki cpp'nindir ([yukarıda](#cpp)).",
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         "Burada belirlemeyin: derleme hook'ları, yapılandırmayla birleştirilen `crossbind.build.js` dosyasında durur.",
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '출력(`lib<name>.a`)과 브라우저 폴더 `/opfs/<name>/`의 이름을 정합니다.',
     'your package name': '패키지 이름',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        '라이브러리, 패키지 소스, 언어, 앱의 확장입니다. 각각 해당 패키지의 `crossbind.extension.js`를 옵션과 함께 호출한 것이며, `crossbind add`가 설치하고 나열합니다. 라이브러리가 쓰는 라이브러리도 함께 들어오고, 멀티스레드 라이브러리가 있으면 빌드가 `mt`가 됩니다([스레드와 워커](/guide/threading/#mt)). `cargo({ … })`에는 `cargo:`가 가져오는 크레이트를, `conan({ … })`에는 `conan:`이 가져오는 패키지를 씁니다. [Rust](/guide/rust/)와 [Conan](/guide/conan/)을 참고하세요.',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        '라이브러리, 패키지 소스, 언어, 앱의 확장입니다. 각각 해당 패키지의 `crossbind.extension.js`를 옵션과 함께 호출한 것이며, `crossbind add`가 설치하고 나열합니다. 라이브러리가 쓰는 라이브러리도 함께 들어오고, 멀티스레드 라이브러리가 있으면 빌드가 `mt`가 됩니다([스레드와 워커](/guide/threading/#mt)). `cpp({ … })`는 직접 작성한 C와 C++ 헤더 파일을 JavaScript에 노출하고([아래](#cpp)), `cargo({ … })`에는 `cargo:`가 가져오는 크레이트를, `conan({ … })`에는 `conan:`이 가져오는 패키지를 씁니다. [Rust](/guide/rust/)와 [Conan](/guide/conan/)을 참고하세요.',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         '다른 플래그로 소스에서 다시 빌드하는 라이브러리, 그리고 제외하는 라이브러리와 확장입니다. 빌드 중인 프로젝트에서만 읽습니다. [소스에서 다시 빌드하기](/guide/libraries/#rebuild)를 참고하세요.',
     Paths: '경로',
@@ -28,10 +28,19 @@ export default {
     'The staging folder.': '준비 폴더.',
     'Where the built files go.': '빌드된 파일이 들어가는 곳.',
     'the same as `build`': '`build`와 같음',
-    'Set them only when your layout differs.': '레이아웃이 다를 때만 설정하세요.',
-    'derived from `native`': '`native`에서 파생',
+    'Set it only when your layout differs.': '레이아웃이 다를 때만 설정하세요.',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker는 프로젝트 폴더 위쪽을 보지 못합니다. 모노레포에서는 `base`가 저장소 루트를 가리키게 하세요.',
+    'C and C++ headers': 'C와 C++ 헤더 파일',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        '직접 작성한 헤더 파일은 `@crossbind/extension-cpp`의 `cpp`를 통해 JavaScript에 노출되며, `crossbind add @crossbind/extension-cpp`가 이를 설치하고 나열합니다. 헤더 파일을 포함한 라이브러리는 cpp를 함께 가져오므로, 라이브러리의 헤더 파일만 가져오는 프로젝트는 더 나열할 것이 없습니다. 설정은 호출에 넘기는 옵션입니다:',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        '헤더 파일과 SWIG 모듈(`.i`)이 있는 폴더로, 이 파일 기준 상대 경로입니다.',
+    'The endings of headers and of SWIG modules.': '헤더 파일과 SWIG 모듈의 확장자.',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        '패키지가 Node.js 애드온에 통째로 노출하는 라이브러리 헤더 파일로, 경로나 패키지 이름으로 지정합니다.',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'SWIG가 라이브러리의 헤더 파일을 읽는 데 필요한 것으로, 라이브러리가 자체 `crossbind.extension.js`에서 cpp에 넘기며 그 라이브러리의 헤더 파일에만 적용됩니다. [패키지 게시](/guide/publishing/#family)를 참고하세요.',
     Target: '타깃',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target`은 빌드할 대상을 좁힙니다. 대부분의 프로젝트는 `runtime`만 설정합니다: `'st'`(기본값) 또는 `'mt'`. `mt`는 호스트에 더 많은 것을 요구합니다. [스레드와 워커](/guide/threading/)를 참고하세요.",
@@ -58,7 +67,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         '패키지 작성자용: 공개 헤더 파일 전체에 대한 `.d.ts` 하나를 작성하고 `package.json`을 설정해, `<pkg>/<any>.h` import가 타입을 갖게 합니다.',
     'The rest': '나머지',
-    'Which file extensions count as headers, sources and SWIG modules.': '헤더 파일, 소스, SWIG 모듈로 취급할 파일 확장자.',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        'C와 C++ 소스로 취급할 파일 확장자. 헤더 파일과 SWIG 모듈의 확장자는 cpp가 정합니다([위](#cpp)).',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         '여기서 설정하지 마세요. 빌드 훅은 병합되는 `crossbind.build.js`에 둡니다.',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

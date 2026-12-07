@@ -16,9 +16,11 @@ import path from 'node:path';
 const REPOSITORY = path.resolve(import.meta.dirname, '..');
 const NAME = 'pack-install';
 const WHERE_PACKAGES_ARE = ['core', 'extensions'];
-// The updater and the stores, which an app adds.
+// The updater and the stores, which an app adds, and cpp, which binds its header.
 const STORES = ['app-store', 'github', 'google-play'];
-const WHAT_AN_APP_INSTALLS = ['crossbind', '@crossbind/core-app-host', '@crossbind/extension-updater', ...STORES.map((store) => `@crossbind/extension-${store}`)];
+const WHAT_AN_APP_INSTALLS = [
+    'crossbind', '@crossbind/core-app-host', '@crossbind/extension-cpp', '@crossbind/extension-updater', ...STORES.map((store) => `@crossbind/extension-${store}`),
+];
 const UPDATER_KEY = crypto.generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64');
 // Three of the host's extensions, each by a text of its own code too long for a string held in place, which a compiler
 // keeps whole: a short name, as dialog.open, it may build in registers, as Linux x64's build does.
@@ -94,7 +96,8 @@ function pack() {
 const canBind = run('docker', ['info'], root).isOk;
 
 const FILES = {
-    'crossbind.config.js': `import updater from '@crossbind/extension-updater/crossbind.extension.js';
+    'crossbind.config.js': `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import updater from '@crossbind/extension-updater/crossbind.extension.js';
 import appStore from '@crossbind/extension-app-store/crossbind.extension.js';
 import github from '@crossbind/extension-github/crossbind.extension.js';
 import googlePlay from '@crossbind/extension-google-play/crossbind.extension.js';
@@ -104,6 +107,7 @@ export default {
     target: { runtimeEnv: 'app' },
     app: { id: 'dev.crossbind.packinstall' },
     extensions: [
+        cpp(),
         updater({ url: 'https://example.com/updates/${NAME}-{platform}-{arch}.update.json', publicKey: '${UPDATER_KEY}' }),
         appStore(),
         github(),

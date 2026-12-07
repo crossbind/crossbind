@@ -1,16 +1,20 @@
 import fs from 'node:fs';
 import logger from '../utils/logger.js';
 import { isBuiltByLanguage } from '../utils/packageType.js';
+import { languageHeaders, listedLanguages } from '../utils/languages.js';
 
 export default function calculateDependencyParameters(config) {
     const sourceFilter = (d) => d === config || d.export.type === 'source';
+    // The headers' folders and endings as the project's languages say, which its state has not chosen yet as it loads.
+    const languages = listedLanguages(config);
+    const headersOf = (d) => languageHeaders(d, config, languages);
     let headerPathWithDepends = [];
-    setPath(headerPathWithDepends, config, 'header', sourceFilter);
+    setPath(headerPathWithDepends, config, (d) => headersOf(d).dirs, sourceFilter);
     headerPathWithDepends = [...new Set(headerPathWithDepends)].join(';');
 
     const headerGlob = [];
     headerPathWithDepends.split(';').forEach((h) => {
-        config.ext.header.forEach((ext) => {
+        headersOf(config).endings.forEach((ext) => {
             headerGlob.push(`${h}/*.${ext}`);
         });
     });
@@ -85,6 +89,8 @@ function setPath(arr, dependency, type, filter = () => { }) {
     if (filter(dependency)) {
         if (type === 'this') {
             arr.push(dependency);
+        } else if (typeof type === 'function') {
+            arr.push(...type(dependency));
         } else if (Array.isArray(dependency.paths[type])) {
             arr.push(...dependency.paths[type]);
         } else {

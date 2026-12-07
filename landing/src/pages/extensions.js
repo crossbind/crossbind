@@ -91,11 +91,14 @@ export const EXTENSION_GROUPS = [
             row('cargo', "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix", { isAdded: true }),
         ],
     },
-    // Any project's as well: a language a project adds, or cargo brings.
+    // Any project's as well: a language a project adds, or a library, conan or cargo brings.
     {
         id: 'languages',
         label: 'Languages',
-        items: [row('rust', 'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages', { isAdded: true })],
+        items: [
+            row('cpp', 'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own', { isAdded: true }),
+            row('rust', 'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages', { isAdded: true }),
+        ],
     },
     // crossbind() in each tool: crossbind brings those of the bundlers and Metro, and a React Native app adds its own.
     {

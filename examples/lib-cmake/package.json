@@ -9,6 +9,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "MIT",
     "type": "module",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "crossbind-sample",
         "cmake",

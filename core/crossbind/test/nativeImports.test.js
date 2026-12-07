@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import { findImportSpecifiers, nativeSpecifierTest, schemeTest } from '../src/utils/nativeImports.js';
 
-const isNative = nativeSpecifierTest({ header: ['h', 'hpp', 'hxx', 'hh'], module: ['i'] }, ['cargo', 'conan']);
+const isNative = nativeSpecifierTest(['cargo', 'conan']);
 
 describe('findImportSpecifiers', () => {
     test('finds every way a module names a literal specifier, once each', () => {
@@ -42,7 +42,7 @@ describe('nativeSpecifierTest', () => {
     });
 
     test('a project with no source and no language of a scheme takes no specifier by a scheme', () => {
-        const isAppNative = nativeSpecifierTest({ header: ['h'], module: ['i'] }, []);
+        const isAppNative = nativeSpecifierTest([]);
 
         expect([': return `import ', ':s=', 'conan:zlib/zlib.h', 'cargo:uuid'].some(schemeTest([]))).toBe(false);
         expect([': return `import ', ':s=', 'cargo:uuid'].some(isAppNative)).toBe(false);

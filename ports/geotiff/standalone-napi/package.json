@@ -45,7 +45,8 @@
         "@crossbind/port-geotiff-linux": "workspace:^",
         "@crossbind/port-geotiff-linuxmusl": "workspace:^",
         "@crossbind/port-geotiff-win32": "workspace:^",
-        "@crossbind/port-geotiff": "workspace:^"
+        "@crossbind/port-geotiff": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "geotiff",

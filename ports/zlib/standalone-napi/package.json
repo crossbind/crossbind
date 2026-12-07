@@ -45,7 +45,8 @@
         "@crossbind/port-zlib-linux": "workspace:^",
         "@crossbind/port-zlib-linuxmusl": "workspace:^",
         "@crossbind/port-zlib-win32": "workspace:^",
-        "@crossbind/port-zlib": "workspace:^"
+        "@crossbind/port-zlib": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "zlib",

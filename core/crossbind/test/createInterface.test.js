@@ -9,6 +9,8 @@ import { getCliCMakeListsFile } from '../src/utils/getCMakeListsFilePath.js';
 import {
     classOf, field, fn, top,
 } from './swigXml.js';
+import { connectCppToState } from './connectCpp.js';
+import cpp from '../../../extensions/cpp/crossbind.extension.js';
 
 // The bridge depends on the header's declarations, but the interface text only names the header:
 // a cache keyed on the interface alone kept stale bindings across header edits.
@@ -17,7 +19,7 @@ vi.mock('../src/actions/run.js', () => ({
     cxxPreprocessorFor: () => 'em++',
 }));
 // Off a Mac unless a test says otherwise: there, bridge-tools makes the bridges.
-vi.mock('../src/utils/bridgeTools.js', () => ({
+vi.mock('../../../extensions/cpp/src/bridgeTools.js', () => ({
     usesBridgeTools: vi.fn(() => false),
     loadBridgeTools: vi.fn(),
     runSwig: vi.fn(),
@@ -43,6 +45,7 @@ const swigOutput = (args) => (args.includes('-xml') ? swigTrees.get(path.basenam
 
 async function importFresh() {
     vi.resetModules();
+    await connectCppToState();
     const writeOutput = (program, args) => {
         const out = args[args.indexOf('-o') + 1];
         fs.writeFileSync(out, program === 'swig' ? swigOutput(args) : '');
@@ -51,7 +54,7 @@ async function importFresh() {
     const { default: run } = await import('../src/actions/run.js');
     run.mockReset();
     run.mockImplementation(writeOutput);
-    const bridgeTools = await import('../src/utils/bridgeTools.js');
+    const bridgeTools = await import('../../../extensions/cpp/src/bridgeTools.js');
     bridgeTools.usesBridgeTools.mockReset();
     bridgeTools.usesBridgeTools.mockReturnValue(false);
     bridgeTools.loadBridgeTools.mockReset();
@@ -59,7 +62,7 @@ async function importFresh() {
     bridgeTools.runSwig.mockImplementation((args) => writeOutput('swig', args));
     bridgeTools.runPreprocessor.mockReset();
     bridgeTools.runPreprocessor.mockImplementation((args) => writeOutput('clang', args));
-    const { default: createBridgeFile } = await import('../src/actions/createInterface.js');
+    const { default: createBridgeFile } = await import('../../../extensions/cpp/src/createInterface.js');
     return { run, bridgeTools, createBridgeFile };
 }
 
@@ -69,8 +72,8 @@ beforeEach(() => {
     fs.mkdirSync(native, { recursive: true });
     header = path.join(native, 'fixture.h');
     holder.config = {
-        paths: { project: work, build: path.join(work, '.crossbind', 'build'), cache: path.join(work, '.crossbind'), header: [upath.normalize(native)] },
-        ext: { header: ['h', 'hpp', 'hxx', 'hh'], module: ['i'] },
+        paths: { project: work, build: upath.join(work, '.crossbind', 'build'), cache: upath.join(work, '.crossbind'), native: [upath.normalize(native)] },
+        ext: {},
         dts: 'sync',
         export: {},
         packageSources: [{ name: 'conan' }],
@@ -85,6 +88,9 @@ afterEach(() => {
     vi.restoreAllMocks();
     fs.rmSync(work, { recursive: true, force: true });
 });
+
+// What crossbind.config.js's cpp({ ... }) gives, as loadConfig keeps it.
+const projectGives = (options) => ({ cpp: [{ via: 'crossbind.config.js', isRoot: true, dir: work, options }] });
 
 // The SWIG runs that make a bridge, not SWIG's parse for the bindings plan.
 const swigRuns = (run) => run.mock.calls.filter(([program, args]) => program === 'swig' && args.includes('-embind'));
@@ -367,7 +373,7 @@ describe('constants the app imports', () => {
 
     test('puts the SWIG lines its package lists in swigPreamble before the header', async () => {
         const { createBridgeFile } = await importFresh();
-        holder.config.export = { swigPreamble: { 'fixture.h': ['#undef SWIG'] } };
+        holder.config.declaredOptions = projectGives({ swigPreamble: { 'fixture.h': ['#undef SWIG'] } });
 
         createBridgeFile(header, target);
 
@@ -380,7 +386,7 @@ describe('constants the app imports', () => {
         beforeEach(() => {
             fs.writeFileSync(values(), 'ValuePair(Two, 2)\n');
             fs.writeFileSync(header, '#define ValuePair(name, value) name = value,\ntypedef enum {\n#include "values.inc"\n  End = 9\n} value_t;\n');
-            holder.config.export = { swigInlineIncludes: { 'fixture.h': ['values.inc'] } };
+            holder.config.declaredOptions = projectGives({ swigInlineIncludes: { 'fixture.h': ['values.inc'] } });
         });
 
         test('has SWIG read the header with those includes inlined, ahead of the real one', async () => {
@@ -417,7 +423,7 @@ describe('constants the app imports', () => {
         const { createBridgeFile } = await importFresh();
         // The include root is matched against the header as text, so both take upath's slashes on every OS.
         const root = upath.normalize(path.dirname(header));
-        holder.config.paths.header = [root];
+        holder.config.paths.native = [root];
         const box = upath.join(root, 'box.h');
         fs.writeFileSync(box, '#define BOX_SIDES 4\nstruct Box {\n  int side;\n};\n');
         fs.writeFileSync(header, '#include "box.h"\nint area(struct Box *box);\n');
@@ -872,13 +878,13 @@ describe('a dependency built after the process loaded', () => {
             general: { name: 'libfixture' },
             export: { type: 'cmake' },
             paths: {
-                project: upath.dirname(output), output, header: [], cmake: getCliCMakeListsFile(), cmakeDir: upath.dirname(getCliCMakeListsFile()), cliCMakeListsTxt: getCliCMakeListsFile(),
+                project: upath.dirname(output), output, native: [], cmake: getCliCMakeListsFile(), cmakeDir: upath.dirname(getCliCMakeListsFile()), cliCMakeListsTxt: getCliCMakeListsFile(),
             },
             dependencies: [],
             functions: { isEnabled: (t) => fs.existsSync(`${lib.paths.cmakeDir}/${t.path}`) },
         };
         Object.assign(holder.config, {
-            dependencies: [lib], allDependencies: [lib], ext: { ...holder.config.ext, source: ['cpp'] },
+            dependencies: [lib], allDependencies: [lib], ext: { ...holder.config.ext, source: ['cpp'] }, extensions: [cpp()],
         });
         holder.config.paths.base = upath.normalize(work);
         holder.config.paths.cliCMakeListsTxt = getCliCMakeListsFile();
@@ -981,7 +987,7 @@ describe('a cmake package that ships its sources', () => {
         fs.writeFileSync(path.join(lib, 'CMakeLists.txt'), 'add_library(lib STATIC src/native/lib.cpp)\n');
         holder.config.allDependencies = [{
             export: { type: 'cmake' },
-            paths: { output: lib, header: [libHeaders], cmake: path.join(lib, 'CMakeLists.txt'), cmakeDir: lib, cliCMakeListsTxt: '/cli/assets/cmake/CMakeLists.txt' },
+            paths: { output: lib, native: [libHeaders], cmake: upath.join(lib, 'CMakeLists.txt'), cmakeDir: lib, cliCMakeListsTxt: '/cli/assets/cmake/CMakeLists.txt' },
         }];
         fs.writeFileSync(header, '#include <lib/lib.h>\nint one();\n');
 

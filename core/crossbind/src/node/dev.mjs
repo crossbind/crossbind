@@ -2,7 +2,8 @@
 // changed since the last build it ran, then serves the app's native imports through the hooks that build wrote.
 import { pathToFileURL } from 'node:url';
 import loadConfig from '../state/loadConfig.js';
-import { useLanguages } from '../utils/languages.js';
+import { connectLanguages, useLanguages } from '../utils/languages.js';
+import languageApi from '../utils/languageApi.js';
 import { DEV_BUILD_ENV, ensureDevBuild, projectDirOf } from '../utils/nodeDevBuild.js';
 
 if (!process.env[DEV_BUILD_ENV]) {
@@ -12,6 +13,7 @@ if (!process.env[DEV_BUILD_ENV]) {
     const restart = () => { restarting = true; };
     process.on('SIGTERM', restart);
     const config = await loadConfig(projectDirOf(process.argv[1]));
+    connectLanguages(languageApi({ config: () => config }));
     useLanguages(config);
     const hooks = ensureDevBuild(config);
     // A signal that came during the build is handled on the next turn of the event loop.

@@ -19,6 +19,7 @@
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "@rspack/plugin-react-refresh": "^2.0.2",
         "@rspack/cli": "^2.2.6",
         "@rspack/core": "^2.2.6",

@@ -1,8 +1,11 @@
 import { describe, test, expect, vi, afterEach } from 'vitest';
 import { DARWIN_CC } from '../src/utils/darwinToolchain.js';
 import {
-    clangEnvironment, missingToolsMessage, runPreprocessor, runSwig, usesBridgeTools,
-} from '../src/utils/bridgeTools.js';
+    bridgeToolsDoctor, clangEnvironment, missingToolsMessage, runPreprocessor, runSwig, usesBridgeTools,
+} from '../../../extensions/cpp/src/bridgeTools.js';
+import connectCpp from './connectCpp.js';
+
+connectCpp();
 
 const thrown = (fn) => {
     try {
@@ -28,6 +31,13 @@ describe('bridge-tools', () => {
     test('names the install line when the package is missing, and the build line when this checkout has not built it', () => {
         expect(missingToolsMessage({ code: 'MODULE_NOT_FOUND' }, '2.0.0-beta.69')).toContain('npm install --save-dev @crossbind/bridge-tools@2.0.0-beta.69');
         expect(missingToolsMessage({ code: 'ENOENT' }, '2.0.0-beta.69')).toContain('pnpm --filter @crossbind/bridge-tools build');
+    });
+
+    test('crossbind doctor says on a Mac whether they load, and nothing of them elsewhere', () => {
+        expect(bridgeToolsDoctor({ host: 'darwin', load: () => ({}) })).toEqual([{ ok: '@crossbind/bridge-tools loads' }]);
+        const missing = () => { throw new Error('crossbind: bridges on a Mac need @crossbind/bridge-tools'); };
+        expect(bridgeToolsDoctor({ host: 'darwin', load: missing })).toEqual([{ fail: 'crossbind: bridges on a Mac need @crossbind/bridge-tools' }]);
+        expect(bridgeToolsDoctor({ host: 'linux', load: missing })).toEqual([]);
     });
 
     // A package manager leaves out an optional dependency whose engines the running Node does not meet.

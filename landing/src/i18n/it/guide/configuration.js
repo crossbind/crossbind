@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Dà il nome all’output (`lib<name>.a`) e alla cartella del browser `/opfs/<name>/`.',
     'your package name': 'il nome del tuo pacchetto',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        'Librerie, sorgenti di pacchetti, linguaggi e le estensioni di un’app, ciascuna il `crossbind.extension.js` del suo pacchetto chiamato con le sue opzioni, che `crossbind add` installa ed elenca. Le librerie proprie di una libreria arrivano con essa, e una multithread rende la tua build `mt` ([Thread e worker](/guide/threading/#mt)). `cargo({ … })` contiene i crate che `cargo:` importa e `conan({ … })` i pacchetti che `conan:` importa: vedi [Rust](/guide/rust/) e [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Librerie, sorgenti di pacchetti, linguaggi e le estensioni di un’app, ciascuna il `crossbind.extension.js` del suo pacchetto chiamato con le sue opzioni, che `crossbind add` installa ed elenca. Le librerie proprie di una libreria arrivano con essa, e una multithread rende la tua build `mt` ([Thread e worker](/guide/threading/#mt)). `cpp({ … })` espone a JavaScript i tuoi file di intestazione C e C++ ([sotto](#cpp)), `cargo({ … })` contiene i crate che `cargo:` importa e `conan({ … })` i pacchetti che `conan:` importa: vedi [Rust](/guide/rust/) e [Conan](/guide/conan/).',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         'Una libreria ricompilata dai sorgenti con altri flag, e le librerie e le estensioni escluse, lette solo nel progetto in build: vedi [Ricompilare dai sorgenti](/guide/libraries/#rebuild).',
     Paths: 'Percorsi',
@@ -29,10 +29,19 @@ export default {
     'The staging folder.': 'La cartella di preparazione.',
     'Where the built files go.': 'Dove vanno i file compilati.',
     'the same as `build`': 'lo stesso di `build`',
-    'Set them only when your layout differs.': 'Impostali solo quando la tua struttura è diversa.',
-    'derived from `native`': 'derivato da `native`',
+    'Set it only when your layout differs.': 'Impostalo solo quando la tua struttura è diversa.',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker non vede nulla sopra la cartella del progetto. In un monorepo, fai puntare `base` alla radice del repository:',
+    'C and C++ headers': 'File di intestazione C e C++',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        'I tuoi file di intestazione sono esposti a JavaScript tramite `cpp`, da `@crossbind/extension-cpp`, che `crossbind add @crossbind/extension-cpp` installa ed elenca. Una libreria che distribuisce file di intestazione lo porta con sé, quindi un progetto che importa solo i file di intestazione delle sue librerie non elenca altro. Le sue impostazioni sono le opzioni della sua chiamata:',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        'Le cartelle dei tuoi file di intestazione e dei tuoi moduli SWIG (`.i`), relative a questo file.',
+    'The endings of headers and of SWIG modules.': 'Le estensioni dei file di intestazione e dei moduli SWIG.',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        'I file di intestazione delle tue librerie che un pacchetto espone per intero nei suoi addon Node.js, per percorso o per nome del pacchetto.',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'Ciò di cui SWIG ha bisogno per leggere i file di intestazione di una libreria, che la libreria dà a cpp nel suo `crossbind.extension.js` e che vale solo per i suoi file di intestazione: vedi [Pubblicazione dei pacchetti](/guide/publishing/#family).',
     Target: 'Target',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` restringe ciò che viene compilato. La maggior parte dei progetti imposta solo `runtime`: `'st'` (il valore predefinito) o `'mt'`. `mt` chiede di più al server; vedi [Thread e worker](/guide/threading/).",
@@ -59,8 +68,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         'Per chi crea pacchetti: scrive un unico `.d.ts` sui file di intestazione pubblici e configura `package.json`, così gli import di `<pkg>/<any>.h` ricevono i tipi.',
     'The rest': 'Il resto',
-    'Which file extensions count as headers, sources and SWIG modules.':
-        'Quali estensioni di file contano come file di intestazione (header), sorgenti e moduli SWIG.',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        'Quali estensioni di file contano come sorgenti C e C++; quelle dei file di intestazione e dei moduli SWIG le decide cpp ([sopra](#cpp)).',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         'Non impostarlo qui: gli hook di build stanno in `crossbind.build.js`, che viene unito alla configurazione.',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

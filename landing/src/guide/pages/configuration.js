@@ -28,7 +28,7 @@ export default {
                 { name: '`general.name`', text: 'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.', default: 'your package name' },
                 {
                     name: '`extensions`',
-                    text: "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).",
+                    text: "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).",
                 },
                 {
                     name: '`overrides`, `without`',
@@ -41,11 +41,13 @@ export default {
             file: 'crossbind.config.js',
             code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
 import conan from '@crossbind/extension-conan/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 import gdal from '@crossbind/port-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-geo-app' },
     extensions: [
+        cpp(),
         gdal(),
         cargo({ uuid: { version: '1', features: ['v4'] } }),
         conan({ zlib: '1.3.2' }),
@@ -65,7 +67,7 @@ export default {
                 { name: '`cache`', text: 'The build cache.', default: '`.crossbind`' },
                 { name: '`build`', text: 'The staging folder.', default: '`.crossbind/build`' },
                 { name: '`output`', text: 'Where the built files go.', default: 'the same as `build`' },
-                { name: '`header`, `module`, `bridge`, `cmake`', text: 'Set them only when your layout differs.', default: 'derived from `native`' },
+                { name: '`cmake`', text: 'Set it only when your layout differs.' },
             ],
         },
         {
@@ -81,6 +83,34 @@ export default {
         base: '../..',
     },
 };`,
+        },
+
+        { type: 'h2', id: 'cpp', text: 'C and C++ headers' },
+        {
+            type: 'p',
+            text: "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:",
+        },
+        {
+            type: 'code',
+            file: 'crossbind.config.js',
+            code: `import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
+export default {
+    extensions: [cpp({ paths: { header: ['include'] } })],
+    paths: { config: import.meta.url },
+};`,
+        },
+        {
+            type: 'entries',
+            items: [
+                { name: '`paths.header`, `paths.module`', text: 'The folders of your headers and of your SWIG modules (`.i`), relative to this file.', default: '`paths.native`' },
+                { name: '`ext.header`, `ext.module`', text: 'The endings of headers and of SWIG modules.', default: "`['h', 'hpp', 'hxx', 'hh']`, `['i']`" },
+                { name: '`bindings.headers`', text: "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name." },
+                {
+                    name: '`publicHeaders`, `headerPrelude`, `ignoredDeclarations`, `swigPreamble`, `swigInlineIncludes`',
+                    text: "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).",
+                },
+            ],
         },
 
         { type: 'h2', id: 'target', text: 'Target' },
@@ -159,7 +189,7 @@ export default {
             items: [
                 { name: '`dts`', text: "`'promise'` wraps every generated return type in `Promise<...>`, for worker runtimes.", default: "`'sync'`" },
                 {
-                    name: '`types`',
+                    name: '`cpp({ types: true })`',
                     text: 'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.',
                 },
             ],
@@ -169,7 +199,7 @@ export default {
         {
             type: 'entries',
             items: [
-                { name: '`ext`', text: 'Which file extensions count as headers, sources and SWIG modules.' },
+                { name: '`ext`', text: "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp))." },
                 { name: '`build`', text: 'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.' },
                 { name: '`functions.isEnabled`', text: 'Overrides the check whether a target is enabled, which by default asks whether its output exists.' },
             ],

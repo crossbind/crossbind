@@ -45,7 +45,8 @@
         "@crossbind/port-openssl-linux": "workspace:^",
         "@crossbind/port-openssl-linuxmusl": "workspace:^",
         "@crossbind/port-openssl-win32": "workspace:^",
-        "@crossbind/port-openssl": "workspace:^"
+        "@crossbind/port-openssl": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "openssl",

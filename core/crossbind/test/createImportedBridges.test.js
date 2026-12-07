@@ -2,6 +2,7 @@ import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import upath from 'upath';
+import { connectCppToState } from './connectCpp.js';
 
 const { state, createBridgeFile, getLanguageNames, getDependFilePath } = vi.hoisted(() => ({
     state: { config: {} },
@@ -11,10 +12,11 @@ const { state, createBridgeFile, getLanguageNames, getDependFilePath } = vi.hois
 }));
 
 vi.mock('../src/state/index.js', () => ({ default: state }));
-vi.mock('../src/actions/createInterface.js', () => ({ default: createBridgeFile }));
+vi.mock('../../../extensions/cpp/src/createInterface.js', () => ({ default: createBridgeFile }));
 vi.mock('../src/integration/getCrossbindScript.js', () => ({ getLanguageNames }));
 vi.mock('../src/integration/getDependFilePath.js', () => ({ default: getDependFilePath }));
 
+await connectCppToState();
 const { findAppNativeImports, createImportedBridges, bindsAppImports } = await import('../src/actions/createImportedBridges.js');
 
 const TARGET = { platform: 'linux', path: 'linux-x64-mt-release' };

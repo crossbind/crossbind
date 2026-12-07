@@ -12,8 +12,8 @@ const PAGE_API = 'crossbind/app/core';
 // What an app adds to set it, with what it takes in its call: the updater, activities, shortcuts and the stores.
 const ADDED = ['activities', 'app-store', 'github', 'google-play', 'microsoft-store', 'shortcuts', 'updater'];
 // What a project lists itself: those, and as its page imports it, for its native module, as a React Native app does, for
-// the packages it declares, as cargo and conan, or for the language it is written in, as rust.
-const OPTIONAL = [...ADDED, 'cargo', 'clipboard', 'conan', 'preview', 'react-native', 'react-native-ios', 'rust'];
+// the packages it declares, as cargo and conan, or for the language it is written in, as cpp and rust.
+const OPTIONAL = [...ADDED, 'cargo', 'clipboard', 'conan', 'cpp', 'preview', 'react-native', 'react-native-ios', 'rust'];
 
 const filesIn = (dir) => fs.readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name !== 'node_modules')

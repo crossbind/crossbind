@@ -33,8 +33,8 @@ and `msix`, an app has without installing or listing them, as `@crossbind/core-a
 An app installs and lists one to set its options, as `shell({ openPath: ['logs'] })`, and an app's extension takes the
 place of one, or of one of its roles, as [The host's own extensions](#the-hosts-own-extensions) says. The rest a project
 adds as it adds any other: `activities`, `shortcuts` and `updater`, which few apps use; the stores, `google-play`,
-`app-store`, `microsoft-store` and `github`; the package sources `conan` and `cargo`; and the language `rust`, which
-`cargo` brings. The integrations `vite`, `rollup`, `webpack` and `metro` are dependencies of `crossbind` itself. The
+`app-store`, `microsoft-store` and `github`; the package sources `conan` and `cargo`; and the languages `cpp`, which a
+library that ships headers and `conan` bring, and `rust`, which `cargo` brings. The integrations `vite`, `rollup`, `webpack` and `metro` are dependencies of `crossbind` itself. The
 React Native extension, which a React Native app installs for its native module, gives one as well.
 
 An extension names the version of this contract it is written for, as [Versions](#versions) says.
@@ -74,7 +74,7 @@ beside the project, as a workspace's, takes `paths.base` set above both.
 ## Versions
 
 An extension names the versions of the contract it is written for: `contract: 11`, or a list, as `[11, 12]` for one
-written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `11` alone
+written for both. Each crossbind takes a range of them, from the oldest it still builds to the newest, `11` to `12`
 in this one: a build stops on an extension that names none of them, saying what to update, crossbind where the
 extension names newer ones alone, else the extension's package, or `@crossbind/core-app-host` where the host's own
 extensions are of another crossbind. Native code tells the versions apart with `CROSSBIND_EXTENSION_CONTRACT`, the
@@ -120,6 +120,10 @@ and the folder to write the list to, `licenses(files, { dir })`, where it took R
 `licensesModule()`, and dropped `rustPackages()`, `packageEntries()`'s name in version 5. It is the oldest version
 this crossbind takes: an extension written for 1 to 10 names 11, and changes nothing else unless it is an integration
 that calls those.
+
+Version 12 added what a [language](#languages) whose files bind through a bridge gives, as `cpp`, and the folders of a
+config's headers, `headers`, and changed nothing else: an extension written for 11 builds as it did, and a language that
+gives one of them names 12.
 
 A change that every extension written for the contract keeps working with raises only the newest version: a new
 function, hook, member of a struct or of a request, key of the descriptor or member of the api, and a role a new
@@ -1838,11 +1842,12 @@ that folder to its own `include`.
 
 ## Languages
 
-An extension's `language` lets a project import files of another language as it imports C and C++ headers. crossbind
-asks the language what a file gives JavaScript, links what the language builds into the module with the project's own
-native code, and adds the adapter of its flat binding ABI, through which the language's code registers what it binds,
-once to every link of a language that speaks it. crossbind's own `rust` is one ([rust.md](./rust.md)), which a project
-that uses Rust adds. [`e2e/language-toy`](../../e2e/language-toy/) holds a made-up one, `toy`, a language of functions
+An extension's `language` lets a project import files of a language as JavaScript. crossbind asks the language what a
+file gives JavaScript, links what the language builds into the module with the project's own native code, and adds the
+adapter of its flat binding ABI, through which the language's code registers what it binds, once to every link of a
+language that speaks it. crossbind's own `cpp`, C and C++ headers through SWIG
+([extensions/cpp](../../extensions/cpp/README.md)), and `rust` ([rust.md](./rust.md)) are two, which a project that uses
+them adds; a library that ships headers brings cpp. [`e2e/language-toy`](../../e2e/language-toy/) holds a made-up one, `toy`, a language of functions
 of ints, which its project lists from a folder of its own: a start for another. A language needs no app, so every kind
 of project takes one. It names `contract: 11`, as [Versions](#versions) says.
 
@@ -1859,9 +1864,9 @@ A language gives `name`, `files`, `schemes`, `surface` and `link`; what else it 
 
 - `name`: its extension's.
 - `files`: the endings of its files, as `['toy']`, each a word of lowercase letters and digits. An import of such a file
-  is the language's, and two languages of one ending stop the config, which `without` settles. A language may take an
-  ending crossbind builds as C and C++ otherwise, as `h`: every import of such a file is then the language's, and a
-  build says so in a line.
+  is the language's, and two languages of one ending stop the config, which `without` settles, cpp's headers as any
+  other's. A language may take an ending crossbind compiles as a C or C++ source otherwise, as `cpp`: every import of
+  such a file is then the language's, and a build says so in a line.
 - `schemes`: the schemes of its imports, as Rust's `cargo:`, or none; one that is a package source's name stops the
   config. `resolve(specifier, { config })` gives the file an import of one names.
 - `abi`: the version of crossbind's flat binding ABI its code speaks, as `1`. crossbind takes any up to its own and
@@ -1897,6 +1902,23 @@ for the options of its call that make a project such a package, as `rust({ crate
 project builds it again, `linkMode(pkg)` and `keepSymbol(lib)`, how a link takes its archive, `runtime`, the name of
 what its prebuilts are built against, `entry(pkg)`, the file a bare import of the package is, and `serverOnly`, what of
 its build stays on a remote runner.
+
+A language whose files bind through a bridge, a C++ source the module's Bridge lib compiles, as cpp binds a header
+through SWIG, gives `bind(file, target)`, which writes a file's bridge and gives its path, and what a build asks of its
+files (version 12):
+
+- `kindOf(file)`: what the integrations call the file, as cpp's `header` or `module`; its name otherwise.
+- `projectFiles()`: the project's own files, which every native build binds; `boundFiles(targets)`: the dependencies'
+  files the project binds whole, each `{ specifier, file, target }`.
+- `bindImports(code, file, target)`: the bridges of the files a module of the app imports, which a tool that keeps a
+  module as it first transformed it binds again; `importedNames(projectDir)`: which names the app imports from which
+  file, as those decide what a file binds.
+- `classes(file)` and `aliases(file, names)`: the classes a file declares and the other names its functions go by, for
+  the module's types; `packageTypes()`: a package's types, as `cpp({ types: true })` writes them.
+- `prebuiltDir(file)`: the folder of a package's prebuilt a file ships in; `shippedFiles()`: the project's files a
+  library it builds ships there beside its headers, as cpp's SWIG modules.
+- `headers(config, project)`: `{ dirs, endings }`, the folders of a config's headers, the project's or a dependency's,
+  and their endings, which crossbind's C and C++ compile includes and a library installs.
 
 The flat binding ABI is `crossbind_embind.h`, which reads as C and as C++: the functions that register with the
 module's runtime a function, a class and its members, a value object, a constant, an enum, an optional and a smart
@@ -2051,10 +2073,10 @@ imports to make an api of its own, as its default export does, which Metro's tra
   server, which answers the device that opened the preview alone, and in front of its sockets, which the device's
   proxy does not carry: `isSocketAllowed(req)` says whether one opens, as Vite's does for one with Vite's token, which
   only a page that came through the gate holds.
-- `ext`, `dirs`: the header, module and source extensions; crossbind's build and cache folders, the project, and the
-  folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
-- `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `languages()`: the languages crossbind binds beside C
-  and C++, each `{ name, files, schemes }`, as `{ name: 'rust', files: ['rs'], schemes: ['cargo'] }`, and
+- `ext`, `dirs`: the endings of the C and C++ sources crossbind compiles; crossbind's build and cache folders, the
+  project, and the folder `crossbind.config.js` puts the page's files in, or null for the tool's own.
+- `kindOf(file)`: `rust`, `header`, `module`, `source` or null. `languages()`: the languages the project binds, C and
+  C++ as cpp gives them among them, each `{ name, files, schemes }`, as `{ name: 'rust', files: ['rs'], schemes: ['cargo'] }`, and
   `languageOf(file)` the name of the one a file is, or null. `resolve(source, target)`: the file an import of a
   dependency's header, a `cargo:` crate or a package source's header names, or null. `pageApi()`: the file
   `crossbind/app` is.

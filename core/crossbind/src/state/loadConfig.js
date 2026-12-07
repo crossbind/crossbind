@@ -66,6 +66,22 @@ function assertNoPackagesKey(given, file) {
     if (old) throw new Error(`crossbind: ${old} in ${file} is no longer read: write ${old.match(OLD_DECLARATION)[1]}({ … }) in extensions instead, with what it held.`);
 }
 
+// The keys of C and C++ headers a config once had, which cpp({ ... }) takes now under the same names: export's by their
+// own.
+const CPP_KEYS = [
+    ['paths', 'header'], ['paths', 'module'], ['ext', 'header'], ['ext', 'module'], ['types'], ['export', 'bindings', 'headers'], ['export', 'publicHeaders'],
+    ['export', 'headerPrelude'], ['export', 'ignoredDeclarations'], ['export', 'swigPreamble'], ['export', 'swigInlineIncludes'],
+];
+const shapeOf = ([first, ...rest]) => (rest.length === 0 ? first : `${first}: { ${shapeOf(rest)} }`);
+
+function assertNoCppKeys(given, file) {
+    if (given.paths?.bridge !== undefined) throw new Error(`crossbind: paths.bridge in ${file} is no longer read: a header's bridge is written in the build folder.`);
+    const old = CPP_KEYS.find((keys) => keys.reduce((value, key) => value?.[key], given) !== undefined);
+    if (!old) return;
+    const shape = shapeOf(old[0] === 'export' ? old.slice(1) : old);
+    throw new Error(`crossbind: ${old.join('.')} in ${file} is cpp's now: give it as cpp({ ${shape} }) in extensions, with cpp from '@crossbind/extension-cpp/crossbind.extension.js' (crossbind add @crossbind/extension-cpp).`);
+}
+
 // The names of the app host's own extensions, which without leaves out of an app: none where the project has no host.
 function hostExtensionNames(configDir) {
     let root;
@@ -87,6 +103,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
         throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/port-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/port-gdal.");
     }
     assertNoPackagesKey(given, `${configDir}/${configName}`);
+    assertNoCppKeys(given, `${configDir}/${configName}`);
     if (given.excludedDependencies?.length) {
         logger.info('crossbind: `excludedDependencies` in crossbind.config.js is no longer read — name what to leave out in without: [<name>].');
     }
@@ -98,7 +115,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const exclude = resolveExcludedNames(overrides);
     const seen = new Set();
     const output = getFilledConfig(config, {
-        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared,
+        isDepend: false, exclude, seen, replaces: overrides, declared: graph.declared, declaredOptions: graph.options,
     });
     output.excludedDependencies = exclude;
 
@@ -204,9 +221,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
         // 'sync' types the direct surface; 'promise' wraps every generated method return
         // for useWorker-style runtimes (constructors stay sync-typed: await new X()).
         dts: config.dts || 'sync',
-        // Opt-in package type publishing: emit <output>/types/index.d.ts over the public
-        // headers and wire package.json types/typesVersions (see actions/buildTypes.js).
-        types: config.types || false,
         // Cloned: raw crossbind.config modules are import singletons; later path mutations
         // (e.g. rebuild-marker consumption) must not leak into them across loadConfig calls.
         paths: { ...(config.paths || {}) },
@@ -235,9 +249,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     if (newConfig.licenses.sourceTag !== undefined && typeof newConfig.licenses.sourceTag !== 'string') {
         throw new Error(`crossbind: "licenses.sourceTag" must be a string such as 'v{version}' (got '${newConfig.licenses.sourceTag}').`);
     }
-    if (typeof newConfig.types !== 'boolean') {
-        throw new Error(`crossbind: "types" must be true or false (got '${newConfig.types}').`);
-    }
     if (newConfig.targetSpecs.some((t) => Array.isArray(t?.specs?.cmake))) {
         throw new Error('crossbind: "targetSpecs[].specs.cmake" must be an object such as { compileOptions: [\'-O3\'] } (got an array). CMake configure flags (-D...) belong in a recipe\'s getBuildParams.');
     }
@@ -260,10 +271,6 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.paths.cache = getPath(newConfig.paths.cache) || getPath('.crossbind');
     newConfig.paths.build = getPath(newConfig.paths.build) || getPath(`${newConfig.paths.cache}/build`);
     newConfig.paths.native = (newConfig.paths.native || ['src/native']).map((p) => getPath(p));
-    newConfig.paths.module = (newConfig.paths.module || newConfig.paths.native).map((p) => getPath(p));
-    newConfig.paths.header = (newConfig.paths.header || newConfig.paths.native).map((p) => getPath(p));
-    newConfig.paths.bridge = (newConfig.paths.bridge || [...newConfig.paths.native, newConfig.paths.build])
-        .map((p) => getPath(p));
     newConfig.paths.output = getPath(newConfig.paths.output) || newConfig.paths.build;
     newConfig.paths.cmake = options.isDepend ? getPath(getCMakeListsFilePath(newConfig.paths.output)) : (
         getPath(newConfig.paths.cmake || getCMakeListsFilePath(newConfig.paths.project))
@@ -272,9 +279,7 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     newConfig.paths.cli = getParentPath(getParentPath(import.meta.url));
     newConfig.paths.cliCMakeListsTxt = `${newConfig.paths.cli}/assets/cmake/CMakeLists.txt`;
 
-    newConfig.ext.header = newConfig.ext.header || ['h', 'hpp', 'hxx', 'hh'];
     newConfig.ext.source = newConfig.ext.source || ['c', 'cpp', 'cxx', 'cc'];
-    newConfig.ext.module = newConfig.ext.module || ['i'];
 
     newConfig.export = { ...newConfig.export, ...packageTypeOf(newConfig) };
     newConfig.export.header = newConfig.export.header || 'include';
@@ -301,6 +306,8 @@ export function getFilledConfig(config, options = { isDepend: false }) {
     // dependency has none.
     newConfig.packageSources = packageSourcesOf(newConfig.extensions);
     newConfig.packages = checkedPackages(newConfig.packageSources, options.declared);
+    // What the graph's calls give each extension that is no library, each by its declarer (sourceDeclarations.js).
+    newConfig.declaredOptions = options.declaredOptions ?? {};
     // The project's languages, checked as its state chooses them, stop a config that would build a file twice.
     if (!options.isDepend) languagesOf(newConfig);
 

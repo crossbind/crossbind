@@ -7,6 +7,9 @@
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "Zlib",
     "type": "module",
+    "dependencies": {
+        "@crossbind/extension-cpp": "workspace:^"
+    },
     "keywords": [
         "zlib",
         "libz",

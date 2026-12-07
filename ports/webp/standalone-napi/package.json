@@ -45,7 +45,8 @@
         "@crossbind/port-webp-linux": "workspace:^",
         "@crossbind/port-webp-linuxmusl": "workspace:^",
         "@crossbind/port-webp-win32": "workspace:^",
-        "@crossbind/port-webp": "workspace:^"
+        "@crossbind/port-webp": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
         "webp",

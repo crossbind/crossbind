@@ -9,6 +9,17 @@ const isWords = (list) => Array.isArray(list) && list.every((word) => typeof wor
 
 const NOTHING = Object.freeze({
     connect: () => {},
+    // A language that binds a file into a bridge the Bridge lib compiles, as C++, gives bind and what each build binds.
+    projectFiles: () => [],
+    boundFiles: () => [],
+    bindImports: () => [],
+    importedNames: () => [],
+    packageTypes: () => {},
+    classes: () => [],
+    aliases: () => [],
+    prebuiltDir: () => '',
+    headers: () => ({ dirs: [], endings: [] }),
+    shippedFiles: () => [],
     scan: () => {},
     prepare: async () => {},
     containerMounts: () => [],

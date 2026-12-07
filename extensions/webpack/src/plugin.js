@@ -2,8 +2,6 @@ import { createRequire } from 'node:module';
 
 const NAME = 'crossbind';
 const LOADER = createRequire(import.meta.url).resolve('./loader.cjs');
-// What the loader turns into a module.
-const LOADED = ['header'];
 const PLATFORM = 'process.env.CROSSBIND_APP_PLATFORM';
 
 // What the page's output holds: the modules of its chunks, each one of a module webpack or Rspack concatenated, and the
@@ -83,7 +81,7 @@ export default function webpackPlugin(api) {
             };
             const targetFor = (mode) => (mode === 'development' ? targets.debug : targets.release);
 
-            compiler.options.module.rules.push({ test: (file) => Boolean(targets) && (LOADED.includes(api.kindOf(file)) || Boolean(api.languageOf(file))), loader: LOADER, options: { api } });
+            compiler.options.module.rules.push({ test: (file) => Boolean(targets) && Boolean(api.languageOf(file)), loader: LOADER, options: { api } });
             // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file: it lives in the
             // package's prebuilt include directory for the target. An import of a language's scheme uses the node:/npm:
             // convention for a non-npm store, which webpack's resolver has no scheme for, so it becomes the file its

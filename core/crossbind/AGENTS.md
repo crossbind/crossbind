@@ -27,7 +27,7 @@ Order of operations when a user runs `pnpm crossbind build`:
 3. **`actions/run.js`** is the shell-out boundary: every cmake / make / emcc / xcodebuild call goes through it.
 
 Side-quests:
-- **`actions/createInterface.js`** generates SWIG bridge files from `.h`.
+- **`cpp/createInterface.js`** generates SWIG bridge files from `.h`; `cpp/` is C and C++'s front end, which reaches the core through `cpp/services.js`.
 - **`actions/getDependLibs.js`** resolves transitive C++ libs to link.
 - **`actions/getCmakeParameters.js`** builds the `-D...` arg list for cmake.
 - **`actions/isSourceNewer.js`** mtime check used by plugins to decide when to force-rebuild.

@@ -1,3 +1,5 @@
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+
 // @crossbind/port-zlib: a library, its package for each platform linking what that package's package.json names.
 export default function zlib(options) {
     return {
@@ -16,6 +18,10 @@ export default function zlib(options) {
                 win32: '@crossbind/port-zlib-win32',
             },
         },
+        // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.
+        extensions: () => [cpp({
+            publicHeaders: ['zlib.h'],
+        })],
         ...(options === undefined ? {} : { options }),
     };
 }

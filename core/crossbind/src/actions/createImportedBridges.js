@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import upath from 'upath';
 import state from '../state/index.js';
-import createBridgeFile from './createInterface.js';
 import getDependFilePath from '../integration/getDependFilePath.js';
 import resolveNativeImport from '../integration/resolveNativeImport.js';
 import { getLanguageNames } from '../integration/getCrossbindScript.js';
@@ -52,7 +51,7 @@ export function findAppNativeImports(targets) {
     if (!projectDir || !fs.existsSync(projectDir)) return imports;
     const schemes = importSchemesOf(state.config);
     const hasScheme = schemeTest(schemes);
-    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(state.config.ext, schemes))) {
+    for (const { importer, specifier } of findNativeImportsIn(projectDir, nativeSpecifierTest(schemes))) {
         const scheme = hasScheme(specifier) ? null : schemeOf(specifier);
         if (scheme) throw unlistedScheme(specifier, scheme);
         const resolved = resolveImport(specifier, importer, targets, hasScheme);
@@ -68,11 +67,12 @@ export function findAppNativeImports(targets) {
     return imports;
 }
 
-// The imported files no bridge of the build covers yet, bound the way a bundler plugin binds what it transforms. A
-// language's import has no bridge file: its build links it, so it brings its names.
+// The imported files no bridge of the build covers yet, bound the way a bundler plugin binds what it transforms. The
+// import of a language that binds no bridge, as Rust's, has no bridge file: its build links it, so it brings its names.
 export function createImportedBridges(bound, imports) {
     const boundFiles = new Set(bound.map(({ file }) => realPath(file)));
-    return [...imports.values()].filter(({ file }) => !boundFiles.has(file)).map(({ file, target }) => (languageOfFile(file)
-        ? { file, names: getLanguageNames(file) }
-        : { file, bridge: createBridgeFile(file, target) }));
+    return [...imports.values()].filter(({ file }) => !boundFiles.has(file)).map(({ file, target }) => {
+        const language = languageOfFile(file);
+        return language.bind ? { file, bridge: language.bind(file, target) } : { file, names: getLanguageNames(file) };
+    });
 }

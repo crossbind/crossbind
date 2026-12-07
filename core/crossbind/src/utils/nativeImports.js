@@ -10,7 +10,8 @@ export function findImportSpecifiers(text) {
     return [...new Set([...text.matchAll(IMPORT_SPECIFIER)].map((match) => match[2]))];
 }
 
-export const nativeExtensions = ({ header, module }) => [...header, ...module, ...languageFileEndings()];
+// The endings of the files the project's languages bind, C++'s headers among them.
+export const nativeExtensions = () => languageFileEndings();
 
 // Whether a specifier opens with one of the schemes an import names a store by, as cargo: and conan: are.
 export const schemeTest = (schemes) => {
@@ -26,8 +27,8 @@ export const schemeOf = (specifier) => SCHEME.exec(specifier)?.[1] ?? null;
 // What stops an import of a native file by a scheme no extension of the project takes: the package that would.
 export const unlistedScheme = (specifier, scheme) => new Error(`crossbind: ${specifier} imports by ${scheme}:, which no extension of this project takes. List the one that does, as crossbind add @crossbind/extension-${scheme} adds crossbind's own where it has one.`);
 
-export const nativeSpecifierTest = (ext, schemes) => {
-    const extension = new RegExp(`\\.(${nativeExtensions(ext).join('|')})$`);
+export const nativeSpecifierTest = (schemes) => {
+    const extension = new RegExp(`\\.(${nativeExtensions().join('|')})$`);
     const hasScheme = schemeTest(schemes);
     return (specifier) => hasScheme(specifier) || extension.test(specifier);
 };

@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 
 import { parseArguments, scaffoldPort } from '../../scripts/scaffold-port.mjs';
 
+const CPP = path.join(import.meta.dirname, '..', '..', 'extensions', 'cpp');
+
 test('parses port options independently of argument order', () => {
     assert.deepEqual(parseArguments(['--force', 'demo', '--lib', 'demo_core', '--license', 'Apache-2.0']), {
         name: 'demo',
@@ -48,10 +50,15 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     assert.match(license, /replace this file with the complete upstream demo-lib license/);
 
     assert.equal(base.crossbind.extension, './crossbind.extension.js');
+    assert.equal(base.dependencies['@crossbind/extension-cpp'], 'workspace:^');
+    // What pnpm links once the family is installed: the cpp extension its descriptor brings.
+    fs.mkdirSync(path.join(root, 'node_modules', '@crossbind'), { recursive: true });
+    fs.symlinkSync(CPP, path.join(root, 'node_modules', '@crossbind', 'extension-cpp'), 'junction');
     const descriptor = (await import(pathToFileURL(path.join(destination, 'base', 'crossbind.extension.js')).href)).default();
     assert.equal(descriptor.name, 'demo-lib');
     assert.equal(descriptor.library.platforms.wasm, '@crossbind/port-demo-lib-wasm');
     assert.equal(descriptor.library.platforms.win32, '@crossbind/port-demo-lib-win32');
+    assert.deepEqual(descriptor.extensions().map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
 });
 
 test('rejects invalid or existing port names', (t) => {

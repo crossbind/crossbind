@@ -31,10 +31,7 @@ state.config = {
         cache:               string,            // .crossbind (build cache root)
         build:               string,            // .crossbind/build (staging dir for sources)
         output:              string,            // dist artifacts dir
-        native:              string[],          // C++ source roots (ARRAY)
-        module:              string[],          // SWIG .i source roots
-        header:              string[],          // C++ header roots
-        bridge:              string[],          // bridge code roots = [...native, build]
+        native:              string[],          // C++ source roots (ARRAY); cpp's header and .i roots unless it is given its own
         cmake:               string,            // resolved CMakeLists.txt path
         cmakeDir:            string,            // dirname of cmake
         cli:                 string,            // path to crossbind CLI install
@@ -43,9 +40,7 @@ state.config = {
     },
 
     ext: {
-        header: string[],                       // ['h','hpp','hxx','hh']
-        source: string[],                       // ['c','cpp','cxx','cc']
-        module: string[],                       // ['i'] — SWIG interface extensions
+        source: string[],                       // ['c','cpp','cxx','cc']; header and .i endings are cpp's
     },
 
     export: {
@@ -82,6 +77,7 @@ state.config = {
     },
 
     extensions: { name, root, app, options? }[], // the app extensions the config lists, checked (crossbind-config.md)
+    declaredOptions: { [name]: { via, isRoot, dir, options }[] }, // the project's only: what each declarer gives an extension it lists or brings
 
     functions: {
         isEnabled: (target) => boolean,         // default: checks ${cmakeDir}/{target.path} or .xcframework exists

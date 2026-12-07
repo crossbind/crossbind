@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { connectCppToState } from './connectCpp.js';
 
 const TARGET = { path: 'wasm-wasm32-st-release', releasePath: 'wasm-wasm32-st-release', platform: 'wasm' };
 const holder = { config: null };
@@ -17,6 +18,7 @@ vi.mock('../../../extensions/rust/src/embindRsFingerprint.js', async (importOrig
 }));
 
 const { default: buildLib } = await import('../src/actions/buildLib.js');
+await connectCppToState();
 const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
 let work;
@@ -33,7 +35,7 @@ function configOf(type) {
     return {
         general: { name: 'demo' },
         export: { type, ...(type === 'rust' ? { options: { crate: 'crate' } } : {}), libName: ['demo'] },
-        paths: { project: work, output: `${work}/dist`, build: `${work}/build`, module: [], cli },
+        paths: { project: work, output: `${work}/dist`, build: `${work}/build`, native: [], cli },
         dependencies: [],
         targetSpecs: [],
     };

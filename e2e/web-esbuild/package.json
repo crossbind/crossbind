@@ -47,6 +47,7 @@
     },
     "devDependencies": {
         "@crossbind/extension-cargo": "workspace:^",
+        "@crossbind/extension-cpp": "workspace:^",
         "@playwright/test": "^1.63.0",
         "crossbind": "workspace:^",
         "esbuild": "^0.28.2",

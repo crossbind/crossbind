@@ -16,6 +16,7 @@
         "e2e:prod": "electron-builder --dir && playwright test --project=packaged"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "@crossbind/core-embind-napi": "workspace:^",
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^",
         "@playwright/test": "^1.63.0",

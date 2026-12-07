@@ -96,7 +96,7 @@ export default async function wrap(api, config) {
         resolver: {
             ...config.resolver,
             extraNodeModules: appNodeModules,
-            sourceExts: [...config.resolver.sourceExts, ...api.ext.header, ...api.ext.module, ...api.languages().flatMap((language) => language.files)],
+            sourceExts: [...config.resolver.sourceExts, ...api.languages().flatMap((language) => language.files)],
             resolveRequest: (context, moduleName, platform) => {
                 if (moduleName === 'crossbind/licenses') throw new Error(LICENSES_STOP);
                 const target = platform === 'web' ? api.web?.release : api.nativeTarget(platform);

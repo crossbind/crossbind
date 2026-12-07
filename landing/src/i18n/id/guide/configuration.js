@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         'Menentukan nama keluaran (`lib<name>.a`) dan folder browser `/opfs/<name>/`.',
     'your package name': 'nama paket Anda',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        'Pustaka, sumber paket, bahasa, dan ekstensi aplikasi, masing-masing `crossbind.extension.js` dari paketnya yang dipanggil dengan opsinya, yang diinstal dan dicantumkan oleh `crossbind add`. Pustaka milik sebuah pustaka ikut serta, dan pustaka multithread membuat build Anda `mt` ([Thread dan worker](/guide/threading/#mt)). `cargo({ … })` berisi crate yang diimpor `cargo:` dan `conan({ … })` paket yang diimpor `conan:`: lihat [Rust](/guide/rust/) dan [Conan](/guide/conan/).',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        'Pustaka, sumber paket, bahasa, dan ekstensi aplikasi, masing-masing `crossbind.extension.js` dari paketnya yang dipanggil dengan opsinya, yang diinstal dan dicantumkan oleh `crossbind add`. Pustaka milik sebuah pustaka ikut serta, dan pustaka multithread membuat build Anda `mt` ([Thread dan worker](/guide/threading/#mt)). `cpp({ … })` membuka file header C dan C++ milik Anda ke JavaScript ([di bawah](#cpp)), `cargo({ … })` berisi crate yang diimpor `cargo:` dan `conan({ … })` paket yang diimpor `conan:`: lihat [Rust](/guide/rust/) dan [Conan](/guide/conan/).',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         'Pustaka yang di-build ulang dari kode sumber dengan flag lain, serta pustaka dan ekstensi yang dikecualikan, hanya dibaca di proyek yang sedang di-build: lihat [Membangun ulang dari kode sumber](/guide/libraries/#rebuild).',
     Paths: 'Jalur',
@@ -29,10 +29,19 @@ export default {
     'The staging folder.': 'Folder staging.',
     'Where the built files go.': 'Tempat file hasil build disimpan.',
     'the same as `build`': 'sama dengan `build`',
-    'Set them only when your layout differs.': 'Atur hanya jika tata letak proyek Anda berbeda.',
-    'derived from `native`': 'diturunkan dari `native`',
+    'Set it only when your layout differs.': 'Atur hanya jika tata letak proyek Anda berbeda.',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker tidak melihat apa pun di atas folder proyek. Di monorepo, arahkan `base` ke folder akar repositori:',
+    'C and C++ headers': 'File header C dan C++',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        'File header milik Anda dibuka ke JavaScript melalui `cpp`, dari `@crossbind/extension-cpp`, yang diinstal dan dicantumkan oleh `crossbind add @crossbind/extension-cpp`. Pustaka yang menyertakan file header membawanya sendiri, sehingga proyek yang hanya mengimpor file header pustakanya tidak perlu mencantumkan apa pun lagi. Pengaturannya adalah opsi panggilannya:',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.':
+        'Folder file header dan modul SWIG (`.i`) Anda, relatif terhadap file ini.',
+    'The endings of headers and of SWIG modules.': 'Ekstensi file header dan modul SWIG.',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        'File header pustaka Anda yang dibuka seluruhnya oleh sebuah paket di addon Node.js miliknya, berdasarkan path atau nama paket.',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'Yang dibutuhkan SWIG untuk membaca file header sebuah pustaka, yang diberikan pustaka itu kepada cpp di `crossbind.extension.js` miliknya sendiri dan hanya berlaku untuk file headernya: lihat [Menerbitkan paket](/guide/publishing/#family).',
     Target: 'Target',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` mempersempit apa yang dibangun. Sebagian besar proyek hanya mengatur `runtime`: `'st'` (default) atau `'mt'`. `mt` menuntut lebih banyak dari server; lihat [Thread dan worker](/guide/threading/).",
@@ -60,8 +69,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         'Untuk pembuat paket: menulis satu `.d.ts` untuk file header publik dan menyiapkan `package.json`, sehingga impor `<pkg>/<any>.h` mendapatkan tipe.',
     'The rest': 'Lainnya',
-    'Which file extensions count as headers, sources and SWIG modules.':
-        'Ekstensi file yang dianggap sebagai file header, file sumber, dan modul SWIG.',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        'Ekstensi file yang dianggap sebagai file sumber C dan C++; ekstensi file header dan modul SWIG ditentukan oleh cpp ([di atas](#cpp)).',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         'Jangan atur di sini: hook build berada di `crossbind.build.js`, yang digabungkan ke konfigurasi.',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

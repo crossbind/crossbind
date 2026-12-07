@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { packageTypesPath, withPackageTypes } from '../src/actions/buildTypes.js';
+import { packageTypesPath, withPackageTypes } from '../../../extensions/cpp/src/buildTypes.js';
 
 const dts = './dist/types/index.d.ts';
 

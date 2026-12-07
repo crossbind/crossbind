@@ -74,7 +74,7 @@ function nodeManifest(family, base) {
             prepack: PREPACK,
         },
         optionalDependencies: Object.fromEntries(ADDON_TARGETS.map((target) => [portName(family, targetOf(target)), 'workspace:*'])),
-        devDependencies: { ...devDependenciesOf(family), [portName(family)]: 'workspace:^' },
+        devDependencies: { ...devDependenciesOf(family), [portName(family)]: 'workspace:^', '@crossbind/extension-cpp': 'workspace:^' },
         keywords: [...(base.keywords ?? []).filter((keyword) => !PLATFORM_KEYWORDS.has(keyword)), 'node', 'node-api', 'prebuilt'],
     };
 }
@@ -109,13 +109,14 @@ export default { ...bindings, paths: { ...bindings.paths, config: import.meta.ur
 
 function nodeConfig(family) {
     return `import ${identifierOf(family)} from '${portName(family)}/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: { name: '${family}-${NODE_TARGET}' },
-    extensions: [${identifierOf(family)}()],
-    export: {
-        bindings: { headers: ['${portName(family)}'] },
-    },
+    extensions: [
+        ${identifierOf(family)}(),
+        cpp({ bindings: { headers: ['${portName(family)}'] } }),
+    ],
     paths: {
         config: import.meta.url,
         base: '../../..',
@@ -150,10 +151,11 @@ Built with [crossbind](https://crossbind.dev) from [${portName(family)}](https:/
 `;
 }
 
+// The public headers the family's descriptor gives cpp.
 async function publicHeadersOf(family) {
-    const { default: mergeConfig } = await import(pathToFileURL(path.join(portDir(ROOT, family), 'mergeConfig.mjs')).href);
-    const headers = mergeConfig().export?.publicHeaders ?? [];
-    if (headers.length === 0) throw new Error(`${family}: base/mergeConfig.mjs lists no export.publicHeaders`);
+    const { default: descriptor } = await import(pathToFileURL(path.join(portDir(ROOT, family), 'crossbind.extension.js')).href);
+    const headers = (descriptor().extensions?.() ?? []).find(({ name }) => name === 'cpp')?.options?.publicHeaders ?? [];
+    if (headers.length === 0) throw new Error(`${family}: base/crossbind.extension.js gives cpp no publicHeaders`);
     return headers;
 }
 

@@ -6,7 +6,6 @@ export default (newConfig = {}) => ({
     },
     export: {
         type: 'cmake',
-        publicHeaders: ['Lerc_c_api.h', 'Lerc_types.h'],
         libName: ['Lerc'],
         ...(newConfig.export || {}),
     },

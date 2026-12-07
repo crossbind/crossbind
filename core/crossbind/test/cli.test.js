@@ -141,7 +141,7 @@ describe('crossbind doctor', () => {
     test('names a config that does not load as a problem, and exits 1', () => {
         projectWith(`{ extensions: [{ name: 'acme', contract: 8, root: ${root()}, doctor: () => [] }] }`);
         const { status, stdout } = doctor();
-        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11: update it to a version written for this crossbind.");
+        expect(stdout).toContain("✗ the project's config does not load: extensions[0] is written for crossbind's extension contract 8, older than this crossbind's 11 to 12: update it to a version written for this crossbind.");
         expect(status).toBe(1);
     });
 

@@ -13,13 +13,18 @@ import webp from '@crossbind/port-webp/crossbind.extension.js';
 import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 import embindRustDemo from '@crossbind/embind-rust-demo/crossbind.extension.js';
 import conformanceRust from '@crossbind/conformance-rust/crossbind.extension.js';
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     general: {
         name: 'crossbind-example-backend-nodejs-wasm',
     },
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // The conformance kit's header lives in its own workspace package; the standalone
+        // build bridges every .h found on this list.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', '../conformance/native'] } }),
         curl(),
         expat(),
         gdal(),
@@ -36,15 +41,10 @@ export default {
         embindRustDemo(),
         conformanceRust(),
     ],
-    // The conformance kit's headers need a prelude and an ignored declaration on every leg.
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
         output: 'dist',
-        // The conformance kit's header lives in its own workspace package; the standalone
-        // build bridges every .h found on this list.
-        header: ['src/native', '../conformance/native'],
     },
     targetSpecs: [
         {

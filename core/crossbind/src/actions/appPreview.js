@@ -12,7 +12,7 @@ import isSourceNewer from './isSourceNewer.js';
 import { createBridges } from './nativeBridges.js';
 import { packageManagerOf } from './addExtension.js';
 import findFiles from '../utils/findFiles.js';
-import { languageFileEndings } from '../utils/languages.js';
+import { languageFileEndings, languageHeaders } from '../utils/languages.js';
 import { resolveAppPageApi } from '../utils/resolveAppHost.js';
 import { identityLine, previewBlockers } from '../utils/previewBlockers.js';
 import { previewModuleSource } from '../utils/previewModule.js';
@@ -117,8 +117,8 @@ export async function projectPageApi(file = resolveAppPageApi()) {
 
 const nativeFiles = () => {
     const { paths, ext } = state.config;
-    const pattern = `**/*.{${[...ext.source, ...ext.header, ...languageFileEndings()].join(',')}}`;
-    return [...new Set([...paths.native, ...paths.header])].filter((dir) => fs.existsSync(dir)).flatMap((dir) => findFiles(pattern, { cwd: dir }));
+    const pattern = `**/*.{${[...ext.source, ...languageFileEndings()].join(',')}}`;
+    return [...new Set([...paths.native, ...languageHeaders(state.config).dirs])].filter((dir) => fs.existsSync(dir)).flatMap((dir) => findFiles(pattern, { cwd: dir }));
 };
 
 // A compile that stopped at <crossbind/app.h>, which a web build does not have, named by the files that include it.

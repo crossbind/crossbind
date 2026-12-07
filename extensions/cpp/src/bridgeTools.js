@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { DARWIN_CC } from './darwinToolchain.js';
+import services from './services.js';
 
-// On a Mac, every bridge step bound for the web image runs with @crossbind/bridge-tools, which crossbind has as an
+// On a Mac, every bridge step bound for the web image runs with @crossbind/bridge-tools, which this extension has as an
 // optional dependency there: its SWIG in this process, and Xcode's clang reading headers as the image's em++ does. The
 // two make the same bridges, so a macOS or iOS build needs no Docker. An Android bridge is read with the NDK, in its
 // image.
@@ -21,14 +21,14 @@ export function isOlder(version, floor) {
     return index !== -1 && have[index] < need[index];
 }
 
-export function missingToolsMessage(error, version = require('../../package.json').version, node = process.versions.node) {
+export function missingToolsMessage(error, version = require('../package.json').version, node = process.versions.node) {
     if (error?.code === 'MODULE_NOT_FOUND') {
         // A package manager leaves out an optional dependency whose engines the Node it runs on does not meet.
-        const needed = require('../../package.json').engines.node.match(/\d+(?:\.\d+)*/)[0];
+        const needed = require('../package.json').engines.node.match(/\d+(?:\.\d+)*/)[0];
         if (isOlder(node, needed)) {
-            return `crossbind: bridges on a Mac need ${PACKAGE}, which needs Node ${needed} or later, as crossbind does: under Node ${node} the package manager leaves it out. Install again with Node ${needed} or later.`;
+            return `crossbind: bridges on a Mac need ${PACKAGE}, which needs Node ${needed} or later, as @crossbind/extension-cpp does: under Node ${node} the package manager leaves it out. Install again with Node ${needed} or later.`;
         }
-        return `crossbind: bridges on a Mac need ${PACKAGE}, which installs with crossbind there unless optional dependencies are left out: npm install --save-dev ${PACKAGE}@${version}`;
+        return `crossbind: bridges on a Mac need ${PACKAGE}, which installs with @crossbind/extension-cpp there unless optional dependencies are left out: npm install --save-dev ${PACKAGE}@${version}`;
     }
     if (error?.code === 'ENOENT') {
         return `crossbind: ${PACKAGE} has not been built in this checkout: pnpm --filter ${PACKAGE} build (needs Docker)`;
@@ -66,12 +66,24 @@ export const clangEnvironment = (env = process.env) => Object.fromEntries(CLANG_
 
 export function runPreprocessor(args, cwd, tools = loadBridgeTools(), exec = execFileSync) {
     try {
-        exec(DARWIN_CC, [...tools.preprocessorArgs, ...args], {
+        exec(services().DARWIN_CC, [...tools.preprocessorArgs, ...args], {
             cwd, env: clangEnvironment(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: OUTPUT_LIMIT,
         });
     } catch (error) {
         if (error?.stdout?.length) console.log(error.stdout.toString());
         if (error?.stderr?.length) console.error(error.stderr.toString());
         throw new Error(`crossbind: command failed (clang) with exit code ${error?.status ?? 'unknown'}`, { cause: error });
+    }
+}
+
+// What crossbind doctor says of the bridge tools on a Mac, which reads the headers of every bridge but Android's with
+// them.
+export function bridgeToolsDoctor({ host = process.platform, load = loadBridgeTools } = {}) {
+    if (host !== 'darwin') return [];
+    try {
+        load();
+        return [{ ok: '@crossbind/bridge-tools loads' }];
+    } catch (error) {
+        return [{ fail: error.message }];
     }
 }

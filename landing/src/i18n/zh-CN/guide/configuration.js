@@ -13,8 +13,8 @@ export default {
     'Names the output (`lib<name>.a`) and the browser folder `/opfs/<name>/`.':
         '决定输出的名称（`lib<name>.a`）和浏览器中的文件夹 `/opfs/<name>/`。',
     'your package name': '你的包名',
-    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
-        '库、包来源、语言和应用的扩展，每一项都是其包的 `crossbind.extension.js` 以选项调用的结果，由 `crossbind add` 安装并列出。库自己的库会随之而来，多线程的库会让你的构建成为 `mt`（[线程与 worker](/guide/threading/#mt)）。`cargo({ … })` 写的是 `cargo:` 导入的 crate，`conan({ … })` 写的是 `conan:` 导入的包：参见 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
+    "Libraries, package sources, languages and an app's extensions, each its package's `crossbind.extension.js` called with its options, which `crossbind add` installs and lists. A library's own libraries come along, and a multithreaded one makes your build `mt` ([Threads and workers](/guide/threading/#mt)). `cpp({ … })` binds your own C and C++ headers ([below](#cpp)), `cargo({ … })` holds the crates `cargo:` imports and `conan({ … })` the packages `conan:` imports: see [Rust](/guide/rust/) and [Conan](/guide/conan/).":
+        '库、包来源、语言和应用的扩展，每一项都是其包的 `crossbind.extension.js` 以选项调用的结果，由 `crossbind add` 安装并列出。库自己的库会随之而来，多线程的库会让你的构建成为 `mt`（[线程与 worker](/guide/threading/#mt)）。`cpp({ … })` 把你自己的 C 和 C++ 头文件暴露给 JavaScript（[见下文](#cpp)），`cargo({ … })` 写的是 `cargo:` 导入的 crate，`conan({ … })` 写的是 `conan:` 导入的包：参见 [Rust](/guide/rust/) 和 [Conan](/guide/conan/)。',
     'A library rebuilt from source with other flags, and the libraries and extensions left out, read in the project being built alone: see [Rebuilding from source](/guide/libraries/#rebuild).':
         '用其他选项从源码重新构建的库，以及被去掉的库和扩展，只在正在构建的项目中读取：参见[从源码重新构建](/guide/libraries/#rebuild)。',
     Paths: '路径',
@@ -28,10 +28,18 @@ export default {
     'The staging folder.': '暂存文件夹。',
     'Where the built files go.': '构建出的文件存放的位置。',
     'the same as `build`': '与 `build` 相同',
-    'Set them only when your layout differs.': '只有在你的目录结构不同时才需要设置它们。',
-    'derived from `native`': '由 `native` 推导',
+    'Set it only when your layout differs.': '只有在你的目录结构不同时才需要设置它。',
     'Docker sees nothing above the project folder. In a monorepo, point `base` at the repository root:':
         'Docker 看不到项目文件夹以上的任何内容。在 monorepo 中，请把 `base` 指向仓库根目录：',
+    'C and C++ headers': 'C 和 C++ 头文件',
+    "Your own headers bind through `cpp`, from `@crossbind/extension-cpp`, which `crossbind add @crossbind/extension-cpp` installs and lists. A library that ships headers brings it, so a project that imports only its libraries' headers lists nothing more. Its settings are its call's:":
+        '你自己的头文件通过 `@crossbind/extension-cpp` 中的 `cpp` 暴露给 JavaScript，`crossbind add @crossbind/extension-cpp` 会安装并列出它。附带头文件的库会自行带上它，因此只导入其库的头文件的项目无需再列出任何东西。它的设置就是调用它时传入的选项：',
+    'The folders of your headers and of your SWIG modules (`.i`), relative to this file.': '你的头文件和 SWIG 模块（`.i`）所在的文件夹，相对于此文件。',
+    'The endings of headers and of SWIG modules.': '头文件和 SWIG 模块的扩展名。',
+    "Your libraries' headers a package binds whole into its Node.js addons, by path or by package name.":
+        '包在其 Node.js 插件中完整暴露的、你的库的头文件，按路径或按包名指定。',
+    "What SWIG needs to read a library's headers, which the library gives cpp in its own `crossbind.extension.js` and which reach its headers alone: see [Publishing](/guide/publishing/#family).":
+        'SWIG 读取一个库的头文件所需的内容，由该库在自己的 `crossbind.extension.js` 中交给 cpp，且只作用于它自己的头文件：参见[发布包](/guide/publishing/#family)。',
     Target: '目标',
     "`target` narrows what gets built. Most projects set only `runtime`: `'st'` (the default) or `'mt'`. `mt` asks more of the host; see [Threads and workers](/guide/threading/).":
         "`target` 用于缩小构建范围。大多数项目只设置 `runtime`：`'st'`（默认）或 `'mt'`。`mt` 对托管环境的要求更高；参见[线程与 worker](/guide/threading/)。",
@@ -58,7 +66,8 @@ export default {
     'For package authors: writes one `.d.ts` over the public headers and sets up `package.json`, so imports of `<pkg>/<any>.h` get types.':
         '面向包作者：为公开头文件生成一个 `.d.ts`，并设置好 `package.json`，这样 `<pkg>/<any>.h` 的导入就有了类型。',
     'The rest': '其他',
-    'Which file extensions count as headers, sources and SWIG modules.': '哪些文件扩展名被视为头文件、源文件和 SWIG 模块。',
+    "Which file extensions count as C and C++ sources; those of headers and SWIG modules are cpp's ([above](#cpp)).":
+        '哪些文件扩展名被视为 C 和 C++ 源文件；头文件和 SWIG 模块的扩展名由 cpp 决定（[见上文](#cpp)）。',
     'Do not set it here: build hooks live in `crossbind.build.js`, which is merged in.':
         '不要在这里设置：构建钩子位于 `crossbind.build.js` 中，它会被合并进来。',
     'Overrides the check whether a target is enabled, which by default asks whether its output exists.':

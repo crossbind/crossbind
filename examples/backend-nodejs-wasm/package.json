@@ -13,6 +13,7 @@
         "@crossbind/example-lib-prebuilt-matrix": "workspace:^"
     },
     "devDependencies": {
+        "@crossbind/extension-cpp": "workspace:^",
         "crossbind": "workspace:^"
     },
     "keywords": [

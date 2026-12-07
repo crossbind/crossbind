@@ -15,11 +15,16 @@ import tiff from '@crossbind/port-tiff/crossbind.extension.js';
 import webp from '@crossbind/port-webp/crossbind.extension.js';
 import zlib from '@crossbind/port-zlib/crossbind.extension.js';
 // embind-rust demo: a Rust package rust({ crate: '.' }) builds, consumed as a prebuilt dep.
-import { conformanceExport } from '@crossbind/conformance/config.mjs';
+import { conformanceCpp } from '@crossbind/conformance/config.mjs';
 import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
     extensions: [
+        // The conformance kit's headers need a prelude and an ignored declaration on every leg.
+        // The conformance kit's header lives in its own workspace package; listing its dir
+        // here feeds swig and the native bridge compile include path.
+        cpp({ ...conformanceCpp, paths: { header: ['src/native', '../conformance/native'] } }),
         matrix(),
         embindRustDemo(),
         conformanceRust(),
@@ -50,12 +55,8 @@ export default {
             'lzma-rust2': '0.16',
         }),
     ],
-    export: conformanceExport,
     paths: {
         config: import.meta.url,
         base: '../..', /* Delete this line for create-crossbind */
-        // The conformance kit's header lives in its own workspace package; listing its dir
-        // here feeds swig and the native bridge compile include path.
-        header: ['src/native', '../conformance/native'],
     }
 }

@@ -4,7 +4,10 @@ import {
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ALL_NAMES, findHeaderImports, findHeaderImportsIn } from '../src/utils/headerImports.js';
+import { ALL_NAMES, findHeaderImports, findHeaderImportsIn } from '../../../extensions/cpp/src/headerImports.js';
+import connectCpp from './connectCpp.js';
+
+connectCpp();
 
 const HEADER_EXTENSIONS = ['h', 'hpp', 'hxx', 'hh'];
 
