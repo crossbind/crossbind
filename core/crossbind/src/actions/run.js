@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { withDirLockSync } from '../utils/dirLock.js';
 import pullDockerImage, { getDockerImage, getDockerContainerName, imageRoleFor } from '../utils/pullDockerImage.js';
 import getOsUserAndGroupId from '../utils/getOsUserAndGroupId.js';
@@ -44,6 +45,20 @@ const SCCACHE_IN_CONTAINER = {
     DOCKER_EXEC: `${SCCACHE_IN_IMAGE}exec "$0" "$@"`,
 };
 const isSccacheOn = () => /^(1|true)$/i.test(process.env.CROSSBIND_SCCACHE ?? '');
+// A compiler writing its object onto a project Docker Desktop shares from a Windows host is slow (see the launcher),
+// so a CMake build in a container compiles through the launcher, which writes each object inside the container and
+// copies it out. It is staged in the build folder, which the container sees.
+const COMPILER_LAUNCHER = fileURLToPath(new URL('../assets/cmake/compiler-launcher.sh', import.meta.url));
+const isCmakeConfigure = (program, params) => {
+    const [cmake, source] = program === 'emcmake' ? params : [program, params[0]];
+    return cmake === 'cmake' && typeof source === 'string' && !source.startsWith('-');
+};
+function compilerLaunchers(buildPath, isSccache) {
+    const staged = `${buildPath}/crossbind-compiler-launcher.sh`;
+    fs.copyFileSync(COMPILER_LAUNCHER, staged);
+    const chain = ['sh', staged, ...(isSccache ? ['sccache'] : [])].join(';');
+    return ['C', 'CXX'].map((language) => `-DCMAKE_${language}_COMPILER_LAUNCHER=${chain}`);
+}
 const sccacheSettings = () => Object.keys(process.env).filter((key) => SCCACHE_SETTING.test(key)).sort();
 // Where a container finds a local sccache directory: a docker run mounts it here, a long-lived container sees the project.
 const SCCACHE_CONTAINER_DIR = '/tmp/crossbind/sccache';
@@ -459,6 +474,8 @@ export default function run(program, params = [], platformPrefix = null, target 
             imageOrContainer = getDockerContainerName(state.config.paths.base, role);
             runnerParams = ['exec'];
         }
+
+        if (isCmakeConfigure(dProgram, dParams)) dParams = [...dParams, ...compilerLaunchers(buildPath, isSccache)];
 
         // The settings go by name, docker taking their values from its own environment, so no key sits in the arguments.
         const insideDir = sccacheDir && (runner === 'DOCKER_RUN' ? SCCACHE_CONTAINER_DIR : replaceBasePathForDocker(sccacheDir));
