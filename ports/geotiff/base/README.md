@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/geotiff](https://crossbind.dev/ports/geotif
 Their C++ wrappers are in [`landing/demos/lib-geotiff`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-geotiff).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-geotiff@beta @crossbind/port-geotiff-wasm@beta @crossbind/port-geotiff-android@beta @crossbind/port-geotiff-ios@beta
+npx crossbind add @crossbind/port-geotiff@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import geotiffWasm from '@crossbind/port-geotiff-wasm/crossbind.config.js';
-+import geotiffAndroid from '@crossbind/port-geotiff-android/crossbind.config.js';
-+import geotiffIos from '@crossbind/port-geotiff-ios/crossbind.config.js';
++import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        geotiffWasm,
-+        geotiffAndroid,
-+        geotiffIos,
-    ],
++    extensions: [geotiff()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-geotiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-geotiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-geotiff@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one writes a GeoTIFF in memory and reads back where it is: the coordinate system its GeoKeys name, and two corners in map units and in degrees. Put it in your project's native folder (`src/native/` by default):

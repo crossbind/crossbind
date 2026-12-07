@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/jpegturbo](https://crossbind.dev/ports/jpeg
 Their C++ wrappers are in [`landing/demos/lib-jpegturbo`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-jpegturbo).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-jpegturbo@beta @crossbind/port-jpegturbo-wasm@beta @crossbind/port-jpegturbo-android@beta @crossbind/port-jpegturbo-ios@beta
+npx crossbind add @crossbind/port-jpegturbo@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import jpegturboWasm from '@crossbind/port-jpegturbo-wasm/crossbind.config.js';
-+import jpegturboAndroid from '@crossbind/port-jpegturbo-android/crossbind.config.js';
-+import jpegturboIos from '@crossbind/port-jpegturbo-ios/crossbind.config.js';
++import jpegturbo from '@crossbind/port-jpegturbo/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        jpegturboWasm,
-+        jpegturboAndroid,
-+        jpegturboIos,
-    ],
++    extensions: [jpegturbo()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-jpegturbo@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one encodes RGBA pixels to a JPEG in memory with a chosen quality and chroma subsampling. Put it in your project's native folder (`src/native/` by default):

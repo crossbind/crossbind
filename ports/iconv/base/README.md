@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/iconv](https://crossbind.dev/ports/iconv/#a
 Their C++ wrappers are in [`landing/demos/lib-iconv`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-iconv).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-iconv@beta @crossbind/port-iconv-wasm@beta @crossbind/port-iconv-android@beta @crossbind/port-iconv-ios@beta
+npx crossbind add @crossbind/port-iconv@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import iconvWasm from '@crossbind/port-iconv-wasm/crossbind.config.js';
-+import iconvAndroid from '@crossbind/port-iconv-android/crossbind.config.js';
-+import iconvIos from '@crossbind/port-iconv-ios/crossbind.config.js';
++import iconv from '@crossbind/port-iconv/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        iconvWasm,
-+        iconvAndroid,
-+        iconvIos,
-    ],
++    extensions: [iconv()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-iconv@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one converts strictly between UTF-8 and any encoding libiconv knows. Put it in your project's native folder (`src/native/` by default), and don't call it `iconv.h`, which would hide the library's own header:

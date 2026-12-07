@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/tiff](https://crossbind.dev/ports/tiff/#app
 Their C++ wrappers are in [`landing/demos/lib-tiff`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-tiff).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-tiff@beta @crossbind/port-tiff-wasm@beta @crossbind/port-tiff-android@beta @crossbind/port-tiff-ios@beta
+npx crossbind add @crossbind/port-tiff@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import tiffWasm from '@crossbind/port-tiff-wasm/crossbind.config.js';
-+import tiffAndroid from '@crossbind/port-tiff-android/crossbind.config.js';
-+import tiffIos from '@crossbind/port-tiff-ios/crossbind.config.js';
++import tiff from '@crossbind/port-tiff/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        tiffWasm,
-+        tiffAndroid,
-+        tiffIos,
-    ],
++    extensions: [tiff()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-tiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-tiff-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-tiff@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one writes pixels as a TIFF and reads them back, in memory. Put it in your project's native folder (`src/native/` by default):

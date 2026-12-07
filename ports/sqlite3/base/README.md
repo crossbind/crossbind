@@ -23,32 +23,24 @@ Three apps on **[crossbind.dev/ports/sqlite3](https://crossbind.dev/ports/sqlite
 Their C++ wrappers are in [`landing/demos/lib-sqlite3`](https://github.com/crossbind/crossbind/tree/main/landing/demos/lib-sqlite3).
 
 ## Integration
-Install the main package together with the platform builds:
+`crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npm install @crossbind/port-sqlite3@beta @crossbind/port-sqlite3-wasm@beta @crossbind/port-sqlite3-android@beta @crossbind/port-sqlite3-ios@beta
+npx crossbind add @crossbind/port-sqlite3@beta
 ```
 
-Then list all three in `crossbind.config.js`; each build uses the one for its target:
-
 ```diff
-+import sqlite3Wasm from '@crossbind/port-sqlite3-wasm/crossbind.config.js';
-+import sqlite3Android from '@crossbind/port-sqlite3-android/crossbind.config.js';
-+import sqlite3Ios from '@crossbind/port-sqlite3-ios/crossbind.config.js';
++import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';
 
 export default {
-    dependencies: [
-+        sqlite3Wasm,
-+        sqlite3Android,
-+        sqlite3Ios,
-    ],
++    extensions: [sqlite3()],
     paths: {
         config: import.meta.url,
     }
 };
 ```
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-sqlite3-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. Install and list it the same way.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-sqlite3-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-sqlite3@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one stores notes and finds them again with prepared statements. Put it in your project's native folder (`src/native/` by default):
