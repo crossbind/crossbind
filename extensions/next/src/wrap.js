@@ -145,7 +145,7 @@ export default function wrap(api, config) {
             },
             webpack(webpackConfig, webpackContext) {
                 const configured = userConfig.webpack ? userConfig.webpack(webpackConfig, webpackContext) : webpackConfig;
-                configured.module.rules.push({ test: new RegExp(`\\.(${extensions.join('|')})$`), use: [loader] });
+                if (extensions.length > 0) configured.module.rules.push({ test: new RegExp(`\\.(${extensions.join('|')})$`), use: [loader] });
                 // webpack reads an import scheme, a language's or a package source's, as a URL scheme before any alias,
                 // so a named import is replaced before it resolves, as crossbind's webpack plugin does.
                 configured.plugins.push(new webpackContext.webpack.NormalModuleReplacementPlugin(/./, (resource) => {

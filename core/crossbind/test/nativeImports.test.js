@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { findImportSpecifiers, nativeSpecifierTest, schemeTest } from '../src/utils/nativeImports.js';
+import { languages, useLanguages } from '../src/utils/languages.js';
 
 const isNative = nativeSpecifierTest(['cargo', 'conan']);
 
@@ -47,5 +48,19 @@ describe('nativeSpecifierTest', () => {
         expect([': return `import ', ':s=', 'conan:zlib/zlib.h', 'cargo:uuid'].some(schemeTest([]))).toBe(false);
         expect([': return `import ', ':s=', 'cargo:uuid'].some(isAppNative)).toBe(false);
         expect(isAppNative('./a.h')).toBe(true);
+    });
+
+    // An app lists no language when it binds nothing of its own, as the crossbind app does, while its dependencies'
+    // code imports '.' and '..', which no ending names.
+    test('a project with no language takes no specifier by its ending, though one ends in a dot', () => {
+        const chosen = languages();
+        useLanguages({ ext: { source: [] }, extensions: [], packageSources: [] });
+        try {
+            const isAppNative = nativeSpecifierTest([]);
+
+            expect(['.', '..', './', './a.h', './lib.rs', 'pkg.'].some(isAppNative)).toBe(false);
+        } finally {
+            useLanguages({ ext: { source: [] }, extensions: chosen.map((language) => ({ name: language.name, language })), packageSources: [] });
+        }
     });
 });

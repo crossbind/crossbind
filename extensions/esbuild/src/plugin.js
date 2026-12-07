@@ -12,7 +12,9 @@ const BOUND_BY_IMPORTS = ['header', 'module'];
 const NAMESPACED = /^(?![a-z]:[\\/])[\w-]+:/i;
 
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const endingIn = (extensions) => `\\.(${extensions.map(escaped).join('|')})$`;
+// What no path matches, in the syntax both esbuild's Go and Bun's JavaScript take: the ending of no language.
+const NO_PATH = '[^\\s\\S]';
+const endingIn = (extensions) => (extensions.length > 0 ? `\\.(${extensions.map(escaped).join('|')})$` : NO_PATH);
 
 // What the page's output holds: the inputs whose code went into an output, which the metafile names from the working
 // directory.

@@ -27,10 +27,17 @@ export const schemeOf = (specifier) => SCHEME.exec(specifier)?.[1] ?? null;
 // What stops an import of a native file by a scheme no extension of the project takes: the package that would.
 export const unlistedScheme = (specifier, scheme) => new Error(`crossbind: ${specifier} imports by ${scheme}:, which no extension of this project takes. List the one that does, as crossbind add @crossbind/extension-${scheme} adds crossbind's own where it has one.`);
 
+// Whether a specifier ends as a file of the project's languages: none where it lists no language, though one ends in a dot.
+const endingTest = (endings) => {
+    if (endings.length === 0) return () => false;
+    const ending = new RegExp(`\\.(${endings.join('|')})$`);
+    return (specifier) => ending.test(specifier);
+};
+
 export const nativeSpecifierTest = (schemes) => {
-    const extension = new RegExp(`\\.(${nativeExtensions().join('|')})$`);
+    const hasEnding = endingTest(nativeExtensions());
     const hasScheme = schemeTest(schemes);
-    return (specifier) => hasScheme(specifier) || extension.test(specifier);
+    return (specifier) => hasScheme(specifier) || hasEnding(specifier);
 };
 
 export function findNativeImportsIn(projectDir, isNative) {

@@ -39,7 +39,11 @@ const webpackContext = {
     config: { distDir: '.next' },
 };
 
-function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
+const LANGUAGES = [{ name: 'cpp', files: ['h', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] }];
+
+function fakeApi({
+    runtime = 'st', app = null, pageApi = null, languages = LANGUAGES,
+} = {}) {
     const release = target('release', runtime);
     const debug = target('debug', runtime);
     const files = {
@@ -54,7 +58,7 @@ function fakeApi({ runtime = 'st', app = null, pageApi = null } = {}) {
         workerModule: 'file:///crossbind/src/integration/api.js',
         ext: { header: ['h'], module: ['i'], source: ['cpp'] },
         packageEntries: () => [{ name: 'rusty', entry: upath.join(project, 'rusty', 'src', 'lib.rs') }],
-        languages: () => [{ name: 'cpp', files: ['h', 'i'], schemes: [] }, { name: 'rust', files: ['rs'], schemes: ['cargo'] }],
+        languages: () => languages,
         languageOf: (file) => (file.endsWith('.rs') ? 'rust' : (/\.[hi]$/.test(file) && 'cpp') || null),
         appImports: () => appSourceImports(project),
         kindOf: (file) => (file.endsWith('.h') ? 'header' : null),
@@ -154,6 +158,15 @@ describe('crossbind(nextConfig)', () => {
         await config.compiler.runAfterProductionCompile({ projectDir: project, distDir });
         expect(api.link).toHaveBeenCalledWith(release, { prepare: true, allBridges: true });
         expect(upath.normalize(api.writeOutputs.mock.calls[0][1])).toBe(upath.join(distDir, 'static', 'crossbind'));
+    });
+
+    // An app that binds nothing of its own lists no language: no rule of crossbind's loader takes a file by an ending.
+    test('gives a project that lists no language no loader, under Turbopack or webpack', async () => {
+        const { api } = fakeApi({ languages: [] });
+        const config = await wrap(api, {})(BUILD, {});
+
+        expect(Object.keys(config.turbopack.rules)).toEqual(['core.js']);
+        expect(config.webpack({ module: { rules: [] }, plugins: [] }, webpackContext).module.rules).toEqual([]);
     });
 
     test('names no file for an import in a comment, so one of a crate since taken out of the config stops nothing', async () => {
