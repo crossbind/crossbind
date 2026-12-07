@@ -128,7 +128,7 @@ describe('run: CROSSBIND_SCCACHE', () => {
         const { args } = await runTarget({ platform: 'linux', arch: 'x64' }, ['cmake', '/src']);
 
         expect(args).not.toContain('sh');
-        expect(args.some((arg) => /COMPILER_LAUNCHER|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
+        expect(args.some((arg) => /sccache|EM_COMPILER_WRAPPER|SCCACHE|AWS_/.test(arg))).toBe(false);
     });
 
     // A Mac build runs on a Mac alone, whose PATH holds no drive letter.
