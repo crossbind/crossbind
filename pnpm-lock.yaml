@@ -79,7 +79,7 @@ importers:
         version: 17.15.0
       prettier:
         specifier: ^3.9.6
-        version: 3.10.1
+        version: 3.10.2
       rimraf:
         specifier: ^6.1.3
         version: 6.1.4
@@ -400,16 +400,16 @@ importers:
         version: 16.0.3(rollup@4.70.0)
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.7
+        version: 2.3.8
       '@rspack/cli':
         specifier: ^2.2.6
-        version: 2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0))
+        version: 2.3.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0))
       '@rspack/core':
         specifier: ^2.2.6
-        version: 2.3.5(@swc/helpers@0.5.24)
+        version: 2.3.6(@swc/helpers@0.5.24)
       '@rspack/dev-server':
         specifier: ^2.2.1
-        version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)
+        version: 2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -847,7 +847,7 @@ importers:
         version: link:../../core/crossbind
       wrangler:
         specifier: ^4.136.3
-        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+        version: 4.171.0(@types/node@24.19.1)(vitest@5.1.2)
 
   e2e/cloud-wasi-http:
     devDependencies:
@@ -1124,7 +1124,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))
       '@react-native/eslint-config':
         specifier: 0.88.1
-        version: 0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
       '@react-native/gradle-plugin':
         specifier: 0.88.1
         version: 0.88.1
@@ -1144,8 +1144,8 @@ importers:
         specifier: ^8.19.0
         version: 8.57.1(supports-color@10.2.2)
       prettier:
-        specifier: 3.10.1
-        version: 3.10.1
+        specifier: 3.10.2
+        version: 3.10.2
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1490,10 +1490,10 @@ importers:
         version: 1.65.2
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.7
+        version: 2.3.8
       '@rsbuild/plugin-react':
         specifier: ^2.1.1
-        version: 2.1.1(@rsbuild/core@2.3.7)(@rspack/core@2.3.5(@swc/helpers@0.5.24))
+        version: 2.1.1(@rsbuild/core@2.3.8)(@rspack/core@2.3.6(@swc/helpers@0.5.24))
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
@@ -1608,16 +1608,16 @@ importers:
         version: 1.65.2
       '@rspack/cli':
         specifier: ^2.2.6
-        version: 2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0))
+        version: 2.3.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0))
       '@rspack/core':
         specifier: ^2.2.6
-        version: 2.3.5(@swc/helpers@0.5.24)
+        version: 2.3.6(@swc/helpers@0.5.24)
       '@rspack/dev-server':
         specifier: ^2.2.1
-        version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)
+        version: 2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0)
       '@rspack/plugin-react-refresh':
         specifier: ^2.0.2
-        version: 2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)
+        version: 2.0.4(@rspack/core@2.3.6(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.3
@@ -2036,7 +2036,7 @@ importers:
         version: link:../../core/crossbind
       wrangler:
         specifier: ^4.136.3
-        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+        version: 4.171.0(@types/node@24.19.1)(vitest@5.1.2)
 
   examples/desktop-app:
     dependencies:
@@ -2076,7 +2076,7 @@ importers:
         version: link:../../core/crossbind
       electron:
         specifier: ^45.0.0
-        version: 45.6.0(supports-color@10.2.2)
+        version: 45.6.1(supports-color@10.2.2)
       electron-builder:
         specifier: ^26.15.3
         version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
@@ -2159,7 +2159,7 @@ importers:
         version: 0.88.1(@babel/core@7.29.17(supports-color@10.2.2))
       '@react-native/eslint-config':
         specifier: 0.88.1
-        version: 0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)
       '@react-native/gradle-plugin':
         specifier: 0.88.1
         version: 0.88.1
@@ -2191,8 +2191,8 @@ importers:
         specifier: ^29.6.3
         version: 29.7.0(@types/node@24.19.1)(supports-color@10.2.2)
       prettier:
-        specifier: 3.10.1
-        version: 3.10.1
+        specifier: 3.10.2
+        version: 3.10.2
       react-test-renderer:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
@@ -2333,16 +2333,16 @@ importers:
         version: 1.65.2
       '@rspack/cli':
         specifier: ^2.2.6
-        version: 2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0))
+        version: 2.3.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0))
       '@rspack/core':
         specifier: ^2.2.6
-        version: 2.3.5(@swc/helpers@0.5.24)
+        version: 2.3.6(@swc/helpers@0.5.24)
       '@rspack/dev-server':
         specifier: ^2.2.1
-        version: 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)
+        version: 2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0)
       '@rspack/plugin-react-refresh':
         specifier: ^2.0.2
-        version: 2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)
+        version: 2.0.4(@rspack/core@2.3.6(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.3
@@ -2425,13 +2425,13 @@ importers:
         version: 1.65.2
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.0
-        version: 7.3.2(svelte@5.60.0(@typescript-eslint/types@8.70.0))(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
+        version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.70.0))(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind
       svelte:
         specifier: ^5.57.1
-        version: 5.60.0(@typescript-eslint/types@8.70.0)
+        version: 5.60.2(@typescript-eslint/types@8.70.0)
       vite:
         specifier: ^8.3.3
         version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
@@ -2675,7 +2675,7 @@ importers:
     devDependencies:
       '@rsbuild/core':
         specifier: ^2.3.4
-        version: 2.3.7
+        version: 2.3.8
 
   extensions/rust: {}
 
@@ -2741,14 +2741,14 @@ importers:
         specifier: 6.3.3
         version: 6.3.3
       tar:
-        specifier: 8.0.4
-        version: 8.0.4
+        specifier: 8.1.4
+        version: 8.1.4
       vite:
         specifier: ^8.3.3
         version: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
       wrangler:
-        specifier: 4.170.0
-        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+        specifier: 4.171.0
+        version: 4.171.0(@types/node@24.19.1)(vitest@5.1.2)
 
   ports/curl/android:
     dependencies:
@@ -8060,8 +8060,8 @@ importers:
         version: 0.3.7
     devDependencies:
       wrangler:
-        specifier: 4.170.0
-        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+        specifier: 4.171.0
+        version: 4.171.0(@types/node@24.19.1)(vitest@5.1.2)
 
   tooling/create-app:
     dependencies:
@@ -8076,8 +8076,8 @@ importers:
   tooling/mta-sts:
     devDependencies:
       wrangler:
-        specifier: 4.170.0
-        version: 4.170.0(@types/node@24.19.1)(vitest@5.1.2)
+        specifier: 4.171.0
+        version: 4.171.0(@types/node@24.19.1)(vitest@5.1.2)
 
   tooling/typescript-config: {}
 
@@ -9198,38 +9198,38 @@ packages:
       workerd:
         optional: true
 
-  '@cloudflare/workerd-darwin-64@1.20261129.1':
-    resolution: {integrity: sha512-3CBFQhU+hPjGUEVuBydhVIlV1vpFG2BR9Xv62LbgIL/DzY8F6oLgA+2iRzN49OZCyUbHFa7WEv766KcL2Amfrg==}
+  '@cloudflare/workerd-darwin-64@1.20261201.1':
+    resolution: {integrity: sha512-3zYOvrvOa2sPrNygPEsrODlvGwq20znmw2pWndOSKPWg2cepdBZfmty90/GhWJJXxmZk6ZSNORFsUEqGTjIBjQ==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [darwin]
 
-  '@cloudflare/workerd-darwin-arm64@1.20261129.1':
-    resolution: {integrity: sha512-8Jj+pF2yLP9iYEXAtioO6F8S+D9Vn1u/7VDcGxELMxg299cN37xS0JG10mmOTGQbsmabRAV/aKuYwApLufogNA==}
+  '@cloudflare/workerd-darwin-arm64@1.20261201.1':
+    resolution: {integrity: sha512-oc6uK56CE/VktpEU+cCIKg/o25GwWXPgJjzab7kKUss23Gu3Xqw1y5XKoXnozx40rDmceF4dPXslFGH4dTEtRw==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [darwin]
 
-  '@cloudflare/workerd-linux-64@1.20261129.1':
-    resolution: {integrity: sha512-MDIGDtM+yOV95KNN48GcGbOTl9+ngWVr2J32T09Ou88fdhL4S+vDTAiVMOZsK+ipZWprtBW+crcU7ek2MpXkyQ==}
+  '@cloudflare/workerd-linux-64@1.20261201.1':
+    resolution: {integrity: sha512-Y+ON1Pd7EFHZXu82kSHC+8/+tcBuSxGPEW0jGU6YC0xk4iY3iieHcDYe9vQDD/NulBZDNqN4eOKJHj8SVR5plQ==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [linux]
 
-  '@cloudflare/workerd-linux-arm64@1.20261129.1':
-    resolution: {integrity: sha512-0U7jPlNHfiAaeD2TROHzzZZUYwSX4SJTu5SA/A89jqlqhBY4raZBlRf1IzQwfYvQwKzmtlvju2ZjguvapwsFqg==}
+  '@cloudflare/workerd-linux-arm64@1.20261201.1':
+    resolution: {integrity: sha512-9uTVy8ArDk4hvSUlNv03tZP5la9pXPJUw50STbT2UOT40OmDEN8m/ZGAqyOB0Kki7bJwrJGBzZnTyL0x5gGFRQ==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [linux]
 
-  '@cloudflare/workerd-windows-64@1.20261129.1':
-    resolution: {integrity: sha512-Wzli8yhmD7Hj16hCDrwBTfF5L0xt2B/yr09UJFRYs32IVx0gmOYd8d9EhHQ9S4DODAQBKUnMWdZipdqZWK/k0g==}
+  '@cloudflare/workerd-windows-64@1.20261201.1':
+    resolution: {integrity: sha512-Vbvb6HttqEwIoB2SNhDfySyubnD+R8aTGv9lqEfg/AFhyqzm6llmRFUuqlCCPp3pNgRGSI1DUhqUVked0A6Pag==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
 
-  '@cloudflare/workers-utils@0.60.0':
-    resolution: {integrity: sha512-E7AmXbkvFNjFiqc/6JctU/Y8pacsAEnc/AzMMWrJfYJz61SGgzp9Q0sk06KGJFrWxifIL5afA0hRnN+1RSNB0Q==}
+  '@cloudflare/workers-utils@0.61.0':
+    resolution: {integrity: sha512-xJaWBTrLAn/umnvegxIrGemY8wUnKQecmHlPKOcvOHMiLrpKklipTK1XbOk2Qzivpx5yZsiDIjAv9uU8TTIJ6Q==}
     peerDependencies:
       vitest: ^4.1.0 || ^5.0.0
     peerDependenciesMeta:
@@ -9288,14 +9288,14 @@ packages:
     engines: {node: '>=14.14'}
     hasBin: true
 
-  '@emnapi/core@2.0.0-beta.4':
-    resolution: {integrity: sha512-AhU/vMMXtGgLCrWsL3PjZGSpCWXlGETabnyyB2pBUd6h7AMy2toffJO2T7yXOYXtw8FyD6dYK/5b3u5eRK3yhw==}
+  '@emnapi/core@2.0.0-beta.3':
+    resolution: {integrity: sha512-KA+gOBtbifRATmUa/Gpf5C2B2EJ0r4brHUT3XSgACeHREcuiObXH56xd+B3fFsEFbUT04VBEe6MuZiCtMp0tQg==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
 
-  '@emnapi/runtime@2.0.0-beta.4':
-    resolution: {integrity: sha512-UKxc3beuftD67T1mPCVf0mnwRKOBsq9XrhLCDGGQKsbG9jx6osvGyjIbJm9DsucyUtFSMTV2ZxsjiuTMjEqWkA==}
+  '@emnapi/runtime@2.0.0-beta.3':
+    resolution: {integrity: sha512-ayb/PyyLzpwRyFVxeC0uoEHu59QlB1iWGcGsOpXQcaB/Dc+uGfBmNmpCHp3HmTT0t8lSsMmg3j7+tdJW/TlHjQ==}
 
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
@@ -11507,8 +11507,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rsbuild/core@2.3.7':
-    resolution: {integrity: sha512-IvJZFEeVGcjeSiSHfMlRxJbyL5+xLGcvkNmD34wmIXo85n0va6b8cnqShmprdUKjvXyzE4dPPB9trRunaUY+mA==}
+  '@rsbuild/core@2.3.8':
+    resolution: {integrity: sha512-kLTdIPTa1ZRXYFvT6Qeuu8uUACcVUjQvVHNTq/2LddMkcW826y7wV3gHhn689RnKSYZP4BXYgDQA8C/JXwDT2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -11525,88 +11525,88 @@ packages:
       '@rsbuild/core':
         optional: true
 
-  '@rspack/binding-darwin-arm64@2.3.5':
-    resolution: {integrity: sha512-A5XnBdSoJvcYV4t2Y+XJiCF0UZ42nOKE2D0ZlegfErGhzlQG1t3hDOzskSB2fPD3z+w5QeREoclqQ0zFOZyBpw==}
+  '@rspack/binding-darwin-arm64@2.3.6':
+    resolution: {integrity: sha512-8IRUGkXoVQrSgSwhmnvSD/DLHzF1h2h+rC6I4UrojdJxHAzVi/mHcDAK8/SDB8dO96YUx+y0HdsoqK5SyrQs9w==}
     cpu: [arm64]
     os: [darwin]
 
-  '@rspack/binding-darwin-x64@2.3.5':
-    resolution: {integrity: sha512-iZrweqTIj2cM4f0ADRj6FXn9a0FOpD1Mx/++zrsbrQzmnY0c8wmfpvZ5xA5Zfcq9O6nuUBS6GnhkmoFTgviHwQ==}
+  '@rspack/binding-darwin-x64@2.3.6':
+    resolution: {integrity: sha512-E4Zc0U1LB0HNgH/fqljFDunrKq4/Xp/IsaMuGg5Sqkv0yFKDLQ3hJRCem8qBrcEFYeFCDrwN37ydYot1fgAoPg==}
     cpu: [x64]
     os: [darwin]
 
-  '@rspack/binding-linux-arm64-gnu@2.3.5':
-    resolution: {integrity: sha512-aWE9V0ZhmclKsJNuO37cxUMLtXMjhLtFzrWDWC82mksUX6qM2rzOpPuye9i/c9NGqyrIH7EFQre8bskJvNHGuQ==}
+  '@rspack/binding-linux-arm64-gnu@2.3.6':
+    resolution: {integrity: sha512-vDy9qrdnvRco45nay7atfcVJpnVtOItpxOKxAcSOsxH/fYWcZ7ia5/UCsm4hioXN1KmHBGCFteIkNH1QhyxgGQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@rspack/binding-linux-arm64-musl@2.3.5':
-    resolution: {integrity: sha512-I8ENTXdv7Th/OHEYhL7uu3B7DA9r1oTWSifkGHJtuT1XJ0KDsxoA6ORpYz1R2qIs87l+8+5QUnRH7iWyZrnroA==}
+  '@rspack/binding-linux-arm64-musl@2.3.6':
+    resolution: {integrity: sha512-ZrfqhfaiF02amSn/Azr20wXzS0M5FKYVhrc2mOBxaBubjcZWTc04QAThOqZy48HQQH0zo4lIpOzZC8kkNp49Dg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@rspack/binding-linux-ppc64-gnu@2.3.5':
-    resolution: {integrity: sha512-ps5do0cKf4aTBWd+LHqvwm8Gdn7J/gvzmx9pWJhAIThvzii45wJREFjGOzJNxdQl+pzKq8JFuzbShNskCN9k2w==}
+  '@rspack/binding-linux-ppc64-gnu@2.3.6':
+    resolution: {integrity: sha512-YnbZBGikzazhwlgSts55Kcym60VWL3koclxdJ1Gd0ymuwt+8c6cwADqNx4/emJTAB1ZQTwunaEM4RTXYXe6nRw==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@rspack/binding-linux-riscv64-gnu@2.3.5':
-    resolution: {integrity: sha512-3XXIEMS4SSr1/9wIAGgPT1oj1SzhnlejAG5xeVbGJR5y6iFp/oFKYzUPqyuuzZCkWph2/hJ+Q16sa+BJn1YIkg==}
+  '@rspack/binding-linux-riscv64-gnu@2.3.6':
+    resolution: {integrity: sha512-7VPwjwU0IA9NpQpB/1dT825t6hPrzkv5pFPEpc1Gd4A6Ot2Y8TLaZBvj4ysiJfEbRpcq2AqLwb9ATO2cH99tPw==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@rspack/binding-linux-riscv64-musl@2.3.5':
-    resolution: {integrity: sha512-z2DbQNcLbUEY9OvUa3gahsHey+dW4acLc9d3QlyJm7TJE//rL9C/XBk4kETvCgtdhqrwBSfWrZfislBPKODjvA==}
+  '@rspack/binding-linux-riscv64-musl@2.3.6':
+    resolution: {integrity: sha512-tjIFSjsPnPwFrCuCeaEyLC+IPzHWu7xixZyEk7f1hqpn2rXc6EEvI3IgPqv0/FKAQRkMLWT6j33IXSq8vjMZwA==}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
 
-  '@rspack/binding-linux-s390x-gnu@2.3.5':
-    resolution: {integrity: sha512-n2UudDpzt9G2AOmycVS7uWRMcNMd2k4ubU4b4SX3FfU/uT6mfSNzuwhBhCi0RSZQAGBU0ombJ+sqw8vKXjGGbw==}
+  '@rspack/binding-linux-s390x-gnu@2.3.6':
+    resolution: {integrity: sha512-2ftWvmABqb8UIqJf4M0hI/+qP8+sQlojnnSiu/Vhw3++BzY/e2EjQrdYgX3Vs36//ylZFWiQLFmGobIL+GvftQ==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@rspack/binding-linux-x64-gnu@2.3.5':
-    resolution: {integrity: sha512-1sxASGJXg9luaYsFSmAQxSFbUbnMnPA5Mr94yIlLsq4q94sHUIn5YjG1XGcT+cPhUYF9fHkCsKRmQlzrN9fR8A==}
+  '@rspack/binding-linux-x64-gnu@2.3.6':
+    resolution: {integrity: sha512-yRC5YFn+upPZAN9Uy+F/+9mNWL+9MeSSDfqPWhp/qmuT/1QqhwU7aEhgLP8zMhEZ1oI+TF58uTTWE12n8t46Ng==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@rspack/binding-linux-x64-musl@2.3.5':
-    resolution: {integrity: sha512-/S4pe1wAo8CBTs0X8DNKu1ZOJ2vQcnThLBKS2CxOPiuQXI7UfAsJCEABBoa8yCrZANWh63fJ90UwLb/s245Gsw==}
+  '@rspack/binding-linux-x64-musl@2.3.6':
+    resolution: {integrity: sha512-5T5N1QFxCVsz0ZCBvxh5fE2GnxiXCJeoQSLRIFn3NdWHRWlXwT0V17UTnWakeVbRw5x9DTJA2MKmpV+Kuwlp0w==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@rspack/binding-wasm32-wasi@2.3.5':
-    resolution: {integrity: sha512-GQnswrv6AyBdDCcTy8dTVhD0JqnvmgewzPz6qnOYWGKxpCY99Bv6FL4jvxI1yh64Uk3ykEfbwhrPnaA8Px4KJA==}
+  '@rspack/binding-wasm32-wasi@2.3.6':
+    resolution: {integrity: sha512-mpCspU6YHVtbP2XR7kX015Ko6fxZ8pm3uSLWBhlQGNK5EWdm0A8VNuhVX5ggSxRywV0YsuQ9vBRQJLCXraa/qg==}
     cpu: [wasm32]
 
-  '@rspack/binding-win32-arm64-msvc@2.3.5':
-    resolution: {integrity: sha512-XVKu3Zs5KGr+P5Seh6NtSNU0UQ1GSgSDFANQRZlT1uFZ1NpBCX+9NB8FVZB0hBBoBKI1kU4b0Cr6Df1Xx0K4nQ==}
+  '@rspack/binding-win32-arm64-msvc@2.3.6':
+    resolution: {integrity: sha512-StfLoBIS1yJbAdeiQOYNrgeqVwm2ddtHAKSEX4UbEFR769/WtUcU5awkUO2IQ87SjqifgZ8iIZQijj8cBRd+2g==}
     cpu: [arm64]
     os: [win32]
 
-  '@rspack/binding-win32-ia32-msvc@2.3.5':
-    resolution: {integrity: sha512-ejCqSuctPcOev2dyi0ayZyfIUY3fJdYHYvrTfSVrrGC19TspuRATXu+RLyu3xvB6TrQF3+JEF4KeG4/ZeWuXOg==}
+  '@rspack/binding-win32-ia32-msvc@2.3.6':
+    resolution: {integrity: sha512-1YtFfqPnUhYZ7Ja2kaNOkjqaGDXjtuYXRSCK3ESm460dB8UHTOdrngjbITNijLN51ooAEJ/e2uLuCHPkZGp7ZQ==}
     cpu: [ia32]
     os: [win32]
 
-  '@rspack/binding-win32-x64-msvc@2.3.5':
-    resolution: {integrity: sha512-IPvkjM3xAwL1z2N4Jp/GBcZUme703uDy5vrP1IMtXJEl/EOLLfwl7cRb4sSzdeOYGDDHs5dPYDcpgP5eRSRauA==}
+  '@rspack/binding-win32-x64-msvc@2.3.6':
+    resolution: {integrity: sha512-bYRnfmwzTrQiVBJ3Zj+Lpr7DIl0OJCefuGn0A92nfjmKWkShNiUnvfUKelNdm8fRozyfv7F8NrUJVWnaKdJy7w==}
     cpu: [x64]
     os: [win32]
 
-  '@rspack/binding@2.3.5':
-    resolution: {integrity: sha512-W3x7zw5d/mIH9WhWt4pO9RKYURoqgdUxeLSV5IhDCajnhXdRr7R59u5S2j5ZXzSk3eMGUC0PenfKIIdW7t0ufQ==}
+  '@rspack/binding@2.3.6':
+    resolution: {integrity: sha512-pcchxwXZsDy+p0USEqNusOjAESGF52r8Jc5vZRuXQVdvfsxV9N42KTCzkUZhkOW+vWjLMyx4JsuiA7Lm2hKMDw==}
 
-  '@rspack/cli@2.3.5':
-    resolution: {integrity: sha512-Bhsr8UASVLED7eaib2pdcPrsHUVBommKkn+EdhowkLveTROujzF4rXTG4htXhuB0vH10GPDFvO72Q0UR/f9Nog==}
+  '@rspack/cli@2.3.6':
+    resolution: {integrity: sha512-3HkWXbXN+URwtCQhuI9PytOPk6R/jqIk6VABVkCRbjJ/5MzRt+vDRuB4giSV89ydyVENfC07l3ioszYLVHQkLA==}
     hasBin: true
     peerDependencies:
       '@rspack/core': ^2.3.0-0
@@ -11615,8 +11615,8 @@ packages:
       '@rspack/dev-server':
         optional: true
 
-  '@rspack/core@2.3.5':
-    resolution: {integrity: sha512-4TG6zGTemEU/FU7bymDgeFOO7CRdd7ucn0CmXo+3cG6EhYmY5+hpAFYBRgxDbDuL4Bwo/s5GsgUvZuI7rLqVbQ==}
+  '@rspack/core@2.3.6':
+    resolution: {integrity: sha512-R9LKYXj+MgnIJtQ291c/C5d5g8P49yvqx4GFoL3JbsYQ/IhwILT9nmsJ/LGB/FUMq2Suz2nlmOzP7i+9piT1xg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       '@module-federation/runtime-tools': ^0.24.1 || ^2.0.0
@@ -11646,8 +11646,8 @@ packages:
       selfsigned:
         optional: true
 
-  '@rspack/plugin-react-refresh@2.0.3':
-    resolution: {integrity: sha512-/K86+2fzdtGdqorm8IwxaouAr5uXFdn7yej0P6/JtuqVYEo9tAUMypGbepAZgt3ClVevn6sC8Oo+fUCLhR10zg==}
+  '@rspack/plugin-react-refresh@2.0.4':
+    resolution: {integrity: sha512-YBr4Wdy0CKNVkvCXGd64QP5upiTU3TM5uSQIIGk4E+YHwmSE2IJnKdMG4/l1XTBU+YtXVGU9SO21f/ZP0mN5pQ==}
     peerDependencies:
       '@rspack/core': ^2.0.0
       react-refresh: '>=0.10.0 <1.0.0'
@@ -11689,8 +11689,8 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/vite-plugin-svelte@7.3.2':
-    resolution: {integrity: sha512-86J4nBLeTqYYIx/paBIRqYJMFYlpTS2sepUdQ6tUyU1jxqRV72ejOrIV2wsqlOsKlkM+h0G1SgwoHI30N+n9CA==}
+  '@sveltejs/vite-plugin-svelte@7.3.3':
+    resolution: {integrity: sha512-DRlbdAR4JPByiz+9MIUCS101Mx5xLHRAdj85qc0QJurwjsaS+0wt+pyDPqi7iN957mo+LqVqgKeN/F9iv7vqeQ==}
     engines: {node: ^20.19 || ^22.12 || >=24}
     peerDependencies:
       svelte: ^5.46.4
@@ -13119,8 +13119,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.6.0:
-    resolution: {integrity: sha512-VdYIieKa8Ym/xH5PSaxguULWw1UA8MI9/EJO3h7H/JkUMNKAPhHoeEj4E/qEleexDBADoyhLcvpJ/KKdZ0LBBg==}
+  electron@45.6.1:
+    resolution: {integrity: sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -14905,8 +14905,8 @@ packages:
     resolution: {integrity: sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==}
     engines: {node: '>=10'}
 
-  miniflare@5.20261129.0-beta:
-    resolution: {integrity: sha512-JMvkB+pBXW1pK0FTF4yANLhLfCv0TdwoXeOAkkw/EaQ9+qzJAO5jnEuXFj9lDeBcXXr/5oYkMNHNyOpgxt03Sg==}
+  miniflare@5.20261201.0-beta:
+    resolution: {integrity: sha512-fzuDddbIUf8kSsip5APBAoA3zniIrSdSiiIycXRBFB06B4zC8/++0NEeXu9JelO8ezcKsJpViM8BsL7CzNFNpQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       kerberos: ^2.0.0
@@ -15434,8 +15434,8 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prettier@3.10.1:
-    resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
+  prettier@3.10.2:
+    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -16274,8 +16274,8 @@ packages:
     resolution: {integrity: sha512-ot0WnXS9fgdkgIcePe6RHNk1WA8+muPa6cSjeR3V8K27q9BB1rTE3R1p7Hv0z1ZyAc8s6Vvv8DIyWf681MAt0w==}
     engines: {node: '>= 0.4'}
 
-  svelte@5.60.0:
-    resolution: {integrity: sha512-bDTfmx+ShVS/q+spRLZ5DEHGzdOivIMlWzapnDO/SonFmL5QhRPhs6E/RsnkIyjLYwFCctXlre0uFLFUQGoKmQ==}
+  svelte@5.60.2:
+    resolution: {integrity: sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==}
     engines: {node: '>=18'}
 
   tapable@2.3.3:
@@ -16288,6 +16288,10 @@ packages:
 
   tar@8.0.4:
     resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
+    engines: {node: '>=22'}
+
+  tar@8.1.4:
+    resolution: {integrity: sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==}
     engines: {node: '>=22'}
 
   temp-file@3.4.0:
@@ -16861,17 +16865,17 @@ packages:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
 
-  workerd@1.20261129.1:
-    resolution: {integrity: sha512-ASqCkTnd53qhWVKaqkPHOS/KbzaO8ps58nMuvRxfKsQOaXvzf0ncoyCdODEW+ond8tUHArF8Y9h2zfYqXcm8jw==}
+  workerd@1.20261201.1:
+    resolution: {integrity: sha512-HbaelaaUD7TvytkuIadqsHyHIV95bIdP9GCFKhcPFc1hsvBXNOAhC97cpgl9YLlWuql2AGBFzchyjxmjQv5Biw==}
     engines: {node: '>=16'}
     hasBin: true
 
-  wrangler@4.170.0:
-    resolution: {integrity: sha512-QKVXAFNHDCMj140jQ/+HDb3VJ7bjHiE2AGUxg+RZdxUZJsW+vgRYNYOZzSQ5Wn5nZAqR6iHvhhovYL6N1D20zA==}
+  wrangler@4.171.0:
+    resolution: {integrity: sha512-pXilcA3/5anwhJxMXvkI+FAG6s4zReAMdIVqprK14duLgAoV6/CLBsg1Zl30nUuflUCMiIWJzDvAUiFSNJDi3w==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
-      '@cloudflare/workers-types': ^5.20261129.1
+      '@cloudflare/workers-types': ^5.20261201.1
     peerDependenciesMeta:
       '@cloudflare/workers-types':
         optional: true
@@ -18728,28 +18732,28 @@ snapshots:
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 
-  '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261129.1)':
+  '@cloudflare/unenv-preset@2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261201.1)':
     dependencies:
       unenv: 2.0.0-rc.24
     optionalDependencies:
-      workerd: 1.20261129.1
+      workerd: 1.20261201.1
 
-  '@cloudflare/workerd-darwin-64@1.20261129.1':
+  '@cloudflare/workerd-darwin-64@1.20261201.1':
     optional: true
 
-  '@cloudflare/workerd-darwin-arm64@1.20261129.1':
+  '@cloudflare/workerd-darwin-arm64@1.20261201.1':
     optional: true
 
-  '@cloudflare/workerd-linux-64@1.20261129.1':
+  '@cloudflare/workerd-linux-64@1.20261201.1':
     optional: true
 
-  '@cloudflare/workerd-linux-arm64@1.20261129.1':
+  '@cloudflare/workerd-linux-arm64@1.20261201.1':
     optional: true
 
-  '@cloudflare/workerd-windows-64@1.20261129.1':
+  '@cloudflare/workerd-windows-64@1.20261201.1':
     optional: true
 
-  '@cloudflare/workers-utils@0.60.0(vitest@5.1.2)':
+  '@cloudflare/workers-utils@0.61.0(vitest@5.1.2)':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
@@ -18858,7 +18862,7 @@ snapshots:
       - supports-color
     optional: true
 
-  '@emnapi/core@2.0.0-beta.4':
+  '@emnapi/core@2.0.0-beta.3':
     dependencies:
       '@emnapi/wasi-threads': 2.2.0
       tslib: 2.8.1
@@ -18869,7 +18873,7 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/runtime@2.0.0-beta.4':
+  '@emnapi/runtime@2.0.0-beta.3':
     dependencies:
       tslib: 2.8.1
     optional: true
@@ -19920,10 +19924,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.4)(@emnapi/runtime@2.0.0-beta.4)':
+  '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
     dependencies:
-      '@emnapi/core': 2.0.0-beta.4
-      '@emnapi/runtime': 2.0.0-beta.4
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
       '@tybys/wasm-util': 0.10.3
     optional: true
 
@@ -20795,7 +20799,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@react-native/eslint-config@0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.1)(supports-color@10.2.2)(typescript@6.0.3)':
+  '@react-native/eslint-config@0.88.1(eslint@8.57.1(supports-color@10.2.2))(jest@29.7.0(@types/node@24.19.1)(supports-color@10.2.2))(prettier@3.10.2)(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
       '@babel/core': 7.29.17(supports-color@10.2.2)
       '@babel/eslint-parser': 7.25.9(@babel/core@7.29.17(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2))
@@ -20810,7 +20814,7 @@ snapshots:
       eslint-plugin-react: 7.37.5(eslint@8.57.1(supports-color@10.2.2))
       eslint-plugin-react-hooks: 7.1.1(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)
       eslint-plugin-react-native: 5.0.0(eslint@8.57.1(supports-color@10.2.2))
-      prettier: 3.10.1
+      prettier: 3.10.2
     transitivePeerDependencies:
       - jest
       - supports-color
@@ -21273,113 +21277,113 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.70.0':
     optional: true
 
-  '@rsbuild/core@2.3.7':
+  '@rsbuild/core@2.3.8':
     dependencies:
-      '@rspack/core': 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
       '@swc/helpers': 0.5.24
     transitivePeerDependencies:
       - '@module-federation/runtime-tools'
 
-  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.7)(@rspack/core@2.3.5(@swc/helpers@0.5.24))':
+  '@rsbuild/plugin-react@2.1.1(@rsbuild/core@2.3.8)(@rspack/core@2.3.6(@swc/helpers@0.5.24))':
     dependencies:
-      '@rspack/plugin-react-refresh': 2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)
+      '@rspack/plugin-react-refresh': 2.0.4(@rspack/core@2.3.6(@swc/helpers@0.5.24))(react-refresh@0.19.0)
       react-refresh: 0.19.0
     optionalDependencies:
-      '@rsbuild/core': 2.3.7
+      '@rsbuild/core': 2.3.8
     transitivePeerDependencies:
       - '@rspack/core'
 
-  '@rspack/binding-darwin-arm64@2.3.5':
+  '@rspack/binding-darwin-arm64@2.3.6':
     optional: true
 
-  '@rspack/binding-darwin-x64@2.3.5':
+  '@rspack/binding-darwin-x64@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-arm64-gnu@2.3.5':
+  '@rspack/binding-linux-arm64-gnu@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-arm64-musl@2.3.5':
+  '@rspack/binding-linux-arm64-musl@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-ppc64-gnu@2.3.5':
+  '@rspack/binding-linux-ppc64-gnu@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-riscv64-gnu@2.3.5':
+  '@rspack/binding-linux-riscv64-gnu@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-riscv64-musl@2.3.5':
+  '@rspack/binding-linux-riscv64-musl@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-s390x-gnu@2.3.5':
+  '@rspack/binding-linux-s390x-gnu@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-x64-gnu@2.3.5':
+  '@rspack/binding-linux-x64-gnu@2.3.6':
     optional: true
 
-  '@rspack/binding-linux-x64-musl@2.3.5':
+  '@rspack/binding-linux-x64-musl@2.3.6':
     optional: true
 
-  '@rspack/binding-wasm32-wasi@2.3.5':
+  '@rspack/binding-wasm32-wasi@2.3.6':
     dependencies:
-      '@emnapi/core': 2.0.0-beta.4
-      '@emnapi/runtime': 2.0.0-beta.4
-      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.4)(@emnapi/runtime@2.0.0-beta.4)
+      '@emnapi/core': 2.0.0-beta.3
+      '@emnapi/runtime': 2.0.0-beta.3
+      '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
     optional: true
 
-  '@rspack/binding-win32-arm64-msvc@2.3.5':
+  '@rspack/binding-win32-arm64-msvc@2.3.6':
     optional: true
 
-  '@rspack/binding-win32-ia32-msvc@2.3.5':
+  '@rspack/binding-win32-ia32-msvc@2.3.6':
     optional: true
 
-  '@rspack/binding-win32-x64-msvc@2.3.5':
+  '@rspack/binding-win32-x64-msvc@2.3.6':
     optional: true
 
-  '@rspack/binding@2.3.5':
+  '@rspack/binding@2.3.6':
     optionalDependencies:
-      '@rspack/binding-darwin-arm64': 2.3.5
-      '@rspack/binding-darwin-x64': 2.3.5
-      '@rspack/binding-linux-arm64-gnu': 2.3.5
-      '@rspack/binding-linux-arm64-musl': 2.3.5
-      '@rspack/binding-linux-ppc64-gnu': 2.3.5
-      '@rspack/binding-linux-riscv64-gnu': 2.3.5
-      '@rspack/binding-linux-riscv64-musl': 2.3.5
-      '@rspack/binding-linux-s390x-gnu': 2.3.5
-      '@rspack/binding-linux-x64-gnu': 2.3.5
-      '@rspack/binding-linux-x64-musl': 2.3.5
-      '@rspack/binding-wasm32-wasi': 2.3.5
-      '@rspack/binding-win32-arm64-msvc': 2.3.5
-      '@rspack/binding-win32-ia32-msvc': 2.3.5
-      '@rspack/binding-win32-x64-msvc': 2.3.5
+      '@rspack/binding-darwin-arm64': 2.3.6
+      '@rspack/binding-darwin-x64': 2.3.6
+      '@rspack/binding-linux-arm64-gnu': 2.3.6
+      '@rspack/binding-linux-arm64-musl': 2.3.6
+      '@rspack/binding-linux-ppc64-gnu': 2.3.6
+      '@rspack/binding-linux-riscv64-gnu': 2.3.6
+      '@rspack/binding-linux-riscv64-musl': 2.3.6
+      '@rspack/binding-linux-s390x-gnu': 2.3.6
+      '@rspack/binding-linux-x64-gnu': 2.3.6
+      '@rspack/binding-linux-x64-musl': 2.3.6
+      '@rspack/binding-wasm32-wasi': 2.3.6
+      '@rspack/binding-win32-arm64-msvc': 2.3.6
+      '@rspack/binding-win32-ia32-msvc': 2.3.6
+      '@rspack/binding-win32-x64-msvc': 2.3.6
 
-  '@rspack/cli@2.3.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0))':
+  '@rspack/cli@2.3.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))(@rspack/dev-server@2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0))':
     dependencies:
-      '@rspack/core': 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
     optionalDependencies:
-      '@rspack/dev-server': 2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)
+      '@rspack/dev-server': 2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0)
 
-  '@rspack/core@2.3.5(@swc/helpers@0.5.24)':
+  '@rspack/core@2.3.6(@swc/helpers@0.5.24)':
     dependencies:
-      '@rspack/binding': 2.3.5
+      '@rspack/binding': 2.3.6
     optionalDependencies:
       '@swc/helpers': 0.5.24
 
-  '@rspack/dev-middleware@2.0.6(@rspack/core@2.3.5(@swc/helpers@0.5.24))':
+  '@rspack/dev-middleware@2.0.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))':
     optionalDependencies:
-      '@rspack/core': 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
 
-  '@rspack/dev-server@2.2.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(selfsigned@5.5.0)':
+  '@rspack/dev-server@2.2.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(selfsigned@5.5.0)':
     dependencies:
-      '@rspack/core': 2.3.5(@swc/helpers@0.5.24)
-      '@rspack/dev-middleware': 2.0.6(@rspack/core@2.3.5(@swc/helpers@0.5.24))
+      '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
+      '@rspack/dev-middleware': 2.0.6(@rspack/core@2.3.6(@swc/helpers@0.5.24))
     optionalDependencies:
       selfsigned: 5.5.0
 
-  '@rspack/plugin-react-refresh@2.0.3(@rspack/core@2.3.5(@swc/helpers@0.5.24))(react-refresh@0.19.0)':
+  '@rspack/plugin-react-refresh@2.0.4(@rspack/core@2.3.6(@swc/helpers@0.5.24))(react-refresh@0.19.0)':
     dependencies:
       react-refresh: 0.19.0
     optionalDependencies:
-      '@rspack/core': 2.3.5(@swc/helpers@0.5.24)
+      '@rspack/core': 2.3.6(@swc/helpers@0.5.24)
 
   '@sideway/address@4.1.5':
     dependencies:
@@ -21409,11 +21413,10 @@ snapshots:
     dependencies:
       acorn: 8.18.0
 
-  '@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.60.0(@typescript-eslint/types@8.70.0))(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
+  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.70.0))(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
-      deepmerge: 4.3.1
       obug: 3.0.0
-      svelte: 5.60.0(@typescript-eslint/types@8.70.0)
+      svelte: 5.60.2(@typescript-eslint/types@8.70.0)
       vite: 8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0)
       vitefu: 1.1.3(vite@8.4.1(@types/node@24.19.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
 
@@ -23087,7 +23090,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.6.0(supports-color@10.2.2):
+  electron@45.6.1(supports-color@10.2.2):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@10.2.2)
@@ -23507,7 +23510,7 @@ snapshots:
 
   estree-walker@3.0.3:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
 
   esutils@2.0.3: {}
 
@@ -24433,7 +24436,7 @@ snapshots:
 
   is-reference@3.0.3:
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
 
   is-regex@1.2.1:
     dependencies:
@@ -25345,12 +25348,12 @@ snapshots:
 
   mimic-response@3.1.0: {}
 
-  miniflare@5.20261129.0-beta(@types/node@24.19.1):
+  miniflare@5.20261201.0-beta(@types/node@24.19.1):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@24.19.1)
       undici: 7.30.1
-      workerd: 1.20261129.1
+      workerd: 1.20261201.1
       ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
@@ -25819,7 +25822,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier@3.10.1: {}
+  prettier@3.10.2: {}
 
   pretty-format@29.7.0:
     dependencies:
@@ -26995,12 +26998,12 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  svelte@5.60.0(@typescript-eslint/types@8.70.0):
+  svelte@5.60.2(@typescript-eslint/types@8.70.0):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/sourcemap-codec': 1.6.0
       '@sveltejs/acorn-typescript': 1.0.13(acorn@8.18.0)
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
       acorn: 8.18.0
       aria-query: 5.3.1
       axobject-query: 4.1.0
@@ -27020,6 +27023,8 @@ snapshots:
   tapable@2.3.4: {}
 
   tar@8.0.4: {}
+
+  tar@8.1.4: {}
 
   temp-file@3.4.0:
     dependencies:
@@ -27568,29 +27573,29 @@ snapshots:
 
   word-wrap@1.2.5: {}
 
-  workerd@1.20261129.1:
+  workerd@1.20261201.1:
     optionalDependencies:
-      '@cloudflare/workerd-darwin-64': 1.20261129.1
-      '@cloudflare/workerd-darwin-arm64': 1.20261129.1
-      '@cloudflare/workerd-linux-64': 1.20261129.1
-      '@cloudflare/workerd-linux-arm64': 1.20261129.1
-      '@cloudflare/workerd-windows-64': 1.20261129.1
+      '@cloudflare/workerd-darwin-64': 1.20261201.1
+      '@cloudflare/workerd-darwin-arm64': 1.20261201.1
+      '@cloudflare/workerd-linux-64': 1.20261201.1
+      '@cloudflare/workerd-linux-arm64': 1.20261201.1
+      '@cloudflare/workerd-windows-64': 1.20261201.1
 
-  wrangler@4.170.0(@types/node@24.19.1)(vitest@5.1.2):
+  wrangler@4.171.0(@types/node@24.19.1)(vitest@5.1.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
-      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261129.1)
-      '@cloudflare/workers-utils': 0.60.0(vitest@5.1.2)
+      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261201.1)
+      '@cloudflare/workers-utils': 0.61.0(vitest@5.1.2)
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261129.0-beta(@types/node@24.19.1)
+      miniflare: 5.20261201.0-beta(@types/node@24.19.1)
       path-to-regexp: 6.3.0
       undici: 7.30.1
       unenv: 2.0.0-rc.24
-      workerd: 1.20261129.1
+      workerd: 1.20261201.1
     optionalDependencies:
       fsevents: 2.3.3
     transitivePeerDependencies:
