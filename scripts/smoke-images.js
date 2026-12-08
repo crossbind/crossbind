@@ -92,10 +92,10 @@ const HOST_UID = '1000:1000';
 const BASE_SCRIPT = `set -e
 node -e 'process.exit(process.versions.node === "${NODE_VERSION}" ? 0 : 1)'
 echo "node $(node -v)"
-mkdir -p /tmp/npm-probe
-printf '{"name":"npm-probe","version":"1.0.0"}\n' > /tmp/npm-probe/package.json
-(cd /tmp/npm-probe && npm_config_cache=/tmp/npm-cache npm pack --dry-run --json > /dev/null)
-echo "npm $(npm -v) packs with its patched copies"
+test ! -e /usr/local/lib/node_modules
+test ! -e /usr/local/bin/npm
+test ! -e /usr/local/bin/npx
+echo "no npm or npx"
 swig -version | sed -n 's/.*SWIG Version //p' | head -1 | sed 's/^/swig /'
 cmake --version | head -1
 test -f /opt/licenses/README.md

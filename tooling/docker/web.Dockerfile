@@ -11,6 +11,14 @@ ARG EMSDK_VERSION=6.0.13
 
 # Digest-pinned (multi-arch INDEX): buildx materializes amd64+arm64 from it; bump via `docker manifest inspect emscripten/emsdk:<tag>`.
 FROM emscripten/emsdk:${EMSDK_VERSION}@sha256:fb7864e398acfda863dfcea78b8bc8adad359fa60c6a0bbeb845931de64aa68a AS emsdk
+# emsdk ships Emscripten's development dependencies (eslint, typescript, vite, webpack, ...). emcc
+# needs only the runtime set, and the dev tree carries most of the image's fixable npm and Go CVEs.
+# Closure Compiler runs as its native build, which emsdk ships for both architectures, and falls
+# back to its jar only with a JVM, which this image has not got; the jar carries a Guava with
+# CVE-2026-102554. Its package stays, as the compiler's module imports the jar's path. The prune
+# runs here, on emsdk's own npm, as the images carry none.
+RUN cd /emsdk/upstream/emscripten && npm prune --omit=dev --offline --no-audit --no-fund && \
+    rm node_modules/google-closure-compiler-java/compiler.jar
 
 FROM ${BASE_IMAGE} AS web
 
@@ -24,13 +32,6 @@ ENV EMSDK=/emsdk \
     PATH=/emsdk/upstream/emscripten:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 
 COPY --from=emsdk /emsdk/upstream /emsdk/upstream
-# emsdk ships Emscripten's development dependencies (eslint, typescript, vite, webpack, ...). emcc
-# needs only the runtime set, and the dev tree carries most of the image's fixable npm and Go CVEs.
-# Closure Compiler runs as its native build, which emsdk ships for both architectures, and falls
-# back to its jar only with a JVM, which this image has not got; the jar carries a Guava with
-# CVE-2026-102554. Its package stays, as the compiler's module imports the jar's path.
-RUN cd /emsdk/upstream/emscripten && npm prune --omit=dev --offline --no-audit --no-fund && \
-    rm node_modules/google-closure-compiler-java/compiler.jar
 COPY --from=emsdk /emsdk/LICENSE /opt/licenses/emsdk-LICENSE
 COPY --from=emsdk /emsdk/upstream/emscripten/LICENSE /opt/licenses/emscripten-LICENSE
 

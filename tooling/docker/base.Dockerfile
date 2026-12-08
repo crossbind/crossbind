@@ -101,38 +101,9 @@ FROM os AS base
 RUN groupadd --gid 10001 crossbind && \
     useradd --uid 10001 --gid 10001 --no-log-init --create-home --shell /bin/sh crossbind
 
+# Node alone: crossbind runs no npm in its images, and the npm a Node release bundles vendors packages
+# with fixable HIGH CVEs that no npm release has picked up yet (tar 7.5.22 in December 2026, fixed in tar 8).
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm && \
-    ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
-# The Node image bundles npm 11.19.0, whose vendored tar, brace-expansion and ip-address carry fixable
-# HIGH CVEs; npm 12.0.2 still ships the same set. Replace it with the patched 11.x from a hash-verified tarball.
-ARG NPM_VERSION=11.19.1
-ARG NPM_SHA256=9f58bff01604cb1b14008fef14dceb14d836a49225e45c6c2e37de3be3e707f0
-RUN crossbind-download "https://registry.npmjs.org/npm/-/npm-${NPM_VERSION}.tgz" /tmp/npm.tgz && \
-    echo "${NPM_SHA256}  /tmp/npm.tgz" | sha256sum -c - && \
-    npm install -g --ignore-scripts --no-audit --no-fund /tmp/npm.tgz && \
-    rm -f /tmp/npm.tgz && \
-    test "$(npm -v)" = "${NPM_VERSION}"
-# npm 11.19.1 still vendors brace-expansion 5.0.9 and undici 6.28.0, whose fixable HIGH CVEs no npm
-# release has fully picked up yet (11.21.1 and 12.2.1 ship undici 6.29.0; the fix is 6.29.1). Swap in
-# the patched versions from hash-verified tarballs; drop this once the npm of the Node image carries them.
-ARG BRACE_EXPANSION_VERSION=5.0.12
-ARG BRACE_EXPANSION_SHA256=ef8448ec78f20b692f04fa6d01f39b5ab34c66404bea3429f5a39c6c9e0be8b4
-ARG UNDICI_VERSION=6.29.1
-ARG UNDICI_SHA256=29c4b8e0b2d86cb8795571c1959012ce057a14ecfd34858335f47c31e770a04f
-RUN set -eu; \
-    vendored=/usr/local/lib/node_modules/npm/node_modules; \
-    for package in "brace-expansion ${BRACE_EXPANSION_VERSION} ${BRACE_EXPANSION_SHA256}" "undici ${UNDICI_VERSION} ${UNDICI_SHA256}"; do \
-        set -- ${package}; \
-        crossbind-download "https://registry.npmjs.org/$1/-/$1-$2.tgz" /tmp/package.tgz; \
-        echo "$3  /tmp/package.tgz" | sha256sum -c -; \
-        rm -rf "${vendored:?}/$1"; \
-        mkdir "${vendored}/$1"; \
-        tar -xzf /tmp/package.tgz -C "${vendored}/$1" --strip-components=1 --no-same-owner; \
-        rm /tmp/package.tgz; \
-        test "$(node -p "require('${vendored}/$1/package.json').version")" = "$2"; \
-    done
 
 # The toolchain trees are read-only image content; CARGO_HOME, for the cargo of Rust's tool image,
 # and CONAN_HOME are the mutable halves and live outside them so a named volume can take them over.

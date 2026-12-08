@@ -249,15 +249,14 @@ test('the unpublished toolchain image train uses the reviewed stable versions', 
     assert.match(base, /^USER 10001:10001$/m);
     assert.match(web, /^USER 10001:10001$/m);
     assert.match(android, /^USER 10001:10001$/m);
-    // The copies patched into npm come from tarballs checked against a pinned digest.
-    assert.match(base, /^ARG BRACE_EXPANSION_SHA256=[0-9a-f]{64}$/m);
+    // The images carry Node without npm: base takes only the binary out of the Node image.
+    assert.match(base, /^COPY --from=node \/usr\/local\/bin\/node \/usr\/local\/bin\/node$/m);
+    assert.doesNotMatch(base, /node_modules|npm-cli|npx-cli/);
     // sccache comes from the release archive of each architecture, checked against its pinned digest.
     assert.match(base, /^ARG SCCACHE_VERSION=\d+\.\d+\.\d+$/m);
     assert.match(base, /^ARG SCCACHE_SHA256_AMD64=[0-9a-f]{64}$/m);
     assert.match(base, /^ARG SCCACHE_SHA256_ARM64=[0-9a-f]{64}$/m);
     assert.match(base, /\$\{sha256\} {2}\/tmp\/sccache\.tar\.gz" \| sha256sum -c -/);
-    assert.match(base, /^ARG UNDICI_SHA256=[0-9a-f]{64}$/m);
-    assert.match(base, /\$3 {2}\/tmp\/package\.tgz" \| sha256sum -c -/);
 
     // The addon toolchains download nothing they do not check against a pinned digest.
     const linux = fs.readFileSync(path.join(dockerDirectory, 'linux.Dockerfile'), 'utf8');
