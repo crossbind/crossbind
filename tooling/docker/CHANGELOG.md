@@ -1,5 +1,27 @@
 # @crossbind/docker
 
+## Image family 1.0.26
+
+### Minor Changes
+
+- **npm and npx are gone from the images.** `base` copies only the `node` binary out of the Node
+  image, so no image built on it carries npm, npx or `/usr/local/lib/node_modules`; crossbind runs
+  neither in its containers. The npm 11.19.1 they carried vendors tar 7.5.22, whose 22 HIGH CVEs,
+  fixed only in tar 8, the daily scan has found in every published 1.0.25 image since 3 December;
+  npm 11.21.3 and 12.2.3, the newest, still take tar 7. The copies of brace-expansion and undici
+  that `base` swapped into npm go with it. `web` now prunes Emscripten's development dependencies
+  in the stage that copies emsdk, with emsdk's own npm; its `/emsdk/upstream` is the same as
+  before, file for file.
+
+### Patch Changes
+
+- Moved Node.js to 26.14.0 (from 26.13.1).
+- Rebuilding brings the Debian packages up to date. OpenSSL 3.5.10-1~deb13u1 (`libssl3t64`,
+  `openssl`, `openssl-provider-legacy`) fixes CVE-2026-107494 and CVE-2026-124709 (HIGH), which the
+  daily scan has found in every published 1.0.25 image since 5 December, and linux-libc-dev
+  6.12.121-1 fixes 161 CVEs, 2 of them CRITICAL, found since 8 December. That package holds only
+  the kernel's headers, not the kernel code these CVEs are in.
+
 ## Image family 1.0.25
 
 ### Minor Changes
