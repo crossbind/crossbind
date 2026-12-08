@@ -22,9 +22,7 @@ const env = {
     MIN_GITHUB_ACCOUNT_DAYS: '30',
 };
 const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
-const APP = {
-    client: 'app', version: '1.0.0', platform: 'ios', os: '27.1',
-};
+const CLI = { client: 'cli', version: '2.0.0-beta.79' };
 // Made-up GitHub accounts: ids of ten digits, and names with an underscore, which no GitHub login has.
 const dev = { provider: 'github', subject: '8000000001', login: 'made_up_dev' };
 const two = { provider: 'github', subject: '8000000002', login: 'made_up_two' };
@@ -81,7 +79,7 @@ function setup({ environment = env } = {}) {
 const read = async (response) => ({ status: response.status, body: await response.json() });
 const rows = async (db, sql) => (await db.prepare(sql).all()).results;
 const cookieOf = async (user, madeAt = NOW) => `${SESSION_COOKIE}=${await signSession({ id: user.id, name: user.login }, env.SESSION_SECRET, madeAt)}`;
-const start = async (send, options = {}) => (await send('POST', '/v1/device/authorize', { json: APP, ...options })).json();
+const start = async (send, options = {}) => (await send('POST', '/v1/device/authorize', { json: CLI, ...options })).json();
 // The two steps of the page's script, as it sends them: JSON, from the page's own origin, with the browser's cookie.
 const lookUp = (send, cookie, userCode, options = {}) => send('POST', '/account/device/lookup', {
     origin: API, cookie, json: { user_code: userCode }, ...options,
@@ -195,7 +193,7 @@ test('looks a code up for a signed-in account: what asked, from where and when, 
     assert.deepEqual(answers, Array(4).fill({
         status: 200,
         body: {
-            client: 'app', label: 'crossbind app 1.0.0 on iOS 27.1', country: 'TR', asked: '2026-11-21T10:00:00.000Z', account: 'made_up_dev',
+            client: 'cli', label: 'crossbind CLI 2.0.0-beta.79', country: 'TR', asked: '2026-11-21T10:00:00.000Z', account: 'made_up_dev',
         },
     }));
 });
@@ -279,7 +277,7 @@ test('approves a waiting code with a number of 10 to 99 that its answer alone ca
     assert.equal(yes.status, 200);
     assert.deepEqual(Object.keys(yes.body).sort(), ['label', 'match']);
     assert.ok(Number.isInteger(yes.body.match) && yes.body.match >= MATCH_FROM && yes.body.match <= MATCH_TO);
-    assert.equal(yes.body.label, 'crossbind app 1.0.0 on iOS 27.1');
+    assert.equal(yes.body.label, 'crossbind CLI 2.0.0-beta.79');
     assert.deepEqual(no, { status: 200, body: { denied: true } });
     assert.deepEqual(again, Array(3).fill({ status: 404, body: { error: NO_DEVICE } }));
     assert.deepEqual(await rows(db, 'SELECT state, user_id, match FROM device_codes ORDER BY state'), [

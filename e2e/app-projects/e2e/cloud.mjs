@@ -1,10 +1,10 @@
 // crossbind cloud as crossbind app preview and the crossbind app ask it, on this machine and for one run alone: made-up
-// accounts and their tokens, the device sign-in, whose codes the run approves for an account and a number of its
-// choosing, each account's sessions with their keys, a snapshot crossbind app preview --cloud uploads, served from a
+// accounts and their tokens, the app's sign-in in one pass, whose page goes back to the app at once for an account the
+// run approves, each account's sessions with their keys, a snapshot crossbind app preview --cloud uploads, served from a
 // snapshot host of its own behind the gate of its key, and a compile; and servers that answer a session's check as the
 // run tells them, on the run machine's own address. Each call is recorded. A home of the run's own, whose credentials
 // sign crossbind app preview in, keeps this machine's own sign-in out of it.
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -17,7 +17,16 @@ export const ACCOUNTS = Object.freeze({
 });
 export const CLI_TOKEN = `cbt_${'e'.repeat(43)}`;
 export const COMPILED = Object.freeze({ loader: 'export default {};', wasm: 'AGFzbQEAAAA=', imports: [], log: '' });
-const MISMATCH = 'The number did not match, and the code no longer works; start again.';
+// The app's sign-in as crossbind cloud checks it (tooling/cloud/worker/app-sign-in.js): a challenge, a state and a code
+// of 43 characters of base64url, a verifier as RFC 7636 has it, and the app's two ways back.
+const DRAWN = /^[A-Za-z0-9_-]{43}$/;
+const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
+const SCHEME_RETURN = 'dev.crossbind.app://signed-in';
+export const LOOPBACK_RETURN = /^http:\/\/127\.0\.0\.1:[1-9]\d{3,4}\/signed-in$/;
+const ENDED = 'This sign-in has ended; start it again in the app.';
+// The page of a sign-in no account was approved for, which waits as its person would, signed out.
+const WAITING_PAGE = '<!doctype html><meta charset="utf-8"><title>Sign in to the crossbind app</title><p>Sign in to the crossbind app</p>';
+const s256 = (text) => createHash('sha256').update(text).digest('base64url');
 const SESSION_PATH = /^\/v1\/sessions\/([A-Za-z0-9_-]{22})$/;
 const SNAPSHOT_PATH = /^\/v1\/snapshots\/([A-Za-z0-9_-]{22})$/;
 const BLOCK = 512;
@@ -98,7 +107,7 @@ export function sessionAnswer({ key, protocol, challenge, session, sent = Buffer
 export async function standInCloud({ apiPort, snapshotsPort }) {
     const calls = [];
     const approvals = [];
-    const codes = new Map();
+    const appCodes = new Map();
     const tokens = new Map([[CLI_TOKEN, { account: ACCOUNTS.main, kind: 'cli' }]]);
     const sessions = new Map();
     // Every token and key it made or took, for the run to look for where none may be.
@@ -107,35 +116,47 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
         secrets.add(secret);
         return secret;
     };
-    const settings = { page: null, compiled: () => ({ status: 200, body: COMPILED }) };
+    const settings = { compiled: () => ({ status: 200, body: COMPILED }) };
     // The calls that reach no one, as with the network off: their connection closes as they come.
     const unreachable = new Set();
     // The readings of a session the run holds the answer of until it lets them go, by the session's id.
     const held = new Map();
-    let api = '';
     const listed = (account) => [...sessions.values()].filter((session) => session.account.id === account.id && (session.source === 'dev' || session.version > 0))
         .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     const shown = ({ account, files, ...session }) => session;
 
     const routes = {
-        'POST /v1/device/authorize': (asked, answer) => {
-            const deviceCode = randomBytes(32).toString('base64url');
-            codes.set(deviceCode, { approval: approvals.shift() ?? null, polls: 0 });
-            json(answer, 200, {
-                device_code: deviceCode, user_code: 'NPCC-CNQN', verification_uri: settings.page ?? `${api}/device`, expires_in: 600, interval: 1,
-            });
+        'GET /app/sign-in': (asked, answer) => {
+            const params = new URL(asked.url, 'http://cloud').searchParams;
+            const [challenge, state, redirect] = ['code_challenge', 'state', 'redirect_uri'].map((name) => params.get(name) ?? '');
+            const isWayBack = redirect === SCHEME_RETURN || LOOPBACK_RETURN.test(redirect);
+            if (params.get('code_challenge_method') !== 'S256' || !DRAWN.test(challenge) || !DRAWN.test(state) || !isWayBack) {
+                return json(answer, 400, { error: 'Open the sign-in from the crossbind app: it names the S256 challenge of its verifier, its state and its way back.' });
+            }
+            const approval = approvals.shift();
+            if (!approval) return answer.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(WAITING_PAGE);
+            const code = randomBytes(32).toString('base64url');
+            appCodes.set(code, { ...approval, challenge });
+            const back = new URL(redirect);
+            back.searchParams.set('code', code);
+            back.searchParams.set('state', state);
+            return answer.writeHead(302, { location: back.href, 'cache-control': 'no-store' }).end();
         },
-        'POST /v1/device/token': (asked, answer, { device_code: deviceCode, match }) => {
-            const code = codes.get(deviceCode);
-            if (!code) return json(answer, 400, { error: 'invalid_grant', error_description: 'No sign-in has this code; start again.' });
-            code.polls += 1;
-            if (!code.approval || code.polls === 1) return json(answer, 400, { error: 'authorization_pending', error_description: 'The code waits to be approved on the page.' });
-            if (match === undefined) return json(answer, 400, { error: 'matching_required', error_description: 'The code is approved: send the number the page shows.' });
-            codes.delete(deviceCode);
-            if (match !== code.approval.match) return json(answer, 400, { error: 'access_denied', error_description: MISMATCH });
+        'POST /v1/app/token': (asked, answer, {
+            code, code_verifier: verifier, client, version, platform, os,
+        }) => {
+            const isDevice = client === 'app' && [version, platform, os].every((each) => typeof each === 'string' && each.length > 0);
+            if (typeof code !== 'string' || !DRAWN.test(code) || typeof verifier !== 'string' || !VERIFIER.test(verifier) || !isDevice) {
+                return json(answer, 400, { error: 'invalid_request', error_description: 'Send {"code", "code_verifier", "client": "app", "version", "platform", "os"}.' });
+            }
+            // A code is the verifier's of its challenge alone, once: a wrong verifier leaves it as it was.
+            const issued = appCodes.get(code);
+            if (!issued || issued.challenge !== s256(verifier)) return json(answer, 400, { error: 'invalid_grant', error_description: ENDED });
+            appCodes.delete(code);
+            if (issued.isEnded) return json(answer, 400, { error: 'invalid_grant', error_description: ENDED });
             const token = kept(`cbt_${randomBytes(32).toString('base64url')}`);
-            tokens.set(token, { account: code.approval.account, kind: 'app' });
-            return json(answer, 200, { access_token: token, token_type: 'Bearer', account: code.approval.account });
+            tokens.set(token, { account: issued.account, kind: 'app' });
+            return json(answer, 200, { access_token: token, token_type: 'Bearer', account: issued.account });
         },
     };
 
@@ -299,15 +320,16 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
 
     await listen(apiServer, apiPort, '127.0.0.1');
     await listen(snapshotServer, snapshotsPort, '127.0.0.1');
-    api = `http://127.0.0.1:${apiPort}`;
+    const api = `http://127.0.0.1:${apiPort}`;
     const home = mkdtempSync(join(tmpdir(), 'crossbind-e2e-home-'));
     mkdirSync(join(home, '.crossbind'));
     writeFileSync(join(home, '.crossbind', 'credentials.json'), JSON.stringify({ [api]: { token: CLI_TOKEN, login: ACCOUNTS.main.name } }));
     return {
         calls,
         sessions,
-        // The next device code is approved for this account, with this number on its page.
-        approve: (account, match) => approvals.push({ account, match }),
+        // The next sign-in's page goes back to the app at once with a code for this account; with isEnded, a code that
+        // has ended by the time the app trades it, as one past its two minutes.
+        approve: (account, { isEnded = false } = {}) => approvals.push({ account, isEnded }),
         // A session of an account's list, as crossbind app preview would register it.
         list(account, session) {
             const id = newId();
@@ -346,10 +368,6 @@ export async function standInCloud({ apiPort, snapshotsPort }) {
             let release;
             held.set(id, new Promise((done) => { release = done; }));
             return release;
-        },
-        // The device page the next sign-in names.
-        pageAt(page) {
-            settings.page = page;
         },
         // A call that reaches no one from now on, as `GET /v1/sessions`, or <id> for a session's id; and one that
         // reaches the cloud again.

@@ -123,17 +123,19 @@ async function readJson(request) {
     }
 }
 
-// A device starts a sign-in, with no token: the crossbind app or `crossbind login` (worker/devices.js). Ten a minute
-// from a network, and STARTS_PER_MINUTE for everyone together, counted exactly in the quota's Durable Object behind a
-// limiter of each location's: a flood from many networks holds sign-ins up while it lasts, and writes no rows past it.
+// `crossbind login` starts a sign-in, with no token (worker/devices.js); a crossbind app of before, which asked for a
+// code, is told to update, as the app signs in in one pass (worker/app-sign-in.js). Ten a minute from a network, and
+// STARTS_PER_MINUTE for everyone together, counted exactly in the quota's Durable Object behind a limiter of each
+// location's: a flood from many networks holds sign-ins up while it lasts, and writes no rows past it.
 async function deviceAuthorizeRoute({
     request, env, deps, network,
 }) {
     if (signInProviders(env).length === 0) return oauthError(503, 'temporarily_unavailable', 'Signing in is not set up.');
     if (!(await deps.limits.login.limit({ key: network })).success) return oauthError(429, 'slow_down', 'Too many sign-ins from this network; try again in a minute.');
     const body = await readJson(request);
+    if (body?.client === 'app') return oauthError(400, 'invalid_request', 'Update the crossbind app to sign in.');
     const label = deviceLabel(body);
-    if (!label) return oauthError(400, 'invalid_request', 'Send {"client": "app", "version", "platform", "os"} or {"client": "cli", "version"}.');
+    if (!label) return oauthError(400, 'invalid_request', 'Send {"client": "cli", "version"}.');
     if (!(await deps.limits.starts.limit({ key: EVERYONE })).success || !(await deps.quota.startSignIn({ limit: STARTS_PER_MINUTE }))) {
         return oauthError(429, 'slow_down', 'Too many sign-ins are starting right now; try again in a minute.');
     }

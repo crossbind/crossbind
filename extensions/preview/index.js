@@ -6,11 +6,10 @@ export const preview = {
     // The account signed in, or null; the cloud it signs in to; and whether the system's keyring keeps its token, which
     // without one is kept for the run alone.
     account: async () => invoke('preview.account'),
-    // The device sign-in: onMessage gets { code, page, expiresIn } first, the code its user enters on that page, then
-    // { number: true } once the page has approved it, for the two digits the page shows, which signInNumber sends once.
-    // It answers { account, keyring }, or rejects with what to tell its user; signal ends it.
+    // The sign-in in one pass: onMessage gets { page } first, crossbind cloud's page for it, which openSignInPage shows;
+    // it answers { account, keyring } once that page returns to the app, null where its user closed the system's sheet,
+    // or rejects with what to tell its user; signal ends it.
     signIn: async ({ onMessage, signal } = {}) => invoke('preview.signIn', {}, { onMessage, signal }),
-    signInNumber: async (number) => invoke('preview.signInNumber', { number }),
     // The page of the sign-in under way, in the system's sign-in sheet on iOS and macOS, a Custom Tab on Android and the
     // default browser on Windows and Linux.
     openSignInPage: async () => invoke('preview.openSignInPage'),

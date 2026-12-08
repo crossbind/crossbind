@@ -33,8 +33,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.json.JSONObject;
 
 // The preview extension's Java: the app's token sealed with a key of the Android Keystore, which never leaves it, in a
-// file of the app's own that no backup takes; HMAC-SHA256 and SHA-256; the page that approves a sign-in in a Custom
-// Tab of the system's browser; what a page asks to use, as the holder of page-permissions, by the page's role, a
+// file of the app's own that no backup takes; HMAC-SHA256 and SHA-256; the sign-in's page in a Custom Tab of the
+// system's browser; what a page asks to use, as the holder of page-permissions, by the page's role, a
 // project's at the app's own question (Consents.java); and the pill, the preview's menu and Back (Indicator.java).
 public final class PreviewExtension implements Extension {
     private static final String KEY_ALIAS = "crossbind-preview-token";

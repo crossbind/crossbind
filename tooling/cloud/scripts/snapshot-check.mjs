@@ -1,16 +1,16 @@
 // Snapshots, checked against a crossbind cloud that is up, staging by default: a snapshot of 50 MB of files goes up and
 // answers a byte range of a file, as a media element seeks; one of 500 small files goes up; a snapshot over the cap, of
-// bytes or of files, is refused with 413 and the one before it stays; then the CLI's token removes it, and it answers as
-// one that never was. A test client signs in twice with codes approved on the cloud's device page by the account to
-// check: as `crossbind login` does, to upload and remove, and as the crossbind app does, to list and open, as the app's
-// proxy asks the snapshot host. Its uploads are of a made-up project, the same at each run, whose snapshot the check
-// removes as it ends. With --session, the link `crossbind app preview --cloud` printed for that account, it first opens
-// that snapshot. With --rate, the 50 MB archive is sent at that many bytes a second, as from a slow line: it must end in
-// 200 or in crossbind's own words, never in a page of Cloudflare's. About 100 MB go up in all. Both tokens are signed
-// out; no token, key or id is printed.
+// bytes or of files, is refused with 413 and the one before it stays; then the CLI's token removes it, and it answers
+// as one that never was. A test client signs in twice as the account to check: as `crossbind login` does, with a code
+// approved on the cloud's device page, to upload and remove, and as the crossbind app does, on the app's page in a
+// browser of this machine, to list and open, as the app's proxy asks the snapshot host. Its uploads are of a made-up
+// project, the same at each run, whose snapshot the check removes as it ends. With --session, the link `crossbind app
+// preview --cloud` printed for that account, it first opens that snapshot. With --rate, the 50 MB archive is sent at
+// that many bytes a second, as from a slow line: it must end in 200 or in crossbind's own words, never in a page of
+// Cloudflare's. About 100 MB go up in all. Both tokens are signed out; no token, key or id is printed.
 // usage: node scripts/snapshot-check.mjs [--session <link>] [--rate <bytes/s>] [--url https://api-staging.crossbind.dev] [--snapshots https://snapshots-staging.crossbind.dev]
 import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { CLIENT, CLI_CLIENT, deviceClient } from './device-client.mjs';
+import { CLI_CLIENT, deviceClient } from './device-client.mjs';
 import { MAX_SNAPSHOT_BYTES, MAX_SNAPSHOT_FILES } from '../worker/snapshots.js';
 import { gateToken, provenText } from '../../../extensions/app/src/utils/previewSession.js';
 import { ustarHeader } from '../../../core/crossbind/src/utils/snapshotArchive.js';
@@ -34,7 +34,7 @@ const snapshots = new URL(option('--snapshots') ?? DEFAULT_SNAPSHOTS).origin;
 const link = option('--session');
 const rate = option('--rate') === undefined ? undefined : Number(option('--rate'));
 if ((link !== undefined && !SESSION.test(link)) || (rate !== undefined && !(Number.isSafeInteger(rate) && rate > 0))) throw new Error(USAGE);
-const { call, signIn } = deviceClient(url);
+const { call, signIn, appSignIn } = deviceClient(url);
 const results = [];
 function check(name, ok, detail) {
     results.push(ok);
@@ -111,7 +111,8 @@ const proves = async (session) => {
 };
 
 const cli = await signedIn(CLI_CLIENT, 'the account to check (this code is the CLI\'s)');
-const app = await signedIn(CLIENT, 'the same account (this code is the crossbind app\'s)');
+const { signed: app, refused } = await appSignIn('the same account (this page is the crossbind app\'s)');
+if (!app) throw new Error(`the app's sign-in ended: ${refused?.error_description}`);
 check('the CLI and the crossbind app sign in to the same account', cli.account.id === app.account.id, cli.account.name);
 const listed = async (id) => ((await call('GET', '/v1/sessions', { token: app.access_token })).body.sessions ?? []).find((session) => session.id === id);
 

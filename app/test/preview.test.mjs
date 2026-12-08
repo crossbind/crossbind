@@ -40,9 +40,9 @@ const withProjects = (cloud) => ({
         sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
         macos: APPLE,
         ios: APPLE,
-        windows: { sources: ['native/windows.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32'] },
+        windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
         linux: {
-            sources: ['native/linux.cpp'],
+            sources: ['native/linux.cpp', 'native/loopback.cpp'],
             packages: [
                 'amd64 libsecret-1-dev_0.20.5-2_amd64.deb eeecfa21bbc8f8e06ccbdaab98a50afb633f174e489399c41c409277c9be8765',
                 'amd64 libsecret-1-0_0.20.5-2_amd64.deb 60bd53073b4d76ce67f2990eaf1e9b9c5279349a17d7a2bae0c2f9976f4ce58a',
@@ -57,8 +57,8 @@ const withProjects = (cloud) => ({
         },
     },
 });
-// Without Projects: no role of the host's, no scheme or link, no key of an Apple app's Info.plist and no plain http,
-// and projects: false among its options; its sources and the rest as they are.
+// Without Projects: no role of the host's, no link, no key of an Apple app's Info.plist and no plain http, and
+// projects: false among its options; the app's scheme, which the sign-in returns by, its sources and the rest as they are.
 function withoutProjects(cloud) {
     const main = withProjects(cloud);
     const apple = without(APPLE, 'plist');
@@ -66,7 +66,7 @@ function withoutProjects(cloud) {
         ...without(main, 'replaces'),
         fromApp: { ...main.fromApp, projects: false },
         app: {
-            ...without(main.app, 'urlSchemes', 'links'), macos: apple, ios: apple, android: without(main.app.android, 'cleartext'),
+            ...without(main.app, 'links'), macos: apple, ios: apple, android: without(main.app.android, 'cleartext'),
         },
     };
 }
@@ -77,7 +77,7 @@ test('with Projects, left out or true, the extension declares what it declared b
     }
 });
 
-test('without Projects the extension takes no role, declares no scheme, link, local network or plain http, and gives its native code projects: false', () => {
+test("without Projects the extension takes no role, declares the app's scheme but no link, local network or plain http, and gives its native code projects: false", () => {
     for (const [options, cloud] of [[{ projects: false }, PRODUCTION], [{ cloud: 'staging', projects: false }, STAGING], [{ ...LOOPBACK, projects: false }, ON_THIS_MACHINE]]) {
         assert.deepEqual(declared(options), withoutProjects(cloud), JSON.stringify(options));
     }
@@ -104,6 +104,6 @@ test("each function the extension's native sources register is the account's or 
         assert.equal(lists, 1, `${name} is on ${lists} of the account's and Projects' lists`);
     }
     assert.deepEqual([...registered].sort(), [...ACCOUNT_FUNCTIONS, ...PROJECTS_FUNCTIONS].sort());
-    assert.equal(ACCOUNT_FUNCTIONS.length, 7);
+    assert.equal(ACCOUNT_FUNCTIONS.length, 6);
     assert.equal(PROJECTS_FUNCTIONS.length, 8);
 });

@@ -27,7 +27,7 @@ export interface CheckedSession {
     opened?: number | null;
 }
 
-export type SignInMessage = { code: string; page: string; expiresIn: number } | { number: true };
+export type SignInMessage = { page: string };
 
 export type ConsentKind = 'camera' | 'microphone' | 'location';
 
@@ -50,8 +50,7 @@ export interface ClearedProject {
 
 export declare const preview: {
     account(): Promise<{ account: Account | null; cloud: string; keyring: boolean }>;
-    signIn(options?: { onMessage?: (message: SignInMessage) => void; signal?: AbortSignal }): Promise<{ account: Account; keyring: boolean }>;
-    signInNumber(number: number): Promise<void>;
+    signIn(options?: { onMessage?: (message: SignInMessage) => void; signal?: AbortSignal }): Promise<{ account: Account; keyring: boolean } | null>;
     openSignInPage(): Promise<void>;
     signOut(): Promise<{ revoked: boolean; message?: string }>;
     deleteAccount(): Promise<{ message: string }>;

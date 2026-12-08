@@ -316,6 +316,16 @@ bool equalsFolded(std::string_view text, std::string_view lower) {
     return true;
 }
 
+// What crossbind cloud draws for a sign-in's code, and the app for its state, as the cloud checks both: 43 characters of
+// base64url.
+constexpr std::size_t DRAWN_CHARACTERS = 43;
+bool isDrawn(std::string_view text) {
+    return text.size() == DRAWN_CHARACTERS && std::all_of(text.begin(), text.end(), [](char c) { return ALPHABET.find(c) != std::string_view::npos; });
+}
+
+// The link of the app's scheme that returns a sign-in, the one the cloud takes besides the loopback's.
+constexpr std::string_view SIGNED_IN_LINK = "dev.crossbind.app://signed-in";
+
 }  // namespace
 
 Value parseJson(const std::string &text) { return Reader(text).document(); }
@@ -432,6 +442,52 @@ std::string hexOf(const std::string &bytes) {
         out += DIGITS[byte & 15];
     }
     return out;
+}
+
+// A value escaped for a URL's query, its unreserved characters (RFC 3986 2.3) kept.
+std::string escapedValue(const std::string &value) {
+    static constexpr std::string_view KEPT = "-._~";
+    std::string out;
+    for (const char c : value) {
+        const auto byte = static_cast<unsigned char>(c);
+        if ((byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z') || isDigit(c) || KEPT.find(c) != std::string_view::npos) {
+            out += c;
+            continue;
+        }
+        char escaped[4];
+        std::snprintf(escaped, sizeof escaped, "%%%02X", byte);
+        out += escaped;
+    }
+    return out;
+}
+
+std::optional<Returned> returnedOf(std::string_view query) {
+    std::optional<std::string> code;
+    std::optional<std::string> state;
+    for (std::size_t from = 0; from <= query.size();) {
+        const std::size_t amp = query.find('&', from);
+        const std::string_view part = query.substr(from, amp == std::string_view::npos ? std::string_view::npos : amp - from);
+        // A name given twice is no return of the cloud's.
+        if (part.substr(0, 5) == "code=") {
+            if (code) return std::nullopt;
+            code = std::string(part.substr(5));
+        } else if (part.substr(0, 6) == "state=") {
+            if (state) return std::nullopt;
+            state = std::string(part.substr(6));
+        }
+        if (amp == std::string_view::npos) break;
+        from = amp + 1;
+    }
+    if (!code || !state || !isDrawn(*code) || !isDrawn(*state)) return std::nullopt;
+    return Returned{*code, *state};
+}
+
+std::optional<std::string> signedInQuery(const std::string &url) {
+    const std::size_t query = url.find_first_of("?#");
+    if (!equalsFolded(std::string_view(url).substr(0, query), SIGNED_IN_LINK)) return std::nullopt;
+    if (query == std::string::npos || url[query] != '?') return std::string();
+    const std::size_t fragment = url.find('#', query);
+    return url.substr(query + 1, fragment == std::string::npos ? std::string::npos : fragment - query - 1);
 }
 
 // A decoded path escaped again, as a URL's path holds it.

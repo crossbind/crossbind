@@ -5,7 +5,7 @@
 // step it is at, and goes on from there. The run restarts the app where the flow says RESTART, turns a phone's system
 // dark or light where it says THEME, and takes a screenshot where the flow asks it for one, if it was asked for them,
 // answering once it is taken. Which build the app is, with Projects or without, the run says, never the page.
-import { accountSteps } from './account.js';
+import { accountSteps, browseByRun } from './account.js';
 import { DEVICE_PART } from '../src/device.js';
 import { DEVICE_FLOW, deviceShots } from './device.js';
 import {
@@ -379,7 +379,10 @@ async function flow() {
     say('LOADED');
     const isPhone = /iPhone|iPad|Android/.test(navigator.userAgent);
     await waitFor(() => find('button', 'Learn', document.querySelector('nav.areas')), CONTROL_MS, "the page's areas");
-    const { only, run: runId, projects } = await toRun('plan');
+    const {
+        only, run: runId, projects, opensSignIn,
+    } = await toRun('plan');
+    if (opensSignIn) browseByRun();
     const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}');
     const at = kept.run === runId ? kept.at : 0;
     const keep = (step) => localStorage.setItem(KEY, JSON.stringify({ run: runId, at: step }));

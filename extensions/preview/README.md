@@ -1,8 +1,8 @@
 # @crossbind/extension-preview
 
-The crossbind app's previews of the projects of the account it is signed in to: the device sign-in, the account's token
-in the system's store, the account's list of the projects `crossbind app preview` runs, and each project opened in the
-app's window, after its source proved it is that preview. It is the crossbind app's own, and is not published.
+The crossbind app's previews of the projects of the account it is signed in to: the sign-in in one pass, the account's
+token in the system's store, the account's list of the projects `crossbind app preview` runs, and each project opened in
+the app's window, after its source proved it is that preview. It is the crossbind app's own, and is not published.
 
 ## Use
 
@@ -22,12 +22,12 @@ snapshot host. A test names a cloud on its machine's loopback and its snapshot h
 `preview({ cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' })`. Neither a link nor a page changes it.
 
 `preview({ projects: false })` makes an app without Projects: the extension registers the account's functions alone,
-`account`, `signIn`, `signInNumber`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the
-others, below, which the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and
-`page-drops` answer the app's page, hooks nothing of a page, a window or a link, and declares no URL scheme, no site's
-link, no local network or App Transport Security key on macOS and iOS, and no plain http on Android. `projects` is
-`true` where it is left out, and anything but a boolean stops the build. Its native code reads it once, as the build
-compiled it in.
+`account`, `signIn`, `openSignInPage`, `signOut`, `deleteAccount` and `compile`, and none of the others, below, which
+the app then does not have. It takes neither of the host's roles, whose own `page-permissions` and `page-drops` answer
+the app's page, hooks nothing of a page or a window, takes no link but the sign-in's, and declares no site's link, no
+local network or App Transport Security key on macOS and iOS, and no plain http on Android: of its URL schemes it keeps
+the app's own, by which the sign-in comes back. `projects` is `true` where it is left out, and anything but a boolean
+stops the build. Its native code reads it once, as the build compiled it in.
 
 The app's own page calls it; a page of a project reaches none of its functions:
 
@@ -35,16 +35,18 @@ The app's own page calls it; a page of a project reaches none of its functions:
 import { preview } from '@crossbind/extension-preview';
 
 const { account } = await preview.account();
-await preview.signIn({
-    onMessage: (message) => (message.code ? showCode(message.code, message.page) : askForNumber()),
-});
+const signedIn = await preview.signIn({ onMessage: () => preview.openSignInPage() });
 const { sessions, message } = await preview.sessions();
 const sheet = await preview.check(sessions[0].id);
 location.href = (await preview.open(sessions[0].id)).url;
 ```
 
-- `signIn()` sends the code to enter on the cloud's page, then asks for the two digits that page shows, which
-  `signInNumber(number)` sends once; `openSignInPage()` shows the page.
+- `signIn()` sends `{ page }`, the cloud's page of the sign-in, which `openSignInPage()` shows: in the system's
+  sign-in sheet on iOS and macOS, in a Custom Tab of the system's browser on Android, and in the default browser on
+  Windows and Linux. The page comes back to the app with a code, by the app's scheme, or on Windows and Linux to a port
+  of 127.0.0.1 that the sign-in waits on alone (RFC 8252); the code and the sign-in's own verifier get the account's
+  token. It resolves `{ account, keyring }`, as `account()` gives them, `null` where its user closed the system's
+  sheet, and rejects with the words to show; a sign-in started over it, or its `signal`, ends it.
 - `check(session)` reads the session from the account's list again, asks its source for the session with a challenge
   of its own, and checks the protocol, the proof made with the session's key, then the account and the session the
   proof covers; it answers the Open sheet's lines, or rejects with what to tell the app's user.

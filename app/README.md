@@ -85,10 +85,10 @@ device nor names a preview protocol. The account, its sign-in, its deletion and 
 Projects; the page hears of no link, preview or clearing and calls none of Projects' functions. Its config passes
 `projects: false` to the preview extension, which then registers the account's functions alone and holds none of the
 host's roles, so the host's own `page-permissions` and `page-drops` answer the app's page, and lists the camera alone in
-`app.permissions`, for Learn's camera step. So the app declares no URL scheme and no site's link; on macOS and iOS no
-local network text, no App Transport Security exception and no usage text of the microphone or the location, nor on
-macOS their entitlements; and on Android no plain http beyond the host's own loopback. Projects' code stays in it, unregistered,
-undeclared and unshown.
+`app.permissions`, for Learn's camera step. So the app declares no site's link, and of URL schemes its own alone, which
+the sign-in returns to; on macOS and iOS no local network text, no App Transport Security exception and no usage text of
+the microphone or the location, nor on macOS their entitlements; and on Android no plain http beyond the host's own
+loopback. Projects' code stays in it, unregistered, undeclared and unshown.
 
 ```bash
 pnpm --filter @crossbind/app declared dist/crossbind.app   # what a built Apple app declares of that list; non-zero where it declares any
@@ -163,9 +163,10 @@ Project data and no preview protocol; a deletion the cloud answers signed out, a
 words; and each of Projects' functions, called as the app's own page, refused as one the app does not have. No
 `crossbind app preview` runs, and the run prints each check of the full run that a step of Projects feeds as not run.
 A build with Projects run as one without fails, as one without run as one with does. On macOS and in the Simulator
-the run first reads what the app declares (`scripts/declared.mjs`) and holds it to its build: none of that list
-without Projects, and with them each as the config and the extension give it. CI's iOS leg runs both builds at each
-run, and a dispatch of the workflow with `without_projects` runs every leg without Projects.
+the run first reads what the app declares (`scripts/declared.mjs`) and holds it to its build: none of that list without
+Projects, and with them each as the config and the extension give it; in both, the camera's and the app's scheme. CI's
+iOS leg runs both builds at each run, and a dispatch of the workflow with `without_projects` runs every leg without
+Projects.
 
 `e2e/device-check.md` is what only a real phone shows, and `e2e/linux-desktop-check.md` what only a Linux desktop with a
 window manager shows of Learn's dialog step.

@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createAccounts } from '../worker/accounts.js';
 import { handleRequest } from '../worker/api.js';
+import { createAppCodes } from '../worker/app-sign-in.js';
 import { createDeviceCodes } from '../worker/devices.js';
 import { createProjectSessions } from '../worker/project-sessions.js';
 import { createQuota } from '../worker/quota.js';
@@ -13,7 +14,7 @@ import { createSnapshots } from '../worker/snapshots.js';
 import { memoryBucket } from './support/bucket.mjs';
 
 // Each kind of token on each route that takes a token, the runners and the app's compile included: the design's table
-// of who may do what, with tokens made by the device sign-in itself.
+// of who may do what, with tokens made by the sign-ins themselves.
 
 const API = 'https://api.crossbind.dev';
 const NOW = Date.parse('2026-11-21T10:00:00Z');
@@ -57,6 +58,7 @@ function setup() {
         },
         accounts,
         devices: createDeviceCodes(db, () => NOW),
+        appCodes: createAppCodes(db, () => NOW),
         sessions: createProjectSessions(db, () => NOW),
         snapshots: createSnapshots(db, memoryBucket(), () => NOW),
         quota: createQuota(memoryStorage(), () => NOW),
@@ -86,11 +88,23 @@ function setup() {
     };
 }
 
-// A token of the kind a device asks as: started, approved on the device page by the signed-in account, then the number.
-async function deviceToken({ accounts, send }, kind) {
+// A token of a kind, by its own sign-in with the account signed in on the page: the CLI's by the device sign-in,
+// approved on the device page, then the number; the crossbind app's by its sign-in in one pass, Continue on its page,
+// then the code that came back traded with the app's verifier.
+async function signedInToken({ accounts, send }, kind) {
     const { user } = await accounts.signIn(dev);
-    const started = await (await send('POST', '/v1/device/authorize', { body: DEVICES[kind] })).json();
     const cookie = `${SESSION_COOKIE}=${await signSession({ id: user.id, name: user.login }, env.SESSION_SECRET, NOW)}`;
+    if (kind === 'app') {
+        const verifier = randomBytes(32).toString('base64url');
+        const asked = new URLSearchParams({
+            code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: randomBytes(32).toString('base64url'), redirect_uri: 'dev.crossbind.app://signed-in',
+        });
+        const held = (await send('GET', `/app/sign-in?${asked}`)).headers.getSetCookie()[0].split(';')[0];
+        const back = await send('POST', '/account/app/continue', { origin: API, cookie: `${cookie}; ${held}` });
+        const code = new URL(back.headers.get('location')).searchParams.get('code');
+        return (await (await send('POST', '/v1/app/token', { body: { code, code_verifier: verifier, ...DEVICES.app } })).json()).access_token;
+    }
+    const started = await (await send('POST', '/v1/device/authorize', { body: DEVICES.cli })).json();
     const approved = await send('POST', '/account/device/approve', { origin: API, cookie, body: { user_code: started.user_code, approve: true } });
     const { match } = await approved.json();
     return (await (await send('POST', '/v1/device/token', { body: { device_code: started.device_code, match } })).json()).access_token;
@@ -128,7 +142,7 @@ test('takes each kind of token on the routes the design gives it alone, the runn
         statuses[kind] = [];
         for (const [method, path, body] of ROUTES) {
             const context = setup();
-            const token = await deviceToken(context, kind === 'partner' ? 'app' : kind);
+            const token = await signedInToken(context, kind === 'partner' ? 'app' : kind);
             // A kind no route names, as a partner's would be until a route takes it.
             if (kind === 'partner') await context.db.prepare("UPDATE tokens SET kind = 'partner' WHERE hash = ?").bind(createHash('sha256').update(token).digest('hex')).run();
             statuses[kind].push(`${method} ${path} ${(await context.send(method, path, { token, body })).status}`);
@@ -149,7 +163,7 @@ test('takes each kind of token on the routes the design gives it alone, the runn
 
 test('compiles with the crossbind app\'s token for its account, held to the token and not to the Origin, without the browser check', async () => {
     const context = setup();
-    const token = await deviceToken(context, 'app');
+    const token = await signedInToken(context, 'app');
     const { user } = await context.accounts.signIn(dev);
 
     const answers = [];
@@ -157,7 +171,7 @@ test('compiles with the crossbind app\'s token for its account, held to the toke
         const response = await context.send('POST', '/playground/compile', { token, origin, body: { files } });
         answers.push([response.status, (await response.json()).remaining]);
     }
-    const cli = await deviceToken(context, 'cli');
+    const cli = await signedInToken(context, 'cli');
     const refused = await context.send('POST', '/playground/compile', { token: cli, body: { files } });
     const unknown = await context.send('POST', '/playground/compile', { token: `cbt_${'A'.repeat(43)}`, body: { files } });
 
@@ -187,7 +201,7 @@ test('counts a new account\'s compiles with its app token on its own day of 20',
 
 test('refuses a compile to a blocked account\'s app token, and one with no token from no listed origin', async () => {
     const context = setup();
-    const token = await deviceToken(context, 'app');
+    const token = await signedInToken(context, 'app');
     await context.db.prepare('UPDATE users SET blocked = 1').run();
 
     const blocked = await context.send('POST', '/playground/compile', { token, body: { files } });

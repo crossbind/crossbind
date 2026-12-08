@@ -1,6 +1,6 @@
 // Linux's own for the preview extension: the Secret Service keeps the app's token, through libsecret, and where no
 // keyring runs the extension keeps it for the run alone; GLib makes HMAC-SHA256 and SHA-256; the default browser shows
-// the page that approves a sign-in; a project's question, and Clear this project's data…'s, is a dialog of its window;
+// the sign-in's page; a project's question, and Clear this project's data…'s, is a dialog of its window;
 // and what shows that a preview is one is the window's title and a bar above the page, with the project's name and the
 // preview's menu.
 #include "preview.h"
@@ -226,9 +226,12 @@ void deleteSecret(const std::string &cloud, Done done) {
     }).detach();
 }
 
-void openSignInPage(const std::string &url, Done done) {
+// The page in the default browser, which returns to the loopback.
+void openSignInPage(const std::string &url, bool, Done done, SheetBack) {
     crossbind::invoke("shell.openExternal", Value::Object{{"url", url}}, [done](Failure failure, Value) { done(failure); });
 }
+
+void closeSignInPage() {}
 
 std::string platformName() { return "linux"; }
 

@@ -9,6 +9,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace preview {
@@ -23,8 +24,8 @@ constexpr int LEAST_PROTOCOL = 1;
 constexpr int MOST_PROTOCOL = 1;
 
 // The cloud the build names, its snapshot host, the app's version, the service its token is kept under, the
-// platform and its version as the device sign-in names them, as "ios" and "27.1", and whether the app has Projects,
-// as its build compiled it in.
+// platform and its version as the sign-in names them, as "ios" and "27.1", and whether the app has Projects, as its
+// build compiled it in.
 struct Config {
     std::string api;
     std::string snapshots;
@@ -236,6 +237,9 @@ std::optional<Session> sessionOf(const Value &value);
 // The words a refusal of the cloud's carries, or these where it carries none.
 std::string cloudWords(const Value &answer, const std::string &otherwise);
 void addCloudFunctions(crossbind::Registry &registry);
+// A link of the app's scheme that returns a sign-in, as Android hands one over: whether it is one, which the sign-in
+// under way takes where it carries that sign-in's state, and drops otherwise.
+bool takeSignInLink(const std::string &url);
 
 // values.cpp: JSON, base64url, the forms a value takes before it reaches a URL or an origin, and the account's words.
 Value parseJson(const std::string &text);
@@ -253,6 +257,18 @@ bool isListedName(const std::string &name);
 bool isSameSecret(const std::string &given, const std::string &expected);
 std::string hexOf(const std::string &bytes);
 std::string escapedPath(const std::string &path);
+std::string escapedValue(const std::string &value);
+// A sign-in's return, as crossbind cloud sends the browser back with it: the code to trade for the app's token, and the
+// state the app drew for that sign-in.
+struct Returned {
+    std::string code;
+    std::string state;
+};
+// The return a query carries, code=…&state=… in either order, each as the cloud draws it; none for any other query.
+std::optional<Returned> returnedOf(std::string_view query);
+// The query of a link of the app's scheme that returns a sign-in, dev.crossbind.app://signed-in?…: "" for such a link
+// with none, and none for any other link.
+std::optional<std::string> signedInQuery(const std::string &url);
 // The session a link opens: its id for a link of crossbind.dev/open or of the app's scheme, "" for such a link that names
 // none, and none for any other link.
 std::optional<std::string> linkedSession(const std::string &url);
@@ -268,7 +284,28 @@ std::string randomBytes(std::size_t count);
 void readSecret(const std::string &cloud, std::function<void(Failure failure, std::optional<std::string> secret)> done);
 void writeSecret(const std::string &cloud, const std::string &secret, Done done);
 void deleteSecret(const std::string &cloud, Done done);
-void openSignInPage(const std::string &url, Done done);
+// The sign-in's page: in the system's sign-in sheet on iOS and macOS, a Custom Tab on Android and the default browser on
+// Windows and Linux; done hears once it shows. The sheet takes the page's return to the app's scheme itself, which back
+// gets, or neither as its user closed the sheet, or why it failed; it shares the system browser's sign-ins, but for a
+// sheet of its own (isOwn), which asks its user nothing first. Elsewhere back hears nothing: the return comes as a link
+// on Android and to the loopback on Windows and Linux.
+using SheetBack = std::function<void(Failure failure, std::optional<std::string> returned)>;
+void openSignInPage(const std::string &url, bool isOwn, Done done, SheetBack back);
+// The sheet of the sign-in closed unanswered, where one shows: on iOS and macOS. Its back hears nothing of it.
+void closeSignInPage();
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
+// loopback.cpp, on Windows and Linux, whose zip and tarball register no scheme: a sign-in's return to a port of this
+// device's loopback that the system picks, as RFC 8252 7.3 has it. Each GET of /signed-in goes to took, on a thread
+// of the listener's, with its query and its answer: the words of how the sign-in ended, which the browser waits for on a
+// page of the listener's. Any other request gets 404. close() frees the port at any time, from any thread; a request
+// taken already still gets its answer. Throws where the system gives no port.
+using Answer = std::function<void(const std::string &words)>;
+struct Listener {
+    int port = 0;
+    std::function<void()> close;
+};
+Listener listenOnLoopback(std::function<void(std::string query, Answer answer)> took);
+#endif
 // Its name and version as crossbind cloud's sign-in takes them, read once, on the main thread, as the entry runs.
 std::string platformName();
 std::string systemVersion();

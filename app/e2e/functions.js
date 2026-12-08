@@ -2,7 +2,7 @@
 // registers, and Projects', which a build without Projects does not (its native/preview.cpp). A test holds each name its
 // native sources register to be on one of the two, and each of the two to name nothing else (test/preview.test.mjs).
 export const ACCOUNT_FUNCTIONS = Object.freeze([
-    'preview.account', 'preview.signIn', 'preview.signInNumber', 'preview.openSignInPage', 'preview.signOut', 'preview.deleteAccount', 'preview.compile',
+    'preview.account', 'preview.signIn', 'preview.openSignInPage', 'preview.signOut', 'preview.deleteAccount', 'preview.compile',
 ]);
 export const PROJECTS_FUNCTIONS = Object.freeze([
     'preview.sessions', 'preview.removeSnapshot', 'preview.check', 'preview.open', 'preview.close', 'preview.projects', 'preview.takeBack', 'preview.clearData',

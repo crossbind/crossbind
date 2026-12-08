@@ -1,12 +1,12 @@
 // A session of one account is invisible to another, checked against a crossbind cloud that is up, staging by default:
 // run crossbind app preview there, signed in to one account, then this with the link it prints. A test client signs in
-// as the crossbind app twice, each time with a code approved on the cloud's device page: as the account that runs the
-// preview, which lists the session with its pairing key and finds it by its id, then as another account, unlinked from
-// the first, which lists nothing of it and gets 404 for its id. Once the preview has stopped, the first finds it gone.
-// Both tokens are signed out; no token, key or address is printed.
+// as the crossbind app does twice, each time on the app's page opened in a browser of this machine: as the account that
+// runs the preview, which lists the session with its pairing key and finds it by its id, then as another account,
+// unlinked from the first, which lists nothing of it and gets 404 for its id. Once the preview has stopped, the first
+// finds it gone. Both tokens are signed out; no token, key or address is printed.
 // usage: node scripts/session-check.mjs --session <the link crossbind app preview prints> [--url https://api-staging.crossbind.dev]
 import readline from 'node:readline/promises';
-import { CLIENT, deviceClient } from './device-client.mjs';
+import { deviceClient } from './device-client.mjs';
 
 const DEFAULT_URL = 'https://api-staging.crossbind.dev';
 const SESSION = /(?:^|[?&]s=)([A-Za-z0-9_-]{22})$/;
@@ -15,19 +15,16 @@ const option = (name) => (process.argv.includes(name) ? process.argv[process.arg
 const url = new URL(option('--url') ?? DEFAULT_URL).origin;
 const id = SESSION.exec(option('--session') ?? '')?.[1];
 if (!id) throw new Error('usage: node scripts/session-check.mjs --session <the link crossbind app preview prints> [--url <cloud>]');
-const { call, signIn } = deviceClient(url);
+const { call, appSignIn } = deviceClient(url);
 const results = [];
 function check(name, ok, detail) {
     results.push(ok);
     process.stdout.write(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}\n`);
 }
 
-// The test client signed in as the crossbind app, with a code approved on the device page by the account `whom` names.
+// The test client signed in as the crossbind app, on the app's page signed in to the account `whom` names.
 async function appSignedIn(whom) {
-    const started = await call('POST', '/v1/device/authorize', { body: CLIENT });
-    if (started.status !== 200) throw new Error(`${url} answered the start with ${started.status}: ${JSON.stringify(started.body)}`);
-    process.stdout.write(`open ${started.body.verification_uri} signed in as ${whom}, and enter the code ${started.body.user_code}; approve it, then type here the number the page shows\n`);
-    const { signed, refused } = await signIn(started.body);
+    const { signed, refused } = await appSignIn(whom);
     if (!signed) throw new Error(`the sign-in ended: ${refused?.error_description}`);
     process.stdout.write(`signed in as ${signed.account.name} (account ${signed.account.id})\n`);
     return signed;

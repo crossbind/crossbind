@@ -1,8 +1,8 @@
 // Apple's own for the preview extension: the keychain keeps the app's token, CommonCrypto makes HMAC-SHA256 and SHA-256,
-// ASWebAuthenticationSession shows the page that approves a sign-in, never the default browser; a project's question,
-// and Clear this project's data…'s, is a sheet of its window on macOS and an alert on iOS; and what shows that a preview
-// is one is a pill in a window of the extension's own above the page on iOS, the window's title and a Preview menu in
-// the menu bar on macOS.
+// ASWebAuthenticationSession shows the sign-in's page, never the default browser, and takes its return; a project's
+// question, and Clear this project's data…'s, is a sheet of its window on macOS and an alert on iOS; and what shows that
+// a preview is one is a pill in a window of the extension's own above the page on iOS, the window's title and a Preview
+// menu in the menu bar on macOS.
 #include "preview.h"
 
 #include <cmath>
@@ -394,25 +394,79 @@ void deleteSecret(const std::string &cloud, Done done) {
         [done](OSStatus status) { done(status == errSecSuccess || status == errSecItemNotFound ? Failure() : Failure(wordsOf(status))); });
 }
 
-// The page in the system's sign-in sheet, which its user closes once the page shows the number; it shares the system
-// browser's sign-ins, as with GitHub or Apple.
-void openSignInPage(const std::string &url, Done done) {
-    crossbind::onMainThread([url, done] {
+namespace {
+
+#if TARGET_OS_IPHONE
+constexpr int64_t SHEET_CHECK_MS = 50;
+constexpr int SHEET_CHECKS = 40;
+
+UIViewController *topOf(UIWindow *window) {
+    UIViewController *top = window.rootViewController;
+    while (top.presentedViewController) top = top.presentedViewController;
+    return top;
+}
+
+// The sheet answers before it closes, and not yet as closing, so a page's dialog that shows meanwhile shows over it and
+// goes with it: its answer waits, two seconds at most, until the window shows again what it did before the sheet.
+void onceSheetCloses(UIViewController *before, int checksLeft, void (^answer)(void)) {
+    if (checksLeft == 0 || topOf((__bridge UIWindow *)crossbind::appWindow()) == before) return answer();
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, SHEET_CHECK_MS * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        onceSheetCloses(before, checksLeft - 1, answer);
+    });
+}
+#endif
+
+// The sheet shown closed, on the main thread: it is no longer the one shown as it ends, so its back hears nothing.
+void closeShown() {
+    ASWebAuthenticationSession *closed = shown;
+    shown = nil;
+    [closed cancel];
+}
+
+}  // namespace
+
+// The page in the system's sign-in sheet, which ends as the page returns to the app's scheme, and closes itself. It
+// shares the system browser's sign-ins, as one with GitHub, but a cloud on this machine, a test's, gets a sheet that
+// shares none.
+void openSignInPage(const std::string &url, bool isOwn, Done done, SheetBack back) {
+    crossbind::onMainThread([url, isOwn, done, back] {
         NSURL *address = [NSURL URLWithString:stringOf(url)];
         if (!address) {
             done("crossbind: the sign-in page's address is no URL: " + url);
             return;
         }
-        [shown cancel];
+        closeShown();
+#if TARGET_OS_IPHONE
+        UIViewController *before = topOf((__bridge UIWindow *)crossbind::appWindow());
+#endif
         __block __weak ASWebAuthenticationSession *opened = nil;
-        ASWebAuthenticationSession *session = [[ASWebAuthenticationSession alloc] initWithURL:address
-                                                                           callbackURLScheme:nil
-                                                                           completionHandler:^(NSURL *, NSError *) {
-                                                                               if (shown != nil && shown == opened) shown = nil;
-                                                                           }];
+        ASWebAuthenticationSession *session = [[ASWebAuthenticationSession alloc]
+                  initWithURL:address
+            callbackURLScheme:@"dev.crossbind.app"
+            completionHandler:^(NSURL *returned, NSError *error) {
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (shown == nil || shown != opened) return;
+                    shown = nil;
+                    void (^answer)(void) = ^{
+                        if (returned) {
+                            back(std::nullopt, std::string(returned.absoluteString.UTF8String ?: ""));
+                        } else if ([error.domain isEqualToString:ASWebAuthenticationSessionErrorDomain] && error.code == ASWebAuthenticationSessionErrorCodeCanceledLogin) {
+                            back(std::nullopt, std::nullopt);
+                        } else {
+                            back("crossbind: the sign-in sheet failed: " + std::string(error.localizedDescription.UTF8String ?: "for no reason it gave"), std::nullopt);
+                        }
+                    };
+#if TARGET_OS_IPHONE
+                    onceSheetCloses(before, SHEET_CHECKS, answer);
+#else
+                    answer();
+#endif
+                });
+            }];
         opened = session;
         if (!anchor) anchor = [CBPreviewSheetAnchor new];
         session.presentationContextProvider = anchor;
+        session.prefersEphemeralWebBrowserSession = isOwn;
         if (![session start]) {
             done("crossbind: the system did not show the sign-in page.");
             return;
@@ -420,6 +474,10 @@ void openSignInPage(const std::string &url, Done done) {
         shown = session;
         done(std::nullopt);
     });
+}
+
+void closeSignInPage() {
+    crossbind::onMainThread([] { closeShown(); });
 }
 
 std::string platformName() {
