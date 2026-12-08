@@ -226,7 +226,7 @@ test('tells a new account with no GitHub account linked when cloud builds open t
     const response = await call('GET', '/usage', { token });
 
     assert.deepEqual(await response.json(), {
-        login: `Apple account …${String(OWN_ID).slice(-4)}`,
+        login: `crossbind account …${String(OWN_ID).slice(-4)}`,
         builds: {
             month: '2026-10', limitSeconds: 0, usedSeconds: 0, byImage: {}, opensOn: '2026-11-07',
         },
@@ -269,7 +269,7 @@ test('names an account with no GitHub account linked by the last four digits of 
         db.prepare("INSERT INTO identities (provider, subject, user_id, created_at) VALUES ('apple', '000123.made0up0apple0id.0001', ?1, ?2)").bind(OWN_ID, new Date(NOW).toISOString()),
     ]);
     const token = await accounts.issueToken(String(OWN_ID));
-    const name = `Apple account …${String(OWN_ID).slice(-4)}`;
+    const name = `crossbind account …${String(OWN_ID).slice(-4)}`;
 
     assert.deepEqual(await (await call('GET', '/account', { token })).json(), { id: String(OWN_ID), name });
     assert.equal((await (await call('GET', '/usage', { token })).json()).login, name);

@@ -1,4 +1,4 @@
-// Stand-ins for GitHub and Apple as the Worker asks them, for the tests that sign in through the account's page: made-up
+// Stand-ins for GitHub, Apple and Google as the Worker asks them, for the tests that sign in through the account's page: made-up
 // people, and a key made for the run, in the form of Apple's .p8.
 import assert from 'node:assert/strict';
 import { createHash, webcrypto } from 'node:crypto';
@@ -58,6 +58,35 @@ export const github = ({ now, person = { id: 8000000001, login: 'made_up_dev' },
     assert.equal(url, 'https://api.github.com/user');
     return Response.json({ ...person, created_at: new Date(now - ageDays * DAY_MS).toISOString() });
 };
+
+export const GOOGLE_ENV = Object.freeze({ GOOGLE_CLIENT_ID: 'made-up.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'made-up-google-secret' });
+// A made-up Google id, in the form of Google's `sub`.
+export const GOOGLE_SUB = '100000000000000000001';
+
+// Google's token endpoint gives an id_token for the person `subject` for the verifier that made the challenge its code
+// holds, as Google's PKCE has it.
+export function google({
+    now, subject = GOOGLE_SUB, claims = {}, status = 200,
+}) {
+    const calls = { token: [] };
+    const fetcher = async (url, init) => {
+        assert.equal(url, 'https://oauth2.googleapis.com/token');
+        const body = Object.fromEntries(new URLSearchParams(init.body));
+        calls.token.push(body);
+        const { challenge } = jsonOf(body.code);
+        if (status !== 200 || challenge !== createHash('sha256').update(body.code_verifier ?? '').digest('base64url')) {
+            return Response.json({ error: 'invalid_grant' }, { status: status === 200 ? 400 : status });
+        }
+        const payload = {
+            iss: 'https://accounts.google.com', azp: GOOGLE_ENV.GOOGLE_CLIENT_ID, aud: GOOGLE_ENV.GOOGLE_CLIENT_ID, sub: subject, iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 3600, ...claims,
+        };
+        const idToken = [{ alg: 'RS256', kid: 'made-up', typ: 'JWT' }, payload].map((part) => Buffer.from(JSON.stringify(part)).toString('base64url')).join('.');
+        return Response.json({
+            access_token: 'made-up-google-access-token', expires_in: 3599, scope: 'openid', token_type: 'Bearer', id_token: `${idToken}.made-up-signature`,
+        });
+    };
+    return { fetcher, calls };
+}
 
 // One fetcher for both: GitHub's addresses to GitHub's stand-in, the rest to Apple's.
 export const both = (githubFetcher, appleFetcher) => (url, init) => (url.startsWith('https://github.com/') || url.startsWith('https://api.github.com/')

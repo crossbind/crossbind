@@ -5,6 +5,7 @@ import PRIVACY_PAGE from '../src/pages/privacy.js';
 import { SITE_ROUTES } from '../src/site-pages.js';
 import { PLAY_SCOPE } from '../../extensions/google-play/src/googlePlay.js';
 import { TOKEN_IDLE_DAYS, USAGE_MONTHS_KEPT } from '../../tooling/cloud/worker/accounts.js';
+import { APP_CODE_SECONDS, APP_SIGN_IN_SECONDS } from '../../tooling/cloud/worker/app-sign-in.js';
 import { DEVICE_CODE_SECONDS } from '../../tooling/cloud/worker/devices.js';
 import { DEV_SESSION_SECONDS } from '../../tooling/cloud/worker/project-sessions.js';
 import { minAccountDays } from '../../tooling/cloud/worker/oauth.js';
@@ -27,7 +28,7 @@ test('names the periods crossbind cloud enforces', () => {
     assert.ok(text.includes('the three before it'));
     assert.equal(RUNNER_IDLE_SECONDS, 60);
     assert.ok(text.includes('a minute after your last step'));
-    assert.ok(!text.includes('two minutes'));
+    assert.ok(!text.includes('two minutes after your last step'));
 });
 
 test('names what an account with no GitHub account linked has, and how long a first sign-in waits', () => {
@@ -53,6 +54,15 @@ test('names how long a device\'s sign-in code works, and that the daily prune de
     assert.deepEqual(crons, ['"17 3 * * *"', '"17 3 * * *"']);
     assert.ok(text.includes('The code works for ten minutes') && text.includes('is deleted within a day'));
     assert.ok(text.includes('It works ten minutes, and is deleted within a day'));
+});
+
+test("names how long the crossbind app's sign-in waits and its code works, and that the daily prune deletes the code within a day", () => {
+    const scheduled = readFileSync(new URL('../../tooling/cloud/worker/index.js', import.meta.url), 'utf8');
+    assert.equal(APP_SIGN_IN_SECONDS, 30 * 60);
+    assert.equal(APP_CODE_SECONDS, 2 * 60);
+    assert.ok(scheduled.includes('createAppCodes(env.DB).prune()'));
+    assert.ok(text.includes('waits in your browser alone, for half an hour') && text.includes('Half an hour, in your browser alone'));
+    assert.ok(text.includes('the code works once and for two minutes') && text.includes('It works two minutes and once, and is deleted within a day'));
 });
 
 test('names how long a preview\'s session stays listed once it ends without stopping, and that the daily prune deletes it within a day', () => {

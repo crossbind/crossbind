@@ -199,7 +199,7 @@ function logoutRoute({ corsOrigin, respond }) {
 
 // A provider sends the browser back here, to the callback it lists for this origin.
 const callback = (provider) => ({ request, env, deps }) => finishLogin(request, env, {
-    provider, fetcher: deps.fetcher, accounts: deps.accounts, now: (deps.now ?? Date.now)(),
+    provider, fetcher: deps.fetcher, accounts: deps.accounts, appCodes: deps.appCodes, now: (deps.now ?? Date.now)(),
 });
 
 function preflight({ corsOrigin }) {
@@ -218,10 +218,11 @@ const PLAYGROUND_ROUTES = Object.freeze({
     'POST /logout': logoutRoute,
     'GET /callback/github': callback('github'),
     'GET /callback/apple': callback('apple'),
+    'GET /callback/google': callback('google'),
 });
 
-// deps: the rate limiters, the accounts, the devices' sign-in codes, the quota and compiler Durable Object stubs, the
-// cache, fetch and waitUntil, so tests can stand in for them.
+// deps: the rate limiters, the accounts, the devices' and the app's sign-in codes, the quota and compiler Durable Object
+// stubs, the cache, fetch and waitUntil, so tests can stand in for them.
 export async function handleRequest(request, env, deps) {
     const url = new URL(request.url);
     // Over plain http a token, or the gate's, and its answer cross in the clear: refused before anything else, the local

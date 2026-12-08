@@ -1,10 +1,14 @@
 import {
     ACCOUNT_BLOCKED, DEVICE_REF_LENGTH, dayWords, nameOf, userKey,
 } from './accounts.js';
+import {
+    backToTheApp, readAppSignIn, startAppSignIn, WAYS_BACK,
+} from './app-sign-in.js';
 import { typedCode } from './devices.js';
 import {
     BodyTooLarge, SECURITY_HEADERS, jsonResponse, log, readLimited,
 } from './http.js';
+import { LOGOS } from './logos.js';
 import {
     returnPage, signedInPage, signInProviders, startLogin,
 } from './oauth.js';
@@ -16,7 +20,8 @@ import { deleteAccountWithSnapshots } from './snapshots.js';
 
 // The account's own pages on this API's origin, /login and the device page /device, and the routes under /account/ that
 // their forms and script post to. Those take a request from this origin alone, so no other site, crossbind.dev
-// included, can change an account or approve a device through them.
+// included, can change an account or approve a device through them. /app/sign-in starts the crossbind app's sign-in
+// (app-sign-in.js), which its page, /login?next=app, finishes.
 
 const MAX_FORM_BYTES = 1024;
 const MAX_ENTRY_BYTES = 256;
@@ -25,11 +30,12 @@ const ENTER_CODE = 'Enter the eight letters your device shows.';
 const DEVICE_REF = new RegExp(`^[0-9a-f]{${DEVICE_REF_LENGTH}}$`);
 // same-origin and not no-referrer: a form's POST from a no-referrer page carries `Origin: null`, which the origin rule
 // refuses. Chromium holds a form's POST whose redirect leaves `form-action`: linking goes on to the providers, and
-// making an account to the playground, so their origins are listed.
-const FORM_TARGETS = Object.freeze(["'self'", 'https://github.com', 'https://appleid.apple.com']);
-const pageHeaders = (env) => ({
+// making an account to the playground, so their origins are listed, and the app's page sends the browser back to the
+// app, so its page lists the app's ways back too.
+const FORM_TARGETS = Object.freeze(["'self'", 'https://github.com', 'https://appleid.apple.com', 'https://accounts.google.com']);
+const pageHeaders = (env, { isApp = false } = {}) => ({
     'content-type': 'text/html; charset=utf-8',
-    'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action ${[...FORM_TARGETS, URL.parse(env.PLAYGROUND_URL ?? '')?.origin].filter(Boolean).join(' ')}; frame-ancestors 'none'; base-uri 'none'`,
+    'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action ${[...FORM_TARGETS, ...(isApp ? WAYS_BACK : []), URL.parse(env.PLAYGROUND_URL ?? '')?.origin].filter(Boolean).join(' ')}; frame-ancestors 'none'; base-uri 'none'`,
     'referrer-policy': 'same-origin',
     'x-content-type-options': 'nosniff',
     'cache-control': 'no-store',
@@ -46,8 +52,9 @@ const NOTICES = Object.freeze({
     deleted: 'Your crossbind account is deleted, and every device is signed out of it.',
 });
 
-const PROVIDER_NAMES = Object.freeze({ github: 'GitHub', apple: 'Apple' });
-const IDENTITY_WORDS = Object.freeze({ github: 'GitHub account', apple: 'Apple ID' });
+const PROVIDER_NAMES = Object.freeze({ apple: 'Apple', google: 'Google', github: 'GitHub' });
+const IDENTITY_WORDS = Object.freeze({ apple: 'Apple ID', google: 'Google account', github: 'GitHub account' });
+const AN_IDENTITY = Object.freeze({ apple: 'an Apple ID', google: 'a Google account', github: 'a GitHub account' });
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_NOTICE_NAME = 80;
 
@@ -57,7 +64,7 @@ const SAID = Object.freeze({
     held: ({ provider, day }) => `This ${IDENTITY_WORDS[provider]} was unlinked from a crossbind account this month: it signs in again from ${dayWords(day)}, and can be linked back to that account now.`,
     'link-linked': ({ provider }) => `The ${IDENTITY_WORDS[provider]} is linked: it signs in to this account too.`,
     'link-already': ({ provider }) => `This ${IDENTITY_WORDS[provider]} already signs in to this account.`,
-    'link-has-one': ({ provider, name }) => (provider === 'github' ? `This account already has a GitHub account linked (${name}): unlink it first.` : 'This account already has an Apple ID linked: unlink it first.'),
+    'link-has-one': ({ provider, name }) => (provider === 'github' ? `This account already has a GitHub account linked (${name}): unlink it first.` : `This account already has ${AN_IDENTITY[provider]} linked: unlink it first.`),
     'link-taken': ({ provider, name }) => `This ${IDENTITY_WORDS[provider]} already signs in to another crossbind account (${name}). To link it here, sign in with it and delete that account, then link it again.`,
     'link-held': ({ provider, day }) => `This ${IDENTITY_WORDS[provider]} belonged to another crossbind account this month: it can be linked here from ${dayWords(day)}.`,
     'link-blocked': ({ provider }) => `This ${IDENTITY_WORDS[provider]} may not use crossbind cloud.`,
@@ -144,6 +151,8 @@ if (entry) {
 }
 `;
 
+// The sign-in buttons are of one size, each in its brand's colours: Google's and its font as its branding guidelines
+// give them, Apple's black or white with the title at 43% of the height, as Apple's guidelines ask.
 const STYLE = `:root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
 [hidden] { display: none !important; }
 body { margin: 0; }
@@ -161,6 +170,23 @@ button, .button { font: inherit; padding: 0.3rem 0.8rem; color: inherit; backgro
 .device-code { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .device-code label { flex-basis: 100%; }
 .device-code input { font: inherit; padding: 0.3rem 0.5rem; width: 10rem; color: inherit; background: none; border: 1px solid; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.1em; }
+.providers { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin: 1rem 0; }
+.providers form { margin: 0; }
+.signin { display: inline-flex; align-items: center; justify-content: center; gap: 12px; box-sizing: border-box; width: 17rem; max-width: 100%; height: 40px; padding: 0 12px; border: 1px solid; border-radius: 4px; font: 500 14px/20px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.signin .logo { width: 20px; height: 20px; flex: none; }
+.signin.apple { gap: 3px; color: #fff; background: #000; border-width: 0; font-size: 17px; }
+.signin.apple .logo { width: auto; height: 100%; }
+.signin.apple .on-white { display: none; }
+.signin.google { color: #1f1f1f; background: #fff; border-color: #747775; font-family: Roboto, arial, sans-serif; letter-spacing: 0.25px; }
+.signin.github { color: #fff; background: #24292f; border-color: #24292f; }
+.continue { font-weight: 600; padding: 0.5rem 1.25rem; }
+@media (prefers-color-scheme: dark) {
+    .signin.apple { color: #000; background: #fff; }
+    .signin.apple .on-black { display: none; }
+    .signin.apple .on-white { display: block; }
+    .signin.google { color: #e3e3e3; background: #131314; border-color: #8e918f; }
+    .signin.github { border-color: #8b949e; }
+}
 `;
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -173,18 +199,16 @@ function device({
 <form method="post" action="/account/tokens/revoke"><input type="hidden" name="ref" value="${escape(ref)}"><button type="submit">Sign out</button></form></li>`;
 }
 
-const LINK_WORDS = Object.freeze({ github: 'Link a GitHub account', apple: 'Link an Apple ID' });
-
 // The ways into the account, each with Unlink unless it is the last, and Link for each provider set up that it lacks.
 function signInsPart(env, providers, login) {
     const linked = providers.map((provider) => {
-        const what = provider === 'github' ? `GitHub account <strong>${escape(login)}</strong>` : 'Apple ID';
+        const what = provider === 'github' ? `GitHub account <strong>${escape(login)}</strong>` : IDENTITY_WORDS[provider];
         const unlink = providers.length > 1
             ? ` <form method="post" action="/account/unlink"><input type="hidden" name="provider" value="${provider}"><button type="submit">Unlink</button></form>` : '';
         return `<li><span>${what}</span>${unlink}</li>`;
     });
     const links = signInProviders(env).filter((provider) => !providers.includes(provider))
-        .map((provider) => `<form method="post" action="/account/link/${provider}"><button type="submit">${LINK_WORDS[provider]}</button></form>`);
+        .map((provider) => `<form method="post" action="/account/link/${provider}"><button type="submit">Link ${AN_IDENTITY[provider]}</button></form>`);
     return `<h2>Sign-ins</h2>
 <p>Each signs in to this account. The last one cannot be unlinked.</p>
 <ul class="sign-ins">\n${linked.join('\n')}\n</ul>${links.length === 0 ? '' : `\n${links.join('\n')}`}`;
@@ -209,17 +233,29 @@ ${list}
 <button type="submit">Delete account</button></form>`;
 }
 
-// A first sign-in's question (oauth.js): no account is made until its person says so. Signed out, the other answer is
-// to sign in with the other provider, which comes back here; signed in, it is to link the identity to this account.
-function questionPart(env, pending, signedIn) {
+// Each provider's sign-in button, in oauth.js's order. On the crossbind app's page they are forms, which no other page
+// can post (RFC 8252 8.6); elsewhere links, whose `next` names where the sign-in returns: the account's page, the device
+// page or the playground.
+function signInButton(provider, { next = 'account', isApp = false }) {
+    const inside = `${LOGOS[provider] ?? ''}<span>Sign in with ${PROVIDER_NAMES[provider]}</span>`;
+    if (isApp) return `<form method="post" action="/account/login/${provider}"><button type="submit" class="signin ${provider}">${inside}</button></form>`;
+    return `<a class="signin ${provider}" href="/account/login/${provider}${next === 'account' ? '' : `?next=${next}`}">${inside}</a>`;
+}
+
+const signInButtons = (providers, options = {}) => (providers.length === 0
+    ? '<p>Signing in is not set up.</p>'
+    : `<div class="providers">\n${providers.map((provider) => signInButton(provider, options)).join('\n')}\n</div>`);
+
+// A first sign-in's question (oauth.js): no account is made until its person says so. Signed out, the other answers are
+// to sign in with another provider, which comes back here; signed in, it is to link the identity to this account.
+function questionPart(env, pending, { signedIn, isApp = false }) {
     const identity = IDENTITY_WORDS[pending.provider];
-    const other = Object.keys(IDENTITY_WORDS).find((provider) => provider !== pending.provider);
+    const others = signInProviders(env).filter((provider) => provider !== pending.provider);
     const answers = signedIn
         ? ['<form method="post" action="/account/link-pending"><button type="submit">Link it to this account</button></form>',
             '<form method="post" action="/account/new"><button type="submit">Make a new account with it</button></form>']
         : ['<form method="post" action="/account/new"><button type="submit">Make a new account</button></form>',
-            ...(signInProviders(env).includes(other)
-                ? [`<p><a class="button" href="/account/login/${other}">I have an account with ${PROVIDER_NAMES[other]}: sign in with it to link this ${identity}</a></p>`] : [])];
+            ...(others.length === 0 ? [] : [`<p>Or sign in to the crossbind account you have, to link this ${identity} to it:</p>`, signInButtons(others, { isApp })])];
     return `<section class="question">
 <h2>${signedIn ? `Link this ${identity}?` : 'A new crossbind account?'}</h2>
 <p>No crossbind account signs in with this ${identity} yet.</p>
@@ -227,16 +263,22 @@ ${answers.join('\n')}
 </section>`;
 }
 
-// `next`: where a sign-in started here returns, the account's page, the device page or the playground.
-function signInLinks(env, next) {
-    const query = next === 'account' ? '' : `?next=${next}`;
-    const providers = signInProviders(env);
-    return providers.length === 0
-        ? '<p>Signing in is not set up.</p>'
-        : `<p class="sign-in">${providers.map((provider) => `<a class="button" href="/account/login/${provider}${query}">Sign in with ${PROVIDER_NAMES[provider]}</a>`).join(' ')}</p>`;
-}
+const signedOutPart = (env, next) => `<p>Sign in to see the devices signed in to your crossbind account, sign them out, or delete the account.</p>\n${signInButtons(signInProviders(env), { next })}`;
 
-const signedOutPart = (env, next) => `<p>Sign in to see the devices signed in to your crossbind account, sign them out, or delete the account.</p>\n${signInLinks(env, next)}`;
+// The crossbind app's page (app-sign-in.js): signed in, Continue as the account, or sign in with another; signed out,
+// sign in. A first sign-in's question comes first, as on the account's page. Without the app's sign-in in this browser,
+// as after its half hour, it says to start again.
+function appPart(env, { asked, user, pending }) {
+    if (!asked) return '<p>This sign-in has ended. Start it again in the crossbind app.</p>';
+    const question = pending ? questionPart(env, pending, { signedIn: Boolean(user), isApp: true }) : '';
+    const providers = signInButtons(signInProviders(env), { isApp: true });
+    if (!user) return question || `<p>Sign in to use crossbind cloud in the crossbind app.</p>\n${providers}`;
+    return `${question}
+<p>Signed in as <strong>${escape(user.name)}</strong>.</p>
+<form method="post" action="/account/app/continue"><button type="submit" class="continue">Continue as ${escape(user.name)}</button></form>
+<h2>Use another account</h2>
+${providers}`;
+}
 
 // The device page's part while signed in: the code typed, then what asked with Approve and Deny, then the number or the
 // denial, which the script shows. A form posted, never a link, so that no code reaches an address.
@@ -285,7 +327,7 @@ function page(env, {
     return frame({
         title: 'crossbind account',
         said,
-        main: `${pending && Object.hasOwn(IDENTITY_WORDS, pending.provider) ? questionPart(env, pending, Boolean(user)) : ''}
+        main: `${pending ? questionPart(env, pending, { signedIn: Boolean(user) }) : ''}
 ${user ? signedInPart(env, {
         user, devices, providers, login,
     }) : signedOutPart(env, next)}`,
@@ -323,19 +365,30 @@ const nextOf = (request) => {
 async function loginPage({ request, env, deps }) {
     const now = (deps.now ?? Date.now)();
     const { user, standing } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, now);
+    const waiting = await readPending(request, env.SESSION_SECRET, now);
+    const pending = waiting && Object.hasOwn(IDENTITY_WORDS, waiting.provider) ? waiting : null;
+    const notice = readNotice(request);
+    const said = wordsOf(notice);
+    const next = nextOf(request);
+    const headers = new Headers(pageHeaders(env, { isApp: next === 'app' }));
+    if (notice) headers.append('set-cookie', clearCookie(NOTICE_COOKIE));
+    if (next === 'app') {
+        const main = appPart(env, { asked: readAppSignIn(request), user, pending });
+        return new Response(frame({ title: 'Sign in to the crossbind app', said, main }), { headers });
+    }
     const devices = user ? await deps.accounts.devices(user.id) : [];
     const providers = user ? await deps.accounts.providersOf(user.id) : [];
-    const pending = await readPending(request, env.SESSION_SECRET, now);
-    const notice = readNotice(request);
-    const headers = new Headers(pageHeaders(env));
-    if (notice) headers.append('set-cookie', clearCookie(NOTICE_COOKIE));
     return new Response(page(env, {
-        user, devices, providers, login: standing?.login, said: wordsOf(notice), next: nextOf(request), pending,
+        user, devices, providers, login: standing?.login, said, next, pending,
     }), { headers });
 }
 
-// A navigation, which carries no Origin: it changes nothing but this browser's state cookie.
-const signInRoute = (provider) => ({ request, env }) => startLogin(request, env, { provider, next: nextOf(request) });
+// A navigation, which carries no Origin: it changes nothing but this browser's state cookie. The crossbind app's
+// sign-in starts from its page's form alone (RFC 8252 8.6): a navigation could start one that a provider answers at
+// once, and so send an app a code without a tap on the page.
+const signInRoute = (provider) => ({ request, env }) => (nextOf(request) === 'app'
+    ? jsonResponse(400, { error: 'The crossbind app signs in from its own page.' })
+    : startLogin(request, env, { provider, next: nextOf(request) }));
 
 // Another site's request, crossbind.dev's included, and one with no Origin or `Origin: null`, gets 403.
 const fromThePage = (route) => (context) => {
@@ -345,10 +398,24 @@ const fromThePage = (route) => (context) => {
 };
 
 // A form of a page left open once its cookie stopped counting comes back to the page, which then offers to sign in.
-const signedIn = (route) => async (context) => {
+const signedIn = (route, page = '/login') => async (context) => {
     const user = await signedInUser(context);
-    return user ? route(context, user) : seeOther(context.request, '/login');
+    return user ? route(context, user) : seeOther(context.request, page);
 };
+
+const APP_PAGE = '/login?next=app';
+
+// The app's page's form of each provider, while this browser holds the app's sign-in; a page left open past its half
+// hour comes back to say so.
+const appSignInRoute = (provider) => ({ request, env }) => (readAppSignIn(request)
+    ? startLogin(request, env, { provider, next: 'app' })
+    : seeOther(request, APP_PAGE));
+
+// "Continue as": the account this browser is signed in to goes back to the app.
+async function continueRoute({ request, deps }, user) {
+    const back = await backToTheApp(request, deps.appCodes, user.id);
+    return back ? redirectAfterPost(back.location, back.cookies) : seeOther(request, APP_PAGE);
+}
 
 // A request of the device page's script whose cookie no longer counts: the script then reloads the page, which offers
 // to sign in.
@@ -368,7 +435,7 @@ async function logoutRoute({ request }) {
 // to enter. It takes no code from its address, and the sign-in it offers is a device's own (RFC 8628 5.4).
 async function devicePage({ request, env, deps }) {
     const { user } = await readSignedIn(request, env.SESSION_SECRET, deps.accounts, (deps.now ?? Date.now)());
-    const main = user ? deviceSignedInPart(user) : `<p>Sign in to approve a device.</p>\n${signInLinks(env, 'device')}`;
+    const main = user ? deviceSignedInPart(user) : `<p>Sign in to approve a device.</p>\n${signInButtons(signInProviders(env), { next: 'device' })}`;
     return new Response(frame({ title: 'Approve a device', main }), { headers: pageHeaders(env) });
 }
 
@@ -443,7 +510,8 @@ async function deleteRoute({ request, deps }, user) {
 }
 
 // "Make a new account": the identity a first sign-in confirmed, from its sealed cookie, gets an account of its own
-// and signs in, or signs in to the one it has by now; then where that sign-in was to return.
+// and signs in, or signs in to the one it has by now; then where that sign-in was to return, the crossbind app among
+// them.
 async function newAccountRoute({ request, env, deps }) {
     const now = (deps.now ?? Date.now)();
     const pending = await readPending(request, env.SESSION_SECRET, now);
@@ -457,12 +525,14 @@ async function newAccountRoute({ request, env, deps }) {
         log({ event: 'blocked-sign-in', who: userKey(user.id) });
         return redirectAfterPost(`${page}#login=blocked`, [cleared]);
     }
-    const session = await signSession({ id: user.id, name: nameOf(user) }, env.SESSION_SECRET, now);
-    return redirectAfterPost(`${signedInPage(origin, pending.next, env)}#login=ok`, [cleared, sessionCookie(SESSION_COOKIE, session, SESSION_TTL_MS / 1000)]);
+    const session = sessionCookie(SESSION_COOKIE, await signSession({ id: user.id, name: nameOf(user) }, env.SESSION_SECRET, now), SESSION_TTL_MS / 1000);
+    const back = pending.next === 'app' ? await backToTheApp(request, deps.appCodes, user.id) : null;
+    if (back) return redirectAfterPost(back.location, [cleared, session, ...back.cookies]);
+    return redirectAfterPost(`${signedInPage(origin, pending.next, env)}#login=ok`, [cleared, session]);
 }
 
 // Linking starts as a sign-in does, with a navigation the Worker sends to the provider, from the page's form: the state,
-// Apple's nonce and GitHub's verifier stay in this browser's HttpOnly cookie, so no script holds what the callback
+// Apple's nonce and the verifier of GitHub's or Google's stay in this browser's HttpOnly cookie, so no script holds what the callback
 // compares, and the purpose names the account the callback links to.
 const linkRoute = (provider) => ({ request, env }, user) => startLogin(request, env, { provider, next: 'account', purpose: `link:${user.id}` });
 
@@ -479,17 +549,21 @@ async function unlinkRoute({ request, deps }, user) {
     return seeOther(request, '/login', [noticeCookie({ said: outcome === 'held' ? 'unlinked-held' : 'unlinked', provider, day: freeFrom })]);
 }
 
-// "Link it to this account": the identity a first sign-in confirmed in this browser, from its sealed cookie.
+// "Link it to this account": the identity a first sign-in confirmed in this browser, from its sealed cookie. Linked, a
+// sign-in for the crossbind app goes back to it.
 async function linkPendingRoute({ request, env, deps }, user) {
     const pending = await readPending(request, env.SESSION_SECRET, (deps.now ?? Date.now)());
     if (!pending) return seeOther(request, '/login#waited');
     const { outcome, name, freeFrom } = await deps.accounts.link(user.id, pending);
     if (outcome === 'linked') log({ event: 'identity-linked', who: userKey(user.id), provider: pending.provider });
+    const isLinked = outcome === 'linked' || outcome === 'already';
+    const back = isLinked && pending.next === 'app' ? await backToTheApp(request, deps.appCodes, user.id) : null;
+    if (back) return redirectAfterPost(back.location, [clearCookie(PENDING_COOKIE), ...back.cookies]);
     const cookies = [noticeCookie({
         said: `link-${outcome}`, provider: pending.provider, name, day: freeFrom,
     })];
-    if (outcome === 'linked' || outcome === 'already') cookies.push(clearCookie(PENDING_COOKIE));
-    return seeOther(request, '/login', cookies);
+    if (isLinked) cookies.push(clearCookie(PENDING_COOKIE));
+    return seeOther(request, pending.next === 'app' ? APP_PAGE : '/login', cookies);
 }
 
 const ROUTES = Object.freeze({
@@ -499,6 +573,12 @@ const ROUTES = Object.freeze({
     'GET /account.js': () => asset(SCRIPT, 'text/javascript; charset=utf-8'),
     'GET /account/login/github': signInRoute('github'),
     'GET /account/login/apple': signInRoute('apple'),
+    'GET /account/login/google': signInRoute('google'),
+    'GET /app/sign-in': startAppSignIn,
+    'POST /account/login/apple': fromThePage(appSignInRoute('apple')),
+    'POST /account/login/google': fromThePage(appSignInRoute('google')),
+    'POST /account/login/github': fromThePage(appSignInRoute('github')),
+    'POST /account/app/continue': fromThePage(signedIn(continueRoute, APP_PAGE)),
     'POST /account/logout': fromThePage(logoutRoute),
     'POST /account/device/lookup': fromThePage(signedInScript(lookupRoute)),
     'POST /account/device/approve': fromThePage(signedInScript(approveRoute)),
@@ -508,11 +588,12 @@ const ROUTES = Object.freeze({
     'POST /account/new': fromThePage(newAccountRoute),
     'POST /account/link/github': fromThePage(signedIn(linkRoute('github'))),
     'POST /account/link/apple': fromThePage(signedIn(linkRoute('apple'))),
+    'POST /account/link/google': fromThePage(signedIn(linkRoute('google'))),
     'POST /account/link-pending': fromThePage(signedIn(linkPendingRoute)),
     'POST /account/unlink': fromThePage(signedIn(unlinkRoute)),
 });
 
-export const isAccountPath = (pathname) => ['/login', '/device', '/account.css', '/account.js'].includes(pathname) || pathname.startsWith('/account/');
+export const isAccountPath = (pathname) => ['/login', '/device', '/account.css', '/account.js', '/app/sign-in'].includes(pathname) || pathname.startsWith('/account/');
 
 // context: the request, env and deps of worker/api.js.
 export function handleAccountPage(context) {

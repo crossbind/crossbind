@@ -260,7 +260,7 @@ test('refuses each link the account\'s rules refuse, with words that say why and
     const mine = (identities, login = '') => [OWN[0], login, identities];
     const cases = {
         'signs in to another account': [[mine([['github', '583231']], 'octocat'), [OWN[1], '', [['apple', SUB]]]], 'apple',
-            `This Apple ID already signs in to another crossbind account (Apple account …${String(OWN[1]).slice(-4)}). To link it here, sign in with it and delete that account, then link it again.`],
+            `This Apple ID already signs in to another crossbind account (crossbind account …${String(OWN[1]).slice(-4)}). To link it here, sign in with it and delete that account, then link it again.`],
         'one of Apple\'s linked here': [[mine([['github', '583231'], ['apple', OTHER_SUB]], 'octocat')], 'apple', 'This account already has an Apple ID linked: unlink it first.'],
         'one of GitHub\'s linked here': [[mine([['apple', OTHER_SUB], ['github', '583231']], 'octocat')], 'github', 'This account already has a GitHub account linked (octocat): unlink it first.'],
         'unlinked from another this month': [[mine([['apple', OTHER_SUB]]), [OWN[1], '', [['apple', THIRD_SUB], ['github', '8000000001', AT]]]], 'github',
@@ -296,7 +296,7 @@ test('makes a GitHub account younger than 30 days a new account at its first sig
     const made = await first.post('/account/new');
     const linkedOnPage = setup({ ageDays: 3 });
     await account(linkedOnPage.db, OWN[0], '', [['apple', OTHER_SUB]]);
-    const person = await signedInTo(linkedOnPage.send, OWN[0], `Apple account …${String(OWN[0]).slice(-4)}`);
+    const person = await signedInTo(linkedOnPage.send, OWN[0], `crossbind account …${String(OWN[0]).slice(-4)}`);
     await person.link('github');
     const madeThreeDaysAgo = new Date(NOW - 3 * 24 * 3600 * 1000).toISOString();
 
@@ -331,7 +331,7 @@ test('unlinks from the page, never the last: free at once, or held until the 1st
 
     assert.deepEqual([unlinked.status, unlinked.headers.get('location')], [303, `${API}/login`]);
     assert.equal(freed, 'The GitHub account is unlinked: it no longer signs in to this account.');
-    assert.ok((await pageOf(freeing)).includes(`Signed in as <strong>Apple account …${String(OWN[0]).slice(-4)}</strong>.`));
+    assert.ok((await pageOf(freeing)).includes(`Signed in as <strong>crossbind account …${String(OWN[0]).slice(-4)}</strong>.`));
     assert.deepEqual([last.status, (await last.json()).error], [409, 'This is the only way into your account: link another first, or delete the account.']);
     assert.deepEqual([unknown.status, (await unknown.json()).error], [400, 'Unlink a sign-in from the list on the account\'s page.']);
     assert.equal(kept, 'The GitHub account is unlinked. As this account has cloud build minutes this month, it signs in to nothing until 1 December 2026, and can be linked back here before then.');
@@ -356,7 +356,7 @@ test('links the identity a first sign-in confirmed once its person signs in with
     const notice = await noticeOf(person);
     const none = await person.post('/account/link-pending');
 
-    assert.ok(asked.includes('<a class="button" href="/account/login/github">I have an account with GitHub: sign in with it to link this Apple ID</a>'));
+    assert.ok(asked.includes('<p>Or sign in to the crossbind account you have, to link this Apple ID to it:</p>') && asked.includes('<a class="signin github" href="/account/login/github">'));
     assert.ok(linking.includes('Signed in as <strong>made_up_dev</strong>.') && linking.includes('<h2>Link this Apple ID?</h2>'));
     assert.deepEqual([linked.status, linked.headers.get('location'), person.jar.has(PENDING_COOKIE)], [303, `${API}/login`, false]);
     assert.equal(notice, 'The Apple ID is linked: it signs in to this account too.');

@@ -7,12 +7,14 @@
 // scripts/session-check.mjs, playing the app of two accounts, finds for its own and not for the other; a snapshot crossbind
 // app preview --cloud uploads into a local bucket, which scripts/snapshot-check.mjs opens through the snapshot host, reads
 // a byte range of and finds its caps held, which --cloud --remove removes and --cloud makes anew, and which the account's
-// deletion takes; linking and unlinking both ways, and an identity held with the day workerd words. Made-up accounts alone, and an Apple key made
-// for the run; Chromium resolves no name but localhost, and wrangler is asked for no Cloudflare request details from
-// outside, so nothing leaves this machine, a redirect included. Chromium comes from the workspace's Playwright.
+// deletion takes; linking and unlinking both ways, and an identity held with the day workerd words; then the crossbind
+// app's sign-in in one pass, back to a port of its own on 127.0.0.1 as on Windows and Linux: Continue, a provider's
+// form, and a first sign-in with Google, asked on the app's page. Made-up accounts alone, and an Apple key made for the
+// run; Chromium reaches no host but localhost and 127.0.0.1, and wrangler is asked for no Cloudflare request details
+// from outside, so nothing leaves this machine, a redirect included. Chromium comes from the workspace's Playwright.
 // usage: node test/local/run.mjs
 import { spawn } from 'node:child_process';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, randomBytes, webcrypto } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
@@ -28,12 +30,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_DIR = path.resolve(HERE, '../..');
 const CONFIG = path.join(HERE, 'wrangler.jsonc');
 const CLI = path.resolve(PACKAGE_DIR, '../../core/crossbind/src/cli.js');
-// The GitHub account the stand-in answers for, and Apple's Services ID (wrangler.jsonc).
+// The GitHub account the stand-in answers for, Apple's Services ID and Google's client (wrangler.jsonc).
 const NAME = 'made_up_local';
 const SERVICES_ID = 'dev.made-up.local';
-const AUTHORIZE = Object.freeze({ github: 'https://github.com/login/oauth/authorize', apple: 'https://appleid.apple.com/auth/authorize' });
+const GOOGLE_CLIENT_ID = 'made-up.apps.googleusercontent.com';
+const AUTHORIZE = Object.freeze({
+    github: 'https://github.com/login/oauth/authorize', apple: 'https://appleid.apple.com/auth/authorize', google: 'https://accounts.google.com/o/oauth2/v2/auth',
+});
 // A sign-in's start, a link, or a link's, a form of the page.
-const SIGN_IN_STARTS = /^\/account\/(login|link)\/(github|apple)$/;
+const SIGN_IN_STARTS = /^\/account\/(login|link)\/(github|apple|google)$/;
 const READY_MS = 60_000;
 const CROSSBIND_VERSION = JSON.parse(fs.readFileSync(path.resolve(PACKAGE_DIR, '../../core/crossbind/package.json'), 'utf8')).version;
 // The country wrangler dev gives every request when it asks Cloudflare for nothing: Miniflare's made-up one, US.
@@ -63,7 +68,7 @@ const SNAPSHOTS = `http://127.0.0.1:${apiPort}`;
 // cookie with its requests, and the Worker takes it for the playground (ALLOWED_ORIGINS) and for nothing of the account.
 const SITE = `http://localhost:${sitePort}`;
 const PLAYGROUND = `${SITE}/playground/`;
-const POLICY = `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com ${SITE}; frame-ancestors 'none'; base-uri 'none'`;
+const POLICY = `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com ${SITE}; frame-ancestors 'none'; base-uri 'none'`;
 // Apple's key for this run alone, and the public key its stand-in checks the client secret with.
 const APPLE_KEYS = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
 const [APPLE_PRIVATE_KEY, APPLE_PUBLIC_KEY] = [
@@ -115,8 +120,8 @@ async function ready(output) {
     throw new Error(`wrangler dev did not answer on ${API}/login within ${READY_MS / 1000} s:\n${output.join('')}`);
 }
 
-// What the Worker sent each browser to GitHub and to Apple with.
-const asked = { github: [], apple: [] };
+// What the Worker sent each browser to each provider with.
+const asked = { github: [], apple: [], google: [] };
 
 // A browser of its own. The provider's sign-in page is played at the start of a sign-in or a link: the Worker's redirect
 // to it is read, and the browser goes straight back to the callback it names, with a code that carries the challenge
@@ -289,7 +294,9 @@ async function cliSignInOnPage(page, given) {
 }
 
 // A project for crossbind app preview whose Vite stands in for one: it says it runs, and runs until a signal ends it;
-// asked to build, it writes a web build of three files, one of them empty.
+// asked to build, it writes a web build of three files, one of them empty. Its config file is what tells crossbind the
+// project builds with Vite (extensions/vite), and its crossbind.config.mjs lists the app host, this repository's
+// extensions/app, linked in as an install would, with the repository as its base, which an extension's root must be in.
 function previewProject() {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cloud-local-project-'));
     const vite = path.join(project, 'node_modules', 'vite');
@@ -297,7 +304,11 @@ function previewProject() {
     fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({
         name: 'made-up-app', version: '1.0.0', type: 'module', devDependencies: { '@crossbind/extension-app': '*' },
     }));
-    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), 'export default {};\n');
+    const repository = path.resolve(PACKAGE_DIR, '../..');
+    fs.mkdirSync(path.join(project, 'node_modules', '@crossbind'));
+    fs.symlinkSync(path.join(repository, 'extensions/app'), path.join(project, 'node_modules', '@crossbind', 'extension-app'), 'dir');
+    fs.writeFileSync(path.join(project, 'crossbind.config.mjs'), `import app from '@crossbind/extension-app/crossbind.extension.js';\n\nexport default { paths: { base: ${JSON.stringify(repository)} }, extensions: [app()] };\n`);
+    fs.writeFileSync(path.join(project, 'vite.config.mjs'), 'export default {};\n');
     fs.writeFileSync(path.join(vite, 'package.json'), JSON.stringify({ name: 'vite', version: '8.3.8', bin: { vite: 'bin/vite.js' } }));
     fs.writeFileSync(path.join(vite, 'bin', 'vite.js'), `const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -505,13 +516,51 @@ async function runDevice(browser, page) {
     return cliToken;
 }
 
+// Apple's rules for a custom Sign in with Apple button with a logo and a title (Human Interface Guidelines, Sign in with
+// Apple), measured as Chromium draws `where`, light and dark.
+async function appleButtonChecks(page, where) {
+    const measure = () => page.evaluate(() => [...document.querySelectorAll('.signin')].map((button) => {
+        const logo = [...button.querySelectorAll('.logo')].find((each) => getComputedStyle(each).display !== 'none');
+        const title = button.querySelector('span');
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return {
+            provider: button.classList[1], box: button.getBoundingClientRect().toJSON(), logo: logo.getBoundingClientRect().toJSON(),
+            ground: logo.querySelector('rect')?.getAttribute('fill'), title: range.getBoundingClientRect().toJSON(),
+            fontSize: parseFloat(getComputedStyle(title).fontSize), color: getComputedStyle(title).color, background: getComputedStyle(button).backgroundColor,
+        };
+    }));
+    const middle = ({ top, bottom }) => (top + bottom) / 2;
+    const [apple, ...others] = await measure();
+    const { box, logo, title } = apple;
+    check(`${where}: Apple's button comes first, as wide and tall as the others, and a tenth of its height from the next`,
+        apple.provider === 'apple' && others.every((other) => Math.abs(other.box.width - box.width) < 0.5 && Math.abs(other.box.height - box.height) < 0.5)
+            && [apple, ...others].slice(1).every((next, index) => next.box.top - [apple, ...others][index].box.bottom >= box.height / 10),
+        JSON.stringify([apple, ...others].map((each) => [each.provider, each.box.width, each.box.height])));
+    check(`${where}: its logo file is as tall as the button and whole, its title 43% of that height, and both on the button's middle`,
+        Math.abs(logo.height - box.height) < 0.5 && Math.abs(logo.top - box.top) < 0.5 && Math.abs(logo.width / logo.height - 39 / 44) < 0.01
+            && Math.abs(apple.fontSize - box.height * 0.43) <= 0.5 && Math.abs(middle(title) - middle(box)) < 1.5,
+        `logo ${logo.width}x${logo.height}, button ${box.width}x${box.height}, title ${apple.fontSize}px at ${middle(title) - middle(box)}`);
+    check(`${where}: its title ends at least 8% of its width before its right edge`, box.right - title.right >= box.width * 0.08, `${box.right - title.right}px`);
+    check(`${where}: its logo and title are white on black, the logo file white on black`,
+        apple.color === 'rgb(255, 255, 255)' && apple.background === 'rgb(0, 0, 0)' && apple.ground === '#000000', `${apple.color} on ${apple.background}, ${apple.ground}`);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const [dark] = await measure();
+    await page.emulateMedia({ colorScheme: 'light' });
+    check(`${where}: in a dark page they are black on white, the logo file black on white and as tall as the button`,
+        dark.color === 'rgb(0, 0, 0)' && dark.background === 'rgb(255, 255, 255)' && dark.ground === '#FFFFFF' && Math.abs(dark.logo.height - dark.box.height) < 0.5,
+        `${dark.color} on ${dark.background}, ${dark.ground}, logo ${dark.logo.height}px`);
+}
+
 async function run(browser) {
     const page = await newBrowser(browser);
     const first = await page.goto(`${API}/login`);
     const headers = first.headers();
     check('/login comes from the Worker with its policy', first.status() === 200 && headers['content-security-policy'] === POLICY
         && headers['referrer-policy'] === 'same-origin' && headers['x-content-type-options'] === 'nosniff' && headers['cache-control'] === 'no-store', headers['content-security-policy']);
-    check('signed out, it offers to sign in with GitHub and with Apple', await page.isVisible('a:has-text("Sign in with GitHub")') && await page.isVisible('a:has-text("Sign in with Apple")'));
+    check('signed out, it offers to sign in with Apple, Google and GitHub', await page.isVisible('a:has-text("Sign in with Apple")') && await page.isVisible('a:has-text("Sign in with Google")')
+        && await page.isVisible('a:has-text("Sign in with GitHub")'));
+    await appleButtonChecks(page, '/login');
 
     const [kept, revoked] = [await cliSignIn(), await cliSignIn()];
     check('two machines signed in with crossbind login as the same GitHub account, whose account its route of before made at once', [kept, revoked].every((token) => /^cbt_/.test(token ?? '')) && await usage(kept) === 200);
@@ -567,15 +616,90 @@ async function run(browser) {
         question.includes('No crossbind account signs in with this GitHub account yet.') && made === `${PLAYGROUND}#login=ok` && before.status() === 404, `${made}, ${before.status()}`);
 
     await runApple(browser, page);
+    await runApp(browser);
 
     const seen = await (await fetch(`${API}/__standin/apple`)).json();
     const github = asked.github.every((each) => `${each.origin}${each.pathname}` === AUTHORIZE.github
         && each.searchParams.get('redirect_uri') === `${API}/playground/callback/github` && each.searchParams.get('code_challenge_method') === 'S256' && !each.searchParams.has('scope'));
     const apple = asked.apple.every((each) => each.searchParams.get('client_id') === SERVICES_ID && each.searchParams.get('redirect_uri') === `${API}/playground/callback/apple`
         && each.searchParams.get('response_type') === 'code' && each.searchParams.get('response_mode') === 'query' && /^[A-Za-z0-9_-]{43}$/.test(each.searchParams.get('nonce') ?? '') && !each.searchParams.has('scope'));
-    check('every sign-in and link went to its provider\'s page with the callback it lists and no scope, GitHub\'s with PKCE and Apple\'s in query mode with a nonce; each of Apple\'s codes was exchanged with a client secret its stand-in verified, and each refresh token revoked',
-        github && apple && asked.apple.length > 0 && seen.secrets === asked.apple.length && seen.refused === 0 && new Set(seen.revoked).size === asked.apple.length,
-        `${asked.github.length} to GitHub, ${asked.apple.length} to Apple, ${seen.secrets} secrets verified, ${seen.revoked.length} revoked`);
+    const google = asked.google.every((each) => each.searchParams.get('client_id') === GOOGLE_CLIENT_ID && each.searchParams.get('redirect_uri') === `${API}/playground/callback/google`
+        && each.searchParams.get('response_type') === 'code' && each.searchParams.get('scope') === 'openid' && each.searchParams.get('code_challenge_method') === 'S256' && each.searchParams.get('prompt') === 'select_account');
+    check('every sign-in and link went to its provider\'s page with the callback it lists and no scope but Google\'s openid, GitHub\'s and Google\'s with PKCE and Apple\'s in query mode with a nonce; each of Apple\'s codes was exchanged with a client secret its stand-in verified, and each refresh token revoked',
+        github && apple && google && asked.apple.length > 0 && asked.google.length > 0 && seen.secrets === asked.apple.length && seen.refused === 0 && new Set(seen.revoked).size === asked.apple.length,
+        `${asked.github.length} to GitHub, ${asked.apple.length} to Apple, ${asked.google.length} to Google, ${seen.secrets} secrets verified, ${seen.revoked.length} revoked`);
+}
+
+// The crossbind app's sign-in in one pass, its way back a port of its own on 127.0.0.1, as on Windows and Linux: the app's
+// page continues as the account a browser is signed in to, signs a browser in with a provider's form, and asks a first
+// sign-in with Google there; each time the browser comes back to the port with a code that the verifier of its challenge
+// trades for a token. The page's policy lets each form's redirect out to the app.
+async function runApp(browser) {
+    const arrived = [];
+    const port = await freePort();
+    const loopback = http.createServer((req, res) => {
+        arrived.push(new URL(req.url, `http://127.0.0.1:${port}`));
+        res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>signed in</title>');
+    });
+    await new Promise((resolve) => { loopback.listen(port, '127.0.0.1', resolve); });
+    const refusals = [];
+    const failures = [];
+    const pageOf = async (prepare) => {
+        const page = await newBrowser(browser);
+        page.on('console', (message) => { if (/Content Security Policy/.test(message.text())) refusals.push(message.text()); });
+        page.on('requestfailed', (request) => failures.push(`${request.url().split('?')[0]} ${request.failure()?.errorText}`));
+        if (prepare) await prepare(page);
+        return page;
+    };
+    // The app's sign-in opened in `page`, `act` taken on its page, and the code the browser came back with traded.
+    const appSignIn = async (page, act) => {
+        const verifier = randomBytes(32).toString('base64url');
+        const appState = randomBytes(32).toString('base64url');
+        const query = new URLSearchParams({
+            code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', state: appState, redirect_uri: `http://127.0.0.1:${port}/signed-in`,
+        });
+        await page.goto(`${API}/app/sign-in?${query}`);
+        const count = arrived.length;
+        const said = await act(page);
+        await until(() => arrived.length > count, STEP_MS).catch((error) => { throw new Error(`${error.message} at ${page.url().split('?')[0]}; ${failures.join(', ')}`, { cause: error }); });
+        const back = arrived.at(-1);
+        const token = await post('/v1/app/token', {
+            code: back.searchParams.get('code'), code_verifier: verifier, ...APP, platform: 'linux', os: '6.8',
+        });
+        const account = token.access_token ? await (await fetch(`${API}/v1/account`, { headers: { authorization: `Bearer ${token.access_token}` } })).json() : token;
+        return {
+            ok: back.pathname === '/signed-in' && back.searchParams.get('state') === appState && /^cbt_/.test(token.access_token ?? ''), account, said,
+        };
+    };
+    try {
+        await step('the app\'s page continues as the account the browser is signed in to, and the browser comes back to the app\'s port with a code its verifier trades for a token', async () => {
+            const page = await pageOf(signIn);
+            const done = await appSignIn(page, (shown) => shown.click(`button:has-text("Continue as ${NAME}")`));
+            return { ok: done.ok && done.account.name === NAME, detail: JSON.stringify(done.account) };
+        });
+        await step('signed out, the app\'s page signs in with GitHub\'s form and goes straight back to the app', async () => {
+            const done = await appSignIn(await pageOf(), async (shown) => {
+                await appleButtonChecks(shown, "the app's page");
+                return shown.click('button:has-text("Sign in with GitHub")');
+            });
+            return { ok: done.ok && done.account.name === NAME, detail: JSON.stringify(done.account) };
+        });
+        await step('a first sign-in with Google asks on the app\'s page, and Make a new account goes back to the app with the new account', async () => {
+            const done = await appSignIn(await pageOf(), async (shown) => {
+                await shown.click('button:has-text("Sign in with Google")');
+                const question = await (await shown.waitForSelector('.question', { timeout: STEP_MS })).textContent();
+                await shown.click('button:has-text("Make a new account")');
+                return question;
+            });
+            return {
+                ok: done.ok && done.said.includes('No crossbind account signs in with this Google account yet.') && /^crossbind account …\d{4}$/.test(done.account.name ?? ''),
+                detail: JSON.stringify(done.account),
+            };
+        });
+        check('the app\'s page\'s policy let each of its forms\' redirects out to the app', refusals.length === 0, refusals.join(' '));
+    } finally {
+        loopback.close();
+    }
 }
 
 // Apple's part, after the GitHub account's own: `owner` is signed in to the account the GitHub account made from the
@@ -587,7 +711,7 @@ async function runApple(browser, owner) {
     await apple.waitForSelector('.question');
     const question = await apple.textContent('.question');
     await submit(apple, 'button:has-text("Make a new account")');
-    const named = /Signed in as Apple account …\d{4}\./.exec(await apple.textContent('main'))?.[0];
+    const named = /Signed in as crossbind account …\d{4}\./.exec(await apple.textContent('main'))?.[0];
     check('a first sign-in with Apple asks, and Make a new account makes an account named by the last four digits of its id',
         question.includes('No crossbind account signs in with this Apple ID yet.') && named !== undefined, named);
 
@@ -629,7 +753,7 @@ async function runApple(browser, owner) {
     await other.goto(`${API}/login`);
     await other.click('a:has-text("Sign in with Apple")');
     await other.waitForSelector('.question');
-    await submit(other, 'a:has-text("I have an account with GitHub")');
+    await submit(other, '.question a:has-text("Sign in with GitHub")');
     const offered = await other.isVisible('text=Link this Apple ID?');
     const linkedBack = await submit(other, 'button:has-text("Link it to this account")');
     check('an Apple ID unlinked with no build seconds is free at once: its next sign-in asks again, and the question\'s other answer, GitHub\'s sign-in, links it to the account',
@@ -663,7 +787,7 @@ try {
     dev.stderr.on('data', (chunk) => output.push(chunk.toString()));
     await new Promise((resolve) => { site.listen(sitePort, '127.0.0.1', resolve); });
     await ready(output);
-    browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost'] });
+    browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] });
     await run(browser);
 } finally {
     await browser?.close();

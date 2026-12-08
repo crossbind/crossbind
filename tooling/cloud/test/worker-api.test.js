@@ -117,10 +117,10 @@ test('counts a new account\'s compiles for the account, on a day of its own and 
 
     const limits = {};
     for (const [name, [standing, now, environment = env]] of Object.entries(accounts)) {
-        const { deps, calls } = setup({ standing: { ...standing, createdAt: new Date(madeAt).toISOString(), name: 'Apple account …7776' } });
+        const { deps, calls } = setup({ standing: { ...standing, createdAt: new Date(madeAt).toISOString(), name: 'crossbind account …7776' } });
         deps.now = () => now;
         // A cookie of a sign-in a minute before, whatever the account's age.
-        const session = `${SESSION_COOKIE}=${await signSession({ id: '1099511627776', name: 'Apple account …7776' }, env.SESSION_SECRET, now - 60_000)}`;
+        const session = `${SESSION_COOKIE}=${await signSession({ id: '1099511627776', name: 'crossbind account …7776' }, env.SESSION_SECRET, now - 60_000)}`;
         await handleRequest(compileRequest({ cookie: session, body: { files } }), environment, deps);
         const told = await (await handleRequest(new Request(`${API}/session`, { headers: { origin: PAGE, cookie: session } }), environment, deps)).json();
         limits[name] = [calls.reserve[0].limit, calls.reserve[0].key, calls.siteverify.length, told.limit];
@@ -368,8 +368,8 @@ test('answers anything else with 404, sign-in with another provider included', a
 
     const responses = [
         await handleRequest(new Request('https://api.crossbind.dev/admin', { method: 'POST' }), env, deps),
-        await handleRequest(new Request(`${API}/login/google`), env, deps),
-        await handleRequest(new Request(`${API}/callback/google?code=c&state=s`), env, deps),
+        await handleRequest(new Request(`${API}/login/gitlab`), env, deps),
+        await handleRequest(new Request(`${API}/callback/gitlab?code=c&state=s`), env, deps),
     ];
 
     assert.deepEqual(responses.map((response) => response.status), [404, 404, 404]);

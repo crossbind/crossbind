@@ -139,8 +139,8 @@ export default {
     'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
         'チェックごとに 1 行を表示します。成功すれば `✓`、一部のビルドを止める警告なら `!`、ビルドを止める問題なら `✗` で、警告と問題には対処法が添えられます。問題があれば終了コード 1 で終了します。何も尋ねず何も変更しないので、CI でも実行できます。プロジェクトの外ではマシンだけをチェックします。ストアとアプリに署名する鍵については、`crossbind app store` と `crossbind app key` を実行してください。',
     'login, logout, usage, account': 'login, logout, usage, account',
-    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
-        'crossbind cloud にサインインします：表示されたコードを、GitHub か Apple でサインインした crossbind.dev/device で入力し、ページに表示される番号をターミナルで入力するので、ターミナルが必要です。トークンは `~/.crossbind/credentials.json` に保存されます。',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        'crossbind cloud にサインインします：表示されたコードを、Apple、Google、GitHub のいずれかでサインインした crossbind.dev/device で入力し、ページに表示される番号をターミナルで入力するので、ターミナルが必要です。トークンは `~/.crossbind/credentials.json` に保存されます。',
     "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
         'このマシンのトークンを削除し、無効にします。`--all` は、アカウントにサインインしているすべてのマシンのトークンを無効にします。',
     "This month's cloud build time by image and what is left, and today's playground compiles left.":

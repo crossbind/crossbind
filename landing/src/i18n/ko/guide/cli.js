@@ -139,8 +139,8 @@ export default {
     'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
         '검사마다 한 줄을 출력합니다. 통과하면 `✓`, 일부 빌드를 멈추는 경고면 `!`, 빌드를 멈추는 문제면 `✗`이며, 경고와 문제에는 해야 할 일이 함께 나옵니다. 문제가 있으면 종료 코드 1로 종료합니다. 아무것도 묻지 않고 아무것도 바꾸지 않으므로 CI에서도 실행할 수 있으며, 프로젝트 밖에서는 컴퓨터만 검사합니다. 스토어와 앱에 서명하는 키는 `crossbind app store`와 `crossbind app key`를 실행해 확인하세요.',
     'login, logout, usage, account': 'login, logout, usage, account',
-    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
-        'crossbind cloud에 로그인합니다. GitHub 또는 Apple로 로그인한 상태에서 crossbind.dev/device에 출력된 코드를 입력한 다음, 페이지에 표시된 숫자를 입력하므로 터미널이 필요합니다. 토큰은 `~/.crossbind/credentials.json`에 보관됩니다.',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        'crossbind cloud에 로그인합니다. Apple, Google 또는 GitHub로 로그인한 상태에서 crossbind.dev/device에 출력된 코드를 입력한 다음, 페이지에 표시된 숫자를 입력하므로 터미널이 필요합니다. 토큰은 `~/.crossbind/credentials.json`에 보관됩니다.',
     "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
         '이 컴퓨터의 토큰을 잊고 폐기합니다. `--all`은 계정에 로그인한 모든 컴퓨터의 토큰을 폐기합니다.',
     "This month's cloud build time by image and what is left, and today's playground compiles left.":

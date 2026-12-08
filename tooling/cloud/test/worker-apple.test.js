@@ -58,7 +58,8 @@ test('answers 503 while Signing in with Apple is not set up, and the page offers
 
     assert.deepEqual([refused.status, (await refused.json()).error], [503, 'Signing in with Apple is not set up.']);
     assert.ok(!without.includes('/account/login/apple') && without.includes('Sign in with GitHub'));
-    assert.ok(both.includes('<a class="button" href="/account/login/github?next=playground">Sign in with GitHub</a> <a class="button" href="/account/login/apple?next=playground">Sign in with Apple</a>'));
+    const apple = both.indexOf('<a class="signin apple" href="/account/login/apple?next=playground">');
+    assert.ok(apple > 0 && apple < both.indexOf('<a class="signin github" href="/account/login/github?next=playground">') && both.includes('<span>Sign in with Apple</span>'), 'Apple first, then GitHub');
 });
 
 test('sends the browser to Apple asking for no scope, in query mode, with the callback Apple lists, a state it remembers and the nonce of a secret it keeps', async () => {
@@ -129,7 +130,7 @@ test('asks before it makes an account for an Apple ID crossbind does not know, t
     assert.deepEqual([made.status, made.headers.get('location')], [303, `${API}/login#login=ok`]);
     assert.deepEqual((await db.prepare('SELECT id, login FROM users').all()).results, [{ id: OWN_IDS_FROM + 1643, login: '' }]);
     assert.deepEqual((await db.prepare('SELECT provider, subject FROM identities').all()).results, [{ provider: 'apple', subject: SUB }]);
-    assert.ok(page.includes(`Signed in as <strong>Apple account …${String(OWN_IDS_FROM + 1643).slice(-4)}</strong>.`));
+    assert.ok(page.includes(`Signed in as <strong>crossbind account …${String(OWN_IDS_FROM + 1643).slice(-4)}</strong>.`));
 });
 
 test('signs nobody in on an answer that is not this sign-in\'s, and revokes what Apple gave all the same', async () => {
