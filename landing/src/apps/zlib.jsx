@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The zlib apps on /ports/zlib/. Each one drives landing/demos/lib-zlib, whose index.html checks the
+// The zlib apps on /extensions/zlib/. Each one drives landing/demos/lib-zlib, whose index.html checks the
 // same calls against values computed without the port: stock zlib 1.3.2 built natively, CPython's
 // zlib, gzip, unzip and zipfile, and the upstream zran.c.
 

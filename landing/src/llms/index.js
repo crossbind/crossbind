@@ -8,11 +8,10 @@ import { GUIDE_SECTIONS } from '../guide/nav.js';
 import AGENT_PAGE from '../pages/agent.js';
 import EXAMPLES_PAGE, { TEMPLATE_GROUPS } from '../pages/examples.js';
 import EXTENSIONS_PAGE, { EXTENSION_PAGES } from '../pages/extensions.js';
-import INTEGRATIONS_PAGE from '../pages/integrations.js';
 import LICENSE_PAGE from '../pages/license.js';
 import PACKAGES_PAGE, { PACKAGE_PAGES } from '../pages/packages.js';
 import { TUTORIAL_PAGES } from '../pages/tutorial.js';
-import { PORT_PAGES, PORTS_INDEX } from '../ports/pages.js';
+import { PORT_PAGES } from '../ports/pages.js';
 import { RELEASE } from '../release.js';
 import { API_DOCS_BASE, readApiDocs } from './apiDocs.js';
 import { overviewDocument, siteDocuments, twinPath, twinUrl } from './documents.js';
@@ -94,18 +93,10 @@ export function renderLlmsIndex() {
         '',
         ...REFERENCE_DOCUMENTS.map(([file, summary]) => `- [${file}](${apiDocUrl(file)}): ${summary}`),
         '',
-        '## Libraries',
-        '',
-        entry(PORTS_INDEX),
-        ...PORT_PAGES.map(entry),
-        '',
-        '## Integrations',
-        '',
-        entry(INTEGRATIONS_PAGE),
-        '',
         '## Extensions',
         '',
         entry(EXTENSIONS_PAGE),
+        ...PORT_PAGES.map(entry),
         ...EXTENSION_PAGES.map(entry),
         '',
         '## Examples',
@@ -164,10 +155,8 @@ export function renderLlmsFull() {
         ...REFERENCE_DOCUMENTS.flatMap(([file]) => (apiDocs.has(file)
             ? [section(withPageLine(apiDocs.get(file)), `API: ${API_DOC_TITLES[file] ?? file}`)]
             : [])),
-        page(PORTS_INDEX, 'Library catalog'),
-        ...PORT_PAGES.map((item) => page(item, `Library: ${item.title}`)),
-        page(INTEGRATIONS_PAGE, 'Integrations'),
         page(EXTENSIONS_PAGE, 'Extensions'),
+        ...PORT_PAGES.map((item) => page(item, `Library: ${item.title}`)),
         ...EXTENSION_PAGES.map((item) => page(item, `Extension: ${item.title}`)),
         page(EXAMPLES_PAGE, 'Examples'),
         page(AGENT_PAGE, 'Coding agents'),

@@ -7,7 +7,7 @@
 
 #include "../support/tls_run.h"
 
-// The TLS lab on crossbind.dev/ports/openssl/: an OpenSSL client and server shake hands inside the
+// The TLS lab on crossbind.dev/extensions/openssl/: an OpenSSL client and server shake hands inside the
 // module over memory BIOs, and every message, record and negotiated parameter comes back as JSON.
 class TlsLab {
 public:

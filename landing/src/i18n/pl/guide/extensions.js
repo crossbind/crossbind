@@ -58,4 +58,15 @@ export default {
         '**Pomijaj rozszerzenia ze względu na to, co aplikacja udostępnia, a nie na rozmiar:** domyślne niewiele dodają ([pomiary](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Strona w języku TypeScript** odczytuje typy rozszerzeń domyślnych przez `/// <reference types="@crossbind/extension-app/app" />`, tak jak odczytuje typy `vite/client`, ponieważ `crossbind/app` składa wtyczka bundlera.',
+    'On the Extensions page': 'Na stronie Rozszerzenia',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[Strona Rozszerzenia](/extensions/) wymienia każdy pakiet, który npm znajduje po słowie kluczowym `crossbind-extension` i którego najnowsza wersja ma `crossbind` jako zależność peer, w takiej postaci, w jakiej npm go udostępnia podczas budowania strony: jego nazwę, opis i repozytorium, nic z README i nic z kodu. Oznaczenie go w npm jako przestarzałego (deprecate) usuwa go ze strony.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Podaj w jego `package.json`, jako `crossbind.category`, nagłówek, pod którym ma się znaleźć: `geo`, `image`, `database`, `crypto`, `network`, `text` lub `compression` dla biblioteki, `system`, `links` lub `webview` dla tego, co robi aplikacja, `publishing` lub `installers` dla sposobu jej dystrybucji, `integrations`, `languages` lub `sources` dla narzędzia. Każda inna wartość trafia do Inne.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Społeczność** oznacza każdy pakiet, którego nie opublikował projekt crossbind i którego nie weryfikuje.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Pochodzenie** oznacza pakiet, dla którego npm ma zapis pochodzenia (provenance): zbudował go przepływ pracy CI z publicznego repozytorium. Publikowanie z CI przez `npm publish --provenance` albo przez zaufanego wydawcę (trusted publisher) daje mu taki zapis.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Nieaktualny** oznacza pakiet, którego zakres `crossbind` nie obejmuje ani wersji strony, ani stabilnego wydania, do którego ona prowadzi.',
 };

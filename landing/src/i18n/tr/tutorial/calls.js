@@ -23,8 +23,8 @@ export default {
         "[C++ binding'leri](/guide/bindings/): her tip, işaretçiler ve bellek blokları, sabitler ve bellek yönetimi.",
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         "[Rust](/guide/rust/) ve [crates.io](/guide/crates-io/): Rust dosyaları ve crate'ler.",
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        "[Kütüphaneler](/ports/): SQLite'tan GDAL'a hazır C ve C++ kütüphaneleri.",
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        "[Kütüphaneler](/extensions/#libraries): SQLite'tan GDAL'a hazır C ve C++ kütüphaneleri.",
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Uygulamalar](/guide/apps/): aynı sayfa ve native kod, masaüstü ve telefon uygulaması olarak.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

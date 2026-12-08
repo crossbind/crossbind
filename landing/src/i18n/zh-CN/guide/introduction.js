@@ -15,8 +15,8 @@ export default {
     'Libraries you do not have to build': '无需自己构建的库',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 个 C 和 C++ 库以 `@crossbind/port-*` 的形式预编译发布：GDAL、OpenSSL、SQLite、GEOS、PROJ 等，均基于固定版本的上游源码构建。安装适合你平台的变体并导入它的头文件；只有你自己的代码、绑定和最终链接需要编译。',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        '一次 `initNative()` 即可覆盖你导入的所有头文件。更多内容见 [crossbind port](/guide/libraries/)；所有库都列在[库](/ports/)页面中。',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '一次 `initNative()` 即可覆盖你导入的所有头文件。更多内容见 [crossbind port](/guide/libraries/)；所有库都列在[库](/extensions/#libraries)页面中。',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '同样的导入方式还能连接两个注册表：用 `cargo:` 导入 [crates.io](/guide/crates-io/) 上的 Rust crate，用 `conan:` 导入 [ConanCenter](/guide/conan/) 上的 C 或 C++ 包。',
     'Where the output runs': '输出在哪里运行',

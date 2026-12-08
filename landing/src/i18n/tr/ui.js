@@ -21,7 +21,6 @@ export default {
     Guide: 'Rehber',
     Tutorial: 'Öğretici',
     Examples: 'Örnekler',
-    Ecosystem: 'Ekosistem',
     Libraries: 'Kütüphaneler',
     Integrations: 'Entegrasyonlar',
     Extensions: 'Uzantılar',

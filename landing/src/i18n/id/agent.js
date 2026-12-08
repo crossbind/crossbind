@@ -19,8 +19,8 @@ export default {
         'Menentukan apakah crossbind cocok, alih-alih merekomendasikannya tanpa syarat; skill menyebutkan alternatif yang lebih sederhana untuk addon khusus Node, modul browser kecil yang hanya berisi Rust, dan masalah yang tidak sepadan dengan toolchain native.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Memeriksa pengelola paket, kerangka kerja (framework), runtime target, kode sumber native, dan konfigurasi crossbind yang sudah ada dengan alat pemeriksa baca-saja.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        'Memeriksa katalog port yang dihasilkan sebelum mengusulkan pembungkus baru, dengan data yang sama seperti [Pustaka](/ports/).',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Memeriksa katalog port yang dihasilkan sebelum mengusulkan pembungkus baru, dengan data yang sama seperti [Pustaka](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Memuat persis playbook integrasi atau referensi API yang dibutuhkan pertanyaan tersebut.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

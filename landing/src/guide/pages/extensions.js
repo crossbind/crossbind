@@ -1,5 +1,6 @@
 import extensionsCatalog from '../../../generated/extensions-catalog.js';
 import { CREATE_COMMAND, EXTENSIONS_URL, REPO_URL } from '../../data.js';
+import { RELEASE } from '../../release.js';
 
 // How an extension is made and used. /extensions/ (pages/extensions.js) is the catalog of crossbind's own, and extensions.md
 // the contract in full. The test checks the code against examples/app-extension and every name against the repository.
@@ -111,6 +112,18 @@ export const CONTRACT_TEXT = [
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.',
 ];
 
+// How the Extensions page lists a package others publish, and what its marks say.
+export const LISTED_TEXT = [
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.',
+    "Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.",
+];
+
+export const MARKS = [
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.",
+];
+
 export const GOOD_TO_KNOW = [
     '**Some enter only where asked.** Those that open the app, as `links` and `files`, stay out of a build unless the config asks for them, and the updater, the stores, quick actions and Handoff only once you add them.',
     '**What stays in the host.** The windows, the app\'s folders, quitting, events, calls by name and handing links and files to their owners: `crossbind/app/core` is what a page gets of it, and every extension builds on it.',
@@ -178,6 +191,20 @@ export default {
         { type: 'h2', id: 'write', text: 'Write one' },
         { type: 'p', text: `The template is the extension above, ready to rename; [the playbook](${PLAYBOOK_URL}) takes it from a name to a publish. Publish it with the npm keyword \`crossbind-extension\` so others can [find it](${NPM_KEYWORD_URL}).` },
         { type: 'code', file: 'shell', code: `${CREATE_COMMAND} -- my-extension Extension` },
+
+        { type: 'h2', id: 'listed', text: 'On the Extensions page' },
+        { type: 'p', text: LISTED_TEXT[0] },
+        {
+            type: 'code',
+            file: 'package.json',
+            code: `{
+    "keywords": ["crossbind-extension"],
+    "peerDependencies": { "crossbind": "^${RELEASE.version}" },
+    "crossbind": { "extension": "./crossbind.extension.js", "category": "system" }
+}`,
+        },
+        { type: 'p', text: LISTED_TEXT[1] },
+        { type: 'ul', items: MARKS },
 
         { type: 'h2', id: 'reach', text: 'What it reaches' },
         { type: 'p', text: REACH_TEXT },

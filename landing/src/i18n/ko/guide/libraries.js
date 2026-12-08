@@ -33,8 +33,8 @@ export default {
     'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
         '내 라이브러리도 같은 방식으로 배포할 수 있습니다. [패키지 게시](/guide/publishing/)를 참고하세요.',
     'The catalog': '카탈로그',
-    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
-        '[카탈로그](/ports/)에는 모든 라이브러리가 업스트림 버전 및 라이선스와 함께 나와 있습니다. 각 라이브러리 페이지에는 모든 플랫폼용 설치 명령이 있고, 해당하는 경우 브라우저에서 실행되는 라이브 앱, 실습 예시, 명령줄 도구가 있습니다.',
+    "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[카탈로그](/extensions/#libraries)에는 모든 라이브러리가 업스트림 버전 및 라이선스와 함께 나와 있습니다. 각 라이브러리 페이지에는 모든 플랫폼용 설치 명령이 있고, 해당하는 경우 브라우저에서 실행되는 라이브 앱, 실습 예시, 명령줄 도구가 있습니다.',
     'Nothing to build': '빌드할 것 없이',
     'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
         '두 종류의 패키지는 crossbind 빌드가 필요 없습니다. 모든 포트에는 Node.js용 `-standalone-napi` 패키지가 있습니다. npm이 컴퓨터용으로 미리 빌드된 애드온을 설치하며, 패키지는 공개 헤더 파일의 모든 함수, 클래스, 상수를 내보냅니다([Node.js](/guide/node/#addon)). 포트 {count}개는 `-standalone-wasi` 패키지로 업스트림 명령줄 도구를 wasmtime에서 실행되는 npm 명령(`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`)으로 게시합니다([실행 파일](/guide/executables/#tools)). 둘 다 SBOM과 링크된 모든 것을 다루는 `license` 필드를 포함합니다.',

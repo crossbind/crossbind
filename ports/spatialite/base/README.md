@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/spatialite](https://crossbind.dev/ports/spatialite/#apps)** run this package in your browser:
+Three apps on **[crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#apps)** run this package in your browser:
 
 - **Spatial SQL playground.** PostGIS-style SQL over 2,000 generated points of interest, with every geometry a query returns drawn as a map. A join through the R\*Tree index counts the points in each of 53 hexagons, the busiest holding 497; 289 points lie within 25 km of Istanbul on the ellipsoid; 5 km buffers around 66 parks merge into 6 zones covering 3,762.5 km².
 - **Routing in SQL.** `CreateRouting` turns 718 streets into a network, and a `SELECT` returns the shortest path: 47.5 minutes over 38 streets across a 20 × 20 grid, and 47.75 once three of its streets are closed.
@@ -129,14 +129,14 @@ console.log(await db.scalar(`
 - SQLite's `trusted_schema` has to stay on, as it is by default: with it off, the first insert into a table from `AddGeometryColumn` fails with `unsafe use of GeometryConstraints()`.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/spatialite](https://crossbind.dev/ports/spatialite/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#examples), next to the code shown there:
 
-- [Find places in a map view and the nearest ones with a spatial index](https://crossbind.dev/ports/spatialite/#02-spatial-index): `CreateSpatialIndex`, the `SpatialIndex` virtual table with a `BuildMbr` box, and `KNN2` for the nearest rows with their distance in metres.
-- [Measure areas and distances in metres](https://crossbind.dev/ports/spatialite/#03-measure): `ST_Area` and `ST_Distance` after `ST_Transform` to UTM zone 35N, and `ST_Distance(a, b, 1)` on the ellipsoid.
-- [Reproject coordinates between EPSG codes](https://crossbind.dev/ports/spatialite/#04-transform): `ST_Transform` through PROJ, and the reference systems' names in `spatial_ref_sys`.
-- [Read GeoJSON in and write a FeatureCollection out](https://crossbind.dev/ports/spatialite/#05-geojson): `GeomFromGeoJSON`, `AsGeoJSON` and SQLite's JSON functions.
+- [Find places in a map view and the nearest ones with a spatial index](https://crossbind.dev/extensions/spatialite/#02-spatial-index): `CreateSpatialIndex`, the `SpatialIndex` virtual table with a `BuildMbr` box, and `KNN2` for the nearest rows with their distance in metres.
+- [Measure areas and distances in metres](https://crossbind.dev/extensions/spatialite/#03-measure): `ST_Area` and `ST_Distance` after `ST_Transform` to UTM zone 35N, and `ST_Distance(a, b, 1)` on the ellipsoid.
+- [Reproject coordinates between EPSG codes](https://crossbind.dev/extensions/spatialite/#04-transform): `ST_Transform` through PROJ, and the reference systems' names in `spatial_ref_sys`.
+- [Read GeoJSON in and write a FeatureCollection out](https://crossbind.dev/extensions/spatialite/#05-geojson): `GeomFromGeoJSON`, `AsGeoJSON` and SQLite's JSON functions.
 
-Setup for every platform: [crossbind.dev/ports/spatialite](https://crossbind.dev/ports/spatialite/#install). The same page has [a command-line program](https://crossbind.dev/ports/spatialite/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbind.dev/extensions/spatialite/#install). The same page has [a command-line program](https://crossbind.dev/extensions/spatialite/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - SpatiaLite 5.1.0 with GEOS 3.15.0, PROJ 9.9.0 and SQLite 3.53.4, as `spatialite_version()`, `geos_version()`, `proj_version()` and `sqlite_version()` report them in the WebAssembly build.

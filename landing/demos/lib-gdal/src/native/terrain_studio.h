@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-// The terrain studio on crossbind.dev/ports/gdal/: a generated elevation model and what gdaldem,
+// The terrain studio on crossbind.dev/extensions/gdal/: a generated elevation model and what gdaldem,
 // gdal_contour and gdal_viewshed make of it, drawn for a canvas.
 class TerrainStudio {
 public:

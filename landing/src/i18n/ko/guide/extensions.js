@@ -58,4 +58,15 @@ export default {
         '**확장은 크기가 아니라 앱이 노출하는 것을 기준으로 빼세요.** 기본 확장이 더하는 크기는 작습니다([측정 결과](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**TypeScript 페이지**는 `vite/client`의 타입을 읽듯 `/// <reference types="@crossbind/extension-app/app" />`로 기본 확장의 타입을 읽습니다. 번들러 플러그인이 `crossbind/app`을 조립하기 때문입니다.',
+    'On the Extensions page': '확장 페이지에 실리는 방식',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[확장 페이지](/extensions/)는 npm이 키워드 `crossbind-extension`으로 찾은 패키지 중 최신 버전이 `crossbind`를 피어 의존성으로 두는 패키지를 모두, 사이트를 빌드할 때 npm이 제공하는 그대로 나열합니다. 이름, 설명, 저장소만 보여 주며 README와 코드는 전혀 보여 주지 않습니다. npm에서 지원 중단(deprecate)하면 페이지에서 빠집니다.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        '패키지가 들어갈 제목을 `package.json`의 `crossbind.category`에 적으세요. 라이브러리는 `geo`, `image`, `database`, `crypto`, `network`, `text`, `compression`, 앱이 하는 일은 `system`, `links`, `webview`, 앱 배포는 `publishing`, `installers`, 도구는 `integrations`, `languages`, `sources`입니다. 그 밖의 값은 기타에 들어갑니다.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**커뮤니티**는 crossbind가 게시하지 않은 모든 패키지에 붙으며, crossbind는 이를 검토하지 않습니다.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**출처 증명**은 npm에 출처 증명이 있는 패키지에 붙습니다. CI 워크플로가 공개 저장소에서 빌드한 패키지입니다. CI에서 `npm publish --provenance`로 게시하거나 신뢰할 수 있는 게시자(trusted publisher)를 통해 게시하면 붙습니다.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**오래됨**은 `crossbind` 범위에 사이트의 버전도, 그 버전이 이어지는 안정 릴리스도 포함되지 않는 패키지에 붙습니다.',
 };

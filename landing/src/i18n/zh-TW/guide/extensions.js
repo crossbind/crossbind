@@ -58,4 +58,15 @@ export default {
         '**移除擴充功能是為了控制應用程式公開的功能，而不是為了縮小體積：**預設擴充功能增加的體積很小（[實測數據](/guide/performance/#size)）。',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**TypeScript 頁面**會透過 `/// <reference types="@crossbind/extension-app/app" />` 讀取預設擴充功能的型別，就像讀取 `vite/client` 的型別一樣，因為 `crossbind/app` 是由打包工具外掛組合起來的。',
+    'On the Extensions page': '在擴充功能頁面上',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[擴充功能頁面](/extensions/)列出 npm 透過關鍵字 `crossbind-extension` 找到、且最新版本將 `crossbind` 作為 peer 相依性的每個套件，內容與建置網站時 npm 提供的一致：名稱、說明和儲存庫，不含 README，也不含任何程式碼。在 npm 上將其標記為棄用（deprecate）後，它就會從頁面上移除。',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        '在其 `package.json` 中以 `crossbind.category` 寫明它所屬的標題：函式庫用 `geo`、`image`、`database`、`crypto`、`network`、`text` 或 `compression`，應用程式功能用 `system`、`links` 或 `webview`，應用程式分發用 `publishing` 或 `installers`，工具用 `integrations`、`languages` 或 `sources`。其他任何值都歸入「其他」。',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**社群**標記所有不是 crossbind 發布的套件，crossbind 不會審查它們。',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**來源證明**標記 npm 保有來源證明的套件：它由 CI 工作流程從其公開儲存庫建置。在 CI 中以 `npm publish --provenance` 發布，或透過受信任的發布者（trusted publisher）發布，即可取得來源證明。',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**已過時**標記 `crossbind` 版本範圍既不包含網站的版本、也不包含它將通往的穩定版的套件。',
 };

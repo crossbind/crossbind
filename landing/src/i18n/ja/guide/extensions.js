@@ -58,4 +58,15 @@ export default {
         '**除外はアプリが公開するものを減らすためで、サイズのためではない：** 既定の拡張機能が加えるサイズはわずかです（[計測結果](/guide/performance/#size)）。',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**TypeScript のページ**は、`vite/client` の型と同じように、`/// <reference types="@crossbind/extension-app/app" />` で既定の拡張機能の型を読みます。バンドラープラグインが `crossbind/app` を組み立てるからです。',
+    'On the Extensions page': '拡張機能ページへの掲載',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[拡張機能ページ](/extensions/)には、npm がキーワード `crossbind-extension` で見つけたパッケージのうち、最新バージョンが `crossbind` をピア依存関係とするものがすべて、サイトのビルド時に npm が返す内容のまま並びます：名前、説明、リポジトリだけで、README もコードも一切含みません。npm で非推奨（deprecate）にすると、ページから外れます。',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'パッケージを並べる見出しを、`package.json` の `crossbind.category` に指定します：ライブラリなら `geo`、`image`、`database`、`crypto`、`network`、`text`、`compression`、アプリの機能なら `system`、`links`、`webview`、アプリの配布なら `publishing`、`installers`、ツールなら `integrations`、`languages`、`sources` です。それ以外の値はその他に入ります。',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**コミュニティ**は、crossbind が公開していないすべてのパッケージに付きます。crossbind はそれらをレビューしません。',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**来歴**は、npm が来歴の証明を持つパッケージに付きます：CI ワークフローが公開リポジトリからビルドしたものです。CI から `npm publish --provenance` で公開するか、信頼できる公開元（trusted publisher）を通して公開すると付きます。',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**旧版向け**は、`crossbind` の範囲がサイトのバージョンもその先の安定版も含まないパッケージに付きます。',
 };

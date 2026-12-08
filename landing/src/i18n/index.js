@@ -245,7 +245,7 @@ const PROSE = new Set([
 ]);
 const AS_WRITTEN = new Set([
     'type', 'id', 'slug', 'path', 'href', 'section', 'code', 'file', 'tone', 'name', 'kind', 'sample', 'demo', 'native', 'nativeSource', 'usage',
-    'expected', 'init', 'version', 'license',
+    'expected', 'init', 'version', 'license', 'category', 'marks', 'range',
 ]);
 // A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's
 // day and links), whose words the page has already, and the page's blocks in another language (`blocksIn(lang)`).

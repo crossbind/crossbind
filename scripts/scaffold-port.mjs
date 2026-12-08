@@ -53,9 +53,10 @@ function rewritePackage(content, { name, license }) {
     if (pkg.name) pkg.name = pkg.name.replace('port-zlib', `port-${name}`);
     if ('version' in pkg) pkg.version = '0.1.0';
     if ('nativeVersion' in pkg) pkg.nativeVersion = 'TODO';
+    if (pkg.crossbind?.category) pkg.crossbind.category = 'TODO';
     if (pkg.license) pkg.license = license;
     if (pkg.description) pkg.description = pkg.description.replaceAll('zlib', name).replaceAll('Zlib', name);
-    if (pkg.homepage) pkg.homepage = pkg.homepage.replace('/ports/zlib', `/ports/${name}`);
+    if (pkg.homepage) pkg.homepage = pkg.homepage.replace('/extensions/zlib', `/extensions/${name}`);
     if (Array.isArray(pkg.keywords)) {
         pkg.keywords = [...new Set(pkg.keywords.filter((keyword) => !['zlib', 'libz'].includes(keyword)).concat(name))];
     }

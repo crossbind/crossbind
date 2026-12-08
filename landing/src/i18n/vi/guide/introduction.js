@@ -16,8 +16,8 @@ export default {
     'Libraries you do not have to build': 'Thư viện bạn không phải tự build',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 thư viện C và C++ được phát hành dưới dạng build sẵn là `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ và nhiều thư viện khác, build từ mã nguồn gốc ở các phiên bản được ghim. Cài biến thể cho nền tảng của bạn và import file header của nó; chỉ code của bạn, binding và bước link cuối cùng được biên dịch.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Port của crossbind](/guide/libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/ports/).',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Port của crossbind](/guide/libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Cùng cách import đó đến được hai registry: một crate Rust từ [crates.io](/guide/crates-io/) với `cargo:`, và một package C hoặc C++ từ [ConanCenter](/guide/conan/) với `conan:`.',
     'Where the output runs': 'Đầu ra chạy ở đâu',

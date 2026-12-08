@@ -3,7 +3,7 @@
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
     "description": "This package provides the precompiled geotiff library, built using crossbind, for easy integration into JavaScript, WebAssembly and React Native projects. Designed for working with GeoTIFF files, offering robust support for geospatial metadata handling, ensuring high performance and cross-platform compatibility. Ideal for use in web and mobile applications.",
-    "homepage": "https://crossbind.dev/ports/geotiff/",
+    "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "MIT",
@@ -16,6 +16,7 @@
         "gis",
         "geospatial",
         "crossbind",
+        "crossbind-extension",
         "crossbind-port",
         "webassembly",
         "wasm",
@@ -36,6 +37,7 @@
                 "notes": "Mixed X-style/MIT with public-domain parts; see LICENSE."
             }
         },
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "geo"
     }
 }

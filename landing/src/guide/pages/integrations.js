@@ -1,14 +1,12 @@
-import { AGENT_URL, DISCUSSIONS_URL, INTEGRATIONS_URL, LIBRARIES_URL } from '../data.js';
-import { guideHref } from '../guide/nav.js';
-import { fill } from '../i18n/index.js';
-import { PORTS } from '../ports/catalog.js';
+import { AGENT_URL, DISCUSSIONS_URL, LIBRARIES_URL } from '../../data.js';
+import { fill } from '../../i18n/index.js';
+import { PORTS } from '../../ports/catalog.js';
 
-// /integrations/: the tools crossbind works with, by kind, each with one line of what it does and a link to the guide
-// section that sets it up, as /extensions/ lists its extensions. Each line says what its guide section says: the test
-// checks every link against that page's headings. IntegrationsPage.jsx lays out the page's `groups`, translated with the
-// page; the blocks below are what search and llms.txt read.
+// /guide/integrations/: the tools crossbind works with, by kind, each with one line of what it does and a link to the
+// guide section that sets it up. Each line says what its guide section says: the test checks every link against that
+// page's headings. A guide page's href is written out here, as nav.js imports this page.
 
-const guide = (slug, anchor) => `${guideHref(slug)}#${anchor}`;
+const guide = (slug, anchor) => `/guide/${slug}/#${anchor}`;
 
 export const INTEGRATION_GROUPS = [
     {
@@ -161,15 +159,10 @@ export const INTEGRATION_GROUPS = [
 ];
 
 export default {
-    kind: 'integrations',
     slug: 'integrations',
     title: 'Integrations',
     description: 'The bundlers, mobile and desktop frameworks, runtimes and package registries crossbind works with, each opening its setup.',
     lede: 'The tools crossbind works with, from the bundler in your project to the registry your native code comes from.',
-    section: 'Integrations',
-    path: '/integrations',
-    href: INTEGRATIONS_URL,
-    groups: INTEGRATION_GROUPS,
     blocks: [
         ...INTEGRATION_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },

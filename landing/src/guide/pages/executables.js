@@ -1,4 +1,4 @@
-import { CREATE_COMMAND, LIBRARIES_URL, REPO_URL } from '../../data.js';
+import { CREATE_COMMAND, libraryHref, REPO_URL } from '../../data.js';
 import { fill } from '../../i18n/index.js';
 import { RELEASE } from '../../release.js';
 import { BIN_TARGET, publishedTarget, WASI_TOOL_PORTS } from '../../ports/catalog.js';
@@ -13,7 +13,7 @@ const commandsOf = (port) => (port.binCommands.length > MAX_LISTED_COMMANDS
     : port.binCommands.map((command) => `\`${command}\``).join(', '));
 
 const TOOL_ROWS = WASI_TOOL_PORTS.map((port) => [
-    fill('[{name}]({href})', { name: port.name, href: `${LIBRARIES_URL}${port.family}/` }),
+    fill('[{name}]({href})', { name: port.name, href: libraryHref(port.family) }),
     `\`${publishedTarget(port, BIN_TARGET).package}\``,
     commandsOf(port),
 ]);
@@ -110,7 +110,7 @@ wasmtime run --dir=. --env PROJ_DATA=dist/data/proj dist/proj-tool-wasi-wasm32-s
         },
         {
             type: 'p',
-            text: 'The command and its dependencies\' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ\'s page](/ports/proj/#wasi-program) has the whole program, and every library page ends with one like it.',
+            text: 'The command and its dependencies\' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ\'s page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.',
         },
         {
             type: 'p',

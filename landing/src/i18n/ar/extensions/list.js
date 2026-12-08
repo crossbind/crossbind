@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Arabic, keyed by its English: its rows and what search reads.
 export default {
     Extensions: 'الملحقات',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'كل ما يحتاج إليه تطبيق crossbind خارج صفحته: القوائم، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر. ويمكنك استبدال أي منها أو كتابة ملحقاتك الخاصة.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'كل ما يحتاج إليه تطبيق crossbind خارج صفحته: القوائم، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر. ويأتي معظمها مع كل تطبيق؛ ويمكنك إضافة البقية عند الحاجة.',
     Publishing: 'النشر',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'يرفع تطبيق iOS أو macOS إلى App Store Connect، من أجل TestFlight و App Review',
@@ -15,7 +11,6 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub',
     'Installers and updates': 'المثبِّتات والتحديثات',
-    'App host': 'مضيف التطبيق',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         'مضيف التطبيق، الذي يجعل المشروع تطبيقًا على macOS وLinux وWindows وiOS وAndroid',
     'A macOS disk image, which is also what Apple notarizes': 'صورة قرص لنظام macOS، وهي أيضًا ما تصدّق عليه Apple',
@@ -96,4 +91,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'يمكنك استبدال أي منها، أو استبعاد أحدها، أو كتابة ملحقك الخاص: ويوضح [الدليل](/guide/extensions/) الطريقة. ويحمل كل ملحق الكلمة المفتاحية [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) على npm، ومنها هذه الملحقات؛ ولا يراجع crossbind الملحقات التي ينشرها الآخرون.',
+    Shipping: 'التوزيع',
+    Tools: 'الأدوات',
+    Other: 'أخرى',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'مكتبات C و C++\u200e المبنية مسبقًا من crossbind وملحقاته: قوائم التطبيق، ومربعات الحوار، والمثبِّتات، والتحديثات، والرفع إلى المتاجر، والأدوات التي يُبنى بها المشروع.',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        'مكتبات C و C++\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع. وتأتي حزم crossbind نفسه أولًا تحت كل عنوان.',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'مكتبات C و C++\u200e مبنية مسبقًا، وما يحتاج إليه التطبيق خارج صفحته، وطريقة توزيعه، والأدوات التي يُبنى بها المشروع.',
+    Community: 'المجتمع',
+    'Published by someone other than crossbind, which does not review it':
+        'نشرها طرف غير crossbind، ولا يراجعها crossbind',
+    Provenance: 'إثبات المصدر',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'يحتفظ npm بشهادة إثبات المصدر: بناها سير عمل CI من مستودعها العام',
+    Outdated: 'غير محدَّث',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'نطاق crossbind فيها، {range}، لا يقبل هذا الإصدار من crossbind ولا الإصدار المستقر الذي يؤدي إليه',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        'ومن هذه المكتبات ما عدده {count} يطرح أيضًا أدوات سطر الأوامر الخاصة به كملفات تنفيذية في npm تعمل على wasmtime؛ والتفاصيل في [الملفات التنفيذية]({href}#tools).',
 };

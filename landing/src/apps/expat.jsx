@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The Expat apps on /ports/expat/. Each one drives landing/demos/lib-expat, whose index.html checks the
+// The Expat apps on /extensions/expat/. Each one drives landing/demos/lib-expat, whose index.html checks the
 // same calls against pyexpat and a host build of Expat 2.8.5 run on the same generated input.
 
 const size = (bytes, lang) => {

@@ -12,7 +12,7 @@
 #include "../support/app_text.h"
 #include "../support/pki.h"
 
-// The certificate studio on crossbind.dev/ports/openssl/: a key, then a self-signed certificate
+// The certificate studio on crossbind.dev/extensions/openssl/: a key, then a self-signed certificate
 // or a certificate signing request for it, and an inspector for whatever PEM is pasted in. Keys
 // are made and used inside the module; only what the page asks for comes back out.
 class CertStudio {

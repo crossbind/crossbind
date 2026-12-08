@@ -39,5 +39,5 @@ export default {
     Networking: '네트워킹',
     Text: '텍스트',
     Compression: '압축',
-    '[{title}](/ports/{family}/), with {library}': '[{title}](/ports/{family}/), {library} 사용',
+    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), {library} 사용',
 };

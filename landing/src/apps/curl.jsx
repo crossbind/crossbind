@@ -5,7 +5,7 @@ import { versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, Hint, Meta, Placeholder, Select, Stat } from './controls.jsx';
 
-// The curl apps on /ports/curl/. Each one drives landing/demos/lib-curl, whose index.html checks
+// The curl apps on /extensions/curl/. Each one drives landing/demos/lib-curl, whose index.html checks
 // libcurl's side of every app against the host's own libcurl, curl's lib1560 URL tests and Python.
 // None of them opens a connection: in a browser this port hands transfers to fetch, so the apps use
 // the parts of libcurl that need no network, beside the browser's own parsers.

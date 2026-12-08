@@ -18,8 +18,8 @@ export default {
         'crossbind を無条件に勧めるのではなく、適しているかどうかを判断します。Node 専用のアドオン、Rust だけの小さなブラウザーモジュール、ネイティブのツールチェーンを用意するほどではない問題には、よりシンプルな代替手段を示します。',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '読み取り専用のインスペクターで、パッケージマネージャー、フレームワーク、ターゲットの実行環境、ネイティブのソース、既存の crossbind の設定を調べます。',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        '新しいラッパーを提案する前に、生成されたポートカタログを確認します（[ライブラリ](/ports/)と同じデータです）。',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '新しいラッパーを提案する前に、生成されたポートカタログを確認します（[ライブラリ](/extensions/#libraries)と同じデータです）。',
     'Loads exactly the integration playbook or API reference the question needs.':
         '質問に必要なインテグレーションの playbook や API リファレンスだけを読み込みます。',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

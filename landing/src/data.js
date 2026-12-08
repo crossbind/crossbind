@@ -61,9 +61,11 @@ export const ISSUES_URL = `${REPO_URL}/issues`;
 export const REPORT_VULNERABILITY_URL = `${REPO_URL}/security/advisories/new`;
 export const SECURITY_POLICY_URL = `${REPO_URL}/security/policy`;
 export const AGENT_URL = '/agent/';
-export const LIBRARIES_URL = '/ports/';
-export const INTEGRATIONS_URL = '/integrations/';
 export const EXTENSIONS_URL = '/extensions/';
+// The Libraries heading of /extensions/, and each library's page under it.
+export const LIBRARIES_URL = `${EXTENSIONS_URL}#libraries`;
+export const libraryHref = (family) => `${EXTENSIONS_URL}${family}/`;
+export const INTEGRATIONS_URL = '/guide/integrations/';
 export const PACKAGES_URL = '/packages/';
 export const EXAMPLES_URL = '/examples/';
 export const PLAYGROUND_URL = '/playground/';
@@ -510,7 +512,7 @@ const showcaseRank = (family) => {
 export const SHOWCASE = [...PORTS]
     .sort((left, right) => showcaseRank(left.family) - showcaseRank(right.family))
     .map((port) => ({
-        family: port.family, name: port.name, desc: port.summary, tag: `${port.category} · ${port.nativeVersion}`, href: `/ports/${port.family}/`,
+        family: port.family, name: port.name, desc: port.summary, tag: `${port.category} · ${port.nativeVersion}`, href: libraryHref(port.family),
     }));
 
 export const SHOWCASE_COUNT = String(PORTS.length);

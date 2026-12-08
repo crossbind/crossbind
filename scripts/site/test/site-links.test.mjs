@@ -56,3 +56,26 @@ test('attribute entities are decoded in one pass, so an escaped entity is not de
     assert.equal(decode('&amp;quot;'), '&quot;');
     assert.equal(decode('&amp;#39;'), '&#39;');
 });
+
+// Cloudflare Pages counts every rule from the first splat or placeholder on as dynamic, takes 100 and drops the rest.
+const redirectFailures = (dist) => checkSite(dist).failures.filter((failure) => failure.startsWith('_redirects:') && /dynamic/.test(failure));
+
+test('an exact address after a splat is reported, since Cloudflare counts it as dynamic', (t) => {
+    const dist = site(t, {
+        'guide/index.html': page('en', ''),
+        _redirects: '/old/ /guide/ 301\n/older/* /guide/ 301\n/oldest/ /guide/ 301\n',
+    });
+    assert.deepEqual(redirectFailures(dist), [
+        '_redirects: /oldest/ comes after a rule with a splat or placeholder, so Cloudflare counts it as dynamic; move it above them',
+    ]);
+});
+
+test("more than Cloudflare's 100 dynamic rules is reported, since it drops the rest of the file", (t) => {
+    const splats = Array.from({ length: 101 }, (_, index) => `/old-${index}/* /guide/ 301`).join('\n');
+    const dist = site(t, { 'guide/index.html': page('en', ''), _redirects: `/old/ /guide/ 301\n${splats}\n` });
+    assert.deepEqual(redirectFailures(dist), [
+        "_redirects: 101 rules with a splat or placeholder, over Cloudflare's 100 dynamic rules: it drops the rest",
+    ]);
+    const fits = site(t, { 'guide/index.html': page('en', ''), _redirects: `/old/ /guide/ 301\n${splats.split('\n').slice(1).join('\n')}\n` });
+    assert.deepEqual(redirectFailures(fits), []);
+});

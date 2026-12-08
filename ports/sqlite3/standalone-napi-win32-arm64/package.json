@@ -2,7 +2,7 @@
     "name": "@crossbind/port-sqlite3-standalone-napi-win32-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
-    "homepage": "https://crossbind.dev/ports/sqlite3/",
+    "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND blessing AND LicenseRef-MinGW-w64-runtime AND MIT",
     "description": "Windows arm64 addon of @crossbind/port-sqlite3-standalone-napi, which npm installs on a matching machine.",

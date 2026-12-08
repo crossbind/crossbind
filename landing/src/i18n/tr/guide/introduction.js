@@ -20,8 +20,8 @@ export default {
         'Derlemeniz gerekmeyen kütüphaneler',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         "16 C ve C++ kütüphanesi `@crossbind/port-*` olarak hazır derlenmiş gelir: GDAL, OpenSSL, SQLite, GEOS, PROJ ve daha fazlası, sabitlenmiş sürümlerde upstream kaynaklarından derlenir. Platformunuzun varyantını kurun ve başlık dosyasını içe aktarın; derlenen yalnızca kendi kodunuz, binding'ler ve son bağlama adımıdır.",
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        'Tek bir `initNative()` içe aktardığınız her başlık dosyasını kapsar. Ayrıntılar [crossbind portları](/guide/libraries/) sayfasında; tüm kütüphaneler [Kütüphaneler](/ports/) altında listelenir.',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Tek bir `initNative()` içe aktardığınız her başlık dosyasını kapsar. Ayrıntılar [crossbind portları](/guide/libraries/) sayfasında; tüm kütüphaneler [Kütüphaneler](/extensions/#libraries) altında listelenir.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         "Aynı içe aktarma iki kayıt deposuna da uzanır: `cargo:` ile [crates.io](/guide/crates-io/) üzerinden bir Rust crate'i ve `conan:` ile [ConanCenter](/guide/conan/) üzerinden bir C ya da C++ paketi.",
     'Where the output runs':

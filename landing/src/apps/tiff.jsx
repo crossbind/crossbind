@@ -5,7 +5,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The tiff apps on /ports/tiff/. Each one drives landing/demos/lib-tiff, whose index.html checks the
+// The tiff apps on /extensions/tiff/. Each one drives landing/demos/lib-tiff, whose index.html checks the
 // same calls against numbers verified outside the port, on the same generated files: libtiff 4.7.1
 // built natively, tifffile with imagecodecs, Pillow and numpy.
 

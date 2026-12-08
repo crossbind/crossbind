@@ -10,7 +10,7 @@
 
 #include "../support/map_projection.h"
 
-// The Projection atlas on crossbind.dev/ports/proj/: any projected CRS drawn over the area it is
+// The Projection atlas on crossbind.dev/extensions/proj/: any projected CRS drawn over the area it is
 // defined for, as a graticule and Tissot's circles. The circles are equal on the ellipsoid, so the
 // shapes they take on the map show what the projection stretches, and proj_factors measures it.
 class ProjectionAtlas {

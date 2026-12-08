@@ -19,8 +19,8 @@ export default {
         'Решает, подходит ли crossbind, а не рекомендует его безоговорочно; называет более простые альтернативы для аддонов только под Node, небольших браузерных модулей только на Rust и задач, которые не оправдывают нативный тулчейн.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Изучает менеджер пакетов, фреймворк, целевую среду выполнения, нативные исходники и существующую конфигурацию crossbind с помощью инспектора, который ничего не меняет.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        'Проверяет сгенерированный каталог портов, прежде чем предлагать новую обёртку,\u00a0— это те же данные, что и в разделе [Библиотеки](/ports/).',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Проверяет сгенерированный каталог портов, прежде чем предлагать новую обёртку,\u00a0— это те же данные, что и в разделе [Библиотеки](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Загружает ровно тот плейбук интеграции или справочник API, который нужен для вопроса.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

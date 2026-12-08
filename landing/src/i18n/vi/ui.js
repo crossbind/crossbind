@@ -18,7 +18,6 @@ export default {
     Guide: 'Hướng dẫn',
     Tutorial: 'Hướng dẫn tương tác',
     Examples: 'Ví dụ',
-    Ecosystem: 'Hệ sinh thái',
     Libraries: 'Thư viện',
     Integrations: 'Tích hợp',
     Extensions: 'Extension',

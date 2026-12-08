@@ -6,7 +6,7 @@ import { licenseUrlOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, grouped, Hint, Meta, Placeholder, Select, Stat, Toggle } from './controls.jsx';
 
-// The GEOS apps on /ports/geos/. Each one drives landing/demos/lib-geos, whose index.html checks the
+// The GEOS apps on /extensions/geos/. Each one drives landing/demos/lib-geos, whose index.html checks the
 // same calls against values worked out with plain Python geometry and with the host's own GEOS.
 
 const SQUARE = 'POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))';

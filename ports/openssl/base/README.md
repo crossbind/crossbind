@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/openssl](https://crossbind.dev/ports/openssl/#apps)** run this package in your browser:
+Three apps on **[crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#apps)** run this package in your browser:
 
 - **Certificate studio.** An RSA, ECDSA, Ed25519 or post-quantum ML-DSA-65 key, a self-signed certificate or a certificate request for it, and any PEM read back the way `openssl x509 -text` prints it. From RFC 8032's first Ed25519 test key it makes, byte for byte, the certificate Python's `cryptography` and OpenSSL 3.6.2's `openssl req -x509` make from the same names, serial and dates: SHA-256 `72:F7:5A:B2:…:D2:7E:C7:E3`.
 - **TLS lab.** An OpenSSL client and server shake hands inside the tab over memory BIOs while the page lists every message. By default they agree on TLS 1.3, `TLS_AES_256_GCM_SHA384` and the hybrid post-quantum group `X25519MLKEM768`: a 1,216-byte key share out and 1,120 bytes back. With Encrypted Client Hello on, `secret.example` is in none of the bytes on the wire; one flipped bit ends the handshake with a `bad record mac` alert.
@@ -207,14 +207,14 @@ console.log(await cert.sha256()); // 68:2D:81:9E:75:7E:2C:15:C1:92:FB:84:3D:BE:A
 - `covers` is `X509_check_host`, the check a TLS client runs against the alternative names, wildcards included.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/openssl](https://crossbind.dev/ports/openssl/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#examples), next to the code shown there:
 
-- [Hash and HMAC](https://crossbind.dev/ports/openssl/#02-hashing): `EVP_Q_digest` with SHA-256, SHA3-256 and BLAKE2b-512, `EVP_DigestUpdate` for data that arrives in pieces, and `EVP_Q_mac` for HMAC. Every line is its standard's published test vector.
-- [Encrypt and authenticate with AES-256-GCM](https://crossbind.dev/ports/openssl/#03-aes-gcm): `EVP_CipherInit_ex2`, the tag through `EVP_CTRL_AEAD_GET_TAG` and `EVP_CTRL_AEAD_SET_TAG`, and a refused decryption when the associated data changes. WebCrypto decrypts what it writes.
-- [Generate a key, sign and verify](https://crossbind.dev/ports/openssl/#04-signing): `EVP_PKEY_Q_keygen`, `EVP_DigestSign` and `EVP_DigestVerify` with ECDSA P-256, Ed25519 and the post-quantum ML-DSA-65 of FIPS 204.
-- [Make a self-signed certificate for localhost](https://crossbind.dev/ports/openssl/#05-self-signed): `X509_sign` with a random serial and the `subjectAltName` browsers match, read back with the certificate example.
+- [Hash and HMAC](https://crossbind.dev/extensions/openssl/#02-hashing): `EVP_Q_digest` with SHA-256, SHA3-256 and BLAKE2b-512, `EVP_DigestUpdate` for data that arrives in pieces, and `EVP_Q_mac` for HMAC. Every line is its standard's published test vector.
+- [Encrypt and authenticate with AES-256-GCM](https://crossbind.dev/extensions/openssl/#03-aes-gcm): `EVP_CipherInit_ex2`, the tag through `EVP_CTRL_AEAD_GET_TAG` and `EVP_CTRL_AEAD_SET_TAG`, and a refused decryption when the associated data changes. WebCrypto decrypts what it writes.
+- [Generate a key, sign and verify](https://crossbind.dev/extensions/openssl/#04-signing): `EVP_PKEY_Q_keygen`, `EVP_DigestSign` and `EVP_DigestVerify` with ECDSA P-256, Ed25519 and the post-quantum ML-DSA-65 of FIPS 204.
+- [Make a self-signed certificate for localhost](https://crossbind.dev/extensions/openssl/#05-self-signed): `X509_sign` with a random serial and the `subjectAltName` browsers match, read back with the certificate example.
 
-Setup for every platform: [crossbind.dev/ports/openssl](https://crossbind.dev/ports/openssl/#install). The same page has [a command-line program](https://crossbind.dev/ports/openssl/#wasi-program) built with `crossbind build -p wasi -e wasi`: file digests in `sha256sum`'s format, a `sha256sum -c` style check and webhook HMACs.
+Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.dev/extensions/openssl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/openssl/#wasi-program) built with `crossbind build -p wasi -e wasi`: file digests in `sha256sum`'s format, a `sha256sum -c` style check and webhook HMACs.
 
 ## What this build includes
 - OpenSSL 4.0.2 as two static libraries, `libssl` and `libcrypto`, built with OpenSSL's own `Configure` and `no-apps no-docs no-tests no-shared`.

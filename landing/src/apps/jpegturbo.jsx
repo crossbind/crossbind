@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, Label, megabytes, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The libjpeg-turbo apps on /ports/jpegturbo/. Each one drives landing/demos/lib-jpegturbo, whose
+// The libjpeg-turbo apps on /extensions/jpegturbo/. Each one drives landing/demos/lib-jpegturbo, whose
 // index.html checks the same calls against files and numbers native libjpeg-turbo 3.2.0 (cjpeg,
 // djpeg, jpegtran) produced from the same generated pixels.
 

@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Chinese (Taiwan), keyed by its English: its rows and what search reads.
 export default {
     Extensions: '擴充功能',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'crossbind 應用程式在頁面之外需要的一切：選單、對話框、安裝程式、更新、上傳到商店。其中任何一個都可以替換，你也可以自己撰寫。',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'crossbind 應用程式在頁面之外需要的一切：選單、對話框、安裝程式、更新、上傳到商店。大部分會隨每個應用程式附帶；其餘的可以視需要加入。',
     Publishing: '發布',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         '把 iOS 或 macOS 應用程式上傳到 App Store Connect，用於 TestFlight 和 App Review',
@@ -14,7 +10,6 @@ export default {
         '透過 Partner Center 的送審 API，把 Windows 應用程式的 MSIX 套件和商店資訊頁送到 Microsoft Store',
     "Puts a desktop app's installers and update on a GitHub release": '把桌面應用程式的安裝程式和更新放到 GitHub release 上',
     'Installers and updates': '安裝程式與更新',
-    'App host': '應用程式宿主',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         '應用程式宿主，把專案變成 macOS、Linux、Windows、iOS 和 Android 應用程式',
     'A macOS disk image, which is also what Apple notarizes': 'macOS 磁碟映像，也是 Apple 公證的對象',
@@ -81,4 +76,23 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         '你可以替換其中任何一個、拿掉某一個，或自己撰寫：[指南](/guide/extensions/)說明了做法。每個擴充功能都帶有 npm 關鍵字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，這些也不例外；crossbind 不會審查其他人發布的擴充功能。',
+    Shipping: '分發',
+    Tools: '工具',
+    Other: '其他',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'crossbind 預編譯的 C 和 C++ 函式庫及其擴充功能：應用程式的選單、對話框、安裝程式、更新和上傳到商店，以及專案建置所用的工具。',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        '預編譯的 C 和 C++ 函式庫、應用程式在頁面之外需要的一切、應用程式的分發方式，以及專案建置所用的工具。每個標題下，crossbind 自己的套件排在前面。',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        '預編譯的 C 和 C++ 函式庫、應用程式在頁面之外需要的一切、應用程式的分發方式，以及專案建置所用的工具。',
+    Community: '社群',
+    'Published by someone other than crossbind, which does not review it': '由 crossbind 以外的人發布，crossbind 不會審查',
+    Provenance: '來源證明',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm 保有來源證明：由 CI 工作流程從其公開儲存庫建置',
+    Outdated: '已過時',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        '其 crossbind 版本範圍 {range} 既不包含目前的 crossbind 版本，也不包含它將通往的穩定版',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        '其中 {count} 個函式庫還以可在 wasmtime 上執行的 npm 執行檔形式提供命令列工具；請參閱[執行檔]({href}#tools)。',
 };

@@ -24,7 +24,8 @@
         "@crossbind/bridge-tools": "workspace:*"
     },
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "languages"
     },
     "keywords": [
         "crossbind-extension",

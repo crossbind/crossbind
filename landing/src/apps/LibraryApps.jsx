@@ -3,7 +3,7 @@ import { isLive, liveDemo, loadDemo } from '../live/runtime.js';
 import { megabytes } from './AppCard.jsx';
 import { LIBRARY_APPS } from './registry.jsx';
 
-// The live section of /ports/<family>/. Every app of one library shares a single WebAssembly
+// The live section of /extensions/<family>/. Every app of one library shares a single WebAssembly
 // module built from landing/demos/<demo>, so the first run on the page downloads it and every
 // other app reuses it. A library whose module was not built into the site shows no section.
 

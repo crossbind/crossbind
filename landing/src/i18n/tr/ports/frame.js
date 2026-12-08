@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Turkish, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`, tek ve çok iş parçacıklı',
@@ -90,8 +90,4 @@ export default {
         'Her biri sabitlenmiş upstream kaynağından derlenmiş ve {last} için yayımlanmış hazır C ve C++ kütüphaneleri.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'Her biri sabitlenmiş upstream kaynağından derlenmiş hazır C ve C++ kütüphaneleri.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        'Web, Node.js, iOS, Android ve WASI için önceden derlenmiş {libraries} C ve C++ kütüphanesi; ayrıca {tools} tanesinin komut satırı araçları npm programları olarak.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        '{count} tanesi komut satırı araçlarını da wasmtime üzerinde çalışan npm programları olarak getirir; bkz. [Programlar]({href}#tools).',
 };

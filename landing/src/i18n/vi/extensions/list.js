@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
     Extensions: 'Extension',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'Mọi thứ một ứng dụng crossbind cần ngoài trang của nó: menu, hộp thoại, trình cài đặt, bản cập nhật, tải lên cửa hàng. Bạn có thể thay bất kỳ extension nào hoặc tự viết extension của mình.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'Mọi thứ một ứng dụng crossbind cần ngoài trang của nó: menu, hộp thoại, trình cài đặt, bản cập nhật, tải lên cửa hàng. Phần lớn đi kèm mọi ứng dụng; phần còn lại thêm khi cần.',
     Publishing: 'Phát hành',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'Tải ứng dụng iOS hoặc macOS lên App Store Connect, cho TestFlight và App Review',
@@ -15,7 +11,6 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Đưa trình cài đặt và bản cập nhật của ứng dụng desktop lên một bản phát hành trên GitHub',
     'Installers and updates': 'Trình cài đặt và cập nhật',
-    'App host': 'App host',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         'App host, thứ biến một dự án thành ứng dụng cho macOS, Linux, Windows, iOS và Android',
     'A macOS disk image, which is also what Apple notarizes': 'Ảnh đĩa macOS, cũng là thứ Apple notarize',
@@ -98,4 +93,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'Bạn có thể thay bất kỳ extension nào ở đây, bỏ một extension hoặc tự viết extension của mình: [hướng dẫn](/guide/extensions/) chỉ cách làm. Mọi extension đều mang từ khóa npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), kể cả những extension này; crossbind không xét duyệt các extension do người khác phát hành.',
+    Shipping: 'Phân phối',
+    Tools: 'Công cụ',
+    Other: 'Khác',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'Các thư viện C và C++ build sẵn của crossbind cùng các extension của nó: menu, hộp thoại, trình cài đặt, bản cập nhật và tải lên cửa hàng của một ứng dụng, cùng các công cụ mà một dự án dùng để build.',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        'Thư viện C và C++ build sẵn, những gì ứng dụng cần ngoài trang của nó, cách nó được phân phối và các công cụ mà một dự án dùng để build. Dưới mỗi tiêu đề, package của chính crossbind đứng trước.',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'Thư viện C và C++ build sẵn, những gì ứng dụng cần ngoài trang của nó, cách nó được phân phối và các công cụ mà một dự án dùng để build.',
+    Community: 'Cộng đồng',
+    'Published by someone other than crossbind, which does not review it':
+        'Do người khác ngoài crossbind phát hành; crossbind không xét duyệt',
+    Provenance: 'Nguồn gốc',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm có chứng thực nguồn gốc (provenance): một workflow CI đã build nó từ repository công khai của nó',
+    Outdated: 'Lỗi thời',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'Khoảng phiên bản crossbind của nó, {range}, không nhận phiên bản crossbind này lẫn bản phát hành ổn định mà phiên bản này hướng tới',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        '{count} thư viện trong số này còn phát hành công cụ dòng lệnh dưới dạng file thực thi npm chạy trên wasmtime; xem [File thực thi]({href}#tools).',
 };

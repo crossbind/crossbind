@@ -1,6 +1,6 @@
 import TEMPLATE_MANIFEST from '../../../tooling/create-app/src/manifest.json' with { type: 'json' };
 import { APP_LIST } from '../apps/appList.js';
-import { REPO_URL } from '../data.js';
+import { libraryHref, REPO_URL } from '../data.js';
 import { fill, msg } from '../i18n/index.js';
 import { isLive } from '../live/runtime.js';
 import { CATEGORY_LABELS, PORTS } from '../ports/catalog.js';
@@ -22,7 +22,7 @@ export const groupApps = (apps) => Object.entries(CATEGORY_LABELS)
         apps: apps.filter((app) => portOf(app.family)?.category === category).map((app) => ({
             ...app,
             library: portOf(app.family).name,
-            href: `/ports/${app.family}/#${app.id}`,
+            href: `${libraryHref(app.family)}#${app.id}`,
         })),
     }))
     .filter((group) => group.apps.length > 0);
@@ -85,7 +85,7 @@ export default {
         // A library page's Markdown copy has no app sections, so the list links to the page itself.
         ...APP_GROUPS.flatMap((group) => [
             { type: 'h2', id: group.id, text: group.label },
-            { type: 'ul', items: group.apps.map(({ title, family, library }) => fill('[{title}](/ports/{family}/), with {library}', { title, family, library }, ['title'])) },
+            { type: 'ul', items: group.apps.map(({ title, family, library }) => fill('[{title}](/extensions/{family}/), with {library}', { title, family, library }, ['title'])) },
         ]),
     ],
 };

@@ -43,7 +43,7 @@ export default {
             items: [
                 'Decides whether crossbind is a good fit instead of recommending it unconditionally; it names simpler alternatives for Node-only addons, small Rust-only browser modules and problems that do not justify a native toolchain.',
                 'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.',
-                `Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).`,
+                `Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).`,
                 'Loads exactly the integration playbook or API reference the question needs.',
                 'Applies an idempotent change and validates it with the project\'s normal build and test commands when you ask for implementation.',
             ],

@@ -18,7 +18,6 @@ export default {
     Guide: '가이드',
     Tutorial: '자습서',
     Examples: '예시',
-    Ecosystem: '생태계',
     Libraries: '라이브러리',
     Integrations: '통합',
     Extensions: '확장',

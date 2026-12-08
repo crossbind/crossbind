@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Japanese, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`、シングルスレッドとマルチスレッド',
@@ -89,8 +89,4 @@ export default {
         'ビルド済みの C と C++ のライブラリ。それぞれ固定したアップストリームのソースからコンパイルし、{last} 向けにリリースしています。',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'ビルド済みの C と C++ のライブラリ。それぞれ固定したアップストリームのソースからコンパイルしています。',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        'Web、Node.js、iOS、Android、WASI 向けにビルド済みの {libraries} 個の C と C++ のライブラリと、そのうち {tools} 個のライブラリのコマンドラインツール（npm の実行可能ファイル）。',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        'そのうち {count} 個は、wasmtime で動く npm の実行可能ファイルとしてコマンドラインツールもリリースしています（[実行可能ファイル]({href}#tools)を参照）。',
 };

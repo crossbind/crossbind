@@ -35,8 +35,8 @@ export default {
     '2. Replace the packages': '2. パッケージを置き換える',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         '1.x のパッケージは Web、Android、iOS のバイナリをまとめて持っていました。2.x のライブラリはプラットフォームごとに分かれています：ブラウザー、Node.js、エッジ向けの `-wasm`、React Native 向けの `-android` と `-ios`、WASI 向けの `-wasi`。`crossbind add` は、メタパッケージ `@crossbind/port-gdal` を、ビルドする各プラットフォームのバリアントとともにインストールします。',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        '1.x の 11 個のライブラリ（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP、zlib）はすべて公開されており、新しいライブラリも加わっています。[ライブラリ](/ports/)に一覧があります。',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        '1.x の 11 個のライブラリ（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP、zlib）はすべて公開されており、新しいライブラリも加わっています。[ライブラリ](/extensions/#libraries)に一覧があります。',
     '3. Rename and update the config': '3. 設定の名前を変えて更新する',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '`cppjs.config.js` を `crossbind.config.js` にリネームします。`general`、`paths`、`ext`、`export` の形はそのままで、中身が 2 点変わります。',

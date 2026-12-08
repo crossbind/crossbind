@@ -32,8 +32,8 @@ export default {
     'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
         '你自己的函式庫也可以用同樣的方式發布：請參閱[發布套件](/guide/publishing/)。',
     'The catalog': '目錄',
-    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
-        '[目錄](/ports/)列出了每個函式庫及其上游版本和授權條款。每個函式庫的頁面都有適用於各平台的安裝指令；如果有的話，還有在瀏覽器中執行的即時應用程式、完整範例和命令列工具。',
+    "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[目錄](/extensions/#libraries)列出了每個函式庫及其上游版本和授權條款。每個函式庫的頁面都有適用於各平台的安裝指令；如果有的話，還有在瀏覽器中執行的即時應用程式、完整範例和命令列工具。',
     'Nothing to build': '不需要建置',
     'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
         '有兩類套件不需要 crossbind 建置。每個 port 都有一個適用於 Node.js 的 `-standalone-napi` 套件：npm 會為你的電腦安裝預編譯的附加元件，這個套件會匯出公開標頭檔中的所有函式、類別和常數（[Node.js](/guide/node/#addon)）。其中 {count} 個 port 另有 `-standalone-wasi` 套件，把上游命令列工具發布成在 wasmtime 上執行的 npm 指令（`gdalinfo-wasi`、`ogr2ogr-wasi`、`sqlite3-wasi`）（[執行檔](/guide/executables/#tools)）。兩者都附有 SBOM，以及涵蓋所有連結內容的 `license` 欄位。',

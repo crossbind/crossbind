@@ -1,0 +1,4 @@
+{
+    "_comment": "npm packages /extensions/ never lists, though they carry the keyword crossbind-extension and take crossbind as a peer: one name per package taken down for abuse, with the reason in the commit that adds it.",
+    "packages": []
+}

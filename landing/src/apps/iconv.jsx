@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, download, FileButton, grouped, Hint, Meta, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The iconv apps on /ports/iconv/. Each one drives landing/demos/lib-iconv, whose index.html checks the
+// The iconv apps on /extensions/iconv/. Each one drives landing/demos/lib-iconv, whose index.html checks the
 // same calls against CPython's codecs, the WHATWG Encoding Standard's indexes, RFC examples and
 // Unicode's mapping tables.
 

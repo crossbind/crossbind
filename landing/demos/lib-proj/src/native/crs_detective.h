@@ -15,7 +15,7 @@
 #include "../support/proj_context.h"
 #include "../support/proj_json.h"
 
-// The CRS detective on crossbind.dev/ports/proj/: paste a .prj, WKT, PROJJSON, a PROJ string or a
+// The CRS detective on crossbind.dev/extensions/proj/: paste a .prj, WKT, PROJJSON, a PROJ string or a
 // code, and see what PROJ's copy of the EPSG registry knows about it: the code it matches, where
 // it applies, its axes, the same CRS in other formats, and every operation PROJ knows to another
 // CRS, including the ones this build cannot run because their grid files are not shipped.

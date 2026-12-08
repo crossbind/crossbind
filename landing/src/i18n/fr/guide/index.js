@@ -14,6 +14,7 @@ import executables from './executables.js';
 import apps from './apps.js';
 import extensions from './extensions.js';
 import installers from './installers.js';
+import integrations from './integrations.js';
 import updates from './updates.js';
 import appStore from './app-store.js';
 import googlePlay from './google-play.js';
@@ -40,6 +41,7 @@ export { default as sections } from './sections.js';
 export default {
     '/guide/': introduction,
     '/guide/quick-start/': quickStart,
+    '/guide/integrations/': integrations,
     '/guide/bindings/': bindings,
     '/guide/rust/': rust,
     '/guide/libraries/': libraries,

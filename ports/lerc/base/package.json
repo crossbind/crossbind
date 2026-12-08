@@ -3,7 +3,7 @@
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
     "description": "This package provides the LERC (Limited Error Raster Compression) library compiled with crossbind, enabling seamless usage of LERC raster compression in JavaScript, WebAssembly and React Native projects.",
-    "homepage": "https://crossbind.dev/ports/lerc/",
+    "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "Apache-2.0",
@@ -15,6 +15,7 @@
         "libLerc",
         "raster-compression",
         "crossbind",
+        "crossbind-extension",
         "crossbind-port",
         "webassembly",
         "wasm",
@@ -34,6 +35,7 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "image"
     }
 }

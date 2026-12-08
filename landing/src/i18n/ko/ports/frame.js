@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Korean, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`, 싱글스레드와 멀티스레드',
@@ -90,8 +90,4 @@ export default {
         '각각 고정된 업스트림 소스에서 컴파일해 {last}용으로 배포하는 미리 빌드된 C와 C++ 라이브러리.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         '각각 고정된 업스트림 소스에서 컴파일한 미리 빌드된 C와 C++ 라이브러리.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        '웹, Node.js, iOS, Android, WASI용으로 미리 빌드된 C와 C++ 라이브러리 {libraries}개, 그리고 그중 {tools}개의 명령줄 도구를 npm 실행 파일로 제공합니다.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        '그중 {count}개는 wasmtime에서 실행되는 npm 실행 파일로 명령줄 도구도 배포합니다. [실행 파일]({href}#tools)을 참고하세요.',
 };

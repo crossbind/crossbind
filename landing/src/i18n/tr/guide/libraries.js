@@ -40,8 +40,8 @@ export default {
         'Kendi kütüphaneniz de aynı şekilde yayınlanabilir: [Paket yayınlama](/guide/publishing/) sayfasına bakın.',
     'The catalog':
         'Katalog',
-    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
-        '[Katalog](/ports/) her kütüphaneyi upstream sürümü ve lisansıyla listeler. Her kütüphanenin sayfasında her platform için kurulum komutları ve varsa tarayıcıda çalışan canlı uygulamalar, ayrıntılı örnekler ve komut satırı araçları bulunur.',
+    "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[Katalog](/extensions/#libraries) her kütüphaneyi upstream sürümü ve lisansıyla listeler. Her kütüphanenin sayfasında her platform için kurulum komutları ve varsa tarayıcıda çalışan canlı uygulamalar, ayrıntılı örnekler ve komut satırı araçları bulunur.',
     'Nothing to build':
         'Derlenecek bir şey yok',
     'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':

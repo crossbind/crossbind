@@ -18,7 +18,6 @@ export default {
     Guide: 'ガイド',
     Tutorial: 'チュートリアル',
     Examples: 'サンプル',
-    Ecosystem: 'エコシステム',
     Libraries: 'ライブラリ',
     Integrations: 'インテグレーション',
     Extensions: '拡張機能',

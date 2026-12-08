@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/gdal](https://crossbind.dev/ports/gdal/#apps)** run this package in your browser:
+Three apps on **[crossbind.dev/extensions/gdal](https://crossbind.dev/extensions/gdal/#apps)** run this package in your browser:
 
 - **Vector converter.** Opens twenty vector formats, from zipped Shapefiles and GeoPackages to Esri File Geodatabases, and writes seventeen of them in another coordinate system, filtered by a SQL condition. The sample, a GeoPackage of eight cities, the lines between some of them and two regions, comes out of every writer with the layers, feature counts and extents the host's own ogr2ogr 3.13.0 writes; as a zipped File Geodatabase it is 28 files.
 - **Terrain studio.** Hillshade, slope, aspect, roughness, TPI, contour lines and a viewshed on a generated 512 × 512 landscape of 30 m cells. It has 346 contour lines every 100 m, and from its centre, 10 m above the ground, 3,123 of its 262,144 cells are seen.
@@ -141,14 +141,14 @@ console.log(await converter.convert(cities, 'ESRI Shapefile', 'EPSG:32635', '/vs
 - When GDAL fails, the wrapper throws GDAL's last error message; for an unknown format JavaScript catches an error reading ``std::runtime_error: Unable to find driver `NoSuchFormat'.``, and for an unknown code `std::runtime_error: Failed to process SRS definition: EPSG:999999`.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/gdal](https://crossbind.dev/ports/gdal/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/gdal](https://crossbind.dev/extensions/gdal/#examples), next to the code shown there:
 
-- [Write a GeoTIFF and read its georeferencing back](https://crossbind.dev/ports/gdal/#02-raster-info): `GDALCreate`, `GDALSetGeoTransform` and `OSRImportFromEPSG`, then `GDALOpenEx`, `GDALGetGeoTransform`, `GDALGetSpatialRef` and the `gdalinfo` report from `GDALInfo`.
-- [Reproject a raster and write a Cloud-Optimized GeoTIFF](https://crossbind.dev/ports/gdal/#03-cog): `GDALWarp` into a virtual raster, then `GDALTranslate` with `-of COG`.
-- [Hillshade, slope and contour lines from an elevation model](https://crossbind.dev/ports/gdal/#04-terrain): `GDALDEMProcessing` and `GDALContourGenerateEx`.
-- [Read features and filter them by attribute and area](https://crossbind.dev/ports/gdal/#05-features): `OGR_L_SetAttributeFilter`, `OGR_L_SetSpatialFilterRect` and `OGR_L_GetNextFeature` over a CSV opened with open options.
+- [Write a GeoTIFF and read its georeferencing back](https://crossbind.dev/extensions/gdal/#02-raster-info): `GDALCreate`, `GDALSetGeoTransform` and `OSRImportFromEPSG`, then `GDALOpenEx`, `GDALGetGeoTransform`, `GDALGetSpatialRef` and the `gdalinfo` report from `GDALInfo`.
+- [Reproject a raster and write a Cloud-Optimized GeoTIFF](https://crossbind.dev/extensions/gdal/#03-cog): `GDALWarp` into a virtual raster, then `GDALTranslate` with `-of COG`.
+- [Hillshade, slope and contour lines from an elevation model](https://crossbind.dev/extensions/gdal/#04-terrain): `GDALDEMProcessing` and `GDALContourGenerateEx`.
+- [Read features and filter them by attribute and area](https://crossbind.dev/extensions/gdal/#05-features): `OGR_L_SetAttributeFilter`, `OGR_L_SetSpatialFilterRect` and `OGR_L_GetNextFeature` over a CSV opened with open options.
 
-Setup for every platform: [crossbind.dev/ports/gdal](https://crossbind.dev/ports/gdal/#install). The same page has [a command-line program](https://crossbind.dev/ports/gdal/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/gdal](https://crossbind.dev/extensions/gdal/#install). The same page has [a command-line program](https://crossbind.dev/extensions/gdal/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - GDAL 3.13.3 as one static library, `libgdal`, with its dependencies from their own crossbind packages: PROJ 9.9.0, GEOS 3.15.0, SQLite 3.53.4, SpatiaLite 5.1.0, libtiff 4.7.2, libgeotiff 1.7.4, libjpeg-turbo 3.2.0, libwebp 1.6.0, zstd 1.5.7, LERC 4.2.0, zlib 1.3.2, Expat 2.8.5, libiconv 1.19, curl 8.22.0 and OpenSSL 4.0.2.

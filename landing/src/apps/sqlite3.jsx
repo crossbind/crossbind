@@ -6,7 +6,7 @@ import { SITE_PAGES } from '../site-pages.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Stat } from './controls.jsx';
 
-// The SQLite apps on /ports/sqlite3/. Each one drives landing/demos/lib-sqlite3, whose index.html
+// The SQLite apps on /extensions/sqlite3/. Each one drives landing/demos/lib-sqlite3, whose index.html
 // checks the same calls against answers the host's own SQLite and plain Python computed from the
 // same inputs.
 

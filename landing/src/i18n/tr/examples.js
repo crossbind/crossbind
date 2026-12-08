@@ -39,5 +39,5 @@ export default {
     Networking: 'Ağ',
     Text: 'Metin',
     Compression: 'Sıkıştırma',
-    '[{title}](/ports/{family}/), with {library}': '[{title}](/ports/{family}/), {library} ile',
+    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), {library} ile',
 };

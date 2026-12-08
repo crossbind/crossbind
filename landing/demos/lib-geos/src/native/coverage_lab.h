@@ -8,7 +8,7 @@
 #include "../support/coverage_map.h"
 #include "../support/geos_session.h"
 
-// The Coverage simplifier on crossbind.dev/ports/geos/: a map of neighbouring regions simplified two
+// The Coverage simplifier on crossbind.dev/extensions/geos/: a map of neighbouring regions simplified two
 // ways at the same tolerance. One region at a time (GEOSTopologyPreserveSimplify_r on each), every
 // shared border is simplified twice, differently, and gaps and overlaps open between neighbours. As
 // one coverage (GEOSCoverageSimplifyVW_r), each border is simplified once and stays shared.

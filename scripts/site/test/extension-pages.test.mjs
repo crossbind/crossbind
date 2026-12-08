@@ -12,7 +12,12 @@ function treeOf(t, name, readme, manifest = {}, { isExtension = true } = {}) {
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(
         path.join(folder, 'package.json'),
-        JSON.stringify({ name: `@crossbind/extension-${name}`, homepage: `https://example.com/${name}`, ...manifest }),
+        JSON.stringify({
+            name: `@crossbind/extension-${name}`,
+            homepage: `https://example.com/${name}`,
+            crossbind: { category: 'system' },
+            ...manifest,
+        }),
     );
     fs.writeFileSync(path.join(folder, 'README.md'), readme);
     if (isExtension) fs.writeFileSync(path.join(folder, 'crossbind.extension.js'), 'export default {};\n');
@@ -31,6 +36,7 @@ test("an extension's page is its README: the line under its title, then its sect
             name: 'dialog',
             package: '@crossbind/extension-dialog',
             homepage: 'https://example.com/dialog',
+            category: 'system',
             lede: 'The dialogs.',
             blocks: [
                 { type: 'h2', id: 'use', text: 'Use' },
@@ -44,6 +50,18 @@ test("an extension's page is its README: the line under its title, then its sect
 test('a README that is not titled with its package, or has no line under its title, stops the build', (t) => {
     assert.throws(() => readExtensionPages(treeOf(t, 'menu', '# Menu\n\nThe menus.\n')), /opens with no # @crossbind\/extension-menu/);
     assert.throws(() => readExtensionPages(treeOf(t, 'power', '# @crossbind/extension-power\n\n## Use\n')), /has no line under its title/);
+});
+
+test('an extension that names no category of the list stops the build, naming the list', (t) => {
+    const readme = '# @crossbind/extension-share\n\nShares.\n';
+    assert.throws(
+        () => readExtensionPages(treeOf(t, 'share', readme, { crossbind: {} })),
+        /names null as its crossbind\.category, which is none of geo, .*, sources/,
+    );
+    assert.throws(
+        () => readExtensionPages(treeOf(t, 'share', readme, { crossbind: { category: 'social' } })),
+        /names "social" as its crossbind\.category/,
+    );
 });
 
 test('a private extension, which npm has not, has no page', (t) => {

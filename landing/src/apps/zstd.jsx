@@ -5,7 +5,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { Bars, counted, decimal, download, FileButton, grouped, Hint, Meta, Placeholder, PLAIN_CODE, SecondaryButton, Select, Stat, Toggle } from './controls.jsx';
 
-// The zstd apps on /ports/zstd/. Each one drives landing/demos/lib-zstd, whose index.html checks the
+// The zstd apps on /extensions/zstd/. Each one drives landing/demos/lib-zstd, whose index.html checks the
 // same calls against numbers computed with CPython and libzstd 1.5.7 on the same generated records.
 
 const DIRECTORY = '/memfs/zstdapps';

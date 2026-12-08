@@ -58,4 +58,15 @@ export default {
         '**Hãy bỏ extension vì những gì ứng dụng để lộ ra, không phải vì kích thước:** các extension mặc định thêm rất ít ([đã đo](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Một trang TypeScript** đọc kiểu của các extension mặc định bằng `/// <reference types="@crossbind/extension-app/app" />`, như cách nó đọc kiểu của `vite/client`, vì một plugin bundler ghép `crossbind/app` lại.',
+    'On the Extensions page': 'Trên trang Extension',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[Trang Extension](/extensions/) liệt kê mọi package mà npm tìm thấy theo từ khóa `crossbind-extension` và có phiên bản mới nhất nhận `crossbind` làm peer dependency, đúng như npm trả về khi site được build: tên, mô tả và repository của nó, không có gì từ README và không có gì từ code của nó. Đánh dấu deprecated trên npm sẽ gỡ nó khỏi trang.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Ghi tiêu đề mà nó thuộc về trong `package.json` của nó, ở `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` hoặc `compression` cho một thư viện, `system`, `links` hoặc `webview` cho việc ứng dụng làm, `publishing` hoặc `installers` cho cách ứng dụng được phân phối, `integrations`, `languages` hoặc `sources` cho một công cụ. Mọi giá trị khác nằm dưới Khác.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Cộng đồng** đánh dấu mọi package không do crossbind phát hành, mà crossbind không xét duyệt.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Nguồn gốc** đánh dấu package mà npm giữ chứng thực nguồn gốc (provenance): một workflow CI đã build nó từ repository công khai của nó. Phát hành từ CI bằng `npm publish --provenance`, hoặc qua một trusted publisher, sẽ cho nó chứng thực này.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Lỗi thời** đánh dấu package có khoảng `crossbind` không nhận phiên bản của site lẫn bản phát hành ổn định mà phiên bản đó hướng tới.',
 };

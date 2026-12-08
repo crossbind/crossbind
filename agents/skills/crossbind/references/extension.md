@@ -111,7 +111,10 @@ hook. What the host keeps for itself, [What the host keeps](../api/extensions.md
    `crossbind app dev`, on iOS in the Simulator and on Android in the emulator. crossbind's own extensions have their
    checks in `e2e/desktop-app/src/main.js`, as `checkClipboard`.
 8. **Publish.** `npm publish` with the package's license as its SPDX expression, the keyword `crossbind-extension`,
-   and `crossbind` as a peer dependency of the versions it was checked with.
+   `crossbind` as a peer dependency of the versions it was checked with, and `crossbind.category` naming the heading
+   crossbind.dev's Extensions page lists it under: `geo`, `image`, `database`, `crypto`, `network`, `text`,
+   `compression`, `system`, `links`, `webview`, `publishing`, `installers`, `integrations`, `languages` or `sources`.
+   Publish from CI with `npm publish --provenance`, or through a trusted publisher, for the page's Provenance mark.
 
 ## Review checklist
 

@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Indonesian, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`, single-thread dan multithread',
@@ -90,8 +90,4 @@ export default {
         'Pustaka (library) C dan C++ siap pakai, masing-masing dikompilasi dari kode sumber upstream dengan versi terkunci dan dirilis untuk {last}.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'Pustaka (library) C dan C++ siap pakai, masing-masing dikompilasi dari kode sumber upstream dengan versi terkunci.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        '{libraries} pustaka C dan C++ siap pakai untuk web, Node.js, iOS, Android, dan WASI, ditambah alat baris perintah dari {tools} di antaranya sebagai program npm.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        '{count} di antaranya juga merilis alat baris perintahnya sebagai program npm yang berjalan di wasmtime; lihat [Program native]({href}#tools).',
 };

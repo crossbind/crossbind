@@ -35,8 +35,8 @@ export default {
     '2. Replace the packages': '2. 替換套件',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         '1.x 的套件把 Web、Android 和 iOS 的二進位檔放在一起。2.x 的函式庫按平台拆分：`-wasm` 用於瀏覽器、Node.js 和邊緣環境，`-android` 和 `-ios` 用於 React Native，`-wasi` 用於 WASI。`crossbind add` 會安裝中繼套件 `@crossbind/port-gdal`，以及你建置的每個平台的變體。',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        '1.x 的全部十一個函式庫（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP 和 zlib）都已發布，另外還有新的函式庫；[函式庫](/ports/)頁面列出了它們。',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        '1.x 的全部十一個函式庫（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP 和 zlib）都已發布，另外還有新的函式庫；[函式庫](/extensions/#libraries)頁面列出了它們。',
     '3. Rename and update the config': '3. 重新命名並更新設定',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '把 `cppjs.config.js` 重新命名為 `crossbind.config.js`。`general`、`paths`、`ext` 和 `export` 維持原本的結構；內部有兩處變更。',

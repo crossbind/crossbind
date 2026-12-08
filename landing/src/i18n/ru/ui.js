@@ -18,7 +18,6 @@ export default {
     Guide: 'Руководство',
     Tutorial: 'Учебник',
     Examples: 'Примеры',
-    Ecosystem: 'Экосистема',
     Libraries: 'Библиотеки',
     Integrations: 'Интеграции',
     Extensions: 'Расширения',

@@ -13,7 +13,7 @@ export const REQUIRED_ROUTES = [
     '/',
     '/guide/',
     '/guide/quick-start/',
-    '/ports/',
+    '/extensions/',
     '/agent/',
     '/agent/prompt.md',
     '/api/init.md',
@@ -33,6 +33,10 @@ const HREF = /\b(?:href|src)="([^"]*)"/g;
 const ID = /\bid="([^"]+)"/g;
 const ANCHOR = /<a\b[^>]*>/g;
 const LANGUAGE = /<html\b[^>]*\blang="([^"]+)"/;
+// Cloudflare Pages counts every rule from the first with a splat or placeholder on as dynamic, takes this many of them
+// and drops the rest of the file.
+const DYNAMIC_REDIRECT_LIMIT = 100;
+const isDynamicRedirect = (from) => from.includes('*') || from.includes('/:');
 const attributeOf = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
 function walk(directory) {
@@ -126,6 +130,16 @@ export function checkSite(dist = DIST, { pageAnchors = new Map() } = {}) {
             .filter((line) => line && !line.startsWith('#'))
             .map((line) => line.split(/\s+/));
         const sources = new Set(rules.map(([from]) => from));
+        const firstDynamic = rules.findIndex(([from = '']) => isDynamicRedirect(from));
+        const counted = rules.slice(firstDynamic < 0 ? rules.length : firstDynamic);
+        for (const [from] of counted.filter(([from = '']) => !isDynamicRedirect(from)))
+            failures.push(
+                `_redirects: ${from} comes after a rule with a splat or placeholder, so Cloudflare counts it as dynamic; move it above them`,
+            );
+        if (counted.length > DYNAMIC_REDIRECT_LIMIT)
+            failures.push(
+                `_redirects: ${counted.length} rules with a splat or placeholder, over Cloudflare's ${DYNAMIC_REDIRECT_LIMIT} dynamic rules: it drops the rest`,
+            );
         for (const [from, to, status] of rules) {
             if (!from?.startsWith('/') || !to) failures.push(`_redirects: malformed rule "${from} ${to}"`);
             // A page of this site moves for good; a path handed to another origin may move again.

@@ -17,6 +17,7 @@ import {
     rememberingRegistryClient,
     renderCatalogModule,
 } from './build-ports-catalog.mjs';
+import { buildCommunityCatalog, renderCommunityModule } from './build-community-catalog.mjs';
 import { readExtensionPages, renderExtensionPagesModule } from './build-extension-pages.mjs';
 import { buildExtensionsCatalog, renderExtensionsModule } from './build-extensions-catalog.mjs';
 import { buildPackagesCatalog, renderPackagesModule } from './build-packages-catalog.mjs';
@@ -136,6 +137,7 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
     const catalog = await buildPortsCatalog({ distTag: snapshot.distTag, fixture: fixture ?? undefined, registry, log });
     const extensions = await buildExtensionsCatalog({ distTag: snapshot.distTag, fixture: fixture ?? undefined, registry, log });
     const packages = await buildPackagesCatalog({ distTag: snapshot.distTag, fixture: fixture ?? undefined, registry, log });
+    const community = await buildCommunityCatalog({ siteVersion: snapshot.version, fixture: fixture ?? undefined, log });
 
     const buildToken = crypto.randomUUID();
     fs.mkdirSync(outDir, { recursive: true });
@@ -162,6 +164,7 @@ export async function prepareSite({ channel, outDir, env = process.env }) {
     fs.writeFileSync(path.join(outDir, 'extensions-catalog.js'), renderExtensionsModule(extensions));
     fs.writeFileSync(path.join(outDir, 'packages-catalog.js'), renderPackagesModule(packages));
     fs.writeFileSync(path.join(outDir, 'extension-pages.js'), renderExtensionPagesModule(readExtensionPages()));
+    fs.writeFileSync(path.join(outDir, 'community-catalog.js'), renderCommunityModule(community));
     // Live demos are built separately (build-example-demos.mjs); the page shows the ones present.
     const manifestFile = path.join(DEMOS_ROOT, MANIFEST_NAME);
     const demos = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, 'utf8')) : { builtAt: null, distTag: null, demos: [] };

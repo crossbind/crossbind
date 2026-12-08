@@ -7,7 +7,7 @@
       "summary": "HTTP, HTTPS and file-transfer client library",
       "nativeVersion": "8.23.0",
       "license": "curl",
-      "homepage": "https://crossbind.dev/ports/curl/",
+      "homepage": "https://crossbind.dev/extensions/curl/",
       "targets": [
         "wasm",
         "android",
@@ -30,7 +30,7 @@
       "summary": "Streaming XML parser",
       "nativeVersion": "2.11.0",
       "license": "MIT",
-      "homepage": "https://crossbind.dev/ports/expat/",
+      "homepage": "https://crossbind.dev/extensions/expat/",
       "targets": [
         "wasm",
         "android",
@@ -53,7 +53,7 @@
       "summary": "Raster and vector geospatial data processing",
       "nativeVersion": "3.13.3",
       "license": "MIT",
-      "homepage": "https://crossbind.dev/ports/gdal/",
+      "homepage": "https://crossbind.dev/extensions/gdal/",
       "targets": [
         "wasm",
         "android",
@@ -104,7 +104,7 @@
       "summary": "Geometry predicates and spatial operations",
       "nativeVersion": "3.15.1",
       "license": "LGPL-2.1-only",
-      "homepage": "https://crossbind.dev/ports/geos/",
+      "homepage": "https://crossbind.dev/extensions/geos/",
       "targets": [
         "wasm",
         "android",
@@ -127,7 +127,7 @@
       "summary": "GeoTIFF metadata and coordinate-system support",
       "nativeVersion": "1.7.4",
       "license": "MIT",
-      "homepage": "https://crossbind.dev/ports/geotiff/",
+      "homepage": "https://crossbind.dev/extensions/geotiff/",
       "targets": [
         "wasm",
         "android",
@@ -152,7 +152,7 @@
       "summary": "Character-set conversion",
       "nativeVersion": "1.19.1",
       "license": "LGPL-2.1-or-later",
-      "homepage": "https://crossbind.dev/ports/iconv/",
+      "homepage": "https://crossbind.dev/extensions/iconv/",
       "targets": [
         "wasm",
         "android",
@@ -172,7 +172,7 @@
       "summary": "JPEG image codec",
       "nativeVersion": "3.2.1",
       "license": "IJG AND BSD-3-Clause AND Zlib",
-      "homepage": "https://crossbind.dev/ports/jpegturbo/",
+      "homepage": "https://crossbind.dev/extensions/jpegturbo/",
       "targets": [
         "wasm",
         "android",
@@ -197,7 +197,7 @@
       "summary": "Limited-error raster compression",
       "nativeVersion": "4.3.0",
       "license": "Apache-2.0",
-      "homepage": "https://crossbind.dev/ports/lerc/",
+      "homepage": "https://crossbind.dev/extensions/lerc/",
       "targets": [
         "wasm",
         "android",
@@ -217,7 +217,7 @@
       "summary": "TLS and cryptographic primitives",
       "nativeVersion": "4.1.1",
       "license": "Apache-2.0",
-      "homepage": "https://crossbind.dev/ports/openssl/",
+      "homepage": "https://crossbind.dev/extensions/openssl/",
       "targets": [
         "wasm",
         "android",
@@ -240,7 +240,7 @@
       "summary": "Coordinate reference-system transformations",
       "nativeVersion": "9.9.0",
       "license": "MIT",
-      "homepage": "https://crossbind.dev/ports/proj/",
+      "homepage": "https://crossbind.dev/extensions/proj/",
       "targets": [
         "wasm",
         "android",
@@ -268,7 +268,7 @@
       "summary": "Spatial SQL extension for SQLite",
       "nativeVersion": "5.1.0",
       "license": "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
-      "homepage": "https://crossbind.dev/ports/spatialite/",
+      "homepage": "https://crossbind.dev/extensions/spatialite/",
       "targets": [
         "wasm",
         "android",
@@ -288,7 +288,7 @@
       "summary": "Embedded relational database",
       "nativeVersion": "3.54.1",
       "license": "blessing",
-      "homepage": "https://crossbind.dev/ports/sqlite3/",
+      "homepage": "https://crossbind.dev/extensions/sqlite3/",
       "targets": [
         "wasm",
         "android",
@@ -311,7 +311,7 @@
       "summary": "TIFF image reader and writer",
       "nativeVersion": "4.7.2",
       "license": "libtiff",
-      "homepage": "https://crossbind.dev/ports/tiff/",
+      "homepage": "https://crossbind.dev/extensions/tiff/",
       "targets": [
         "wasm",
         "android",
@@ -351,7 +351,7 @@
       "summary": "WebP image codec",
       "nativeVersion": "1.6.0",
       "license": "BSD-3-Clause",
-      "homepage": "https://crossbind.dev/ports/webp/",
+      "homepage": "https://crossbind.dev/extensions/webp/",
       "targets": [
         "wasm",
         "android",
@@ -376,7 +376,7 @@
       "summary": "DEFLATE compression",
       "nativeVersion": "1.4",
       "license": "Zlib",
-      "homepage": "https://crossbind.dev/ports/zlib/",
+      "homepage": "https://crossbind.dev/extensions/zlib/",
       "targets": [
         "wasm",
         "android",
@@ -396,7 +396,7 @@
       "summary": "Zstandard compression",
       "nativeVersion": "1.6.0",
       "license": "BSD-3-Clause OR GPL-2.0-only",
-      "homepage": "https://crossbind.dev/ports/zstd/",
+      "homepage": "https://crossbind.dev/extensions/zstd/",
       "targets": [
         "wasm",
         "android",

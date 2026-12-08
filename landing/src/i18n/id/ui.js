@@ -18,7 +18,6 @@ export default {
     Guide: 'Panduan',
     Tutorial: 'Tutorial',
     Examples: 'Contoh',
-    Ecosystem: 'Ekosistem',
     Libraries: 'Pustaka',
     Integrations: 'Integrasi',
     Extensions: 'Ekstensi',

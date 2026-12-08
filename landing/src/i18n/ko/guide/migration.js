@@ -35,8 +35,8 @@ export default {
     '2. Replace the packages': '2. 패키지 교체하기',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         '1.x 패키지는 웹, Android, iOS 바이너리를 함께 담았습니다. 2.x 라이브러리는 플랫폼별로 나뉩니다. 브라우저, Node.js, 엣지용 `-wasm`, React Native용 `-android`와 `-ios`, WASI용 `-wasi`입니다. `crossbind add`는 메타 패키지 `@crossbind/port-gdal`을 빌드하는 각 플랫폼의 변형과 함께 설치합니다.',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        '1.x 라이브러리 11개(expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, zlib)가 모두 게시되어 있고, 새 라이브러리도 함께 있습니다. [라이브러리](/ports/)에 나와 있습니다.',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        '1.x 라이브러리 11개(expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, zlib)가 모두 게시되어 있고, 새 라이브러리도 함께 있습니다. [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     '3. Rename and update the config': '3. 설정 이름 바꾸고 업데이트하기',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '`cppjs.config.js`의 이름을 `crossbind.config.js`로 바꿉니다. `general`, `paths`, `ext`, `export`는 형태가 그대로이고, 안에서 두 가지가 바뀝니다.',

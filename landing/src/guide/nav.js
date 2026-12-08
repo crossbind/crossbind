@@ -18,6 +18,7 @@ import filesystem from './pages/filesystem.js';
 import githubReleases from './pages/github-releases.js';
 import googlePlay from './pages/google-play.js';
 import installers from './pages/installers.js';
+import integrations from './pages/integrations.js';
 import introduction from './pages/introduction.js';
 import libraries from './pages/libraries.js';
 import migration from './pages/migration.js';
@@ -49,7 +50,7 @@ export const guideHref = (slug = '') => (slug ? `${GUIDE_BASE}/${slug}/` : `${GU
 
 // A section's links are sidebar entries for pages that live outside /guide/.
 const SECTIONS = [
-    { label: 'Get started', pages: [introduction, quickStart], links: [{ title: 'Agent setup', href: AGENT_URL }] },
+    { label: 'Get started', pages: [introduction, quickStart, integrations], links: [{ title: 'Agent setup', href: AGENT_URL }] },
     { label: 'Native code', pages: [bindings, rust, libraries, cratesIo, conan] },
     { label: 'Platforms', pages: [browser, node, edge, electron, reactNative, executables] },
     { label: 'Apps', pages: [apps, extensions] },

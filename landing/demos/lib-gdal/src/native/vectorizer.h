@@ -20,7 +20,7 @@
 #include <string>
 #include <vector>
 
-// Pixels to polygons on crossbind.dev/ports/gdal/: a painted mask traced into polygons, holes
+// Pixels to polygons on crossbind.dev/extensions/gdal/: a painted mask traced into polygons, holes
 // included, by GDALPolygonize, after GDALSieveFilter has removed specks, then simplified and saved
 // as a vector file.
 class Vectorizer {

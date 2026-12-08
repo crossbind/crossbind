@@ -65,7 +65,7 @@ function portCatalog() {
         return {
             name,
             npm: pkg.name,
-            category: curated[name].category,
+            category: pkg.crossbind?.category ?? null,
             summary: curated[name].summary,
             nativeVersion: pkg.nativeVersion ?? null,
             license: pkg.crossbind?.upstream?.license?.declared ?? pkg.license ?? null,

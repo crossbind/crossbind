@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/jpegturbo](https://crossbind.dev/ports/jpegturbo/#apps)** run this package in your browser, on the same generated pictures every time:
+Three apps on **[crossbind.dev/extensions/jpegturbo](https://crossbind.dev/extensions/jpegturbo/#apps)** run this package in your browser, on the same generated pictures every time:
 
 - **Privacy check.** Shows what a photo's metadata reveals, such as its GPS position, the camera's serial number and a preview image stored in its EXIF block, then writes a copy without it. The image is copied coefficient by coefficient, not re-encoded: the sample goes from 123,613 B to 106,361 B, and 0 of its 2,880,000 decoded samples change.
 - **Encoder lab.** Quality, chroma subsampling, progressive scans, optimised Huffman tables and arithmetic coding on one 960×640 picture, with the bytes and PSNR of each next to what the browser's own `canvas.toBlob` makes. At quality 75 with the standard Huffman tables, the sample is 59,481 B at 31.40 dB with 4:2:0 subsampling and 74,930 B at 36.06 dB with 4:4:4.
@@ -156,14 +156,14 @@ for (const [quality, subsampling] of [[90, 444], [90, 420], [50, 420]]) {
 - For files, pass paths instead of bytes: mount the file into the module's filesystem (`autoMountFiles`) and read it in C++ with `fopen`. The apps above work that way.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/jpegturbo](https://crossbind.dev/ports/jpegturbo/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/jpegturbo](https://crossbind.dev/extensions/jpegturbo/#examples), next to the code shown there:
 
-- [Decode a JPEG and read its header](https://crossbind.dev/ports/jpegturbo/#02-decode): `jpeg_mem_src`, `jpeg_read_header` and `jpeg_read_scanlines` to RGBA, and the error a file that is not a JPEG raises.
-- [Decode straight to a thumbnail](https://crossbind.dev/ports/jpegturbo/#03-thumbnail): `scale_num` and `scale_denom`, with `jpeg_calc_output_dimensions` for the size before decoding.
-- [Make a JPEG smaller without re-encoding it](https://crossbind.dev/ports/jpegturbo/#04-transcode): `jpeg_read_coefficients` and `jpeg_write_coefficients` with optimised or progressive Huffman coding, byte for byte what `jpegtran -copy all` writes.
-- [Read and write EXIF and comments](https://crossbind.dev/ports/jpegturbo/#05-markers): `jpeg_save_markers` and `jpeg_write_marker`.
+- [Decode a JPEG and read its header](https://crossbind.dev/extensions/jpegturbo/#02-decode): `jpeg_mem_src`, `jpeg_read_header` and `jpeg_read_scanlines` to RGBA, and the error a file that is not a JPEG raises.
+- [Decode straight to a thumbnail](https://crossbind.dev/extensions/jpegturbo/#03-thumbnail): `scale_num` and `scale_denom`, with `jpeg_calc_output_dimensions` for the size before decoding.
+- [Make a JPEG smaller without re-encoding it](https://crossbind.dev/extensions/jpegturbo/#04-transcode): `jpeg_read_coefficients` and `jpeg_write_coefficients` with optimised or progressive Huffman coding, byte for byte what `jpegtran -copy all` writes.
+- [Read and write EXIF and comments](https://crossbind.dev/extensions/jpegturbo/#05-markers): `jpeg_save_markers` and `jpeg_write_marker`.
 
-Setup for every platform: [crossbind.dev/ports/jpegturbo](https://crossbind.dev/ports/jpegturbo/#install). The same page has [a command-line program](https://crossbind.dev/ports/jpegturbo/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/jpegturbo](https://crossbind.dev/extensions/jpegturbo/#install). The same page has [a command-line program](https://crossbind.dev/extensions/jpegturbo/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - libjpeg-turbo 3.2.1's libjpeg API (`jpeglib.h`) and TurboJPEG API (`turbojpeg.h`): static `libjpeg.a` and `libturbojpeg.a` for WebAssembly, WASI, iOS, macOS, Linux and Windows, and shared `libjpeg.so` and `libturbojpeg.so` for Android.

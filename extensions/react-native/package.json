@@ -8,7 +8,8 @@
     "main": "js/index.js",
     "type": "module",
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "integrations"
     },
     "codegenConfig": {
         "name": "RNCrossbindSpec",

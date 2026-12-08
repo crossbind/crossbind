@@ -9,12 +9,12 @@
     {
       "source": "docs/playbooks/new-port.md",
       "output": "port.md",
-      "sha256": "5ae73d00c0de9e33438ae43277cdc696bec84dfeef53b93021097c0639f26e77"
+      "sha256": "788509af5caa6c29b9ae7d942ed71d316684801fbbd36c22c1bdc46a5ecae3fb"
     },
     {
       "source": "docs/playbooks/new-extension.md",
       "output": "extension.md",
-      "sha256": "fc0892695e9f3cc90ffee8f55f796e5f24e924c36d6c1342df7d37a6c88b4b2a"
+      "sha256": "96f4a5195f40c39f8b721c92733fdaa9b5f0fa15679a5d4b071ded561254bae4"
     },
     {
       "source": "docs/api/README.md",
@@ -184,7 +184,7 @@
     {
       "source": "ports/catalog.json + ports/*/package.json",
       "output": "ports.json",
-      "sha256": "be668d918c79ecea27ec602b650bc0ed8a14527dc7251ff040104f25ab969b8d"
+      "sha256": "7894e0f72d1ec8921c49581eed8d83f551d88880d0afecf4fd4592cc862485da"
     }
   ]
 }

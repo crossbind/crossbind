@@ -16,8 +16,8 @@ export default {
     'Libraries you do not have to build': 'Pustaka yang tidak perlu Anda bangun',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 pustaka C dan C++ dirilis dalam bentuk siap pakai sebagai `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ, dan lainnya, yang dibangun dari sumber upstream dengan versi terkunci. Instal varian untuk platform Anda, lalu impor file header pustaka tersebut; hanya kode Anda sendiri dan binding yang dikompilasi, sebelum penautan akhir.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Port crossbind](/guide/libraries/); setiap pustaka tercantum di [Pustaka](/ports/).',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Port crossbind](/guide/libraries/); setiap pustaka tercantum di [Pustaka](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Impor yang sama menjangkau dua registri: crate Rust dari [crates.io](/guide/crates-io/) dengan `cargo:`, dan paket (package) C atau C++ dari [ConanCenter](/guide/conan/) dengan `conan:`.',
     'Where the output runs': 'Tempat hasil build berjalan',

@@ -949,7 +949,7 @@ button {
     top: 12px;
 }
 
-/* Libraries (/ports/) and its detail pages, and Examples: full-width pages of their own. Grids and
+/* Extensions (/extensions/), its libraries' pages, and Examples: full-width pages of their own. Grids and
    breakpoints live here for the same reason as the guide's. */
 /* One library per row: name, what it does, version and license, under one heading row that labels
    the last two columns. Up to 900px the name and version share the first line and the rest follow
@@ -963,7 +963,8 @@ button {
     align-items: baseline;
 }
 
-.lib-group-head h2 {
+.lib-group-head h2,
+.lib-group-head h3 {
     grid-column: 1 / 3;
 }
 
@@ -1118,10 +1119,32 @@ button {
     }
 }
 
-/* /extensions/ and /integrations/ have the rows of /ports/ with a name and what it is alone. */
+/* An extension's row on /extensions/ has a name and what it is alone, as a community package's does, whose marks and
+   repository link follow its line. Its name's link covers the row; the repository's sits above it. */
 .lib-row.summary-row {
     grid-template-columns: 160px minmax(0, 1fr);
     grid-template-areas: 'name summary';
+}
+
+.lib-row.community-row {
+    position: relative;
+}
+
+.community-links {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-inline-start: 8px;
+}
+
+.community-mark {
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: help;
 }
 
 @media (max-width: 900px) {

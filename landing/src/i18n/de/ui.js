@@ -18,7 +18,6 @@ export default {
     Guide: 'Leitfaden',
     Tutorial: 'Tutorial',
     Examples: 'Beispiele',
-    Ecosystem: 'Ökosystem',
     Libraries: 'Bibliotheken',
     Integrations: 'Integrationen',
     Extensions: 'Erweiterungen',

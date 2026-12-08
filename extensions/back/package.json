@@ -20,7 +20,8 @@
         "page.js"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "system"
     },
     "peerDependencies": {
         "crossbind": "workspace:^"

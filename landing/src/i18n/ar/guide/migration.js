@@ -36,8 +36,8 @@ export default {
     '2. Replace the packages': '2. استبدال الحزم',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         'كانت حزمة 1.x تحمل الملفات الثنائية للويب و Android و iOS معًا. أما مكتبة 2.x فمقسّمة حسب المنصة: `-wasm` للمتصفح و Node.js و edge، و `-android` و `-ios` لـ React Native، و `-wasi` لـ WASI. ويثبّت `crossbind add` الحزمة الوصفية، `@crossbind/port-gdal`، مع متغيّر كل منصة تبنيها.',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        'نُشرت مكتبات \u200e1.x الإحدى عشرة كلها (expat و GDAL و GEOS و GeoTIFF و iconv و PROJ و SpatiaLite و SQLite3 و libTIFF و WebP و zlib)، ومعها مكتبات جديدة؛ وتسردها صفحة [المكتبات](/ports/).',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        'نُشرت مكتبات \u200e1.x الإحدى عشرة كلها (expat و GDAL و GEOS و GeoTIFF و iconv و PROJ و SpatiaLite و SQLite3 و libTIFF و WebP و zlib)، ومعها مكتبات جديدة؛ وتسردها صفحة [المكتبات](/extensions/#libraries).',
     '3. Rename and update the config': '3. إعادة تسمية الإعدادات وتحديثها',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'أعد تسمية `cppjs.config.js` إلى `crossbind.config.js`. تحتفظ `general` و `paths` و `ext` و `export` بشكلها؛ ويتغيّر في الداخل أمران.',

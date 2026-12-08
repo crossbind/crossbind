@@ -1,11 +1,12 @@
 # 301s for the old Docusaurus site (deleted from the repository; its routes were /docs/<file>).
 # Each old page goes to the page that now carries the same content; nothing goes to the home
 # page, nothing chains into another rule. scripts/site/check-site-links.mjs verifies targets.
-# More specific rules come first: Cloudflare Pages applies the first match.
+# More specific rules come first: Cloudflare Pages applies the first match. Every exact address comes before the
+# first rule with a splat or placeholder: Cloudflare counts each rule from that one on against its 100 dynamic rules
+# and drops the rest of the file (wrangler pages dev warns of it). No exact address below was one a splat matched.
 
 # Getting started
 /docs/guide/getting-started/introduction /guide/ 301
-/docs/guide/getting-started/* /guide/quick-start/ 301
 
 # Integrations: bundlers and runtimes
 /docs/guide/integrate-into-existing-project/react-native /guide/react-native/ 301
@@ -17,61 +18,116 @@
 /docs/guide/integrate-into-existing-project/rspack /guide/bundler-plugins/ 301
 /docs/guide/integrate-into-existing-project/rollup /guide/bundler-plugins/ 301
 /docs/guide/integrate-into-existing-project/create-react-app /guide/bundler-plugins/ 301
-/docs/guide/integrate-into-existing-project/* /guide/browser/ 301
 
 # Feature guides
 /docs/guide/features/assets /guide/assets/ 301
 /docs/guide/features/calling-cpp-from-javascript /guide/bindings/ 301
 /docs/guide/features/packages /guide/libraries/ 301
-/guide/packages/* /guide/libraries/ 301
 /docs/guide/features/plugins /guide/bundler-plugins/ 301
 /docs/guide/features/rust /guide/rust/ 301
 /docs/guide/features/wasi /guide/executables/ 301
 /docs/guide/features/monorepo /guide/configuration/ 301
 /docs/guide/troubleshooting /guide/troubleshooting/ 301
-/docs/guide/* /guide/ 301
 
 # API reference
-/docs/api/cpp-bindings/* /guide/bindings/ 301
-/docs/api/cli/* /guide/cli/ 301
 /docs/api/configuration/threading /guide/threading/ 301
-/docs/api/configuration/* /guide/configuration/ 301
 /docs/api/javascript/filesystem /guide/filesystem/ 301
-/docs/api/* /guide/runtime-api/ 301
 
 # Packages: the showcase and the per-library pages
-/docs/package/package/showcase /ports/ 301
-/docs/package/package/cppjs-package-curl /ports/curl/ 301
-/docs/package/package/cppjs-package-expat /ports/expat/ 301
-/docs/package/package/cppjs-package-gdal /ports/gdal/ 301
-/docs/package/package/cppjs-package-geos /ports/geos/ 301
-/docs/package/package/cppjs-package-geotiff /ports/geotiff/ 301
-/docs/package/package/cppjs-package-iconv /ports/iconv/ 301
-/docs/package/package/cppjs-package-jpegturbo /ports/jpegturbo/ 301
-/docs/package/package/cppjs-package-lerc /ports/lerc/ 301
-/docs/package/package/cppjs-package-openssl /ports/openssl/ 301
-/docs/package/package/cppjs-package-proj /ports/proj/ 301
-/docs/package/package/cppjs-package-spatialite /ports/spatialite/ 301
-/docs/package/package/cppjs-package-sqlite3 /ports/sqlite3/ 301
-/docs/package/package/cppjs-package-tiff /ports/tiff/ 301
-/docs/package/package/cppjs-package-webp /ports/webp/ 301
-/docs/package/package/cppjs-package-zlib /ports/zlib/ 301
-/docs/package/package/cppjs-package-zstd /ports/zstd/ 301
-/docs/package/package/* /ports/ 301
+/docs/package/package/showcase /extensions/ 301
+/docs/package/package/cppjs-package-curl /extensions/curl/ 301
+/docs/package/package/cppjs-package-expat /extensions/expat/ 301
+/docs/package/package/cppjs-package-gdal /extensions/gdal/ 301
+/docs/package/package/cppjs-package-geos /extensions/geos/ 301
+/docs/package/package/cppjs-package-geotiff /extensions/geotiff/ 301
+/docs/package/package/cppjs-package-iconv /extensions/iconv/ 301
+/docs/package/package/cppjs-package-jpegturbo /extensions/jpegturbo/ 301
+/docs/package/package/cppjs-package-lerc /extensions/lerc/ 301
+/docs/package/package/cppjs-package-openssl /extensions/openssl/ 301
+/docs/package/package/cppjs-package-proj /extensions/proj/ 301
+/docs/package/package/cppjs-package-spatialite /extensions/spatialite/ 301
+/docs/package/package/cppjs-package-sqlite3 /extensions/sqlite3/ 301
+/docs/package/package/cppjs-package-tiff /extensions/tiff/ 301
+/docs/package/package/cppjs-package-webp /extensions/webp/ 301
+/docs/package/package/cppjs-package-zlib /extensions/zlib/ 301
+/docs/package/package/cppjs-package-zstd /extensions/zstd/ 301
+
+# The library catalog and its pages joined /extensions/ (8 Dec 2026), in every language; its Markdown twins too.
+# Each language has its own rules: a /:lang/ placeholder would match any first segment, /guide/ too.
+/ports /extensions/ 301
+/ports/ /extensions/ 301
+/ports.md /extensions.md 301
+/id/ports /id/extensions/ 301
+/id/ports/ /id/extensions/ 301
+/de/ports /de/extensions/ 301
+/de/ports/ /de/extensions/ 301
+/es/ports /es/extensions/ 301
+/es/ports/ /es/extensions/ 301
+/fr/ports /fr/extensions/ 301
+/fr/ports/ /fr/extensions/ 301
+/it/ports /it/extensions/ 301
+/it/ports/ /it/extensions/ 301
+/pl/ports /pl/extensions/ 301
+/pl/ports/ /pl/extensions/ 301
+/pt-BR/ports /pt-BR/extensions/ 301
+/pt-BR/ports/ /pt-BR/extensions/ 301
+/vi/ports /vi/extensions/ 301
+/vi/ports/ /vi/extensions/ 301
+/tr/ports /tr/extensions/ 301
+/tr/ports/ /tr/extensions/ 301
+/ru/ports /ru/extensions/ 301
+/ru/ports/ /ru/extensions/ 301
+/ar/ports /ar/extensions/ 301
+/ar/ports/ /ar/extensions/ 301
+/ko/ports /ko/extensions/ 301
+/ko/ports/ /ko/extensions/ 301
+/ja/ports /ja/extensions/ 301
+/ja/ports/ /ja/extensions/ 301
+/zh-CN/ports /zh-CN/extensions/ 301
+/zh-CN/ports/ /zh-CN/extensions/ 301
+/zh-TW/ports /zh-TW/extensions/ 301
+/zh-TW/ports/ /zh-TW/extensions/ 301
+
+# The integrations became a page of the guide (8 Dec 2026).
+/integrations /guide/integrations/ 301
+/integrations/ /guide/integrations/ 301
+/integrations.md /guide/integrations.md 301
+/id/integrations /id/guide/integrations/ 301
+/id/integrations/ /id/guide/integrations/ 301
+/de/integrations /de/guide/integrations/ 301
+/de/integrations/ /de/guide/integrations/ 301
+/es/integrations /es/guide/integrations/ 301
+/es/integrations/ /es/guide/integrations/ 301
+/fr/integrations /fr/guide/integrations/ 301
+/fr/integrations/ /fr/guide/integrations/ 301
+/it/integrations /it/guide/integrations/ 301
+/it/integrations/ /it/guide/integrations/ 301
+/pl/integrations /pl/guide/integrations/ 301
+/pl/integrations/ /pl/guide/integrations/ 301
+/pt-BR/integrations /pt-BR/guide/integrations/ 301
+/pt-BR/integrations/ /pt-BR/guide/integrations/ 301
+/vi/integrations /vi/guide/integrations/ 301
+/vi/integrations/ /vi/guide/integrations/ 301
+/tr/integrations /tr/guide/integrations/ 301
+/tr/integrations/ /tr/guide/integrations/ 301
+/ru/integrations /ru/guide/integrations/ 301
+/ru/integrations/ /ru/guide/integrations/ 301
+/ar/integrations /ar/guide/integrations/ 301
+/ar/integrations/ /ar/guide/integrations/ 301
+/ko/integrations /ko/guide/integrations/ 301
+/ko/integrations/ /ko/guide/integrations/ 301
+/ja/integrations /ja/guide/integrations/ 301
+/ja/integrations/ /ja/guide/integrations/ 301
+/zh-CN/integrations /zh-CN/guide/integrations/ 301
+/zh-CN/integrations/ /zh-CN/guide/integrations/ 301
+/zh-TW/integrations /zh-TW/guide/integrations/ 301
+/zh-TW/integrations/ /zh-TW/guide/integrations/ 301
 
 # Changelog
 /docs/changelog/core/crossbind /changelog/ 301
-/docs/changelog/* /changelog/ 301
-
-# Contributing moved to the repository
-/docs/contribute/* https://github.com/crossbind/crossbind/blob/main/CONTRIBUTING.md 301
-
-# Agent guidance
-/docs/agent/* /agent/ 301
 
 # Anything else under the old docs root
 /docs /guide/ 301
-/docs/* /guide/ 301
 
 # Sub-pages of the cpp.js.org landing and its sample blog, which redirects here path for path.
 /bind-types /guide/bindings/ 301
@@ -79,19 +135,14 @@
 /react-native /guide/react-native/ 301
 /web /guide/quick-start/ 301
 /seamless-integration /guide/quick-start/ 301
-/showcase /ports/ 301
+/showcase /extensions/ 301
 /changelogs /changelog/ 301
-/blog/* / 301
 
 # Guide pages folded into the platform and reference pages. /api/<file>.md stays: exact rules only.
 /guide/introduction /guide/ 301
-/guide/introduction/* /guide/ 301
 /guide/bundlers /guide/bundler-plugins/ 301
-/guide/bundlers/* /guide/bundler-plugins/ 301
 /guide/runtimes /guide/ 301
-/guide/runtimes/* /guide/ 301
 /guide/wasi /guide/executables/ 301
-/guide/wasi/* /guide/executables/ 301
 /api /guide/runtime-api/ 301
 /api/ /guide/runtime-api/ 301
 /api.md /guide/runtime-api.md 301
@@ -102,13 +153,10 @@
 
 # Tutorial steps whose lessons moved when the tutorial was rewritten in parts.
 /tutorial/strings /tutorial/vectors/ 301
-/tutorial/strings/* /tutorial/vectors/ 301
 /tutorial/strings.md /tutorial/vectors.md 301
 /tutorial/rust /tutorial/rustfile/ 301
-/tutorial/rust/* /tutorial/rustfile/ 301
 /tutorial/rust.md /tutorial/rustfile.md 301
 /tutorial/packages /tutorial/library/ 301
-/tutorial/packages/* /tutorial/library/ 301
 /tutorial/packages.md /tutorial/library.md 301
 
 # The account's pages are crossbind cloud's own, on the origin of the routes they call: the account's, and the device
@@ -117,3 +165,68 @@
 /login/ https://api.crossbind.dev/login 302
 /device https://api.crossbind.dev/device 302
 /device/ https://api.crossbind.dev/device 302
+
+# Splats, after every exact address
+
+# Getting started
+/docs/guide/getting-started/* /guide/quick-start/ 301
+
+# Integrations: bundlers and runtimes
+/docs/guide/integrate-into-existing-project/* /guide/browser/ 301
+
+# Feature guides
+/guide/packages/* /guide/libraries/ 301
+/docs/guide/* /guide/ 301
+
+# API reference
+/docs/api/cpp-bindings/* /guide/bindings/ 301
+/docs/api/cli/* /guide/cli/ 301
+/docs/api/configuration/* /guide/configuration/ 301
+/docs/api/* /guide/runtime-api/ 301
+
+# Packages: the showcase and the per-library pages
+/docs/package/package/* /extensions/ 301
+
+# The library catalog and its pages joined /extensions/ (8 Dec 2026), in every language; its Markdown twins too.
+/ports/* /extensions/:splat 301
+/id/ports/* /id/extensions/:splat 301
+/de/ports/* /de/extensions/:splat 301
+/es/ports/* /es/extensions/:splat 301
+/fr/ports/* /fr/extensions/:splat 301
+/it/ports/* /it/extensions/:splat 301
+/pl/ports/* /pl/extensions/:splat 301
+/pt-BR/ports/* /pt-BR/extensions/:splat 301
+/vi/ports/* /vi/extensions/:splat 301
+/tr/ports/* /tr/extensions/:splat 301
+/ru/ports/* /ru/extensions/:splat 301
+/ar/ports/* /ar/extensions/:splat 301
+/ko/ports/* /ko/extensions/:splat 301
+/ja/ports/* /ja/extensions/:splat 301
+/zh-CN/ports/* /zh-CN/extensions/:splat 301
+/zh-TW/ports/* /zh-TW/extensions/:splat 301
+
+# Changelog
+/docs/changelog/* /changelog/ 301
+
+# Contributing moved to the repository
+/docs/contribute/* https://github.com/crossbind/crossbind/blob/main/CONTRIBUTING.md 301
+
+# Agent guidance
+/docs/agent/* /agent/ 301
+
+# Anything else under the old docs root
+/docs/* /guide/ 301
+
+# Sub-pages of the cpp.js.org landing and its sample blog, which redirects here path for path.
+/blog/* / 301
+
+# Guide pages folded into the platform and reference pages. /api/<file>.md stays: exact rules only.
+/guide/introduction/* /guide/ 301
+/guide/bundlers/* /guide/bundler-plugins/ 301
+/guide/runtimes/* /guide/ 301
+/guide/wasi/* /guide/executables/ 301
+
+# Tutorial steps whose lessons moved when the tutorial was rewritten in parts.
+/tutorial/strings/* /tutorial/vectors/ 301
+/tutorial/rust/* /tutorial/rustfile/ 301
+/tutorial/packages/* /tutorial/library/ 301

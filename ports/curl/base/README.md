@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/curl](https://crossbind.dev/ports/curl/#apps)** run this package in your browser. They use libcurl's URL and date parsers, which need no network, next to the browser's own:
+Three apps on **[crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#apps)** run this package in your browser. They use libcurl's URL and date parsers, which need no network, next to the browser's own:
 
 - **URL allowlist check.** Nine URL tricks through `new URL()` and through libcurl's parser, with the flags `curl_easy_perform` uses. Three of them, such as `http://example.com\@attacker.example/`, pass a check on `new URL(url).hostname` for example.com and send libcurl to attacker.example.
 - **URL lab.** Every part of a URL as libcurl and your browser read it, and a Location header followed by both. `HTTPS://EXAMPLE.COM:443/` stays `https://EXAMPLE.COM:443/` in libcurl and becomes `https://example.com/` in a browser; from `https://example.com/a/b/c`, a redirect to `..\evil` takes libcurl to `https://example.com/a/b/..\evil` and a browser to `https://example.com/a/evil`.
@@ -111,14 +111,14 @@ try {
 - When libcurl refuses a URL, the wrapper throws the message from `curl_url_strerror`, which JavaScript catches as shown.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/curl](https://crossbind.dev/ports/curl/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#examples), next to the code shown there:
 
-- [Build a URL from parts without breaking it](https://crossbind.dev/ports/curl/#02-build-url): `curl_url_set` with `CURLU_APPENDQUERY` and `CURLU_URLENCODE`, and a relative reference resolved the way curl follows a redirect.
-- [Percent-encode and decode text](https://crossbind.dev/ports/curl/#03-escape): `curl_easy_escape` and `curl_easy_unescape`, the encoding the curl tool's `--data-urlencode` uses.
-- [Read the dates in HTTP headers](https://crossbind.dev/ports/curl/#04-dates): `curl_getdate` on the three date formats HTTP allows.
-- [Check what this libcurl was built with](https://crossbind.dev/ports/curl/#05-build-info): `curl_version_info`, with the protocols and features of this build.
+- [Build a URL from parts without breaking it](https://crossbind.dev/extensions/curl/#02-build-url): `curl_url_set` with `CURLU_APPENDQUERY` and `CURLU_URLENCODE`, and a relative reference resolved the way curl follows a redirect.
+- [Percent-encode and decode text](https://crossbind.dev/extensions/curl/#03-escape): `curl_easy_escape` and `curl_easy_unescape`, the encoding the curl tool's `--data-urlencode` uses.
+- [Read the dates in HTTP headers](https://crossbind.dev/extensions/curl/#04-dates): `curl_getdate` on the three date formats HTTP allows.
+- [Check what this libcurl was built with](https://crossbind.dev/extensions/curl/#05-build-info): `curl_version_info`, with the protocols and features of this build.
 
-Setup for every platform: [crossbind.dev/ports/curl](https://crossbind.dev/ports/curl/#install). The same page has [a command-line program](https://crossbind.dev/ports/curl/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/curl](https://crossbind.dev/extensions/curl/#install). The same page has [a command-line program](https://crossbind.dev/extensions/curl/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - libcurl 8.22.0 with OpenSSL 4.0.2 for TLS (`curl_version()` reports `libcurl/8.22.0 OpenSSL/4.0.2`): a static library for WebAssembly, iOS, macOS, Linux, Windows and WASI, a shared one for Android.

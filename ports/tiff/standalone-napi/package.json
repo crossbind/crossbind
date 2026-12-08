@@ -2,7 +2,7 @@
     "name": "@crossbind/port-tiff-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
-    "homepage": "https://crossbind.dev/ports/tiff/",
+    "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(MIT OR NCSA) AND MIT",
     "description": "tiff for Node.js with nothing to build: prebuilt Node-API addons for macOS, Linux and Windows, built with crossbind.",

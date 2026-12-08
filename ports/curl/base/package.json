@@ -3,7 +3,7 @@
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
     "description": "This package provides a CURL library compiled with crossbind, enabling seamless usage of CURL functionalities in JavaScript, WebAssembly and React Native projects. Client-side URL transfers for web and mobile applications.",
-    "homepage": "https://crossbind.dev/ports/curl/",
+    "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "curl",
@@ -16,6 +16,7 @@
         "http",
         "networking",
         "crossbind",
+        "crossbind-extension",
         "crossbind-port",
         "webassembly",
         "wasm",
@@ -36,6 +37,7 @@
                 "copyright": null
             }
         },
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "network"
     }
 }
