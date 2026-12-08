@@ -6,6 +6,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { FOREGROUND_TYPE } from './foreground.mjs';
 
 // The preview extension's question, as e2e/run.mjs reads and answers it: through the fixture's hooks on macOS, iOS and
 // Linux, by the page the window shows; on Android from uiautomator's dump of the screen, with adb's taps and keys; on
@@ -197,6 +198,7 @@ public static class Question {
         return found;
     }
 }
+${FOREGROUND_TYPE}
 '@
 }
 if (-not ('Question' -as [type])) { Add-Type -Path $env:CROSSBIND_E2E_TYPES }
@@ -217,6 +219,8 @@ function Answer($asked) {
         [void][Question]::PostMessageW($main, 0x0112, [IntPtr][int]$command, [IntPtr]::Zero)
         return 'sent'
     }
+    # What covers the app's window cleared, before a read of the screen's pixels there.
+    if ($asked.mode -eq 'front') { return [Foreground]::Clear([Question]::AppWindow([uint32]$asked.process)) }
     $dialog = [Question]::Find([uint32]$asked.process, $asked.title)
     if ($dialog -eq [IntPtr]::Zero) { return 'null' }
     $all = [System.Windows.Automation.AutomationElement]::FromHandle($dialog).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
@@ -338,6 +342,9 @@ export function questionsOn({
         // takes its user's input, and an item of its system menu pressed by the command its click sends.
         windowTakesInput: async () => (await windows('input')) === 'True',
         pressMenu: (words) => windows('command', words),
+        // On Windows, what covers the app's window cleared, as the console of WSL's install prompt the windows-11-arm
+        // runners open, and what was in front.
+        front: () => windows('front'),
         // The question up now, read by the page of this role where the hooks read it.
         async read(role) {
             if (platform === 'windows') return JSON.parse(await windows('read'));
