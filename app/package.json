@@ -17,7 +17,7 @@
     },
     "dependencies": {
         "@crossbind/learn": "workspace:^",
-        "@fontsource/geist-mono": "5.3.0",
+        "@fontsource/geist-mono": "5.3.1",
         "preact": "11.3.0"
     },
     "devDependencies": {

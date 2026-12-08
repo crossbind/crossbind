@@ -19,9 +19,9 @@
         "wasi-examples": "node ../scripts/site/check-wasi-examples.mjs --config ./release.config.js"
     },
     "dependencies": {
-        "@fontsource-variable/readex-pro": "5.3.0",
-        "@fontsource/geist": "5.3.0",
-        "@fontsource/geist-mono": "5.3.0",
+        "@fontsource-variable/readex-pro": "5.3.1",
+        "@fontsource/geist": "5.3.1",
+        "@fontsource/geist-mono": "5.3.1",
         "preact": "11.3.0",
         "preact-render-to-string": "6.8.3"
     },
