@@ -22,8 +22,8 @@ export default {
     '`-r mt` runs pthreads, with no setup': 'يشغّل `-r mt` سلاسل تنفيذ pthreads، دون إعداد',
     'one Node environment per process, so no `worker_threads`':
         'بيئة Node واحدة لكل عملية، لذا لا يوجد `worker_threads`',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        'تُختار الإضافة للعملية الرئيسية في [Electron](/guide/electron/)، أو للوصول إلى الذاكرة الأصلية أو إلى النظام، أو لاستخدام مكتبة منقولة دون بناء أي شيء. وهي ليست أسرع تلقائيًا: فبعض الاستدعاءات أسرع كإضافة وبعضها على wasm ([بالقياس](/guide/performance/#speed))، لذا يُنصح بقياس حمل العمل لديك قبل التحويل.',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        'تُختار الإضافة للعملية الرئيسية في [Electron](/guide/electron/)، أو للوصول إلى الذاكرة الأصلية أو إلى النظام، أو لاستخدام مكتبة مبنية مسبقًا دون بناء أي شيء. وهي ليست أسرع تلقائيًا: فبعض الاستدعاءات أسرع كإضافة وبعضها على wasm ([بالقياس](/guide/performance/#speed))، لذا يُنصح بقياس حمل العمل لديك قبل التحويل.',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         'يُثبَّت `crossbind`، ويُوجَّه `paths.output` إلى `dist`، ثم يُبنى باستخدام `-e node`:',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -45,13 +45,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'الإضافة كود أصلي داخل عملية Node: ملف `.node` لكل منصة ومعمارية، وأداة تحميل CommonJS تختار الملف المناسب (وعلى Linux، حسب مكتبة C أيضًا).',
     Prebuilt: 'مبنية مسبقًا',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        'تنشر كل مكتبة منقولة إضافتها مبنية مسبقًا باسم `@crossbind/port-<name>-standalone-napi`: دون بناء، ودون Docker، ودون crossbind. ولا يثبّت npm إلا الإضافة الخاصة بالجهاز. وتحتاج هذه الحزم إلى Node.js 22.12 أو أحدث.',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        'تنشر كل مكتبة إضافتها مبنية مسبقًا باسم `@crossbind/extension-<name>-standalone-napi`: دون بناء، ودون Docker، ودون crossbind. ولا يثبّت npm إلا الإضافة الخاصة بالجهاز. وتحتاج هذه الحزم إلى Node.js 22.12 أو أحدث.',
     'Your own addon': 'إضافتك الخاصة',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "تُبنى الإضافة حين يكون للتطبيق كود C++\u200e خاص به. ويُثبَّت مضيف Node-API بجوار `crossbind`، ويُبقى `output: 'dist'` في الإعدادات، ثم تُبنى منصة هذا الجهاز باستخدام `-p host`:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        'يكتب ذلك إضافة لكل معمارية (مثل `dist/my-app.darwin-arm64.node`)، والمحمِّل `dist/my-app.native.cjs`، و `dist/node/napi.mjs` مع كل اسم متاح، وملفات بيانات المكتبات في `dist/data`. وتحتاج المكتبة المنقولة إلى حزم سطح المكتب الخاصة بها، مثل `@crossbind/port-zlib-linux`، التي يثبّتها `crossbind add -p`؛ انظر [مكتبات crossbind المنقولة](/guide/libraries/).',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        'يكتب ذلك إضافة لكل معمارية (مثل `dist/my-app.darwin-arm64.node`)، والمحمِّل `dist/my-app.native.cjs`، و `dist/node/napi.mjs` مع كل اسم متاح، وملفات بيانات المكتبات في `dist/data`. وتحتاج المكتبة إلى حزم سطح المكتب الخاصة بها، مثل `@crossbind/extension-zlib-linux`، التي يثبّتها `crossbind add -p`؛ انظر [المكتبات المبنية مسبقًا](/guide/libraries/).',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'وتعمل خطافات الاستيراد بالطريقة نفسها: فمع تثبيت `@crossbind/core-embind-napi`، يبني `crossbind/node/dev` الإضافة بدلًا من wasm، ويبدأ التطبيق المنشور باستخدام `--import ./dist/node/napi.register.mjs`.',
     Platform: 'المنصة',

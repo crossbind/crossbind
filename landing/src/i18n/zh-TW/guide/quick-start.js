@@ -54,8 +54,8 @@ export default {
     'Where to next': '接下來',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++](/guide/bindings/)：哪些內容可以綁定，以及 C++ 與 JavaScript 的型別對應。',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[crossbind port](/guide/libraries/)：使用預編譯函式庫，而不必自己編譯。',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[預編譯函式庫](/guide/libraries/)：使用預編譯函式庫，而不必自己編譯。',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[檔案](/guide/filesystem/)：在瀏覽器、Node.js 和邊緣環境中，檔案存放在哪裡。',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

@@ -14,8 +14,8 @@ export default {
     'The addon in the main process': 'Addon di proses utama',
     'Load the addon in the main process and answer the window over IPC:':
         'Muat addon di proses utama dan jawab jendela melalui IPC:',
-    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt port works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
-        'Halaman memanggil `await window.native.sample()` dan tetap mempertahankan sandbox Electron. Port siap pakai bekerja dengan cara yang sama: instal paket (package) `-standalone-napi` miliknya dan impor di proses utama, seperti di [Node.js](/guide/node/#addon).',
+    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
+        'Halaman memanggil `await window.native.sample()` dan tetap mempertahankan sandbox Electron. Pustaka siap pakai bekerja dengan cara yang sama: instal paket (package) `-standalone-napi` miliknya dan impor di proses utama, seperti di [Node.js](/guide/node/#addon).',
     'Nothing is rebuilt per Electron version: Node-API is ABI-stable, so the same addon loads in Node.js and in Electron, on Windows too, and `electron-rebuild` is not needed.':
         'Tidak ada yang dibangun ulang per versi Electron: Node-API stabil secara ABI, sehingga addon yang sama dapat dimuat di Node.js dan di Electron, termasuk di Windows, dan `electron-rebuild` tidak diperlukan.',
     Packaging: 'Pengemasan',
@@ -23,8 +23,8 @@ export default {
         'Simpan hasil build crossbind di luar arsip asar: kode native pustaka (library) membaca datanya, seperti `proj.db`, dengan API file yang tidak dapat membuka file di dalam arsip. Dengan electron-builder:',
     "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
         '`directories.output` memindahkan keluaran electron-builder ke luar `dist`, tempat crossbind menulis, dan `dist/prebuilt` (arsip statis yang ditautkan ke dalam addon) tetap berada di luar aplikasi. Kemas setiap platform beserta addon miliknya di `dist`; pemuat memilih addon untuk mesin tersebut.',
-    "A `-standalone-napi` port keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
-        "Port `-standalone-napi` menyimpan datanya di `dist/data` miliknya sendiri, jadi keluarkan juga `node_modules/@crossbind/**` dari arsip. Electron Forge menerima `packagerConfig.asar.unpackDir: 'dist'`, dan dengan pnpm juga memerlukan `node-linker=hoisted`.",
+    "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
+        "Paket `-standalone-napi` milik sebuah pustaka menyimpan datanya di `dist/data` miliknya sendiri, jadi keluarkan juga `node_modules/@crossbind/**` dari arsip. Electron Forge menerima `packagerConfig.asar.unpackDir: 'dist'`, dan dengan pnpm juga memerlukan `node-linker=hoisted`.",
     Limits: 'Batasan',
     "**macOS addons build only on a Mac** with Xcode's command line tools. Linux and Windows addons build in Docker on any host, a Mac included.":
         '**Addon macOS hanya dapat dibangun di Mac** dengan alat baris perintah Xcode. Addon Linux dan Windows dibangun di Docker pada mesin apa pun, termasuk Mac.',

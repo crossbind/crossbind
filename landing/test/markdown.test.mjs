@@ -165,7 +165,7 @@ test('renders a usage example and, where the page has one, its JavaScript-only v
     assert.equal(renderBlocks([{ type: 'example', example: item, direct: null }], absolute), cpp);
 
     const direct = { demo: 'lib-codec-direct', init: null };
-    const usage = "import { initNative, CODEC_version } from '@crossbind/port-codec/codec.h';";
+    const usage = "import { initNative, CODEC_version } from '@crossbind/extension-codec/codec.h';";
     const runs = { ...item, direct: { usage, webOnly: false, note: 'No C++.', expected: ['1.5.7'] } };
     assert.equal(
         renderBlocks([{ type: 'example', example: runs, direct }], absolute),

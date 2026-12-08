@@ -8,8 +8,8 @@ export default {
     'Set up': '설정',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native가 자동으로 링크하도록 런타임 패키지는 의존성으로, `crossbind`는 개발 의존성으로 설치하세요.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
-        'Android 빌드에는 Docker나 [원격 러너](/guide/remote-builds/)가 필요하고, iOS 빌드는 Mac에서 실행됩니다. 둘 다 [필요한 도구](/guide/quick-start/#prerequisites)의 모바일 도구가 필요합니다. 프로젝트 루트에 `crossbind.config.mjs`를 추가하세요. `crossbind add @crossbind/port-zlib`는 포트를 `-android`와 `-ios` 패키지와 함께 설치하고 나열합니다.',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:':
+        'Android 빌드에는 Docker나 [원격 러너](/guide/remote-builds/)가 필요하고, iOS 빌드는 Mac에서 실행됩니다. 둘 다 [필요한 도구](/guide/quick-start/#prerequisites)의 모바일 도구가 필요합니다. 프로젝트 루트에 `crossbind.config.mjs`를 추가하세요. `crossbind add @crossbind/extension-zlib`는 라이브러리를 `-android`와 `-ios` 패키지와 함께 설치하고 나열합니다.',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'C++ 코드는 `src/native`에 둡니다. 컴포넌트에서 헤더 파일을 가져오고 `initNative()`가 이행되면 호출하세요(`Native`는 `src/native/native.h`에 있는 클래스입니다).',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -33,8 +33,8 @@ export default {
     "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
         'ABI: `arm64-v8a`와 `x86_64`. 앱의 `reactNativeArchitectures`에 맞춰 좁혀집니다.',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 이상. 확장의 CMake 스크립트가 요구합니다.',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
-        'C++ 코드는 앱의 `minSdkVersion`(앱이 설정하지 않으면 24)에서 앱의 NDK로 컴파일됩니다. 포트 라이브러리는 crossbind의 Android 이미지에서 API 수준 33을 대상으로 미리 빌드된 것입니다.',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
+        'C++ 코드는 앱의 `minSdkVersion`(앱이 설정하지 않으면 24)에서 앱의 NDK로 컴파일됩니다. 미리 빌드된 라이브러리는 crossbind의 Android 이미지에서 오며, API 수준 33을 대상으로 빌드되었습니다.',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go는 C++ 코드를 불러올 수 없으므로, 앱에 `expo prebuild`가 생성하는 자체 네이티브 프로젝트가 필요합니다. prebuild 전에 위와 같은 패키지를 설치하고, `app.json`의 plugins에 `crossbind`를 추가하고, `crossbind.config.mjs`에 React Native 확장을 나열하세요. `crossbind add @crossbind/extension-react-native`는 설치와 나열을 한 번에 합니다.',
@@ -54,8 +54,8 @@ export default {
     'React Native 0.81 or newer.': 'React Native 0.81 이상.',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'iOS 시뮬레이터 빌드는 arm64 전용이므로 Apple silicon Mac이 필요합니다.',
-    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
-        '포트의 헤더 파일에서 새로 가져온 함수는 다음 네이티브 빌드 이후에만 동작합니다. 그 전까지 호출은 `... is not bound in the native module`로 실패합니다.',
+    "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        '라이브러리의 헤더 파일에서 새로 가져온 함수는 다음 네이티브 빌드 이후에만 동작합니다. 그 전까지 호출은 `... is not bound in the native module`로 실패합니다.',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
         '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli)와 [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo)는 완성된 앱입니다.',
 };

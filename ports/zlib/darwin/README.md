@@ -1,8 +1,8 @@
-# @crossbind/port-zlib-darwin
+# @crossbind/extension-zlib-darwin
 
 The **macOS** build of the precompiled **zlib** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zlib](https://www.npmjs.com/package/@crossbind/port-zlib)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zlib](https://www.npmjs.com/package/@crossbind/extension-zlib)**.
 
 ## Supported targets
 - macOS — `arm64` (Apple silicon)

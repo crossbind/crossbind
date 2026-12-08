@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'jpeg',
-        alias: { package: '@crossbind/port-jpegturbo' },
+        alias: { package: '@crossbind/extension-jpegturbo' },
     },
     export: {
         type: 'cmake',

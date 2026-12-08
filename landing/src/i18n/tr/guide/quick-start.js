@@ -72,8 +72,8 @@ export default {
         'Sırada ne var',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         "[C++](/guide/bindings/): neyin JavaScript'e açıldığı, C++ ve JavaScript tipleri.",
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[crossbind portları](/guide/libraries/): bir kütüphaneyi derlemek yerine hazırını kullanın.',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[Hazır kütüphaneler](/guide/libraries/): bir kütüphaneyi derlemek yerine hazırını kullanın.',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         "[Dosyalar](/guide/filesystem/): dosyaların tarayıcıda, Node.js'te ve edge'de nerede durduğu.",
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

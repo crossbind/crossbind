@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust hoạt động theo cùng cách: import một file `.rs` của ứng dụng, hoặc một crate từ crates.io với `cargo:`. Xem [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'Thư viện bạn không phải tự build',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 thư viện C và C++ được phát hành dưới dạng build sẵn là `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ và nhiều thư viện khác, build từ mã nguồn gốc ở các phiên bản được ghim. Cài biến thể cho nền tảng của bạn và import file header của nó; chỉ code của bạn, binding và bước link cuối cùng được biên dịch.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Port của crossbind](/guide/libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/extensions/#libraries).',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 thư viện C và C++ được phát hành dưới dạng build sẵn là `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ và nhiều thư viện khác, build từ mã nguồn gốc ở các phiên bản được ghim. Cài biến thể cho nền tảng của bạn và import file header của nó; chỉ code của bạn, binding và bước link cuối cùng được biên dịch.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Thư viện build sẵn](/guide/libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Cùng cách import đó đến được hai registry: một crate Rust từ [crates.io](/guide/crates-io/) với `cargo:`, và một package C hoặc C++ từ [ConanCenter](/guide/conan/) với `conan:`.',
     'Where the output runs': 'Đầu ra chạy ở đâu',
@@ -62,14 +62,14 @@ export default {
         '**Phân phối theo target.** Một họ package mang các biến thể WebAssembly, iOS, Android, desktop và WASI, và mỗi bản build chỉ lấy biến thể cho target của nó.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**Giải quyết dependency native.** Package khai báo các dependency native của chúng, nên chúng được build và link theo đúng thứ tự.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**Hợp đồng package tái lập được.** Công thức của port ghim phiên bản gốc, hash mã nguồn và giấy phép.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**Hợp đồng package tái lập được.** Công thức của thư viện ghim phiên bản gốc, hash mã nguồn và giấy phép.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**Không cần viết code binding bằng tay.** Hàm, class, enum, container và các kiểu của thư viện chuẩn tạo binding từ file header bạn đã có.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ và Rust.** Import mã nguồn của bạn, một crate `cargo:` hoặc một package native theo cùng một cách.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**Integration và port chính chủ.** Plugin bundler chỉ build lại những gì đã thay đổi, và các port build sẵn mang đến GDAL, SQLite, OpenSSL, GEOS, PROJ và nhiều thư viện khác.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**Integration và thư viện chính chủ.** Plugin bundler chỉ build lại những gì đã thay đổi, và các thư viện build sẵn mang đến GDAL, SQLite, OpenSSL, GEOS, PROJ và nhiều thư viện khác.',
     'Limits worth knowing': 'Những giới hạn cần biết',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'OPFS trên trình duyệt cần `useWorker: true`: trình duyệt chỉ cho truy cập file đồng bộ trong worker.',

@@ -3,8 +3,8 @@ export default {
     Playground: 'Playground',
     'Write C++ and Rust, add packages and import them from JavaScript: crossbind compiles the project to WebAssembly, and the module runs in your browser.':
         '撰寫 C++ 和 Rust、加入套件，再從 JavaScript 匯入：crossbind 會把專案編譯成 WebAssembly，模組就在你的瀏覽器中執行。',
-    'A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind ports, crates and ConanCenter libraries. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.':
-        '一個專案由 `main.js` 和 `native/` 下的 C、C++ 或 Rust 檔案組成，再加上套件：crossbind port、crate 和 ConanCenter 函式庫。`main.js` 會匯入標頭檔或 Rust 檔案宣告的內容；綁定由 crossbind 產生，不需要再寫其他程式碼。第一次使用？[教學](/tutorial/)會一步一步帶你走過這些範例。',
+    "A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind's libraries, crates and ConanCenter packages. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.":
+        '一個專案由 `main.js` 和 `native/` 下的 C、C++ 或 Rust 檔案組成，再加上套件：crossbind 的函式庫、crate 和 ConanCenter 套件。`main.js` 會匯入標頭檔或 Rust 檔案宣告的內容；綁定由 crossbind 產生，不需要再寫其他程式碼。第一次使用？[教學](/tutorial/)會一步一步帶你走過這些範例。',
     'An unedited sample runs at once, from a module built with this site. Change its C++, Rust, packages or imports and Run compiles the project in a sandbox without network access: 45 seconds and 2 GB of memory at most, a few compiles a day per network, more once you sign in.':
         '未經修改的範例會立即執行，使用的是和本網站一起建置的模組。修改它的 C++、Rust、套件或匯入後，「執行」會在沒有網路存取的沙箱中編譯專案：最多 45 秒和 2 GB 記憶體，每個網路每天可以編譯幾次，登入後次數更多。',
     'Your sources are deleted after the build.': '建置完成後，你的原始碼會被刪除。',

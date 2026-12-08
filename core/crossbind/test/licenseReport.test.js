@@ -43,7 +43,7 @@ describe('isCopyleft', () => {
 describe('formatNoticesMarkdown', () => {
     const row = (overrides = {}) => ({
         name: 'z',
-        npmName: '@crossbind/port-zlib-wasm',
+        npmName: '@crossbind/extension-zlib-wasm',
         version: '2.0.0',
         nativeVersion: '1.3.2',
         license: 'Zlib',
@@ -82,7 +82,7 @@ describe('formatNoticesMarkdown', () => {
 
         expect(markdown.indexOf('## geos')).toBeLessThan(markdown.indexOf('## z'));
         expect(markdown).toContain('LGPL-2.1-or-later');
-        expect(markdown).toContain('@crossbind/port-zlib-wasm@2.0.0');
+        expect(markdown).toContain('@crossbind/extension-zlib-wasm@2.0.0');
         expect(markdown).toContain('native version: 1.3.2');
         expect(markdown).toContain('https://zlib.net/zlib-1.3.2.tar.gz');
         expect(markdown).toContain('zlib License text here');
@@ -145,10 +145,10 @@ describe('formatCycloneDxSbom', () => {
     });
 
     test('emits deterministic CycloneDX with purl, hash, license expression', () => {
-        const sbom = JSON.parse(formatCycloneDxSbom([row()], { name: '@crossbind/port-zlib-wasi', version: '2.0.0' }));
+        const sbom = JSON.parse(formatCycloneDxSbom([row()], { name: '@crossbind/extension-zlib-wasi', version: '2.0.0' }));
 
         expect(sbom.bomFormat).toBe('CycloneDX');
-        expect(sbom.metadata.component.name).toBe('@crossbind/port-zlib-wasi');
+        expect(sbom.metadata.component.name).toBe('@crossbind/extension-zlib-wasi');
         expect(sbom.metadata.timestamp).toBeUndefined();
         expect(sbom.serialNumber).toBeUndefined();
         const [component] = sbom.components;

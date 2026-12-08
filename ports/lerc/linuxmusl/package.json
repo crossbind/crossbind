@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-lerc-linuxmusl",
+    "name": "@crossbind/extension-lerc-linuxmusl",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
-    "description": "Linux (musl) build of the precompiled LERC (Limited Error Raster Compression) library, built with crossbind. Use it together with the main package @crossbind/port-lerc.",
+    "description": "Linux (musl) build of the precompiled LERC (Limited Error Raster Compression) library, built with crossbind. Use it together with the main package @crossbind/extension-lerc.",
     "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libLerc",
         "raster-compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "musl",
         "alpine",
@@ -25,7 +25,7 @@
         "prepublishOnly": "crossbind build -p linuxmusl"
     },
     "dependencies": {
-        "@crossbind/port-lerc": "workspace:^"
+        "@crossbind/extension-lerc": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

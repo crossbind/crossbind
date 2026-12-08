@@ -23,7 +23,7 @@ export default {
                 ['`create-cpp.js`', '`create-crossbind`'],
                 ['`@cpp.js/plugin-*`, the seven plugins', '`crossbind()` from `crossbind`, one plugin for every bundler ([step 4](#bundler))'],
                 ['`@cpp.js/core-embind-jsi`', '`@crossbind/core-embind-jsi`'],
-                ['`@cpp.js/package-<name>`, every platform in one package', '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`'],
+                ['`@cpp.js/package-<name>`, every platform in one package', '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`'],
                 ['`cppjs.config.js`', '`crossbind.config.js`'],
                 ['`cppjs.build.js`, package authors only', '`crossbind.build.js`'],
                 ['`.cppjs/` cache directory', '`.crossbind/`'],
@@ -64,11 +64,11 @@ export default {
             file: 'shell',
             code: `npm uninstall cpp.js @cpp.js/plugin-vite @cpp.js/package-gdal
 npm install -D crossbind${suffix}
-npx crossbind add @crossbind/port-gdal${suffix}`,
+npx crossbind add @crossbind/extension-gdal${suffix}`,
         },
         {
             type: 'p',
-            text: 'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.',
+            text: 'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.',
         },
         {
             type: 'p',
@@ -83,7 +83,7 @@ npx crossbind add @crossbind/port-gdal${suffix}`,
         {
             type: 'ul',
             items: [
-                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.',
+                '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.',
                 "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.",
             ],
         },
@@ -106,7 +106,7 @@ export default {
         {
             type: 'code',
             file: 'crossbind.config.js (2.x)',
-            code: `import proj from '@crossbind/port-proj/crossbind.extension.js';
+            code: `import proj from '@crossbind/extension-proj/crossbind.extension.js';
 
 export default {
     extensions: [proj()],
@@ -157,7 +157,7 @@ console.log(MyClass.sample());`,
         },
         {
             type: 'p',
-            text: 'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).',
+            text: 'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).',
         },
         {
             type: 'p',

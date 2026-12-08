@@ -62,7 +62,7 @@ describe('writeImportManifest', () => {
         const crate = { file: write('.crossbind/rust-crates/uuid.rs'), names: [{ local: 'Uuid', wire: 'uuid_Uuid' }] };
         const headers = [bound('src/native/greet.h', ['greet']), bound('pkg/include/sqlite3.h', ['sqlite3_libversion']), crate];
         const imports = new Map([
-            [upath.join(work, 'pkg/include/sqlite3.h'), { specifiers: ['@crossbind/port-sqlite3/sqlite3.h'] }],
+            [upath.join(work, 'pkg/include/sqlite3.h'), { specifiers: ['@crossbind/extension-sqlite3/sqlite3.h'] }],
             [crate.file, { specifiers: ['cargo:uuid'] }],
         ]);
 
@@ -71,7 +71,7 @@ describe('writeImportManifest', () => {
         expect(JSON.parse(fs.readFileSync(upath.join(work, 'dist/browser/imports.json'), 'utf8'))).toEqual({
             natives: [
                 { file: 'src/native/greet.h', specifiers: [], names: ['greet'] },
-                { file: 'pkg/include/sqlite3.h', specifiers: ['@crossbind/port-sqlite3/sqlite3.h'], names: ['sqlite3_libversion'] },
+                { file: 'pkg/include/sqlite3.h', specifiers: ['@crossbind/extension-sqlite3/sqlite3.h'], names: ['sqlite3_libversion'] },
                 { file: '.crossbind/rust-crates/uuid.rs', specifiers: ['cargo:uuid'], names: [{ local: 'Uuid', wire: 'uuid_Uuid' }] },
             ],
         });

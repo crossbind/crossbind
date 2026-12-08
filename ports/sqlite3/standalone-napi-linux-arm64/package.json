@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-sqlite3-standalone-napi-linux-arm64",
+    "name": "@crossbind/extension-sqlite3-standalone-napi-linux-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
     "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND blessing AND MIT",
-    "description": "Linux arm64 (glibc) addon of @crossbind/port-sqlite3-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (glibc) addon of @crossbind/extension-sqlite3-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-sqlite3-darwin": "workspace:^",
-        "@crossbind/port-sqlite3-linux": "workspace:^",
-        "@crossbind/port-sqlite3-linuxmusl": "workspace:^",
-        "@crossbind/port-sqlite3-win32": "workspace:^"
+        "@crossbind/extension-sqlite3-darwin": "workspace:^",
+        "@crossbind/extension-sqlite3-linux": "workspace:^",
+        "@crossbind/extension-sqlite3-linuxmusl": "workspace:^",
+        "@crossbind/extension-sqlite3-win32": "workspace:^"
     }
 }

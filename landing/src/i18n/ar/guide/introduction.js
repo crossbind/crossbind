@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'ويعمل Rust بالطريقة نفسها: يُستورد ملف `.rs` من التطبيق، أو حزمة crate من crates.io باستخدام `cargo:`. والتفاصيل في [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'مكتبات لا حاجة إلى بنائها',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        'تأتي 16 مكتبة C و C++\u200e مبنية مسبقًا باسم `@crossbind/port-*`: GDAL و OpenSSL و SQLite و GEOS و PROJ وغيرها، مبنية من مصادر المشروع الأصلي بإصدارات مثبَّتة. يكفي تثبيت المتغيّر الخاص بمنصتك واستيراد ملف الرأس الخاص به؛ ولا يُحوَّل برمجيًا إلا كودك أنت وطبقات الربط والربط النهائي.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'يغطي `initNative()` واحد كل ملف رأس مستورد. والمزيد في [مكتبات crossbind المنقولة](/guide/libraries/)؛ وكل مكتبة مدرجة في [المكتبات](/extensions/#libraries).',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        'تأتي 16 مكتبة C و C++\u200e مبنية مسبقًا باسم `@crossbind/extension-<name>`: GDAL و OpenSSL و SQLite و GEOS و PROJ وغيرها، مبنية من مصادر المشروع الأصلي بإصدارات مثبَّتة. يكفي تثبيت المتغيّر الخاص بمنصتك واستيراد ملف الرأس الخاص به؛ ولا يُحوَّل برمجيًا إلا كودك أنت وطبقات الربط والربط النهائي.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'يغطي `initNative()` واحد كل ملف رأس مستورد. والمزيد في [المكتبات المبنية مسبقًا](/guide/libraries/)؛ وكل مكتبة مدرجة في [المكتبات](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'ويصل الاستيراد نفسه إلى سجلين للحزم: حزمة crate بلغة Rust من [crates.io](/guide/crates-io/) باستخدام `cargo:`، وحزمة C أو C++\u200e من [ConanCenter](/guide/conan/) باستخدام `conan:`.',
     'Where the output runs': 'أين يعمل الناتج',
@@ -62,14 +62,14 @@ export default {
         '**توزيع يراعي الهدف.** تحمل عائلة حزم واحدة متغيّرات WebAssembly و iOS و Android وسطح المكتب و WASI، ولا يأخذ كل بناء إلا المتغيّر الخاص بهدفه.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**حل التبعيات الأصلية.** تعلن الحزم عن تبعياتها الأصلية، فتُبنى وتُربط بالترتيب الصحيح.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**عقد حزم قابل لإعادة الإنتاج.** تثبّت وصفات المكتبات المنقولة إصدارات المشروع الأصلي، وقيم تجزئة المصادر، والتراخيص.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**عقد حزم قابل لإعادة الإنتاج.** تثبّت وصفات المكتبات إصدارات المشروع الأصلي، وقيم تجزئة المصادر، والتراخيص.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**لا كود ربط مكتوب يدويًا.** تُتاح الدوال والفئات والتعدادات والحاويات وأنواع المكتبة القياسية في JavaScript من ملف الرأس الموجود لديك بالفعل.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++\u200e و Rust.** تُستورد مصادرك الخاصة، أو حزمة crate عبر `cargo:`، أو حزمة أصلية، بالطريقة نفسها.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**تكاملات ومكتبات منقولة من crossbind نفسه.** تعيد المكوّنات الإضافية لأدوات التجميع بناء ما تغيّر فقط، وتجلب المكتبات المنقولة المبنية مسبقًا GDAL و SQLite و OpenSSL و GEOS و PROJ وغيرها.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**تكاملات ومكتبات من crossbind نفسه.** تعيد المكوّنات الإضافية لأدوات التجميع بناء ما تغيّر فقط، وتجلب المكتبات المبنية مسبقًا GDAL و SQLite و OpenSSL و GEOS و PROJ وغيرها.',
     'Limits worth knowing': 'قيود تستحق المعرفة',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'يحتاج OPFS في المتصفح إلى `useWorker: true`: فالمتصفحات لا تتيح الوصول المتزامن إلى الملفات إلا داخل عامل (worker).',

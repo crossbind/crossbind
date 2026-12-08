@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-tiff-linuxmusl",
+    "name": "@crossbind/extension-tiff-linuxmusl",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
-    "description": "Linux (musl) build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/port-tiff.",
+    "description": "Linux (musl) build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/extension-tiff.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libtiff",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "musl",
         "alpine",
@@ -25,11 +25,11 @@
         "prepublishOnly": "crossbind build -p linuxmusl"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "workspace:^",
-        "@crossbind/port-zlib-linuxmusl": "workspace:^",
-        "@crossbind/port-jpegturbo-linuxmusl": "workspace:^",
-        "@crossbind/port-zstd-linuxmusl": "workspace:^",
-        "@crossbind/port-lerc-linuxmusl": "workspace:^"
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-zlib-linuxmusl": "workspace:^",
+        "@crossbind/extension-jpegturbo-linuxmusl": "workspace:^",
+        "@crossbind/extension-zstd-linuxmusl": "workspace:^",
+        "@crossbind/extension-lerc-linuxmusl": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

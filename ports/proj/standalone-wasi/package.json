@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-proj-standalone-wasi",
+    "name": "@crossbind/extension-proj-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "9.9.0",
     "description": "The PROJ CLIs (proj + cs2cs/cct/geod/gie/projinfo via multicall) as a WASI command component.",
@@ -11,7 +11,7 @@
         "proj",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,9 +23,9 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-proj": "workspace:^",
-        "@crossbind/port-tiff-wasi": "workspace:^",
-        "@crossbind/port-sqlite3-wasi": "workspace:^",
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-tiff-wasi": "workspace:^",
+        "@crossbind/extension-sqlite3-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -39,7 +39,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-proj",
+                "name": "@crossbind/extension-proj",
                 "version": "2.0.0-beta.56",
                 "nativeVersion": "9.9.0"
             },

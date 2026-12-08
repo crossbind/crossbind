@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-spatialite-win32",
+    "name": "@crossbind/extension-spatialite-win32",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "description": "Windows build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/port-spatialite.",
+    "description": "Windows build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/extension-spatialite.",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "windows",
         "node",
         "node-api"
@@ -25,12 +25,12 @@
         "prepublishOnly": "crossbind build -p win32"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "workspace:^",
-        "@crossbind/port-geos-win32": "workspace:^",
-        "@crossbind/port-proj-win32": "workspace:^",
-        "@crossbind/port-sqlite3-win32": "workspace:^",
-        "@crossbind/port-zlib-win32": "workspace:^",
-        "@crossbind/port-iconv-win32": "workspace:^"
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-geos-win32": "workspace:^",
+        "@crossbind/extension-proj-win32": "workspace:^",
+        "@crossbind/extension-sqlite3-win32": "workspace:^",
+        "@crossbind/extension-zlib-win32": "workspace:^",
+        "@crossbind/extension-iconv-win32": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -58,10 +58,10 @@ Did you change anything inside plugins/ ?
 
 Did you change a single ports/<X> family?
 │
-├─ YES → pnpm --filter='@crossbind/port-<name>*' run build
+├─ YES → pnpm --filter='@crossbind/extension-<name>*' run build
 │         Plus: pnpm run check:dist (confirm artifacts exist).
 │         Plus: the relevant @crossbind/e2e-* consumer still passes
-│         (find via `pnpm why -r @crossbind/port-<name>`).
+│         (find via `pnpm why -r @crossbind/extension-<name>`).
 │
 └─ NO ↓
 

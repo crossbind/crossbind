@@ -1,4 +1,4 @@
-import base from '@crossbind/port-proj/build.mjs';
+import base from '@crossbind/extension-proj/build.mjs';
 
 const multicallEntry = { kind: 'multicall-entry', publish: true };
 

@@ -41,8 +41,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': 'Sert le même composant WASI HTTP avec `spin up`',
     'Serves the same WASI HTTP component with `wash dev`': 'Sert le même composant WASI HTTP avec `wash dev`',
     'Package registries': 'Registres de paquets',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'Les ports crossbind\u00a0: {count} bibliothèques C et C++, précompilées à partir de sources amont épinglées',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        'Bibliothèques précompilées\u00a0: {count} bibliothèques C et C++, compilées à partir de sources amont épinglées',
     'Crates declared in `cargo({ … })` and imported with `cargo:`':
         'Des crates déclarées dans `cargo({ … })` et importées avec `cargo:`',
     'Packages declared in `conan({ … })`, built from source for each target':

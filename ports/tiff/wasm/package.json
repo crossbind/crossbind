@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-tiff-wasm",
+    "name": "@crossbind/extension-tiff-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
-    "description": "WebAssembly build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/port-tiff.",
+    "description": "WebAssembly build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/extension-tiff.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libtiff",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -22,11 +22,11 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "workspace:^",
-        "@crossbind/port-zlib-wasm": "workspace:^",
-        "@crossbind/port-jpegturbo-wasm": "workspace:^",
-        "@crossbind/port-zstd-wasm": "workspace:^",
-        "@crossbind/port-lerc-wasm": "workspace:^"
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-zlib-wasm": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasm": "workspace:^",
+        "@crossbind/extension-zstd-wasm": "workspace:^",
+        "@crossbind/extension-lerc-wasm": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

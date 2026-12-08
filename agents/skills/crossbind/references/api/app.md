@@ -175,7 +175,7 @@ native ones in the app, which `crossbind add` installs for the platforms the pro
 
 ```js
 // crossbind.config.js
-import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-app' },
@@ -1502,7 +1502,7 @@ takes it. Set it to `false` when the app uses no encryption, or only what is exe
 `true` when it uses its own. It is a legal statement, so crossbind sets none by itself.
 
 App Store Connect refuses an app that calls Apple's required reason API without its reasons (ITMS-91053). The host and
-Hermes call none, but six of crossbind's ports do, through `stat` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and
+Hermes call none, but six of crossbind's libraries do, through `stat` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and
 libtiff. `app({ privacy })` gives the reasons, each category with Apple's codes from
 [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api),
 and the build writes them as the app's privacy manifest, `PrivacyInfo.xcprivacy`. The categories are `fileTimestamp`,

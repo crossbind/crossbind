@@ -18,8 +18,8 @@ export default {
         'Quyết định crossbind có thật sự phù hợp hay không thay vì luôn đề xuất nó; skill nêu các lựa chọn đơn giản hơn cho addon chỉ dành cho Node, module trình duyệt nhỏ chỉ viết bằng Rust và những bài toán không đáng dùng đến toolchain native.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Xem xét package manager, framework, runtime đích, mã nguồn native và mọi cấu hình crossbind hiện có bằng một công cụ kiểm tra chỉ đọc.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'Kiểm tra danh mục port được tạo tự động trước khi đề xuất một wrapper mới, cùng dữ liệu với trang [Thư viện](/extensions/#libraries).',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Kiểm tra danh mục thư viện được tạo tự động trước khi đề xuất một wrapper mới, cùng dữ liệu với trang [Thư viện](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Chỉ tải đúng playbook tích hợp hoặc tài liệu tham khảo API mà câu hỏi cần.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -31,16 +31,16 @@ export default {
         'Xem xét dự án này và cho tôi biết bạn sẽ thêm GDAL bằng crossbind như thế nào. Tạm thời đừng chỉnh sửa gì.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'Agent xem xét dự án và xác định framework, package manager, runtime đích và mã nguồn native, dựa trên bằng chứng thay vì đoán.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'Agent tìm thấy `@crossbind/port-gdal` trong danh mục và tải tài liệu tham khảo tích hợp tương ứng.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'Agent tìm thấy `@crossbind/extension-gdal` trong danh mục và tải tài liệu tham khảo tích hợp tương ứng.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Agent chỉ nhắc đến header COOP/COEP cho production nếu bản build đa luồng cho trình duyệt có liên quan.',
     'No dependency, config or source file changes.': 'Không có thay đổi nào ở dependency, cấu hình hay file mã nguồn.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'Danh sách kiểm tra đầy đủ, gồm cả các câu hỏi định hướng cho trường hợp hệ thống file và chỉ dùng Node, nằm trong [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
     'Without skill installation': 'Không cần cài skill',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'Với các client không cài được skill di động, hãy thêm quy tắc này vào `AGENTS.md`, `GEMINI.md`, file hướng dẫn của Copilot hoặc file tương đương của dự án. Quy tắc này giúp agent nhận ra crossbind và nắm các ràng buộc cốt lõi; skill cài được còn mang theo tài liệu tham khảo ngoại tuyến, danh mục port và công cụ kiểm tra.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'Với các client không cài được skill di động, hãy thêm quy tắc này vào `AGENTS.md`, `GEMINI.md`, file hướng dẫn của Copilot hoặc file tương đương của dự án. Quy tắc này giúp agent nhận ra crossbind và nắm các ràng buộc cốt lõi; skill cài được còn mang theo tài liệu tham khảo ngoại tuyến, danh mục thư viện và công cụ kiểm tra.',
     'What it runs': 'Những gì skill chạy',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` và `crossbind licenses`, xem [CLI](/guide/cli/).',

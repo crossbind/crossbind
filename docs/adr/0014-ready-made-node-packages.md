@@ -1,6 +1,6 @@
 # ADR-0014: Publish each port as a standalone Node-API package with an addon package per platform
 
-- **Status:** Proposed
+- **Status:** Proposed; the packages' names superseded by ADR-0021
 - **Date:** 2026-10-04
 - **Affects:** `ports/*/standalone-napi` and `ports/*/standalone-napi-<platform>-<arch>`, `ports/*/standalone-wasi`,
   `examples/lib-prebuilt-matrix`, `scripts/scaffold-node-packages.mjs`,

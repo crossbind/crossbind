@@ -6,7 +6,7 @@ export default {
     buildType: 'cmake',
     // The typed forms of variadic calls crossbind adds (see the header), shipped beside the upstream headers.
     copyToDist: {
-        'node_modules/@crossbind/port-tiff/include/tiffio_crossbind.h': 'include/tiffio_crossbind.h',
+        'node_modules/@crossbind/extension-tiff/include/tiffio_crossbind.h': 'include/tiffio_crossbind.h',
     },
     getBuildParams: (target, depPaths) => [
         '-Dtiff-tools=OFF', '-Dtiff-tests=OFF', '-Dtiff-contrib=OFF',

@@ -1,8 +1,8 @@
-# @crossbind/port-geos-ios
+# @crossbind/extension-geos-ios
 
 The **iOS** build of the precompiled **GEOS** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-geos](https://www.npmjs.com/package/@crossbind/port-geos)**.
+> For installation and usage, see the main package: **[@crossbind/extension-geos](https://www.npmjs.com/package/@crossbind/extension-geos)**.
 
 ## Supported targets
 - iOS device — `arm64`

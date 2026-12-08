@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 // Examples print the native versions they run, so their expected output reads those versions from
 // the packages instead of spelling them out; a native update then breaks no check on its own.
 const REPOSITORY_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PORT_PREFIX = '@crossbind/port-';
+// The demos install each library from npm under the name the release they take published it as, @crossbind/port-* up
+// to 2.0.0-beta.87, until they move to the names this repository gives, @crossbind/extension-*.
+const INSTALLED_PREFIX = '@crossbind/port-';
+const PORT_PREFIX = '@crossbind/extension-';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -20,8 +23,8 @@ export function readNativeVersions(project) {
             .map((entry) => path.join(scope, entry, 'package.json'))
             .filter((file) => fs.existsSync(file))
             .map(readJson)
-            .filter((manifest) => manifest.name?.startsWith(PORT_PREFIX) && manifest.crossbind?.upstream && manifest.nativeVersion)
-            .map((manifest) => [manifest.name.slice(PORT_PREFIX.length), manifest.nativeVersion]),
+            .filter((manifest) => manifest.name?.startsWith(INSTALLED_PREFIX) && manifest.crossbind?.upstream && manifest.nativeVersion)
+            .map((manifest) => [manifest.name.slice(INSTALLED_PREFIX.length), manifest.nativeVersion]),
     );
 }
 

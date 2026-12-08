@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-iconv-linux",
+    "name": "@crossbind/extension-iconv-linux",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.19.1",
-    "description": "Linux build of the precompiled libiconv character-encoding library, built with crossbind. Use it together with the main package @crossbind/port-iconv.",
+    "description": "Linux build of the precompiled libiconv character-encoding library, built with crossbind. Use it together with the main package @crossbind/extension-iconv.",
     "homepage": "https://crossbind.dev/extensions/iconv/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "charset",
         "encoding",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "node",
         "node-api"
@@ -24,7 +24,7 @@
         "prepublishOnly": "crossbind build -p linux"
     },
     "dependencies": {
-        "@crossbind/port-iconv": "workspace:^"
+        "@crossbind/extension-iconv": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -41,8 +41,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': 'Aynı WASI HTTP bileşenini `spin up` ile sunar',
     'Serves the same WASI HTTP component with `wash dev`': 'Aynı WASI HTTP bileşenini `wash dev` ile sunar',
     'Package registries': 'Paket kayıt depoları',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'crossbind portları: sabitlenmiş upstream kaynaklarından önceden derlenmiş {count} C ve C++ kütüphanesi',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        'Hazır kütüphaneler: sabitlenmiş upstream kaynaklarından derlenmiş {count} C ve C++ kütüphanesi',
     'Crates declared in `cargo({ … })` and imported with `cargo:`':
         "`cargo({ … })` içinde bildirilen ve `cargo:` ile içe aktarılan crate'ler",
     'Packages declared in `conan({ … })`, built from source for each target':

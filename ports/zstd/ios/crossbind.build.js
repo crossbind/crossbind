@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-zstd/build.mjs';
+export { default } from '@crossbind/extension-zstd/build.mjs';

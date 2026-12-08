@@ -2,14 +2,14 @@
 export default {
     'Executables':
         'Programlar',
-    'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.':
-        'Native programlar, WASI komutları, hazır komut satırı araçları ve kendi derlemenizdeki port arşivleri.',
-    "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
-        "JavaScript ortamı olmayan programlar için crossbind, `main()` fonksiyonunuzu ve kullandığı portları macOS, Linux ve Windows için native bir programa ya da wasmtime için bir WASI komutuna bağlar. {count} portun komut satırı araçlarını doğrudan npm'den çalıştırabilir ya da portların arşivlerini kendi derlemenize bağlayabilirsiniz.",
+    'Native executables, WASI commands, prebuilt command-line tools, and library archives in your own build.':
+        'Native programlar, WASI komutları, hazır komut satırı araçları ve kendi derlemenizdeki kütüphane arşivleri.',
+    "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
+        "JavaScript ortamı olmayan programlar için crossbind, `main()` fonksiyonunuzu ve kullandığı kütüphaneleri macOS, Linux ve Windows için native bir programa ya da wasmtime için bir WASI komutuna bağlar. {count} kütüphanenin komut satırı araçlarını doğrudan npm'den çalıştırabilir ya da kütüphanelerin arşivlerini kendi derlemenize bağlayabilirsiniz.",
     'Native executables':
         'Native programlar',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
-        '`-e native`, `src/native` içindeki `main(int, char**)` fonksiyonunu bir programa bağlar. Bir port, masaüstü paketleriyle katılır; derlediğiniz platformlar için bunları `crossbind add -p` kurar:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native`, `src/native` içindeki `main(int, char**)` fonksiyonunu bir programa bağlar. Bir kütüphane, masaüstü paketleriyle katılır; derlediğiniz platformlar için bunları `crossbind add -p` kurar:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '`dist/<name>.linux-<arch>` yazar. glibc 2.28 ya da sonrasında çalışır ve yalnızca libc, libm, libdl, libpthread ve libgcc_s gerektirir.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -20,18 +20,18 @@ export default {
         'C++ çalışma zamanının içine bağlandığı `dist/<name>.win32-<arch>.exe` yazar. Windows 10 ya da sonrasında çalışır.',
     "`<arch>` is `arm64` or `x64`; a debug build adds `.debug` before the extension. `-p host` builds this machine's platform for both; `-p linux,linuxmusl,darwin,win32` builds all four. Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools.":
         "`<arch>`, `arm64` ya da `x64` olur; bir debug derlemesi uzantıdan önce `.debug` ekler. `-p host` bu makinenin platformunu ikisi için de derler; `-p linux,linuxmusl,darwin,win32` dördünü de derler. Linux ve Windows programları Docker'da, macOS programları yalnızca Xcode komut satırı araçları kurulu bir Mac'te derlenir.",
-    "Your own archive links whole; a port's archive keeps only what `main` reaches.":
-        'Kendi arşiviniz bütünüyle bağlanır; bir portun arşivinden yalnızca `main` fonksiyonunun ulaştıkları kalır.',
-    "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
-        'Bir portun verileri, örneğin `GDAL_DATA` ve `proj.db`, `dist/data` içine kopyalanır, ama programı oraya yönlendiren bir şey yoktur: çalıştırmadan önce `GDAL_DATA` ve `PROJ_DATA` değişkenlerini belirleyin.',
+    "Your own archive links whole; a library's archive keeps only what `main` reaches.":
+        'Kendi arşiviniz bütünüyle bağlanır; bir kütüphanenin arşivinden yalnızca `main` fonksiyonunun ulaştıkları kalır.',
+    "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
+        'Bir kütüphanenin verileri, örneğin `GDAL_DATA` ve `proj.db`, `dist/data` içine kopyalanır, ama programı oraya yönlendiren bir şey yoktur: çalıştırmadan önce `GDAL_DATA` ve `PROJ_DATA` değişkenlerini belirleyin.',
     '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
         '`-e node,native`, eklentiyi ve programı aynı arşivlerden üretir. Bir Rust paketi (`rust({ crate })`) program üretmez.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         "Bir program araç zinciri kodu da taşır: Linux ve Windows'ta LLVM'in C++ çalışma zamanı, Windows'ta mingw-w64 çalışma zamanının parçaları ve musl derlemesinde musl'ın C kütüphanesi. `npx crossbind licenses --platform <platform> -e native --notices` bunların bildirimlerini paketlerinkilerle birlikte yazar.",
     'WASI commands':
         'WASI komutları',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` aynı türden bir programı JavaScript olmadan bir `wasm32-wasip3` komutuna derler. Wasm 3.0 istisnalarını destekleyen bir WASI 0.3 çalışma ortamında, örneğin wasmtime 47 ya da sonrasında çalışır. Portlar, `crossbind add -p wasi` komutunun kurduğu `-wasi` paketlerinden bağlanır; `-wasm` paketleri burada bağlanmaz.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Libraries link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` aynı türden bir programı JavaScript olmadan bir `wasm32-wasip3` komutuna derler. Wasm 3.0 istisnalarını destekleyen bir WASI 0.3 çalışma ortamında, örneğin wasmtime 47 ya da sonrasında çalışır. Kütüphaneler, `crossbind add -p wasi` komutunun kurduğu `-wasi` paketlerinden bağlanır; `-wasm` paketleri burada bağlanmaz.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Komut ve bağımlılıklarının `data/` klasörü `paths.output` içine düşer. Program yalnızca `--dir` ile önceden açtığınız klasörleri ve `--env` ile verdiğiniz değişkenleri görür; soketler `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` ile izin verildiğinde çalışır. Programın tamamı [PROJ sayfasında](/extensions/proj/#wasi-program); her kütüphane sayfası da buna benzer bir programla biter.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
@@ -46,8 +46,8 @@ export default {
         "npm'de hazır araçlar",
     'Where an upstream project ships command-line tools, a `-standalone-wasi` package carries them prebuilt for `wasm32-wasip3`. Nothing compiles; wasmtime 47 or newer has to be on `PATH`:':
         'Upstream bir proje komut satırı araçları yayınlıyorsa, bir `-standalone-wasi` paketi onları `wasm32-wasip3` için hazır derlenmiş olarak taşır. Hiçbir şey derlenmez; `PATH` üzerinde wasmtime 47 ya da sonrası bulunmalıdır:',
-    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
-        "Her araç `<tool>-wasi` adıyla kurulur; böylece native bir aracın önüne asla geçmez. Yalnızca geçerli klasörü görür; bu yüzden yollar onun içinde olmalıdır. Bir paketin ihtiyaç duyduğu veriler (örneğin GDAL'ın ve PROJ'un verileri ile OpenSSL'in CA paketi) ve ağ erişimi hazır gelir. Bir aracı kurmadan çalıştırmak için: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.",
+    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
+        "Her araç `<tool>-wasi` adıyla kurulur; böylece native bir aracın önüne asla geçmez. Yalnızca geçerli klasörü görür; bu yüzden yollar onun içinde olmalıdır. Bir paketin ihtiyaç duyduğu veriler (örneğin GDAL'ın ve PROJ'un verileri ile OpenSSL'in CA paketi) ve ağ erişimi hazır gelir. Bir aracı kurmadan çalıştırmak için: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.",
     'Library':
         'Kütüphane',
     'Package':
@@ -62,8 +62,8 @@ export default {
         "Bir paketin npm'deki `license` alanı içine bağlanan her şeyi kapsar; paket lisans metinlerini, bir SBOM'u ve derlemesinin bir provenance kaydını taşır.",
     'Prebuilt archives in your own build':
         'Kendi derlemenizde hazır arşivler',
-    'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
-        'Her masaüstü paketi (`darwin`, `linux`, `linuxmusl` ve `win32` için `@crossbind/port-<name>-<platform>`), kendi C ya da C++ derlemenizin bağlayabileceği, mimari başına bir kurulum ağacı taşır:',
+    'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
+        'Her masaüstü paketi (`darwin`, `linux`, `linuxmusl` ve `win32` için `@crossbind/extension-<name>-<platform>`), kendi C ya da C++ derlemenizin bağlayabileceği, mimari başına bir kurulum ağacı taşır:',
     'Platform':
         'Platform',
     'Built with':

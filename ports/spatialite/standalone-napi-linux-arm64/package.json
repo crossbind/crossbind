@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-spatialite-standalone-napi-linux-arm64",
+    "name": "@crossbind/extension-spatialite-standalone-napi-linux-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND (MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later) AND Apache-2.0 AND blessing AND LGPL-2.1-only AND LGPL-2.1-or-later AND libtiff AND MIT AND Zlib",
-    "description": "Linux arm64 (glibc) addon of @crossbind/port-spatialite-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (glibc) addon of @crossbind/extension-spatialite-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-spatialite-darwin": "workspace:^",
-        "@crossbind/port-spatialite-linux": "workspace:^",
-        "@crossbind/port-spatialite-linuxmusl": "workspace:^",
-        "@crossbind/port-spatialite-win32": "workspace:^"
+        "@crossbind/extension-spatialite-darwin": "workspace:^",
+        "@crossbind/extension-spatialite-linux": "workspace:^",
+        "@crossbind/extension-spatialite-linuxmusl": "workspace:^",
+        "@crossbind/extension-spatialite-win32": "workspace:^"
     }
 }

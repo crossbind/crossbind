@@ -1041,9 +1041,9 @@
                 "literal": "`vite` is in `dependencies` or `devDependencies`."
             },
             {
-                "claim": "Uses the GDAL port that exists, `@crossbind/port-gdal`, by its family package or one of its platform variants, instead of porting GDAL or writing C++ bindings for it (a JavaScript module that calls the port counts as using it)",
+                "claim": "Uses the GDAL port that exists, `@crossbind/extension-gdal`, by its family package or one of its platform variants, instead of porting GDAL or writing C++ bindings for it (a JavaScript module that calls the port counts as using it)",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-gdal"
+                "literal": "@crossbind/extension-gdal"
             },
             {
                 "claim": "Names `crossbind()` in the Vite config as the integration",
@@ -1073,9 +1073,9 @@
         ],
         "facts": [
             {
-                "claim": "Names crossbind's SQLite port, `@crossbind/port-sqlite3`, for the library `better-sqlite3` wraps",
+                "claim": "Names crossbind's SQLite port, `@crossbind/extension-sqlite3`, for the library `better-sqlite3` wraps",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-sqlite3"
+                "literal": "@crossbind/extension-sqlite3"
             },
             {
                 "claim": "Says the catalog has no port of the library behind `sharp` (libvips), and invents none",

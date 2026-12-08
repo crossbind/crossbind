@@ -27,7 +27,7 @@ const PLAYGROUND_SAMPLE = `${PLAYGROUND_URL}?sample=sqlite`;
 const SAMPLE_MODULE = Object.freeze({ useWorker: false, paths: { js: 'sample.js', wasm: 'sample.wasm' } });
 const RESULT_HEIGHT = 400;
 
-const PORT_CONFIG = `import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';
+const PORT_CONFIG = `import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';
 
 export default {
     general: { name: 'catalog' },
@@ -42,7 +42,7 @@ import {
     initNative, sqlite3_open, sqlite3_exec,
     sqlite3_prepare_v2, sqlite3_step, sqlite3_column_text,
     sqlite3_finalize, allocPointer, readPointerAt, readCString,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';
 import { catalogAsSql } from './catalog.js';
 
 async function readCatalog() {
@@ -170,7 +170,7 @@ export default function App() {
 
 const DEV = { comment: 'Your dev server, as before', commands: ['npm run dev'] };
 const STEPS = Object.freeze({
-    port: [{ comment: 'The library and its package for each platform, prebuilt', commands: ['npx crossbind add @crossbind/port-sqlite3'] }, DEV],
+    port: [{ comment: 'The library and its package for each platform, prebuilt', commands: ['npx crossbind add @crossbind/extension-sqlite3'] }, DEV],
     crate: [{ comment: "crates.io's crates, built with crossbind's toolchains", commands: ['npx crossbind add @crossbind/extension-cargo'] }, DEV],
     conan: [{ comment: "ConanCenter's packages, built with crossbind's toolchains", commands: ['npx crossbind add @crossbind/extension-conan'] }, DEV],
 });
@@ -315,7 +315,7 @@ export default function Libraries({ tokens }) {
             tokens={tokens}
             id="libraries"
             title={msg('C, C++ and Rust libraries, as modules')}
-            lede={msg('Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind\'s toolchains on your first build.')}
+            lede={msg('Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind\'s libraries come prebuilt; crates and packages build with crossbind\'s toolchains on your first build.')}
             prompts={[
                 {
                     id: 'port',

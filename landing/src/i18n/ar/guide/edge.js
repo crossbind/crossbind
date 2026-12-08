@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'تشغّل Workers كود JavaScript في بيئات V8 المعزولة (isolates)، دون Web Workers ودون `SharedArrayBuffer`، ولا يوجد مكوّن إضافي لأداة تجميع: إذ يستورد Worker ناتج البناء بنفسه. تُثبَّت CLI ويُسمّى المشروع، وهو ما يسمّي ملفات الناتج:',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        'دون أداة تجميع، يتيح البناء كل ملف `.h` في `src/native` في JavaScript، لذا يُوصل إلى المكتبة المنقولة عبر ملف رأس خاص بك. ثم يُبنى المشروع؛ فتوضع أداة التحميل وملف wasm الخاص بها في `dist`:',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        'دون أداة تجميع، يتيح البناء كل ملف `.h` في `src/native` في JavaScript، لذا يُوصل إلى المكتبة عبر ملف رأس خاص بك. ثم يُبنى المشروع؛ فتوضع أداة التحميل وملف wasm الخاص بها في `dist`:',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         'الفئة `Native` موجودة في `src/native/native.h`. ولا تستطيع Workers تحويل WebAssembly برمجيًا من البايتات، لذا يستورد Worker ملف `.wasm` كوحدة، ويسلّمه `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) إلى أداة التحميل. ويبدأ `initNative()` مرة واحدة لكل بيئة معزولة.',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -31,8 +31,8 @@ export default {
         'يربط `-e http` كود C++\u200e لديك في مكوّن يصدّر `wasi:http/handler@0.3.0` (عالَم `wasi:http/service`). فلا يوجد `main()` ولا JavaScript: إذ يعرّف `src/native` الدالة الوحيدة التي يعلنها `<crossbind/http.h>`، ويستدعيها المضيف لكل طلب.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'ويخدم Spin 4 الملف نفسه من ملف بيان (manifest)، باستخدام `spin up`:',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        'ويأخذه `wash dev` في wasmCloud بوصفه `build.component_path` في `.wash/config.yaml`. ويجري البناء التحويل البرمجي مثل [أمر WASI](/guide/executables/#wasi)، وتُربط المكتبات المنقولة من حزم `-wasi` الخاصة بها.',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        'ويأخذه `wash dev` في wasmCloud بوصفه `build.component_path` في `.wash/config.yaml`. ويجري البناء التحويل البرمجي مثل [أمر WASI](/guide/executables/#wasi)، وتُربط المكتبات من حزم `-wasi` الخاصة بها.',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         'يحمل `Request` الحقول `method` و `authority` و `path` و `query` كما أرسلها العميل، و `headers` بأسماء بأحرف صغيرة، و `body`، الذي يُقرأ كاملًا قبل تشغيل `handle`. أما `Response` فيتكون من `status` (200 ما لم يُعيَّن)، و `headers` و `body`.',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'curl',
-        alias: { package: '@crossbind/port-curl' },
+        alias: { package: '@crossbind/extension-curl' },
     },
     export: {
         type: 'cmake',

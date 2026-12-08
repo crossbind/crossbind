@@ -46,14 +46,14 @@ describe('bindHeaderImports', () => {
     });
 
     test('finds a package header among the prebuilt headers of the target', () => {
-        const prebuilt = `${work}/node_modules/@crossbind/port-zlib-android/dist/prebuilt/android/include/zlib.h`;
+        const prebuilt = `${work}/node_modules/@crossbind/extension-zlib-android/dist/prebuilt/android/include/zlib.h`;
         fs.mkdirSync(upath.dirname(prebuilt), { recursive: true });
         fs.writeFileSync(prebuilt, 'unsigned long compressBound(unsigned long);\n');
-        getDependFilePath.mockImplementation((specifier) => (specifier === '@crossbind/port-zlib/zlib.h' ? prebuilt : null));
+        getDependFilePath.mockImplementation((specifier) => (specifier === '@crossbind/extension-zlib/zlib.h' ? prebuilt : null));
 
-        bindHeaderImports("import { compressBound } from '@crossbind/port-zlib/zlib.h';\n", app, target);
+        bindHeaderImports("import { compressBound } from '@crossbind/extension-zlib/zlib.h';\n", app, target);
 
-        expect(getDependFilePath).toHaveBeenCalledWith('@crossbind/port-zlib/zlib.h', target);
+        expect(getDependFilePath).toHaveBeenCalledWith('@crossbind/extension-zlib/zlib.h', target);
         expect(boundHeaders()).toEqual([prebuilt]);
     });
 

@@ -303,13 +303,13 @@ describe('buildNode', () => {
 
     test('points the loader at the platform packages a package lists as optional dependencies', () => {
         state.config.package = {
-            name: '@crossbind/port-zlib-standalone-napi',
-            optionalDependencies: { '@crossbind/port-zlib-standalone-napi-darwin-arm64': '2.0.0' },
+            name: '@crossbind/extension-zlib-standalone-napi',
+            optionalDependencies: { '@crossbind/extension-zlib-standalone-napi-darwin-arm64': '2.0.0' },
         };
 
         expect(nodeLoaderConfig(target).paths).toEqual({
             addon: 'demo.{platform}-{arch}.node',
-            addonPackage: '@crossbind/port-zlib-standalone-napi-{platform}-{arch}',
+            addonPackage: '@crossbind/extension-zlib-standalone-napi-{platform}-{arch}',
         });
     });
 
@@ -325,8 +325,8 @@ describe('buildNode', () => {
     test('finds addons in packages when the package lists any', () => {
         state.targets = [target, { ...target, arch: 'x64' }, { ...target, platform: 'linux', arch: 'x64' }];
         state.config.package = {
-            name: '@crossbind/port-zlib-standalone-napi',
-            optionalDependencies: { '@crossbind/port-zlib-standalone-napi-linux-x64': '2.0.0' },
+            name: '@crossbind/extension-zlib-standalone-napi',
+            optionalDependencies: { '@crossbind/extension-zlib-standalone-napi-linux-x64': '2.0.0' },
         };
 
         expect(addonsInPackages()).toBe(true);
@@ -338,10 +338,10 @@ describe('buildNode', () => {
         const linux = { ...target, platform: 'linux', arch: 'x64' };
         state.targets = [target, { ...target, arch: 'x64' }, linux];
         state.config.package = {
-            name: '@crossbind/port-zlib-standalone-napi',
+            name: '@crossbind/extension-zlib-standalone-napi',
             optionalDependencies: {
-                '@crossbind/port-zlib-standalone-napi-darwin-arm64': '2.0.0',
-                '@crossbind/port-zlib-standalone-napi-linux-x64': '2.0.0',
+                '@crossbind/extension-zlib-standalone-napi-darwin-arm64': '2.0.0',
+                '@crossbind/extension-zlib-standalone-napi-linux-x64': '2.0.0',
             },
         };
 

@@ -1,8 +1,8 @@
-# @crossbind/port-jpegturbo-wasi
+# @crossbind/extension-jpegturbo-wasi
 
 The **WASI** build of the precompiled **libjpeg-turbo** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-jpegturbo](https://www.npmjs.com/package/@crossbind/port-jpegturbo)**.
+> For installation and usage, see the main package: **[@crossbind/extension-jpegturbo](https://www.npmjs.com/package/@crossbind/extension-jpegturbo)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

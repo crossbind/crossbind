@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-spatialite-ios",
+    "name": "@crossbind/extension-spatialite-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "description": "iOS build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/port-spatialite.",
+    "description": "iOS build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/extension-spatialite.",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -24,12 +24,12 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "workspace:^",
-        "@crossbind/port-geos-ios": "workspace:^",
-        "@crossbind/port-proj-ios": "workspace:^",
-        "@crossbind/port-sqlite3-ios": "workspace:^",
-        "@crossbind/port-zlib-ios": "workspace:^",
-        "@crossbind/port-iconv-ios": "workspace:^"
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-geos-ios": "workspace:^",
+        "@crossbind/extension-proj-ios": "workspace:^",
+        "@crossbind/extension-sqlite3-ios": "workspace:^",
+        "@crossbind/extension-zlib-ios": "workspace:^",
+        "@crossbind/extension-iconv-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -23,7 +23,7 @@ For PRs touching `ports/`:
 - [ ] The family uses `ports/<name>/{base,wasm,android,ios,darwin,linux,linuxmusl,win32,wasi}`; add `standalone-wasi/` only when an upstream CLI is published.
 - [ ] `base/` contains `package.json`, `build.mjs`, `mergeConfig.mjs`, `README.md` and `.npmignore`.
 - [ ] Each platform variant has `package.json`, `crossbind.config.js`, `crossbind.build.js`, `README.md`, upstream `LICENSE` and `.npmignore`.
-- [ ] The iOS variant has any required `crossbind-port-<name>.podspec`, including `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` when its prebuilt slices require that exclusion.
+- [ ] The iOS variant has any required `crossbind-extension-<name>.podspec`, including `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` when its prebuilt slices require that exclusion.
 - [ ] `.npmignore` excludes `.crossbind/`, source tarballs, intermediates — but **keeps** `dist/prebuilt/`.
 
 ### `crossbind.build.js`
@@ -52,7 +52,7 @@ For PRs touching `ports/`:
 
 ### Validation
 
-- [ ] Every claimed platform variant builds clean: `pnpm --filter '@crossbind/port-<name>*' run build`.
+- [ ] Every claimed platform variant builds clean: `pnpm --filter '@crossbind/extension-<name>*' run build`.
 - [ ] An isolated `e2e/` fixture exercises the public port surface; an optional `standalone-wasi/` package executes its published commands.
 - [ ] e2e: `pnpm run e2e:dev && pnpm run e2e:prod` pass.
 
@@ -105,7 +105,7 @@ The right validation depends on what changed:
 | `core/crossbind/src/utils/` | `pnpm test` |
 | `core/crossbind/src/actions/` | `pnpm test` + at least one wasm + one ios + one android package build |
 | One integration extension | The matching example's `dev` + `build` (e.g. extension-vite → `examples/web-vue-vite`) |
-| One port family | `pnpm --filter '@crossbind/port-<name>*' run build` for every affected variant |
+| One port family | `pnpm --filter '@crossbind/extension-<name>*' run build` for every affected variant |
 | An example | Run that `@crossbind/example-*` package's build and relevant smoke check |
 | An E2E fixture | Run that `@crossbind/e2e-*` package's dev/prod or native gate |
 

@@ -1,8 +1,8 @@
-# @crossbind/port-lerc-wasm
+# @crossbind/extension-lerc-wasm
 
 The **WebAssembly** build of the precompiled **LERC** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-lerc](https://www.npmjs.com/package/@crossbind/port-lerc)**.
+> For installation and usage, see the main package: **[@crossbind/extension-lerc](https://www.npmjs.com/package/@crossbind/extension-lerc)**.
 
 ## Supported targets
 - WebAssembly (`wasm32`) — single-threaded

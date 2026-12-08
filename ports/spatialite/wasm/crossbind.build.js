@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-spatialite/build.mjs';
+export { default } from '@crossbind/extension-spatialite/build.mjs';

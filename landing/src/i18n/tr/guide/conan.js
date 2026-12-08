@@ -4,8 +4,8 @@ export default {
         'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         "ConanCenter'daki bir C ya da C++ kütüphanesini conan: şemasıyla içe aktarın; crossbind onu kaynaktan derler.",
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        "Bir ConanCenter paketini `crossbind.config.js` içinde `conan({ … })` çağrısında bildirin ve başlık dosyalarını (header) `conan:` önekiyle içe aktarın. crossbind paketi kaynaktan derler, statik olarak bağlar ve başlık dosyasını bir portunki gibi JavaScript'e açar.",
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        "Bir ConanCenter paketini `crossbind.config.js` içinde `conan({ … })` çağrısında bildirin ve başlık dosyalarını (header) `conan:` önekiyle içe aktarın. crossbind paketi kaynaktan derler, statik olarak bağlar ve başlık dosyasını hazır bir kütüphaneninki gibi JavaScript'e açar.",
     'What you need':
         'Gerekenler',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
@@ -74,8 +74,8 @@ export default {
         "Emscripten, NDK, iOS, macOS, bir Linux sysroot'u ya da llvm-mingw için derlenmeyen bir tarif Conan'ın kendi hatasıyla başarısız olur; çoğu zaman tarifin seçenekleriyle sorunlu kısım kapatılabilir.",
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         "Web ve React Native derlemeleri yalnızca paketin kendi arşivlerini bağlar: tarifinin istediği sistem kütüphaneleri ve Apple framework'leri eklenmez.",
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        "Bir başlık dosyası, bir portunki kadar JavaScript'e açılır: C API'leri açılır, değişken sayıda argüman alan fonksiyonlar adıyla içe aktarıldığında açılır, şablonlar açılmaz.",
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        "Bir başlık dosyası, hazır bir kütüphaneninki kadar JavaScript'e açılır: C API'leri açılır, değişken sayıda argüman alan fonksiyonlar adıyla içe aktarıldığında açılır, şablonlar açılmaz.",
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         "Paketler yalnızca ConanCenter'dan gelir; başka bir uzak depo ya da bir depoya oturum açma desteklenmez.",
 };

@@ -4,7 +4,7 @@
 
 > Import a C or C++ library from [ConanCenter](https://conan.io/center) the way you import a
 > crate with `cargo:`: declare it, then name one of its headers. crossbind builds the package with
-> its own toolchain, links it like a port and binds the header like any other. Web builds (wasm32
+> its own toolchain, links it like a prebuilt library and binds the header like any other. Web builds (wasm32
 > and wasm64, `st` and `mt`), React Native on Android (arm64-v8a and x86_64) and iOS (arm64
 > devices and simulators), and Node.js addons for Linux (glibc and musl), macOS and Windows, x64 and
 > arm64.
@@ -102,10 +102,10 @@ headers. The native build installs the packages before Metro bundles the bridges
 server started before that first build picks them up once they are staged. On Android, Metro reads
 headers for arm64-v8a, so its packages are built even when the app builds x86_64 only.
 
-Android packages are built for API level 33, as the ports are. In an app whose `minSdkVersion` is
-lower, a package that calls a newer libc function fails to link, as such a port would.
+Android packages are built for API level 33, as crossbind's libraries are. In an app whose `minSdkVersion` is
+lower, a package that calls a newer libc function fails to link, as such a library would.
 
-iOS packages are built for the device and the simulator SDK, arm64 and iOS 15.1 like the ports,
+iOS packages are built for the device and the simulator SDK, arm64 and iOS 15.1 like crossbind's libraries,
 and each library becomes an xcframework that the `react-native-crossbind` pod vendors. CocoaPods
 links what it finds at `pod install`, so run `pod install` again after you change
 `conan({ … })`.
@@ -134,20 +134,20 @@ addons on x64 and arm64 Windows.
    - wasm, in the web image: the image's `emcc`, `-fwasm-exceptions -msimd128`, `-pthread` on
      `mt`, `-sMEMORY64=1` on wasm64;
    - Android, in the android image: its NDK through the NDK's own CMake toolchain, API level 33 and
-     `c++_static`, as the ports' Android archives are built;
+     `c++_static`, as the Android archives of crossbind's libraries are built;
    - iOS, on your Mac: the clang and archive tools of `/Applications/Xcode.app` for the device and
-     the simulator SDK, arm64, deployment target 15.1 and `libc++`, as the ports' iOS archives are
+     the simulator SDK, arm64, deployment target 15.1 and `libc++`, as the iOS archives of crossbind's libraries are
      built. Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such
      as Homebrew's binutils, whose GNU archives Apple's linker cannot read;
    - Linux addons, in the linux image: its clang wrappers through its CMake toolchain file for each
      triple, against the glibc 2.28 or musl sysroot, with `libc++`, `-fPIC` and `-pthread`, as the
-     ports' Linux archives are built;
+     Linux archives of crossbind's libraries are built;
    - macOS addons, on your Mac: the clang `xcode-select` picks, for macOS 11.0, with `libc++` and
-     `-pthread`, as the ports' macOS archives are built. CMake and pkg-config leave out the packages
+     `-pthread`, as the macOS archives of crossbind's libraries are built. CMake and pkg-config leave out the packages
      Homebrew and MacPorts installed, and the archive tools `xcode-select` picks come first on the
      `PATH`;
    - Windows addons, in the windows image: its llvm-mingw clang through its CMake toolchain file for
-     each triple, with `libc++` and `-pthread`, as the ports' Windows archives are built.
+     each triple, with `libc++` and `-pthread`, as the Windows archives of crossbind's libraries are built.
 
    Every package is a static library.
 2. ConanCenter publishes no binaries built with these toolchains, so each package builds from
@@ -157,7 +157,7 @@ addons on x64 and arm64 Windows.
    and for iOS and macOS, the store is `~/.crossbind/cache/conan-local/store`, apart from the one
    containers write to.
 3. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`,
-   the layout a port ships, and links it like one. A debug build links the release archives. For
+   the layout a prebuilt library ships, and links it like one. A debug build links the release archives. For
    iOS, each library also gets an xcframework in `.crossbind/conan/packages/<package>/`.
 4. A target is installed again only when its inputs change: the declared packages, the toolchain
    (the image; on the host, `conan` with `emcc` under `RUNNER=LOCAL` or with Xcode's clang for
@@ -226,7 +226,7 @@ checkout build first; until then it stops with an error instead of leaving the p
 - Web and React Native builds link a package's own archives only: the system libraries and Apple
   frameworks its recipe asks for are not added, so a package that needs one there stops the build
   at its symbols.
-- A header binds as far as a port's headers do ([`cpp-binding-rules.md`](./cpp-binding-rules.md)):
+- A header binds as far as a prebuilt library's headers do ([`cpp-binding-rules.md`](./cpp-binding-rules.md)):
   C APIs bind, and variadic functions such as `gzprintf` when imported by name; templates do not.
 - Packages come from ConanCenter only; another remote or a login to one is not supported.
 

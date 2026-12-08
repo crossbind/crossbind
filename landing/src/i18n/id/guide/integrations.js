@@ -40,8 +40,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': 'Menyajikan komponen WASI HTTP yang sama dengan `spin up`',
     'Serves the same WASI HTTP component with `wash dev`': 'Menyajikan komponen WASI HTTP yang sama dengan `wash dev`',
     'Package registries': 'Registri paket',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'Port crossbind: {count} pustaka C dan C++, siap pakai dari sumber upstream dengan versi terkunci',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        'Pustaka siap pakai: {count} pustaka C dan C++, dibangun dari sumber upstream dengan versi terkunci',
     'Crates declared in `cargo({ … })` and imported with `cargo:`':
         'Crate yang dideklarasikan di `cargo({ … })` dan diimpor dengan `cargo:`',
     'Packages declared in `conan({ … })`, built from source for each target':

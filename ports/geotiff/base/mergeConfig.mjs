@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'geotiff',
-        alias: { package: '@crossbind/port-geotiff' },
+        alias: { package: '@crossbind/extension-geotiff' },
     },
     export: {
         type: 'cmake',

@@ -14,8 +14,8 @@ export default {
         '`crossbind()` từ `crossbind`, một plugin cho mọi bundler ([bước 4](#bundler))',
     '`@cpp.js/package-<name>`, every platform in one package':
         '`@cpp.js/package-<name>`, mọi nền tảng trong một package',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`, tách theo nền tảng: `-wasm`, `-android`, `-ios`, `-wasi`',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`, tách theo nền tảng: `-wasm`, `-android`, `-ios`, `-wasi`',
     '`cppjs.build.js`, package authors only': '`cppjs.build.js`, chỉ dành cho người tạo package',
     '`.cppjs/` cache directory': 'thư mục cache `.cppjs/`',
     '`~/.cppjs.json` system config': 'cấu hình hệ thống `~/.cppjs.json`',
@@ -34,15 +34,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind cần **Node.js 24.20 trở lên**; cpp.js cần 18. Docker, CMake 3.28+ cho di động, và Xcode với CocoaPods cho iOS không thay đổi. Cho đến bản ổn định đầu tiên, các package crossbind nằm trên tag npm `{tag}`, nên các lệnh cài đặt có `{suffix}`.',
     '2. Replace the packages': '2. Thay thế các package',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        'Một package 1.x mang chung binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. `crossbind add` cài package meta, `@crossbind/port-gdal`, cùng biến thể của mỗi nền tảng bạn build.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        'Một package 1.x mang chung binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. `crossbind add` cài package meta, `@crossbind/extension-gdal`, cùng biến thể của mỗi nền tảng bạn build.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Cả mười một thư viện 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP và zlib) đều đã được phát hành, cùng các thư viện mới bên cạnh; [Thư viện](/extensions/#libraries) liệt kê chúng.',
     '3. Rename and update the config': '3. Đổi tên và cập nhật cấu hình',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. `general`, `paths`, `ext` và `export` giữ nguyên dạng; có hai thay đổi bên trong.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Thiết lập theo nền tảng được chuyển đi.** `platform` trở thành `targetSpecs`: các key 1.x `Emscripten-x86_64`, `Android-arm64-v8a` và `iOS-iphoneos` trở thành bộ lọc (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, với `arch`, `runtime`, `buildType` và `runtimeEnv` tùy chọn), và `data`, `env` và `ignoreLibName` được chuyển vào dưới `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -51,8 +51,8 @@ export default {
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack và Rspack nhận cùng `crossbind()` ở chỗ plugin cpp.js từng nằm; Webpack và Rspack còn bỏ các dòng `getRule()` và `getDevServerConfig()` của plugin, vì `crossbind()` thêm cả hai. Cấu hình của Metro nằm bên trong `crossbind(...)`, và một ứng dụng React Native cài `@crossbind/extension-react-native` và `@crossbind/extension-react-native-ios` thay cho `@cpp.js/plugin-react-native`. Xem [Plugin bundler](/guide/bundler-plugins/) và [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Cập nhật code JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Các import file header giữ nguyên đường dẫn, với tên package mới cho các thư viện, như `@crossbind/port-gdal/gdal.h`. `initNative()` nhận tùy chọn, điều mà `initCppJs()` không làm: chế độ worker, lưu trữ bền vững, biến môi trường ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'Các import file header giữ nguyên đường dẫn, với tên package mới cho các thư viện, như `@crossbind/extension-gdal/gdal.h`. `initNative()` nhận tùy chọn, điều mà `initCppJs()` không làm: chế độ worker, lưu trữ bền vững, biến môi trường ([Runtime API](/guide/runtime-api/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Các hàm hỗ trợ trên module được trả về giữ nguyên tên: `toArray`, `toVector`, `getFileBytes`, `getFileList` và `autoMountFiles`. Hai thứ đã thay đổi:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` giờ là `getRandomPath()`.',

@@ -1,8 +1,8 @@
-# @crossbind/port-zlib-android
+# @crossbind/extension-zlib-android
 
 The **Android** build of the precompiled **zlib** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zlib](https://www.npmjs.com/package/@crossbind/port-zlib)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zlib](https://www.npmjs.com/package/@crossbind/extension-zlib)**.
 
 ## Supported targets
 - Android `arm64-v8a` — 64-bit ARM (physical devices)

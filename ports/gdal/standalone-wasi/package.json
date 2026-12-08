@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-gdal-standalone-wasi",
+    "name": "@crossbind/extension-gdal-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
     "description": "The upstream `gdal` command-line interface prebuilt as a single WASI (wasm32-wasip3) command component. Install, point wasmtime at the shipped .wasm and data folder, and run - no compiler involved.",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -27,14 +27,14 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-geotiff-wasi": "workspace:^",
-        "@crossbind/port-proj-wasi": "workspace:^",
-        "@crossbind/port-tiff-wasi": "workspace:^",
-        "@crossbind/port-sqlite3-wasi": "workspace:^",
-        "@crossbind/port-zlib-wasi": "workspace:^",
-        "@crossbind/port-curl-wasi": "workspace:^",
-        "@crossbind/port-openssl-wasi": "workspace:^",
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-geotiff-wasi": "workspace:^",
+        "@crossbind/extension-proj-wasi": "workspace:^",
+        "@crossbind/extension-tiff-wasi": "workspace:^",
+        "@crossbind/extension-sqlite3-wasi": "workspace:^",
+        "@crossbind/extension-zlib-wasi": "workspace:^",
+        "@crossbind/extension-curl-wasi": "workspace:^",
+        "@crossbind/extension-openssl-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -71,7 +71,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-gdal",
+                "name": "@crossbind/extension-gdal",
                 "version": "2.0.0-beta.53",
                 "nativeVersion": "3.13.3"
             },

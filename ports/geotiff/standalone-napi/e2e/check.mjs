@@ -8,7 +8,7 @@ import {
     LIBGEOTIFF_VERSION, AllSymbols, GTIFKeySetShort, GTIFKeySetAscii, geokey_t, modeltype_t, geographic_t,
     TIFFWriteScanline, TIFFTAG_IMAGEWIDTH, TIFFTAG_IMAGELENGTH, TIFFTAG_BITSPERSAMPLE, TIFFTAG_SAMPLESPERPIXEL,
     TIFFTAG_ROWSPERSTRIP, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_MINISBLACK, TIFFSetFieldUInt16, TIFFSetFieldUInt32,
-} from '@crossbind/port-geotiff-standalone-napi';
+} from '@crossbind/extension-geotiff-standalone-napi';
 
 await initNative();
 
@@ -64,5 +64,5 @@ assert.deepEqual(
 assert.deepEqual([modeltype_t.ModelTypeGeographic.value, geographic_t.GCS_WGS_84.value], [MODEL_TYPE_GEOGRAPHIC, EPSG_WGS84]);
 const version = `${Math.floor(LIBGEOTIFF_VERSION / 1000)}.${Math.floor(LIBGEOTIFF_VERSION / 100) % 10}.${Math.floor(LIBGEOTIFF_VERSION / 10) % 10}`;
 assert.equal(version, process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-geotiff-standalone-napi').GTIFNew, GTIFNew);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-geotiff-standalone-napi').GTIFNew, GTIFNew);
 console.log(`ok: libgeotiff ${version} on ${process.platform}-${process.arch}`);

@@ -23,8 +23,8 @@ export default {
     '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
         'Anche `initNative()` accetta `env`, per i valori non noti al momento della build ([API runtime](/guide/runtime-api/#logging)).',
     'Assets that come with a package': 'Risorse incluse in un pacchetto',
-    "A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        'Un pacchetto precompilato dichiara i propri dati, quindi installare `@crossbind/port-proj` porta con sé il database delle coordinate e la sua impostazione `PROJ_LIB`. Scrivi `targetSpecs` solo per dati tuoi, o per cambiare dove vanno i dati di una dipendenza.',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
+        'Un pacchetto precompilato dichiara i propri dati, quindi installare `@crossbind/extension-proj` porta con sé il database delle coordinate e la sua impostazione `PROJ_LIB`. Scrivi `targetSpecs` solo per dati tuoi, o per cambiare dove vanno i dati di una dipendenza.',
     WASI: 'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':
         'Un tuo comando WASI riceve una cartella `data/` accanto a sé: passa tu `--dir` e `--env` a `wasmtime run` ([Eseguibili](/guide/executables/#wasi)). Gli strumenti da riga di comando precompilati li configurano entrambi per te.',

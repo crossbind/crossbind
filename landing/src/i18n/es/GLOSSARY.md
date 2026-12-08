@@ -217,7 +217,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | playbook (docs/playbooks) | playbook (m) |
 | plugin | plugin (m) |
 | pointer | puntero; a Git LFS pointer file: archivo puntero de Git LFS |
-| port (a crossbind port) | port (m) |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): biblioteca (f), bibliotecas; "bibliotecas de crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Bibliotecas precompiladas". |
 | post-quantum | poscuántico |
 | prebuilt | precompilado; a ready-made library: biblioteca lista para usar |
 | predictor (compression) | predictor |
@@ -302,7 +302,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | updater | actualizador |
 | upstream | upstream |
 | variadic | variádico: "una función variádica" |
-| variant (a port's) | variante |
+| variant (a library's) | variante |
 | viewshed | cuenca visual |
 | warning; problem (what a check finds) | advertencia; problema (VS Code) |
 | warranty | garantía |

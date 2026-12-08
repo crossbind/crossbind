@@ -1,8 +1,8 @@
-# @crossbind/port-zstd-darwin
+# @crossbind/extension-zstd-darwin
 
 The **macOS** build of the precompiled **zstd** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zstd](https://www.npmjs.com/package/@crossbind/port-zstd)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zstd](https://www.npmjs.com/package/@crossbind/extension-zstd)**.
 
 ## Supported targets
 - macOS — `arm64` (Apple silicon)

@@ -28,7 +28,7 @@ Compile crossbind for the **edge** runtime so it loads inside a Worker (limited 
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 # Build (target: edge)
 pnpm crossbind build -p wasm -a wasm32 -r st -e edge -b release

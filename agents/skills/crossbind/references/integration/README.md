@@ -2,7 +2,7 @@
 
 # Playbook — Integrate crossbind into a JavaScript project
 
-> **Persona 2** — Integrator. The user has an existing (or new) JavaScript / TypeScript / React Native project and wants to consume a `@crossbind/port-*` (e.g. GDAL) **or** wrap their own C++ code from inside it.
+> **Persona 2** — Integrator. The user has an existing (or new) JavaScript / TypeScript / React Native project and wants to consume a `@crossbind/extension-<name>` (e.g. GDAL) **or** wrap their own C++ code from inside it.
 
 ## Goal
 
@@ -96,7 +96,7 @@ Does the user need a library crossbind already prebuilds?
 │   gdal, openssl, geos, geotiff, proj, sqlite3, tiff, lerc, zstd, jpegturbo,
 │   webp, iconv, expat, curl, zlib, spatialite
 │
-├─ YES → pnpm add @crossbind/port-<name>@beta + matching plugin.
+├─ YES → pnpm add @crossbind/extension-<name>@beta + matching plugin.
 │         Skip to Step 4.
 │
 └─ NO → User has their own .cpp / a library not yet packaged.
@@ -116,11 +116,11 @@ Common touchpoints:
 
 | File | What changes |
 |------|--------------|
-| `package.json` | + `crossbind`, + `@crossbind/port-<name>` |
+| `package.json` | + `crossbind`, + `@crossbind/extension-<name>` |
 | `vite.config.*` / `webpack.config.*` / etc. | Add the crossbind plugin to `plugins: []` |
 | `crossbind.config.js` *(new)* | Project-level crossbind config (deps to consume, build target) |
 | Public env / headers config | COOP/COEP for `mt` builds in production |
-| `tsconfig.json` *(if TS)* | No change needed — types ship with each `@crossbind/port-*` |
+| `tsconfig.json` *(if TS)* | No change needed — types ship with each `@crossbind/extension-<name>` |
 
 ## Step 5 — Smoke build
 
@@ -154,7 +154,7 @@ The framework playbook lists what to check, such as `/crossbind.wasm` being serv
 - **Wrong plugin for the bundler.** Vite ≠ Webpack ≠ Rspack ≠ Rollup. Use the framework playbook to pick.
 - **Forgetting COOP/COEP in prod.** Dev works, prod fails silently with "SharedArrayBuffer is not defined". Always tell the user upfront.
 - **Mixing `mt` and `st` artifacts.** Once the user picks a runtime, config it consistently. Don't half-migrate.
-- **TypeScript in user project, expecting types from crossbind.** Types ship per-package; if a `@crossbind/port-*` lacks `.d.ts`, file an issue.
+- **TypeScript in user project, expecting types from crossbind.** Types ship per-package; if a `@crossbind/extension-<name>` lacks `.d.ts`, file an issue.
 - **Editing config blindly.** Show the diff. Bundler configs are the user's source of truth — bad edits break their whole app, not just crossbind.
 - **Detecting from a monorepo's root.** If the repo has several apps, run the inspector in the app's own folder.
 

@@ -3,7 +3,7 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
 Pod::Spec.new do |s|
   s.module_name  = "geotiff"
-  s.name         = "crossbind-port-geotiff"
+  s.name         = "crossbind-extension-geotiff"
   s.version      = package["nativeVersion"]
   s.summary      = "This library is designed to permit the extraction and parsing of the 'GeoTIFF' Key directories, as well as definition and installation of GeoTIFF keys in new files."
   s.homepage     = "https://github.com/OSGeo/libgeotiff"

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-iconv-darwin",
+    "name": "@crossbind/extension-iconv-darwin",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.19.1",
-    "description": "macOS build of the precompiled libiconv character-encoding library, built with crossbind. Use it together with the main package @crossbind/port-iconv.",
+    "description": "macOS build of the precompiled libiconv character-encoding library, built with crossbind. Use it together with the main package @crossbind/extension-iconv.",
     "homepage": "https://crossbind.dev/extensions/iconv/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "charset",
         "encoding",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "macos",
         "node",
         "node-api"
@@ -24,7 +24,7 @@
         "prepublishOnly": "crossbind build -p darwin"
     },
     "dependencies": {
-        "@crossbind/port-iconv": "workspace:^"
+        "@crossbind/extension-iconv": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

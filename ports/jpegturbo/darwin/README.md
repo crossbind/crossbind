@@ -1,8 +1,8 @@
-# @crossbind/port-jpegturbo-darwin
+# @crossbind/extension-jpegturbo-darwin
 
 The **macOS** build of the precompiled **libjpeg-turbo** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-jpegturbo](https://www.npmjs.com/package/@crossbind/port-jpegturbo)**.
+> For installation and usage, see the main package: **[@crossbind/extension-jpegturbo](https://www.npmjs.com/package/@crossbind/extension-jpegturbo)**.
 
 ## Supported targets
 - macOS — `arm64` (Apple silicon)

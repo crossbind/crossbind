@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listFamilies, portDir, familyOfName } from './lib/ports.js';
+import { listFamilies, portDir, familyOfName, isPortName } from './lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STRICT = process.argv.includes('--check');
@@ -68,7 +68,7 @@ function declaredDeps(family, platform) {
     if (!fs.existsSync(pj)) return null;
     const deps = JSON.parse(fs.readFileSync(pj, 'utf8')).dependencies || {};
     return Object.keys(deps)
-        .filter((d) => d.startsWith('@crossbind/port-') && d.endsWith(`-${platform}`))
+        .filter((d) => isPortName(d, families) && d.endsWith(`-${platform}`))
         .map(familyOfSubpackage)
         .filter((f) => f !== family);
 }
@@ -165,7 +165,7 @@ if (gaps.length === 0) {
 
 console.error('crossbind: dependency-wiring gaps found (declared + built, but never passed to the build):\n');
 for (const g of gaps) {
-    console.error(`  - @crossbind/port-${g.family} [${g.platform}] declares ${g.dep} (lib "${g.libKey}") but its build recipe never references it.`);
+    console.error(`  - @crossbind/extension-${g.family} [${g.platform}] declares ${g.dep} (lib "${g.libKey}") but its build recipe never references it.`);
 }
 console.error(
     `\n${gaps.length} gap(s). Wire the dependency in build.mjs (getBuildParams/env), or drop it from the platform's dependencies if it is not needed.`,

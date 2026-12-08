@@ -8,8 +8,8 @@ export default {
         'Includi una libreria pronta all’uso dal tuo C++ ed esponi una tua funzione.',
     'A library is also there for your own C++: include its header and call it.':
         'Una libreria è disponibile anche per il tuo C++: includi il suo file di intestazione (header) e chiamala.',
-    "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
-        '`crossbind.config.js` elenca come dipendenza il pacchetto di zstd, un port di crossbind. Questo mette `zstd.h` nel percorso di inclusione e collega la libreria, quindi `native.h` la usa come farebbe qualsiasi progetto C++.',
+    "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
+        '`crossbind.config.js` elenca come dipendenza il pacchetto di zstd, una libreria di crossbind. Questo mette `zstd.h` nel percorso di inclusione e collega la libreria, quindi `native.h` la usa come farebbe qualsiasi progetto C++.',
     'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.':
         'JavaScript vede solo le due funzioni definite dal file di intestazione. È questa la strada per una libreria la cui API è fatta solo di template, e per una che preferisci tenere dietro poche funzioni tue.',
     'Try it': 'Prova tu',

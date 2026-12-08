@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-jpegturbo-standalone-wasi",
+    "name": "@crossbind/extension-jpegturbo-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.2.1",
     "description": "cjpeg/djpeg/jpegtran prebuilt as WASI (wasm32-wasip3) command components.",
@@ -11,7 +11,7 @@
         "jpegturbo",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-jpegturbo": "workspace:^",
+        "@crossbind/extension-jpegturbo": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -34,7 +34,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-jpegturbo",
+                "name": "@crossbind/extension-jpegturbo",
                 "version": "2.0.0-beta.67",
                 "nativeVersion": "3.2.1"
             },

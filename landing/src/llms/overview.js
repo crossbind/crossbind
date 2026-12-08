@@ -37,7 +37,7 @@ export const ESSENTIALS = [
         + 'Android libraries through JSI, and Expo needs a development build.',
     'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, '
         + 'and no Rust yet.',
-    'A prebuilt port skips compiling the upstream library; your own code, the generated bindings and the final link still go '
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go '
         + 'through the build toolchain, and `crossbind add` installs its platform variant for each target you build.',
     '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and '
         + 'with `useWorker: true` await every call.',
@@ -48,7 +48,7 @@ export const ESSENTIALS = [
 export function releaseLine() {
     const scaffolder = RELEASE.companions['create-crossbind'];
     const install = RELEASE.distTagSuffix
-        ? ` Install every ${BRAND} package, ports included, with the \`${RELEASE.distTagSuffix}\` suffix; the default npm tag is older.`
+        ? ` Install every ${BRAND} package, libraries included, with the \`${RELEASE.distTagSuffix}\` suffix; the default npm tag is older.`
         : '';
     return `Documentation snapshot resolved on ${formatPublishedAt(RELEASE.resolvedAt)}: ${BRAND} ${RELEASE.version} `
         + `(${RELEASE.channel} channel, npm dist-tag \`${RELEASE.distTag}\`), published ${formatPublishedAt(RELEASE.publishedAt)} `
@@ -115,7 +115,7 @@ export const OVERVIEW_PAGE = {
         { type: 'h2', text: 'Prebuilt libraries' },
         {
             type: 'p',
-            text: `${SHOWCASE_COUNT} C++ libraries ship as \`@crossbind/port-*\` packages compiled from pinned upstream sources; `
+            text: `${SHOWCASE_COUNT} C++ libraries ship as \`@crossbind/extension-<name>\` packages compiled from pinned upstream sources; `
                 + `the catalog is at [Libraries](${LIBRARIES_URL}). The most used:`,
         },
         { type: 'ul', items: SHOWCASE.map((item) => `[${item.name}](${item.href}) - ${item.desc} (${item.tag})`) },

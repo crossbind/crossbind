@@ -46,7 +46,7 @@ if (missing.length === 0 && unsourcedPatches.length === 0) {
 
 if (missing.length > 0) {
     console.error('crossbind: packages that download their source but do NOT pin a sha256:\n');
-    missing.forEach((f) => console.error(`  - @crossbind/port-${f}`));
+    missing.forEach((f) => console.error(`  - @crossbind/extension-${f}`));
     console.error(`\nRun: node scripts/pin-source-hash.js ${missing.join(' ')}`);
 }
 if (unsourcedPatches.length > 0) {

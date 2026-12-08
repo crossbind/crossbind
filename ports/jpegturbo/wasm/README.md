@@ -1,8 +1,8 @@
-# @crossbind/port-jpegturbo-wasm
+# @crossbind/extension-jpegturbo-wasm
 
 The **WebAssembly** build of the precompiled **libjpeg-turbo** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-jpegturbo](https://www.npmjs.com/package/@crossbind/port-jpegturbo)**.
+> For installation and usage, see the main package: **[@crossbind/extension-jpegturbo](https://www.npmjs.com/package/@crossbind/extension-jpegturbo)**.
 
 ## Supported targets
 - WebAssembly (`wasm32`) — single-threaded

@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'geos',
-        alias: { package: '@crossbind/port-geos' },
+        alias: { package: '@crossbind/extension-geos' },
     },
     export: {
         type: 'cmake',

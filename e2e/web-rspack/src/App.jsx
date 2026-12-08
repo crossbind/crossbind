@@ -22,8 +22,8 @@ import {
     CONF_NEGATIVE, CONF_PLATFORM, CONF_STRING, CONF_TRUE, CONF_WIDE, confGlobal, confGlobalName,
 } from '@crossbind/conformance/native/confconstants.h';
 // Package headers as the ports ship them: their C structs' fields are the packageFields section.
-import * as zlibHeader from '@crossbind/port-zlib/zlib.h';
-import * as webpEncode from '@crossbind/port-webp/encode.h';
+import * as zlibHeader from '@crossbind/extension-zlib/zlib.h';
+import * as webpEncode from '@crossbind/extension-webp/encode.h';
 import {
 	initNative as initRustDemo,
 	RustyCounter, Widget, Gauge, Mode, RustIntVector,

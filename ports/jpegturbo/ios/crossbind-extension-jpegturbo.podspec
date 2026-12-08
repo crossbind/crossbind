@@ -3,7 +3,7 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
 Pod::Spec.new do |s|
   s.module_name  = "jpeg"
-  s.name         = "crossbind-port-jpegturbo"
+  s.name         = "crossbind-extension-jpegturbo"
   s.version      = package["nativeVersion"]
   s.summary      = "libjpeg-turbo is a JPEG image codec that uses SIMD instructions to accelerate baseline and progressive JPEG compression and decompression on systems with common CPU architectures."
   s.homepage     = "https://github.com/libjpeg-turbo/libjpeg-turbo"

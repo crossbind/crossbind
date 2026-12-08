@@ -13,10 +13,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust 的用法相同：匯入應用程式中的 `.rs` 檔案，或用 `cargo:` 匯入 crates.io 上的 crate。請參閱 [Rust](/guide/rust/)。',
     'Libraries you do not have to build': '不必自己建置的函式庫',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 個 C 和 C++ 函式庫以 `@crossbind/port-*` 的形式預編譯發布：GDAL、OpenSSL、SQLite、GEOS、PROJ 等，都從固定版本的上游原始碼建置。安裝適合你平台的變體並匯入它的標頭檔；只有你自己的程式碼、綁定和最終連結需要編譯。',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        '一次 `initNative()` 就涵蓋你匯入的所有標頭檔。詳情請見 [crossbind port](/guide/libraries/)；所有函式庫都列在[函式庫](/extensions/#libraries)頁面中。',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 個 C 和 C++ 函式庫以 `@crossbind/extension-<name>` 的形式預編譯發布：GDAL、OpenSSL、SQLite、GEOS、PROJ 等，都從固定版本的上游原始碼建置。安裝適合你平台的變體並匯入它的標頭檔；只有你自己的程式碼、綁定和最終連結需要編譯。',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '一次 `initNative()` 就涵蓋你匯入的所有標頭檔。詳情請見[預編譯函式庫](/guide/libraries/)；所有函式庫都列在[函式庫](/extensions/#libraries)頁面中。',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '同樣的匯入方式還能連到兩個 registry：用 `cargo:` 匯入 [crates.io](/guide/crates-io/) 上的 Rust crate，用 `conan:` 匯入 [ConanCenter](/guide/conan/) 上的 C 或 C++ 套件。',
     'Where the output runs': '產物在哪裡執行',
@@ -56,14 +56,14 @@ export default {
         '**依目標發布。**一個套件家族包含 WebAssembly、iOS、Android、桌面和 WASI 變體，每次建置只取用符合目標的那一個。',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**原生依賴解析。**套件會宣告自己的原生依賴，因此能以正確的順序建置和連結。',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**可重現的套件約定。**port 配方固定了上游版本、原始碼雜湊和授權條款。',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**可重現的套件約定。**函式庫配方固定了上游版本、原始碼雜湊和授權條款。',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**不需手寫綁定膠水程式碼。**函式、類別、列舉、容器和標準函式庫型別都直接根據你已有的標頭檔綁定。',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ 和 Rust。**以同樣的方式匯入你自己的原始碼、`cargo:` crate 或原生套件。',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**官方整合與 port。**打包工具外掛只重新建置有變更的部分，預編譯的 port 則帶來 GDAL、SQLite、OpenSSL、GEOS、PROJ 等函式庫。',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**官方整合與函式庫。**打包工具外掛只重新建置有變更的部分，預編譯的函式庫則帶來 GDAL、SQLite、OpenSSL、GEOS、PROJ 等函式庫。',
     'Limits worth knowing': '值得了解的限制',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         '瀏覽器中的 OPFS 需要 `useWorker: true`：瀏覽器只在 worker 中提供同步檔案存取。',

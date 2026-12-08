@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-zlib: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-zlib: a library, its package for each platform linking what that package's package.json names.
 export default function zlib(options) {
     return {
         name: 'zlib',
@@ -8,14 +8,14 @@ export default function zlib(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-zlib-wasm',
-                wasi: '@crossbind/port-zlib-wasi',
-                android: '@crossbind/port-zlib-android',
-                ios: '@crossbind/port-zlib-ios',
-                darwin: '@crossbind/port-zlib-darwin',
-                linux: '@crossbind/port-zlib-linux',
-                linuxmusl: '@crossbind/port-zlib-linuxmusl',
-                win32: '@crossbind/port-zlib-win32',
+                wasm: '@crossbind/extension-zlib-wasm',
+                wasi: '@crossbind/extension-zlib-wasi',
+                android: '@crossbind/extension-zlib-android',
+                ios: '@crossbind/extension-zlib-ios',
+                darwin: '@crossbind/extension-zlib-darwin',
+                linux: '@crossbind/extension-zlib-linux',
+                linuxmusl: '@crossbind/extension-zlib-linuxmusl',
+                win32: '@crossbind/extension-zlib-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

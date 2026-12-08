@@ -1,6 +1,6 @@
 # ADR-0019: Make libraries, languages and package sources extensions of one graph
 
-- **Status:** Proposed
+- **Status:** Proposed; the libraries' npm names superseded by ADR-0021
 - **Date:** 2026-12-06
 - **Affects:** `core/crossbind/src/utils/{extensionGraph,projectGraph,rootOverrides,sourceDeclarations,libraryFeatures,languages,checkedLanguage,embindAbi,companions,toolImages}.js`, `src/state/loadConfig.js`, `src/assets/cpp-runtime/abi/`, `extensions/{conan,cargo,rust,cpp}/`, every `ports/*` package, the extension contract (version 10), `scripts/pin-docker-image.js`, `scripts/release/`, `.github/workflows/publish-images.yml`
 

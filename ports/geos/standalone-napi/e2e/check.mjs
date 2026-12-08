@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import {
     initNative, GEOSversion, GEOS_init_r, GEOS_finish_r, GEOSGeomFromWKT_r, GEOSGeomToWKT_r, GEOSArea_r, GEOSBuffer_r,
     GEOSGeom_destroy_r, GEOSFree_r, AllSymbols,
-} from '@crossbind/port-geos-standalone-napi';
+} from '@crossbind/extension-geos-standalone-napi';
 
 await initNative();
 
@@ -27,7 +27,7 @@ assert.ok(GEOSversion().startsWith(`${process.env.NATIVE_VERSION}-CAPI-`));
 assert.equal(areaOf(rectangle), 12);
 assert.ok(Math.abs(areaOf(circle) - (sides / 2) * Math.sin((2 * Math.PI) / sides)) < 1e-12);
 assert.match(readCString(wkt), /^POLYGON \(\(0(\.0+)? 0(\.0+)?, 4/);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-geos-standalone-napi').GEOSversion, GEOSversion);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-geos-standalone-napi').GEOSversion, GEOSversion);
 
 GEOSFree_r(context, wkt);
 GEOSGeom_destroy_r(context, rectangle);

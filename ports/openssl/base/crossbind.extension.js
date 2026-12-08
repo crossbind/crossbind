@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-openssl: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-openssl: a library, its package for each platform linking what that package's package.json names.
 export default function openssl(options) {
     return {
         name: 'openssl',
@@ -8,14 +8,14 @@ export default function openssl(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-openssl-wasm',
-                wasi: '@crossbind/port-openssl-wasi',
-                android: '@crossbind/port-openssl-android',
-                ios: '@crossbind/port-openssl-ios',
-                darwin: '@crossbind/port-openssl-darwin',
-                linux: '@crossbind/port-openssl-linux',
-                linuxmusl: '@crossbind/port-openssl-linuxmusl',
-                win32: '@crossbind/port-openssl-win32',
+                wasm: '@crossbind/extension-openssl-wasm',
+                wasi: '@crossbind/extension-openssl-wasi',
+                android: '@crossbind/extension-openssl-android',
+                ios: '@crossbind/extension-openssl-ios',
+                darwin: '@crossbind/extension-openssl-darwin',
+                linux: '@crossbind/extension-openssl-linux',
+                linuxmusl: '@crossbind/extension-openssl-linuxmusl',
+                win32: '@crossbind/extension-openssl-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

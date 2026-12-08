@@ -29,7 +29,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:',
+            text: 'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:',
         },
         { type: 'code', file: 'shell', code: 'npx crossbind build -p wasm -a wasm32 -r st -e edge -b release' },
         {
@@ -106,7 +106,7 @@ wasmtime serve dist/${httpComponentName(SERVICE)}`,
         { type: 'code', file: 'spin.toml', code: spinManifestCode(SERVICE) },
         {
             type: 'p',
-            text: 'wasmCloud\'s `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.',
+            text: 'wasmCloud\'s `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.',
         },
         {
             type: 'ul',

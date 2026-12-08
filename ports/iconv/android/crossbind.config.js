@@ -1,4 +1,4 @@
-import mergeConfig from '@crossbind/port-iconv/mergeConfig.mjs';
+import mergeConfig from '@crossbind/extension-iconv/mergeConfig.mjs';
 
 export default mergeConfig({
     paths: { config: import.meta.url },

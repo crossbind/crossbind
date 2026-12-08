@@ -70,14 +70,14 @@ function fixtureRepository(packages, { trainVersion } = {}) {
 test('the real workspace is classified into publishable Linux, macOS and assembled packages', () => {
     const packages = discoverPublishablePackages(ROOT);
     assert.equal(packages.length, 354);
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-standalone-napi').buildKind, 'node');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi').buildKind, 'node');
     assert.equal(packages.find((candidate) => candidate.name === '@crossbind/example-lib-prebuilt-matrix').buildKind, 'multi-platform');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-standalone-napi-linuxmusl-x64').buildKind, 'node');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-standalone-napi-darwin-arm64').buildKind, 'node-macos');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-darwin').buildKind, 'macos');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-linux').buildKind, 'linux-native');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-linuxmusl').buildKind, 'linux-native');
-    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/port-zlib-win32').buildKind, 'win32-native');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi-linuxmusl-x64').buildKind, 'node');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-standalone-napi-darwin-arm64').buildKind, 'node-macos');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-darwin').buildKind, 'macos');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-linux').buildKind, 'linux-native');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-linuxmusl').buildKind, 'linux-native');
+    assert.equal(packages.find((candidate) => candidate.name === '@crossbind/extension-zlib-win32').buildKind, 'win32-native');
     assert.equal(readTrainVersion(ROOT), fs.readFileSync(path.join(ROOT, 'releases', 'npm', 'VERSION'), 'utf8').trim());
     assert.match(readTrainVersion(ROOT), /^\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/);
     assert.ok(packages.filter((candidate) => candidate.buildKind === 'macos').length > 0);
@@ -108,12 +108,12 @@ test('Linux and Windows Node addon packages build in shards of their own in the 
 // A port family's platform packages and its standalone Node-API packages, which link them.
 const nodeFamily = (family, { variantVersion, nodeVersion }) => {
     const variants = ['darwin', 'linux', 'linuxmusl', 'win32'].map((platform) => ({
-        name: `@crossbind/port-${family}-${platform}`,
+        name: `@crossbind/extension-${family}-${platform}`,
         version: variantVersion,
         path: `ports/${family}/${platform}`,
         manifest: { scripts: { prepublishOnly: `crossbind build -p ${platform}` } },
     }));
-    const name = `@crossbind/port-${family}-standalone-napi`;
+    const name = `@crossbind/extension-${family}-standalone-napi`;
     const addon = (platform, arch, os, libc) => ({
         name: `${name}-${platform}-${arch}`,
         version: nodeVersion,
@@ -167,14 +167,14 @@ test('a train with standalone Node-API packages builds the platform packages the
     });
 
     assert.deepEqual(plan.buildOrderByRunner.node.sort(), [
-        '@crossbind/port-zlib-standalone-napi',
-        '@crossbind/port-zlib-standalone-napi-linux-x64',
-        '@crossbind/port-zlib-standalone-napi-linuxmusl-x64',
-        '@crossbind/port-zlib-standalone-napi-win32-x64',
+        '@crossbind/extension-zlib-standalone-napi',
+        '@crossbind/extension-zlib-standalone-napi-linux-x64',
+        '@crossbind/extension-zlib-standalone-napi-linuxmusl-x64',
+        '@crossbind/extension-zlib-standalone-napi-win32-x64',
     ]);
-    assert.deepEqual(plan.buildOrderByRunner['node-macos'], ['@crossbind/port-zlib-standalone-napi-darwin-arm64']);
+    assert.deepEqual(plan.buildOrderByRunner['node-macos'], ['@crossbind/extension-zlib-standalone-napi-darwin-arm64']);
     assert.deepEqual(plan.linuxShards, ['linux-native', 'win32-native']);
-    assert.deepEqual(plan.buildOrderByRunner.macos, ['@crossbind/port-zlib-darwin']);
+    assert.deepEqual(plan.buildOrderByRunner.macos, ['@crossbind/extension-zlib-darwin']);
     fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -193,7 +193,7 @@ test('a train refuses standalone Node-API packages without the platform packages
                 ...Object.fromEntries(node.map((candidate) => [candidate.name, { channelVersion: '2.0.0-beta.1' }])),
             }),
         }),
-        /@crossbind\/port-zlib-standalone-napi links @crossbind\/port-zlib-darwin, @crossbind\/port-zlib-linux, @crossbind\/port-zlib-linuxmusl, @crossbind\/port-zlib-win32/,
+        /@crossbind\/extension-zlib-standalone-napi links @crossbind\/extension-zlib-darwin, @crossbind\/extension-zlib-linux, @crossbind\/extension-zlib-linuxmusl, @crossbind\/extension-zlib-win32/,
     );
     fs.rmSync(root, { recursive: true, force: true });
 });
@@ -214,7 +214,7 @@ test('a train refuses an addon package without the platform packages it links fr
             gitCommit: COMMIT,
             registry: registryWith(Object.fromEntries([...variants, ...node].map((candidate) => [candidate.name, published]))),
         }),
-        /@crossbind\/port-zlib-standalone-napi-linux-x64 links @crossbind\/port-zlib-darwin, @crossbind\/port-zlib-linux, @crossbind\/port-zlib-linuxmusl, @crossbind\/port-zlib-win32/,
+        /@crossbind\/extension-zlib-standalone-napi-linux-x64 links @crossbind\/extension-zlib-darwin, @crossbind\/extension-zlib-linux, @crossbind\/extension-zlib-linuxmusl, @crossbind\/extension-zlib-win32/,
     );
     fs.rmSync(root, { recursive: true, force: true });
 });
@@ -732,19 +732,19 @@ test('scoped npm provenance resolves only the canonical workflow commit', () => 
 
 test('the plan travels between jobs compressed and stays far below the Linux environment limit', () => {
     const entry = {
-        name: '@crossbind/port-example-android',
+        name: '@crossbind/extension-example-android',
         version: '2.0.0-beta.56',
         path: 'ports/example/android',
         manifestPath: 'ports/example/android/package.json',
         channel: 'beta',
         npmDistTag: 'beta',
         prerelease: true,
-        gitTag: '@crossbind/port-example-android@2.0.0-beta.56',
+        gitTag: '@crossbind/extension-example-android@2.0.0-beta.56',
         buildKind: 'android',
         prepublishOnly: 'crossbind build -p android',
-        localDependencies: { '@crossbind/port-example': 'workspace:^', crossbind: 'workspace:^' },
-        runtimeLocalDependencies: ['@crossbind/port-example'],
-        publishLocalDependencies: ['@crossbind/port-example', 'crossbind'],
+        localDependencies: { '@crossbind/extension-example': 'workspace:^', crossbind: 'workspace:^' },
+        runtimeLocalDependencies: ['@crossbind/extension-example'],
+        publishLocalDependencies: ['@crossbind/extension-example', 'crossbind'],
         reason: 'version-bump',
     };
     const packages = Array.from({ length: 250 }, (_, index) => ({ ...entry, name: `${entry.name}-${index}` }));

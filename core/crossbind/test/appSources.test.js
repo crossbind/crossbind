@@ -22,7 +22,7 @@ describe('appSourceFiles', () => {
                 'src/android/page.mdx': 'import { version } from "zlib.h";',
                 'node_modules/helper/package.json': JSON.stringify({ main: 'index.js' }),
                 'node_modules/helper/index.js': 'export { compress } from "./native.js";',
-                'node_modules/helper/native.js': 'export { compress } from "@crossbind/port-zlib/zlib.h";',
+                'node_modules/helper/native.js': 'export { compress } from "@crossbind/extension-zlib/zlib.h";',
                 'node_modules/unrelated/index.js': 'export { unused } from "unused.h";',
                 'dist/bundle.js': 'import "unused.h";',
             };

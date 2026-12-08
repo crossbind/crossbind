@@ -1,8 +1,8 @@
-# @crossbind/port-openssl
+# @crossbind/extension-openssl
 **The OpenSSL library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-openssl">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-openssl/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-openssl">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-openssl/beta?style=for-the-badge" />
 </a>
 <a href="https://github.com/openssl/openssl">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-openssl%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=OpenSSL" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-openssl`](https://github.com/cross
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-openssl@beta
+npx crossbind add @crossbind/extension-openssl@beta
 ```
 
 ```diff
-+import openssl from '@crossbind/port-openssl/crossbind.extension.js';
++import openssl from '@crossbind/extension-openssl/crossbind.extension.js';
 
 export default {
 +    extensions: [openssl()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-openssl@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-openssl-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-openssl@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one reads a certificate from PEM text and answers what people open certificates for: whom it is for, who issued it, when it expires, which host names it covers and its fingerprint. Put it in your project's native folder (`src/native/` by default):
@@ -224,21 +224,21 @@ Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.d
 - No `openssl.cnf` either: OpenSSL runs on its built-in defaults. Keys and nonces draw on the browser's `crypto.getRandomValues`.
 - The module behind the examples and apps is about 4 MB of WebAssembly. Most of it is libcrypto with its default provider, which any use of EVP brings in; libssl adds about 0.9 MB.
 - OpenSSL 4 changes met on the way: `X509_get_subject_name` returns a `const X509_NAME*`, so build a name with `X509_NAME_new` and set it with `X509_set_subject_name`; and `-text` output now wraps hex dumps at 16 bytes, 24 for signatures, and gives an EC key's size as `256 bit field, 128 bit security level`.
-- The `openssl` command is not in the library packages; `@crossbind/port-openssl-standalone-wasi` ships it as an `openssl-wasi` command for offline work, without `s_client` and `s_server`.
+- The `openssl` command is not in the library packages; `@crossbind/extension-openssl-standalone-wasi` ships it as an `openssl-wasi` command for offline work, without `s_client` and `s_server`.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-openssl-wasm`](https://www.npmjs.com/package/@crossbind/port-openssl-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-openssl-android`](https://www.npmjs.com/package/@crossbind/port-openssl-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-openssl-ios`](https://www.npmjs.com/package/@crossbind/port-openssl-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-openssl-darwin`](https://www.npmjs.com/package/@crossbind/port-openssl-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-openssl-linux`](https://www.npmjs.com/package/@crossbind/port-openssl-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-openssl-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-openssl-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-openssl-win32`](https://www.npmjs.com/package/@crossbind/port-openssl-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-openssl-wasi`](https://www.npmjs.com/package/@crossbind/port-openssl-wasi): `wasm32-wasip3`; single-threaded.
-- **WASI command**, [`@crossbind/port-openssl-standalone-wasi`](https://www.npmjs.com/package/@crossbind/port-openssl-standalone-wasi): the upstream `openssl` CLI as an `openssl-wasi` command (wasmtime 47+).
-- **Node.js, ready-made**, [`@crossbind/port-openssl-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-openssl-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-openssl-wasm`](https://www.npmjs.com/package/@crossbind/extension-openssl-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-openssl-android`](https://www.npmjs.com/package/@crossbind/extension-openssl-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-openssl-ios`](https://www.npmjs.com/package/@crossbind/extension-openssl-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-openssl-darwin`](https://www.npmjs.com/package/@crossbind/extension-openssl-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-openssl-linux`](https://www.npmjs.com/package/@crossbind/extension-openssl-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-openssl-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-openssl-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-openssl-win32`](https://www.npmjs.com/package/@crossbind/extension-openssl-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-openssl-wasi`](https://www.npmjs.com/package/@crossbind/extension-openssl-wasi): `wasm32-wasip3`; single-threaded.
+- **WASI command**, [`@crossbind/extension-openssl-standalone-wasi`](https://www.npmjs.com/package/@crossbind/extension-openssl-standalone-wasi): the upstream `openssl` CLI as an `openssl-wasi` command (wasmtime 47+).
+- **Node.js, ready-made**, [`@crossbind/extension-openssl-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-openssl-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled OpenSSL library, which is distributed under the [Apache License 2.0](https://github.com/openssl/openssl/blob/master/LICENSE.txt).

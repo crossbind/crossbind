@@ -42,7 +42,7 @@ export default {
             code: `import cargo from '@crossbind/extension-cargo/crossbind.extension.js';
 import conan from '@crossbind/extension-conan/crossbind.extension.js';
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
-import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-geo-app' },

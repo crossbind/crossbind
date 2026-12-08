@@ -36,8 +36,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': '`spin up`으로 같은 WASI HTTP 컴포넌트를 제공합니다',
     'Serves the same WASI HTTP component with `wash dev`': '`wash dev`로 같은 WASI HTTP 컴포넌트를 제공합니다',
     'Package registries': '패키지 레지스트리',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'crossbind 포트: 고정된 업스트림 소스에서 미리 빌드한 C 및 C++ 라이브러리 {count}개',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        '미리 빌드된 라이브러리: 고정된 업스트림 소스에서 빌드한 C 및 C++ 라이브러리 {count}개',
     'Crates declared in `cargo({ … })` and imported with `cargo:`': '`cargo({ … })`에 선언하고 `cargo:`로 가져오는 크레이트',
     'Packages declared in `conan({ … })`, built from source for each target': '`conan({ … })`에 선언하고 타깃마다 소스에서 빌드하는 패키지',
     'Coding agents': '코딩 에이전트',

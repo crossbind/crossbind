@@ -8,8 +8,8 @@ export default {
         "Kendi C++ kodunuzdan hazır bir kütüphaneyi dahil edin ve kendi fonksiyonunuzu JavaScript'e açın.",
     'A library is also there for your own C++: include its header and call it.':
         'Bir kütüphane kendi C++ kodunuz için de oradadır: başlık dosyasını (header) dahil edin ve çağırın.',
-    "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
-        '`crossbind.config.js`, bir crossbind portu olan zstd paketini bağımlılık olarak listeler. Bu, `zstd.h` dosyasını include yoluna koyar ve kütüphaneyi bağlar; böylece `native.h` onu herhangi bir C++ projesi gibi kullanır.',
+    "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
+        '`crossbind.config.js`, bir crossbind kütüphanesi olan zstd paketini bağımlılık olarak listeler. Bu, `zstd.h` dosyasını include yoluna koyar ve kütüphaneyi bağlar; böylece `native.h` onu herhangi bir C++ projesi gibi kullanır.',
     'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.':
         "JavaScript yalnızca başlık dosyasının tanımladığı iki fonksiyonu görür. API'si tamamen şablonlardan (template) oluşan bir kütüphaneye ve birkaç kendi fonksiyonunuzun ardında tutmayı tercih edeceğiniz bir kütüphaneye ulaşmanın yolu budur.",
     'Try it': 'Deneyin',

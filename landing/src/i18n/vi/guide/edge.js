@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers chạy JavaScript trong các isolate V8, không có Web Worker và không có `SharedArrayBuffer`, và không có plugin bundler: Worker tự import đầu ra của bản build. Cài CLI và đặt tên cho dự án, tên này cũng là tên các file đầu ra:',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        'Không có bundler, bản build tạo binding cho mọi file `.h` trong `src/native`, nên một port được dùng qua một file header của riêng bạn. Hãy build; trình tải và wasm của nó nằm trong `dist`:',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        'Không có bundler, bản build tạo binding cho mọi file `.h` trong `src/native`, nên một thư viện được dùng qua một file header của riêng bạn. Hãy build; trình tải và wasm của nó nằm trong `dist`:',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         '`Native` là một class trong `src/native/native.h`. Workers không biên dịch được WebAssembly từ byte, nên Worker import file `.wasm` như một module và `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) trao nó cho trình tải. `initNative()` khởi động một lần cho mỗi isolate.',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -32,8 +32,8 @@ export default {
         '`-e http` link code C++ của bạn vào một component export `wasi:http/handler@0.3.0` (world `wasi:http/service`). Không có `main()` và không có JavaScript: `src/native` định nghĩa một hàm duy nhất mà `<crossbind/http.h>` khai báo, và host gọi nó cho mỗi request.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 phục vụ cùng file đó từ một manifest, bằng `spin up`:',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        '`wash dev` của wasmCloud nhận nó dưới dạng `build.component_path` trong `.wash/config.yaml`. Bản build biên dịch giống một [lệnh WASI](/guide/executables/#wasi), và các port được link từ package `-wasi` của chúng.',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        '`wash dev` của wasmCloud nhận nó dưới dạng `build.component_path` trong `.wash/config.yaml`. Bản build biên dịch giống một [lệnh WASI](/guide/executables/#wasi), và các thư viện được link từ package `-wasi` của chúng.',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         '`Request` mang `method`, `authority`, `path` và `query` đúng như client đã gửi, `headers` với tên viết thường, và `body`, được đọc toàn bộ trước khi `handle` chạy. `Response` là `status` (200 nếu không đặt), `headers` và `body`.',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

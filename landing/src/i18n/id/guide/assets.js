@@ -23,8 +23,8 @@ export default {
     '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
         '`initNative()` juga menerima `env`, untuk nilai yang tidak diketahui saat build ([Runtime API](/guide/runtime-api/#logging)).',
     'Assets that come with a package': 'Aset yang dibawa paket',
-    "A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        'Paket (package) siap pakai mendeklarasikan datanya sendiri, sehingga menginstal `@crossbind/port-proj` juga membawa database koordinat beserta pengaturan `PROJ_LIB` miliknya. Tulis `targetSpecs` hanya untuk data milik Anda sendiri, atau untuk mengubah tujuan data milik dependensi.',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
+        'Paket (package) siap pakai mendeklarasikan datanya sendiri, sehingga menginstal `@crossbind/extension-proj` juga membawa database koordinat beserta pengaturan `PROJ_LIB` miliknya. Tulis `targetSpecs` hanya untuk data milik Anda sendiri, atau untuk mengubah tujuan data milik dependensi.',
     WASI: 'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':
         'Perintah WASI milik Anda sendiri mendapatkan folder `data/` di sampingnya: berikan sendiri `--dir` dan `--env` ke `wasmtime run` ([Program native](/guide/executables/#wasi)). Alat baris perintah siap pakai mengatur keduanya untuk Anda.',

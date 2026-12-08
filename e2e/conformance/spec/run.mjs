@@ -22,8 +22,8 @@
 //                   header (any leg; the checks that pass JS functions skip on worker legs)
 //   extend:       the module namespace of native/confextend.h, whose own interface (confextend.i)
 //                   adds methods to a class with %extend (any leg)
-//   packageFields: { zlib, webp }, the namespaces of @crossbind/port-zlib/zlib.h and
-//                   @crossbind/port-webp/encode.h (bundler legs that link both ports)
+//   packageFields: { zlib, webp }, the namespaces of @crossbind/extension-zlib/zlib.h and
+//                   @crossbind/extension-webp/encode.h (bundler legs that link both ports)
 //   constants:    the names a leg imports from native/confconstants.h, plus `module` (its AllSymbols);
 //                   constants bind only for header imports, so a leg that imports no header has none
 //   extras:       the names a leg imports from native/confextras.h (variadic functions, function-like and

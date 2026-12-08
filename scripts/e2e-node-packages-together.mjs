@@ -17,7 +17,7 @@ const families = fs.readdirSync(PORTS).sort()
     .filter((family) => fs.existsSync(path.join(PORTS, family, 'standalone-napi', 'e2e', 'check.mjs')));
 const unbuilt = families.filter((family) => !fs.existsSync(path.join(PORTS, family, 'standalone-napi', 'dist')));
 if (unbuilt.length) {
-    throw new Error(`e2e-node-packages-together: build ${unbuilt.map((family) => `@crossbind/port-${family}-standalone-napi`).join(', ')} first.`);
+    throw new Error(`e2e-node-packages-together: build ${unbuilt.map((family) => `@crossbind/extension-${family}-standalone-napi`).join(', ')} first.`);
 }
 
 for (const family of families) {

@@ -45,19 +45,19 @@ console.log(await getHelloWorldMessage());`,
         { type: 'h2', id: 'prebuilt', text: 'Libraries you do not have to build' },
         {
             type: 'p',
-            text: `${SHOWCASE_COUNT} C and C++ libraries ship prebuilt as \`@crossbind/port-*\`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.`,
+            text: `${SHOWCASE_COUNT} C and C++ libraries ship prebuilt as \`@crossbind/extension-<name>\`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.`,
         },
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { initNative, GDALVersionInfo } from '@crossbind/port-gdal/gdal.h';
+            code: `import { initNative, GDALVersionInfo } from '@crossbind/extension-gdal/gdal.h';
 
 await initNative();
 console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         },
         {
             type: 'p',
-            text: 'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).',
+            text: 'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).',
         },
         {
             type: 'p',

@@ -25,7 +25,7 @@ Those builds also write an ES module per runtime that exports `initNative` and e
 
 ```js
 import { initNative, Matrix } from '@crossbind/example-lib-prebuilt-matrix/node/napi';
-import { initNative as initZlib, crc32 } from '@crossbind/port-zlib-standalone-napi';
+import { initNative as initZlib, crc32 } from '@crossbind/extension-zlib-standalone-napi';
 
 await Promise.all([initNative(), initZlib()]);
 ```

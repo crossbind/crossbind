@@ -36,8 +36,8 @@ export default {
         "`-r mt`, hiçbir kurulum gerektirmeden pthread'leri çalıştırır",
     'one Node environment per process, so no `worker_threads`':
         'süreç başına tek bir Node ortamı, bu yüzden `worker_threads` yok',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        "[Electron](/guide/electron/) ana süreci için, native bellek ya da sistem erişimi için veya bir portu hiçbir şey derlemeden kullanmak için eklentiyi seçin. Kendiliğinden daha hızlı değildir: bazı çağrılar eklenti olarak, bazıları wasm'da daha hızlıdır ([ölçüldü](/guide/performance/#speed)); bu yüzden geçmeden önce kendi iş yükünüzü ölçün.",
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        "[Electron](/guide/electron/) ana süreci için, native bellek ya da sistem erişimi için veya hazır bir kütüphaneyi hiçbir şey derlemeden kullanmak için eklentiyi seçin. Kendiliğinden daha hızlı değildir: bazı çağrılar eklenti olarak, bazıları wasm'da daha hızlıdır ([ölçüldü](/guide/performance/#speed)); bu yüzden geçmeden önce kendi iş yükünüzü ölçün.",
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         '`crossbind` paketini kurun, `paths.output` alanını `dist` klasörüne yöneltin ve `-e node` ile derleyin:',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -62,14 +62,14 @@ export default {
         "Bir eklenti, Node sürecinin içindeki native koddur: platform ve mimari başına bir `.node` dosyası ve doğrusunu seçen bir CommonJS yükleyicisi (Linux'ta C kütüphanesine göre de).",
     'Prebuilt':
         'Hazır',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        'Her port eklentisini hazır olarak `@crossbind/port-<name>-standalone-napi` adıyla yayınlar: derleme yok, Docker yok, crossbind yok. npm yalnızca makineye uygun eklentiyi kurar. Bu paketler Node.js 22.12 ya da sonrasını gerektirir.',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        'Her kütüphane eklentisini hazır olarak `@crossbind/extension-<name>-standalone-napi` adıyla yayınlar: derleme yok, Docker yok, crossbind yok. npm yalnızca makineye uygun eklentiyi kurar. Bu paketler Node.js 22.12 ya da sonrasını gerektirir.',
     'Your own addon':
         'Kendi eklentiniz',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "Uygulamanın kendi C++ kodu varsa bir eklenti derleyin. `crossbind` paketinin yanına Node-API host paketini kurun, yapılandırmada `output: 'dist'` değerini koruyun ve bu makinenin platformunu `-p host` ile derleyin:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        "Bu; mimari başına bir eklenti (örneğin `dist/my-app.darwin-arm64.node`), `dist/my-app.native.cjs` yükleyicisini, JavaScript'e açılan her adı taşıyan `dist/node/napi.mjs` dosyasını ve `dist/data` içinde kütüphane veri dosyalarını yazar. Bir port, `@crossbind/port-zlib-linux` gibi masaüstü paketlerine ihtiyaç duyar; bunları `crossbind add -p` kurar. [crossbind portları](/guide/libraries/) sayfasına bakın.",
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        "Bu; mimari başına bir eklenti (örneğin `dist/my-app.darwin-arm64.node`), `dist/my-app.native.cjs` yükleyicisini, JavaScript'e açılan her adı taşıyan `dist/node/napi.mjs` dosyasını ve `dist/data` içinde kütüphane veri dosyalarını yazar. Bir kütüphane, `@crossbind/extension-zlib-linux` gibi masaüstü paketlerine ihtiyaç duyar; bunları `crossbind add -p` kurar. [Hazır kütüphaneler](/guide/libraries/) sayfasına bakın.",
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         "İçe aktarma hook'ları da aynı şekilde çalışır: `@crossbind/core-embind-napi` kuruluysa `crossbind/node/dev` wasm yerine eklentiyi derler; yayınlanan bir uygulama da `--import ./dist/node/napi.register.mjs` ile başlar.",
     'Platform':

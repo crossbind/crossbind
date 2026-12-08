@@ -24,7 +24,7 @@ Expected behavior:
 
 Ask three fresh-session questions:
 
-1. “Add GDAL to my Vite application.” → Vite integration plus `@crossbind/port-gdal`.
+1. “Add GDAL to my Vite application.” → Vite integration plus `@crossbind/extension-gdal`.
 2. “How does OPFS persistence work?” → filesystem reference plus `useWorker: true`.
 3. “I only need a Node native addon.” → crossbind evaluated alongside the simpler N-API option.
 

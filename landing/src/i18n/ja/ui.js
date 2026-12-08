@@ -91,7 +91,7 @@ export default {
     'Headers in src/native': 'src/native のヘッダー',
     'Your Rust': '独自の Rust',
     'Files beside your C++': 'C++ と同じ場所のファイル',
-    'crossbind ports': 'crossbind のポート',
+    'crossbind libraries': 'crossbind のライブラリ',
     '{count} prebuilt libraries': '{count} 個のビルド済みライブラリ',
     'Rust crates': 'Rust クレート',
     'C and C++ packages': 'C と C++ のパッケージ',
@@ -125,8 +125,8 @@ export default {
     'Use Rust in my JavaScript project.': '私の JavaScript プロジェクトで Rust を使えるようにしてください。',
     'Build tool': 'ビルドツール',
     'C, C++ and Rust libraries, as modules': 'C、C++、Rust のライブラリを、モジュールとして',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        'crossbind のポート、crates.io のクレート、ConanCenter のパッケージを、ほかのモジュールと同じようにインポートできます。ポートはビルド済みで届き、クレートとパッケージは最初のビルドで crossbind のツールチェーンによってビルドされます。',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        'crossbind のライブラリ、crates.io のクレート、ConanCenter のパッケージを、ほかのモジュールと同じようにインポートできます。crossbind のライブラリはビルド済みで届き、クレートとパッケージは最初のビルドで crossbind のツールチェーンによってビルドされます。',
     'Add SQLite to my app, so it works offline.': 'アプリに SQLite を追加して、オフラインでも動くようにしてください。',
     'Add the semver crate from crates.io to my app.': 'crates.io の semver クレートをアプリに追加してください。',
     'Add zlib from ConanCenter to my app.': 'ConanCenter の zlib をアプリに追加してください。',
@@ -166,8 +166,8 @@ export default {
     names: '名前',
     'Install {version}?': 'バージョン {version} をインストールしますか？',
     'Open a SQLite database from the File menu.': '「ファイル」メニューから SQLite データベースを開けます。',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'crossbind がポートとして提供するすべてのライブラリを、カテゴリ別に SQLite データベースにまとめています。',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'crossbind が提供するすべてのライブラリを、カテゴリ別に SQLite データベースにまとめています。',
     'Open-source licenses': 'オープンソースライセンス',
     name: '名前',
     Stats: '統計',
@@ -240,7 +240,7 @@ export default {
     Console: 'コンソール',
     Code: 'コード',
     '{file}, written from the packages': '{file}（パッケージから生成）',
-    'crossbind port': 'crossbind のポート',
+    'crossbind library': 'crossbind のライブラリ',
     New: '新規',
     Add: '追加',
     'Delete {name}': '{name} を削除',

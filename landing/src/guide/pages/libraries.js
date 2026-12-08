@@ -7,7 +7,7 @@ const DIST_TAG_SUFFIX = RELEASE.distTagSuffix;
 
 export default {
     slug: 'libraries',
-    title: 'crossbind ports',
+    title: 'Prebuilt libraries',
     description: 'Use a prebuilt C or C++ library from npm: add it, import its headers.',
     lede: `${SHOWCASE_COUNT} native libraries are published as prebuilt npm packages: GDAL, OpenSSL, SQLite, GEOS, PROJ, libTIFF and more. \`crossbind add\` installs one with its package for each platform you build and lists it in \`crossbind.config.js\`; then import the library's own headers.`,
     blocks: [
@@ -16,11 +16,11 @@ export default {
             type: 'p',
             text: '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.',
         },
-        { type: 'code', file: 'shell', code: `npx crossbind add @crossbind/port-gdal${DIST_TAG_SUFFIX}` },
+        { type: 'code', file: 'shell', code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX}` },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'my-geo-app' },
@@ -31,30 +31,30 @@ export default {
         {
             type: 'code',
             file: 'src/main.js',
-            code: `import { initNative, GDALVersionInfo } from '@crossbind/port-gdal/gdal.h';
+            code: `import { initNative, GDALVersionInfo } from '@crossbind/extension-gdal/gdal.h';
 
 await initNative();
 console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         },
         {
             type: 'p',
-            text: "The path after `@crossbind/port-gdal/` is relative to the library's include folder: `@crossbind/port-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).",
+            text: "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).",
         },
 
         { type: 'h2', id: 'platform-split', text: 'Meta package and platform variants' },
         {
             type: 'p',
-            text: 'Each library is a family. The meta package, `@crossbind/port-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.',
+            text: 'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.',
         },
         {
             type: 'code',
             file: 'shell',
-            code: `npx crossbind add @crossbind/port-gdal${DIST_TAG_SUFFIX} -p darwin,linux,win32`,
+            code: `npx crossbind add @crossbind/extension-gdal${DIST_TAG_SUFFIX} -p darwin,linux,win32`,
         },
         {
             type: 'entries',
             items: [
-                { name: '`@crossbind/port-gdal`', text: 'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.' },
+                { name: '`@crossbind/extension-gdal`', text: 'The recipe, the license metadata, the header name and what your config lists. Installed with every variant.' },
                 { name: '`-wasm`', text: 'wasm32 libraries, `st` and `mt`, for the browser, Node.js and edge.' },
                 { name: '`-android`', text: 'arm64-v8a and x86_64 libraries, for [React Native](/guide/react-native/).' },
                 { name: '`-ios`', text: 'Device and simulator libraries as an xcframework, for [React Native](/guide/react-native/).' },
@@ -71,7 +71,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             type: 'callout',
             tone: 'note',
             title: 'Licenses',
-            text: "A port's npm `license` field is the wrapped library's license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).",
+            text: "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).",
         },
         {
             type: 'p',
@@ -87,7 +87,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         { type: 'h2', id: 'standalone', text: 'Nothing to build' },
         {
             type: 'p',
-            text: fill('Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.', { count: WASI_TOOL_PORTS.length }),
+            text: fill('Two kinds of package need no crossbind build. Every library has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} libraries, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.', { count: WASI_TOOL_PORTS.length }),
         },
 
         { type: 'h2', id: 'rebuild', text: 'Rebuilding from source' },
@@ -98,7 +98,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+            code: `import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     extensions: [gdal({ features: ['jpeg2000'] })],

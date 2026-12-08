@@ -1,8 +1,8 @@
-# @crossbind/port-expat-linuxmusl
+# @crossbind/extension-expat-linuxmusl
 
 The **Linux (musl)** build of the precompiled **Expat** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-expat](https://www.npmjs.com/package/@crossbind/port-expat)**.
+> For installation and usage, see the main package: **[@crossbind/extension-expat](https://www.npmjs.com/package/@crossbind/extension-expat)**.
 
 ## Supported targets
 - Linux (musl) — `x64` (x86_64)

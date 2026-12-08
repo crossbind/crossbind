@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-spatialite-android",
+    "name": "@crossbind/extension-spatialite-android",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "description": "Android build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/port-spatialite.",
+    "description": "Android build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/extension-spatialite.",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "android",
         "react-native"
     ],
@@ -25,12 +25,12 @@
         "build:android": "crossbind build -p android"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "workspace:^",
-        "@crossbind/port-geos-android": "workspace:^",
-        "@crossbind/port-proj-android": "workspace:^",
-        "@crossbind/port-sqlite3-android": "workspace:^",
-        "@crossbind/port-zlib-android": "workspace:^",
-        "@crossbind/port-iconv-android": "workspace:^"
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-geos-android": "workspace:^",
+        "@crossbind/extension-proj-android": "workspace:^",
+        "@crossbind/extension-sqlite3-android": "workspace:^",
+        "@crossbind/extension-zlib-android": "workspace:^",
+        "@crossbind/extension-iconv-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

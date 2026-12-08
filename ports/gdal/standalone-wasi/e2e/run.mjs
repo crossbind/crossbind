@@ -12,7 +12,7 @@ const WASM = join(own, 'bin/gdal');
 
 // Dep data resolves through the dependency chain, so strict installs work.
 const hop = (fromDir, name) => dirname(createRequire(join(fromDir, 'package.json')).resolve(`${name}/package.json`));
-const projShare = join(hop(pkgDir, '@crossbind/port-proj-wasi'), 'dist/prebuilt', P, 'share/proj');
+const projShare = join(hop(pkgDir, '@crossbind/extension-proj-wasi'), 'dist/prebuilt', P, 'share/proj');
 
 // Derived, not hardcoded: a nativeVersion bump must not need an edit here.
 const expectedVersion = `GDAL ${JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')).nativeVersion}`;

@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-geos/build.mjs';
+export { default } from '@crossbind/extension-geos/build.mjs';

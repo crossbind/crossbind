@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-lerc-standalone-napi-darwin-x64",
+    "name": "@crossbind/extension-lerc-standalone-napi-darwin-x64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
     "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(MIT OR NCSA) AND Apache-2.0 AND MIT",
-    "description": "macOS x64 addon of @crossbind/port-lerc-standalone-napi, which npm installs on a matching machine.",
+    "description": "macOS x64 addon of @crossbind/extension-lerc-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "darwin"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-lerc-darwin": "workspace:^",
-        "@crossbind/port-lerc-linux": "workspace:^",
-        "@crossbind/port-lerc-linuxmusl": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^"
+        "@crossbind/extension-lerc-darwin": "workspace:^",
+        "@crossbind/extension-lerc-linux": "workspace:^",
+        "@crossbind/extension-lerc-linuxmusl": "workspace:^",
+        "@crossbind/extension-lerc-win32": "workspace:^"
     }
 }

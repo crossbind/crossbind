@@ -45,9 +45,9 @@ const includes = [
 ];
 const archives = [
     join(own, 'lib', 'libproj.a'),
-    join(depDist('@crossbind/port-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
-    join(depDist('@crossbind/port-tiff-wasi'), 'lib', 'libtiff.a'),
-    join(depDist('@crossbind/port-tiff-wasi', '@crossbind/port-zlib-wasi'), 'lib', 'libz.a'),
+    join(depDist('@crossbind/extension-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
+    join(depDist('@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-wasi-e2e-'));

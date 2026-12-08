@@ -3,8 +3,8 @@ export default {
     Playground: 'プレイグラウンド',
     'Write C++ and Rust, add packages and import them from JavaScript: crossbind compiles the project to WebAssembly, and the module runs in your browser.':
         'C++ と Rust を書き、パッケージを追加して、JavaScript からインポートできます。crossbind がプロジェクトを WebAssembly にコンパイルし、モジュールはブラウザーで動きます。',
-    'A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind ports, crates and ConanCenter libraries. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.':
-        'プロジェクトは、`main.js` と `native/` 以下の C、C++、Rust のファイル、そしてパッケージ（crossbind のポート、クレート、ConanCenter のライブラリ）でできています。`main.js` はヘッダーや Rust ファイルが宣言するものをインポートします。バインディングは crossbind が生成するので、ほかに書くものはありません。初めての場合は、[チュートリアル](/tutorial/)でサンプルを 1 ステップずつ進められます。',
+    "A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind's libraries, crates and ConanCenter packages. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.":
+        'プロジェクトは、`main.js` と `native/` 以下の C、C++、Rust のファイル、そしてパッケージ（crossbind のライブラリ、クレート、ConanCenter のパッケージ）でできています。`main.js` はヘッダーや Rust ファイルが宣言するものをインポートします。バインディングは crossbind が生成するので、ほかに書くものはありません。初めての場合は、[チュートリアル](/tutorial/)でサンプルを 1 ステップずつ進められます。',
     'An unedited sample runs at once, from a module built with this site. Change its C++, Rust, packages or imports and Run compiles the project in a sandbox without network access: 45 seconds and 2 GB of memory at most, a few compiles a day per network, more once you sign in.':
         '編集していないサンプルは、このサイトと一緒にビルドされたモジュールですぐに動きます。C++、Rust、パッケージ、インポートを変更すると、「実行」はネットワークに接続できないサンドボックスでプロジェクトをコンパイルします。上限は 45 秒とメモリ 2 GB で、コンパイルはネットワークごとに 1 日数回、サインインすると増えます。',
     'Your sources are deleted after the build.': 'ソースはビルド後に削除されます。',

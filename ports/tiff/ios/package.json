@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-tiff-ios",
+    "name": "@crossbind/extension-tiff-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
-    "description": "iOS build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/port-tiff.",
+    "description": "iOS build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/extension-tiff.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libtiff",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -22,11 +22,11 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "workspace:^",
-        "@crossbind/port-zlib-ios": "workspace:^",
-        "@crossbind/port-jpegturbo-ios": "workspace:^",
-        "@crossbind/port-zstd-ios": "workspace:^",
-        "@crossbind/port-lerc-ios": "workspace:^"
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-zlib-ios": "workspace:^",
+        "@crossbind/extension-jpegturbo-ios": "workspace:^",
+        "@crossbind/extension-zstd-ios": "workspace:^",
+        "@crossbind/extension-lerc-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

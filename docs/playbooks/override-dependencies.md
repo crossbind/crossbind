@@ -1,6 +1,6 @@
 # Playbook — Override or rebuild a library from source (`overrides` and `without`)
 
-> App authors who need a library (e.g. `@crossbind/port-zlib`) built differently than the published prebuilt: different version, extra build flags, patched sources, a feature its prebuilt lacks — or left out or replaced entirely.
+> App authors who need a library (e.g. `@crossbind/extension-zlib`) built differently than the published prebuilt: different version, extra build flags, patched sources, a feature its prebuilt lacks — or left out or replaced entirely.
 
 ## Goal
 
@@ -57,7 +57,7 @@ One-off rebuilds without a file: `CROSSBIND_REBUILD_DEPS=all` (or a comma-separa
 
 ```bash
 crossbind clean-deps                       # everything
-crossbind clean-deps @crossbind/port-zlib  # one dependency
+crossbind clean-deps @crossbind/extension-zlib  # one dependency
 ```
 
 ## Sharp edges

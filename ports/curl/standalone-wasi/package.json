@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-curl-standalone-wasi",
+    "name": "@crossbind/extension-curl-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
     "description": "The curl CLI prebuilt as a WASI (wasm32-wasip3) command component.",
@@ -11,7 +11,7 @@
         "curl",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,8 +23,8 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-curl": "workspace:^",
-        "@crossbind/port-openssl-wasi": "workspace:^",
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-openssl-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -33,7 +33,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-curl",
+                "name": "@crossbind/extension-curl",
                 "version": "2.0.0-beta.56",
                 "nativeVersion": "8.23.0"
             },

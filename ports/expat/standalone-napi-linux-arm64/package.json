@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-expat-standalone-napi-linux-arm64",
+    "name": "@crossbind/extension-expat-standalone-napi-linux-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "2.11.0",
     "homepage": "https://crossbind.dev/extensions/expat/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND MIT",
-    "description": "Linux arm64 (glibc) addon of @crossbind/port-expat-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (glibc) addon of @crossbind/extension-expat-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-expat-darwin": "workspace:^",
-        "@crossbind/port-expat-linux": "workspace:^",
-        "@crossbind/port-expat-linuxmusl": "workspace:^",
-        "@crossbind/port-expat-win32": "workspace:^"
+        "@crossbind/extension-expat-darwin": "workspace:^",
+        "@crossbind/extension-expat-linux": "workspace:^",
+        "@crossbind/extension-expat-linuxmusl": "workspace:^",
+        "@crossbind/extension-expat-win32": "workspace:^"
     }
 }

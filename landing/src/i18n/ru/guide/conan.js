@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'Импортируйте библиотеку C или C++ из ConanCenter через схему conan:\u00a0— crossbind соберёт её из исходников.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'Объявите пакет ConanCenter в `conan({ … })` в `crossbind.config.js` и импортируйте его заголовочные файлы с префиксом `conan:`. crossbind собирает пакет из исходников, линкует его статически и делает заголовочный файл доступным так же, как файл порта.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'Объявите пакет ConanCenter в `conan({ … })` в `crossbind.config.js` и импортируйте его заголовочные файлы с префиксом `conan:`. crossbind собирает пакет из исходников, линкует его статически и делает заголовочный файл доступным так же, как файл готовой библиотеки.',
     'What you need': 'Что нужно',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'С раннером Docker по умолчанию сборкам для веба, Android, Linux и Windows ничего устанавливать не нужно: Conan есть в образах. Пакеты для iOS и macOS собираются на вашем Mac с Xcode при любом раннере, поэтому им нужны Conan 2.19 или новее и CMake в `PATH`. Первой сборке пакета нужна сеть.',
@@ -62,8 +62,8 @@ export default {
         'Рецепт, который не собирается для Emscripten, NDK, iOS, macOS, sysroot Linux или llvm-mingw, завершается собственной ошибкой Conan; часто его опции позволяют отключить проблемную часть.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Сборки для веба и React Native линкуют только собственные архивы пакета: системные библиотеки и фреймворки Apple, которые запрашивает его рецепт, не добавляются.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'Заголовочный файл становится доступным в той же мере, что и у порта: C API доступны, функции с переменным числом аргументов\u00a0— при импорте по имени, шаблоны\u00a0— нет.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'Заголовочный файл становится доступным в той же мере, что и у готовой библиотеки: C API доступны, функции с переменным числом аргументов\u00a0— при импорте по имени, шаблоны\u00a0— нет.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'Пакеты берутся только из ConanCenter; другой удалённый репозиторий или вход в него не поддерживаются.',
 };

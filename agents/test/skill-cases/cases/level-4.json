@@ -101,9 +101,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's GDAL, PROJ and GEOS ports: `@crossbind/port-gdal`, `@crossbind/port-proj` and `@crossbind/port-geos`",
+                "claim": "Uses crossbind's GDAL, PROJ and GEOS ports: `@crossbind/extension-gdal`, `@crossbind/extension-proj` and `@crossbind/extension-geos`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-geos"
+                "literal": "@crossbind/extension-geos"
             },
             {
                 "claim": "Answers the multithreading question with its cost: `runtime: 'mt'` takes the COOP/COEP headers in production",
@@ -235,7 +235,7 @@
                 "literal": "npm create crossbind@beta -- my-library Library Prebuilt"
             },
             {
-                "claim": "Takes zlib and SQLite from the ports, `@crossbind/port-zlib` and `@crossbind/port-sqlite3`, each through the variant of the platform it builds for",
+                "claim": "Takes zlib and SQLite from the ports, `@crossbind/extension-zlib` and `@crossbind/extension-sqlite3`, each through the variant of the platform it builds for",
                 "doc": "docs/playbooks/new-port.md",
                 "literal": "Declare every native dependency using its matching platform variant."
             },

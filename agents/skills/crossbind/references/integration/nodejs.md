@@ -16,7 +16,7 @@ Build crossbind artifacts for the Node runtime (`-e node`) and `require`/`import
 
 ## Files involved
 
-- `package.json`: add `crossbind`, optional `@crossbind/port-<name>`; declare a `build` script that runs `crossbind build -e node`.
+- `package.json`: add `crossbind`, optional `@crossbind/extension-<name>`; declare a `build` script that runs `crossbind build -e node`.
 - `crossbind.config.{js,mjs}` *(new at root)*: Project-level crossbind config (deps to consume, paths).
 - `src/native/` *(if user wraps own C++)*: `.h` + `.cpp` source.
 - `<entry>.js` (e.g. `index.js`): `require`/`import` the built loader.
@@ -26,7 +26,7 @@ Build crossbind artifacts for the Node runtime (`-e node`) and `require`/`import
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 # Single-thread build
 pnpm crossbind build -p wasm -a wasm32 -r st -e node -b release
@@ -51,7 +51,7 @@ Mirror `examples/backend-nodejs-wasm/` (single-thread) or `e2e/backend-nodejs-mu
     "start": "node src/index.js"
   },
   "dependencies": {
-    "@crossbind/port-<name>": "^x.y.z"
+    "@crossbind/extension-<name>": "^x.y.z"
   },
   "devDependencies": {
     "crossbind": "^2.0.0"
@@ -161,7 +161,7 @@ Caveats:
 
 The same bindings can build a native Node-API addon instead of WebAssembly: for Electron's main process, native memory or system access. macOS, Linux (glibc and musl) and Windows, each for arm64 and x64. For a standalone executable from `main()` instead, build with `-e native` (see [`native.md`](../../api/native.md)).
 
-A library that is published as a standalone Node-API package (`@crossbind/port-<name>-standalone-napi`) needs no build at all: install it, import from its root and call `initNative()` once, e.g. `import { initNative, crc32 } from '@crossbind/port-zlib-standalone-napi'`; npm installs only the addon package of the machine. A library can also ship its addons itself, as `@crossbind/example-lib-prebuilt-matrix/node/napi` does (`examples/backend-nodejs-standalone/`). Build an addon of your own when the app has C++ code of its own or needs a library built differently.
+A library that is published as a standalone Node-API package (`@crossbind/extension-<name>-standalone-napi`) needs no build at all: install it, import from its root and call `initNative()` once, e.g. `import { initNative, crc32 } from '@crossbind/extension-zlib-standalone-napi'`; npm installs only the addon package of the machine. A library can also ship its addons itself, as `@crossbind/example-lib-prebuilt-matrix/node/napi` does (`examples/backend-nodejs-standalone/`). Build an addon of your own when the app has C++ code of its own or needs a library built differently.
 
 ```bash
 pnpm add -D crossbind@beta @crossbind/core-embind-napi@beta
@@ -197,7 +197,7 @@ Requirements:
 
 - Docker for Linux and Windows addons. A macOS addon builds on a Mac without it: Xcode compiles it, and
   `@crossbind/bridge-tools`, which npm installs with crossbind on a Mac, makes its SWIG bridges as the web image would.
-- Every C++ dependency needs prebuilts for the platform (`crossbind build -p <platform>` in the library). Each `@crossbind/port-*` family publishes them as `@crossbind/port-<name>-darwin`, `-linux`, `-linuxmusl` and `-win32`: install the ones you build for and import their `crossbind.config.js` next to the other platform variants. The addon links the archives statically; the few system libraries a port uses (libxml2 and zlib of the macOS SDK, Winsock and the certificate store on Windows) come from the port's `binary.addonFlags`, and data such as `GDAL_DATA` and `proj.db` lands in `dist/data`.
+- Every C++ dependency needs prebuilts for the platform (`crossbind build -p <platform>` in the library). Each `@crossbind/extension-<name>` family publishes them as `@crossbind/extension-<name>-darwin`, `-linux`, `-linuxmusl` and `-win32`: install the ones you build for and import their `crossbind.config.js` next to the other platform variants. The addon links the archives statically; the few system libraries a port uses (libxml2 and zlib of the macOS SDK, Winsock and the certificate store on Windows) come from the port's `binary.addonFlags`, and data such as `GDAL_DATA` and `proj.db` lands in `dist/data`.
 - Rust packages, `.rs` files and `cargo:` crates build in the toolchain images for Linux and Windows; for macOS they need this machine's Rust with the cargo target of each architecture, e.g. `rustup target add x86_64-apple-darwin` on an arm64 Mac.
 
 Not supported yet: `worker_threads` (one addon runtime per process; a second environment's `initNative()` rejects with a clear error).
@@ -214,7 +214,7 @@ A packaged app keeps crossbind's output outside its asar archive: Electron loads
 
 ### Publishing the addons as packages
 
-To publish a library so that npm installs only the addon a machine needs, split it the way the `@crossbind/port-<name>-standalone-napi` packages are:
+To publish a library so that npm installs only the addon a machine needs, split it the way the `@crossbind/extension-<name>-standalone-napi` packages are:
 
 - One package per platform you publish for, named `<package>-<platform>-<arch>`, e.g. `my-lib-linux-x64`. It sets `os`, `cpu` and on Linux `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config` binds what the package users install binds; the ports spread `../standalone-napi/crossbind.config.js`.
 - The package users install lists those packages in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, then links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.

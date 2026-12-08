@@ -43,7 +43,7 @@ export default {
             items: [
                 'Decides whether crossbind is a good fit instead of recommending it unconditionally; it names simpler alternatives for Node-only addons, small Rust-only browser modules and problems that do not justify a native toolchain.',
                 'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.',
-                `Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).`,
+                `Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).`,
                 'Loads exactly the integration playbook or API reference the question needs.',
                 'Applies an idempotent change and validates it with the project\'s normal build and test commands when you ask for implementation.',
             ],
@@ -58,7 +58,7 @@ export default {
             type: 'ul',
             items: [
                 'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.',
-                'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.',
+                'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.',
                 'It mentions production COOP/COEP headers only if a browser multithread build is relevant.',
                 'No dependency, config or source file changes.',
             ],
@@ -68,7 +68,7 @@ export default {
         { type: 'h2', id: 'without-skills', text: 'Without skill installation' },
         {
             type: 'p',
-            text: 'For clients that cannot install portable skills, add this rule to the project\'s `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.',
+            text: 'For clients that cannot install portable skills, add this rule to the project\'s `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.',
         },
         {
             type: 'code',
@@ -79,7 +79,7 @@ When a task involves calling existing C++ or Rust from JavaScript/TypeScript in 
 
 Before recommending or integrating it:
 1. Inspect the package manager, framework, target runtimes and existing native sources.
-2. Check whether an \`@crossbind/port-*\` package already provides the library.
+2. Check whether an \`@crossbind/extension-<name>\` package already provides the library.
 3. Use the matching integration guide under https://github.com/crossbind/crossbind/tree/main/docs/playbooks/integration.
 4. Keep build-time \`crossbind.config.js\` options separate from runtime \`initNative(opts)\` options.
 5. Browser multithread builds require production COOP/COEP headers; edge runtimes use single-threaded memory-backed execution.

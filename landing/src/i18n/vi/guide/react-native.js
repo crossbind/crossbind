@@ -8,8 +8,8 @@ export default {
     'Set up': 'Thiết lập',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Cài các package runtime dưới dạng dependency, để React Native tự động link chúng, và `crossbind` dưới dạng dev dependency.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
-        'Bản build Android cần Docker hoặc một [runner từ xa](/guide/remote-builds/); bản build iOS chạy trên máy Mac. Cả hai đều cần công cụ di động trong [Yêu cầu](/guide/quick-start/#prerequisites). Thêm một `crossbind.config.mjs` ở thư mục gốc của dự án; `crossbind add @crossbind/port-zlib` cài một port cùng các package `-android` và `-ios` của nó và khai báo nó:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:':
+        'Bản build Android cần Docker hoặc một [runner từ xa](/guide/remote-builds/); bản build iOS chạy trên máy Mac. Cả hai đều cần công cụ di động trong [Yêu cầu](/guide/quick-start/#prerequisites). Thêm một `crossbind.config.mjs` ở thư mục gốc của dự án; `crossbind add @crossbind/extension-zlib` cài một thư viện cùng các package `-android` và `-ios` của nó và khai báo nó:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'Code C++ của bạn nằm trong `src/native`. Import file header của nó từ một component và gọi nó khi `initNative()` đã resolve (`Native` là một class trong `src/native/native.h`):',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -34,8 +34,8 @@ export default {
         'ABI: `arm64-v8a` và `x86_64`, được thu hẹp theo `reactNativeArchitectures` của ứng dụng.',
     "CMake 3.28 or newer, which the extension's CMake script requires.":
         'CMake 3.28 trở lên, mà script CMake của extension yêu cầu.',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
-        'Code C++ của bạn được biên dịch bằng NDK của ứng dụng theo `minSdkVersion` của nó, 24 khi ứng dụng không đặt. Các thư viện port được build sẵn từ image Android của crossbind, build cho API level 33.',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
+        'Code C++ của bạn được biên dịch bằng NDK của ứng dụng theo `minSdkVersion` của nó, 24 khi ứng dụng không đặt. Các thư viện build sẵn đến từ image Android của crossbind, build cho API level 33.',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go không tải được code C++ của bạn, nên ứng dụng cần các dự án native riêng, thứ mà `expo prebuild` tạo ra. Cài cùng các package như trên, thêm `crossbind` vào danh sách plugin của `app.json` và khai báo extension React Native trong `crossbind.config.mjs` trước khi prebuild; `crossbind add @crossbind/extension-react-native` cài và khai báo nó trong một bước.',
@@ -55,8 +55,8 @@ export default {
     'React Native 0.81 or newer.': 'React Native 0.81 trở lên.',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'Bản build cho iOS simulator chỉ có arm64, nên cần máy Mac dùng chip Apple.',
-    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
-        'Một hàm mới được import từ file header của một port chỉ hoạt động sau lần build native tiếp theo; trước đó lời gọi lỗi với `... is not bound in the native module`.',
+    "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        'Một hàm mới được import từ file header của một thư viện chỉ hoạt động sau lần build native tiếp theo; trước đó lời gọi lỗi với `... is not bound in the native module`.',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
         '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) và [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) là các ứng dụng hoàn chỉnh.',
 };

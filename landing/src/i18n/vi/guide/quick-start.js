@@ -58,8 +58,8 @@ export default {
     'Where to next': 'Tiếp theo',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++](/guide/bindings/): những gì có binding, và các kiểu C++ và JavaScript.',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[Port của crossbind](/guide/libraries/): dùng một thư viện build sẵn thay vì tự biên dịch.',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[Thư viện build sẵn](/guide/libraries/): dùng một thư viện build sẵn thay vì tự biên dịch.',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[File](/guide/filesystem/): nơi file nằm trong trình duyệt, trong Node.js và trên edge.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

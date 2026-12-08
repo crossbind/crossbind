@@ -17,6 +17,10 @@ import {
 const TRAIN_COMMIT = /^chore\(release\)/;
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const COMMIT_LENGTH = 10;
+// The libraries' packages were published as @crossbind/port-<name> up to 2.0.0-beta.87: what a train tagged under that
+// name is a release of the package that carries the name now.
+const FORMER_LIBRARY_PREFIX = '@crossbind/port-';
+const currentNameOf = (name) => (name.startsWith(FORMER_LIBRARY_PREFIX) ? `@crossbind/extension-${name.slice(FORMER_LIBRARY_PREFIX.length)}` : name);
 const FETCH_HINT = 'fetch its history and tags (fetch-depth: 0 in CI, git fetch --unshallow --tags here)';
 
 // A library's packages share the history of ports/<family>; every other package has its own folder's.
@@ -27,7 +31,8 @@ const gitIn =
     (...args) =>
         execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
 
-// Every tag `<package>@<version>` of the packages named, with the commit it names, when it was made and that day.
+// Every tag `<package>@<version>` of the packages named, by the name each has now and the one it was published under, with
+// the commit it names, when it was made and that day.
 function releaseTags(git, names) {
     return git('for-each-ref', '--format=%(refname:strip=2)%09%(*objectname)%09%(objectname)%09%(creatordate:iso-strict)', 'refs/tags')
         .split('\n')
@@ -35,7 +40,8 @@ function releaseTags(git, names) {
         .map((line) => {
             const [tag, peeled, object, created] = line.split('\t');
             const split = tag.lastIndexOf('@');
-            return { name: tag.slice(0, split), version: tag.slice(split + 1), commit: peeled || object, created };
+            const published = tag.slice(0, split);
+            return { name: currentNameOf(published), published, version: tag.slice(split + 1), commit: peeled || object, created };
         })
         .filter(({ name, version }) => names.has(name) && VERSION.test(version))
         .map(({ created, ...tag }) => ({ ...tag, time: Date.parse(created), date: new Date(created).toISOString().slice(0, 10) }));
@@ -68,7 +74,7 @@ function releasesOf(folder, tags, changesBetween) {
             return {
                 version,
                 date: tagged[0].date,
-                packages: tagged.map(({ name }) => name).sort((left, right) => left.localeCompare(right, 'en')),
+                packages: tagged.map(({ published }) => published).sort((left, right) => left.localeCompare(right, 'en')),
                 changes: before ? changesBetween(before.commit, tagged[0].commit, folder) : null,
             };
         })

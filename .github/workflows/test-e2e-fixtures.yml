@@ -23,7 +23,7 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - name: Build the fixtures' Wasm dependencies
               run: |
-                  pnpm --filter='@crossbind/port-*-wasm' run build
+                  pnpm --filter='./ports/*/wasm' run build
                   pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:wasm
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
@@ -118,7 +118,7 @@ jobs:
             - run: pnpm install --frozen-lockfile
             - name: Build the React Native fixtures' dependencies
               run: |
-                  pnpm --filter='@crossbind/port-*-android' run build
+                  pnpm --filter='./ports/*/android' run build
                   pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:android
                   pnpm --filter=@crossbind/embind-rust-demo --filter=@crossbind/conformance-rust run build:android
             - name: Install Maestro

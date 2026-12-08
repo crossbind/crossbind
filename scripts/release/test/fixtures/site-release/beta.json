@@ -31,462 +31,462 @@
                     "beta": "2.0.0-beta.57"
                 }
             },
-            "@crossbind/port-curl": {
+            "@crossbind/extension-curl": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-curl-wasm": {
+            "@crossbind/extension-curl-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-curl-wasi": {
+            "@crossbind/extension-curl-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-curl-bin-wasi": {
+            "@crossbind/extension-curl-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-curl-android": {
+            "@crossbind/extension-curl-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-curl-ios": {
+            "@crossbind/extension-curl-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat": {
+            "@crossbind/extension-expat": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat-wasm": {
+            "@crossbind/extension-expat-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat-wasi": {
+            "@crossbind/extension-expat-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat-bin-wasi": {
+            "@crossbind/extension-expat-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat-android": {
+            "@crossbind/extension-expat-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-expat-ios": {
+            "@crossbind/extension-expat-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal": {
+            "@crossbind/extension-gdal": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal-wasm": {
+            "@crossbind/extension-gdal-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal-wasi": {
+            "@crossbind/extension-gdal-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal-bin-wasi": {
+            "@crossbind/extension-gdal-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal-android": {
+            "@crossbind/extension-gdal-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-gdal-ios": {
+            "@crossbind/extension-gdal-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos": {
+            "@crossbind/extension-geos": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos-wasm": {
+            "@crossbind/extension-geos-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos-wasi": {
+            "@crossbind/extension-geos-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos-bin-wasi": {
+            "@crossbind/extension-geos-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos-android": {
+            "@crossbind/extension-geos-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geos-ios": {
+            "@crossbind/extension-geos-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff": {
+            "@crossbind/extension-geotiff": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff-wasm": {
+            "@crossbind/extension-geotiff-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff-wasi": {
+            "@crossbind/extension-geotiff-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff-bin-wasi": {
+            "@crossbind/extension-geotiff-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff-android": {
+            "@crossbind/extension-geotiff-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-geotiff-ios": {
+            "@crossbind/extension-geotiff-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-iconv": {
+            "@crossbind/extension-iconv": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-iconv-wasm": {
+            "@crossbind/extension-iconv-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-iconv-wasi": {
+            "@crossbind/extension-iconv-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-iconv-android": {
+            "@crossbind/extension-iconv-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-iconv-ios": {
+            "@crossbind/extension-iconv-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo": {
+            "@crossbind/extension-jpegturbo": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo-wasm": {
+            "@crossbind/extension-jpegturbo-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo-wasi": {
+            "@crossbind/extension-jpegturbo-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo-bin-wasi": {
+            "@crossbind/extension-jpegturbo-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo-android": {
+            "@crossbind/extension-jpegturbo-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-jpegturbo-ios": {
+            "@crossbind/extension-jpegturbo-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-lerc": {
+            "@crossbind/extension-lerc": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-lerc-wasm": {
+            "@crossbind/extension-lerc-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-lerc-wasi": {
+            "@crossbind/extension-lerc-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-lerc-android": {
+            "@crossbind/extension-lerc-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-lerc-ios": {
+            "@crossbind/extension-lerc-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl": {
+            "@crossbind/extension-openssl": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl-wasm": {
+            "@crossbind/extension-openssl-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl-wasi": {
+            "@crossbind/extension-openssl-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl-bin-wasi": {
+            "@crossbind/extension-openssl-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl-android": {
+            "@crossbind/extension-openssl-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-openssl-ios": {
+            "@crossbind/extension-openssl-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj": {
+            "@crossbind/extension-proj": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj-wasm": {
+            "@crossbind/extension-proj-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj-wasi": {
+            "@crossbind/extension-proj-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj-bin-wasi": {
+            "@crossbind/extension-proj-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj-android": {
+            "@crossbind/extension-proj-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-proj-ios": {
+            "@crossbind/extension-proj-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-spatialite": {
+            "@crossbind/extension-spatialite": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-spatialite-wasm": {
+            "@crossbind/extension-spatialite-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-spatialite-wasi": {
+            "@crossbind/extension-spatialite-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-spatialite-android": {
+            "@crossbind/extension-spatialite-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-spatialite-ios": {
+            "@crossbind/extension-spatialite-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3": {
+            "@crossbind/extension-sqlite3": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3-wasm": {
+            "@crossbind/extension-sqlite3-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3-wasi": {
+            "@crossbind/extension-sqlite3-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3-bin-wasi": {
+            "@crossbind/extension-sqlite3-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3-android": {
+            "@crossbind/extension-sqlite3-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-sqlite3-ios": {
+            "@crossbind/extension-sqlite3-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff": {
+            "@crossbind/extension-tiff": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff-wasm": {
+            "@crossbind/extension-tiff-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff-wasi": {
+            "@crossbind/extension-tiff-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff-bin-wasi": {
+            "@crossbind/extension-tiff-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff-android": {
+            "@crossbind/extension-tiff-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-tiff-ios": {
+            "@crossbind/extension-tiff-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp": {
+            "@crossbind/extension-webp": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp-wasm": {
+            "@crossbind/extension-webp-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp-wasi": {
+            "@crossbind/extension-webp-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp-bin-wasi": {
+            "@crossbind/extension-webp-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp-android": {
+            "@crossbind/extension-webp-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-webp-ios": {
+            "@crossbind/extension-webp-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zlib": {
+            "@crossbind/extension-zlib": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zlib-wasm": {
+            "@crossbind/extension-zlib-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zlib-wasi": {
+            "@crossbind/extension-zlib-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zlib-android": {
+            "@crossbind/extension-zlib-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zlib-ios": {
+            "@crossbind/extension-zlib-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd": {
+            "@crossbind/extension-zstd": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd-wasm": {
+            "@crossbind/extension-zstd-wasm": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd-wasi": {
+            "@crossbind/extension-zstd-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd-bin-wasi": {
+            "@crossbind/extension-zstd-bin-wasi": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd-android": {
+            "@crossbind/extension-zstd-android": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
             },
-            "@crossbind/port-zstd-ios": {
+            "@crossbind/extension-zstd-ios": {
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }

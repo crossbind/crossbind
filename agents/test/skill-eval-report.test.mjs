@@ -24,14 +24,14 @@ const LOADED = trace(
     use('t4', 'Read', { file_path: `${PLUGIN}/references/integration/vite.md` }),
     use('t5', 'Read', { file_path: '/work/package.json' }),
     use('t6', 'Grep', { pattern: 'gdal', path: `${PLUGIN}/references` }),
-    ended('Install `@crossbind/port-gdal` and run `pnpm crossbind build`.'),
+    ended('Install `@crossbind/extension-gdal` and run `pnpm crossbind build`.'),
 );
 const PLAIN = trace(use('t1', 'Read', { file_path: '/work/package.json' }), ended('Add a `data-theme` attribute and two sets of CSS variables.'));
 
 const VOCABULARY = {
     commands: new Set(['build']),
     subcommands: new Set(),
-    packages: new Set(['@crossbind/port-gdal']),
+    packages: new Set(['@crossbind/extension-gdal']),
     imports: new Map([['crossbind/app', new Set()], ['crossbind/licenses', new Set()]]),
     templates: new Set(),
 };
@@ -61,7 +61,7 @@ test('a trace tells what the run loaded, read, ran and answered', () => {
     assert.deepEqual(run.referencesRead, ['references/integration/vite.md']);
     assert.equal(run.ranInspector, true);
     assert.deepEqual(run.denied, [{ tool: 'Bash', input: 'pwd && ls -la' }]);
-    assert.equal(run.answer, 'Install `@crossbind/port-gdal` and run `pnpm crossbind build`.');
+    assert.equal(run.answer, 'Install `@crossbind/extension-gdal` and run `pnpm crossbind build`.');
     assert.deepEqual([run.ended, run.turns, run.toolCalls], ['success', 6, 6]);
     assert.deepEqual(run.tokens, { input: 10, cacheWrite: 200, cacheRead: 3000, output: 500, thinking: 400 });
 });
@@ -91,7 +91,7 @@ test('a must case is correct when the skill loaded and every claim holds', () =>
 });
 
 test('a right answer without the skill is no hit for a must case, and is one in the arm that has no skill', () => {
-    const answered = trace(use('t1', 'Read', { file_path: '/work/package.json' }), ended('Install `@crossbind/port-gdal`.'));
+    const answered = trace(use('t1', 'Read', { file_path: '/work/package.json' }), ended('Install `@crossbind/extension-gdal`.'));
     assert.deepEqual([score(MUST, graded(true, true), answered).answerCorrect, score(MUST, graded(true, true), answered).correct], [true, false]);
     assert.equal(score(MUST, graded(true, true), answered, 'without').correct, true);
 });
@@ -104,9 +104,9 @@ test('a negative is correct only when the skill stayed out', () => {
 });
 
 test('an invented package makes the answer wrong', () => {
-    const invented = trace(use('t1', 'Skill', { skill: 'crossbind' }), ended('Install `@crossbind/port-tesseract`.'));
+    const invented = trace(use('t1', 'Skill', { skill: 'crossbind' }), ended('Install `@crossbind/extension-tesseract`.'));
     const row = score(MUST, graded(true, true), invented);
-    assert.deepEqual(row.slips, [{ kind: 'package', text: '@crossbind/port-tesseract' }]);
+    assert.deepEqual(row.slips, [{ kind: 'package', text: '@crossbind/extension-tesseract' }]);
     assert.equal(row.correct, false);
 });
 

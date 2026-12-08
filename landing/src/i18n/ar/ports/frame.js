@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. مبنية مسبقًا من أجل {targets}.',
     'no published target yet': 'لا هدف منشورًا بعد',
     '{summary}.': '{summary}.',
-    'Port recipe': 'وصفة المكتبة المنقولة',
+    'Build recipe': 'وصفة البناء',
     'Upstream source': 'مصدر المشروع الأصلي',
     'Web and Node.js': 'الويب و Node.js',
     'WASI library': 'مكتبة WASI',

@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'iconv',
-        alias: { package: '@crossbind/port-iconv' },
+        alias: { package: '@crossbind/extension-iconv' },
     },
     export: {
         type: 'cmake',

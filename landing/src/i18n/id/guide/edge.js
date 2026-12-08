@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers menjalankan JavaScript di isolate V8, tanpa Web Worker dan tanpa `SharedArrayBuffer`, dan tidak ada plugin bundler: Worker sendiri yang mengimpor hasil build. Instal CLI dan beri nama proyek, yang menentukan nama file hasil build:',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        'Tanpa bundler, build membuat setiap file `.h` di `src/native` tersedia di JavaScript, sehingga port dijangkau melalui file header milik Anda sendiri. Lalu bangun; pemuat dan file wasm miliknya masuk ke `dist`:',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        'Tanpa bundler, build membuat setiap file `.h` di `src/native` tersedia di JavaScript, sehingga pustaka dijangkau melalui file header milik Anda sendiri. Lalu bangun; pemuat dan file wasm miliknya masuk ke `dist`:',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         '`Native` adalah kelas di `src/native/native.h`. Workers tidak dapat mengompilasi WebAssembly dari byte, sehingga Worker mengimpor `.wasm` sebagai modul dan `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) menyerahkannya ke pemuat. `initNative()` dimulai sekali per isolate.',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -32,8 +32,8 @@ export default {
         '`-e http` menautkan C++ Anda ke dalam komponen yang mengekspor `wasi:http/handler@0.3.0` (world `wasi:http/service`). Tidak ada `main()` dan tidak ada JavaScript: `src/native` mendefinisikan satu fungsi yang dideklarasikan `<crossbind/http.h>`, dan host memanggilnya untuk setiap permintaan.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 menyajikan file yang sama dari manifes, dengan `spin up`:',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        '`wash dev` dari wasmCloud menerimanya sebagai `build.component_path` di `.wash/config.yaml`. Build ini dikompilasi seperti [perintah WASI](/guide/executables/#wasi), dan port ditautkan dari paket `-wasi` miliknya.',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        '`wash dev` dari wasmCloud menerimanya sebagai `build.component_path` di `.wash/config.yaml`. Build ini dikompilasi seperti [perintah WASI](/guide/executables/#wasi), dan pustaka ditautkan dari paket `-wasi` miliknya.',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         '`Request` membawa `method`, `authority`, `path`, dan `query` seperti yang dikirim klien, `headers` dengan nama berhuruf kecil, dan `body`, yang dibaca utuh sebelum `handle` berjalan. `Response` terdiri atas `status` (200 kecuali diatur), `headers`, dan `body`.',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

@@ -180,7 +180,7 @@ const bytes = readBuffer(out, encode(out, 1024));`,
         {
             type: 'code',
             file: 'src/main.js',
-            code: "import { deflateInit2_, Z_DEFLATED, MAX_WBITS, ZLIB_VERSION } from '@crossbind/port-zlib/zlib.h';",
+            code: "import { deflateInit2_, Z_DEFLATED, MAX_WBITS, ZLIB_VERSION } from '@crossbind/extension-zlib/zlib.h';",
         },
         {
             type: 'p',
@@ -190,12 +190,12 @@ const bytes = readBuffer(out, encode(out, 1024));`,
         { type: 'h2', id: 'imports', text: 'What a library header binds' },
         {
             type: 'p',
-            text: "Your own headers bind every function and class. A dependency's header (a [port](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.",
+            text: "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.",
         },
         {
             type: 'code',
             file: 'src/main.js',
-            code: "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/port-gdal/gdal.h';",
+            code: "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/extension-gdal/gdal.h';",
         },
         {
             type: 'p',

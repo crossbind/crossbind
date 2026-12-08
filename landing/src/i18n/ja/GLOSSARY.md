@@ -208,7 +208,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | playbook (docs/playbooks) | playbook |
 | plugin | プラグイン |
 | pointer | ポインター；a Git LFS pointer file: Git LFS のポインターファイル |
-| port (a crossbind port) | ポート |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): ライブラリ, 「crossbind のライブラリ」 where it must be told from another's. The guide page "Prebuilt libraries" is ビルド済みライブラリ. |
 | post-quantum | 耐量子 |
 | prebuilt | ビルド済み |
 | predictor (compression) | 予測子；（predictor） on first use |
@@ -286,7 +286,7 @@ page's description. A term React's or Vue's Japanese docs keep in English stays 
 | updater | アップデーター |
 | upstream | アップストリーム |
 | variadic | 可変長引数 |
-| variant (a port's) | バリアント |
+| variant (a library's) | バリアント |
 | viewshed | 可視領域 |
 | warning; problem (what a check finds) | 警告；問題（VS Code） |
 | warranty | 保証 |

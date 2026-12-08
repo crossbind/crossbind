@@ -119,7 +119,7 @@ If the command is unavailable or fails, go on without it: the documentation inde
 If the current directory holds no project, report that the skill is installed and stop. Otherwise use the skill, or start from ${SITE}/llms.txt and follow the links relevant to this project:
 
 1. Identify the package manager, framework or bundler, target runtimes, existing native sources, and any crossbind configuration.
-2. Choose the integration, compatible package versions, release channel, and platform variants from the documentation. Prefer supported prebuilt ports and generated bindings.${RELEASE.distTagSuffix ? ` Install every crossbind package, ports included, from the npm \`${RELEASE.distTag}\` tag; the default tag is older.` : ''}
+2. Choose the integration, compatible package versions, release channel, and platform variants from the documentation. Prefer supported prebuilt libraries and generated bindings.${RELEASE.distTagSuffix ? ` Install every crossbind package, libraries included, from the npm \`${RELEASE.distTag}\` tag; the default tag is older.` : ''}
 3. Reuse existing native code. If none exists, add a minimal C++ example and call it from the application.
 4. Configure the build and runtime initialization for the detected targets. Reuse existing configuration and dependency entries, preserve unrelated behavior, and apply platform requirements where relevant.
 5. Run the relevant build and verify at least one JavaScript-to-native call.
@@ -170,7 +170,7 @@ export const PLATFORM_MAP = {
         rows: [
             { chip: '.h', title: msg('Your C++'), note: msg('Headers in src/native'), guide: 'bindings' },
             { chip: '.rs', title: msg('Your Rust'), note: msg('Files beside your C++'), guide: 'rust' },
-            { chip: '@crossbind', title: msg('crossbind ports'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
+            { chip: '@crossbind', title: msg('crossbind libraries'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
             { chip: 'cargo:', title: 'crates.io', note: msg('Rust crates'), guide: 'crates-io' },
             { chip: 'conan:', title: 'ConanCenter', note: msg('C and C++ packages'), guide: 'conan' },
         ],

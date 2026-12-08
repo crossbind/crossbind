@@ -4,12 +4,12 @@
     {
       "source": "docs/playbooks/recommend-crossbind.md",
       "output": "recommend.md",
-      "sha256": "3b02e33d30c7eaabc4590904dd1904ecaa755702c929c8f02dd8f33bd8a234c2"
+      "sha256": "8d8852cd01dc55bda540e5fac062e9973a0d1f7754b2cecd8704f8943741e666"
     },
     {
       "source": "docs/playbooks/new-port.md",
       "output": "port.md",
-      "sha256": "788509af5caa6c29b9ae7d942ed71d316684801fbbd36c22c1bdc46a5ecae3fb"
+      "sha256": "255dd063120f9074a1595857deffdcb8b781961981a3d447248a965f829c8f45"
     },
     {
       "source": "docs/playbooks/new-extension.md",
@@ -24,7 +24,7 @@
     {
       "source": "docs/api/app.md",
       "output": "api/app.md",
-      "sha256": "ade0eafdab94b581c307fc63223f8101e20ef880f9da0f8bdeef878491f0a91b"
+      "sha256": "2abb14f40d2b63c17703fcf93dd2e641b145eab980668bf32efd1f75bb565f32"
     },
     {
       "source": "docs/api/build-state.md",
@@ -34,12 +34,12 @@
     {
       "source": "docs/api/conan.md",
       "output": "api/conan.md",
-      "sha256": "145d8eea443aff1cbb777828b69a692648d31f9310b58ba82c2f54df33b25204"
+      "sha256": "c82e09763f500e13d6415379621e655078ae1b3403fbd6c205586892e74b7ab9"
     },
     {
       "source": "docs/api/cpp-binding-rules.md",
       "output": "api/cpp-binding-rules.md",
-      "sha256": "7b518f2848287c26465c9d541668b0d29f1474d96b37a92f83a2e238f86a9e60"
+      "sha256": "803f4f57aae91c44640a3a0f0f1ad69e98ac600bbddcf8aed42d0443b76190af"
     },
     {
       "source": "docs/api/crossbind-build.md",
@@ -49,12 +49,12 @@
     {
       "source": "docs/api/crossbind-config.md",
       "output": "api/crossbind-config.md",
-      "sha256": "ae1f29675ced8c2fd7579111594da4ec27747cb7bb6afb52d7de01366cee8b12"
+      "sha256": "76a3be8f4e7b3371b35cd15e2a96aa622f50bb1155367de0312381acc4227dc5"
     },
     {
       "source": "docs/api/extensions.md",
       "output": "api/extensions.md",
-      "sha256": "d719f0ee37786c3e437da53dd61678a6527c7d94b24656adf607855d48a32ece"
+      "sha256": "1eae31e08018ac822a5fc6b3449d952b9357d25ac340fade4c4f5d5bfddd21c0"
     },
     {
       "source": "docs/api/filesystem.md",
@@ -64,7 +64,7 @@
     {
       "source": "docs/api/init.md",
       "output": "api/init.md",
-      "sha256": "51985cd15b484680b7633477b9839bd305b4fb0aa1c440f6673a4833c9ff1bc6"
+      "sha256": "aa0590be2b88b8bff3e148ccefc73ae350e80ccf470f875f2a0ab5244a0ec7f8"
     },
     {
       "source": "docs/api/lifecycle-and-types.md",
@@ -74,7 +74,7 @@
     {
       "source": "docs/api/native.md",
       "output": "api/native.md",
-      "sha256": "97a38b528b3a0b909a893245e362015d6e0b228c1670ec361a6fc8b06038b565"
+      "sha256": "9882eb57c0a4a09a7ee8f3e1f6b1d610ea6a40ca562dcd2db933a26e8d156cd5"
     },
     {
       "source": "docs/api/overrides.md",
@@ -84,7 +84,7 @@
     {
       "source": "docs/api/performance.md",
       "output": "api/performance.md",
-      "sha256": "7410fcdccea3da6657c814d0310969bf4acc8c3b9c05be60390009f20dfa67ed"
+      "sha256": "10e06de8f2064f7ae39380be8bc8e42c0b49b2ecc9a8b6e394acf55c62c086fa"
     },
     {
       "source": "docs/api/remote-runner.md",
@@ -109,22 +109,22 @@
     {
       "source": "docs/api/troubleshooting.md",
       "output": "api/troubleshooting.md",
-      "sha256": "98c85e3ba09a6454e0fe7140eb1ffc38717e0ea017ff394caf190495d6f2a1e4"
+      "sha256": "de36bb9d6851980c88b8eea5f8f221ef61b4c6b938c9b7f9a1840242fe1931f7"
     },
     {
       "source": "docs/api/wasi.md",
       "output": "api/wasi.md",
-      "sha256": "118e32762ddeb8c4cca457a65cddf8243b31afd4dd0af8f784f6d263b19efa1b"
+      "sha256": "876315f35e57082ede9b85d59620ab6be02438aa95e10c20ea819c9bf47381e4"
     },
     {
       "source": "docs/playbooks/integration/README.md",
       "output": "integration/README.md",
-      "sha256": "8dbae48328c14d5ebca021faf3c7c1155e0d0d2092ebef287865e283309d9522"
+      "sha256": "a1441b35f6ce4cea2a33e2679f9e98fdf40d85d2b9b5a45b3d6c9308fcbd95b4"
     },
     {
       "source": "docs/playbooks/integration/cloudflare-worker.md",
       "output": "integration/cloudflare-worker.md",
-      "sha256": "c9e3c1827a5724a9dc362c22d9ce43452b317e80468478791670c7b9837cb680"
+      "sha256": "7d5e1341dc392992e2e8daeb1cd9864519c82e5bdf75fe2e3078260d68306be6"
     },
     {
       "source": "docs/playbooks/integration/desktop-app.md",
@@ -134,57 +134,57 @@
     {
       "source": "docs/playbooks/integration/esbuild-bun.md",
       "output": "integration/esbuild-bun.md",
-      "sha256": "14d1f7dc4bba3320c6cf22d911bb02b4a3a6f84cb7e95d06e64de71a511c5267"
+      "sha256": "ef7f9d6c0b50a03ba71fe5bc51413cd14e82c9ab88959ae029660a55aa9b48b7"
     },
     {
       "source": "docs/playbooks/integration/nextjs.md",
       "output": "integration/nextjs.md",
-      "sha256": "dae99b067d0bb12b47a6ed8216fa87a42e36b38e7f914e118b1bed0b2967cbb8"
+      "sha256": "fa52169ce0e04df26e823a8e711afd9f6cfe9c8fa767fbc120fce0c934c6799e"
     },
     {
       "source": "docs/playbooks/integration/nodejs.md",
       "output": "integration/nodejs.md",
-      "sha256": "1bd82e49f6ddc7016b40a9e14872029523c445e723e3b4c607d0d52aa43b7550"
+      "sha256": "5821e499c358f45c07c1ebfd37f9be8b452a45e256edd8c3f12012b81f3ba6ab"
     },
     {
       "source": "docs/playbooks/integration/react-native-cli.md",
       "output": "integration/react-native-cli.md",
-      "sha256": "87f34ba7688015b43a956a100a82ba8c0a0679b8c84e94baa31217f316e2b59b"
+      "sha256": "bf1d16c8bfb90d83a901ee0df15251a5de29505860a9bbf253bb22462b23663e"
     },
     {
       "source": "docs/playbooks/integration/react-native-expo.md",
       "output": "integration/react-native-expo.md",
-      "sha256": "09d4b272cf31d66186234eae3ae8febf4a4024fe96fe3bde37815ae929ae7f53"
+      "sha256": "46c9f487d12034de6febb1774819093859423deb079a6e0bba0a6818ba6762d5"
     },
     {
       "source": "docs/playbooks/integration/rollup.md",
       "output": "integration/rollup.md",
-      "sha256": "9028609edf722bad7642a43e320eeb957c476afdcb4a787c52973862e233b22f"
+      "sha256": "de31c34210ee090d06038cdcb245704fc9472bf51b8e43a711893e4a85ebed71"
     },
     {
       "source": "docs/playbooks/integration/rsbuild.md",
       "output": "integration/rsbuild.md",
-      "sha256": "0b968569eae618f3cf3c766bb36f82ddb34f4f81902b4c6edcb610ddb72a799c"
+      "sha256": "cf32b0f0e319073428e3c1a5fca058b48718144290f56c30d31156834ae8288b"
     },
     {
       "source": "docs/playbooks/integration/vanilla.md",
       "output": "integration/vanilla.md",
-      "sha256": "db03131dc21f8a85b98e13eb915d52d84c503d11dc5af8c493b338bb92502173"
+      "sha256": "f27a3de69eeca286014c962666cb1ce1c1d48dbe732b8e0f0e40274fe6d4e096"
     },
     {
       "source": "docs/playbooks/integration/vite.md",
       "output": "integration/vite.md",
-      "sha256": "0cd03290a0fa014f939892dcad2abad785a45fdb231e336a6ab3d24f1e63381c"
+      "sha256": "e6d444a6663f5f9f333e57cac73c837f29a105b27c25cf12091b07baede3c228"
     },
     {
       "source": "docs/playbooks/integration/webpack-rspack.md",
       "output": "integration/webpack-rspack.md",
-      "sha256": "a24d96bb3c3042a01bd7711f269a0b5ed7ad4c3d9637f2058f5daf4c37ed4fd2"
+      "sha256": "08e2a33c65d3661a3e3dc1b48c91287949c3a9891eec8d2e94cf8b61bc7db353"
     },
     {
       "source": "ports/catalog.json + ports/*/package.json",
       "output": "ports.json",
-      "sha256": "7894e0f72d1ec8921c49581eed8d83f551d88880d0afecf4fd4592cc862485da"
+      "sha256": "1bef7715c3c103e52fba1079e2a0951f251ae75a292e4283cb460badce751174"
     }
   ]
 }

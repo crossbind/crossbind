@@ -42,18 +42,18 @@ const depDist = (...names) => {
 
 const includes = [
     join(own, 'include'),
-    join(depDist('@crossbind/port-sqlite3-wasi'), 'include'),
+    join(depDist('@crossbind/extension-sqlite3-wasi'), 'include'),
 ];
 const archives = [
     join(own, 'lib', 'libspatialite.a'),
-    join(depDist('@crossbind/port-geos-wasi'), 'lib', 'libgeos_c.a'),
-    join(depDist('@crossbind/port-geos-wasi'), 'lib', 'libgeos.a'),
-    join(depDist('@crossbind/port-proj-wasi'), 'lib', 'libproj.a'),
-    join(depDist('@crossbind/port-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
-    join(depDist('@crossbind/port-iconv-wasi'), 'lib', 'libiconv.a'),
-    join(depDist('@crossbind/port-iconv-wasi'), 'lib', 'libcharset.a'),
-    join(depDist('@crossbind/port-zlib-wasi'), 'lib', 'libz.a'),
-    join(depDist('@crossbind/port-proj-wasi', '@crossbind/port-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-geos-wasi'), 'lib', 'libgeos_c.a'),
+    join(depDist('@crossbind/extension-geos-wasi'), 'lib', 'libgeos.a'),
+    join(depDist('@crossbind/extension-proj-wasi'), 'lib', 'libproj.a'),
+    join(depDist('@crossbind/extension-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
+    join(depDist('@crossbind/extension-iconv-wasi'), 'lib', 'libiconv.a'),
+    join(depDist('@crossbind/extension-iconv-wasi'), 'lib', 'libcharset.a'),
+    join(depDist('@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
+    join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-wasi-e2e-'));

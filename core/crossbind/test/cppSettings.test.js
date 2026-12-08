@@ -9,7 +9,7 @@ const project = (cppDeclarations) => ({
 });
 // A folder a declaration's paths resolve against, as the host's absolute paths are: on Windows, with its drive.
 const APP = upath.resolve('/app');
-const ZLIB = upath.resolve('/node_modules/@crossbind/port-zlib');
+const ZLIB = upath.resolve('/node_modules/@crossbind/extension-zlib');
 const root = (options) => ({ via: 'crossbind.config.js', isRoot: true, dir: APP, options });
 const zlib = { general: { extension: 'zlib' }, paths: { native: [] } };
 const fromZlib = (options) => ({ via: 'zlib', isRoot: false, dir: ZLIB, options });

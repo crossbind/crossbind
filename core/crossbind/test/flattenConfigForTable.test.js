@@ -15,9 +15,9 @@ describe('flattenConfigForTable', () => {
 
     test('collapses arrays of dependency objects to their names', () => {
         const out = flattenConfigForTable({
-            allDependencies: [{ general: { name: 'gdal' } }, { package: { name: '@crossbind/port-proj' } }],
+            allDependencies: [{ general: { name: 'gdal' } }, { package: { name: '@crossbind/extension-proj' } }],
         });
-        expect(out.allDependencies).toBe('gdal, @crossbind/port-proj');
+        expect(out.allDependencies).toBe('gdal, @crossbind/extension-proj');
     });
 
     test('recurses arrays of nameless objects into indexed keys', () => {

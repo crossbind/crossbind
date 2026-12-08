@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-darwin",
+    "name": "@crossbind/extension-gdal-darwin",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "macOS build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "macOS build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "macos",
         "node",
         "node-api"
@@ -26,21 +26,21 @@
         "prepublishOnly": "crossbind build -p darwin"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-darwin": "workspace:^",
-        "@crossbind/port-expat-darwin": "workspace:^",
-        "@crossbind/port-geos-darwin": "workspace:^",
-        "@crossbind/port-geotiff-darwin": "workspace:^",
-        "@crossbind/port-iconv-darwin": "workspace:^",
-        "@crossbind/port-jpegturbo-darwin": "workspace:^",
-        "@crossbind/port-zstd-darwin": "workspace:^",
-        "@crossbind/port-lerc-darwin": "workspace:^",
-        "@crossbind/port-proj-darwin": "workspace:^",
-        "@crossbind/port-spatialite-darwin": "workspace:^",
-        "@crossbind/port-sqlite3-darwin": "workspace:^",
-        "@crossbind/port-tiff-darwin": "workspace:^",
-        "@crossbind/port-webp-darwin": "workspace:^",
-        "@crossbind/port-zlib-darwin": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-darwin": "workspace:^",
+        "@crossbind/extension-expat-darwin": "workspace:^",
+        "@crossbind/extension-geos-darwin": "workspace:^",
+        "@crossbind/extension-geotiff-darwin": "workspace:^",
+        "@crossbind/extension-iconv-darwin": "workspace:^",
+        "@crossbind/extension-jpegturbo-darwin": "workspace:^",
+        "@crossbind/extension-zstd-darwin": "workspace:^",
+        "@crossbind/extension-lerc-darwin": "workspace:^",
+        "@crossbind/extension-proj-darwin": "workspace:^",
+        "@crossbind/extension-spatialite-darwin": "workspace:^",
+        "@crossbind/extension-sqlite3-darwin": "workspace:^",
+        "@crossbind/extension-tiff-darwin": "workspace:^",
+        "@crossbind/extension-webp-darwin": "workspace:^",
+        "@crossbind/extension-zlib-darwin": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

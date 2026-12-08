@@ -1,8 +1,8 @@
-# @crossbind/port-geotiff-linuxmusl
+# @crossbind/extension-geotiff-linuxmusl
 
 The **Linux (musl)** build of the precompiled **libgeotiff** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-geotiff](https://www.npmjs.com/package/@crossbind/port-geotiff)**.
+> For installation and usage, see the main package: **[@crossbind/extension-geotiff](https://www.npmjs.com/package/@crossbind/extension-geotiff)**.
 
 ## Supported targets
 - Linux (musl) — `x64` (x86_64)

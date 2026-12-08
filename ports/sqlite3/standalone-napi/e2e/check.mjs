@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
     initNative, sqlite3_libversion, sqlite3_open, sqlite3_prepare_v2, sqlite3_bind_text, sqlite3_step, sqlite3_column_int,
     sqlite3_column_text, sqlite3_finalize, sqlite3_close, SQLITE_OK, SQLITE_ROW, AllSymbols,
-} from '@crossbind/port-sqlite3-standalone-napi';
+} from '@crossbind/extension-sqlite3-standalone-napi';
 
 await initNative();
 
@@ -31,5 +31,5 @@ assert.equal(sqlite3_finalize(statement), SQLITE_OK);
 assert.equal(sqlite3_close(db), SQLITE_OK);
 
 assert.equal(sqlite3_libversion(), process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-sqlite3-standalone-napi').sqlite3_open, sqlite3_open);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-sqlite3-standalone-napi').sqlite3_open, sqlite3_open);
 console.log(`ok: sqlite ${sqlite3_libversion()} on ${process.platform}-${process.arch}`);

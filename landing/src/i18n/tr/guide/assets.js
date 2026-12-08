@@ -28,8 +28,8 @@ export default {
         'Derleme anında bilinmeyen değerler için `initNative()` da `env` alır ([Runtime API](/guide/runtime-api/#logging)).',
     'Assets that come with a package':
         'Bir paketle gelen veri dosyaları',
-    "A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        'Hazır bir paket kendi verisini bildirir; bu yüzden `@crossbind/port-proj` kurmak, koordinat veritabanını ve onun `PROJ_LIB` ayarını da getirir. `targetSpecs` yalnızca kendi verileriniz için ya da bir bağımlılığın verisinin gideceği yeri değiştirmek için yazın.',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
+        'Hazır bir paket kendi verisini bildirir; bu yüzden `@crossbind/extension-proj` kurmak, koordinat veritabanını ve onun `PROJ_LIB` ayarını da getirir. `targetSpecs` yalnızca kendi verileriniz için ya da bir bağımlılığın verisinin gideceği yeri değiştirmek için yazın.',
     'WASI':
         'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':

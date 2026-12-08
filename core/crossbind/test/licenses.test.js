@@ -233,18 +233,18 @@ describe('collectLicenseRows', () => {
 
     test('reads the license a package ships when no upstream source was extracted', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-installed-license-'));
-        const familyDir = path.join(project, 'node_modules', '@crossbind', 'port-demo');
+        const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-demo');
         fs.mkdirSync(familyDir, { recursive: true });
         fs.writeFileSync(path.join(familyDir, 'package.json'), JSON.stringify({
-            name: '@crossbind/port-demo',
+            name: '@crossbind/extension-demo',
             crossbind: { upstream: { license: { declared: 'MIT', selected: null, files: ['COPYING'] } } },
         }));
         fs.writeFileSync(path.join(project, 'LICENSE'), 'demo license text');
         state.config = {
             allDependencies: [{
-                general: { name: 'demo', alias: { package: '@crossbind/port-demo' } },
+                general: { name: 'demo', alias: { package: '@crossbind/extension-demo' } },
                 paths: { project },
-                package: { name: '@crossbind/port-demo-linux', version: '1.0.0', nativeVersion: '1.0' },
+                package: { name: '@crossbind/extension-demo-linux', version: '1.0.0', nativeVersion: '1.0' },
             }],
         };
 
@@ -284,18 +284,18 @@ describe('collectLicenseRows', () => {
 
     test('reads the license a package ships when the extracted source names no license file', async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-unnamed-license-'));
-        const familyDir = path.join(project, 'node_modules', '@crossbind', 'port-demo');
+        const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-demo');
         fs.mkdirSync(path.join(familyDir, '.crossbind', 'build', 'source'), { recursive: true });
         fs.writeFileSync(path.join(familyDir, 'package.json'), JSON.stringify({
-            name: '@crossbind/port-demo',
+            name: '@crossbind/extension-demo',
             crossbind: { upstream: { license: { declared: 'blessing', selected: null, files: [] } } },
         }));
         fs.writeFileSync(path.join(project, 'LICENSE'), 'blessing text');
         state.config = {
             allDependencies: [{
-                general: { name: 'demo', alias: { package: '@crossbind/port-demo' } },
+                general: { name: 'demo', alias: { package: '@crossbind/extension-demo' } },
                 paths: { project },
-                package: { name: '@crossbind/port-demo-linux' },
+                package: { name: '@crossbind/extension-demo-linux' },
             }],
         };
 
@@ -307,10 +307,10 @@ describe('collectLicenseRows', () => {
 
     test('reads the texts of vendored copies from the dist of the package that shipped them', async () => {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-installed-bundled-'));
-        const familyDir = path.join(root, 'node_modules', '@crossbind', 'port-demo');
+        const familyDir = upath.join(root, 'node_modules', '@crossbind', 'extension-demo');
         fs.mkdirSync(familyDir, { recursive: true });
         fs.writeFileSync(path.join(familyDir, 'package.json'), JSON.stringify({
-            name: '@crossbind/port-demo',
+            name: '@crossbind/extension-demo',
             crossbind: { upstream: { license: { declared: 'MIT', selected: null, files: ['COPYING'] } } },
         }));
         const node = (platform) => {
@@ -318,7 +318,7 @@ describe('collectLicenseRows', () => {
             fs.mkdirSync(project, { recursive: true });
             fs.writeFileSync(path.join(project, 'LICENSE'), 'demo license text');
             fs.writeFileSync(path.join(project, 'crossbind.build.mjs'), "export default { bundled: { linux: [{ name: 'libpng', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'] }] } };");
-            return { general: { name: 'demo', alias: { package: '@crossbind/port-demo' } }, paths: { project }, package: { name: `@crossbind/port-demo-${platform}` } };
+            return { general: { name: 'demo', alias: { package: '@crossbind/extension-demo' } }, paths: { project }, package: { name: `@crossbind/extension-demo-${platform}` } };
         };
         const darwin = node('darwin');
         const linux = node('linux');
@@ -335,7 +335,7 @@ describe('collectLicenseRows', () => {
     test('gives a vendored copy the source of the package it comes in, whose code holds it', async () => {
         const project = upath.normalize(fs.mkdtempSync(upath.join(os.tmpdir(), 'crossbind-bundled-source-')));
         fs.writeFileSync(upath.join(project, 'crossbind.build.mjs'), "export default { getURL: (version) => `https://example.org/demo-${version}.tar.gz`, bundled: { linux: [{ name: 'giflib', version: '5.2.2', license: 'MIT', files: ['COPYING'] }] } };");
-        state.config = { allDependencies: [{ general: { name: 'demo' }, paths: { project }, package: { name: '@crossbind/port-demo-linux', nativeVersion: '1.2.3' } }] };
+        state.config = { allDependencies: [{ general: { name: 'demo' }, paths: { project }, package: { name: '@crossbind/extension-demo-linux', nativeVersion: '1.2.3' } }] };
 
         const rows = await collectLicenseRows('linux');
 
@@ -590,9 +590,9 @@ describe('collectLicenseRows across variants and for a published module', () => 
     });
 
     const variant = (platform, project) => ({
-        general: { name: 'demo', alias: { package: '@crossbind/port-demo' } },
+        general: { name: 'demo', alias: { package: '@crossbind/extension-demo' } },
         paths: { project },
-        package: { name: `@crossbind/port-demo-${platform}`, version: '1.0.0', license: 'MIT' },
+        package: { name: `@crossbind/extension-demo-${platform}`, version: '1.0.0', license: 'MIT' },
         functions: { isEnabled: (target) => target.platform === platform },
     });
 
@@ -603,7 +603,7 @@ describe('collectLicenseRows across variants and for a published module', () => 
 
         const [row] = (await collectLicenseRows('linux')).filter((entry) => entry.name === 'demo');
 
-        expect(row.npmName).toBe('@crossbind/port-demo-linux');
+        expect(row.npmName).toBe('@crossbind/extension-demo-linux');
         fs.rmSync(project, { recursive: true, force: true });
     });
 
@@ -666,12 +666,12 @@ describe('collectLicenseRows across variants and for a published module', () => 
             allDependencies: [{
                 general: { name: 'proj' },
                 paths: { project },
-                package: { name: '@crossbind/port-proj-wasm', version: '1.0.0', license: 'MIT' },
+                package: { name: '@crossbind/extension-proj-wasm', version: '1.0.0', license: 'MIT' },
                 targetSpecs: [{ specs: { data: { 'share/proj': 'proj' } } }],
             }, {
                 general: { name: 'geos' },
                 paths: { project },
-                package: { name: '@crossbind/port-geos-wasm', version: '1.0.0', license: 'LGPL-2.1-only' },
+                package: { name: '@crossbind/extension-geos-wasm', version: '1.0.0', license: 'LGPL-2.1-only' },
                 targetSpecs: [{ specs: { env: { A: '1' } } }],
             }],
         };
@@ -691,10 +691,10 @@ describe('collectLicenseRows upstream identity', () => {
 
     test("names a port by its upstream project, with the CPE its family declares, and a project's own code by its repository", async () => {
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-identity-license-'));
-        const familyDir = path.join(project, 'node_modules', '@crossbind', 'port-zlib');
+        const familyDir = upath.join(project, 'node_modules', '@crossbind', 'extension-zlib');
         fs.mkdirSync(familyDir, { recursive: true });
         fs.writeFileSync(path.join(familyDir, 'package.json'), JSON.stringify({
-            name: '@crossbind/port-zlib',
+            name: '@crossbind/extension-zlib',
             crossbind: { upstream: { name: 'zlib', cpe: 'zlib:zlib', license: { declared: 'Zlib', selected: null, files: ['LICENSE'] } } },
         }));
         fs.writeFileSync(path.join(project, 'LICENSE'), 'zlib license text');
@@ -703,9 +703,9 @@ describe('collectLicenseRows upstream identity', () => {
         fs.writeFileSync(path.join(library, 'LICENSE'), 'MIT License of the library');
         state.config = {
             allDependencies: [{
-                general: { name: 'z', alias: { package: '@crossbind/port-zlib' } },
+                general: { name: 'z', alias: { package: '@crossbind/extension-zlib' } },
                 paths: { project },
-                package: { name: '@crossbind/port-zlib-wasm', version: '2.0.0', nativeVersion: '1.4' },
+                package: { name: '@crossbind/extension-zlib-wasm', version: '2.0.0', nativeVersion: '1.4' },
             }, {
                 general: { name: 'demo-lib' },
                 paths: { project: library },

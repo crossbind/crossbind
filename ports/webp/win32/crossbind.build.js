@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-webp/build.mjs';
+export { default } from '@crossbind/extension-webp/build.mjs';

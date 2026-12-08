@@ -1,8 +1,8 @@
-# @crossbind/port-proj-android
+# @crossbind/extension-proj-android
 
 The **Android** build of the precompiled **PROJ** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-proj](https://www.npmjs.com/package/@crossbind/port-proj)**.
+> For installation and usage, see the main package: **[@crossbind/extension-proj](https://www.npmjs.com/package/@crossbind/extension-proj)**.
 
 ## Supported targets
 - Android `arm64-v8a` — 64-bit ARM (physical devices)

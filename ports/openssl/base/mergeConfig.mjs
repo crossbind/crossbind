@@ -21,7 +21,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'openssl',
-        alias: { package: '@crossbind/port-openssl' },
+        alias: { package: '@crossbind/extension-openssl' },
     },
     export: {
         type: 'cmake',

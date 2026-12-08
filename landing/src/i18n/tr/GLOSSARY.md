@@ -162,7 +162,7 @@ the term, never in a heading, a table cell or the page's description.
 | playbook (docs/playbooks) | playbook |
 | plugin | eklenti |
 | pointer | işaretçi (pointer); a Git LFS pointer file: Git LFS işaretçisi |
-| port (a crossbind port) | port |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): kütüphane, "crossbind'ın kütüphaneleri" where it must be told from another's. The guide page "Prebuilt libraries" is "Hazır kütüphaneler". |
 | post-quantum | kuantum sonrası |
 | prebuilt | hazır; önceden derlenmiş in a sentence |
 | predictor (compression) | öngörücü (predictor) |
@@ -236,7 +236,7 @@ the term, never in a heading, a table cell or the page's description.
 | updater | güncelleyici |
 | upstream | upstream |
 | variadic | değişken sayıda argüman alan |
-| variant (a port's) | varyant |
+| variant (a library's) | varyant |
 | viewshed | görüş alanı |
 | warning; problem (what a check finds) | uyarı; sorun (VS Code) |
 | warranty | garanti |

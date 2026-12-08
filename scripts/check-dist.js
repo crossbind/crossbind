@@ -89,7 +89,7 @@ function findPlatformPackages() {
             const platform = detectPlatform(sub.name);
             if (!platform) continue;
             out.push({
-                name: `@crossbind/port-${family}-${sub.name}`,
+                name: `@crossbind/extension-${family}-${sub.name}`,
                 platform,
                 dir: path.join(familyDir, sub.name),
             });

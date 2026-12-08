@@ -19,8 +19,8 @@ export default {
         'تحدد ما إذا كان crossbind مناسبًا بدلًا من التوصية به دون شروط؛ وتقترح بدائل أبسط لإضافات Node وحدها، ولوحدات المتصفح الصغيرة المكتوبة بلغة Rust وحدها، وللمشكلات التي لا تستدعي سلسلة أدوات أصلية.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'تفحص مدير الحزم وإطار العمل وبيئة التشغيل المستهدفة والمصادر الأصلية وأي إعدادات crossbind موجودة، بأداة فحص للقراءة فقط.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'تراجع فهرس المكتبات المنقولة المولَّد قبل اقتراح غلاف جديد، وهو البيانات نفسها في [المكتبات](/extensions/#libraries).',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'تراجع فهرس المكتبات المولَّد قبل اقتراح غلاف جديد، وهو البيانات نفسها في [المكتبات](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'تحمّل دليل التكامل أو مرجع API الذي يحتاجه السؤال بالضبط.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -33,16 +33,16 @@ export default {
         'افحص هذا المشروع وأخبرني كيف ستضيف GDAL باستخدام crossbind. لا تعدّل أي شيء بعد.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'يفحص الوكيل المشروع ويحدد إطار العمل ومدير الحزم وبيئة التشغيل المستهدفة والمصادر الأصلية، مستشهدًا بالأدلة بدلًا من التخمين.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'يجد `@crossbind/port-gdal` في الفهرس ويحمّل مرجع التكامل المطابق.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'يجد `@crossbind/extension-gdal` في الفهرس ويحمّل مرجع التكامل المطابق.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'لا يذكر ترويسات COOP/COEP في بيئة الإنتاج إلا إذا كان بناء متعدد سلاسل التنفيذ للمتصفح ذا صلة.',
     'No dependency, config or source file changes.': 'لا تغييرات في التبعيات أو الإعدادات أو ملفات المصدر.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'قائمة التحقق الكاملة، ومنها أسئلة التوجيه لحالات نظام الملفات و Node وحدها، في [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
     'Without skill installation': 'دون تثبيت المهارة',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'للعملاء الذين لا يستطيعون تثبيت المهارات القابلة للنقل، يمكنك إضافة هذه القاعدة إلى الملف `AGENTS.md` أو `GEMINI.md` أو تعليمات Copilot أو أي ملف مماثل في المشروع. تعرّف القاعدة الوكيلَ على crossbind وتمنحه القيود الأساسية؛ أما المهارة القابلة للتثبيت فتحمل أيضًا المراجع المتاحة دون اتصال وفهرس المكتبات المنقولة وأداة الفحص.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'للعملاء الذين لا يستطيعون تثبيت المهارات القابلة للنقل، يمكنك إضافة هذه القاعدة إلى الملف `AGENTS.md` أو `GEMINI.md` أو تعليمات Copilot أو أي ملف مماثل في المشروع. تعرّف القاعدة الوكيلَ على crossbind وتمنحه القيود الأساسية؛ أما المهارة القابلة للتثبيت فتحمل أيضًا المراجع المتاحة دون اتصال وفهرس المكتبات وأداة الفحص.',
     'What it runs': 'ما يشغّله',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` و `crossbind licenses`، والتفاصيل في [CLI](/guide/cli/).',

@@ -9,7 +9,7 @@ import { getOverrideKey } from '../src/utils/overrideDependency.js';
 
 const dep = (name, extra = {}) => ({
     general: { name },
-    package: { name: `@crossbind/port-${name}`, nativeVersion: '1.0.0' },
+    package: { name: `@crossbind/extension-${name}`, nativeVersion: '1.0.0' },
     export: { libName: [name] },
     paths: { project: `/virtual/${name}` },
     allDependencies: [],
@@ -76,12 +76,12 @@ describe('getRebuildDeps', () => {
     test('comma list matches general.name, package.name and alias.package', () => {
         const byGeneral = dep('gdal');
         const byPackage = dep('proj');
-        const byAlias = dep('zlib', { general: { name: 'zlib', alias: { package: '@crossbind/port-z' } } });
+        const byAlias = dep('zlib', { general: { name: 'zlib', alias: { package: '@crossbind/extension-z' } } });
         const unmatched = dep('tiff');
 
         const result = getRebuildDeps(
             [byGeneral, byPackage, byAlias, unmatched],
-            'gdal, @crossbind/port-proj, @crossbind/port-z',
+            'gdal, @crossbind/extension-proj, @crossbind/extension-z',
         );
 
         expect(result.map((d) => d.general.name).sort()).toEqual(['gdal', 'proj', 'zlib']);

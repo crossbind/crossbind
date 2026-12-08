@@ -23,7 +23,7 @@ Wrap the Next config with `crossbind(nextConfig)` so:
 
 | File | Role |
 |------|------|
-| `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
+| `package.json` | + `crossbind` (devDependency), optional `@crossbind/extension-<name>` |
 | `next.config.{js,mjs,ts}` | `export default crossbind(nextConfig)` |
 | `crossbind.config.js` *(new at root)* | Project-level crossbind config |
 | `src/native/` *(only if the user wraps own C++)* | `.h` + `.cpp` source |
@@ -32,7 +32,7 @@ Wrap the Next config with `crossbind(nextConfig)` so:
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 pnpm next dev                      # Turbopack; --webpack for webpack
 pnpm next build && pnpm next start

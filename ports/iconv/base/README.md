@@ -1,8 +1,8 @@
-# @crossbind/port-iconv
+# @crossbind/extension-iconv
 **The GNU libiconv (character encoding conversion) library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-iconv">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-iconv/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-iconv">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-iconv/beta?style=for-the-badge" />
 </a>
 <a href="https://www.gnu.org/software/libiconv/">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-iconv%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=iconv" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-iconv`](https://github.com/crossbi
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-iconv@beta
+npx crossbind add @crossbind/extension-iconv@beta
 ```
 
 ```diff
-+import iconv from '@crossbind/port-iconv/crossbind.extension.js';
++import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
 
 export default {
 +    extensions: [iconv()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-iconv@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-iconv-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-iconv@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one converts strictly between UTF-8 and any encoding libiconv knows. Put it in your project's native folder (`src/native/` by default), and don't call it `iconv.h`, which would hide the library's own header:
@@ -179,15 +179,15 @@ Setup for every platform: [crossbind.dev/extensions/iconv](https://crossbind.dev
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-iconv-wasm`](https://www.npmjs.com/package/@crossbind/port-iconv-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-iconv-android`](https://www.npmjs.com/package/@crossbind/port-iconv-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-iconv-ios`](https://www.npmjs.com/package/@crossbind/port-iconv-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-iconv-darwin`](https://www.npmjs.com/package/@crossbind/port-iconv-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-iconv-linux`](https://www.npmjs.com/package/@crossbind/port-iconv-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-iconv-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-iconv-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-iconv-win32`](https://www.npmjs.com/package/@crossbind/port-iconv-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI**, [`@crossbind/port-iconv-wasi`](https://www.npmjs.com/package/@crossbind/port-iconv-wasi): `wasm32-wasip3`; single-threaded.
-- **Node.js, ready-made**, [`@crossbind/port-iconv-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-iconv-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-iconv-wasm`](https://www.npmjs.com/package/@crossbind/extension-iconv-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-iconv-android`](https://www.npmjs.com/package/@crossbind/extension-iconv-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-iconv-ios`](https://www.npmjs.com/package/@crossbind/extension-iconv-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-iconv-darwin`](https://www.npmjs.com/package/@crossbind/extension-iconv-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-iconv-linux`](https://www.npmjs.com/package/@crossbind/extension-iconv-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-iconv-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-iconv-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-iconv-win32`](https://www.npmjs.com/package/@crossbind/extension-iconv-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI**, [`@crossbind/extension-iconv-wasi`](https://www.npmjs.com/package/@crossbind/extension-iconv-wasi): `wasm32-wasip3`; single-threaded.
+- **Node.js, ready-made**, [`@crossbind/extension-iconv-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-iconv-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled GNU libiconv library, which is distributed under the [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) (LGPL-2.1-or-later). A closed-source app can use it by following the [LGPL playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/licensing-lgpl.md):

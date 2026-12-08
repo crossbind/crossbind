@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. Pacchetti precompilati per {targets}.',
     'no published target yet': 'nessun target ancora pubblicato',
     '{summary}.': '{summary}.',
-    'Port recipe': 'Ricetta del port',
+    'Build recipe': 'Ricetta di build',
     'Upstream source': 'Sorgente upstream',
     'Web and Node.js': 'Web e Node.js',
     'WASI library': 'Libreria WASI',

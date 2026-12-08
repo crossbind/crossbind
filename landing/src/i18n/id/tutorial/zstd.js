@@ -8,8 +8,8 @@ export default {
         'Sertakan pustaka siap pakai di kode C++ Anda dan sediakan fungsi buatan Anda sendiri di JavaScript.',
     'A library is also there for your own C++: include its header and call it.':
         'Kode C++ Anda sendiri juga dapat memakai pustaka (library): sertakan file header pustaka itu dan panggil fungsinya.',
-    "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
-        '`crossbind.config.js` mencantumkan paket (package) zstd, sebuah port crossbind, sebagai dependensi. Hal itu menempatkan `zstd.h` di jalur include dan menautkan pustaka tersebut, sehingga `native.h` memakainya seperti proyek C++ mana pun.',
+    "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
+        '`crossbind.config.js` mencantumkan paket (package) zstd, sebuah pustaka crossbind, sebagai dependensi. Hal itu menempatkan `zstd.h` di jalur include dan menautkan pustaka tersebut, sehingga `native.h` memakainya seperti proyek C++ mana pun.',
     'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.':
         'JavaScript hanya melihat dua fungsi yang didefinisikan file header itu. Inilah jalan masuk untuk pustaka dengan API yang seluruhnya berupa templat (template), dan untuk pustaka yang lebih baik Anda sembunyikan di balik beberapa fungsi buatan Anda sendiri.',
     'Try it': 'Coba',

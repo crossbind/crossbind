@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-tiff/build.mjs';
+export { default } from '@crossbind/extension-tiff/build.mjs';

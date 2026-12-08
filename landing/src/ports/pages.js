@@ -107,7 +107,7 @@ function detailPage(port) {
         port,
         links: [
             { label: 'npm', href: `https://www.npmjs.com/package/${port.npm}` },
-            { label: msg('Port recipe'), href: port.repositoryUrl },
+            { label: msg('Build recipe'), href: port.repositoryUrl },
             { label: msg('Upstream source'), href: port.upstreamSource },
         ],
         // `apps` marks where the page puts the live apps; nothing renders the block itself.

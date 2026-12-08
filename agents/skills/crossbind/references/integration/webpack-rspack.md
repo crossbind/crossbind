@@ -18,7 +18,7 @@ Put `crossbind()` into the bundler's plugins so the dev server serves wasm with 
 
 ## Files involved
 
-- `package.json`: add `crossbind` (devDependency), optional `@crossbind/port-<name>`.
+- `package.json`: add `crossbind` (devDependency), optional `@crossbind/extension-<name>`.
 - `webpack.config.*` / `rspack.config.*`: `crossbind()` in `plugins`.
 - `crossbind.config.js` *(new at root)*: Project-level crossbind config.
 - `src/native/` *(only if user wraps own C++)*: `.h` + `.cpp` source files.
@@ -28,7 +28,7 @@ Put `crossbind()` into the bundler's plugins so the dev server serves wasm with 
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional, for prebuilt libraries
+pnpm add @crossbind/extension-<name>@beta     # optional, for prebuilt libraries
 
 # Dev (Rspack)
 pnpm dev    # or `pnpm rspack serve`

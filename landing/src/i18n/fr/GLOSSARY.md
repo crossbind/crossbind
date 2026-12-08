@@ -367,7 +367,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | pointer | pointeur (m) ; a Git LFS pointer file: fichier pointeur Git LFS |
 | policy (the Microsoft Store's) | stratégie (f), as Microsoft’s French docs write it (« Stratégies de produit »): « la stratégie 10.2.9 du Store » |
 | pool (of threads) | pool (m), pools : « le pool de threads » |
-| port (a crossbind port) | port (m), ports |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): bibliothèque (f), bibliothèques ; « bibliothèques de crossbind » where it must be told from another's. The guide page "Prebuilt libraries" is « Bibliothèques précompilées ». |
 | port (a library rewritten in another language) | portage (m) : « proj4js, le portage JavaScript » |
 | post-quantum | post-quantique : cryptographie post-quantique |
 | prebuild (Expo) | prebuild (m) : « avant le prebuild » ; the command as written: `expo prebuild` |
@@ -494,7 +494,7 @@ bundler, le binding, le framework, le hook, le thread, le worker. (m) is masculi
 | upsert | upsert (m) |
 | upstream | amont : le projet amont, en amont |
 | variadic | variadique : une fonction variadique |
-| variant (a port's) | variante (f) |
+| variant (a library's) | variante (f) |
 | vendored copy (a library's) | copie embarquée (f) |
 | vertex | sommet (m) : diagramme de Voronoï des sommets |
 | viewer | visionneuse (f) |

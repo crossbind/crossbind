@@ -5,10 +5,10 @@
 export const WHY_POINTS = [
     ['Target-aware distribution', 'one package family carries WebAssembly, iOS, Android, desktop and WASI variants, and each build takes only the one for its target.'],
     ['Native dependency resolution', 'packages declare their native dependencies, so they are built and linked in the right order.'],
-    ['A reproducible package contract', 'port recipes pin upstream versions, source hashes and licenses.'],
+    ['A reproducible package contract', 'library recipes pin upstream versions, source hashes and licenses.'],
     ['No hand-written binding glue', 'functions, classes, enums, containers and standard-library types bind from the header you already have.'],
     ['C++ and Rust', 'import your own sources, a `cargo:` crate or a native package the same way.'],
-    ['First-party integrations and ports', 'bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.'],
+    ['First-party integrations and libraries', 'bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.'],
 ];
 
 export const LIMITS = [

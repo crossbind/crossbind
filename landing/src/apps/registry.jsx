@@ -24,7 +24,7 @@ export const LIBRARY_APPS = {
     curl: {
         demo: 'lib-curl',
         headline: msg("libcurl's own parsers in your browser, next to the browser's"),
-        lede: msg("In a browser this port hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does."),
+        lede: msg("In a browser this build hands curl_easy_perform to fetch, so curl's own transfers do not run here; its parsers do. These apps run libcurl {version}, compiled by crossbind, beside the browser's URL and Date.parse: they find URLs that pass a JavaScript allowlist yet send libcurl to another host, take any URL apart both ways, and read HTTP dates the way curl does."),
         values: { version: versionOf('curl') },
         apps: CURL_APPS,
     },
@@ -37,7 +37,7 @@ export const LIBRARY_APPS = {
     gdal: {
         demo: 'lib-gdal',
         headline: msg('GDAL in your browser: twenty vector formats, terrain analysis and pixels to polygons'),
-        lede: msg("GDAL is the format library behind QGIS, PostGIS, MapServer and rasterio. These apps run GDAL {version}, compiled by crossbind: they read twenty vector formats and write seventeen, with reprojection, from zipped Shapefiles to Esri File Geodatabases; they shade and contour a terrain and compute what is seen from a point; and they trace painted pixels into polygons. The page registers 25 of the port's 180 drivers, one by one. GDAL is MIT; the module also contains GEOS and libiconv, which are LGPL, and every app links their sources."),
+        lede: msg("GDAL is the format library behind QGIS, PostGIS, MapServer and rasterio. These apps run GDAL {version}, compiled by crossbind: they read twenty vector formats and write seventeen, with reprojection, from zipped Shapefiles to Esri File Geodatabases; they shade and contour a terrain and compute what is seen from a point; and they trace painted pixels into polygons. The page registers 25 of the build's 180 drivers, one by one. GDAL is MIT; the module also contains GEOS and libiconv, which are LGPL, and every app links their sources."),
         values: { version: versionOf('gdal') },
         apps: GDAL_APPS,
     },

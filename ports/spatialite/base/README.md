@@ -1,8 +1,8 @@
-# @crossbind/port-spatialite
+# @crossbind/extension-spatialite
 **The SpatiaLite (spatial SQLite extension) library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-spatialite">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-spatialite/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-spatialite">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-spatialite/beta?style=for-the-badge" />
 </a>
 <a href="https://www.gaia-gis.it/fossil/libspatialite/index">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-spatialite%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=SpatiaLite" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-spatialite`](https://github.com/cr
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-spatialite@beta
+npx crossbind add @crossbind/extension-spatialite@beta
 ```
 
 ```diff
-+import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
++import spatialite from '@crossbind/extension-spatialite/crossbind.extension.js';
 
 export default {
 +    extensions: [spatialite()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-spatialite-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-spatialite@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-spatialite-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-spatialite@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. SpatiaLite is used through SQL: this wrapper opens an in-memory SQLite database, registers SpatiaLite's functions on it, and runs SQL. Put it in your project's native folder (`src/native/` by default):
@@ -151,15 +151,15 @@ Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbin
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-spatialite-wasm`](https://www.npmjs.com/package/@crossbind/port-spatialite-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-spatialite-android`](https://www.npmjs.com/package/@crossbind/port-spatialite-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-spatialite-ios`](https://www.npmjs.com/package/@crossbind/port-spatialite-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-spatialite-darwin`](https://www.npmjs.com/package/@crossbind/port-spatialite-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-spatialite-linux`](https://www.npmjs.com/package/@crossbind/port-spatialite-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-spatialite-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-spatialite-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-spatialite-win32`](https://www.npmjs.com/package/@crossbind/port-spatialite-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-spatialite-wasi`](https://www.npmjs.com/package/@crossbind/port-spatialite-wasi): `wasm32-wasip3`; single-threaded.
-- **Node.js, ready-made**, [`@crossbind/port-spatialite-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-spatialite-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-spatialite-wasm`](https://www.npmjs.com/package/@crossbind/extension-spatialite-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-spatialite-android`](https://www.npmjs.com/package/@crossbind/extension-spatialite-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-spatialite-ios`](https://www.npmjs.com/package/@crossbind/extension-spatialite-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-spatialite-darwin`](https://www.npmjs.com/package/@crossbind/extension-spatialite-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-spatialite-linux`](https://www.npmjs.com/package/@crossbind/extension-spatialite-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-spatialite-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-spatialite-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-spatialite-win32`](https://www.npmjs.com/package/@crossbind/extension-spatialite-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-spatialite-wasi`](https://www.npmjs.com/package/@crossbind/extension-spatialite-wasi): `wasm32-wasip3`; single-threaded.
+- **Node.js, ready-made**, [`@crossbind/extension-spatialite-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-spatialite-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled SpatiaLite library, which is distributed under the [MPL tri-license](https://website-archive.mozilla.org/www.mozilla.org/mpl/MPL/boilerplate-1.1/mpl-tri-license-html): MPL-1.1, GPL-2.0-or-later or LGPL-2.1-or-later, at your choice. RTTOPO and GCP are left out of this build because either would make it GPL-only.

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-lerc-win32",
+    "name": "@crossbind/extension-lerc-win32",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
-    "description": "Windows build of the precompiled LERC (Limited Error Raster Compression) library, built with crossbind. Use it together with the main package @crossbind/port-lerc.",
+    "description": "Windows build of the precompiled LERC (Limited Error Raster Compression) library, built with crossbind. Use it together with the main package @crossbind/extension-lerc.",
     "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libLerc",
         "raster-compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "windows",
         "node",
         "node-api"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p win32"
     },
     "dependencies": {
-        "@crossbind/port-lerc": "workspace:^"
+        "@crossbind/extension-lerc": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

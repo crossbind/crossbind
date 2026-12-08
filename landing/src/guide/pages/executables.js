@@ -21,24 +21,24 @@ const TOOL_ROWS = WASI_TOOL_PORTS.map((port) => [
 export default {
     slug: 'executables',
     title: 'Executables',
-    description: 'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.',
-    lede: fill("For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.", { count: WASI_TOOL_PORTS.length }),
+    description: 'Native executables, WASI commands, prebuilt command-line tools, and library archives in your own build.',
+    lede: fill("For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.", { count: WASI_TOOL_PORTS.length }),
     blocks: [
         { type: 'h2', id: 'native', text: 'Native executables' },
         {
             type: 'p',
-            text: '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:',
+            text: '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:',
         },
         {
             type: 'code',
             file: 'shell',
             code: `npm install --save-dev crossbind${tag}
-npx crossbind add @crossbind/port-zlib${tag} -p ${DESKTOP.join(',')}`,
+npx crossbind add @crossbind/extension-zlib${tag} -p ${DESKTOP.join(',')}`,
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import zlib from '@crossbind/port-zlib/crossbind.extension.js';
+            code: `import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
 
 export default {
     general: { name: 'mytool' },
@@ -79,8 +79,8 @@ int main(int argc, char **argv) {
         {
             type: 'ul',
             items: [
-                'Your own archive links whole; a port\'s archive keeps only what `main` reaches.',
-                'A port\'s data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.',
+                'Your own archive links whole; a library\'s archive keeps only what `main` reaches.',
+                'A library\'s data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.',
                 '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.',
                 'An executable also carries toolchain code: LLVM\'s C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl\'s C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages\'.',
             ],
@@ -89,12 +89,12 @@ int main(int argc, char **argv) {
         { type: 'h2', id: 'wasi', text: 'WASI commands' },
         {
             type: 'p',
-            text: '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.',
+            text: '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Libraries link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.',
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import proj from '@crossbind/port-proj/crossbind.extension.js';
+            code: `import proj from '@crossbind/extension-proj/crossbind.extension.js';
 
 export default {
     general: { name: 'proj-tool' },
@@ -134,13 +134,13 @@ wasmtime run --dir=. --env PROJ_DATA=dist/data/proj dist/proj-tool-wasi-wasm32-s
         {
             type: 'code',
             file: 'shell',
-            code: `npm install --global @crossbind/port-gdal-standalone-wasi${tag}
+            code: `npm install --global @crossbind/extension-gdal-standalone-wasi${tag}
 gdalinfo-wasi --version
 ogr2ogr-wasi out.gpkg in.geojson`,
         },
         {
             type: 'p',
-            text: fill("Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.", { suffix: tag }),
+            text: fill("Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.", { suffix: tag }),
         },
         { type: 'table', head: ['Library', 'Package', 'Commands'], rows: TOOL_ROWS },
         {
@@ -151,7 +151,7 @@ ogr2ogr-wasi out.gpkg in.geojson`,
         { type: 'h2', id: 'archives', text: 'Prebuilt archives in your own build' },
         {
             type: 'p',
-            text: 'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:',
+            text: 'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:',
         },
         {
             type: 'code',
@@ -184,8 +184,8 @@ ogr2ogr-wasi out.gpkg in.geojson`,
         {
             type: 'code',
             file: 'shell',
-            code: `npm install @crossbind/port-geos-linux${tag}
-GEOS=node_modules/@crossbind/port-geos-linux/dist/prebuilt/linux-x64-mt-release
+            code: `npm install @crossbind/extension-geos-linux${tag}
+GEOS=node_modules/@crossbind/extension-geos-linux/dist/prebuilt/linux-x64-mt-release
 export PKG_CONFIG_PATH=$GEOS/lib/pkgconfig
 clang -c app.c $(pkg-config --cflags geos)
 clang++ -stdlib=libc++ app.o -o app $(pkg-config --static --libs geos)`,

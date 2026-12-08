@@ -18,8 +18,8 @@ export default {
         'Ana süreçteki eklenti',
     'Load the addon in the main process and answer the window over IPC:':
         'Eklentiyi ana süreçte yükleyin ve pencereye IPC üzerinden yanıt verin:',
-    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt port works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
-        "Sayfa `await window.native.sample()` çağırır ve Electron'un sandbox'ı korunur. Hazır bir port da aynı şekilde çalışır: [Node.js](/guide/node/#addon) sayfasındaki gibi `-standalone-napi` paketini kurun ve ana süreçte içe aktarın.",
+    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
+        "Sayfa `await window.native.sample()` çağırır ve Electron'un sandbox'ı korunur. Hazır bir kütüphane de aynı şekilde çalışır: [Node.js](/guide/node/#addon) sayfasındaki gibi `-standalone-napi` paketini kurun ve ana süreçte içe aktarın.",
     'Nothing is rebuilt per Electron version: Node-API is ABI-stable, so the same addon loads in Node.js and in Electron, on Windows too, and `electron-rebuild` is not needed.':
         "Electron sürümü başına hiçbir şey yeniden derlenmez: Node-API'nin ABI'si kararlıdır; bu yüzden aynı eklenti Windows dahil Node.js'te de Electron'da da yüklenir ve `electron-rebuild` gerekmez.",
     'Packaging':
@@ -28,8 +28,8 @@ export default {
         "crossbind'ın çıktısını asar arşivinin dışında tutun: bir kütüphanenin native kodu, `proj.db` gibi verilerini arşivin içindeki bir dosyayı açamayan dosya API'leriyle okur. electron-builder ile:",
     "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
         "`directories.output`, electron-builder'ın çıktısını crossbind'ın yazdığı `dist` klasörünün dışına taşır; `dist/prebuilt` (eklentinin bağlandığı statik arşivler) uygulamanın dışında kalır. Her platformu `dist` içindeki eklentileriyle paketleyin; yükleyici makineye uyanı seçer.",
-    "A `-standalone-napi` port keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
-        "Bir `-standalone-napi` portu verilerini kendi `dist/data` klasöründe tutar; bu yüzden `node_modules/@crossbind/**` yolunu da arşivin dışına açın. Electron Forge `packagerConfig.asar.unpackDir: 'dist'` alır ve pnpm altında ayrıca `node-linker=hoisted` ister.",
+    "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
+        "Bir kütüphanenin `-standalone-napi` paketi verilerini kendi `dist/data` klasöründe tutar; bu yüzden `node_modules/@crossbind/**` yolunu da arşivin dışına açın. Electron Forge `packagerConfig.asar.unpackDir: 'dist'` alır ve pnpm altında ayrıca `node-linker=hoisted` ister.",
     'Limits':
         'Sınırlar',
     "**macOS addons build only on a Mac** with Xcode's command line tools. Linux and Windows addons build in Docker on any host, a Mac included.":

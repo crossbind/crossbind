@@ -1,8 +1,8 @@
-# @crossbind/port-jpegturbo-android
+# @crossbind/extension-jpegturbo-android
 
 The **Android** build of the precompiled **libjpeg-turbo** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-jpegturbo](https://www.npmjs.com/package/@crossbind/port-jpegturbo)**.
+> For installation and usage, see the main package: **[@crossbind/extension-jpegturbo](https://www.npmjs.com/package/@crossbind/extension-jpegturbo)**.
 
 ## Supported targets
 - Android `arm64-v8a` — 64-bit ARM (physical devices)

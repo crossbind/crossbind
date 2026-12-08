@@ -33,34 +33,38 @@ const candidate = (name) => ({
 });
 
 test('selects the workspace packages still waiting for their first release', () => {
-    const candidates = [candidate('@crossbind/port-zlib-linux'), candidate('@crossbind/port-zlib-linuxmusl'), candidate('@crossbind/port-zlib-wasm')];
+    const candidates = [
+        candidate('@crossbind/extension-zlib-linux'),
+        candidate('@crossbind/extension-zlib-linuxmusl'),
+        candidate('@crossbind/extension-zlib-wasm'),
+    ];
     const versions = {
-        '@crossbind/port-zlib-linux': [],
-        '@crossbind/port-zlib-linuxmusl': [BOOTSTRAP_VERSION],
-        '@crossbind/port-zlib-wasm': [BOOTSTRAP_VERSION, '2.0.0-beta.62'],
+        '@crossbind/extension-zlib-linux': [],
+        '@crossbind/extension-zlib-linuxmusl': [BOOTSTRAP_VERSION],
+        '@crossbind/extension-zlib-wasm': [BOOTSTRAP_VERSION, '2.0.0-beta.62'],
     };
 
     const selected = selectPackages(candidates, { requested: [], isPending: (name) => isPlaceholderOnly(versions[name]) });
 
     assert.deepEqual(
         selected.map((entry) => entry.name),
-        ['@crossbind/port-zlib-linux', '@crossbind/port-zlib-linuxmusl'],
+        ['@crossbind/extension-zlib-linux', '@crossbind/extension-zlib-linuxmusl'],
     );
 });
 
 test('takes named packages as they are, and refuses a name the workspace does not publish', () => {
-    const candidates = [candidate('@crossbind/port-zlib-linux'), candidate('@crossbind/port-zlib-wasm')];
+    const candidates = [candidate('@crossbind/extension-zlib-linux'), candidate('@crossbind/extension-zlib-wasm')];
     const isPending = () => false;
 
     assert.deepEqual(
-        selectPackages(candidates, { requested: ['@crossbind/port-zlib-wasm'], isPending }).map((entry) => entry.name),
-        ['@crossbind/port-zlib-wasm'],
+        selectPackages(candidates, { requested: ['@crossbind/extension-zlib-wasm'], isPending }).map((entry) => entry.name),
+        ['@crossbind/extension-zlib-wasm'],
     );
-    assert.throws(() => selectPackages(candidates, { requested: ['@crossbind/port-nope'], isPending }), /@crossbind\/port-nope/);
+    assert.throws(() => selectPackages(candidates, { requested: ['@crossbind/extension-nope'], isPending }), /@crossbind\/extension-nope/);
 });
 
 test('the placeholder carries no code and sorts below every real release', () => {
-    const manifest = placeholderManifest(candidate('@crossbind/port-zlib-linux'));
+    const manifest = placeholderManifest(candidate('@crossbind/extension-zlib-linux'));
 
     assert.equal(manifest.version, BOOTSTRAP_VERSION);
     assert.match(BOOTSTRAP_VERSION, /^0\.0\.0-/);
@@ -80,10 +84,10 @@ test('publishes under its own dist-tag, and trusts the release workflow for dire
         '--provenance=false',
         '--json',
     ]);
-    assert.deepEqual(trustCommand('@crossbind/port-zlib-linux'), [
+    assert.deepEqual(trustCommand('@crossbind/extension-zlib-linux'), [
         'trust',
         'github',
-        '@crossbind/port-zlib-linux',
+        '@crossbind/extension-zlib-linux',
         '--repo',
         'crossbind/crossbind',
         '--file',
@@ -94,8 +98,14 @@ test('publishes under its own dist-tag, and trusts the release workflow for dire
         '--yes',
         '--json',
     ]);
-    assert.deepEqual(trustListCommand('@crossbind/port-zlib-linux'), ['trust', 'list', '@crossbind/port-zlib-linux', '--json']);
-    assert.deepEqual(revokeCommand('@crossbind/port-zlib-linux', 'abc'), ['trust', 'revoke', '@crossbind/port-zlib-linux', '--id=abc', '--json']);
+    assert.deepEqual(trustListCommand('@crossbind/extension-zlib-linux'), ['trust', 'list', '@crossbind/extension-zlib-linux', '--json']);
+    assert.deepEqual(revokeCommand('@crossbind/extension-zlib-linux', 'abc'), [
+        'trust',
+        'revoke',
+        '@crossbind/extension-zlib-linux',
+        '--id=abc',
+        '--json',
+    ]);
 });
 
 test('reads npm view: the versions, none for a name npm never published, or an error it will not guess about', () => {
@@ -157,7 +167,7 @@ test('a trust that has published nothing is set anew, as npm expires it and keep
 });
 
 test('sets a trust after revoking every configuration listed for it, pausing before each call as npm asks', async () => {
-    const name = '@crossbind/port-zlib-linux';
+    const name = '@crossbind/extension-zlib-linux';
     const record = async (configs) => {
         const calls = [];
         const pauses = [];
@@ -179,7 +189,7 @@ test('sets no trust when npm refuses to revoke the old one', async () => {
         throw new Error('npm refused');
     };
 
-    await assert.rejects(setTrust('@crossbind/port-zlib-linux', [{ id: 'old' }], { run, pause: async () => {} }), /npm refused/);
+    await assert.rejects(setTrust('@crossbind/extension-zlib-linux', [{ id: 'old' }], { run, pause: async () => {} }), /npm refused/);
     assert.deepEqual(calls, ['revoke']);
 });
 
@@ -187,7 +197,7 @@ const CHALLENGE = { authUrl: 'https://www.npmjs.com/auth/cli/0000', doneUrl: 'ht
 const EOTP_OUTPUT = JSON.stringify({ error: { code: 'EOTP', summary: 'This operation requires a one-time password.', ...CHALLENGE } });
 
 test('reads a 2FA prompt from npm --json output, and nothing else as one', () => {
-    const preview = JSON.stringify({ package: '@crossbind/port-zlib-linux', type: 'github', permissions: ['package:create'] }, null, 2);
+    const preview = JSON.stringify({ package: '@crossbind/extension-zlib-linux', type: 'github', permissions: ['package:create'] }, null, 2);
 
     assert.deepEqual(otpChallenge(EOTP_OUTPUT), CHALLENGE);
     assert.deepEqual(otpChallenge(`\n${preview}\n${JSON.stringify(JSON.parse(EOTP_OUTPUT), null, 2)}\n`), CHALLENGE);
@@ -253,7 +263,7 @@ test('repeats a call npm stopped for 2FA with the approved password, asks again 
     };
     const approvals = [undefined, 'otp'];
 
-    const result = await npmAuthorized(trustListCommand('@crossbind/port-zlib-linux'), { run, approveChallenge: async () => approvals.shift() });
+    const result = await npmAuthorized(trustListCommand('@crossbind/extension-zlib-linux'), { run, approveChallenge: async () => approvals.shift() });
 
     assert.equal(result.status, 0);
     assert.deepEqual(passwords, [undefined, undefined, 'otp']);
@@ -342,7 +352,11 @@ test('keeps the trust of a name that has published since the check, as that trus
 });
 
 test('a trust-only run checks the names that have a placeholder and leaves out the rest', () => {
-    const [linux, linuxmusl, win32] = ['@crossbind/port-zlib-linux', '@crossbind/port-zlib-linuxmusl', '@crossbind/port-zlib-win32'].map(candidate);
+    const [linux, linuxmusl, win32] = [
+        '@crossbind/extension-zlib-linux',
+        '@crossbind/extension-zlib-linuxmusl',
+        '@crossbind/extension-zlib-win32',
+    ].map(candidate);
 
     assert.deepEqual(trustTargets([linux, linuxmusl, win32], [win32], { trustOnly: false }), { targets: [linux, linuxmusl, win32], leftOut: [] });
     assert.deepEqual(trustTargets([linux, linuxmusl, win32], [win32], { trustOnly: true }), { targets: [linux, linuxmusl], leftOut: [win32] });
@@ -351,7 +365,7 @@ test('a trust-only run checks the names that have a placeholder and leaves out t
 test('waits for a new package to show before trusting it, says so once, and gives up with the name', async () => {
     let checks = 0;
     let waits = 0;
-    await waitUntilPublished('@crossbind/port-zlib-linux', {
+    await waitUntilPublished('@crossbind/extension-zlib-linux', {
         isPublished: () => ++checks >= 3,
         pause: async () => {},
         attempts: 5,
@@ -360,11 +374,11 @@ test('waits for a new package to show before trusting it, says so once, and give
     assert.equal(checks, 3);
     assert.equal(waits, 1);
 
-    await waitUntilPublished('@crossbind/port-zlib-linux', { isPublished: () => true, onWait: () => waits++ });
+    await waitUntilPublished('@crossbind/extension-zlib-linux', { isPublished: () => true, onWait: () => waits++ });
     assert.equal(waits, 1);
 
     await assert.rejects(
-        waitUntilPublished('@crossbind/port-zlib-linux', { isPublished: () => false, pause: async () => {}, attempts: 2 }),
-        /@crossbind\/port-zlib-linux/,
+        waitUntilPublished('@crossbind/extension-zlib-linux', { isPublished: () => false, pause: async () => {}, attempts: 2 }),
+        /@crossbind\/extension-zlib-linux/,
     );
 });

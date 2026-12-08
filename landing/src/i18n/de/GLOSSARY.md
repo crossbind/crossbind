@@ -284,7 +284,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | plugin | Plugin (das), Plugins: Bundler-Plugin |
 | pod (CocoaPods) | Pod (der), Pods |
 | pointer | Zeiger; a Git LFS pointer file: Git-LFS-Zeigerdatei |
-| port (a crossbind port) | Port (der), Ports |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): Bibliothek (die), Bibliotheken; "Bibliotheken von crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Vorkompilierte Bibliotheken". |
 | port (a library rewritten in another language) | Portierung (die): "proj4js, die JavaScript-Portierung" |
 | post-quantum | Post-Quanten-: Post-Quanten-Kryptografie |
 | prebuilt | vorkompiliert; a ready-made library: fertige Bibliothek |
@@ -390,7 +390,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | upsert | Upsert (das) |
 | upstream | Upstream (der); in a compound Upstream-Projekt |
 | variadic | variadisch: "eine variadische Funktion" |
-| variant (a port's) | Variante |
+| variant (a library's) | Variante |
 | vendored copy (a library's) | mitgelieferte Kopie |
 | vertex | Stützpunkt (der), Stützpunkte: "Voronoi-Diagramm der Stützpunkte" |
 | viewer | Viewer (der), Viewer: "Ein Kachel-Viewer" |

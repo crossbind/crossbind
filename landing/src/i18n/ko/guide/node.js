@@ -21,8 +21,8 @@ export default {
     Threads: '스레드',
     '`-r mt` runs pthreads, with no setup': '`-r mt`로 설정 없이 pthread를 실행합니다',
     'one Node environment per process, so no `worker_threads`': '프로세스당 Node 환경 하나, 따라서 `worker_threads`는 쓸 수 없습니다',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        '[Electron](/guide/electron/)의 메인 프로세스에서 쓰거나, 네이티브 메모리나 시스템에 접근하거나, 빌드할 것 없이 포트를 쓰려면 애드온을 고르세요. 애드온이 자동으로 더 빠르지는 않습니다. 어떤 호출은 애드온에서, 어떤 호출은 wasm에서 더 빠르므로([측정 결과](/guide/performance/#speed)) 바꾸기 전에 내 작업량으로 측정하세요.',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        '[Electron](/guide/electron/)의 메인 프로세스에서 쓰거나, 네이티브 메모리나 시스템에 접근하거나, 빌드할 것 없이 미리 빌드된 라이브러리를 쓰려면 애드온을 고르세요. 애드온이 자동으로 더 빠르지는 않습니다. 어떤 호출은 애드온에서, 어떤 호출은 wasm에서 더 빠르므로([측정 결과](/guide/performance/#speed)) 바꾸기 전에 내 작업량으로 측정하세요.',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         '`crossbind`를 설치하고, `paths.output`이 `dist`를 가리키게 한 다음 `-e node`로 빌드하세요.',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -44,13 +44,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         '애드온은 Node 프로세스 안의 네이티브 코드입니다. 플랫폼과 아키텍처마다 `.node` 파일이 있고, CommonJS 로더가 알맞은 것을 고릅니다(Linux에서는 C 라이브러리로도 고릅니다).',
     Prebuilt: '미리 빌드된 애드온',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        '각 포트는 애드온을 `@crossbind/port-<name>-standalone-napi`로 미리 빌드해 게시합니다. 빌드도, Docker도, crossbind도 필요 없습니다. npm은 해당 컴퓨터용 애드온만 설치합니다. 이 패키지들에는 Node.js 22.12 이상이 필요합니다.',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        '각 라이브러리는 애드온을 `@crossbind/extension-<name>-standalone-napi`로 미리 빌드해 게시합니다. 빌드도, Docker도, crossbind도 필요 없습니다. npm은 해당 컴퓨터용 애드온만 설치합니다. 이 패키지들에는 Node.js 22.12 이상이 필요합니다.',
     'Your own addon': '내 애드온',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "앱에 자체 C++ 코드가 있으면 직접 빌드하세요. `crossbind` 옆에 Node-API 호스트를 설치하고, 설정에 `output: 'dist'`를 유지한 채 `-p host`로 이 컴퓨터의 플랫폼용으로 빌드하세요.",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        '이 명령은 아키텍처마다 애드온(`dist/my-app.darwin-arm64.node` 등), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름이 담긴 `dist/node/napi.mjs`, `dist/data`의 라이브러리 데이터 파일을 씁니다. 포트에는 `@crossbind/port-zlib-linux` 같은 데스크톱 패키지가 필요하며, 이는 `crossbind add -p`가 설치합니다. [crossbind 포트](/guide/libraries/)를 참고하세요.',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        '이 명령은 아키텍처마다 애드온(`dist/my-app.darwin-arm64.node` 등), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름이 담긴 `dist/node/napi.mjs`, `dist/data`의 라이브러리 데이터 파일을 씁니다. 라이브러리에는 `@crossbind/extension-zlib-linux` 같은 데스크톱 패키지가 필요하며, 이는 `crossbind add -p`가 설치합니다. [미리 빌드된 라이브러리](/guide/libraries/)를 참고하세요.',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'import 훅도 같은 방식으로 동작합니다. `@crossbind/core-embind-napi`가 설치되어 있으면 `crossbind/node/dev`가 wasm 대신 애드온을 빌드하고, 배포된 앱은 `--import ./dist/node/napi.register.mjs`로 시작합니다.',
     Platform: '플랫폼',

@@ -37,7 +37,7 @@ Portuguesa (VOLP) sets the spelling.
   takes the article Brazilian Portuguese gives its name, as pt-br.react.dev writes "o React": o crossbind, o Vite, o
   npm, o GitHub, o SQLite, a GDAL, a Apple; it contracts with a preposition: "do crossbind", "no Vite", "pelo npm". A
   name in inline code takes its kind's: o arquivo `crossbind.config.js`, a função `initNative`.
-  The ports: a GDAL, a zlib, a libcurl and every lib-; o GEOS, o PROJ, o OpenSSL, o Expat, o LERC, o SpatiaLite,
+  The libraries: a GDAL, a zlib, a libcurl and every lib-; o GEOS, o PROJ, o OpenSSL, o Expat, o LERC, o SpatiaLite,
   o SQLite, o zstd.
 - A placeholder never takes an article or an agreement that depends on its value: word the sentence so the value
   stands alone ("{count} bibliotecas prontas para usar", "a biblioteca {name}", never "o {name}" or "{name} está
@@ -232,7 +232,7 @@ log, string, wrapper.
 | playbook (docs/playbooks) | playbook (m) |
 | plugin | plugin (m) |
 | pointer | ponteiro; a Git LFS pointer file: arquivo ponteiro do Git LFS |
-| port (a crossbind port) | port (m) |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): biblioteca (f), bibliotecas; "bibliotecas do crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Bibliotecas pré-compiladas". |
 | post-quantum | pós-quântico |
 | prebuilt | pré-compilado; in a short label: pronto ("16 bibliotecas prontas"); a ready-made library: biblioteca pronta para usar |
 | predictor (compression) | preditor |
@@ -323,7 +323,7 @@ log, string, wrapper.
 | updater | atualizador |
 | upstream | upstream |
 | variadic | variádica: "uma função variádica" |
-| variant (a port's) | variante |
+| variant (a library's) | variante |
 | vendored copy (a library's) | cópia embutida: "as cópias que elas embutem" |
 | viewshed | área de visibilidade |
 | warning; problem (what a check finds) | aviso; problema (VS Code) |

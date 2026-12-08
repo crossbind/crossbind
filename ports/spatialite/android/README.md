@@ -1,8 +1,8 @@
-# @crossbind/port-spatialite-android
+# @crossbind/extension-spatialite-android
 
 The **Android** build of the precompiled **SpatiaLite** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-spatialite](https://www.npmjs.com/package/@crossbind/port-spatialite)**.
+> For installation and usage, see the main package: **[@crossbind/extension-spatialite](https://www.npmjs.com/package/@crossbind/extension-spatialite)**.
 
 ## Supported targets
 - Android `arm64-v8a` — 64-bit ARM (physical devices)

@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-tiff-standalone-napi-win32-arm64",
+    "name": "@crossbind/extension-tiff-standalone-napi-win32-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND Apache-2.0 AND libtiff AND LicenseRef-MinGW-w64-runtime AND MIT AND Zlib",
-    "description": "Windows arm64 addon of @crossbind/port-tiff-standalone-napi, which npm installs on a matching machine.",
+    "description": "Windows arm64 addon of @crossbind/extension-tiff-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "win32"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-tiff-darwin": "workspace:^",
-        "@crossbind/port-tiff-linux": "workspace:^",
-        "@crossbind/port-tiff-linuxmusl": "workspace:^",
-        "@crossbind/port-tiff-win32": "workspace:^"
+        "@crossbind/extension-tiff-darwin": "workspace:^",
+        "@crossbind/extension-tiff-linux": "workspace:^",
+        "@crossbind/extension-tiff-linuxmusl": "workspace:^",
+        "@crossbind/extension-tiff-win32": "workspace:^"
     }
 }

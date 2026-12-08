@@ -1,8 +1,8 @@
-# @crossbind/port-openssl-darwin
+# @crossbind/extension-openssl-darwin
 
 The **macOS** build of the precompiled **OpenSSL** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-openssl](https://www.npmjs.com/package/@crossbind/port-openssl)**.
+> For installation and usage, see the main package: **[@crossbind/extension-openssl](https://www.npmjs.com/package/@crossbind/extension-openssl)**.
 
 ## Supported targets
 - macOS — `arm64` (Apple silicon)

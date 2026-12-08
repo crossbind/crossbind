@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-geos: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-geos: a library, its package for each platform linking what that package's package.json names.
 export default function geos(options) {
     return {
         name: 'geos',
@@ -8,14 +8,14 @@ export default function geos(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-geos-wasm',
-                wasi: '@crossbind/port-geos-wasi',
-                android: '@crossbind/port-geos-android',
-                ios: '@crossbind/port-geos-ios',
-                darwin: '@crossbind/port-geos-darwin',
-                linux: '@crossbind/port-geos-linux',
-                linuxmusl: '@crossbind/port-geos-linuxmusl',
-                win32: '@crossbind/port-geos-win32',
+                wasm: '@crossbind/extension-geos-wasm',
+                wasi: '@crossbind/extension-geos-wasi',
+                android: '@crossbind/extension-geos-android',
+                ios: '@crossbind/extension-geos-ios',
+                darwin: '@crossbind/extension-geos-darwin',
+                linux: '@crossbind/extension-geos-linux',
+                linuxmusl: '@crossbind/extension-geos-linuxmusl',
+                win32: '@crossbind/extension-geos-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

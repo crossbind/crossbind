@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-sqlite3-standalone-wasi",
+    "name": "@crossbind/extension-sqlite3-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
     "description": "The sqlite3 shell prebuilt as a WASI (wasm32-wasip3) command component (experimental).",
@@ -11,7 +11,7 @@
         "sqlite3",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-sqlite3": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -32,7 +32,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-sqlite3",
+                "name": "@crossbind/extension-sqlite3",
                 "version": "2.0.0-beta.53",
                 "nativeVersion": "3.54.1"
             },

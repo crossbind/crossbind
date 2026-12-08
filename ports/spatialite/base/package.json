@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-spatialite",
+    "name": "@crossbind/extension-spatialite",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
     "description": "This package provides SpatiaLite, a spatial extension to SQLite, compiled with crossbind for seamless integration in JavaScript, WebAssembly and React Native environments. By using crossbind, this package enables high-performance spatial database operations both on the web (via WebAssembly) and native mobile environments (via machine code).",
@@ -18,7 +18,7 @@
         "gis",
         "crossbind",
         "crossbind-extension",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm",
         "android",

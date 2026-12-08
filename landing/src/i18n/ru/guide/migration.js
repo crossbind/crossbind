@@ -14,8 +14,8 @@ export default {
         '`crossbind()` из `crossbind`\u00a0— один плагин для любого бандлера ([шаг 4](#bundler))',
     '`@cpp.js/package-<name>`, every platform in one package':
         '`@cpp.js/package-<name>`\u00a0— все платформы в одном пакете',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`, разделённый по платформам: `-wasm`, `-android`, `-ios`, `-wasi`',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`, разделённый по платформам: `-wasm`, `-android`, `-ios`, `-wasi`',
     '`cppjs.build.js`, package authors only': '`cppjs.build.js`, только для авторов пакетов',
     '`.cppjs/` cache directory': 'папка кеша `.cppjs/`',
     '`~/.cppjs.json` system config': 'системная конфигурация `~/.cppjs.json`',
@@ -35,15 +35,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind нужен **Node.js 24.20 или новее**; cpp.js нужен был 18. Docker, CMake 3.28+ для мобильных платформ и Xcode с CocoaPods для iOS не изменились. До первого стабильного релиза пакеты crossbind публикуются с тегом npm `{tag}`, поэтому команды установки содержат `{suffix}`.',
     '2. Replace the packages': '2. Замените пакеты',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        'Пакет 1.x содержал бинарники для веба, Android и iOS вместе. Библиотека 2.x разделена по платформам: `-wasm` для браузера, Node.js и edge, `-android` и `-ios` для React Native, `-wasi` для WASI. `crossbind add` устанавливает метапакет `@crossbind/port-gdal` с вариантом каждой собираемой платформы.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        'Пакет 1.x содержал бинарники для веба, Android и iOS вместе. Библиотека 2.x разделена по платформам: `-wasm` для браузера, Node.js и edge, `-android` и `-ios` для React Native, `-wasi` для WASI. `crossbind add` устанавливает метапакет `@crossbind/extension-gdal` с вариантом каждой собираемой платформы.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Все одиннадцать библиотек 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP и zlib) опубликованы, а рядом с ними появились новые; их список\u00a0— в разделе [Библиотеки](/extensions/#libraries).',
     '3. Rename and update the config': '3. Переименуйте и обновите конфигурацию',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Переименуйте `cppjs.config.js` в `crossbind.config.js`. `general`, `paths`, `ext` и `export` сохраняют свою форму; внутри меняются две вещи.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**Библиотеки становятся расширениями.** `dependencies: [proj]` становится `extensions: [proj()]` с импортом из `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` устанавливает его с пакетами для собираемых платформ.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Библиотеки становятся расширениями.** `dependencies: [proj]` становится `extensions: [proj()]` с импортом из `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` устанавливает его с пакетами для собираемых платформ.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Настройки для платформ переезжают.** `platform` становится `targetSpecs`: его ключи 1.x `Emscripten-x86_64`, `Android-arm64-v8a` и `iOS-iphoneos` становятся фильтрами (`platform: 'wasm' | 'android' | 'ios' | 'wasi'` с необязательными `arch`, `runtime`, `buildType` и `runtimeEnv`), а `data`, `env` и `ignoreLibName` переезжают в `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -52,8 +52,8 @@ export default {
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack и Rspack принимают тот же `crossbind()` там, где был плагин cpp.js; в Webpack и Rspack также удалите строки `getRule()` и `getDevServerConfig()` плагина, поскольку `crossbind()` добавляет и то и другое. Конфигурация Metro помещается внутрь `crossbind(...)`, а приложение React Native устанавливает `@crossbind/extension-react-native` и `@crossbind/extension-react-native-ios` вместо `@cpp.js/plugin-react-native`. См. [Плагины бандлеров](/guide/bundler-plugins/) и [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Обновите JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Импорты заголовочных файлов сохраняют свои пути, с новыми именами пакетов для библиотек, например `@crossbind/port-gdal/gdal.h`. `initNative()` принимает параметры, чего не делал `initCppJs()`: режим worker, постоянное хранилище, переменные окружения ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'Импорты заголовочных файлов сохраняют свои пути, с новыми именами пакетов для библиотек, например `@crossbind/extension-gdal/gdal.h`. `initNative()` принимает параметры, чего не делал `initCppJs()`: режим worker, постоянное хранилище, переменные окружения ([Runtime API](/guide/runtime-api/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Функции возвращаемого модуля сохраняют свои имена: `toArray`, `toVector`, `getFileBytes`, `getFileList` и `autoMountFiles`. Изменились две вещи:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` теперь называется `getRandomPath()`.',

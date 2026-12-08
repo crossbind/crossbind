@@ -56,8 +56,8 @@ export default {
     'Where to next': '次のステップ',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++](/guide/bindings/)：バインドされるものと、C++ と JavaScript の型。',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[crossbind のポート](/guide/libraries/)：ライブラリをコンパイルする代わりに、ビルド済みのものを使います。',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[ビルド済みライブラリ](/guide/libraries/)：ライブラリをコンパイルする代わりに、ビルド済みのものを使います。',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[ファイル](/guide/filesystem/)：ブラウザー、Node.js、エッジでファイルが置かれる場所。',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

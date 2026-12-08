@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import {
     initNative, lerc_computeCompressedSize, lerc_encode, lerc_decode, LERC_VERSION_MAJOR, LERC_VERSION_MINOR,
     LERC_VERSION_PATCH, AllSymbols, DataType,
-} from '@crossbind/port-lerc-standalone-napi';
+} from '@crossbind/extension-lerc-standalone-napi';
 
 await initNative();
 
@@ -30,5 +30,5 @@ assert.deepEqual(Buffer.from(readBuffer(output, raster.length)), raster);
 
 const version = `${LERC_VERSION_MAJOR}.${LERC_VERSION_MINOR}.${LERC_VERSION_PATCH}`;
 assert.equal(version, process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-lerc-standalone-napi').lerc_encode, lerc_encode);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-lerc-standalone-napi').lerc_encode, lerc_encode);
 console.log(`ok: lerc ${version} on ${process.platform}-${process.arch}`);

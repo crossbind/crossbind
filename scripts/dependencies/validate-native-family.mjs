@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execCommandSync } from '../lib/command.mjs';
 import { assertSafeId } from './dependency-lib.mjs';
 import { TARGET_GROUPS } from './target-groups.mjs';
+import { familyOfName, isPortName } from '../lib/ports.js';
 
 const ROOT = path.resolve(process.env.CROSSBIND_DEPENDENCY_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 
@@ -42,6 +43,8 @@ function nativeWorkspacePackages(root) {
 
 export function nativeDependencyBuildOrder(packageName, packages) {
     const order = [];
+    // A dependency on another extension of crossbind's, as cpp, is no package of ports/.
+    const families = [...new Set([...packages.keys()].map(familyOfName))];
     const visiting = new Set();
     const visited = new Set();
 
@@ -54,7 +57,7 @@ export function nativeDependencyBuildOrder(packageName, packages) {
         for (const field of ['dependencies', 'optionalDependencies']) {
             for (const [dependency, range] of Object.entries(entry.manifest[field] ?? {})) {
                 if (packages.has(dependency)) visit(dependency);
-                else if (String(range).startsWith('workspace:') && dependency.startsWith('@crossbind/port-')) {
+                else if (String(range).startsWith('workspace:') && isPortName(dependency, families)) {
                     throw new Error(`${name}: workspace dependency ${dependency} is missing from ports/.`);
                 }
             }

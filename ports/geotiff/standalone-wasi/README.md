@@ -1,27 +1,27 @@
-# @crossbind/port-geotiff-standalone-wasi
+# @crossbind/extension-geotiff-standalone-wasi
 
-The upstream **libgeotiff tools** (`listgeo`, `geotifcp`, `applygeo`), built by libgeotiff's own build system, shipped as **WASI command components** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/port-geotiff-wasi`](https://www.npmjs.com/package/@crossbind/port-geotiff-wasi) when you build your own tool, install this package when you just want to run the tools.
+The upstream **libgeotiff tools** (`listgeo`, `geotifcp`, `applygeo`), built by libgeotiff's own build system, shipped as **WASI command components** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/extension-geotiff-wasi`](https://www.npmjs.com/package/@crossbind/extension-geotiff-wasi) when you build your own tool, install this package when you just want to run the tools.
 
 ## Run
 
 No compiler, no build step - every tool installs as a `<tool>-wasi` command (generated shims that run wasmtime with the right flags, so relative paths just work):
 
 ```bash
-npm i -g @crossbind/port-geotiff-standalone-wasi@beta
+npm i -g @crossbind/extension-geotiff-standalone-wasi@beta
 
 listgeo-wasi image.tif            # dump GeoTIFF metadata
 geotifcp-wasi -g meta.txt in.tif out.tif
 applygeo-wasi geo.txt image.tif
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-geotiff-standalone-wasi@beta listgeo-wasi image.tif`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
+One-off use without installing globally: `npx -p @crossbind/extension-geotiff-standalone-wasi@beta listgeo-wasi image.tif`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
 
 ### Calling wasmtime yourself
 
-Full control over preopens, permissions and env. The tools look EPSG codes up in PROJ's `proj.db`, which `@crossbind/port-proj-wasi` ships; without it `listgeo` warns `Cannot find proj.db` and reports `PCS = 27700 (name unknown)`:
+Full control over preopens, permissions and env. The tools look EPSG codes up in PROJ's `proj.db`, which `@crossbind/extension-proj-wasi` ships; without it `listgeo` warns `Cannot find proj.db` and reports `PCS = 27700 (name unknown)`:
 
 ```bash
-npm i @crossbind/port-geotiff-standalone-wasi@beta
+npm i @crossbind/extension-geotiff-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release

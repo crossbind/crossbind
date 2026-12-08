@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. Hazır derlendiği hedefler: {targets}.',
     'no published target yet': 'henüz yayımlanmış hedef yok',
     '{summary}.': '{summary}.',
-    'Port recipe': 'Port tarifi',
+    'Build recipe': 'Derleme tarifi',
     'Upstream source': 'Upstream kaynağı',
     'Web and Node.js': 'Web ve Node.js',
     'WASI library': 'WASI kütüphanesi',

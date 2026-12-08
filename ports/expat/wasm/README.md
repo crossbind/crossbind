@@ -1,8 +1,8 @@
-# @crossbind/port-expat-wasm
+# @crossbind/extension-expat-wasm
 
 The **WebAssembly** build of the precompiled **Expat** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-expat](https://www.npmjs.com/package/@crossbind/port-expat)**.
+> For installation and usage, see the main package: **[@crossbind/extension-expat](https://www.npmjs.com/package/@crossbind/extension-expat)**.
 
 ## Supported targets
 - WebAssembly (`wasm32`) — single-threaded

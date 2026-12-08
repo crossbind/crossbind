@@ -11,7 +11,8 @@ import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 const sampleFile = (name) => readFileSync(new URL(`../../tooling/learn/src/samples/sqlite/${name}`, import.meta.url), 'utf8');
 const section = () => readFileSync(new URL('../src/sections/Libraries.jsx', import.meta.url), 'utf8');
 
-// The names main.js imports from the port's header: the prebuilt module binds those and no others.
+// The names main.js imports from the library's header: the prebuilt module binds those and no others. The sample builds
+// from npm, under the name the libraries were published as up to 2.0.0-beta.87.
 const sampleImports = () => {
     const [, names] = sampleFile('main.js').match(/import \{([^}]*)\} from '@crossbind\/port-sqlite3\/sqlite3\.h';/);
     return names.split(',').map((name) => name.trim()).filter(Boolean);
@@ -19,7 +20,7 @@ const sampleImports = () => {
 
 test("the home page's code prepares the query the live run prepares and imports only what the sample's module binds", () => {
     const page = section();
-    const [, names] = page.match(/import \{([^}]*)\} from '@crossbind\/port-sqlite3\/sqlite3\.h';/);
+    const [, names] = page.match(/import \{([^}]*)\} from '@crossbind\/extension-sqlite3\/sqlite3\.h';/);
     const imported = names.split(',').map((name) => name.trim()).filter(Boolean);
 
     assert.ok(page.includes('sqlite3_prepare_v2(db, \\`${CATALOG_QUERY}\\`, -1, slot, null);'));

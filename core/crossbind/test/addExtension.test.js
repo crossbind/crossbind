@@ -259,60 +259,60 @@ describe('crossbind add of a library', () => {
     const said = () => console.log.mock.calls.map(([line]) => line);
 
     test("installs the platform packages for a plain build's platforms in one call after the family, at its version, and names them", async () => {
-        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm', 'wasi', 'android', 'ios', 'darwin'], '2.0.0-beta.86'));
+        const spawn = registry(libraryManifests('@t/extension-tiff', ['wasm', 'wasi', 'android', 'ios', 'darwin'], '2.0.0-beta.86'));
 
-        const added = await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
+        const added = await addExtension('@t/extension-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
 
         expect(spawn.mock.calls.map(([manager, args]) => [manager, ...args])).toEqual([
-            ['npm', 'install', '@t/port-tiff'],
-            ['npm', 'install', '@t/port-tiff-wasm@2.0.0-beta.86', '@t/port-tiff-android@2.0.0-beta.86', '@t/port-tiff-ios@2.0.0-beta.86'],
+            ['npm', 'install', '@t/extension-tiff'],
+            ['npm', 'install', '@t/extension-tiff-wasm@2.0.0-beta.86', '@t/extension-tiff-android@2.0.0-beta.86', '@t/extension-tiff-ios@2.0.0-beta.86'],
         ]);
-        expect(added).toMatchObject({ name: '@t/port-tiff', identifier: 'portTiff', platforms: ['wasm', 'android', 'ios'] });
-        expect(said().at(-1)).toBe('crossbind: listed @t/port-tiff in crossbind.config.js as portTiff(), linked into the builds for wasm, android and ios; crossbind add @t/port-tiff -p <platforms> installs others.');
+        expect(added).toMatchObject({ name: '@t/extension-tiff', identifier: 'tiff', platforms: ['wasm', 'android', 'ios'] });
+        expect(said().at(-1)).toBe('crossbind: listed @t/extension-tiff in crossbind.config.js as tiff(), linked into the builds for wasm, android and ios; crossbind add @t/extension-tiff -p <platforms> installs others.');
     });
 
     test("installs an app's for its web build and each platform it builds, and says which the library has none for", async () => {
-        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm', 'android', 'ios', 'darwin']));
+        const spawn = registry(libraryManifests('@t/extension-tiff', ['wasm', 'android', 'ios', 'darwin']));
 
-        await addExtension('@t/port-tiff', { config: configOf(), spawn, platform: 'darwin', env: {} });
+        await addExtension('@t/extension-tiff', { config: configOf(), spawn, platform: 'darwin', env: {} });
 
-        expect(spawn.mock.calls[1][1]).toEqual(['install', '@t/port-tiff-wasm@1.0.0', '@t/port-tiff-android@1.0.0', '@t/port-tiff-ios@1.0.0', '@t/port-tiff-darwin@1.0.0']);
-        expect(said()).toContain('crossbind: @t/port-tiff has no package for linux and win32: a build for them stops, naming tiff.');
+        expect(spawn.mock.calls[1][1]).toEqual(['install', '@t/extension-tiff-wasm@1.0.0', '@t/extension-tiff-android@1.0.0', '@t/extension-tiff-ios@1.0.0', '@t/extension-tiff-darwin@1.0.0']);
+        expect(said()).toContain('crossbind: @t/extension-tiff has no package for linux and win32: a build for them stops, naming tiff.');
     });
 
     test('installs those of the platforms -p names, none already installed, and nothing more where all are', async () => {
-        const packages = libraryManifests('@t/port-tiff', ['wasm', 'android', 'ios']);
+        const packages = libraryManifests('@t/extension-tiff', ['wasm', 'android', 'ios']);
         const spawn = registry(packages);
 
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platforms: ['wasm'], platform: 'darwin', env: {} });
-        expect(spawn.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff'], ['install', '@t/port-tiff-wasm@1.0.0']]);
+        await addExtension('@t/extension-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platforms: ['wasm'], platform: 'darwin', env: {} });
+        expect(spawn.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/extension-tiff'], ['install', '@t/extension-tiff-wasm@1.0.0']]);
 
         const again = registry(packages);
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: again, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
-        expect(again.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/port-tiff-android@1.0.0']]);
+        await addExtension('@t/extension-tiff', { config: { ...configOf(), ...NO_APP }, spawn: again, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
+        expect(again.mock.calls.map(([, args]) => args)).toEqual([['install', '@t/extension-tiff-android@1.0.0']]);
 
         const none = registry(packages);
-        await addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn: none, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
+        await addExtension('@t/extension-tiff', { config: { ...configOf(), ...NO_APP }, spawn: none, platforms: ['wasm', 'android'], platform: 'darwin', env: {} });
         expect(none).not.toHaveBeenCalled();
     });
 
     test('stops on a platform package its descriptor names that is no package name, before a shell could read it', async () => {
-        const packages = libraryManifests('@t/port-tiff', ['wasm']);
-        packages['@t/port-tiff'].platforms = { wasm: 'x & calc' };
+        const packages = libraryManifests('@t/extension-tiff', ['wasm']);
+        packages['@t/extension-tiff'].platforms = { wasm: 'x & calc' };
         const spawn = registry(packages);
 
-        await expect(addExtension('@t/port-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'win32', env: {} }))
-            .rejects.toThrow('crossbind: @t/port-tiff names "x & calc" as its package for wasm, which is no package name, so crossbind.config.js lists nothing new.');
+        await expect(addExtension('@t/extension-tiff', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'win32', env: {} }))
+            .rejects.toThrow('crossbind: @t/extension-tiff names "x & calc" as its package for wasm, which is no package name, so crossbind.config.js lists nothing new.');
         expect(spawn).toHaveBeenCalledTimes(1);
     });
 
     test("installs a workspace's platform packages from the workspace, as the family was", async () => {
         fs.writeFileSync(upath.join(root, 'pnpm-lock.yaml'), '');
-        const spawn = registry(libraryManifests('@t/port-tiff', ['wasm']));
+        const spawn = registry(libraryManifests('@t/extension-tiff', ['wasm']));
 
-        await addExtension('@t/port-tiff@workspace:^', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
+        await addExtension('@t/extension-tiff@workspace:^', { config: { ...configOf(), ...NO_APP }, spawn, platform: 'darwin', env: {} });
 
-        expect(spawn.mock.calls[1][1]).toEqual(['add', '@t/port-tiff-wasm@workspace:^']);
+        expect(spawn.mock.calls[1][1]).toEqual(['add', '@t/extension-tiff-wasm@workspace:^']);
     });
 });
 

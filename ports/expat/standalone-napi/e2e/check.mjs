@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import {
     initNative, XML_ExpatVersion, XML_ParserCreate, XML_ParserFree, XML_SetElementHandler, XML_Parse, XML_GetErrorCode, XML_ErrorString,
     XML_Status, XML_Error, AllSymbols,
-} from '@crossbind/port-expat-standalone-napi';
+} from '@crossbind/extension-expat-standalone-napi';
 
 await initNative();
 
@@ -31,5 +31,5 @@ assert.equal(error.value, XML_Error.XML_ERROR_TAG_MISMATCH.value);
 assert.equal(readCString(XML_ErrorString(error)), 'mismatched tag');
 
 assert.equal(readCString(XML_ExpatVersion()), `expat_${process.env.NATIVE_VERSION}`);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-expat-standalone-napi').XML_Parse, XML_Parse);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-expat-standalone-napi').XML_Parse, XML_Parse);
 console.log(`ok: ${readCString(XML_ExpatVersion())} on ${process.platform}-${process.arch}`);

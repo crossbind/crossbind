@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-geotiff-ios",
+    "name": "@crossbind/extension-geotiff-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
-    "description": "iOS build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/port-geotiff.",
+    "description": "iOS build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/extension-geotiff.",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "gis",
         "geospatial",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -23,11 +23,11 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "workspace:^",
-        "@crossbind/port-proj-ios": "workspace:^",
-        "@crossbind/port-tiff-ios": "workspace:^",
-        "@crossbind/port-zlib-ios": "workspace:^",
-        "@crossbind/port-jpegturbo-ios": "workspace:^"
+        "@crossbind/extension-geotiff": "workspace:^",
+        "@crossbind/extension-proj-ios": "workspace:^",
+        "@crossbind/extension-tiff-ios": "workspace:^",
+        "@crossbind/extension-zlib-ios": "workspace:^",
+        "@crossbind/extension-jpegturbo-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

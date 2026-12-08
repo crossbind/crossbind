@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-spatialite: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-spatialite: a library, its package for each platform linking what that package's package.json names.
 export default function spatialite(options) {
     return {
         name: 'spatialite',
@@ -8,14 +8,14 @@ export default function spatialite(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-spatialite-wasm',
-                wasi: '@crossbind/port-spatialite-wasi',
-                android: '@crossbind/port-spatialite-android',
-                ios: '@crossbind/port-spatialite-ios',
-                darwin: '@crossbind/port-spatialite-darwin',
-                linux: '@crossbind/port-spatialite-linux',
-                linuxmusl: '@crossbind/port-spatialite-linuxmusl',
-                win32: '@crossbind/port-spatialite-win32',
+                wasm: '@crossbind/extension-spatialite-wasm',
+                wasi: '@crossbind/extension-spatialite-wasi',
+                android: '@crossbind/extension-spatialite-android',
+                ios: '@crossbind/extension-spatialite-ios',
+                darwin: '@crossbind/extension-spatialite-darwin',
+                linux: '@crossbind/extension-spatialite-linux',
+                linuxmusl: '@crossbind/extension-spatialite-linuxmusl',
+                win32: '@crossbind/extension-spatialite-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

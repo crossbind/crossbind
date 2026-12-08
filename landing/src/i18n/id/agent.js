@@ -19,8 +19,8 @@ export default {
         'Menentukan apakah crossbind cocok, alih-alih merekomendasikannya tanpa syarat; skill menyebutkan alternatif yang lebih sederhana untuk addon khusus Node, modul browser kecil yang hanya berisi Rust, dan masalah yang tidak sepadan dengan toolchain native.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Memeriksa pengelola paket, kerangka kerja (framework), runtime target, kode sumber native, dan konfigurasi crossbind yang sudah ada dengan alat pemeriksa baca-saja.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'Memeriksa katalog port yang dihasilkan sebelum mengusulkan pembungkus baru, dengan data yang sama seperti [Pustaka](/extensions/#libraries).',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Memeriksa katalog pustaka yang dihasilkan sebelum mengusulkan pembungkus baru, dengan data yang sama seperti [Pustaka](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Memuat persis playbook integrasi atau referensi API yang dibutuhkan pertanyaan tersebut.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -33,8 +33,8 @@ export default {
         'Periksa proyek ini dan jelaskan cara menambahkan GDAL dengan crossbind. Jangan ubah apa pun untuk saat ini.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'Agen memeriksa proyek dan mengidentifikasi kerangka kerja, pengelola paket, runtime target, dan kode sumber native, dengan menyebutkan bukti alih-alih menebak.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'Agen menemukan `@crossbind/port-gdal` di katalog dan memuat referensi integrasi yang sesuai.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'Agen menemukan `@crossbind/extension-gdal` di katalog dan memuat referensi integrasi yang sesuai.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Agen menyebutkan header COOP/COEP produksi hanya jika build multithread untuk browser relevan.',
     'No dependency, config or source file changes.':
@@ -42,8 +42,8 @@ export default {
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'Daftar periksa lengkap, termasuk pertanyaan routing untuk kasus sistem file dan kasus khusus Node, ada di [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
     'Without skill installation': 'Tanpa penginstalan skill',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'Untuk klien yang tidak dapat menginstal skill portabel, tambahkan aturan ini ke `AGENTS.md`, `GEMINI.md`, petunjuk Copilot, atau file serupa milik proyek. Aturan ini memberikan pengenalan dan batasan pokok; skill yang dapat diinstal juga membawa referensi offline, katalog port, dan alat pemeriksa.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'Untuk klien yang tidak dapat menginstal skill portabel, tambahkan aturan ini ke `AGENTS.md`, `GEMINI.md`, petunjuk Copilot, atau file serupa milik proyek. Aturan ini memberikan pengenalan dan batasan pokok; skill yang dapat diinstal juga membawa referensi offline, katalog pustaka, dan alat pemeriksa.',
     'What it runs': 'Perintah yang dijalankan',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` dan `crossbind licenses`: lihat [CLI](/guide/cli/).',

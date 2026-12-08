@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'conan: 스킴으로 ConanCenter의 C 또는 C++ 라이브러리를 가져오세요. crossbind가 소스에서 빌드합니다.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        '`crossbind.config.js`의 `conan({ … })`에 ConanCenter 패키지를 선언하고 `conan:` 접두사로 그 헤더 파일을 가져옵니다. crossbind는 패키지를 소스에서 빌드하고, 정적으로 링크하며, 헤더 파일을 포트의 헤더 파일처럼 바인딩합니다.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        '`crossbind.config.js`의 `conan({ … })`에 ConanCenter 패키지를 선언하고 `conan:` 접두사로 그 헤더 파일을 가져옵니다. crossbind는 패키지를 소스에서 빌드하고, 정적으로 링크하며, 헤더 파일을 미리 빌드된 라이브러리의 헤더 파일처럼 바인딩합니다.',
     'What you need': '필요한 것',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '기본 Docker 러너를 쓰면 웹, Android, Linux, Windows 빌드에는 설치할 것이 없습니다. 이미지에 Conan이 들어 있습니다. iOS와 macOS 패키지는 어떤 러너에서든 Mac의 Xcode로 빌드하므로 `PATH`에 Conan 2.19 이상과 CMake가 필요합니다. 패키지의 첫 빌드에는 네트워크가 필요합니다.',
@@ -61,8 +61,8 @@ export default {
         'Emscripten, NDK, iOS, macOS, Linux sysroot, llvm-mingw용으로 빌드되지 않는 레시피는 Conan 자체의 오류로 실패합니다. 레시피의 옵션으로 실패하는 부분을 끌 수 있는 경우가 많습니다.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         '웹과 React Native 빌드는 패키지 자체의 아카이브만 링크합니다. 레시피가 요구하는 시스템 라이브러리와 Apple 프레임워크는 추가되지 않습니다.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        '헤더 파일은 포트의 헤더 파일만큼 바인딩됩니다. C API는 바인딩되고, 가변 인자 함수는 이름으로 가져올 때 바인딩되며, 템플릿은 바인딩되지 않습니다.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        '헤더 파일은 미리 빌드된 라이브러리의 헤더 파일만큼 바인딩됩니다. C API는 바인딩되고, 가변 인자 함수는 이름으로 가져올 때 바인딩되며, 템플릿은 바인딩되지 않습니다.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         '패키지는 ConanCenter에서만 가져옵니다. 다른 원격 저장소나 그곳으로의 로그인은 지원하지 않습니다.',
 };

@@ -93,7 +93,7 @@ export default {
     'Headers in src/native': 'File header di src/native',
     'Your Rust': 'Rust Anda',
     'Files beside your C++': 'File di samping C++ Anda',
-    'crossbind ports': 'Port crossbind',
+    'crossbind libraries': 'Pustaka crossbind',
     '{count} prebuilt libraries': '{count} pustaka siap pakai',
     'Rust crates': 'Crate Rust',
     'C and C++ packages': 'Paket C dan C++',
@@ -127,8 +127,8 @@ export default {
     'Use Rust in my JavaScript project.': 'Gunakan Rust di proyek JavaScript saya.',
     'Build tool': 'Alat build',
     'C, C++ and Rust libraries, as modules': 'Pustaka C, C++, dan Rust, sebagai modul',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        'Impor port crossbind, crate dari crates.io, atau paket dari ConanCenter seperti modul lainnya. Port sudah siap pakai; crate dan paket dibangun dengan toolchain crossbind pada build pertama Anda.',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        'Impor pustaka crossbind, crate dari crates.io, atau paket dari ConanCenter seperti modul lainnya. Pustaka crossbind sudah siap pakai; crate dan paket dibangun dengan toolchain crossbind pada build pertama Anda.',
     'Add SQLite to my app, so it works offline.': 'Tambahkan SQLite ke aplikasi saya agar bisa berjalan offline.',
     'Add the semver crate from crates.io to my app.': 'Tambahkan crate semver dari crates.io ke aplikasi saya.',
     'Add zlib from ConanCenter to my app.': 'Tambahkan zlib dari ConanCenter ke aplikasi saya.',
@@ -170,8 +170,8 @@ export default {
     names: 'nama',
     'Install {version}?': 'Instal versi {version}?',
     'Open a SQLite database from the File menu.': 'Buka database SQLite dari menu File.',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'Setiap pustaka yang tersedia sebagai port crossbind, menurut kategori, dalam database SQLite.',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'Setiap pustaka yang disediakan crossbind, menurut kategori, dalam database SQLite.',
     'Open-source licenses': 'Lisensi open source',
     name: 'nama',
     Stats: 'Statistik',
@@ -248,7 +248,7 @@ export default {
     Console: 'Konsol',
     Code: 'Kode',
     '{file}, written from the packages': '{file}, ditulis dari paket',
-    'crossbind port': 'Port crossbind',
+    'crossbind library': 'Pustaka crossbind',
     New: 'Baru',
     Add: 'Tambahkan',
     'Delete {name}': 'Hapus {name}',

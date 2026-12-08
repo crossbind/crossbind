@@ -23,8 +23,8 @@ export default {
     '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
         '`initNative()` cũng nhận `env`, cho các giá trị không biết được lúc build ([Runtime API](/guide/runtime-api/#logging)).',
     'Assets that come with a package': 'Tài nguyên đi kèm package',
-    "A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        'Một package build sẵn tự khai báo dữ liệu của nó, nên cài `@crossbind/port-proj` sẽ mang theo cơ sở dữ liệu tọa độ và thiết lập `PROJ_LIB` của nó. Chỉ viết `targetSpecs` cho dữ liệu của riêng bạn, hoặc để thay đổi nơi đặt dữ liệu của một dependency.',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
+        'Một package build sẵn tự khai báo dữ liệu của nó, nên cài `@crossbind/extension-proj` sẽ mang theo cơ sở dữ liệu tọa độ và thiết lập `PROJ_LIB` của nó. Chỉ viết `targetSpecs` cho dữ liệu của riêng bạn, hoặc để thay đổi nơi đặt dữ liệu của một dependency.',
     WASI: 'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':
         'Một lệnh WASI của riêng bạn có một thư mục `data/` bên cạnh: hãy tự truyền `--dir` và `--env` cho `wasmtime run` ([File thực thi](/guide/executables/#wasi)). Các công cụ dòng lệnh build sẵn thiết lập cả hai giúp bạn.',

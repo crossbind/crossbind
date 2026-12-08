@@ -20,8 +20,8 @@ export default {
         '`crossbind` paketinden `crossbind()`, her paketleyici için tek eklenti ([4. adım](#bundler))',
     '`@cpp.js/package-<name>`, every platform in one package':
         '`@cpp.js/package-<name>`, her platform tek pakette',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`, platforma göre bölünmüş: `-wasm`, `-android`, `-ios`, `-wasi`',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`, platforma göre bölünmüş: `-wasm`, `-android`, `-ios`, `-wasi`',
     '`cppjs.build.js`, package authors only':
         '`cppjs.build.js`, yalnızca paket yazarları',
     '`.cppjs/` cache directory':
@@ -50,16 +50,16 @@ export default {
         "crossbind **Node.js 24.20 ya da daha yenisini** gerektirir; cpp.js 18 gerektiriyordu. Docker, mobil için CMake 3.28+ ve iOS için CocoaPods'lu Xcode değişmedi. İlk kararlı sürüme kadar crossbind paketleri npm'deki `{tag}` etiketindedir; bu yüzden kurulum komutları `{suffix}` taşır.",
     '2. Replace the packages':
         '2. Paketleri değiştirin',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        'Bir 1.x paketi Web, Android ve iOS ikililerini birlikte taşıyordu. Bir 2.x kütüphanesi platforma göre bölünür: tarayıcı, Node.js ve edge için `-wasm`, React Native için `-android` ve `-ios`, WASI için `-wasi`. `crossbind add`, meta paket `@crossbind/port-gdal` paketini derlediğiniz her platformun varyantıyla birlikte kurar.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        'Bir 1.x paketi Web, Android ve iOS ikililerini birlikte taşıyordu. Bir 2.x kütüphanesi platforma göre bölünür: tarayıcı, Node.js ve edge için `-wasm`, React Native için `-android` ve `-ios`, WASI için `-wasi`. `crossbind add`, meta paket `@crossbind/extension-gdal` paketini derlediğiniz her platformun varyantıyla birlikte kurar.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'On bir 1.x kütüphanesinin hepsi (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP ve zlib) yanlarında yenileriyle birlikte yayınlandı; [Kütüphaneler](/extensions/#libraries) onları listeler.',
     '3. Rename and update the config':
         '3. Yapılandırmayı yeniden adlandırın ve güncelleyin',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '`cppjs.config.js` dosyasının adını `crossbind.config.js` yapın. `general`, `paths`, `ext` ve `export` biçimlerini korur; içeride iki şey değişir.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**Kütüphaneler uzantı olur.** `dependencies: [proj]`, `@crossbind/port-proj/crossbind.extension.js` dosyasından içe aktarılarak `extensions: [proj()]` olur; `crossbind add @crossbind/port-proj` onu derlediğiniz platformların paketleriyle birlikte kurar.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Kütüphaneler uzantı olur.** `dependencies: [proj]`, `@crossbind/extension-proj/crossbind.extension.js` dosyasından içe aktarılarak `extensions: [proj()]` olur; `crossbind add @crossbind/extension-proj` onu derlediğiniz platformların paketleriyle birlikte kurar.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Platforma özel ayarlar taşınır.** `platform`, `targetSpecs` olur: 1.x anahtarları `Emscripten-x86_64`, `Android-arm64-v8a` ve `iOS-iphoneos` süzgeçlere dönüşür (isteğe bağlı `arch`, `runtime`, `buildType` ve `runtimeEnv` ile birlikte `platform: 'wasm' | 'android' | 'ios' | 'wasi'`); `data`, `env` ve `ignoreLibName` de `specs` altına taşınır.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -70,8 +70,8 @@ export default {
         "Rollup, Webpack ve Rspack, cpp.js eklentisinin bulunduğu yere aynı `crossbind()` çağrısını alır; Webpack ve Rspack ayrıca eklentinin `getRule()` ve `getDevServerConfig()` satırlarını kaldırır, çünkü ikisini de `crossbind()` ekler. Metro'nun yapılandırması `crossbind(...)` içine girer; bir React Native uygulaması da `@cpp.js/plugin-react-native` yerine `@crossbind/extension-react-native` ve `@crossbind/extension-react-native-ios` paketlerini kurar. Bkz. [Paketleyici eklentileri](/guide/bundler-plugins/) ve [React Native](/guide/react-native/#metro).",
     '5. Update the JavaScript':
         "5. JavaScript'i güncelleyin",
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Başlık dosyası içe aktarmaları yollarını korur; kütüphaneler için `@crossbind/port-gdal/gdal.h` gibi yeni paket adlarıyla. `initNative()`, `initCppJs()` fonksiyonunun almadığı seçenekler alır: worker modu, kalıcı depolama, ortam değişkenleri ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'Başlık dosyası içe aktarmaları yollarını korur; kütüphaneler için `@crossbind/extension-gdal/gdal.h` gibi yeni paket adlarıyla. `initNative()`, `initCppJs()` fonksiyonunun almadığı seçenekler alır: worker modu, kalıcı depolama, ortam değişkenleri ([Runtime API](/guide/runtime-api/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Döndürülen modüldeki yardımcılar adlarını korur: `toArray`, `toVector`, `getFileBytes`, `getFileList` ve `autoMountFiles`. İki şey değişti:',
     '`generateVirtualPath()` is now `getRandomPath()`.':

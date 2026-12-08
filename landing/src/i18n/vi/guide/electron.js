@@ -14,8 +14,8 @@ export default {
     'The addon in the main process': 'Addon trong main process',
     'Load the addon in the main process and answer the window over IPC:':
         'Tải addon trong main process và trả lời cửa sổ qua IPC:',
-    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt port works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
-        'Trang gọi `await window.native.sample()` và giữ nguyên sandbox của Electron. Một port build sẵn hoạt động theo cùng cách: cài package `-standalone-napi` của nó và import nó trong main process, như trên [Node.js](/guide/node/#addon).',
+    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
+        'Trang gọi `await window.native.sample()` và giữ nguyên sandbox của Electron. Một thư viện build sẵn hoạt động theo cùng cách: cài package `-standalone-napi` của nó và import nó trong main process, như trên [Node.js](/guide/node/#addon).',
     'Nothing is rebuilt per Electron version: Node-API is ABI-stable, so the same addon loads in Node.js and in Electron, on Windows too, and `electron-rebuild` is not needed.':
         'Không có gì phải build lại theo từng phiên bản Electron: Node-API ổn định về ABI, nên cùng một addon tải được trong Node.js và trong Electron, kể cả trên Windows, và không cần `electron-rebuild`.',
     Packaging: 'Đóng gói',
@@ -23,8 +23,8 @@ export default {
         'Hãy giữ đầu ra của crossbind bên ngoài archive asar: code native của một thư viện đọc dữ liệu của nó, như `proj.db`, bằng các API file không mở được file bên trong archive. Với electron-builder:',
     "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
         '`directories.output` chuyển đầu ra của electron-builder ra khỏi `dist`, nơi crossbind ghi, và `dist/prebuilt` (các archive tĩnh mà addon đã link từ đó) không nằm trong ứng dụng. Đóng gói từng nền tảng cùng các addon của nó trong `dist`; trình tải chọn addon cho máy.',
-    "A `-standalone-napi` port keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
-        "Một port `-standalone-napi` giữ dữ liệu trong `dist/data` riêng của nó, nên hãy giải nén cả `node_modules/@crossbind/**`. Electron Forge nhận `packagerConfig.asar.unpackDir: 'dist'`, và dưới pnpm nó còn cần `node-linker=hoisted`.",
+    "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
+        "Package `-standalone-napi` của một thư viện giữ dữ liệu trong `dist/data` riêng của nó, nên hãy giải nén cả `node_modules/@crossbind/**`. Electron Forge nhận `packagerConfig.asar.unpackDir: 'dist'`, và dưới pnpm nó còn cần `node-linker=hoisted`.",
     Limits: 'Giới hạn',
     "**macOS addons build only on a Mac** with Xcode's command line tools. Linux and Windows addons build in Docker on any host, a Mac included.":
         '**Addon macOS chỉ build được trên máy Mac** có công cụ dòng lệnh của Xcode. Addon Linux và Windows build trong Docker trên mọi host, kể cả máy Mac.',

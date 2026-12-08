@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-openssl-standalone-napi-win32-x64",
+    "name": "@crossbind/extension-openssl-standalone-napi-win32-x64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.1.1",
     "homepage": "https://crossbind.dev/extensions/openssl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND Apache-2.0 AND LicenseRef-MinGW-w64-runtime AND MIT",
-    "description": "Windows x64 addon of @crossbind/port-openssl-standalone-napi, which npm installs on a matching machine.",
+    "description": "Windows x64 addon of @crossbind/extension-openssl-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "win32"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-openssl-darwin": "workspace:^",
-        "@crossbind/port-openssl-linux": "workspace:^",
-        "@crossbind/port-openssl-linuxmusl": "workspace:^",
-        "@crossbind/port-openssl-win32": "workspace:^"
+        "@crossbind/extension-openssl-darwin": "workspace:^",
+        "@crossbind/extension-openssl-linux": "workspace:^",
+        "@crossbind/extension-openssl-linuxmusl": "workspace:^",
+        "@crossbind/extension-openssl-win32": "workspace:^"
     }
 }

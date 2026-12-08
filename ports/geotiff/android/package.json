@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-geotiff-android",
+    "name": "@crossbind/extension-geotiff-android",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
-    "description": "Android build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/port-geotiff.",
+    "description": "Android build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/extension-geotiff.",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "gis",
         "geospatial",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "android",
         "react-native"
     ],
@@ -24,11 +24,11 @@
         "build:android": "crossbind build -p android"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "workspace:^",
-        "@crossbind/port-proj-android": "workspace:^",
-        "@crossbind/port-tiff-android": "workspace:^",
-        "@crossbind/port-zlib-android": "workspace:^",
-        "@crossbind/port-jpegturbo-android": "workspace:^"
+        "@crossbind/extension-geotiff": "workspace:^",
+        "@crossbind/extension-proj-android": "workspace:^",
+        "@crossbind/extension-tiff-android": "workspace:^",
+        "@crossbind/extension-zlib-android": "workspace:^",
+        "@crossbind/extension-jpegturbo-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -23,8 +23,8 @@ export default {
     '`-r mt` runs pthreads, with no setup': '`-r mt` запускает pthreads без настройки',
     'one Node environment per process, so no `worker_threads`':
         'одно окружение Node на процесс, поэтому без `worker_threads`',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        'Выбирайте аддон для главного процесса [Electron](/guide/electron/), для нативной памяти или доступа к системе либо чтобы использовать порт без всякой сборки. Он не быстрее автоматически: одни вызовы быстрее в аддоне, другие на wasm ([измерено](/guide/performance/#speed)), поэтому измерьте свою нагрузку, прежде чем переходить.',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        'Выбирайте аддон для главного процесса [Electron](/guide/electron/), для нативной памяти или доступа к системе либо чтобы использовать готовую библиотеку без всякой сборки. Он не быстрее автоматически: одни вызовы быстрее в аддоне, другие на wasm ([измерено](/guide/performance/#speed)), поэтому измерьте свою нагрузку, прежде чем переходить.',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         'Установите `crossbind`, укажите в `paths.output` папку `dist` и соберите с `-e node`:',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -46,13 +46,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'Аддон\u00a0— это нативный код внутри процесса Node: файл `.node` для каждой платформы и архитектуры и загрузчик CommonJS, который выбирает нужный (в Linux\u00a0— ещё и по библиотеке C).',
     Prebuilt: 'Готовые аддоны',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        'Каждый порт публикует свой аддон готовым как `@crossbind/port-<name>-standalone-napi`: без сборки, без Docker, без crossbind. npm устанавливает только аддон для этой машины. Этим пакетам нужен Node.js 22.12 или новее.',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        'Каждая библиотека публикует свой аддон готовым как `@crossbind/extension-<name>-standalone-napi`: без сборки, без Docker, без crossbind. npm устанавливает только аддон для этой машины. Этим пакетам нужен Node.js 22.12 или новее.',
     'Your own addon': 'Ваш собственный аддон',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "Собирайте его, когда у приложения есть собственный C++. Установите хост Node-API рядом с `crossbind`, оставьте `output: 'dist'` в конфигурации и соберите под платформу этой машины с `-p host`:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        'Это записывает аддон для каждой архитектуры (например, `dist/my-app.darwin-arm64.node`), загрузчик `dist/my-app.native.cjs`, `dist/node/napi.mjs` со всеми доступными именами и файлы данных библиотек в `dist/data`. Порту нужны его десктопные пакеты, например `@crossbind/port-zlib-linux`, которые устанавливает `crossbind add -p`; см. [Порты crossbind](/guide/libraries/).',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        'Это записывает аддон для каждой архитектуры (например, `dist/my-app.darwin-arm64.node`), загрузчик `dist/my-app.native.cjs`, `dist/node/napi.mjs` со всеми доступными именами и файлы данных библиотек в `dist/data`. Библиотеке нужны её десктопные пакеты, например `@crossbind/extension-zlib-linux`, которые устанавливает `crossbind add -p`; см. [Готовые библиотеки](/guide/libraries/).',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'Хуки импорта работают так же: с установленным `@crossbind/core-embind-napi` `crossbind/node/dev` собирает аддон вместо wasm, а развёрнутое приложение стартует с `--import ./dist/node/napi.register.mjs`.',
     Platform: 'Платформа',

@@ -1,4 +1,4 @@
-import base from '@crossbind/port-sqlite3/build.mjs';
+import base from '@crossbind/extension-sqlite3/build.mjs';
 
 export default {
     ...base,

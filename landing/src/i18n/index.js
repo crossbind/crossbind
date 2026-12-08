@@ -250,7 +250,7 @@ const AS_WRITTEN = new Set([
 // A catalog's own entry a page carries for its facts (an extension's package, a port's version and license, a release's
 // day and links), whose words the page has already, and the page's blocks in another language (`blocksIn(lang)`).
 const DATA = new Set(['extension', 'port', 'release', 'blocksIn']);
-// A text of inline code alone, as a table cell's `@crossbind/port-gdal-darwin`, or of a version alone, as the heading
+// A text of inline code alone, as a table cell's `@crossbind/extension-gdal-darwin`, or of a version alone, as the heading
 // v2.0.0-beta.84, reads the same in every language.
 const CODE_ONLY = /^(?:`[^`]+`[\s,]*)+$/;
 const VERSION_ONLY = /^v?\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?$/;

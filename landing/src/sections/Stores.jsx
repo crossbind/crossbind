@@ -97,7 +97,7 @@ const UPDATE_STEPS = Object.freeze([
 // its listing shows comes from the store/ files the way by hand lists, in the reader's language and the store's own
 // words for it, and beside it what crossbind did to put it there.
 const RELEASE_NOTE = msg('Open a SQLite database from the File menu.');
-const DESCRIPTION = msg('Every library crossbind ports, by category, in a SQLite database.');
+const DESCRIPTION = msg('Every library crossbind ships, by category, in a SQLite database.');
 const LISTINGS = Object.freeze([
     {
         id: 'app-store',

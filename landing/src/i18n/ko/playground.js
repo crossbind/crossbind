@@ -3,8 +3,8 @@ export default {
     Playground: '플레이그라운드',
     'Write C++ and Rust, add packages and import them from JavaScript: crossbind compiles the project to WebAssembly, and the module runs in your browser.':
         'C++와 Rust를 작성하고, 패키지를 추가해 JavaScript에서 가져오세요. crossbind가 프로젝트를 WebAssembly로 컴파일하고, 모듈은 브라우저에서 실행됩니다.',
-    'A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind ports, crates and ConanCenter libraries. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.':
-        '프로젝트는 `main.js`와 `native/` 아래의 C, C++, Rust 파일, 그리고 패키지(crossbind 포트, 크레이트, ConanCenter 라이브러리)로 이루어집니다. `main.js`는 헤더 파일이나 Rust 파일이 선언한 것을 가져옵니다. 바인딩은 crossbind가 생성하므로 따로 작성할 것이 없습니다. 처음이라면 [자습서](/tutorial/)에서 샘플을 한 단계씩 살펴보세요.',
+    "A project is `main.js` and the C, C++ or Rust files under `native/`, plus packages: crossbind's libraries, crates and ConanCenter packages. `main.js` imports what a header or a Rust file declares; crossbind generates the bindings, so there is nothing else to write. New to it? The [tutorial](/tutorial/) walks through the samples one step at a time.":
+        '프로젝트는 `main.js`와 `native/` 아래의 C, C++, Rust 파일, 그리고 패키지(crossbind 라이브러리, 크레이트, ConanCenter 패키지)로 이루어집니다. `main.js`는 헤더 파일이나 Rust 파일이 선언한 것을 가져옵니다. 바인딩은 crossbind가 생성하므로 따로 작성할 것이 없습니다. 처음이라면 [자습서](/tutorial/)에서 샘플을 한 단계씩 살펴보세요.',
     'An unedited sample runs at once, from a module built with this site. Change its C++, Rust, packages or imports and Run compiles the project in a sandbox without network access: 45 seconds and 2 GB of memory at most, a few compiles a day per network, more once you sign in.':
         '수정하지 않은 샘플은 이 사이트와 함께 빌드된 모듈로 바로 실행됩니다. C++, Rust, 패키지, import를 바꾸면 실행 버튼이 네트워크 접근이 없는 샌드박스에서 프로젝트를 컴파일합니다. 최대 45초, 메모리 2 GB까지이며, 네트워크마다 하루에 몇 번 컴파일할 수 있고 로그인하면 더 늘어납니다.',
     'Your sources are deleted after the build.': '소스는 빌드 후 삭제됩니다.',

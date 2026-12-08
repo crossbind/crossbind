@@ -1,8 +1,8 @@
-# @crossbind/port-proj
+# @crossbind/extension-proj
 **The PROJ coordinate-transformation library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-proj">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-proj/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-proj">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-proj/beta?style=for-the-badge" />
 </a>
 <a href="https://github.com/OSGeo/PROJ">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-proj%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=PROJ" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-proj`](https://github.com/crossbin
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-proj@beta
+npx crossbind add @crossbind/extension-proj@beta
 ```
 
 ```diff
-+import proj from '@crossbind/port-proj/crossbind.extension.js';
++import proj from '@crossbind/extension-proj/crossbind.extension.js';
 
 export default {
 +    extensions: [proj()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-proj-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-proj@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-proj-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-proj@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one transforms coordinates between two coordinate reference systems with PROJ's C API. Put it in your project's native folder (`src/native/` by default):
@@ -153,21 +153,21 @@ Setup for every platform: [crossbind.dev/extensions/proj](https://crossbind.dev/
 - PROJ's data, `share/proj`: 16 files, 10,690,537 bytes. `proj.db` is 10,551,296 of them: EPSG v13.102 of 2026-08-27, ESRI (ArcGIS Pro 3.6), IGNF 3.1.0 and NKG 1.0.w, with 7,468 current EPSG CRSs and 4,717 from other authorities. The WebAssembly build preloads all 16 files with the module.
 - No transformation grids and no network: grid files do not ship, and downloading them from cdn.proj.org is compiled out (`-DENABLE_CURL=OFF`). A datum shift that needs a grid falls back to a less accurate path. From NAD27 to NAD83, 9 of the 10 operations EPSG knows need a grid; at 118.2°W 45.2°N PROJ runs NAD27 to WGS 84 (6) + Inverse of NAD83 to WGS 84 (1), accurate to 11 m by EPSG's figures, where the CONUS grid gives 0.15 m. Helmert shifts, such as ETRS89 and CH1903+ to WGS 84, are unaffected.
 - The module behind the examples and apps is about 6 MB of WebAssembly, plus the data.
-- PROJ's own tools are not in the library packages; `@crossbind/port-proj-standalone-wasi` ships them as WASI commands.
+- PROJ's own tools are not in the library packages; `@crossbind/extension-proj-standalone-wasi` ships them as WASI commands.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-proj-wasm`](https://www.npmjs.com/package/@crossbind/port-proj-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-proj-android`](https://www.npmjs.com/package/@crossbind/port-proj-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-proj-ios`](https://www.npmjs.com/package/@crossbind/port-proj-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-proj-darwin`](https://www.npmjs.com/package/@crossbind/port-proj-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-proj-linux`](https://www.npmjs.com/package/@crossbind/port-proj-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-proj-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-proj-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-proj-win32`](https://www.npmjs.com/package/@crossbind/port-proj-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-proj-wasi`](https://www.npmjs.com/package/@crossbind/port-proj-wasi): `wasm32-wasip3`; single-threaded.
-- **WASI command**, [`@crossbind/port-proj-standalone-wasi`](https://www.npmjs.com/package/@crossbind/port-proj-standalone-wasi): the upstream `proj`, `cct`, `cs2cs`, `geod`, `gie` and `projinfo` as `-wasi` commands (wasmtime 47+).
-- **Node.js, ready-made**, [`@crossbind/port-proj-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-proj-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-proj-wasm`](https://www.npmjs.com/package/@crossbind/extension-proj-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-proj-android`](https://www.npmjs.com/package/@crossbind/extension-proj-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-proj-ios`](https://www.npmjs.com/package/@crossbind/extension-proj-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-proj-darwin`](https://www.npmjs.com/package/@crossbind/extension-proj-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-proj-linux`](https://www.npmjs.com/package/@crossbind/extension-proj-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-proj-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-proj-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-proj-win32`](https://www.npmjs.com/package/@crossbind/extension-proj-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-proj-wasi`](https://www.npmjs.com/package/@crossbind/extension-proj-wasi): `wasm32-wasip3`; single-threaded.
+- **WASI command**, [`@crossbind/extension-proj-standalone-wasi`](https://www.npmjs.com/package/@crossbind/extension-proj-standalone-wasi): the upstream `proj`, `cct`, `cs2cs`, `geod`, `gie` and `projinfo` as `-wasi` commands (wasmtime 47+).
+- **Node.js, ready-made**, [`@crossbind/extension-proj-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-proj-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled PROJ library, which is distributed under the [MIT License](https://github.com/OSGeo/PROJ/blob/master/COPYING). The libraries it links ship in their own packages under their own licences: SQLite, which is in the public domain, and libtiff.

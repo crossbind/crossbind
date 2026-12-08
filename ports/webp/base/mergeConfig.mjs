@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'webp',
-        alias: { package: '@crossbind/port-webp' },
+        alias: { package: '@crossbind/extension-webp' },
     },
     export: {
         type: 'cmake',

@@ -1,4 +1,4 @@
-import base from '@crossbind/port-webp/build.mjs';
+import base from '@crossbind/extension-webp/build.mjs';
 
 const OFF = ['-DWEBP_BUILD_CWEBP=OFF', '-DWEBP_BUILD_DWEBP=OFF', '-DWEBP_BUILD_WEBPINFO=OFF'];
 

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-curl-linux",
+    "name": "@crossbind/extension-curl-linux",
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
-    "description": "Linux build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/port-curl.",
+    "description": "Linux build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "http",
         "networking",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "node",
         "node-api"
@@ -24,8 +24,8 @@
         "prepublishOnly": "crossbind build -p linux"
     },
     "dependencies": {
-        "@crossbind/port-curl": "workspace:^",
-        "@crossbind/port-openssl-linux": "workspace:^"
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-openssl-linux": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

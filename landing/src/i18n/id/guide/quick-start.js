@@ -58,8 +58,8 @@ export default {
     'Where to next': 'Langkah selanjutnya',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++](/guide/bindings/): apa yang tersedia di JavaScript, serta tipe C++ dan JavaScript.',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[Port crossbind](/guide/libraries/): gunakan pustaka (library) siap pakai alih-alih mengompilasinya sendiri.',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[Pustaka siap pakai](/guide/libraries/): gunakan pustaka (library) siap pakai alih-alih mengompilasinya sendiri.',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[File](/guide/filesystem/): tempat file berada di browser, di Node.js, dan di edge.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

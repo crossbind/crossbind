@@ -3,7 +3,7 @@ import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 const OPENJPEG = '2.5.3';
 
-// @crossbind/port-gdal: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-gdal: a library, its package for each platform linking what that package's package.json names.
 export default function gdal(options) {
     return {
         name: 'gdal',
@@ -11,14 +11,14 @@ export default function gdal(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-gdal-wasm',
-                wasi: '@crossbind/port-gdal-wasi',
-                android: '@crossbind/port-gdal-android',
-                ios: '@crossbind/port-gdal-ios',
-                darwin: '@crossbind/port-gdal-darwin',
-                linux: '@crossbind/port-gdal-linux',
-                linuxmusl: '@crossbind/port-gdal-linuxmusl',
-                win32: '@crossbind/port-gdal-win32',
+                wasm: '@crossbind/extension-gdal-wasm',
+                wasi: '@crossbind/extension-gdal-wasi',
+                android: '@crossbind/extension-gdal-android',
+                ios: '@crossbind/extension-gdal-ios',
+                darwin: '@crossbind/extension-gdal-darwin',
+                linux: '@crossbind/extension-gdal-linux',
+                linuxmusl: '@crossbind/extension-gdal-linuxmusl',
+                win32: '@crossbind/extension-gdal-win32',
             },
         },
         // What its prebuilt is built without, and with: one asked otherwise builds gdal from source in the project.

@@ -18,10 +18,10 @@ export default {
         "Rust da aynı şekilde çalışır: uygulamanın bir `.rs` dosyasını ya da `cargo:` ile bir crates.io crate'ini içe aktarın. [Rust](/guide/rust/) sayfasına bakın.",
     'Libraries you do not have to build':
         'Derlemeniz gerekmeyen kütüphaneler',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        "16 C ve C++ kütüphanesi `@crossbind/port-*` olarak hazır derlenmiş gelir: GDAL, OpenSSL, SQLite, GEOS, PROJ ve daha fazlası, sabitlenmiş sürümlerde upstream kaynaklarından derlenir. Platformunuzun varyantını kurun ve başlık dosyasını içe aktarın; derlenen yalnızca kendi kodunuz, binding'ler ve son bağlama adımıdır.",
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Tek bir `initNative()` içe aktardığınız her başlık dosyasını kapsar. Ayrıntılar [crossbind portları](/guide/libraries/) sayfasında; tüm kütüphaneler [Kütüphaneler](/extensions/#libraries) altında listelenir.',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        "16 C ve C++ kütüphanesi `@crossbind/extension-<name>` olarak hazır derlenmiş gelir: GDAL, OpenSSL, SQLite, GEOS, PROJ ve daha fazlası, sabitlenmiş sürümlerde upstream kaynaklarından derlenir. Platformunuzun varyantını kurun ve başlık dosyasını içe aktarın; derlenen yalnızca kendi kodunuz, binding'ler ve son bağlama adımıdır.",
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Tek bir `initNative()` içe aktardığınız her başlık dosyasını kapsar. Ayrıntılar [Hazır kütüphaneler](/guide/libraries/) sayfasında; tüm kütüphaneler [Kütüphaneler](/extensions/#libraries) altında listelenir.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         "Aynı içe aktarma iki kayıt deposuna da uzanır: `cargo:` ile [crates.io](/guide/crates-io/) üzerinden bir Rust crate'i ve `conan:` ile [ConanCenter](/guide/conan/) üzerinden bir C ya da C++ paketi.",
     'Where the output runs':
@@ -82,14 +82,14 @@ export default {
         '**Hedefe göre dağıtım.** Tek bir paket ailesi WebAssembly, iOS, Android, masaüstü ve WASI varyantlarını taşır; her derleme yalnızca kendi hedefine uyanı alır.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**Native bağımlılık çözümleme.** Paketler native bağımlılıklarını bildirir, böylece doğru sırayla derlenir ve bağlanırlar.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        "**Yeniden üretilebilir bir paket sözleşmesi.** Port tarifleri upstream sürümlerini, kaynak hash'lerini ve lisansları sabitler.",
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        "**Yeniden üretilebilir bir paket sözleşmesi.** Kütüphane tarifleri upstream sürümlerini, kaynak hash'lerini ve lisansları sabitler.",
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         "**Elle yazılan binding kodu yok.** Fonksiyonlar, sınıflar, enum'lar, container'lar ve standart kütüphane tipleri zaten elinizdeki başlık dosyasından JavaScript'e açılır.",
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         "**C++ ve Rust.** Kendi kaynaklarınızı, bir `cargo:` crate'ini ya da native bir paketi aynı şekilde içe aktarın.",
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**Birinci taraf entegrasyonlar ve portlar.** Paketleyici eklentileri yalnızca değişeni yeniden derler; hazır portlar GDAL, SQLite, OpenSSL, GEOS, PROJ ve daha fazlasını getirir.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**Birinci taraf entegrasyonlar ve kütüphaneler.** Paketleyici eklentileri yalnızca değişeni yeniden derler; hazır kütüphaneler GDAL, SQLite, OpenSSL, GEOS, PROJ ve daha fazlasını getirir.',
     'Limits worth knowing':
         'Bilinmesi gereken sınırlar',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':

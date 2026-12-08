@@ -1,4 +1,4 @@
-import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
+import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
 export default {
@@ -6,7 +6,7 @@ export default {
     extensions: [
         geotiff(),
         // A GeoTIFF is written and read through libtiff's own calls.
-        cpp({ bindings: { headers: ['@crossbind/port-geotiff', '@crossbind/port-tiff'] } }),
+        cpp({ bindings: { headers: ['@crossbind/extension-geotiff', '@crossbind/extension-tiff'] } }),
     ],
     paths: {
         config: import.meta.url,

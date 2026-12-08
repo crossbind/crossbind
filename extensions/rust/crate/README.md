@@ -115,7 +115,7 @@ pub struct Hull { ... }
 
 This packageless flow is the canonical model (a Rust user writes their own surface, exactly
 like writing native.h over a linked C library). Packaging a curated surface as a
-`@crossbind/port-*-rs` stays possible for JS-only consumers - it is four files
+`@crossbind/extension-<name>-rs` stays possible for JS-only consumers - it is four files
 (package.json + crossbind.config.mjs + crate/Cargo.toml + crate/src/lib.rs) - but this repo
 ships none.
 

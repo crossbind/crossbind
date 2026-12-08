@@ -127,7 +127,7 @@ export default {
   ],
     // What each extension package's crossbind.extension.js gives, called with its options:
     //   import app from '@crossbind/extension-app/crossbind.extension.js';
-    //   import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+    //   import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
     // `crossbind add <package>` installs one and lists it here; for a library it also installs the platform
     // packages of the project's targets. The extensions an extension brings come with it: one graph from this
     // list, whose rules extensions.md gives. A library of the graph that is 'mt' makes the project 'mt'.
@@ -419,10 +419,10 @@ export default {
     bindings: {
       headers: [],
         // Dependency headers bound into this package's Node.js addons with every function and constant,
-        // as `import * as` binds them in an app: a header path ('@crossbind/port-zlib/zlib.h'), or a
+        // as `import * as` binds them in an app: a header path ('@crossbind/extension-zlib/zlib.h'), or a
         // package name standing for the headers its library gives cpp as publicHeaders. Their names join the
         // project's own in <output>/node/napi.mjs, the entry that exports each one once initNative()
-        // resolves, with its declarations in napi.d.mts; the @crossbind/port-<name>-standalone-napi
+        // resolves, with its declarations in napi.d.mts; the @crossbind/extension-<name>-standalone-napi
         // packages export it as their root. Addons in <package>-<platform>-<arch> packages listed as
         // optionalDependencies are found there.
     },
@@ -483,8 +483,8 @@ So **always set `paths.config: import.meta.url`**: without it, a build started f
 ### Minimal app (consumes a prebuilt package)
 
 ```js
-// crossbind.config.js, as `crossbind add @crossbind/port-gdal` writes it
-import gdal from '@crossbind/port-gdal/crossbind.extension.js'
+// crossbind.config.js, as `crossbind add @crossbind/extension-gdal` writes it
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js'
 
 export default {
   general: { name: 'my-geo-app' },
@@ -496,7 +496,7 @@ export default {
 ### Multithread browser app
 
 ```js
-import gdal from '@crossbind/port-gdal/crossbind.extension.js'
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js'
 
 export default {
   general: { name: 'my-fast-app' },

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-proj-ios",
+    "name": "@crossbind/extension-proj-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "9.9.0",
-    "description": "iOS build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/port-proj.",
+    "description": "iOS build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/extension-proj.",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "projection",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -23,9 +23,9 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-proj": "workspace:^",
-        "@crossbind/port-tiff-ios": "workspace:^",
-        "@crossbind/port-sqlite3-ios": "workspace:^"
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-tiff-ios": "workspace:^",
+        "@crossbind/extension-sqlite3-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

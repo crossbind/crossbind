@@ -1,26 +1,26 @@
-# @crossbind/port-curl-standalone-wasi
+# @crossbind/extension-curl-standalone-wasi
 
-The upstream **`curl` CLI**, built by curl's own build system, shipped as a **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/port-curl-wasi`](https://www.npmjs.com/package/@crossbind/port-curl-wasi) when you build your own tool, install this package when you just want to run curl.
+The upstream **`curl` CLI**, built by curl's own build system, shipped as a **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/extension-curl-wasi`](https://www.npmjs.com/package/@crossbind/extension-curl-wasi) when you build your own tool, install this package when you just want to run curl.
 
 ## Run
 
 No compiler, no build step - the tool installs as a `curl-wasi` command (a generated shim that runs wasmtime with the socket grants, the CA bundle mount and the right flags, so https and relative paths just work):
 
 ```bash
-npm i -g @crossbind/port-curl-standalone-wasi@beta
+npm i -g @crossbind/extension-curl-standalone-wasi@beta
 
 curl-wasi --version
 curl-wasi -sS https://example.com -o page.html
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-curl-standalone-wasi@beta curl-wasi --version`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+). Network access runs over `wasi:sockets` - verified fetching https with full certificate verification.
+One-off use without installing globally: `npx -p @crossbind/extension-curl-standalone-wasi@beta curl-wasi --version`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+). Network access runs over `wasi:sockets` - verified fetching https with full certificate verification.
 
 ### Calling wasmtime yourself
 
 Full control over preopens, permissions and env:
 
 ```bash
-npm i @crossbind/port-curl-standalone-wasi@beta
+npm i @crossbind/extension-curl-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release
@@ -30,7 +30,7 @@ curlw --version
 curlw -sS https://example.com -o /work/page.html
 ```
 
-The CA bundle is mounted straight from the `@crossbind/port-openssl-wasi` dependency npm installs alongside - nothing is duplicated; the `curl-wasi` shim discovers the same path automatically.
+The CA bundle is mounted straight from the `@crossbind/extension-openssl-wasi` dependency npm installs alongside - nothing is duplicated; the `curl-wasi` shim discovers the same path automatically.
 
 ## What's inside
 

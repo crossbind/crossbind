@@ -1,4 +1,4 @@
-import base from '@crossbind/port-expat/build.mjs';
+import base from '@crossbind/extension-expat/build.mjs';
 
 export default {
     ...base,

@@ -1,4 +1,4 @@
-import base from '@crossbind/port-tiff/build.mjs';
+import base from '@crossbind/extension-tiff/build.mjs';
 
 export default {
     ...base,

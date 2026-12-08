@@ -15,7 +15,7 @@ import { canAddPackage, usageOf } from '../../../tooling/learn/src/project.js';
 // the project from the side panel. The Turbo look draws this as a Turbo Vision dialog; what it does is the same.
 
 const SOURCES = Object.freeze([
-    { id: 'port', label: msg('crossbind ports') },
+    { id: 'port', label: msg('crossbind libraries') },
     { id: 'crate', label: 'crates.io' },
     { id: 'conan', label: 'ConanCenter' },
 ]);

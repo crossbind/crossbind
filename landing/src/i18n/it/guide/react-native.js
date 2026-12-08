@@ -8,8 +8,8 @@ export default {
     'Set up': 'Configurazione',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'Installa i pacchetti runtime come dipendenze, così React Native li collega automaticamente (autolinking), e `crossbind` come dipendenza di sviluppo.',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
-        'Le build Android richiedono Docker o un [runner remoto](/guide/remote-builds/); le build iOS girano sul Mac. Entrambe richiedono gli strumenti mobile dei [Prerequisiti](/guide/quick-start/#prerequisites). Aggiungi un `crossbind.config.mjs` nella radice del progetto; `crossbind add @crossbind/port-zlib` installa un port con i suoi pacchetti `-android` e `-ios` e lo elenca:',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:':
+        'Le build Android richiedono Docker o un [runner remoto](/guide/remote-builds/); le build iOS girano sul Mac. Entrambe richiedono gli strumenti mobile dei [Prerequisiti](/guide/quick-start/#prerequisites). Aggiungi un `crossbind.config.mjs` nella radice del progetto; `crossbind add @crossbind/extension-zlib` installa una libreria con i suoi pacchetti `-android` e `-ios` e la elenca:',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'Il tuo C++ va in `src/native`. Importa il suo file di intestazione da un componente e chiamalo quando `initNative()` si risolve (`Native` è una classe in `src/native/native.h`):',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -34,8 +34,8 @@ export default {
         'ABI: `arm64-v8a` e `x86_64`, ristrette alle `reactNativeArchitectures` dell’app.',
     "CMake 3.28 or newer, which the extension's CMake script requires.":
         'CMake 3.28 o versioni successive, richiesto dallo script CMake dell’estensione.',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
-        'Il tuo C++ viene compilato con l’NDK dell’app al suo `minSdkVersion`, 24 se l’app non ne imposta uno. Le librerie dei port arrivano precompilate dall’immagine Android di crossbind, compilate per il livello API 33.',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
+        'Il tuo C++ viene compilato con l’NDK dell’app al suo `minSdkVersion`, 24 se l’app non ne imposta uno. Le librerie precompilate arrivano dall’immagine Android di crossbind, compilate per il livello API 33.',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go non può caricare il tuo C++, quindi l’app ha bisogno di propri progetti nativi, che `expo prebuild` genera. Installa gli stessi pacchetti di sopra, aggiungi `crossbind` ai plugin di `app.json` ed elenca l’estensione React Native in `crossbind.config.mjs` prima del prebuild; `crossbind add @crossbind/extension-react-native` la installa e la elenca in un solo passaggio.',
@@ -55,8 +55,8 @@ export default {
     'React Native 0.81 or newer.': 'React Native 0.81 o versioni successive.',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'Le build per il simulatore iOS sono solo arm64, quindi richiedono un Mac con Apple silicon.',
-    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
-        'Una funzione appena importata dal file di intestazione di un port funziona solo dopo la build nativa successiva; fino ad allora la chiamata fallisce con `... is not bound in the native module`.',
+    "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        'Una funzione appena importata dal file di intestazione di una libreria funziona solo dopo la build nativa successiva; fino ad allora la chiamata fallisce con `... is not bound in the native module`.',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
         '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) e [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) sono app complete.',
 };

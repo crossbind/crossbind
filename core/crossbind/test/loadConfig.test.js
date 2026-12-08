@@ -97,7 +97,7 @@ describe('excludedDependencies', () => {
         const zDir = project('z');
         fs.writeFileSync(
             path.join(zDir, 'package.json'),
-            JSON.stringify({ name: '@crossbind/port-zlib-wasm' }),
+            JSON.stringify({ name: '@crossbind/extension-zlib-wasm' }),
         );
         const config = {
             general: { name: 'app' },
@@ -107,7 +107,7 @@ describe('excludedDependencies', () => {
                 { general: { name: 'jpeg' }, paths: { project: project('jpeg') } },
             ],
         };
-        expect(depNames(fill(config, ['@crossbind/port-zlib-wasm']))).toEqual(['jpeg']);
+        expect(depNames(fill(config, ['@crossbind/extension-zlib-wasm']))).toEqual(['jpeg']);
     });
 
     test('matches by general.alias.package, the same handle imports use', () => {
@@ -259,13 +259,13 @@ describe('dependency replacement', () => {
             general: { name: 'app' },
             paths: { project: '/app' },
             dependencies: [{
-                general: { name: 'gdal', alias: { package: '@crossbind/port-gdal' } },
+                general: { name: 'gdal', alias: { package: '@crossbind/extension-gdal' } },
                 paths: { project: '/old/gdal' },
                 export: { libName: ['gdal'] },
             }],
         };
         const replaces = {
-            '@crossbind/port-gdal': {
+            '@crossbind/extension-gdal': {
                 replace: {
                     general: { name: 'aaagdal' },
                     paths: { project: '/new/aaagdal' },
@@ -276,7 +276,7 @@ describe('dependency replacement', () => {
 
         const dep = fill(app, replaces).allDependencies[0];
         expect(dep.general.name).toBe('gdal');
-        expect(dep.general.alias.package).toBe('@crossbind/port-gdal');
+        expect(dep.general.alias.package).toBe('@crossbind/extension-gdal');
         expect(dep.export.libName).toEqual(['gdal']);
         expect(dep.paths.project).toBe(upath.resolve('/new/aaagdal'));
     });
@@ -509,7 +509,7 @@ describe("a publisher's changes to the config", () => {
         const project = `project: ${JSON.stringify(tmpDir)}`;
         await refused(`paths: { ${project}, header: ['include'] }`, `crossbind: paths.header in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ paths: { header } }) ${cpp}`);
         await refused(`paths: { ${project} }, types: true`, `crossbind: types in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ types }) ${cpp}`);
-        await refused(`paths: { ${project} }, export: { bindings: { headers: ['@crossbind/port-zlib'] } }`, `crossbind: export.bindings.headers in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ bindings: { headers } }) ${cpp}`);
+        await refused(`paths: { ${project} }, export: { bindings: { headers: ['@crossbind/extension-zlib'] } }`, `crossbind: export.bindings.headers in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ bindings: { headers } }) ${cpp}`);
         await refused(`paths: { ${project} }, export: { headerPrelude: ['cpl_port.h'] }`, `crossbind: export.headerPrelude in ${tmpDir}/crossbind.config is cpp's now: give it as cpp({ headerPrelude }) ${cpp}`);
         await refused(`paths: { ${project}, bridge: ['bridges'] }`, `crossbind: paths.bridge in ${tmpDir}/crossbind.config is no longer read: a header's bridge is written in the build folder.`);
     });

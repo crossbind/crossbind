@@ -2,7 +2,7 @@
   "ports": [
     {
       "name": "curl",
-      "npm": "@crossbind/port-curl",
+      "npm": "@crossbind/extension-curl",
       "category": "network",
       "summary": "HTTP, HTTPS and file-transfer client library",
       "nativeVersion": "8.23.0",
@@ -25,7 +25,7 @@
     },
     {
       "name": "expat",
-      "npm": "@crossbind/port-expat",
+      "npm": "@crossbind/extension-expat",
       "category": "text",
       "summary": "Streaming XML parser",
       "nativeVersion": "2.11.0",
@@ -48,7 +48,7 @@
     },
     {
       "name": "gdal",
-      "npm": "@crossbind/port-gdal",
+      "npm": "@crossbind/extension-gdal",
       "category": "geo",
       "summary": "Raster and vector geospatial data processing",
       "nativeVersion": "3.13.3",
@@ -99,7 +99,7 @@
     },
     {
       "name": "geos",
-      "npm": "@crossbind/port-geos",
+      "npm": "@crossbind/extension-geos",
       "category": "geo",
       "summary": "Geometry predicates and spatial operations",
       "nativeVersion": "3.15.1",
@@ -122,7 +122,7 @@
     },
     {
       "name": "geotiff",
-      "npm": "@crossbind/port-geotiff",
+      "npm": "@crossbind/extension-geotiff",
       "category": "geo",
       "summary": "GeoTIFF metadata and coordinate-system support",
       "nativeVersion": "1.7.4",
@@ -147,7 +147,7 @@
     },
     {
       "name": "iconv",
-      "npm": "@crossbind/port-iconv",
+      "npm": "@crossbind/extension-iconv",
       "category": "text",
       "summary": "Character-set conversion",
       "nativeVersion": "1.19.1",
@@ -167,7 +167,7 @@
     },
     {
       "name": "jpegturbo",
-      "npm": "@crossbind/port-jpegturbo",
+      "npm": "@crossbind/extension-jpegturbo",
       "category": "image",
       "summary": "JPEG image codec",
       "nativeVersion": "3.2.1",
@@ -192,7 +192,7 @@
     },
     {
       "name": "lerc",
-      "npm": "@crossbind/port-lerc",
+      "npm": "@crossbind/extension-lerc",
       "category": "image",
       "summary": "Limited-error raster compression",
       "nativeVersion": "4.3.0",
@@ -212,7 +212,7 @@
     },
     {
       "name": "openssl",
-      "npm": "@crossbind/port-openssl",
+      "npm": "@crossbind/extension-openssl",
       "category": "crypto",
       "summary": "TLS and cryptographic primitives",
       "nativeVersion": "4.1.1",
@@ -235,7 +235,7 @@
     },
     {
       "name": "proj",
-      "npm": "@crossbind/port-proj",
+      "npm": "@crossbind/extension-proj",
       "category": "geo",
       "summary": "Coordinate reference-system transformations",
       "nativeVersion": "9.9.0",
@@ -263,7 +263,7 @@
     },
     {
       "name": "spatialite",
-      "npm": "@crossbind/port-spatialite",
+      "npm": "@crossbind/extension-spatialite",
       "category": "database",
       "summary": "Spatial SQL extension for SQLite",
       "nativeVersion": "5.1.0",
@@ -283,7 +283,7 @@
     },
     {
       "name": "sqlite3",
-      "npm": "@crossbind/port-sqlite3",
+      "npm": "@crossbind/extension-sqlite3",
       "category": "database",
       "summary": "Embedded relational database",
       "nativeVersion": "3.54.1",
@@ -306,7 +306,7 @@
     },
     {
       "name": "tiff",
-      "npm": "@crossbind/port-tiff",
+      "npm": "@crossbind/extension-tiff",
       "category": "image",
       "summary": "TIFF image reader and writer",
       "nativeVersion": "4.7.2",
@@ -346,7 +346,7 @@
     },
     {
       "name": "webp",
-      "npm": "@crossbind/port-webp",
+      "npm": "@crossbind/extension-webp",
       "category": "image",
       "summary": "WebP image codec",
       "nativeVersion": "1.6.0",
@@ -371,7 +371,7 @@
     },
     {
       "name": "zlib",
-      "npm": "@crossbind/port-zlib",
+      "npm": "@crossbind/extension-zlib",
       "category": "compression",
       "summary": "DEFLATE compression",
       "nativeVersion": "1.4",
@@ -391,7 +391,7 @@
     },
     {
       "name": "zstd",
-      "npm": "@crossbind/port-zstd",
+      "npm": "@crossbind/extension-zstd",
       "category": "compression",
       "summary": "Zstandard compression",
       "nativeVersion": "1.6.0",

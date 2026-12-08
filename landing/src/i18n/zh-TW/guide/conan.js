@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         '用 conan: 前綴匯入 ConanCenter 上的 C 或 C++ 函式庫，由 crossbind 從原始碼建置。',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        '在 `crossbind.config.js` 的 `conan({ … })` 中宣告一個 ConanCenter 套件，並以 `conan:` 前綴匯入它的標頭檔。crossbind 會從原始碼建置該套件、靜態連結它，並像綁定 port 的標頭檔一樣綁定該標頭檔。',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        '在 `crossbind.config.js` 的 `conan({ … })` 中宣告一個 ConanCenter 套件，並以 `conan:` 前綴匯入它的標頭檔。crossbind 會從原始碼建置該套件、靜態連結它，並像綁定預編譯函式庫的標頭檔一樣綁定該標頭檔。',
     'What you need': '需要準備的環境',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '使用預設的 Docker 執行器時，Web、Android、Linux 和 Windows 建置不需要安裝任何東西：映像檔中已經有 Conan。不論使用哪種執行器，iOS 和 macOS 的套件都會在你的 Mac 上用 Xcode 建置，因此需要 `PATH` 中有 Conan 2.19 或更新版本以及 CMake。第一次建置某個套件時需要網路連線。',
@@ -61,8 +61,8 @@ export default {
         '無法為 Emscripten、NDK、iOS、macOS、Linux sysroot 或 llvm-mingw 建置的配方，會以 Conan 自己的錯誤失敗；通常可以用它的選項關閉失敗的部分。',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Web 和 React Native 建置只會連結套件自身的封存檔：配方要求的系統函式庫和 Apple 框架不會被加入。',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        '標頭檔的綁定程度和 port 的標頭檔相同：C API 會被綁定，可變參數函式在依名稱匯入時會被綁定，樣板則不會。',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        '標頭檔的綁定程度和預編譯函式庫的標頭檔相同：C API 會被綁定，可變參數函式在依名稱匯入時會被綁定，樣板則不會。',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         '套件只能來自 ConanCenter；不支援其他遠端儲存庫，也不支援登入遠端儲存庫。',
 };

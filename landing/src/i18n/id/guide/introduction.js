@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust bekerja dengan cara yang sama: impor file `.rs` milik aplikasi, atau crate dari crates.io dengan `cargo:`. Lihat [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'Pustaka yang tidak perlu Anda bangun',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 pustaka C dan C++ dirilis dalam bentuk siap pakai sebagai `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ, dan lainnya, yang dibangun dari sumber upstream dengan versi terkunci. Instal varian untuk platform Anda, lalu impor file header pustaka tersebut; hanya kode Anda sendiri dan binding yang dikompilasi, sebelum penautan akhir.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Port crossbind](/guide/libraries/); setiap pustaka tercantum di [Pustaka](/extensions/#libraries).',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 pustaka C dan C++ dirilis dalam bentuk siap pakai sebagai `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ, dan lainnya, yang dibangun dari sumber upstream dengan versi terkunci. Instal varian untuk platform Anda, lalu impor file header pustaka tersebut; hanya kode Anda sendiri dan binding yang dikompilasi, sebelum penautan akhir.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Satu `initNative()` mencakup setiap file header yang Anda impor. Selengkapnya di [Pustaka siap pakai](/guide/libraries/); setiap pustaka tercantum di [Pustaka](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Impor yang sama menjangkau dua registri: crate Rust dari [crates.io](/guide/crates-io/) dengan `cargo:`, dan paket (package) C atau C++ dari [ConanCenter](/guide/conan/) dengan `conan:`.',
     'Where the output runs': 'Tempat hasil build berjalan',
@@ -62,14 +62,14 @@ export default {
         '**Distribusi sesuai target.** Satu keluarga paket membawa varian WebAssembly, iOS, Android, desktop, dan WASI, dan setiap build hanya mengambil varian untuk targetnya.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**Resolusi dependensi native.** Setiap paket mendeklarasikan dependensi native yang dibutuhkannya, sehingga semuanya dibangun dan ditautkan dalam urutan yang benar.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**Kontrak paket yang dapat direproduksi.** Resep port mengunci versi upstream, hash kode sumber, dan lisensi.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**Kontrak paket yang dapat direproduksi.** Resep pustaka mengunci versi upstream, hash kode sumber, dan lisensi.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**Tanpa kode perekat binding yang ditulis manual.** Fungsi, kelas, enum, kontainer, dan tipe pustaka standar tersedia di JavaScript dari file header yang sudah Anda miliki.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ dan Rust.** Impor kode sumber Anda sendiri, crate `cargo:`, atau paket native dengan cara yang sama.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**Integrasi dan port resmi.** Plugin bundler hanya membangun ulang bagian yang berubah, dan port siap pakai menghadirkan GDAL, SQLite, OpenSSL, GEOS, PROJ, dan lainnya.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**Integrasi dan pustaka resmi.** Plugin bundler hanya membangun ulang bagian yang berubah, dan pustaka siap pakai menghadirkan GDAL, SQLite, OpenSSL, GEOS, PROJ, dan lainnya.',
     'Limits worth knowing': 'Batasan yang perlu diketahui',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'OPFS di browser memerlukan `useWorker: true`: browser hanya memberikan akses file sinkron di dalam worker.',

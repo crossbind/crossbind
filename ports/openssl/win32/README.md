@@ -1,8 +1,8 @@
-# @crossbind/port-openssl-win32
+# @crossbind/extension-openssl-win32
 
 The **Windows** build of the precompiled **OpenSSL** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-openssl](https://www.npmjs.com/package/@crossbind/port-openssl)**.
+> For installation and usage, see the main package: **[@crossbind/extension-openssl](https://www.npmjs.com/package/@crossbind/extension-openssl)**.
 
 ## Supported targets
 - Windows — `x64`

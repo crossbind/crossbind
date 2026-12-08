@@ -23,8 +23,8 @@ export default {
     '`-r mt` runs pthreads, with no setup': '`-r mt` chạy pthread, không cần thiết lập',
     'one Node environment per process, so no `worker_threads`':
         'một môi trường Node cho mỗi process, nên không có `worker_threads`',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        'Hãy dùng addon cho main process của [Electron](/guide/electron/), cho bộ nhớ native hoặc truy cập hệ thống, hoặc để dùng một port mà không cần build gì. Nó không tự động nhanh hơn: có lời gọi nhanh hơn khi là addon và có lời gọi nhanh hơn trên wasm ([đã đo](/guide/performance/#speed)), nên hãy đo khối lượng công việc của bạn trước khi chuyển.',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        'Hãy dùng addon cho main process của [Electron](/guide/electron/), cho bộ nhớ native hoặc truy cập hệ thống, hoặc để dùng một thư viện build sẵn mà không cần build gì. Nó không tự động nhanh hơn: có lời gọi nhanh hơn khi là addon và có lời gọi nhanh hơn trên wasm ([đã đo](/guide/performance/#speed)), nên hãy đo khối lượng công việc của bạn trước khi chuyển.',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         'Cài `crossbind`, trỏ `paths.output` tới `dist` và build với `-e node`:',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -46,13 +46,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'Addon là code native bên trong process Node: một file `.node` cho mỗi nền tảng và kiến trúc, và một trình tải CommonJS chọn đúng file (trên Linux, còn theo thư viện C).',
     Prebuilt: 'Build sẵn',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        'Mỗi port phát hành addon của nó dưới dạng build sẵn là `@crossbind/port-<name>-standalone-napi`: không build, không Docker, không crossbind. npm chỉ cài addon cho máy hiện tại. Các package này cần Node.js 22.12 trở lên.',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        'Mỗi thư viện phát hành addon của nó dưới dạng build sẵn là `@crossbind/extension-<name>-standalone-napi`: không build, không Docker, không crossbind. npm chỉ cài addon cho máy hiện tại. Các package này cần Node.js 22.12 trở lên.',
     'Your own addon': 'Addon của riêng bạn',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "Hãy build một addon khi ứng dụng có code C++ riêng. Cài host Node-API bên cạnh `crossbind`, giữ `output: 'dist'` trong cấu hình, và build cho nền tảng của máy này với `-p host`:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        'Lệnh đó ghi một addon cho mỗi kiến trúc (như `dist/my-app.darwin-arm64.node`), loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` với mọi tên dùng được, và các file dữ liệu của thư viện trong `dist/data`. Một port cần các package desktop của nó, như `@crossbind/port-zlib-linux`, được `crossbind add -p` cài; xem [Port của crossbind](/guide/libraries/).',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        'Lệnh đó ghi một addon cho mỗi kiến trúc (như `dist/my-app.darwin-arm64.node`), loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` với mọi tên dùng được, và các file dữ liệu của thư viện trong `dist/data`. Một thư viện cần các package desktop của nó, như `@crossbind/extension-zlib-linux`, được `crossbind add -p` cài; xem [Thư viện build sẵn](/guide/libraries/).',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'Các hook import hoạt động theo cùng cách: khi đã cài `@crossbind/core-embind-napi`, `crossbind/node/dev` build addon thay vì wasm, và một ứng dụng đã triển khai khởi động với `--import ./dist/node/napi.register.mjs`.',
     Platform: 'Nền tảng',

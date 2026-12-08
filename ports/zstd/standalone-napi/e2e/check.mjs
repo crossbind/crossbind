@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { zstdCompressSync, zstdDecompressSync } from 'node:zlib';
 import {
     initNative, ZSTD_versionString, ZSTD_compressBound, ZSTD_compress, ZSTD_decompress, ZSTD_isError, ZSTD_CLEVEL_DEFAULT, AllSymbols,
-} from '@crossbind/port-zstd-standalone-napi';
+} from '@crossbind/extension-zstd-standalone-napi';
 
 await initNative();
 
@@ -28,5 +28,5 @@ const decompressedSize = ZSTD_decompress(decompressed, text.length, bufferOf(fra
 assert.deepEqual(Buffer.from(readBuffer(decompressed, Number(decompressedSize))), text);
 
 assert.equal(ZSTD_versionString(), process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-zstd-standalone-napi').ZSTD_compress, ZSTD_compress);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-zstd-standalone-napi').ZSTD_compress, ZSTD_compress);
 console.log(`ok: zstd ${ZSTD_versionString()} on ${process.platform}-${process.arch}`);

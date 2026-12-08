@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-wasi",
+    "name": "@crossbind/extension-gdal-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "WASI build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "WASI build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi"
     ],
@@ -25,13 +25,13 @@
         "prepublishOnly": "crossbind build -p wasi"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-geotiff-wasi": "workspace:^",
-        "@crossbind/port-proj-wasi": "workspace:^",
-        "@crossbind/port-tiff-wasi": "workspace:^",
-        "@crossbind/port-sqlite3-wasi": "workspace:^",
-        "@crossbind/port-zlib-wasi": "workspace:^",
-        "@crossbind/port-curl-wasi": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-geotiff-wasi": "workspace:^",
+        "@crossbind/extension-proj-wasi": "workspace:^",
+        "@crossbind/extension-tiff-wasi": "workspace:^",
+        "@crossbind/extension-sqlite3-wasi": "workspace:^",
+        "@crossbind/extension-zlib-wasi": "workspace:^",
+        "@crossbind/extension-curl-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

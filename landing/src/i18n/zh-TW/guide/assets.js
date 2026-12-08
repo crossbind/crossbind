@@ -23,8 +23,8 @@ export default {
     '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
         '`initNative()` 也接受 `env`，用於建置時還不知道的值（[Runtime API](/guide/runtime-api/#logging)）。',
     'Assets that come with a package': '隨套件附帶的資源',
-    "A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
-        '預編譯套件會宣告自己的資料，所以安裝 `@crossbind/port-proj` 就會一併帶來座標資料庫及其 `PROJ_LIB` 設定。只有在使用你自己的資料，或要改變某個依賴套件的資料存放位置時，才需要撰寫 `targetSpecs`。',
+    "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
+        '預編譯套件會宣告自己的資料，所以安裝 `@crossbind/extension-proj` 就會一併帶來座標資料庫及其 `PROJ_LIB` 設定。只有在使用你自己的資料，或要改變某個依賴套件的資料存放位置時，才需要撰寫 `targetSpecs`。',
     WASI: 'WASI',
     'A WASI command of your own gets a `data/` folder beside it: pass `--dir` and `--env` to `wasmtime run` yourself ([Executables](/guide/executables/#wasi)). The prebuilt command-line tools set both up for you.':
         '你自己的 WASI 指令旁會有一個 `data/` 資料夾：請自行把 `--dir` 和 `--env` 傳給 `wasmtime run`（[執行檔](/guide/executables/#wasi)）。預編譯的命令列工具會幫你設定好這兩項。',

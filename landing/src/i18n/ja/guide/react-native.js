@@ -8,8 +8,8 @@ export default {
     'Set up': 'セットアップ',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         'React Native が自動リンクできるよう、ランタイムのパッケージは dependencies として、`crossbind` は開発依存関係としてインストールします。',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
-        'Android のビルドには Docker か[リモートランナー](/guide/remote-builds/)が必要で、iOS のビルドは Mac 上で動きます。どちらにも[前提条件](/guide/quick-start/#prerequisites)にあるモバイル向けツールが必要です。プロジェクトのルートに `crossbind.config.mjs` を追加します。`crossbind add @crossbind/port-zlib` は、ポートを `-android` と `-ios` のパッケージとともにインストールして登録します：',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:':
+        'Android のビルドには Docker か[リモートランナー](/guide/remote-builds/)が必要で、iOS のビルドは Mac 上で動きます。どちらにも[前提条件](/guide/quick-start/#prerequisites)にあるモバイル向けツールが必要です。プロジェクトのルートに `crossbind.config.mjs` を追加します。`crossbind add @crossbind/extension-zlib` は、ライブラリを `-android` と `-ios` のパッケージとともにインストールして登録します：',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         'C++ は `src/native` に置きます。コンポーネントからそのヘッダーファイルをインポートし、`initNative()` が解決したら呼び出します（`Native` は `src/native/native.h` のクラスです）：',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -33,8 +33,8 @@ export default {
     "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
         'ABI：`arm64-v8a` と `x86_64`。アプリの `reactNativeArchitectures` に絞り込まれます。',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 以降。拡張機能の CMake スクリプトが必要とします。',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
-        'C++ は、アプリの NDK でその `minSdkVersion`（アプリが設定しない場合は 24）向けにコンパイルされます。ポートのライブラリは crossbind の Android イメージでビルド済みのもので、API レベル 33 に対してビルドされています。',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
+        'C++ は、アプリの NDK でその `minSdkVersion`（アプリが設定しない場合は 24）向けにコンパイルされます。ビルド済みのライブラリは crossbind の Android イメージから届き、API レベル 33 に対してビルドされています。',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go は C++ を読み込めないので、アプリには独自のネイティブプロジェクトが必要で、それは `expo prebuild` が生成します。上と同じパッケージをインストールし、`app.json` のプラグインに `crossbind` を追加して、prebuild の前に `crossbind.config.mjs` に React Native の拡張機能を登録します。`crossbind add @crossbind/extension-react-native` は、インストールと登録を 1 回で行います。',
@@ -54,8 +54,8 @@ export default {
     'React Native 0.81 or newer.': 'React Native 0.81 以降。',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'iOS シミュレーターのビルドは arm64 のみなので、Apple シリコンの Mac が必要です。',
-    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
-        'ポートのヘッダーファイルから新しくインポートした関数は、次のネイティブビルドの後でしか動きません。それまでは、呼び出しは `... is not bound in the native module` で失敗します。',
+    "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        'ライブラリのヘッダーファイルから新しくインポートした関数は、次のネイティブビルドの後でしか動きません。それまでは、呼び出しは `... is not bound in the native module` で失敗します。',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
         '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) と [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) は完全なアプリです。',
 };

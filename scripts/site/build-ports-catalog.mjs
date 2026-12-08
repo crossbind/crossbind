@@ -66,7 +66,7 @@ async function hasWasiData(root, family, seen = new Set()) {
     const carries = (config.targetSpecs ?? []).some((spec) => (!spec.platform || spec.platform === 'wasi') && (spec.specs?.data || spec.specs?.env));
     if (carries) return true;
     const linked = Object.keys(readJson(path.join(folder, 'package.json')).dependencies ?? {})
-        .map((name) => name.match(/^@crossbind\/port-(.+)-wasi$/)?.[1])
+        .map((name) => name.match(/^@crossbind\/extension-(.+)-wasi$/)?.[1])
         .filter(Boolean);
     const next = new Set([...seen, family]);
     for (const dependency of linked) if (await hasWasiData(root, dependency, next)) return true;

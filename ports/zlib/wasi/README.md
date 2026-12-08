@@ -1,8 +1,8 @@
-# @crossbind/port-zlib-wasi
+# @crossbind/extension-zlib-wasi
 
 The **WASI** build of the precompiled **zlib** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zlib](https://www.npmjs.com/package/@crossbind/port-zlib)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zlib](https://www.npmjs.com/package/@crossbind/extension-zlib)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

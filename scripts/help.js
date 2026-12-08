@@ -23,7 +23,7 @@ const scripts = pkg.scripts || {};
 // One-line description per script. Order doesn't matter.
 const ANNOTATIONS = {
     // build
-    'build:ports': 'Build every @crossbind/port-* (pnpm topological order)',
+    'build:ports': 'Build every @crossbind/extension-<name> (pnpm topological order)',
     'build:examples': 'Build every @crossbind/example-*',
     'build:examples:desktop': "Build the desktop samples' binaries for every desktop platform, not just this machine's",
     'build:examples:lib': 'Build sample-lib-* packages (the C++ library samples)',

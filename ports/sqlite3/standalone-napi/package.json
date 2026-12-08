@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-sqlite3-standalone-napi",
+    "name": "@crossbind/extension-sqlite3-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
     "homepage": "https://crossbind.dev/extensions/sqlite3/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-sqlite3-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-sqlite3-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-sqlite3-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-sqlite3-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-sqlite3-darwin": "workspace:^",
-        "@crossbind/port-sqlite3-linux": "workspace:^",
-        "@crossbind/port-sqlite3-linuxmusl": "workspace:^",
-        "@crossbind/port-sqlite3-win32": "workspace:^",
-        "@crossbind/port-sqlite3": "workspace:^",
+        "@crossbind/extension-sqlite3-darwin": "workspace:^",
+        "@crossbind/extension-sqlite3-linux": "workspace:^",
+        "@crossbind/extension-sqlite3-linuxmusl": "workspace:^",
+        "@crossbind/extension-sqlite3-win32": "workspace:^",
+        "@crossbind/extension-sqlite3": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -55,7 +55,7 @@
         "database",
         "sql",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

@@ -33,8 +33,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': '用 `spin up` 提供同一个 WASI HTTP 组件服务',
     'Serves the same WASI HTTP component with `wash dev`': '用 `wash dev` 提供同一个 WASI HTTP 组件服务',
     'Package registries': '包注册表',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'crossbind port：{count} 个 C 和 C++ 库，基于固定版本的上游源码预编译',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        '预编译库：{count} 个 C 和 C++ 库，基于固定版本的上游源码构建',
     'Crates declared in `cargo({ … })` and imported with `cargo:`': '在 `cargo({ … })` 中声明并通过 `cargo:` 导入的 crate',
     'Packages declared in `conan({ … })`, built from source for each target': '在 `conan({ … })` 中声明的包，为每个目标从源码构建',
     'Coding agents': '编程智能体',

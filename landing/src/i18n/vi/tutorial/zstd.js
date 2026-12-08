@@ -8,8 +8,8 @@ export default {
         'Include một thư viện dựng sẵn từ code C++ của bạn và cung cấp một hàm của riêng bạn.',
     'A library is also there for your own C++: include its header and call it.':
         'Một thư viện cũng dùng được cho code C++ của bạn: include file header của nó và gọi nó.',
-    "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
-        '`crossbind.config.js` khai báo package của zstd, một port crossbind, là dependency. Điều đó đưa `zstd.h` vào đường dẫn include và link thư viện, nên `native.h` dùng nó như mọi dự án C++.',
+    "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
+        '`crossbind.config.js` khai báo package của zstd, một thư viện crossbind, là dependency. Điều đó đưa `zstd.h` vào đường dẫn include và link thư viện, nên `native.h` dùng nó như mọi dự án C++.',
     'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.':
         'JavaScript chỉ thấy hai hàm mà file header định nghĩa. Đây là cách dùng một thư viện có API toàn template, và một thư viện mà bạn muốn giữ phía sau vài hàm của riêng mình.',
     'Try it': 'Thử ngay',

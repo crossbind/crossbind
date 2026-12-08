@@ -18,7 +18,7 @@ export default {
         {
             type: 'code',
             file: 'src/main.js',
-            code: "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/port-gdal/gdal.h';",
+            code: "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/extension-gdal/gdal.h';",
         },
         {
             type: 'p',

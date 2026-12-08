@@ -15,7 +15,7 @@ function tarball(manifest) {
     return path.join(work, 'package.tgz');
 }
 
-const addon = { name: '@crossbind/port-zlib-node-linuxmusl-x64', version: '2.0.0-beta.63', os: ['linux'], cpu: ['x64'], libc: ['musl'] };
+const addon = { name: '@crossbind/extension-zlib-node-linuxmusl-x64', version: '2.0.0-beta.63', os: ['linux'], cpu: ['x64'], libc: ['musl'] };
 
 test('reads the manifest a package tarball carries without a tar program', () => {
     const file = tarball(addon);

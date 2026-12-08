@@ -1,4 +1,4 @@
-import mergeConfig from '@crossbind/port-zstd/mergeConfig.mjs';
+import mergeConfig from '@crossbind/extension-zstd/mergeConfig.mjs';
 
 // Links what package.json names, the -wasi library variant's set; only the recipe (crossbind.build.js) differs.
 export default mergeConfig({

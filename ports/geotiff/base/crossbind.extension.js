@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-geotiff: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-geotiff: a library, its package for each platform linking what that package's package.json names.
 export default function geotiff(options) {
     return {
         name: 'geotiff',
@@ -8,14 +8,14 @@ export default function geotiff(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-geotiff-wasm',
-                wasi: '@crossbind/port-geotiff-wasi',
-                android: '@crossbind/port-geotiff-android',
-                ios: '@crossbind/port-geotiff-ios',
-                darwin: '@crossbind/port-geotiff-darwin',
-                linux: '@crossbind/port-geotiff-linux',
-                linuxmusl: '@crossbind/port-geotiff-linuxmusl',
-                win32: '@crossbind/port-geotiff-win32',
+                wasm: '@crossbind/extension-geotiff-wasm',
+                wasi: '@crossbind/extension-geotiff-wasi',
+                android: '@crossbind/extension-geotiff-android',
+                ios: '@crossbind/extension-geotiff-ios',
+                darwin: '@crossbind/extension-geotiff-darwin',
+                linux: '@crossbind/extension-geotiff-linux',
+                linuxmusl: '@crossbind/extension-geotiff-linuxmusl',
+                win32: '@crossbind/extension-geotiff-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

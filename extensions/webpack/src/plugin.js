@@ -82,7 +82,7 @@ export default function webpackPlugin(api) {
             const targetFor = (mode) => (mode === 'development' ? targets.debug : targets.release);
 
             compiler.options.module.rules.push({ test: (file) => Boolean(targets) && Boolean(api.languageOf(file)), loader: LOADER, options: { api } });
-            // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file: it lives in the
+            // A dependency's header (`@crossbind/extension-zlib/zlib.h`) names the package, not a file: it lives in the
             // package's prebuilt include directory for the target. An import of a language's scheme uses the node:/npm:
             // convention for a non-npm store, which webpack's resolver has no scheme for, so it becomes the file its
             // language generates. A language's package ships no JS entry, so its name becomes the entry its language

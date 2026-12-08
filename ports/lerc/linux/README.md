@@ -1,8 +1,8 @@
-# @crossbind/port-lerc-linux
+# @crossbind/extension-lerc-linux
 
 The **Linux** build of the precompiled **LERC** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-lerc](https://www.npmjs.com/package/@crossbind/port-lerc)**.
+> For installation and usage, see the main package: **[@crossbind/extension-lerc](https://www.npmjs.com/package/@crossbind/extension-lerc)**.
 
 ## Supported targets
 - Linux — `x64` (x86_64)

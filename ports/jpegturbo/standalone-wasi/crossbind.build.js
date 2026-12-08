@@ -1,4 +1,4 @@
-import base from '@crossbind/port-jpegturbo/build.mjs';
+import base from '@crossbind/extension-jpegturbo/build.mjs';
 
 export default {
     ...base,

@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-curl: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-curl: a library, its package for each platform linking what that package's package.json names.
 export default function curl(options) {
     return {
         name: 'curl',
@@ -8,14 +8,14 @@ export default function curl(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-curl-wasm',
-                wasi: '@crossbind/port-curl-wasi',
-                android: '@crossbind/port-curl-android',
-                ios: '@crossbind/port-curl-ios',
-                darwin: '@crossbind/port-curl-darwin',
-                linux: '@crossbind/port-curl-linux',
-                linuxmusl: '@crossbind/port-curl-linuxmusl',
-                win32: '@crossbind/port-curl-win32',
+                wasm: '@crossbind/extension-curl-wasm',
+                wasi: '@crossbind/extension-curl-wasi',
+                android: '@crossbind/extension-curl-android',
+                ios: '@crossbind/extension-curl-ios',
+                darwin: '@crossbind/extension-curl-darwin',
+                linux: '@crossbind/extension-curl-linux',
+                linuxmusl: '@crossbind/extension-curl-linuxmusl',
+                win32: '@crossbind/extension-curl-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

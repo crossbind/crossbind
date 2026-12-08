@@ -13,8 +13,8 @@ export default {
     '`crossbind()` from `crossbind`, one plugin for every bundler ([step 4](#bundler))':
         '`crossbind` の `crossbind()`。すべてのバンドラーに 1 つのプラグイン（[手順 4](#bundler)）',
     '`@cpp.js/package-<name>`, every platform in one package': '`@cpp.js/package-<name>`（すべてのプラットフォームが 1 つのパッケージに）',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`（プラットフォームごとに分割：`-wasm`、`-android`、`-ios`、`-wasi`）',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`（プラットフォームごとに分割：`-wasm`、`-android`、`-ios`、`-wasi`）',
     '`cppjs.build.js`, package authors only': '`cppjs.build.js`（パッケージの作成者のみ）',
     '`.cppjs/` cache directory': 'キャッシュディレクトリ `.cppjs/`',
     '`~/.cppjs.json` system config': 'システムの設定 `~/.cppjs.json`',
@@ -33,15 +33,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind には **Node.js 24.20 以降**が必要です（cpp.js は 18 でした）。Docker、モバイル向けの CMake 3.28 以降、iOS 向けの Xcode と CocoaPods は変わりません。最初の安定版のリリースまで、crossbind のパッケージは npm の `{tag}` タグにあるので、インストールコマンドには `{suffix}` が付きます。',
     '2. Replace the packages': '2. パッケージを置き換える',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        '1.x のパッケージは Web、Android、iOS のバイナリをまとめて持っていました。2.x のライブラリはプラットフォームごとに分かれています：ブラウザー、Node.js、エッジ向けの `-wasm`、React Native 向けの `-android` と `-ios`、WASI 向けの `-wasi`。`crossbind add` は、メタパッケージ `@crossbind/port-gdal` を、ビルドする各プラットフォームのバリアントとともにインストールします。',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        '1.x のパッケージは Web、Android、iOS のバイナリをまとめて持っていました。2.x のライブラリはプラットフォームごとに分かれています：ブラウザー、Node.js、エッジ向けの `-wasm`、React Native 向けの `-android` と `-ios`、WASI 向けの `-wasi`。`crossbind add` は、メタパッケージ `@crossbind/extension-gdal` を、ビルドする各プラットフォームのバリアントとともにインストールします。',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         '1.x の 11 個のライブラリ（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP、zlib）はすべて公開されており、新しいライブラリも加わっています。[ライブラリ](/extensions/#libraries)に一覧があります。',
     '3. Rename and update the config': '3. 設定の名前を変えて更新する',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '`cppjs.config.js` を `crossbind.config.js` にリネームします。`general`、`paths`、`ext`、`export` の形はそのままで、中身が 2 点変わります。',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**ライブラリが拡張機能になります。** `dependencies: [proj]` は、`@crossbind/port-proj/crossbind.extension.js` からインポートする `extensions: [proj()]` になります。`crossbind add @crossbind/port-proj` は、ビルドするプラットフォーム向けのパッケージとともにこれをインストールします。',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**ライブラリが拡張機能になります。** `dependencies: [proj]` は、`@crossbind/extension-proj/crossbind.extension.js` からインポートする `extensions: [proj()]` になります。`crossbind add @crossbind/extension-proj` は、ビルドするプラットフォーム向けのパッケージとともにこれをインストールします。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**プラットフォームごとの設定が移動します。** `platform` は `targetSpecs` になります：1.x のキー `Emscripten-x86_64`、`Android-arm64-v8a`、`iOS-iphoneos` は絞り込みの条件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`、省略可能な `arch`、`runtime`、`buildType`、`runtimeEnv`）になり、`data`、`env`、`ignoreLibName` は `specs` の下に移ります。",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -50,8 +50,8 @@ export default {
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
         'Rollup、Webpack、Rspack では、cpp.js のプラグインがあった場所に同じ `crossbind()` を入れます。Webpack と Rspack では、プラグインの `getRule()` と `getDevServerConfig()` の行も削除します。`crossbind()` が両方を追加するからです。Metro の設定は `crossbind(...)` の中に入れ、React Native のアプリは `@cpp.js/plugin-react-native` の代わりに `@crossbind/extension-react-native` と `@crossbind/extension-react-native-ios` をインストールします。[バンドラープラグイン](/guide/bundler-plugins/)と [React Native](/guide/react-native/#metro) を参照してください。',
     '5. Update the JavaScript': '5. JavaScript を更新する',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'ヘッダーのインポートは、`@crossbind/port-gdal/gdal.h` のようにライブラリのパッケージ名が新しくなるほかは、パスが変わりません。`initNative()` は、`initCppJs()` にはなかったオプションを受け取ります：ワーカーモード、永続的なストレージ、環境変数（[Runtime API](/guide/runtime-api/#options)）。',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'ヘッダーのインポートは、`@crossbind/extension-gdal/gdal.h` のようにライブラリのパッケージ名が新しくなるほかは、パスが変わりません。`initNative()` は、`initCppJs()` にはなかったオプションを受け取ります：ワーカーモード、永続的なストレージ、環境変数（[Runtime API](/guide/runtime-api/#options)）。',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         '返されるモジュールのヘルパーは名前が変わりません：`toArray`、`toVector`、`getFileBytes`、`getFileList`、`autoMountFiles`。変わったことは 2 つです：',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` は `getRandomPath()` になりました。',

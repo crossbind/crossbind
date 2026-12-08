@@ -14,7 +14,7 @@ Build crossbind artifacts for the browser, ship them as static files, and load v
 
 ## Files involved
 
-- `package.json`: add `crossbind`, optional `@crossbind/port-<name>`, optional `serve` for local preview. Declare a `build` script that runs `crossbind build -e browser`.
+- `package.json`: add `crossbind`, optional `@crossbind/extension-<name>`, optional `serve` for local preview. Declare a `build` script that runs `crossbind build -e browser`.
 - `crossbind.config.{js,mjs}` *(new at root)*: Project-level crossbind config.
 - `index.html`: Loads `<script src="./dist/<name>...browser.js"></script>` and calls `initNative({ path: './dist' })`.
 - `src/native/` *(if user wraps own C++)*: `.h` + `.cpp` source.
@@ -25,7 +25,7 @@ Build crossbind artifacts for the browser, ship them as static files, and load v
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 pnpm add -D serve                   # optional, for local preview
 
 # Build

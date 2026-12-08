@@ -1,26 +1,26 @@
-# @crossbind/port-expat-standalone-wasi
+# @crossbind/extension-expat-standalone-wasi
 
-The upstream **`xmlwf`** well-formedness checker, built by Expat's own build system, shipped as a **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/port-expat-wasi`](https://www.npmjs.com/package/@crossbind/port-expat-wasi) when you build your own tool, install this package when you just want to run xmlwf.
+The upstream **`xmlwf`** well-formedness checker, built by Expat's own build system, shipped as a **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/extension-expat-wasi`](https://www.npmjs.com/package/@crossbind/extension-expat-wasi) when you build your own tool, install this package when you just want to run xmlwf.
 
 ## Run
 
 No compiler, no build step - the tool installs as an `xmlwf-wasi` command (a generated shim that runs wasmtime with the right flags, so relative paths just work):
 
 ```bash
-npm i -g @crossbind/port-expat-standalone-wasi@beta
+npm i -g @crossbind/extension-expat-standalone-wasi@beta
 
 xmlwf-wasi doc.xml        # silent when well-formed
 xmlwf-wasi -v
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-expat-standalone-wasi@beta xmlwf-wasi doc.xml`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
+One-off use without installing globally: `npx -p @crossbind/extension-expat-standalone-wasi@beta xmlwf-wasi doc.xml`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
 
 ### Calling wasmtime yourself
 
 Full control over preopens, permissions and env:
 
 ```bash
-npm i @crossbind/port-expat-standalone-wasi@beta
+npm i @crossbind/extension-expat-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release

@@ -24,7 +24,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Take the addon for [Electron](/guide/electron/)\'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.',
+            text: 'Take the addon for [Electron](/guide/electron/)\'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.',
         },
 
         { type: 'h2', id: 'wasm', text: 'WebAssembly' },
@@ -108,13 +108,13 @@ node --watch --watch-path=src/native --import crossbind/node/dev src/index.mjs`,
         { type: 'h3', text: 'Prebuilt' },
         {
             type: 'p',
-            text: 'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.',
+            text: 'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.',
         },
-        { type: 'code', file: 'shell', code: `npm install @crossbind/port-zlib-standalone-napi${suffix}` },
+        { type: 'code', file: 'shell', code: `npm install @crossbind/extension-zlib-standalone-napi${suffix}` },
         {
             type: 'code',
             file: 'src/index.mjs',
-            code: `import { initNative, zlibVersion } from '@crossbind/port-zlib-standalone-napi';
+            code: `import { initNative, zlibVersion } from '@crossbind/extension-zlib-standalone-napi';
 
 await initNative();
 console.log(zlibVersion());`,
@@ -132,7 +132,7 @@ npx crossbind build -p host -e node -b release`,
         },
         {
             type: 'p',
-            text: 'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).',
+            text: 'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).',
         },
         {
             type: 'code',

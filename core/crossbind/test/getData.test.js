@@ -49,7 +49,7 @@ describe('getData', () => {
         expect(getData('data', target)).toEqual({ [`${wasm.paths.output}/prebuilt/${target.path}/share/proj`]: 'proj' });
     });
 
-    // @crossbind/port-openssl points CURL_CA_BUNDLE at its own bundle; an app that sets another has to keep it.
+    // @crossbind/extension-openssl points CURL_CA_BUNDLE at its own bundle; an app that sets another has to keep it.
     test('keeps the app\'s env value over a dependency\'s, and a package\'s over its own dependency\'s', () => {
         const openssl = { targetSpecs: [{ specs: { env: { CURL_CA_BUNDLE: 'openssl', SSL_DIR: 'openssl' } } }], dependencies: [] };
         const curl = { targetSpecs: [{ specs: { env: { SSL_DIR: 'curl' } } }], dependencies: [openssl] };

@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-proj: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-proj: a library, its package for each platform linking what that package's package.json names.
 export default function proj(options) {
     return {
         name: 'proj',
@@ -8,14 +8,14 @@ export default function proj(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-proj-wasm',
-                wasi: '@crossbind/port-proj-wasi',
-                android: '@crossbind/port-proj-android',
-                ios: '@crossbind/port-proj-ios',
-                darwin: '@crossbind/port-proj-darwin',
-                linux: '@crossbind/port-proj-linux',
-                linuxmusl: '@crossbind/port-proj-linuxmusl',
-                win32: '@crossbind/port-proj-win32',
+                wasm: '@crossbind/extension-proj-wasm',
+                wasi: '@crossbind/extension-proj-wasi',
+                android: '@crossbind/extension-proj-android',
+                ios: '@crossbind/extension-proj-ios',
+                darwin: '@crossbind/extension-proj-darwin',
+                linux: '@crossbind/extension-proj-linux',
+                linuxmusl: '@crossbind/extension-proj-linuxmusl',
+                win32: '@crossbind/extension-proj-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-jpegturbo/build.mjs';
+export { default } from '@crossbind/extension-jpegturbo/build.mjs';

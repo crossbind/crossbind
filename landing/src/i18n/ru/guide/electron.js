@@ -14,8 +14,8 @@ export default {
     'The addon in the main process': 'Аддон в главном процессе',
     'Load the addon in the main process and answer the window over IPC:':
         'Загрузите аддон в главном процессе и отвечайте окну через IPC:',
-    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt port works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
-        'Страница вызывает `await window.native.sample()` и сохраняет песочницу Electron. Готовый порт работает так же: установите его пакет `-standalone-napi` и импортируйте его в главном процессе, как в [Node.js](/guide/node/#addon).',
+    "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
+        'Страница вызывает `await window.native.sample()` и сохраняет песочницу Electron. Готовая библиотека работает так же: установите её пакет `-standalone-napi` и импортируйте его в главном процессе, как в [Node.js](/guide/node/#addon).',
     'Nothing is rebuilt per Electron version: Node-API is ABI-stable, so the same addon loads in Node.js and in Electron, on Windows too, and `electron-rebuild` is not needed.':
         'Ничего не пересобирается под каждую версию Electron: Node-API стабилен на уровне ABI, поэтому один и тот же аддон загружается в Node.js и в Electron, в том числе в Windows, и `electron-rebuild` не нужен.',
     Packaging: 'Упаковка',
@@ -23,8 +23,8 @@ export default {
         'Держите результат crossbind вне архива asar: нативный код библиотеки читает свои данные, например `proj.db`, файловыми API, которые не могут открыть файл внутри архива. С electron-builder:',
     "`directories.output` moves electron-builder's output out of `dist`, where crossbind writes, and `dist/prebuilt` (the static archives the addon was linked from) stays out of the app. Package each platform with its addons in `dist`; the loader picks the one for the machine.":
         '`directories.output` выносит результат electron-builder из `dist`, куда пишет crossbind, а `dist/prebuilt` (статические архивы, из которых слинкован аддон) не попадает в приложение. Упаковывайте каждую платформу с её аддонами в `dist`; загрузчик выберет нужный для машины.',
-    "A `-standalone-napi` port keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
-        "Порт `-standalone-napi` хранит свои данные в собственном `dist/data`, поэтому распакуйте также `node_modules/@crossbind/**`. Electron Forge принимает `packagerConfig.asar.unpackDir: 'dist'`, а под pnpm ему также нужен `node-linker=hoisted`.",
+    "A library's `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: 'dist'`, and under pnpm it also wants `node-linker=hoisted`.":
+        "Пакет `-standalone-napi` библиотеки хранит свои данные в собственном `dist/data`, поэтому распакуйте также `node_modules/@crossbind/**`. Electron Forge принимает `packagerConfig.asar.unpackDir: 'dist'`, а под pnpm ему также нужен `node-linker=hoisted`.",
     Limits: 'Ограничения',
     "**macOS addons build only on a Mac** with Xcode's command line tools. Linux and Windows addons build in Docker on any host, a Mac included.":
         '**Аддоны для macOS собираются только на Mac** с инструментами командной строки Xcode. Аддоны для Linux и Windows собираются в Docker на любом хосте, включая Mac.',
