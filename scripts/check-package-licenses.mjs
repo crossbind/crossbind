@@ -21,7 +21,8 @@ const pnpm = async (args, cwd) => (await execCommand('pnpm', args, { cwd, encodi
 const projects = JSON.parse(await pnpm(['ls', '--recursive', '--depth', '-1', '--json'], ROOT));
 const packages = projects.filter((project) => {
     if (!project.name || project.private) return false;
-    if (path.relative(ROOT, project.path).split(path.sep)[0] === 'ports') return false;
+    const folders = path.relative(ROOT, project.path).split(path.sep);
+    if (folders[0] === 'extensions' && folders.length === 3) return false;
     const manifest = JSON.parse(fs.readFileSync(path.join(project.path, 'package.json'), 'utf8'));
     return !(manifest.files ?? []).some((entry) => LICENSE_FILE.test(entry));
 });

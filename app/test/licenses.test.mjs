@@ -7,7 +7,7 @@ import { sampleLicenses, samplesProblem, withSampleLicenses } from '../scripts/s
 
 // The name crossbind licenses gives a package: a port's upstream name where its package carries one, else the port's
 // own, as the ports of beta.63 the playground's compiler builds with carry none (SQLite reads sqlite3, 29 Nov).
-const upstreamOf = (port) => JSON.parse(readFileSync(new URL(`../../ports/${port}/base/package.json`, import.meta.url), 'utf8'))
+const upstreamOf = (port) => JSON.parse(readFileSync(new URL(`../../extensions/${port}/base/package.json`, import.meta.url), 'utf8'))
     .crossbind?.upstream?.name;
 const namesOf = (pkg) => (pkg.source === 'port' ? [upstreamOf(pkg.name), pkg.name] : [pkg.name]);
 

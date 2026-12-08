@@ -31,10 +31,10 @@ const target = hostAddonTarget(process.report.getReport(), process.platform, pro
 
 if (bindings.length === 0) throw new Error(`verify-node-packages: ${artifactDir} holds no standalone Node-API package.`);
 
-// A port's package is ports/<family>/standalone-napi.
+// A port's package is extensions/<family>/standalone-napi.
 function checkOf(manifest) {
     const family = /^@crossbind\/extension-(.+)-standalone-napi$/.exec(manifest.name)?.[1];
-    const file = family && path.join(ROOT, 'ports', family, 'standalone-napi', 'e2e', 'check.mjs');
+    const file = family && path.join(ROOT, 'extensions', family, 'standalone-napi', 'e2e', 'check.mjs');
     if (!file || !fs.existsSync(file)) throw new Error(`${manifest.name} has no e2e/check.mjs to verify it with.`);
     return file;
 }

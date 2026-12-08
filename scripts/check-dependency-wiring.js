@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Verifies that every declared dependency of a ports/<family> tree is actually WIRED into
+// Verifies that every declared dependency of an extensions/<family> tree is actually WIRED into
 // its native build (referenced by getBuildParams / env / getExtraLibs on every platform it is
 // declared for). This catches the "declared + fetched + built, but never passed to the
 // compiler" class of bug - e.g. libtiff shipped without zlib (Deflate codec off) through

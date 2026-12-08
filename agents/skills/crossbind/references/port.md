@@ -6,7 +6,7 @@
 
 ## Goal
 
-Create a `ports/<name>/` family that:
+Create a `extensions/<name>/` family that:
 
 - Builds the supported `wasm`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32` and `wasi` platform variants from one shared recipe. `darwin`, `linux`, `linuxmusl` and `win32` are the macOS, Linux (glibc), Linux (musl) and Windows builds that native Node.js addons link.
 - Optionally publishes an upstream command-line program through `standalone-wasi/`.
@@ -17,7 +17,7 @@ Create a `ports/<name>/` family that:
 ## When to use
 
 - The user wants to add an upstream native library to the crossbind port catalog.
-- A `ports/<name>/` family exists but needs another platform variant.
+- A `extensions/<name>/` family exists but needs another platform variant.
 - A library already has linkable variants and now needs a WASI command package.
 
 For application-owned C++ that should stay inside one app, start from a Library Prebuilt project instead:
@@ -31,10 +31,10 @@ beside `build:wasm`, `build:ios` and `build:android` ([Node.js](integration/node
 
 ## Repository shape
 
-Use `pnpm run scaffold:port -- <name>` and compare the result with `ports/zlib/`:
+Use `pnpm run scaffold:port -- <name>` and compare the result with `extensions/zlib/`:
 
 ```text
-ports/<name>/
+extensions/<name>/
 ├── base/                     # @crossbind/extension-<name>
 │   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension, crossbind.category
 │   ├── crossbind.extension.js  # the library's descriptor: its package for each platform
@@ -66,10 +66,10 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 
 - Name it `@crossbind/extension-<name>`.
 - Pin `nativeVersion` to the upstream stable release.
-- Declare `crossbind.upstream.license` according to `ports/README.md`.
+- Declare `crossbind.upstream.license` according to `extensions/README.md`.
 - Give `crossbind.upstream.name` the upstream project's own name, and `cpe` its NVD `vendor:product` when the dictionary lists one.
 - Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/extension-<name>` installs its packages for the app's platforms.
-- Name what the library is for in `crossbind.category`, one of `geo`, `image`, `database`, `crypto`, `network`, `text` and `compression`: the Extensions page lists it under that heading. The scaffold writes `TODO`, which the site's build refuses. Its one-line summary goes in `ports/catalog.json`.
+- Name what the library is for in `crossbind.category`, one of `geo`, `image`, `database`, `crypto`, `network`, `text` and `compression`: the Extensions page lists it under that heading. The scaffold writes `TODO`, which the site's build refuses. Its one-line summary goes in `extensions/libraries.json`.
 - Keep family metadata here instead of duplicating it across variants.
 
 ### Platform-variant `package.json`
@@ -115,7 +115,7 @@ Review the selected version and source digest instead of accepting an automated 
 ## Build-system preference
 
 1. Prefer CMake when upstream supports it.
-2. Use autotools only when that is the maintained upstream path; see `ports/openssl/`.
+2. Use autotools only when that is the maintained upstream path; see `extensions/openssl/`.
 3. Use a thin CMake adapter or an explicit custom build hook for other systems, and keep the exception documented.
 
 Disable upstream tests, examples and documentation in distribution builds unless they are needed to produce the library.
@@ -169,10 +169,10 @@ Add or update an `e2e/` fixture that consumes the port through the same public s
 
 ## Reference
 
-- Small canonical family: `ports/zlib/`
-- Transitive CMake dependencies: `ports/tiff/`
-- Autotools recipe: `ports/openssl/`
-- Large dependency graph and optional CLI: `ports/gdal/`
-- Port contracts: `ports/README.md`
+- Small canonical family: `extensions/zlib/`
+- Transitive CMake dependencies: `extensions/tiff/`
+- Autotools recipe: `extensions/openssl/`
+- Large dependency graph and optional CLI: `extensions/gdal/`
+- Port contracts: `extensions/README.md`
 - Scaffolder: `scripts/scaffold-port.mjs`
 - Distribution CMake template: `core/crossbind/src/assets/cmake/dist.cmake`

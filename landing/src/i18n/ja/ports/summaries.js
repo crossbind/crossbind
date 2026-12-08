@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Japanese.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Japanese.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'HTTP、HTTPS、ファイル転送のクライアントライブラリ',
     'Streaming XML parser': 'ストリーミング XML パーサー',

@@ -14,17 +14,24 @@ import { RELEASE } from '../release.js';
 
 export const NOT_PUBLISHED = msg('Not published yet');
 
-// The folders each group's packages come from, in the order its rows take; one ending in a star takes those under it.
+// The folders each group's packages come from, in the order its rows take; a star stands for any part of one folder's name.
 const GROUPS = [
     { id: 'cli', label: msg('CLI'), folders: ['core/crossbind', 'tooling/create-app', 'tooling/bridge-tools'] },
-    { id: 'libraries', label: msg('Libraries'), folders: ['ports/*'] },
+    { id: 'libraries', label: msg('Libraries'), folders: ['extensions/*/*'] },
     { id: 'apps', label: msg('Apps'), folders: ['extensions/app', 'core/store-kit'] },
     { id: 'extensions', label: msg('Extensions'), folders: ['extensions/*'] },
     { id: 'bindings', label: msg('Bindings'), folders: ['core/embind-*'] },
     { id: 'examples', label: msg('Examples and tooling'), folders: ['examples/*', 'tooling/typescript-config'] },
 ];
 
-const holds = (folder, path) => (folder.endsWith('*') ? path.startsWith(folder.slice(0, -1)) : path === folder);
+const partHolds = (pattern, part) => {
+    const star = pattern.indexOf('*');
+    return star === -1 ? part === pattern : part.startsWith(pattern.slice(0, star)) && part.endsWith(pattern.slice(star + 1));
+};
+const holds = (folder, path) => {
+    const [patterns, parts] = [folder.split('/'), path.split('/')];
+    return patterns.length === parts.length && patterns.every((pattern, index) => partHolds(pattern, parts[index]));
+};
 const folderOf = (group, path) => group.folders.findIndex((folder) => holds(folder, path));
 
 export const groupOf = (path) => GROUPS.find((group) => folderOf(group, path) !== -1)?.id ?? null;
@@ -207,7 +214,7 @@ const libraryPages = familiesOf(catalog.packages.filter((item) => groupOf(item.p
             version: versionSpan(library.items.map(({ version }) => version)),
             links: [
                 { label: 'npm', href: npmOf(shown) },
-                { label: 'GitHub', href: githubOf(shown, `ports/${library.family}`) },
+                { label: 'GitHub', href: githubOf(shown, `extensions/${library.family}`) },
             ],
             history: catalog.histories[shown.history],
             isLibrary: true,

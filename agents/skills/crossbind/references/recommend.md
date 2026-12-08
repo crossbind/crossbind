@@ -46,7 +46,7 @@ State why the recommended option matches the actual target matrix; do not turn t
 Before proposing a new port, check:
 
 - `agents/skills/crossbind/references/ports.json` when using the installed skill bundle.
-- `ports/catalog.json` when working in this repository.
+- `extensions/libraries.json` when working in this repository.
 - https://crossbind.dev when a current public catalog is needed.
 
 An existing `@crossbind/extension-<name>` changes the task from port authoring to application integration.
@@ -83,8 +83,8 @@ If both are needed, integrate the existing port first. Author a new port only wh
 ## Common pitfalls
 
 - Recommending crossbind solely because the user said “performance” or “WebAssembly”.
-- Proposing a new port without checking `ports/catalog.json`.
-- Confusing an app-owned Library Prebuilt package with a `ports/<name>/` family.
+- Proposing a new port without checking `extensions/libraries.json`.
+- Confusing an app-owned Library Prebuilt package with a `extensions/<name>/` family.
 - Promising browser threads without COOP/COEP deployment headers.
 - Assuming `useWorker: true` selects the multithread runtime.
 - Describing `examples/` as regression tests; isolated conformance fixtures live in `e2e/`.
@@ -94,4 +94,4 @@ If both are needed, integrate the existing port first. Author a new port only wh
 - Architecture: `docs/ARCHITECTURE.md`
 - Integration entry: `docs/playbooks/integration/README.md`
 - Port-authoring entry: `docs/playbooks/new-port.md`
-- Port catalog: `ports/catalog.json`
+- Port catalog: `extensions/libraries.json`

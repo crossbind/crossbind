@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { listFamilies } from '../../scripts/lib/ports.js';
 import { parseArguments, scaffoldPort } from '../../scripts/scaffold-port.mjs';
 
 const CPP = path.join(import.meta.dirname, '..', '..', 'extensions', 'cpp');
@@ -59,6 +60,29 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     assert.equal(descriptor.library.platforms.wasm, '@crossbind/extension-demo-lib-wasm');
     assert.equal(descriptor.library.platforms.win32, '@crossbind/extension-demo-lib-win32');
     assert.deepEqual(descriptor.extensions().map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
+});
+
+// A root with one of crossbind's other extensions in extensions/, as the repository has them beside the families.
+function rootWithVite(t) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-scaffold-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(root, 'extensions', 'vite'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'extensions', 'vite', 'package.json'), '{"name":"@crossbind/extension-vite"}');
+    return root;
+}
+
+test("scaffolds a family into extensions/, where listFamilies tells it from crossbind's other extensions", (t) => {
+    const root = rootWithVite(t);
+
+    assert.equal(scaffoldPort({ name: 'demo', root }), path.join(root, 'extensions', 'demo'));
+    assert.deepEqual(listFamilies(root), ['demo']);
+});
+
+test('never replaces an extension that is no library family, even with --force', (t) => {
+    const root = rootWithVite(t);
+
+    assert.throws(() => scaffoldPort({ name: 'vite', root, force: true }), /extensions\/vite is one of crossbind's other extensions/);
+    assert.ok(fs.existsSync(path.join(root, 'extensions', 'vite', 'package.json')));
 });
 
 test('rejects invalid or existing port names', (t) => {

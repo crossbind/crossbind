@@ -138,7 +138,7 @@ function LicenseNote({ tokens }) {
             {' · '}
             <a href={licenseUrlOf('openssl')} {...external}>{t('license')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/openssl`} {...external}>{t('build recipe')}</a>
+            <a href={`${REPO_URL}/tree/main/extensions/openssl`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }

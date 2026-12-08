@@ -29,6 +29,8 @@ const ofTheCore = extensionsOf('core', 'crossbind');
 const isSibling = (specifier) => ofTheCore.some((name) => specifier === `${OWN_PACKAGE}${name}` || specifier.startsWith(`${OWN_PACKAGE}${name}/`));
 // A package of the extensions folder that is an extension; react-native-ios is the React Native extension's iOS pod.
 const isExtension = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'crossbind.extension.js'));
+// A folder of extensions/ that is a package itself: a library family's holds its packages instead.
+const isPackageFolder = (name) => fs.existsSync(upath.join(REPOSITORY, 'extensions', name, 'package.json'));
 
 describe("crossbind's own extensions", () => {
     test.each(own)("%s's README names what it reads, the roles it holds, its options and commands, and how to leave it out", async (name) => {
@@ -50,7 +52,7 @@ describe("crossbind's own extensions", () => {
     test("READMEs link to headings their documents have", () => {
         const slug = (heading) => heading.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');
         const headings = (file) => new Set([...fs.readFileSync(path.join(REPOSITORY, 'docs', 'api', file), 'utf8').matchAll(/^#{2,3} (.+)$/gm)].map((match) => slug(match[1])));
-        const missing = fs.readdirSync(path.join(REPOSITORY, 'extensions')).flatMap((name) => [...fs.readFileSync(path.join(REPOSITORY, 'extensions', name, 'README.md'), 'utf8')
+        const missing = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter(isPackageFolder).flatMap((name) => [...fs.readFileSync(upath.join(REPOSITORY, 'extensions', name, 'README.md'), 'utf8')
             .matchAll(/docs\/api\/([a-z-]+\.md)#([a-z0-9-]+)/g)]
             .filter(([, file, anchor]) => !headings(file).has(anchor))
             .map(([link]) => `${name}: ${link}`));
@@ -72,7 +74,7 @@ describe("crossbind's own extensions", () => {
     });
 
     test('are every package of the extensions folder that an app does not list itself', () => {
-        const folders = fs.readdirSync(path.join(REPOSITORY, 'extensions')).filter((name) => !OPTIONAL.includes(name));
+        const folders = fs.readdirSync(upath.join(REPOSITORY, 'extensions')).filter((name) => isPackageFolder(name) && !OPTIONAL.includes(name));
         expect([...own, ...ofTheCore].toSorted()).toEqual(folders.toSorted());
     });
 

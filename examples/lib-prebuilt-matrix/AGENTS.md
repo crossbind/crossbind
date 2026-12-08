@@ -1,6 +1,6 @@
 # AGENTS.md — @crossbind/example-lib-prebuilt-matrix
 
-> Canonical minimal **application-owned C++ library packaging** reference. This is a published example package, not a `ports/*` family template.
+> Canonical minimal **application-owned C++ library packaging** reference. This is a published example package, not a library family template (`extensions/<name>/`).
 
 ## What this example is for
 
@@ -29,7 +29,7 @@ Two reasons:
 1. The matrix-multiplier C++ is application-owned demonstration code, not a versioned upstream dependency.
 2. Demonstrates the inline alternative to packaging: the user's own C++ wrapped in a `crossbind.config.js` and exported as a workspace dep.
 
-If you're looking at how a real prebuilt package is shaped, see `ports/zlib/` instead — that's the canonical for new `ports/*`.
+If you're looking at how a real prebuilt package is shaped, see `extensions/zlib/` instead — that's the canonical for a new library family.
 
 ## Build matrix
 
@@ -50,7 +50,7 @@ The desktop archives are what `examples/backend-nodejs-native`, `examples/deskto
 
 ## Common pitfalls
 
-- **Treating this as a `ports/` template.** It is an example; for port authoring follow `docs/playbooks/new-port.md` and mirror `ports/zlib/`.
+- **Treating this as a library family template.** It is an example; for port authoring follow `docs/playbooks/new-port.md` and mirror `extensions/zlib/`.
 - **Editing `dist/prebuilt/` manually.** Rebuild the example after changing its native source or config.
 - **Forgetting `prepublishOnly`.** Without it, npm could publish a stale `dist/`. The script is the safety net.
 - **Adding a heavy native dep** (e.g. another package). Defeats the "smallest possible" purpose. Keep it tiny.
@@ -72,8 +72,8 @@ node examples/backend-nodejs-wasm/src/index.js
 
 ## Reference
 
-- Port-authoring playbook (the real flow for `ports/*`): `docs/playbooks/new-port.md`
-- Real-package canonical template: `ports/zlib/`
+- Port-authoring playbook (the real flow for library families): `docs/playbooks/new-port.md`
+- Real-package canonical template: `extensions/zlib/`
 - Representative downstream consumers of this example:
   - `examples/mobile-reactnative-cli/`
   - `examples/mobile-reactnative-expo/`

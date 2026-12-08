@@ -89,7 +89,7 @@ test('the real workspace is classified into publishable Linux, macOS and assembl
 });
 
 test('Apple targets build on the macOS runner: iOS packages and macOS Node addon packages alike', () => {
-    const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'ports/x/y', manifest: { scripts: { prepublishOnly } } });
+    const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'extensions/x/y', manifest: { scripts: { prepublishOnly } } });
 
     assert.equal(classifyBuild(lifecycle('crossbind build -p ios')), 'macos');
     assert.equal(classifyBuild(lifecycle('crossbind build -p darwin')), 'macos');
@@ -97,7 +97,7 @@ test('Apple targets build on the macOS runner: iOS packages and macOS Node addon
 });
 
 test('Linux and Windows Node addon packages build in shards of their own in the Linux job', () => {
-    const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'ports/x/y', manifest: { scripts: { prepublishOnly } } });
+    const lifecycle = (prepublishOnly) => ({ manifestPath: 'package.json', path: 'extensions/x/y', manifest: { scripts: { prepublishOnly } } });
 
     assert.equal(classifyBuild(lifecycle('crossbind build -p linux')), 'linux-native');
     assert.equal(classifyBuild(lifecycle('crossbind build -p linuxmusl')), 'linux-native');
@@ -110,14 +110,14 @@ const nodeFamily = (family, { variantVersion, nodeVersion }) => {
     const variants = ['darwin', 'linux', 'linuxmusl', 'win32'].map((platform) => ({
         name: `@crossbind/extension-${family}-${platform}`,
         version: variantVersion,
-        path: `ports/${family}/${platform}`,
+        path: `extensions/${family}/${platform}`,
         manifest: { scripts: { prepublishOnly: `crossbind build -p ${platform}` } },
     }));
     const name = `@crossbind/extension-${family}-standalone-napi`;
     const addon = (platform, arch, os, libc) => ({
         name: `${name}-${platform}-${arch}`,
         version: nodeVersion,
-        path: `ports/${family}/standalone-napi-${platform}-${arch}`,
+        path: `extensions/${family}/standalone-napi-${platform}-${arch}`,
         manifest: {
             os: [os],
             cpu: [arch],
@@ -135,7 +135,7 @@ const nodeFamily = (family, { variantVersion, nodeVersion }) => {
     const bindings = {
         name,
         version: nodeVersion,
-        path: `ports/${family}/standalone-napi`,
+        path: `extensions/${family}/standalone-napi`,
         manifest: {
             optionalDependencies: Object.fromEntries(addons.map((entry) => [entry.name, 'workspace:*'])),
             devDependencies: Object.fromEntries(variants.map((entry) => [entry.name, 'workspace:^'])),
@@ -734,8 +734,8 @@ test('the plan travels between jobs compressed and stays far below the Linux env
     const entry = {
         name: '@crossbind/extension-example-android',
         version: '2.0.0-beta.56',
-        path: 'ports/example/android',
-        manifestPath: 'ports/example/android/package.json',
+        path: 'extensions/example/android',
+        manifestPath: 'extensions/example/android/package.json',
         channel: 'beta',
         npmDistTag: 'beta',
         prerelease: true,

@@ -64,8 +64,8 @@ test('every package the release train publishes takes the version npm serves on 
     const { root, tag } = repositoryOf(t, {
         'core/crossbind': { name: 'crossbind' },
         'extensions/vite': { name: '@crossbind/plugin-vite' },
-        'ports/demo/base': { name: '@crossbind/extension-demo' },
-        'ports/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
+        'extensions/demo/base': { name: '@crossbind/extension-demo' },
+        'extensions/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
         'extensions/dialog': { name: '@crossbind/extension-dialog' },
         'examples/sample': { name: '@crossbind/example-sample', private: true },
     });
@@ -88,8 +88,8 @@ test('every package the release train publishes takes the version npm serves on 
 
     assert.deepEqual([catalog.schemaVersion, catalog.source, catalog.distTag], [2, 'live', 'beta']);
     assert.deepEqual(catalog.packages, [
-        { name: '@crossbind/extension-demo', path: 'ports/demo/base', version: '2.0.0-beta.68', history: 'ports/demo' },
-        { name: '@crossbind/extension-demo-wasm', path: 'ports/demo/wasm', version: '2.0.0-beta.67', history: 'ports/demo' },
+        { name: '@crossbind/extension-demo', path: 'extensions/demo/base', version: '2.0.0-beta.68', history: 'extensions/demo' },
+        { name: '@crossbind/extension-demo-wasm', path: 'extensions/demo/wasm', version: '2.0.0-beta.67', history: 'extensions/demo' },
         { name: '@crossbind/extension-dialog', path: 'extensions/dialog', version: null, history: 'extensions/dialog' },
         { name: '@crossbind/plugin-vite', path: 'extensions/vite', version: '2.0.0-beta.68', history: 'extensions/vite' },
         { name: 'crossbind', path: 'core/crossbind', version: '2.0.0-beta.68', history: 'core/crossbind' },
@@ -139,8 +139,8 @@ test("a package's releases are its tags, newest first, each with the commits tha
     const { root, commit, tag } = repositoryOf(t, {
         'core/crossbind': { name: 'crossbind' },
         'extensions/vite': { name: '@crossbind/plugin-vite' },
-        'ports/demo/base': { name: '@crossbind/extension-demo' },
-        'ports/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
+        'extensions/demo/base': { name: '@crossbind/extension-demo' },
+        'extensions/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
     });
     tag('2.0.0-beta.1', 'crossbind', '@crossbind/plugin-vite', '@crossbind/extension-demo', '@crossbind/extension-demo-wasm');
     const served = commit("feat(crossbind): serve the plugin's pages", { 'extensions/vite/index.js': 'serve' });
@@ -149,8 +149,10 @@ test("a package's releases are its tags, newest first, each with the commits tha
         'extensions/vite/package.json': manifestOf('@crossbind/plugin-vite', '2.0.0-beta.2'),
     });
     tag('2.0.0-beta.2', 'crossbind', '@crossbind/plugin-vite');
-    const linked = commit('fix(port-demo): link it on windows', { 'ports/demo/base/build.mjs': 'link' });
-    commit('chore(release): prepare the beta 3 train', { 'ports/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-beta.3') });
+    const linked = commit('fix(port-demo): link it on windows', { 'extensions/demo/base/build.mjs': 'link' });
+    commit('chore(release): prepare the beta 3 train', {
+        'extensions/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-beta.3'),
+    });
     tag('2.0.0-beta.3', '@crossbind/extension-demo');
 
     const { histories } = await buildPackagesCatalog({ root, distTag: 'beta', registry: registryOf({}) });
@@ -165,7 +167,7 @@ test("a package's releases are its tags, newest first, each with the commits tha
         { version: '2.0.0-beta.1', date: '2026-10-02', packages: ['@crossbind/plugin-vite'], changes: null },
     ]);
     assert.deepEqual(histories['core/crossbind'][0].changes, []);
-    assert.deepEqual(histories['ports/demo'], [
+    assert.deepEqual(histories['extensions/demo'], [
         {
             version: '2.0.0-beta.3',
             date: '2026-10-06',
@@ -176,13 +178,49 @@ test("a package's releases are its tags, newest first, each with the commits tha
     ]);
 });
 
-test("a library's releases tagged under its former @crossbind/port- name are the releases of the package that has the name now", async (t) => {
+test("a library's releases keep the commits that changed ports/<family>, its folder before extensions/<family>", async (t) => {
     const { root, commit, tag } = repositoryOf(t, {
         'ports/demo/base': { name: '@crossbind/extension-demo' },
         'ports/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
     });
+    tag('2.0.0-beta.1', '@crossbind/extension-demo', '@crossbind/extension-demo-wasm');
+    const linked = commit('fix(port-demo): link it on windows', { 'ports/demo/base/build.mjs': 'link' });
+    commit('chore(release): prepare the beta 2 train', { 'ports/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-beta.2') });
+    tag('2.0.0-beta.2', '@crossbind/extension-demo');
+    const moved = commit('refactor(ports): move into extensions', {
+        'ports/demo/base/package.json': null,
+        'ports/demo/base/build.mjs': null,
+        'ports/demo/wasm/package.json': null,
+        'extensions/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-beta.2'),
+        'extensions/demo/base/build.mjs': 'link',
+        'extensions/demo/wasm/package.json': manifestOf('@crossbind/extension-demo-wasm', '2.0.0-beta.1'),
+    });
+    commit('chore(release): prepare the beta 3 train', {
+        'extensions/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-beta.3'),
+        'extensions/demo/wasm/package.json': manifestOf('@crossbind/extension-demo-wasm', '2.0.0-beta.3'),
+    });
+    tag('2.0.0-beta.3', '@crossbind/extension-demo', '@crossbind/extension-demo-wasm');
+
+    const { histories } = await buildPackagesCatalog({ root, distTag: 'beta', registry: registryOf({}) });
+
+    assert.deepEqual(
+        histories['extensions/demo'].map(({ version, changes }) => ({ version, changes: changes?.map(({ commit: hash }) => hash) ?? null })),
+        [
+            { version: '2.0.0-beta.3', changes: [moved] },
+            { version: '2.0.0-beta.2', changes: [linked] },
+            { version: '2.0.0-beta.1', changes: null },
+        ],
+    );
+    assert.equal(histories['ports/demo'], undefined);
+});
+
+test("a library's releases tagged under its former @crossbind/port- name are the releases of the package that has the name now", async (t) => {
+    const { root, commit, tag } = repositoryOf(t, {
+        'extensions/demo/base': { name: '@crossbind/extension-demo' },
+        'extensions/demo/wasm': { name: '@crossbind/extension-demo-wasm' },
+    });
     tag('2.0.0-beta.1', '@crossbind/port-demo', '@crossbind/port-demo-wasm');
-    commit('chore(release): prepare the rc 1 train', { 'ports/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-rc.1') });
+    commit('chore(release): prepare the rc 1 train', { 'extensions/demo/base/package.json': manifestOf('@crossbind/extension-demo', '2.0.0-rc.1') });
     tag('2.0.0-rc.1', '@crossbind/extension-demo', '@crossbind/extension-demo-wasm');
 
     const { histories } = await buildPackagesCatalog({
@@ -192,7 +230,7 @@ test("a library's releases tagged under its former @crossbind/port- name are the
     });
 
     assert.deepEqual(
-        histories['ports/demo'].map(({ version, packages }) => ({ version, packages })),
+        histories['extensions/demo'].map(({ version, packages }) => ({ version, packages })),
         [
             { version: '2.0.0-rc.1', packages: ['@crossbind/extension-demo', '@crossbind/extension-demo-wasm'] },
             { version: '2.0.0-beta.1', packages: ['@crossbind/port-demo', '@crossbind/port-demo-wasm'] },

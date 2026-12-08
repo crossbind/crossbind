@@ -5,6 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TARGET_GROUPS } from './target-groups.mjs';
+import { isFamily } from '../lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // No image copies these, so they cannot change one.
@@ -36,11 +37,13 @@ function toolchainMode(files) {
 }
 
 export function changedDependencyUnits(files, root = ROOT) {
-    const families = [...new Set(files.map((file) => /^ports\/([^/]+)\//.exec(file)?.[1]).filter(Boolean))].sort();
+    const families = [...new Set(files.map((file) => /^extensions\/([^/]+)\//.exec(file)?.[1]).filter(Boolean))]
+        .filter((family) => isFamily(root, family))
+        .sort();
     const groups = (platform) => ({
         include: Object.entries(TARGET_GROUPS[platform])
             .filter(([, targets]) =>
-                families.some((family) => targets.some((target) => fs.existsSync(path.join(root, 'ports', family, target, 'package.json')))),
+                families.some((family) => targets.some((target) => fs.existsSync(path.join(root, 'extensions', family, target, 'package.json')))),
             )
             .map(([group]) => ({ group })),
     });

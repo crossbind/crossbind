@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Layout: ports/<family>/<target>, where target is "base" (the brand package,
+// Layout: extensions/<family>/<target>, where target is "base" (the brand package,
 // @crossbind/extension-<family>) or a platform (wasm, wasi, standalone-wasi, android, ios, darwin, linux, linuxmusl, win32).
+// A family's folder sits among crossbind's other extensions, a package each, and is one by its base package.
 export const BASE = 'base';
 export const PLATFORMS = ['wasm', 'wasi', 'standalone-wasi', 'android', 'ios', 'darwin', 'linux', 'linuxmusl', 'win32'];
 
-export const portsRoot = (root) => path.join(root, 'ports');
-export const familyDir = (root, family) => path.join(portsRoot(root), family);
-export const portDir = (root, family, target = BASE) => path.join(portsRoot(root), family, target);
+export const familiesRoot = (root) => path.join(root, 'extensions');
+export const familyDir = (root, family) => path.join(familiesRoot(root), family);
+export const portDir = (root, family, target = BASE) => path.join(familiesRoot(root), family, target);
 export const portName = (family, target = BASE) => `@crossbind/extension-${family}${target === BASE ? '' : `-${target}`}`;
 // The identifier a family's descriptor function goes by, which a hyphen in its name may not be.
 export const identifierOf = (family) => family.replace(/-([a-z0-9])/g, (_, letter) => letter.toUpperCase());
@@ -25,7 +26,8 @@ const dirsIn = (dir) =>
               .sort()
         : [];
 
-export const listFamilies = (root) => dirsIn(portsRoot(root));
+export const isFamily = (root, name) => fs.existsSync(path.join(familiesRoot(root), name, BASE, 'package.json'));
+export const listFamilies = (root) => dirsIn(familiesRoot(root)).filter((name) => isFamily(root, name));
 
 export const listPorts = (root) =>
     listFamilies(root).flatMap((family) =>

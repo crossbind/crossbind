@@ -76,7 +76,7 @@ export function LicenseNote({ tokens }) {
             {' · '}
             <a href="https://www.gnu.org/software/libiconv/" {...external}>{t('libiconv source')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/gdal`} {...external}>{t('build recipe')}</a>
+            <a href={`${REPO_URL}/tree/main/extensions/gdal`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }

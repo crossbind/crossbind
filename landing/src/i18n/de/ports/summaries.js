@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in German.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in German.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'Client-Bibliothek für HTTP, HTTPS und Dateiübertragung',
     'Streaming XML parser': 'Streaming-XML-Parser',

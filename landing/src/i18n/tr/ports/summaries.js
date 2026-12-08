@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Turkish.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Turkish.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'HTTP, HTTPS ve dosya aktarımı istemci kütüphanesi',
     'Streaming XML parser': 'Akış tabanlı XML ayrıştırıcı',

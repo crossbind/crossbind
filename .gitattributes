@@ -14,4 +14,4 @@ extensions/app/windows/jsign.sh text eol=lf
 .githooks/* text eol=lf
 # git apply matches a recipe patch byte for byte against the upstream source, which a Windows checkout's CRLF would
 # break, and its context lines keep the trailing spaces upstream's lines have.
-ports/*/base/patches/*.patch -text -whitespace
+extensions/*/base/patches/*.patch -text -whitespace

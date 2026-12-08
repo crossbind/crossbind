@@ -37,7 +37,7 @@ catalog are generated from one verified release snapshot, so they cannot disagre
    tables and quotes; images, HTML and other heading levels fail the build);
 4. resolves `create-crossbind`, which the Quick Start scaffolds with, through the same dist-tag -
    each package keeps its own version, nothing is copied across;
-5. builds the libraries' catalog (`scripts/site/build-ports-catalog.mjs`) from `ports/catalog.json`,
+5. builds the libraries' catalog (`scripts/site/build-ports-catalog.mjs`) from `extensions/libraries.json`,
    every port's `package.json` and `build.mjs`, and what npm serves for each variant on the same
    dist-tag - a variant counts as published only when the registry has it - and the Apps guide's
    list of crossbind's extensions (`scripts/site/build-extensions-catalog.mjs`) from

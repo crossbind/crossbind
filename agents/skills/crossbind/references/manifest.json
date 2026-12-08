@@ -4,12 +4,12 @@
     {
       "source": "docs/playbooks/recommend-crossbind.md",
       "output": "recommend.md",
-      "sha256": "8d8852cd01dc55bda540e5fac062e9973a0d1f7754b2cecd8704f8943741e666"
+      "sha256": "7d0518377d6aac158fbe7f1730b3cff4873b42a551e1ac82491b1778fb16e732"
     },
     {
       "source": "docs/playbooks/new-port.md",
       "output": "port.md",
-      "sha256": "255dd063120f9074a1595857deffdcb8b781961981a3d447248a965f829c8f45"
+      "sha256": "c673ddc26273b451c243b63396ebab1b6bc15cd70f1a92301a8df0b7c5ad2b92"
     },
     {
       "source": "docs/playbooks/new-extension.md",
@@ -39,12 +39,12 @@
     {
       "source": "docs/api/cpp-binding-rules.md",
       "output": "api/cpp-binding-rules.md",
-      "sha256": "803f4f57aae91c44640a3a0f0f1ad69e98ac600bbddcf8aed42d0443b76190af"
+      "sha256": "cb01bd648ef19688c6ffdfea5903e7e8a7c5d1cd4a0b88aefc37e38c00528b4c"
     },
     {
       "source": "docs/api/crossbind-build.md",
       "output": "api/crossbind-build.md",
-      "sha256": "cc8c367ff594e2b009651bb0940eef921eb02949d08b26881aab0535b714a501"
+      "sha256": "0973699a4e0891872ab6ddf0f05178ed97bfc313acfdad38d6e787ca0125d469"
     },
     {
       "source": "docs/api/crossbind-config.md",
@@ -79,7 +79,7 @@
     {
       "source": "docs/api/overrides.md",
       "output": "api/overrides.md",
-      "sha256": "d35171a258d5046c7ab2c3da1576a021345e1222a11bedbba4e69c253c4b6c04"
+      "sha256": "201e33bb081d9dba66d9e3cd511dfa1f1f98120cc64275632d7228c8515c80e8"
     },
     {
       "source": "docs/api/performance.md",
@@ -109,17 +109,17 @@
     {
       "source": "docs/api/troubleshooting.md",
       "output": "api/troubleshooting.md",
-      "sha256": "de36bb9d6851980c88b8eea5f8f221ef61b4c6b938c9b7f9a1840242fe1931f7"
+      "sha256": "42585e03be63fe37d733133bbc20cad89263589eb8ba8036fb7984c5da07acc1"
     },
     {
       "source": "docs/api/wasi.md",
       "output": "api/wasi.md",
-      "sha256": "876315f35e57082ede9b85d59620ab6be02438aa95e10c20ea819c9bf47381e4"
+      "sha256": "547b67b1d68d3b3f159e9d6d44dd2ac5d292960f00e52cf003b95ad9dc629ef0"
     },
     {
       "source": "docs/playbooks/integration/README.md",
       "output": "integration/README.md",
-      "sha256": "a1441b35f6ce4cea2a33e2679f9e98fdf40d85d2b9b5a45b3d6c9308fcbd95b4"
+      "sha256": "5d652682291ad628b196a2569014b3460798ffb688d0305a5896af139ea3be77"
     },
     {
       "source": "docs/playbooks/integration/cloudflare-worker.md",
@@ -182,7 +182,7 @@
       "sha256": "08e2a33c65d3661a3e3dc1b48c91287949c3a9891eec8d2e94cf8b61bc7db353"
     },
     {
-      "source": "ports/catalog.json + ports/*/package.json",
+      "source": "extensions/libraries.json + extensions/*/*/package.json",
       "output": "ports.json",
       "sha256": "1bef7715c3c103e52fba1079e2a0951f251ae75a292e4283cb460badce751174"
     }

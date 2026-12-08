@@ -89,5 +89,5 @@ Plus, depending on the area:
 - `docs/ARCHITECTURE.md` — high-level flow + key abstractions.
 - `docs/CODEMAP.md` — concept → file index.
 - `docs/playbooks/bug-fix.md` — fix workflow.
-- `docs/playbooks/new-port.md` — port-authoring workflow (for `ports/`, not this directory).
+- `docs/playbooks/new-port.md` — port-authoring workflow (for the library families in `extensions/`, not this directory).
 - Logger: `src/utils/logger.js` — read this before adding any user-facing output.

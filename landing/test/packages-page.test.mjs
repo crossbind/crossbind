@@ -52,11 +52,13 @@ test('the groups come in the agreed order, each package in the group of its fold
     assert.equal(groupOfPackage('@crossbind/typescript-config'), 'examples');
 });
 
-test('a folder joins a group by its whole name, or by being under one the group ends with a star', () => {
+test("a folder joins a group by its whole name, or by a pattern whose stars each stand for a folder's name or part of it", () => {
     assert.equal(groupOf('core/crossbind'), 'cli');
     assert.equal(groupOf('core/crossbind-next'), null);
     assert.equal(groupOf('core/embind-jsi'), 'bindings');
-    assert.equal(groupOf('ports/gdal/wasm'), 'libraries');
+    assert.equal(groupOf('extensions/gdal/wasm'), 'libraries');
+    assert.equal(groupOf('extensions/vite'), 'extensions');
+    assert.equal(groupOf('extensions/app'), 'apps');
     assert.equal(groupOf('tooling/typescript-config'), 'examples');
 });
 
@@ -103,7 +105,7 @@ test("a library's packages all open the library's page, which holds its releases
         for (const row of library.packages.filter(({ version }) => version)) assert.equal(row.href, page.href, row.name);
         assert.deepEqual(
             page.blocks.filter(({ type }) => type === 'h2').map(({ id }) => id),
-            catalog.histories[`ports/${library.id}`].map(({ version }) => version),
+            catalog.histories[`extensions/${library.id}`].map(({ version }) => version),
         );
     }
 });

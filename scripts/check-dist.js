@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Verifies that every platform-specific package under ports/ has a
+ * Verifies that every platform-specific package of a library family in extensions/ has a
  * `dist/` folder that contains the expected prebuilt libraries.
  *
- * For each `ports/<family>/<platform>` directory the script:
+ * For each `extensions/<family>/<platform>` directory the script:
  *   1. Reads `crossbind.config.js` to determine the library name(s)
  *      (`export.libName`, falling back to `general.name`).
  *   2. Checks the expected prebuilt targets exist:
@@ -29,7 +29,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..');
-const PACKAGES_DIR = path.join(ROOT, 'ports');
+const PACKAGES_DIR = path.join(ROOT, 'extensions');
 
 const QUIET = process.argv.includes('--quiet');
 
@@ -53,7 +53,7 @@ const PLATFORM_LIB_EXT = {
     win32: '.a',
 };
 
-// ports/<family>/<target>: the directory name is the target itself.
+// extensions/<family>/<target>: the directory name is the target itself.
 function detectPlatform(target) {
     return Object.keys(PLATFORM_TARGETS).includes(target) ? target : null;
 }
@@ -78,7 +78,7 @@ async function loadConfigMeta(configPath, platform) {
 function findPlatformPackages() {
     const families = fs
         .readdirSync(PACKAGES_DIR, { withFileTypes: true })
-        .filter((e) => e.isDirectory())
+        .filter((e) => e.isDirectory() && fs.existsSync(path.join(PACKAGES_DIR, e.name, 'base', 'package.json')))
         .map((e) => e.name);
 
     const out = [];

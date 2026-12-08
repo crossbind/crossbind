@@ -44,7 +44,6 @@ const SCAN_ROOTS = [
     'core',
     'tooling',
     'extensions',
-    'ports',
     'examples',
     'e2e',
     'website',

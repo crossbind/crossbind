@@ -34,7 +34,7 @@ export function LicenseNote({ tokens }) {
             {' · '}
             <a href={licenseUrlOf('spatialite')} {...external}>{t('license')}</a>
             {' · '}
-            <a href={`${REPO_URL}/tree/main/ports/spatialite`} {...external}>{t('build recipe')}</a>
+            <a href={`${REPO_URL}/tree/main/extensions/spatialite`} {...external}>{t('build recipe')}</a>
         </span>
     );
 }

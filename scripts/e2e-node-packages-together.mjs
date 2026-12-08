@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the e2e/check.mjs of every standalone Node-API package (ports/<family>/standalone-napi) in one process, as an app that uses
+// Runs the e2e/check.mjs of every standalone Node-API package (extensions/<family>/standalone-napi) in one process, as an app that uses
 // several of them does: each package must keep its own addon, registrations and runtime helpers, and together they
 // must stay under Node's listener limits. Runs after the packages' builds.
 

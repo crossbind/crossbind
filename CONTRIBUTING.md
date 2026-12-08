@@ -45,8 +45,8 @@ Directories carry no brand prefix; the npm name does.
 | `core/crossbind` | `crossbind` |
 | `core/embind-jsi` | `@crossbind/core-embind-jsi` |
 | `extensions/vite` | `@crossbind/extension-vite` |
-| `ports/<lib>/base` | `@crossbind/extension-<lib>` |
-| `ports/<lib>/<target>` | `@crossbind/extension-<lib>-<target>` |
+| `extensions/<lib>/base` | `@crossbind/extension-<lib>` |
+| `extensions/<lib>/<target>` | `@crossbind/extension-<lib>-<target>` |
 
 `base/` is the brand package of a port family; the sibling directories are its platform targets
 (`wasm`, `wasi`, `standalone-wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`). `examples/` holds the

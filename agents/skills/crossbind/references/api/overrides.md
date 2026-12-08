@@ -116,7 +116,7 @@ Point at a custom `CMakeLists.txt` instead of the project default. Rare — cros
 
 ### Layer 4 — `crossbind.build.js` hooks (package authors only)
 
-> These are for `ports/*` authors wrapping an upstream library. Consumer apps don't write `crossbind.build.js`.
+> These are for the authors of the library families in `extensions/`, wrapping an upstream library. Consumer apps don't write `crossbind.build.js`.
 
 #### 10. `getURL: (version) => string`
 

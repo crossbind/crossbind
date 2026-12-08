@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Korean.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Korean.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'HTTP, HTTPS, 파일 전송 클라이언트 라이브러리',
     'Streaming XML parser': '스트리밍 XML 파서',

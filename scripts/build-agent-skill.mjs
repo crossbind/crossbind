@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listFamilies } from './lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REFERENCE_ROOT = path.join(ROOT, 'agents', 'skills', 'crossbind', 'references');
@@ -41,21 +42,18 @@ function documentationSources() {
 }
 
 function portCatalog() {
-    const curated = JSON.parse(read('ports/catalog.json'));
-    const portDirectories = fs.readdirSync(path.join(ROOT, 'ports'), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map((entry) => entry.name)
-        .sort();
+    const curated = JSON.parse(read('extensions/libraries.json'));
+    const portDirectories = listFamilies(ROOT);
     const curatedNames = Object.keys(curated).sort();
     if (JSON.stringify(portDirectories) !== JSON.stringify(curatedNames)) {
         const missing = portDirectories.filter((name) => !curated[name]);
         const stale = curatedNames.filter((name) => !portDirectories.includes(name));
-        throw new Error(`ports/catalog.json mismatch; missing=[${missing.join(', ')}] stale=[${stale.join(', ')}]`);
+        throw new Error(`extensions/libraries.json mismatch; missing=[${missing.join(', ')}] stale=[${stale.join(', ')}]`);
     }
 
     const targets = ['wasm', 'android', 'ios', 'wasi', 'standalone-wasi', 'darwin', 'linux', 'linuxmusl', 'win32'];
     return portDirectories.map((name) => {
-        const familyRoot = path.join(ROOT, 'ports', name);
+        const familyRoot = path.join(ROOT, 'extensions', name);
         const pkg = JSON.parse(fs.readFileSync(path.join(familyRoot, 'base', 'package.json'), 'utf8'));
         const supportedTargets = targets.filter((target) => fs.existsSync(path.join(familyRoot, target, 'package.json')));
         const binManifest = path.join(familyRoot, 'standalone-wasi', 'package.json');
@@ -87,7 +85,7 @@ function desiredFiles() {
     }
     const catalogContent = `${JSON.stringify({ ports: portCatalog() }, null, 2)}\n`;
     desired.set('ports.json', catalogContent);
-    manifest.push({ source: 'ports/catalog.json + ports/*/package.json', output: 'ports.json', sha256: sha256(catalogContent) });
+    manifest.push({ source: 'extensions/libraries.json + extensions/*/*/package.json', output: 'ports.json', sha256: sha256(catalogContent) });
     desired.set('manifest.json', `${JSON.stringify({ generatedBy: 'scripts/build-agent-skill.mjs', references: manifest }, null, 2)}\n`);
     return desired;
 }

@@ -23,7 +23,7 @@ agents/
     └── references/                 generated API/playbook/catalog bundle
 ```
 
-Canonical prose lives in `docs/api/` and `docs/playbooks/`. Port metadata begins at `ports/catalog.json` and the manifests under `ports/<name>/`. Generated references must not be edited by hand.
+Canonical prose lives in `docs/api/` and `docs/playbooks/`. Port metadata begins at `extensions/libraries.json` and the manifests under `extensions/<name>/`. Generated references must not be edited by hand.
 
 ## Develop
 

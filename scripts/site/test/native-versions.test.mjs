@@ -43,8 +43,8 @@ test('expected output written as a function receives the versions, and a list st
 
 test('the site takes the versions the live demos installed and the repository ports for the rest', (t) => {
     const root = tempDir(t);
-    writePackage(path.join(root, 'ports', 'expat', 'base'), { name: '@crossbind/extension-expat', nativeVersion: '2.10.0' });
-    writePackage(path.join(root, 'ports', 'zlib', 'base'), { name: '@crossbind/extension-zlib', nativeVersion: '1.3.2' });
+    writePackage(path.join(root, 'extensions', 'expat', 'base'), { name: '@crossbind/extension-expat', nativeVersion: '2.10.0' });
+    writePackage(path.join(root, 'extensions', 'zlib', 'base'), { name: '@crossbind/extension-zlib', nativeVersion: '1.3.2' });
     const manifest = { demos: [{ id: 'web-vanilla' }, { id: 'lib-expat', nativeVersions: { expat: '2.9.0' } }] };
 
     assert.deepEqual(repoNativeVersions(root), { expat: '2.10.0', zlib: '1.3.2' });

@@ -113,7 +113,7 @@ describe("a library's features", () => {
 test("every library of the repository gives the graph what its call asks of it", async () => {
     const repo = upath.resolve(import.meta.dirname, '../../..');
     const files = [
-        ...fs.readdirSync(upath.join(repo, 'ports')).map((port) => upath.join(repo, 'ports', port, 'base', 'crossbind.extension.js')).filter((file) => fs.existsSync(file)),
+        ...fs.readdirSync(upath.join(repo, 'extensions')).map((port) => upath.join(repo, 'extensions', port, 'base', 'crossbind.extension.js')).filter((file) => fs.existsSync(file)),
         ...['examples/lib-prebuilt-matrix', 'e2e/embind-rust-demo', 'e2e/conformance-rust', 'examples/lib-source', 'examples/lib-cmake']
             .map((dir) => upath.join(repo, dir, 'crossbind.extension.js')),
     ];

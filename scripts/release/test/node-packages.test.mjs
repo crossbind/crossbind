@@ -27,8 +27,8 @@ test('the bridges the node runner generated reach the macOS runner under its own
     // crossbind records physical paths, as process.cwd() reports them.
     const linuxRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-linux-checkout-')));
     const macRoot = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-mac-checkout-')));
-    const state = path.join(linuxRoot, 'ports/zlib/standalone-napi/.crossbind');
-    const header = `${linuxRoot}/ports/zlib/linux/dist/prebuilt/linux-x64-mt-release/include/zlib.h`;
+    const state = path.join(linuxRoot, 'extensions/zlib/standalone-napi/.crossbind');
+    const header = `${linuxRoot}/extensions/zlib/linux/dist/prebuilt/linux-x64-mt-release/include/zlib.h`;
     fs.mkdirSync(path.join(state, 'build/bridge'), { recursive: true });
     fs.mkdirSync(path.join(state, 'build/interface'), { recursive: true });
     fs.writeFileSync(path.join(state, 'cache.json'), JSON.stringify({ hashes: { [header]: 'h' } }));
@@ -37,10 +37,10 @@ test('the bridges the node runner generated reach the macOS runner under its own
     fs.writeFileSync(path.join(state, 'build/interface/zlib.i'), '%include "zlib.h"\n');
     const packed = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-bridges-'));
 
-    packBridgeState({ root: linuxRoot, projectPaths: ['ports/zlib/standalone-napi'], outputDir: packed });
+    packBridgeState({ root: linuxRoot, projectPaths: ['extensions/zlib/standalone-napi'], outputDir: packed });
     restoreBridgeState({ root: macRoot, inputDir: packed });
 
-    const restored = path.join(macRoot, 'ports/zlib/standalone-napi/.crossbind');
+    const restored = path.join(macRoot, 'extensions/zlib/standalone-napi/.crossbind');
     const macHeader = header.replace(linuxRoot, macRoot);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(restored, 'cache.json'), 'utf8')), { hashes: { [macHeader]: 'h' } });
     assert.equal(fs.readFileSync(path.join(restored, 'build/bridge/zlib.i.cpp.source'), 'utf8'), `${macHeader}\n`);
@@ -52,7 +52,7 @@ test('the bridges the node runner generated reach the macOS runner under its own
 test('restoring the bridges keeps every byte that is not the checkout path', () => {
     const linuxRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-linux-checkout-'));
     const macRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-mac-checkout-'));
-    const bridges = path.join(linuxRoot, 'ports/zlib/standalone-napi/.crossbind/build/bridge');
+    const bridges = path.join(linuxRoot, 'extensions/zlib/standalone-napi/.crossbind/build/bridge');
     fs.mkdirSync(bridges, { recursive: true });
     const latin1 = Buffer.concat([Buffer.from('// caf'), Buffer.from([0xe9]), Buffer.from('\n')]);
     fs.writeFileSync(path.join(bridges, 'zlib.i.cpp'), latin1);
@@ -62,10 +62,10 @@ test('restoring the bridges keeps every byte that is not the checkout path', () 
     );
     const packed = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-bridges-'));
 
-    packBridgeState({ root: linuxRoot, projectPaths: ['ports/zlib/standalone-napi'], outputDir: packed });
+    packBridgeState({ root: linuxRoot, projectPaths: ['extensions/zlib/standalone-napi'], outputDir: packed });
     restoreBridgeState({ root: macRoot, inputDir: packed });
 
-    const restored = path.join(macRoot, 'ports/zlib/standalone-napi/.crossbind/build/bridge');
+    const restored = path.join(macRoot, 'extensions/zlib/standalone-napi/.crossbind/build/bridge');
     assert.deepEqual(fs.readFileSync(path.join(restored, 'zlib.i.cpp')), latin1);
     assert.deepEqual(
         fs.readFileSync(path.join(restored, 'zlib.i.cpp.source')),
@@ -77,11 +77,11 @@ test('restoring the bridges keeps every byte that is not the checkout path', () 
 test('a cache key the restore could not move to the new checkout stops it', () => {
     const linuxRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-linux-checkout-'));
     const macRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-mac-checkout-'));
-    const state = path.join(linuxRoot, 'ports/zlib/standalone-napi/.crossbind');
+    const state = path.join(linuxRoot, 'extensions/zlib/standalone-napi/.crossbind');
     fs.mkdirSync(state, { recursive: true });
     fs.writeFileSync(path.join(state, 'cache.json'), JSON.stringify({ hashes: { '/elsewhere/zlib.h': 'h' } }));
     const packed = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-bridges-'));
-    packBridgeState({ root: linuxRoot, projectPaths: ['ports/zlib/standalone-napi'], outputDir: packed });
+    packBridgeState({ root: linuxRoot, projectPaths: ['extensions/zlib/standalone-napi'], outputDir: packed });
 
     assert.throws(() => restoreBridgeState({ root: macRoot, inputDir: packed }), /\/elsewhere\/zlib\.h/);
     for (const dir of [linuxRoot, macRoot, packed]) fs.rmSync(dir, { recursive: true, force: true });
@@ -89,18 +89,18 @@ test('a cache key the restore could not move to the new checkout stops it', () =
 
 test('tells which bridge files a build changed, so a bridge the macOS runner regenerated or dropped is caught', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-bridge-digest-'));
-    const bridges = path.join(root, 'ports/zlib/standalone-napi/.crossbind/build/bridge');
+    const bridges = path.join(root, 'extensions/zlib/standalone-napi/.crossbind/build/bridge');
     fs.mkdirSync(bridges, { recursive: true });
     fs.writeFileSync(path.join(bridges, 'zlib.i.cpp'), 'bridge');
     fs.writeFileSync(path.join(bridges, 'zlib.i.cpp.deps'), 'zconf.i.cpp\n');
-    const before = bridgeStateDigest(root, ['ports/zlib/standalone-napi']);
+    const before = bridgeStateDigest(root, ['extensions/zlib/standalone-napi']);
 
-    assert.deepEqual(changedBridgeState(before, bridgeStateDigest(root, ['ports/zlib/standalone-napi'])), []);
+    assert.deepEqual(changedBridgeState(before, bridgeStateDigest(root, ['extensions/zlib/standalone-napi'])), []);
     fs.writeFileSync(path.join(bridges, 'zlib.i.cpp.deps'), '');
     fs.writeFileSync(path.join(bridges, 'zconf.i.cpp'), 'regenerated');
-    assert.deepEqual(changedBridgeState(before, bridgeStateDigest(root, ['ports/zlib/standalone-napi'])).sort(), [
-        'ports/zlib/standalone-napi/.crossbind/build/bridge/zconf.i.cpp',
-        'ports/zlib/standalone-napi/.crossbind/build/bridge/zlib.i.cpp.deps',
+    assert.deepEqual(changedBridgeState(before, bridgeStateDigest(root, ['extensions/zlib/standalone-napi'])).sort(), [
+        'extensions/zlib/standalone-napi/.crossbind/build/bridge/zconf.i.cpp',
+        'extensions/zlib/standalone-napi/.crossbind/build/bridge/zlib.i.cpp.deps',
     ]);
     fs.rmSync(root, { recursive: true, force: true });
 });
@@ -111,43 +111,43 @@ test('a package the node runner links comes from the dist of the tarball another
     fs.writeFileSync(path.join(work, 'staging/package/dist/prebuilt/linux-x64-mt-release/lib/libz.a'), 'archive');
     fs.writeFileSync(path.join(work, 'staging/package/package.json'), '{}');
     execFileSync('tar', ['-czf', path.join(work, 'port-zlib-linux.tgz'), '-C', path.join(work, 'staging'), 'package']);
-    const stale = path.join(work, 'root/ports/zlib/linux/dist/stale.txt');
+    const stale = path.join(work, 'root/extensions/zlib/linux/dist/stale.txt');
     fs.mkdirSync(path.dirname(stale), { recursive: true });
     fs.writeFileSync(stale, 'old');
 
-    unpackDists({ root: path.join(work, 'root'), tarballs: [{ file: path.join(work, 'port-zlib-linux.tgz'), path: 'ports/zlib/linux' }] });
+    unpackDists({ root: path.join(work, 'root'), tarballs: [{ file: path.join(work, 'port-zlib-linux.tgz'), path: 'extensions/zlib/linux' }] });
 
-    assert.equal(fs.readFileSync(path.join(work, 'root/ports/zlib/linux/dist/prebuilt/linux-x64-mt-release/lib/libz.a'), 'utf8'), 'archive');
+    assert.equal(fs.readFileSync(path.join(work, 'root/extensions/zlib/linux/dist/prebuilt/linux-x64-mt-release/lib/libz.a'), 'utf8'), 'archive');
     assert.equal(fs.existsSync(stale), false);
     fs.rmSync(work, { recursive: true, force: true });
 });
 
 const workspace = {
     '@crossbind/extension-zlib-standalone-napi': {
-        path: 'ports/zlib/standalone-napi',
+        path: 'extensions/zlib/standalone-napi',
         buildKind: 'node',
         runtimeLocalDependencies: ['@crossbind/extension-zlib-standalone-napi-linux-x64'],
     },
     '@crossbind/extension-zlib-standalone-napi-linux-x64': {
-        path: 'ports/zlib/standalone-napi-linux-x64',
+        path: 'extensions/zlib/standalone-napi-linux-x64',
         buildKind: 'node',
         runtimeLocalDependencies: [],
     },
     '@crossbind/extension-geos-standalone-napi': {
-        path: 'ports/geos/standalone-napi',
+        path: 'extensions/geos/standalone-napi',
         buildKind: 'node',
         runtimeLocalDependencies: ['@crossbind/extension-geos-standalone-napi-darwin-arm64'],
     },
     '@crossbind/extension-geos-standalone-napi-darwin-arm64': {
-        path: 'ports/geos/standalone-napi-darwin-arm64',
+        path: 'extensions/geos/standalone-napi-darwin-arm64',
         buildKind: 'node-macos',
         runtimeLocalDependencies: [],
     },
     '@crossbind/example-lib-prebuilt-matrix': { path: 'examples/lib-prebuilt-matrix', buildKind: 'multi-platform', runtimeLocalDependencies: [] },
-    '@crossbind/extension-zlib-linux': { path: 'ports/zlib/linux', buildKind: 'linux-native' },
-    '@crossbind/extension-zlib-darwin': { path: 'ports/zlib/darwin', buildKind: 'macos' },
-    '@crossbind/extension-zlib-win32': { path: 'ports/zlib/win32', buildKind: 'win32-native' },
-    '@crossbind/extension-zlib-wasm': { path: 'ports/zlib/wasm', buildKind: 'wasm' },
+    '@crossbind/extension-zlib-linux': { path: 'extensions/zlib/linux', buildKind: 'linux-native' },
+    '@crossbind/extension-zlib-darwin': { path: 'extensions/zlib/darwin', buildKind: 'macos' },
+    '@crossbind/extension-zlib-win32': { path: 'extensions/zlib/win32', buildKind: 'win32-native' },
+    '@crossbind/extension-zlib-wasm': { path: 'extensions/zlib/wasm', buildKind: 'wasm' },
 };
 const pathOf = (name) => workspace[name]?.path;
 
@@ -157,14 +157,14 @@ function prebuilt(root, packagePath, ...targets) {
 
 test('names the platforms a family needs that no package it links brought a dist for', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-missing-dists-'));
-    fs.mkdirSync(path.join(root, 'ports/zlib/standalone-napi'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'extensions/zlib/standalone-napi'), { recursive: true });
     fs.writeFileSync(
-        path.join(root, 'ports/zlib/standalone-napi/package.json'),
+        path.join(root, 'extensions/zlib/standalone-napi/package.json'),
         JSON.stringify({ devDependencies: { '@crossbind/extension-zlib-linux': '*', '@crossbind/extension-zlib-win32': '*', crossbind: '*' } }),
     );
-    prebuilt(root, 'ports/zlib/linux', 'linux-x64-mt-release', 'linux-arm64-mt-release');
+    prebuilt(root, 'extensions/zlib/linux', 'linux-x64-mt-release', 'linux-arm64-mt-release');
 
-    assert.deepEqual(missingDists(root, ['ports/zlib/standalone-napi'], ['linux', 'win32'], pathOf), ['ports/zlib/standalone-napi: win32']);
+    assert.deepEqual(missingDists(root, ['extensions/zlib/standalone-napi'], ['linux', 'win32'], pathOf), ['extensions/zlib/standalone-napi: win32']);
     fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -203,8 +203,8 @@ test('picks the tarballs of the platform packages a runner links, from every bui
     ];
 
     assert.deepEqual(variantTarballs(inputs, workspace, ['linux', 'win32']), [
-        { file: path.join('/in/linux-native', 'tarballs', 'zlib-linux.tgz'), path: 'ports/zlib/linux' },
-        { file: path.join('/in/win32-native', 'tarballs', 'zlib-win32.tgz'), path: 'ports/zlib/win32' },
+        { file: path.join('/in/linux-native', 'tarballs', 'zlib-linux.tgz'), path: 'extensions/zlib/linux' },
+        { file: path.join('/in/win32-native', 'tarballs', 'zlib-win32.tgz'), path: 'extensions/zlib/win32' },
     ]);
 });
 
@@ -360,8 +360,8 @@ test('differentBridges names every bridge or interface of the macOS projects tha
         }
         return dir;
     };
-    const darwin = 'ports/zlib/standalone-napi/darwin-arm64/.crossbind/build';
-    const linuxOnly = 'ports/zlib/standalone-napi/linux-x64/.crossbind/build';
+    const darwin = 'extensions/zlib/standalone-napi/darwin-arm64/.crossbind/build';
+    const linuxOnly = 'extensions/zlib/standalone-napi/linux-x64/.crossbind/build';
     const linux = made({
         [`${darwin}/interface/zlib.h.i`]: 'interface',
         [`${darwin}/bridge/zlib.h.i.cpp`]: 'bridge',
@@ -377,7 +377,7 @@ test('differentBridges names every bridge or interface of the macOS projects tha
         [`${darwin}/bridge/swigview.txt`]: 'not a bridge',
         [`${darwin.replace('/build', '')}/cache.json`]: '{"root":"/Users/runner"}',
     });
-    const projects = ['ports/zlib/standalone-napi/darwin-arm64'];
+    const projects = ['extensions/zlib/standalone-napi/darwin-arm64'];
     assert.deepEqual(differentBridges(linux, macos, projects), [`${darwin}/bridge/gone.h.i.cpp`, `${darwin}/bridge/zlib.h.i.cpp.exports.json`]);
     assert.deepEqual(differentBridges(linux, linux, projects), []);
     // A project the macOS job made no bridge for at all is caught too.

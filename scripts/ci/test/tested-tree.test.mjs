@@ -119,7 +119,7 @@ test('a merge that changes what is compiled runs in full where the workflow writ
         'e2e/conformance/native/shapes.h',
         'extensions/app/cpp/CMakeLists.txt',
         'core/crossbind/src/assets/cmake/ios.toolchain.cmake',
-        'ports/gdal/base/crossbind.build.js',
+        'extensions/gdal/base/crossbind.build.js',
         'core/crossbind/src/actions/run.js',
         'core/crossbind/src/utils/linuxToolchain.js',
     ];

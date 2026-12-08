@@ -48,7 +48,7 @@ const ANNOTATIONS = {
     'clear:ports': 'packages cache + dist',
     'clear:ports:android': 'packages cache + android-only dist',
     clear: 'All clear: cache + dist + pack',
-    'pack:list': 'List existing .tgz files under ports/',
+    'pack:list': 'List existing .tgz files under extensions/',
 
     // ci
     'ci:linux:build:port': 'CI linux: build the zlib package as a smoke test',
@@ -104,7 +104,7 @@ const ANNOTATIONS = {
     check: 'check:dist + dependency/native checks + agent-surface checks (CI-suitable)',
 
     // self
-    'scaffold:port': 'Generate a new in-repository ports/<name> family skeleton',
+    'scaffold:port': 'Generate a new in-repository extensions/<name> family skeleton',
     help: 'This command — list all pnpm scripts grouped by area',
 };
 

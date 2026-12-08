@@ -32,7 +32,7 @@ function changedFiles() {
 const PORT_CATALOG_FILES = ['agents/skills/crossbind/references/ports.json', 'agents/skills/crossbind/references/manifest.json'];
 
 export function dependencyPathAllowed(proposal, file) {
-    if (proposal.kind === 'native') return file.startsWith(`ports/${proposal.unit}/`) || PORT_CATALOG_FILES.includes(file);
+    if (proposal.kind === 'native') return file.startsWith(`extensions/${proposal.unit}/`) || PORT_CATALOG_FILES.includes(file);
     switch (proposal.component) {
         case 'node':
             return (

@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Chinese (China).
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Chinese (China).
 export default {
     'HTTP, HTTPS and file-transfer client library': 'HTTP、HTTPS 和文件传输客户端库',
     'Streaming XML parser': '流式 XML 解析器',

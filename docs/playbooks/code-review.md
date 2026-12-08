@@ -14,13 +14,13 @@ Run these before any code-specific review:
 - [ ] `.gitignore` not weakened to allow build artifacts (`.crossbind/`, `dist/`, `*.xcframework`).
 - [ ] LICENSE file untouched (unless intentional).
 
-## Port PRs (new `ports/*` family or upstream-version bump)
+## Port PRs (a new library family in `extensions/` or an upstream-version bump)
 
-For PRs touching `ports/`:
+For PRs touching a library family in `extensions/`:
 
 ### Structure
 
-- [ ] The family uses `ports/<name>/{base,wasm,android,ios,darwin,linux,linuxmusl,win32,wasi}`; add `standalone-wasi/` only when an upstream CLI is published.
+- [ ] The family uses `extensions/<name>/{base,wasm,android,ios,darwin,linux,linuxmusl,win32,wasi}`; add `standalone-wasi/` only when an upstream CLI is published.
 - [ ] `base/` contains `package.json`, `build.mjs`, `mergeConfig.mjs`, `README.md` and `.npmignore`.
 - [ ] Each platform variant has `package.json`, `crossbind.config.js`, `crossbind.build.js`, `README.md`, upstream `LICENSE` and `.npmignore`.
 - [ ] The iOS variant has any required `crossbind-extension-<name>.podspec`, including `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` when its prebuilt slices require that exclusion.

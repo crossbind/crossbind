@@ -2,7 +2,7 @@
 
 # `crossbind.build.js` — Package-author Build Hooks
 
-> **For port authors only.** Apps never write this file. Each platform variant has one at `ports/<name>/<platform>/crossbind.build.js`, which imports or extends the shared recipe in `ports/<name>/base/build.mjs`.
+> **For port authors only.** Apps never write this file. Each platform variant has one at `extensions/<name>/<platform>/crossbind.build.js`, which imports or extends the shared recipe in `extensions/<name>/base/build.mjs`.
 
 `crossbind.build.js` describes how to fetch and build the upstream library the package wraps. The build merges its exports into `config.build` of the `crossbind.config.js` beside it.
 
@@ -34,7 +34,7 @@ export default {
   buildType: 'cmake',
     // 'cmake'     — default; the CLI runs cmake configure + build.
     // 'configure' — runs `./configure && make` for autotools projects.
-    //               See ports/openssl-* for the canonical example.
+    //               See extensions/openssl/ for the canonical example.
 
   configureProgram: './configure',
     // 'configure' only: explicit configure entrypoint. Defaults to
@@ -52,7 +52,7 @@ export default {
     // npm command shims, .npmignore, crossbind-bin.json and the multicall
     // multitool from it, and stamps crossbind.provenance + the compound license
     // field into package.json. Full schema and rules ("Bin & License
-    // Contract"): ports/README.md.
+    // Contract"): extensions/README.md.
 
   bundled: { wasi: [{ name: 'libpng', version: '1.6.43', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'] }] },
     // Third-party copies the upstream compiles INTO the artifact, per
@@ -186,7 +186,7 @@ For each platform package (`-wasm`, `-android`, `-ios` and the rest), the build:
 ## Example: zlib (canonical small example)
 
 ```js
-// ports/zlib/wasm/crossbind.build.js
+// extensions/zlib/wasm/crossbind.build.js
 export default {
   getURL: (version) => `https://github.com/madler/zlib/releases/download/v${version}/zlib-${version}.tar.gz`,
   buildType: 'cmake',
@@ -244,6 +244,6 @@ Start with the simplest hook that works: most packages need only `getURL`, `buil
 ## See also
 
 - [`crossbind-config.md`](./crossbind-config.md) — sibling config file. The CLI merges this file's exports into `config.build`.
-- `docs/playbooks/new-port.md` — full walkthrough of authoring a new `ports/*` family.
+- `docs/playbooks/new-port.md` — full walkthrough of authoring a new library family in `extensions/`.
 - ADR-0002 — pnpm topological build order driven by `dependencies` in `package.json` (NOT here).
-- Canonical examples: `ports/zlib/` (smallest), `ports/openssl/` (autotools), `ports/gdal/` (largest aggregator).
+- Canonical examples: `extensions/zlib/` (smallest), `extensions/openssl/` (autotools), `extensions/gdal/` (largest aggregator).

@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Vietnamese.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Vietnamese.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'Thư viện client HTTP, HTTPS và truyền file',
     'Streaming XML parser': 'Parser XML dạng streaming',

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execCommandSync } from '../lib/command.mjs';
 import { assertSafeId } from './dependency-lib.mjs';
 import { TARGET_GROUPS } from './target-groups.mjs';
-import { familyOfName, isPortName } from '../lib/ports.js';
+import { familyDir, familyOfName, isPortName, listFamilies } from '../lib/ports.js';
 
 const ROOT = path.resolve(process.env.CROSSBIND_DEPENDENCY_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'));
 
@@ -24,10 +24,8 @@ function packageHasScript(directory, script) {
 
 function nativeWorkspacePackages(root) {
     const packages = new Map();
-    const portsRoot = path.join(root, 'ports');
-    for (const family of fs.readdirSync(portsRoot, { withFileTypes: true })) {
-        if (!family.isDirectory()) continue;
-        const familyRoot = path.join(portsRoot, family.name);
+    for (const family of listFamilies(root)) {
+        const familyRoot = familyDir(root, family);
         for (const target of fs.readdirSync(familyRoot, { withFileTypes: true })) {
             if (!target.isDirectory()) continue;
             const directory = path.join(familyRoot, target.name);
@@ -43,7 +41,7 @@ function nativeWorkspacePackages(root) {
 
 export function nativeDependencyBuildOrder(packageName, packages) {
     const order = [];
-    // A dependency on another extension of crossbind's, as cpp, is no package of ports/.
+    // A dependency on another extension of crossbind's, as cpp, is no package of a family.
     const families = [...new Set([...packages.keys()].map(familyOfName))];
     const visiting = new Set();
     const visited = new Set();
@@ -58,7 +56,7 @@ export function nativeDependencyBuildOrder(packageName, packages) {
             for (const [dependency, range] of Object.entries(entry.manifest[field] ?? {})) {
                 if (packages.has(dependency)) visit(dependency);
                 else if (String(range).startsWith('workspace:') && isPortName(dependency, families)) {
-                    throw new Error(`${name}: workspace dependency ${dependency} is missing from ports/.`);
+                    throw new Error(`${name}: workspace dependency ${dependency} is missing from extensions/.`);
                 }
             }
         }
@@ -84,7 +82,7 @@ export function nativeValidationSteps(families, targets, root = ROOT) {
     const steps = [];
     for (const target of targets) {
         for (const family of families) {
-            const directory = path.join(root, 'ports', family, target);
+            const directory = path.join(root, 'extensions', family, target);
             const manifestPath = path.join(directory, 'package.json');
             if (!fs.existsSync(manifestPath)) continue;
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -110,7 +108,7 @@ export function nativeValidationSteps(families, targets, root = ROOT) {
 export function validateNativeTargets(families, targets, root = ROOT) {
     for (const family of families) {
         assertSafeId(family, 'native family');
-        if (!fs.existsSync(path.join(root, 'ports', family))) throw new Error(`${family}: native family does not exist.`);
+        if (!fs.existsSync(familyDir(root, family))) throw new Error(`${family}: native family does not exist.`);
     }
     const broken = new Set();
     const failed = [];
