@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-expat-standalone-wasi",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "2.11.0",
     "description": "The xmlwf well-formedness checker prebuilt as a WASI command component.",
     "homepage": "https://crossbind.dev/extensions/expat/",

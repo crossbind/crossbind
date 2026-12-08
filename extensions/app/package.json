@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-app",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "description": "crossbind extension: the app host, which makes a project an app on macOS, Linux, Windows, iOS and Android.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/app#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

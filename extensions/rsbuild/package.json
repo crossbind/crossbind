@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-rsbuild",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "description": "crossbind extension: crossbind() in Rsbuild's plugin list, its dev server's middleware and headers included.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/rsbuild#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

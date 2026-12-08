@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-cargo",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "description": "crossbind extension: crates from crates.io, which a project's Rust uses and imports with the cargo: prefix.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/cargo#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

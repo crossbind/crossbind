@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-lerc-standalone-napi-linuxmusl-x64",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "4.3.0",
     "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",

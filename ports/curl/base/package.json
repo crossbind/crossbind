@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-curl",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "8.23.0",
     "description": "This package provides a CURL library compiled with crossbind, enabling seamless usage of CURL functionalities in JavaScript, WebAssembly and React Native projects. Client-side URL transfers for web and mobile applications.",
     "homepage": "https://crossbind.dev/extensions/curl/",

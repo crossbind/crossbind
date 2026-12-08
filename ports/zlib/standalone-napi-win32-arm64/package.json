@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-zlib-standalone-napi-win32-arm64",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "1.4",
     "homepage": "https://crossbind.dev/extensions/zlib/",
     "repository": "https://github.com/crossbind/crossbind.git",

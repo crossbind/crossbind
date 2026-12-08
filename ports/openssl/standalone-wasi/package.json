@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-openssl-standalone-wasi",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "4.1.1",
     "description": "The openssl CLI prebuilt as a WASI (wasm32-wasip3) command component.",
     "homepage": "https://crossbind.dev/extensions/openssl/",

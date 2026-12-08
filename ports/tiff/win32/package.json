@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-tiff-win32",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "4.7.2",
     "description": "Windows build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/extension-tiff.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
