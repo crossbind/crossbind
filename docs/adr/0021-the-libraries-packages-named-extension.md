@@ -29,8 +29,9 @@ Every package of a library takes the prefix of crossbind's other extensions, `@c
   architecture, and `@crossbind/extension-gdal-standalone-wasi`.
 - **Its iOS pod**, `crossbind-extension-gdal`.
 
-The repository keeps "port" for the recipe a contributor writes: `ports/<family>`, `scaffold:port`, `build:ports`. A
-script or workflow selects a library's packages by that folder, or by the families in it, since crossbind's other
+The repository keeps "port" for the recipe a contributor writes: `scaffold:port`, `build:ports`. A family's folder is
+`extensions/<family>`, beside crossbind's other extensions, and is one by its `base/` package; it was `ports/<family>`
+until 9 Dec 2026. A script or workflow selects a library's packages by the families there, since crossbind's other
 extensions share the prefix. What the betas published keeps its former name: `/packages/` counts a library's tags
 under the former name as releases of the package that has the name now.
 

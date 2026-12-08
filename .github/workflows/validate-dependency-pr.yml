@@ -7,7 +7,20 @@ on:
         paths:
             - .nvmrc
             - tooling/docker/**
-            - ports/**
+            - extensions/libraries.json
+            - extensions/*/base/**
+            - extensions/*/wasm/**
+            - extensions/*/wasi/**
+            - extensions/*/android/**
+            - extensions/*/ios/**
+            - extensions/*/darwin/**
+            - extensions/*/linux/**
+            - extensions/*/linuxmusl/**
+            - extensions/*/win32/**
+            - extensions/*/standalone-*/**
+            - '!extensions/app/android/**'
+            - '!extensions/react-native/android/**'
+            - '!extensions/react-native-ios/ios/**'
             - core/crossbind/src/actions/run.js
             - core/crossbind/src/utils/linuxToolchain.js
             - core/crossbind/src/utils/windowsToolchain.js

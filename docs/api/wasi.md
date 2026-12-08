@@ -164,7 +164,7 @@ for multicall entries, one multitool binary that carries every tool (gdal packs 
 The rules, schemas and enforcement behind these packages (bin map,
 derived NOTICE/SBOM, `crossbind.provenance`, the derived compound `license`
 field) live in the Bin & License Contract:
-[`ports/README.md`](../../ports/README.md).
+[`extensions/README.md`](../../extensions/README.md).
 `crossbind licenses --notices --sbom --platform wasi` regenerates the
 third-party notices and the CycloneDX SBOM next to each prebuilt.
 

@@ -56,7 +56,7 @@ Did you change anything inside plugins/ ?
 │
 └─ NO ↓
 
-Did you change a single ports/<X> family?
+Did you change a single library family, extensions/<X>?
 │
 ├─ YES → pnpm --filter='@crossbind/extension-<name>*' run build
 │         Plus: pnpm run check:dist (confirm artifacts exist).

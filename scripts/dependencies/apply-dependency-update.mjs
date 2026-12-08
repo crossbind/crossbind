@@ -53,7 +53,7 @@ function walkPackageJsons(directory) {
 
 function applyNative(proposal) {
     const family = assertSafeId(proposal.unit, 'native family');
-    const root = path.join(ROOT, 'ports', family);
+    const root = path.join(ROOT, 'extensions', family);
     if (!fs.existsSync(root)) throw new Error(`${family}: native family does not exist.`);
     let packages = 0;
     for (const packagePath of walkPackageJsons(root)) {

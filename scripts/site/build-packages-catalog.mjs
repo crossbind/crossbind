@@ -23,8 +23,11 @@ const FORMER_LIBRARY_PREFIX = '@crossbind/port-';
 const currentNameOf = (name) => (name.startsWith(FORMER_LIBRARY_PREFIX) ? `@crossbind/extension-${name.slice(FORMER_LIBRARY_PREFIX.length)}` : name);
 const FETCH_HINT = 'fetch its history and tags (fetch-depth: 0 in CI, git fetch --unshallow --tags here)';
 
-// A library's packages share the history of ports/<family>; every other package has its own folder's.
-const historyFolderOf = (folder) => (folder.startsWith('ports/') ? folder.split('/').slice(0, 2).join('/') : folder);
+// A library's packages share the history of extensions/<family>, which was ports/<family> before 9 Dec 2026; every
+// other package has its own folder's.
+const isLibraryPackage = (folder) => folder.startsWith('extensions/') && folder.split('/').length === 3;
+const historyFolderOf = (folder) => (isLibraryPackage(folder) ? folder.split('/').slice(0, 2).join('/') : folder);
+const formerFoldersOf = (folder, members) => (members.some(({ path: each }) => isLibraryPackage(each)) ? [`ports/${folder.split('/')[1]}`] : []);
 
 const gitIn =
     (root) =>
@@ -65,7 +68,7 @@ function shallowBoundaryOf(root, git) {
 }
 
 // One folder's releases, newest first, in the order they were tagged; the oldest has no release before it to compare with.
-function releasesOf(folder, tags, changesBetween) {
+function releasesOf(places, tags, changesBetween) {
     const versions = [...new Set(tags.toSorted((left, right) => left.time - right.time).map(({ version }) => version))];
     return versions
         .map((version, index) => {
@@ -75,7 +78,7 @@ function releasesOf(folder, tags, changesBetween) {
                 version,
                 date: tagged[0].date,
                 packages: tagged.map(({ published }) => published).sort((left, right) => left.localeCompare(right, 'en')),
-                changes: before ? changesBetween(before.commit, tagged[0].commit, folder) : null,
+                changes: before ? changesBetween(before.commit, tagged[0].commit, places) : null,
             };
         })
         .reverse();
@@ -84,7 +87,7 @@ function releasesOf(folder, tags, changesBetween) {
 function readHistories(root, git, candidates, tags) {
     const boundary = shallowBoundaryOf(root, git);
     const logs = new Map();
-    const changesBetween = (from, to, folder) => {
+    const changesBetween = (from, to, places) => {
         const range = `${from}..${to}`;
         if (!logs.has(range)) {
             const entries = readLog(git, range);
@@ -95,7 +98,7 @@ function readHistories(root, git, candidates, tags) {
         }
         return logs
             .get(range)
-            .filter(({ subject, files }) => !TRAIN_COMMIT.test(subject) && files.some((file) => file.startsWith(`${folder}/`)))
+            .filter(({ subject, files }) => !TRAIN_COMMIT.test(subject) && files.some((file) => places.some((place) => file.startsWith(`${place}/`))))
             .map(({ commit, subject }) => ({ commit: commit.slice(0, COMMIT_LENGTH), subject }));
     };
     const folders = Map.groupBy(candidates, ({ path: folder }) => historyFolderOf(folder));
@@ -105,7 +108,7 @@ function readHistories(root, git, candidates, tags) {
             return [
                 folder,
                 releasesOf(
-                    folder,
+                    [folder, ...formerFoldersOf(folder, members)],
                     tags.filter(({ name }) => names.has(name)),
                     changesBetween,
                 ),

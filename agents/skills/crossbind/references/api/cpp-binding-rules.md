@@ -299,12 +299,12 @@ class CleanWrapper {
 
 crossbind binds `CleanWrapper`; the raw type stays internal.
 
-### B. Lib-side wrapper (when authoring a `ports/*`)
+### B. Lib-side wrapper (when authoring a library family in `extensions/`)
 
 If you're writing a reusable `@crossbind/extension-X`, put the wrapper inside the package's source folder so all consumers benefit:
 
 ```
-ports/mylib/
+extensions/mylib/
 └── wasm/
     └── src/native/
         └── wrapper.h        # exposed binding API

@@ -34,7 +34,7 @@ There is no crossbind-specific background server or tool protocol. The coding ag
 
 - `docs/api/` — runtime and build configuration
 - `docs/playbooks/` — integration and author workflows
-- `ports/catalog.json` plus port manifests — catalog facts
+- `extensions/libraries.json` plus port manifests — catalog facts
 - `agents/skills/crossbind/SKILL.md` — routing and safety behavior
 - `agents/contributor-context.md` — instructions for work inside this repository
 

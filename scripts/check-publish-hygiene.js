@@ -19,18 +19,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execCommand } from './lib/command.mjs';
-import { portsRoot } from './lib/ports.js';
+import { familiesRoot, listFamilies } from './lib/ports.js';
 import { DOCKER_BASE } from '../core/crossbind/src/utils/replaceBasePathForDocker.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PACKAGES_DIR = portsRoot(ROOT);
+const PACKAGES_DIR = familiesRoot(ROOT);
 const BUILD_METADATA = /^dist\/prebuilt\/.+(\.pc|\.cmake|\.la|\/bin\/[^/]+-config)$/;
 const BUILD_PATHS = [DOCKER_BASE, ROOT];
 
 const packageDirs = [];
-for (const family of fs.readdirSync(PACKAGES_DIR)) {
+for (const family of listFamilies(ROOT)) {
     const familyDir = path.join(PACKAGES_DIR, family);
-    if (!fs.statSync(familyDir).isDirectory()) continue;
     for (const pkg of fs.readdirSync(familyDir)) {
         const pkgDir = path.join(familyDir, pkg);
         if (fs.existsSync(path.join(pkgDir, 'package.json'))) packageDirs.push(pkgDir);

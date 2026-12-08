@@ -78,7 +78,7 @@ export function stageNodeOutputs({ packageRoot, stagingRoot, withEntry }) {
 
 // inputs: the build manifests other runners wrote, each with the directory its tarballs/ is in.
 export function variantTarballs(inputs, workspace, platforms) {
-    const isVariant = new RegExp(`^ports/[^/]+/(${platforms.join('|')})$`);
+    const isVariant = new RegExp(`^extensions/[^/]+/(${platforms.join('|')})$`);
     return inputs.flatMap(({ directory, artifacts }) =>
         artifacts
             .filter((artifact) => isVariant.test(workspace[artifact.package]?.path ?? ''))

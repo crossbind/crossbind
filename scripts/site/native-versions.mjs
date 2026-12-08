@@ -29,12 +29,12 @@ export function readNativeVersions(project) {
 }
 
 export function repoNativeVersions(root = REPOSITORY_ROOT) {
-    const ports = path.join(root, 'ports');
-    if (!fs.existsSync(ports)) return {};
+    const families = path.join(root, 'extensions');
+    if (!fs.existsSync(families)) return {};
     return Object.fromEntries(
         fs
-            .readdirSync(ports)
-            .map((family) => path.join(ports, family, 'base', 'package.json'))
+            .readdirSync(families)
+            .map((family) => path.join(families, family, 'base', 'package.json'))
             .filter((file) => fs.existsSync(file))
             .map(readJson)
             .filter((manifest) => manifest.name?.startsWith(PORT_PREFIX) && manifest.nativeVersion)

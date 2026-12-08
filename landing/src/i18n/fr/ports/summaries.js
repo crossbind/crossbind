@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in French.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in French.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'Client HTTP, HTTPS et de transfert de fichiers',
     'Streaming XML parser': 'Analyseur XML en flux',

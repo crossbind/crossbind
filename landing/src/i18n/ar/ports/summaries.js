@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Arabic.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Arabic.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'مكتبة عميل لبروتوكولات HTTP و HTTPS ونقل الملفات',
     'Streaming XML parser': 'محلل XML متدفق',

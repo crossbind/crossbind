@@ -21,7 +21,6 @@ on:
             - core/**/package.json
             - tooling/**/package.json
             - extensions/**/package.json
-            - ports/**/package.json
             - examples/**/package.json
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/utils/androidToolchain.js
@@ -51,7 +50,6 @@ on:
             - core/**/package.json
             - tooling/**/package.json
             - extensions/**/package.json
-            - ports/**/package.json
             - examples/**/package.json
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/utils/androidToolchain.js

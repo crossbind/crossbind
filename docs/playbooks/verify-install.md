@@ -44,4 +44,4 @@ The check verifies the single-skill shape, generated reference hashes, port cata
 - Skill not discovered: reinstall without `--global` for a project-local copy and restart the client.
 - References missing: update the installed skill; do not hand-create reference files.
 - Framework confidence low: inspect the package manifest and config files, then confirm the ambiguous choice with the user.
-- Catalog mismatch in this repo: update `ports/catalog.json` and run `pnpm build:agents`.
+- Catalog mismatch in this repo: update `extensions/libraries.json` and run `pnpm build:agents`.

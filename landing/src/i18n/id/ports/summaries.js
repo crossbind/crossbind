@@ -1,4 +1,4 @@
-// What each library is, in one line (ports/catalog.json, through generated/ports-catalog.js), in Indonesian.
+// What each library is, in one line (extensions/libraries.json, through generated/ports-catalog.js), in Indonesian.
 export default {
     'HTTP, HTTPS and file-transfer client library': 'Pustaka klien HTTP, HTTPS, dan transfer file',
     'Streaming XML parser': 'Parser XML streaming',

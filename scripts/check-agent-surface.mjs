@@ -57,7 +57,7 @@ if (JSON.stringify(skillRoots) !== JSON.stringify(['crossbind'])) {
 const currentSurface = [
     'agents',
     'docs',
-    'ports',
+    'extensions',
     'CONTRIBUTING.md',
     'README.md',
     'core/crossbind/README.md',
@@ -69,7 +69,7 @@ const currentSurface = [
 ];
 // Architecture decision records keep the superseded MCP wording on purpose; research notes are untracked.
 const excludedDirectories = new Set(['docs/adr', 'docs/research']);
-// Dependency trees and build output are not authored surfaces; ports/ carries thousands of both.
+// Dependency trees and build output are not authored surfaces; extensions/ carries thousands of both.
 const excludedDirectoryNames = new Set(['node_modules', 'dist', '.crossbind']);
 const forbiddenContent = /@crossbind\/mcp|mcpServers|crossbind_(?:recommend|list_ports|detect_framework|get_api_reference|scaffold_port|build_port|check_native_versions|doctor|cloud_build_port)|9 MCP tools/i;
 const removedDocumentationRoutes = /crossbind\.dev\/docs\/agent|crossbind\.dev\/llms/i;
@@ -104,7 +104,7 @@ const context = fs.existsSync(path.join(ROOT, 'AGENTS.md')) ? fs.readFileSync(pa
 for (const heading of ['## What crossbind is', '## Repository map', '## Validation matrix', '## Repository safety']) {
     if (!context.includes(heading)) failures.push(`AGENTS.md missing ${heading}`);
 }
-for (const repositoryTerm of ['ports/<name>/base', '@crossbind/example-*', '@crossbind/e2e-*', '`tooling/`']) {
+for (const repositoryTerm of ['extensions/<name>/base', '@crossbind/example-*', '@crossbind/e2e-*', '`tooling/`']) {
     if (!context.includes(repositoryTerm)) failures.push(`AGENTS.md missing current repository term: ${repositoryTerm}`);
 }
 

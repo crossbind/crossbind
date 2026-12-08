@@ -19,7 +19,7 @@ const COMPILER_INPUTS = [
     /\.(c|cc|cpp|cxx|h|hh|hpp|hxx|inl|ipp|m|mm|i|swg)$/,
     /(^|\/)CMakeLists\.txt$/,
     /\.cmake$/,
-    /^ports\//,
+    /^extensions\/[^/]+\/(base|wasm|wasi|android|ios|darwin|linux|linuxmusl|win32|standalone-[^/]+)\//,
     /^core\/crossbind\/src\/actions\/(run|createLib|buildLib|buildApp|buildNode|getCmakeParameters|createInterface)\.js$/,
     /^core\/crossbind\/src\/utils\/[A-Za-z]*(Toolchain|Flags)\.js$/,
 ];

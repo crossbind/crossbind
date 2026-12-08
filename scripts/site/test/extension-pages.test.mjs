@@ -78,8 +78,8 @@ test("the repository's published extensions each have a page, which the module h
     const folder = new URL('../../../extensions/', import.meta.url);
     const published = fs
         .readdirSync(folder)
-        .filter((name) => JSON.parse(fs.readFileSync(new URL(`${name}/package.json`, folder), 'utf8')).private !== true)
-        .filter((name) => fs.existsSync(new URL(`${name}/crossbind.extension.js`, folder)));
+        .filter((name) => fs.existsSync(new URL(`${name}/crossbind.extension.js`, folder)))
+        .filter((name) => JSON.parse(fs.readFileSync(new URL(`${name}/package.json`, folder), 'utf8')).private !== true);
     assert.deepEqual(
         pages.map(({ name }) => name),
         published.toSorted((left, right) => left.localeCompare(right, 'en')),

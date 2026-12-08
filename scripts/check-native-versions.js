@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Scans every package.json under ports/ for the `nativeVersion` field,
+ * Scans every package.json of the library families in extensions/ for the `nativeVersion` field,
  * resolves the latest upstream version of each native library, and writes a
  * report file comparing the two.
  *
@@ -23,7 +23,12 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PACKAGES_DIR = path.join(ROOT, 'ports');
+const PACKAGES_DIR = path.join(ROOT, 'extensions');
+const familyNames = () =>
+    fs
+        .readdirSync(PACKAGES_DIR, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && fs.existsSync(path.join(PACKAGES_DIR, e.name, 'base', 'package.json')))
+        .map((e) => e.name);
 const REPORT_PATH = (() => {
     const i = process.argv.indexOf('--report');
     return i !== -1 ? process.argv[i + 1] : null;
@@ -374,12 +379,12 @@ async function fetchLatestFromSource(source) {
     throw new Error(`Unknown source kind: ${source.kind}`);
 }
 
-// Walks ports/ and dynamic-imports each library's canonical base `build.mjs`.
+// Walks the library families in extensions/ and dynamic-imports each library's canonical base `build.mjs`.
 // This keeps the inventory runnable before pnpm has created workspace links.
 // Returns { libKey -> source } where `source` is
 // consumable by fetchLatestFromSource().
 async function buildLibraryMap() {
-    const groups = fs.readdirSync(PACKAGES_DIR, { withFileTypes: true }).filter((e) => e.isDirectory());
+    const groups = familyNames().map((name) => ({ name }));
 
     const libs = {};
     for (const group of groups) {
@@ -448,7 +453,7 @@ function walkPackageJsons(dir) {
 }
 
 function deriveLibraryKey(pkgPath) {
-    // .../ports/<family>/<target>/package.json - the family dir is the library key.
+    // .../extensions/<family>/<target>/package.json - the family dir is the library key.
     return path.basename(path.dirname(path.dirname(pkgPath)));
 }
 
@@ -476,7 +481,7 @@ async function main() {
     const checkMode = args.includes('--check') || args.includes('--ci');
     const updateMode = args.includes('--update');
 
-    const pkgPaths = walkPackageJsons(PACKAGES_DIR);
+    const pkgPaths = familyNames().flatMap((family) => walkPackageJsons(path.join(PACKAGES_DIR, family)));
     const packages = [];
     for (const p of pkgPaths) {
         try {

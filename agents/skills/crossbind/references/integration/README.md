@@ -92,7 +92,7 @@ The framework playbook will name the host-specific config file (`vercel.json`, `
 ```
 Does the user need a library crossbind already prebuilds?
 │
-├─ Browse ports/ (or https://crossbind.dev packages page) for matches:
+├─ Browse the library families in extensions/ (or https://crossbind.dev packages page) for matches:
 │   gdal, openssl, geos, geotiff, proj, sqlite3, tiff, lerc, zstd, jpegturbo,
 │   webp, iconv, expat, curl, zlib, spatialite
 │

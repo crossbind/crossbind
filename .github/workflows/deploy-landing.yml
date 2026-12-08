@@ -38,7 +38,7 @@ env:
         landing/public/examples/sample-*
         landing/public/examples/apps
 
-# No path filter: the site reads CHANGELOG.md, releases/, ports metadata, scripts/site and
+# No path filter: the site reads CHANGELOG.md, releases/, the libraries' metadata, scripts/site and
 # landing/, and resolves the rest from live npm, so any filter narrow enough to be useful would
 # miss a source.
 jobs:

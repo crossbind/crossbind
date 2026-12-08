@@ -5,7 +5,7 @@ import { LIBRARY_CATEGORY_IDS } from '../../landing/src/extensions/categories.js
 import { BASE, listFamilies, PLATFORMS, portDir, portName } from '../lib/ports.js';
 
 // The Libraries catalog for the site, read from the same canonical sources the agent bundle uses
-// (ports/catalog.json for the summary, every port's package.json for its category, and its build.mjs for
+// (extensions/libraries.json for the summary, every port's package.json for its category, and its build.mjs for
 // versions, licenses and the upstream source) plus what npm actually serves on the site's
 // dist-tag. Nothing here is a second hand-maintained list: a variant directory in the tree is
 // "defined", a dist-tag on npm is "published", and only the latter is shown as supported.
@@ -77,18 +77,18 @@ async function hasWasiData(root, family, seen = new Set()) {
 // a library without one such as SQLite, its statement.
 function licenseUrl(root, family) {
     if (!fs.existsSync(path.join(portDir(root, family, 'wasm'), 'LICENSE'))) throw new Error(`${portName(family, 'wasm')} ships no LICENSE.`);
-    return `${REPOSITORY_URL}/blob/main/ports/${family}/wasm/LICENSE`;
+    return `${REPOSITORY_URL}/blob/main/extensions/${family}/wasm/LICENSE`;
 }
 
 // Everything the repository knows about its ports, before asking npm anything.
 export async function readPortsTree(root = REPOSITORY_ROOT) {
-    const curated = readJson(path.join(root, 'ports', 'catalog.json'));
+    const curated = readJson(path.join(root, 'extensions', 'libraries.json'));
     const families = listFamilies(root);
     const entries = [];
     for (const family of families) {
         const base = readJson(path.join(portDir(root, family), 'package.json'));
         const meta = curated[family];
-        if (!meta?.summary) throw new Error(`ports/catalog.json has no summary for ${family}.`);
+        if (!meta?.summary) throw new Error(`extensions/libraries.json has no summary for ${family}.`);
         const category = base.crossbind?.category;
         if (!LIBRARY_CATEGORY_IDS.includes(category)) {
             throw new Error(
@@ -114,7 +114,7 @@ export async function readPortsTree(root = REPOSITORY_ROOT) {
             license: base.license ?? null,
             upstreamLicense: base.crossbind?.upstream?.license?.declared ?? null,
             upstreamSource: await upstreamSource(root, family, base.nativeVersion),
-            repositoryUrl: `${REPOSITORY_URL}/tree/main/ports/${family}`,
+            repositoryUrl: `${REPOSITORY_URL}/tree/main/extensions/${family}`,
             licenseUrl: licenseUrl(root, family),
             targets,
             binCommands,

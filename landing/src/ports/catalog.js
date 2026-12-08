@@ -2,7 +2,7 @@ import catalog from '../../generated/ports-catalog.js';
 import { msg } from '../i18n/index.js';
 
 // The Libraries catalog, generated before every build by scripts/site/build-ports-catalog.mjs
-// from ports/catalog.json, the port manifests and what npm serves on the release channel's
+// from extensions/libraries.json, the port manifests and what npm serves on the release channel's
 // dist-tag. Only a published variant counts as supported.
 export const PORTS = [...catalog.ports].sort((left, right) => left.name.localeCompare(right.name, 'en'));
 

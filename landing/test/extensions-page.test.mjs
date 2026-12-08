@@ -17,7 +17,7 @@ const dependenciesOf = (folder) => Object.keys(JSON.parse(read(`${folder}/packag
 const broughtDependencies = [...dependenciesOf('extensions/app'), ...dependenciesOf('core/crossbind')];
 // The extensions npm has: a private one is in no catalog, and a package with no crossbind.extension.js is no extension.
 const PACKAGES = readdirSync(new URL('extensions/', ROOT))
-    .filter((name) => manifestOf(name).private !== true && existsSync(new URL(`extensions/${name}/crossbind.extension.js`, ROOT)));
+    .filter((name) => existsSync(new URL(`extensions/${name}/crossbind.extension.js`, ROOT)) && manifestOf(name).private !== true);
 const ROWS = EXTENSION_ROWS;
 const rowsOf = (category) => ROWS.filter((row) => row.category === category).map(({ id }) => id);
 
@@ -77,7 +77,7 @@ test("every row's package has the keyword of its category, by which npm finds th
 test('every row of ours sits under the category its package.json names, and every library carries the keyword', () => {
     for (const { id, category } of ROWS) assert.equal(category, manifestOf(id).crossbind.category, id);
     for (const { id, category } of LIBRARY_ROWS) {
-        const manifest = JSON.parse(read(`ports/${id}/base/package.json`));
+        const manifest = JSON.parse(read(`extensions/${id}/base/package.json`));
         assert.equal(category, manifest.crossbind.category, id);
         assert.ok(manifest.keywords.includes('crossbind-extension'), `${id} has no keyword crossbind-extension`);
     }

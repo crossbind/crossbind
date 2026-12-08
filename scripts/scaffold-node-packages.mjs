@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Writes the standalone Node-API packages of a port family: ports/<family>/standalone-napi, which binds
-// the family's public headers and exports them from its root, and ports/<family>/standalone-napi-<platform>-<arch>,
+// Writes the standalone Node-API packages of a port family: extensions/<family>/standalone-napi, which binds
+// the family's public headers and exports them from its root, and extensions/<family>/standalone-napi-<platform>-<arch>,
 // the packages npm installs the addons from. Each builds itself: an addon package links its own addon, and
 // the package of the bindings writes the loader and entry that load it.
 //

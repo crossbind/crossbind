@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { identifierOf } from './lib/ports.js';
+import { identifierOf, isFamily } from './lib/ports.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TEMPLATE_ROOT = path.join(ROOT, 'ports', 'zlib');
+const TEMPLATE_ROOT = path.join(ROOT, 'extensions', 'zlib');
 const SKIP_DIRECTORIES = new Set(['.crossbind', 'dist', 'node_modules']);
 const BINARY_FILE = /\.(?:a|dylib|gif|jpg|png|so|tgz|wasm|xcframework|zip)$/i;
 
@@ -83,7 +83,7 @@ function rewritePackage(content, { name, license }) {
 function rewriteText(content, { name, lib }) {
     return content
         .replaceAll('extension-zlib', `extension-${name}`)
-        .replaceAll('ports/zlib', `ports/${name}`)
+        .replaceAll('extensions/zlib', `extensions/${name}`)
         .replaceAll('libz.a', `lib${lib}.a`)
         .replaceAll('libz.so', `lib${lib}.so`)
         .replaceAll('z.xcframework', `${lib}.xcframework`)
@@ -146,8 +146,11 @@ export function scaffoldPort({
 }) {
     validateName(name);
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(lib)) throw new Error('library name contains unsupported characters');
-    const destination = path.join(root, 'ports', name);
-    if (fs.existsSync(destination) && !force) throw new Error(`ports/${name} already exists; pass --force to replace it`);
+    const destination = path.join(root, 'extensions', name);
+    if (fs.existsSync(destination) && !isFamily(root, name)) {
+        throw new Error(`extensions/${name} is one of crossbind's other extensions, not a library family: pick another name`);
+    }
+    if (fs.existsSync(destination) && !force) throw new Error(`extensions/${name} already exists; pass --force to replace it`);
     if (force) fs.rmSync(destination, { recursive: true, force: true });
     copyTemplate(templateRoot, destination, { name, lib, license, templateRoot });
     return destination;

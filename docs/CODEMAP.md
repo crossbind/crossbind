@@ -34,9 +34,8 @@ crossbind/
 │   ├── mta-sts/                      ← crossbind.dev's MTA-STS mail policy on mta-sts.crossbind.dev, a Worker deployed by hand; its README has the DNS records
 │   └── typescript-config/            ← shared tsconfig
 ├── extensions/                       ← extensions: the app's, which app-host has as dependencies, clipboard, the package source conan and the integrations behind crossbind() (vite, rollup, webpack, rsbuild, esbuild, metro, next), which crossbind has, and react-native with its iOS pod (react-native-ios), which a React Native app adds
-├── ports/                            ← native libraries built for crossbind's targets
 │   ├── README.md                     ← Bin & License Contract (K1-K4 rules, bin map + provenance schemas)
-│   └── <name>/
+│   └── <name>/                       ← a native library built for crossbind's targets: a family, told from the other extensions by its base/ package
 │       ├── base/                     ← brand package (@crossbind/extension-<name>): recipe body (build.mjs) + upstream license truth
 │       ├── wasm/                     ← per-platform variants
 │       ├── android/
@@ -286,9 +285,9 @@ api `src/integration/api.js` gives through `src/integration/apiHandle.js`.
 | `extensions/react-native` | `crossbind.extension.js`, `src/expo.cjs`, `script/build_{android,ios,js}.js`, `cpp/CMakeLists.txt` | RN integration: Gradle CMake hook, podspec hook, and what `"plugins": ["crossbind"]` changes in an Expo app's native projects |
 | `extensions/react-native-ios` | `ios/` | The iOS pod of the JSI module, no extension of its own |
 
-## Packages (`ports/`)
+## Library packages (`extensions/<name>/`)
 
-Each `ports/<name>/<name>-<arch>/` has the same skeleton:
+Each `extensions/<name>/<name>-<arch>/` has the same skeleton:
 
 | File | Purpose |
 |------|---------|
@@ -301,7 +300,7 @@ Each `ports/<name>/<name>-<arch>/` has the same skeleton:
 | `LICENSE` | upstream library license |
 | `.npmignore` | exclude `.crossbind/`, `dist/.../source/`, etc. from publish |
 
-To add a new `ports/<X>`: see `docs/playbooks/new-port.md` (uses `ports/zlib` as the canonical reference).
+To add a new `extensions/<X>`: see `docs/playbooks/new-port.md` (uses `extensions/zlib` as the canonical reference).
 
 ## Samples (`examples/`)
 
@@ -357,7 +356,7 @@ To add a new `ports/<X>`: see `docs/playbooks/new-port.md` (uses `ports/zlib` as
 | `build-agent-skill.mjs` | Generate the installed skill's reference and port-catalog bundle |
 | `check-agent-surface.mjs` | Reject stale generated content and obsolete agent integration surfaces |
 | `doctor.mjs` | Toolchain readiness (Node, pnpm, git, Docker, NDK, Xcode) |
-| `scaffold-port.mjs` | Generate a new in-repository `ports/<name>` skeleton |
+| `scaffold-port.mjs` | Generate a new in-repository `extensions/<name>` skeleton |
 | `help.js` | `pnpm run help` — grouped, annotated script listing |
 
 All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.json`.
@@ -388,7 +387,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 ### "Add a new C++ library as a crossbind port"
 
 1. Read `docs/playbooks/new-port.md`.
-2. Mirror `ports/zlib/` (smallest, simplest).
+2. Mirror `extensions/zlib/` (smallest, simplest).
 3. Add workspace deps in each sub-arch's `package.json` to its native deps.
 4. Run `pnpm --filter=@crossbind/extension-<name>* run build`.
 

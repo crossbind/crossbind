@@ -14,7 +14,20 @@ on:
             - core/crossbind/src/assets/toolchain-digests.json
             - core/crossbind/src/actions/buildWasm.js
             - core/crossbind/src/actions/run.js
-            - ports/**
+            - extensions/libraries.json
+            - extensions/*/base/**
+            - extensions/*/wasm/**
+            - extensions/*/wasi/**
+            - extensions/*/android/**
+            - extensions/*/ios/**
+            - extensions/*/darwin/**
+            - extensions/*/linux/**
+            - extensions/*/linuxmusl/**
+            - extensions/*/win32/**
+            - extensions/*/standalone-*/**
+            - '!extensions/app/android/**'
+            - '!extensions/react-native/android/**'
+            - '!extensions/react-native-ios/ios/**'
             - scripts/check-port-links.mjs
             - .github/workflows/check-port-links.yml
 

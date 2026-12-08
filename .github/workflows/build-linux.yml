@@ -8,7 +8,6 @@ on:
             - core/**
             - extensions/**
             - tooling/**
-            - ports/**
             - examples/**
             - e2e/**
             - .nvmrc
@@ -22,7 +21,6 @@ on:
             - core/**
             - extensions/**
             - tooling/**
-            - ports/**
             - examples/**
             - e2e/**
             - .nvmrc

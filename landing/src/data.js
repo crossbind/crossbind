@@ -498,7 +498,7 @@ export const FEATURE_EXTRAS = [
 ];
 
 // Every port of the catalog, the most reached-for first, a port this list does not name after them. Name, summary,
-// category and the pinned upstream version all come from the generated ports catalog (ports/catalog.json and each
+// category and the pinned upstream version all come from the generated ports catalog (extensions/libraries.json and each
 // recipe's nativeVersion), whose summaries every language translates for the library pages, so a new port joins the
 // grid with nothing to write here.
 const SHOWCASE_ORDER = [

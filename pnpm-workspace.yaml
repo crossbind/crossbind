@@ -2,7 +2,7 @@ packages:
   - 'core/*'
   - 'tooling/*'
   - 'extensions/*'
-  - 'ports/*/*'
+  - 'extensions/*/*'
   - 'examples/*'
   - 'e2e/*'
   - 'landing'

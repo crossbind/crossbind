@@ -34,7 +34,7 @@ The linker can't find a symbol your code references.
 Linker can't find a library file, but the dep IS declared.
 
 - **Cause:** library was built but produced a different `.a` name than expected. Usually a mismatch between `export.libName` in the dep and what's actually built.
-- **Fix:** check `ports/<dep>/<platform>/crossbind.config.js` `export.libName` array; verify the produced `.a` exists in `dist/lib/`.
+- **Fix:** check `extensions/<dep>/<platform>/crossbind.config.js` `export.libName` array; verify the produced `.a` exists in `dist/lib/`.
 
 ### `wasm-ld: error: --whole-archive ... duplicate symbol`
 
@@ -93,7 +93,7 @@ curl-ios SDK 26+ specific.
 
 Upstream lib has a tool / utility that's built and signed, but you don't have a dev cert.
 
-- **Fix:** return `'-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO'` and `'-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO'` from the recipe's `getBuildParams` for iOS targets. Real example: `ports/jpegturbo/base/build.mjs`, for libjpeg-turbo's SIMD coverage tool.
+- **Fix:** return `'-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO'` and `'-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO'` from the recipe's `getBuildParams` for iOS targets. Real example: `extensions/jpegturbo/base/build.mjs`, for libjpeg-turbo's SIMD coverage tool.
 
 ---
 
