@@ -90,7 +90,7 @@ describe('crossbind login', () => {
         const result = await login(at(fetcher, { ...person, sleep: async (ms) => { waits.push(ms); }, print: (line) => printed.push(line) }));
 
         expect(result).toEqual({ login: 'octocat' });
-        expect(printed).toEqual([`crossbind: open ${URL_}/device and enter the code NPCC-CNQN to sign in with GitHub or Apple.`]);
+        expect(printed).toEqual([`crossbind: open ${URL_}/device and enter the code NPCC-CNQN to sign in with Apple, Google or GitHub.`]);
         expect(person.questions).toEqual([QUESTION]);
         // The number goes at once, as its person typed it: no wait after the question.
         expect(waits).toEqual([5000, 5000]);

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { defaultRouteAddress } from '@crossbind/extension-app/src/utils/previewAddress.js';
 import {
-    ACCOUNTS, newId, sessionAnswer, standInCloud, standInSource,
+    ACCOUNTS, LOOPBACK_RETURN, newId, sessionAnswer, standInCloud, standInSource,
 } from '../../e2e/app-projects/e2e/cloud.mjs';
 import { linkOf as linkFor } from './links.mjs';
 import { CLOUD_PORT, RUN_PORT, SNAPSHOTS_PORT } from './test-build.mjs';
@@ -269,7 +269,37 @@ export async function standIn({
             isAndroid: app.isAndroid,
             isPhone: app.isPhone,
         }),
-        approve: ({ account, match }) => cloud.approve(ACCOUNTS[account], match),
+        approve: ({ account, isEnded = false }) => cloud.approve(ACCOUNTS[account], { isEnded }),
+        // The run as the system's browser, where no sheet of iOS or macOS shows the sign-in's page (e2e/account.js,
+        // browseByRun): it opens the page, which the stand-in sends back to the app at once where the run approved an
+        // account, and hands the app the address it goes back to as the system would, a link of the app's scheme, or a
+        // request to the app's loopback, whose page it reads; a page that waits, as one no account is approved for, it
+        // leaves open.
+        browse: async ({ page }) => {
+            // The stand-in's own sign-in page alone, fetched from the stand-in's address: a page that asks the run by its
+            // endpoint names no other address the run fetches.
+            const asked = URL.parse(page);
+            if (asked?.origin !== new URL(cloud.env.CROSSBIND_CLOUD_URL).origin || asked.pathname !== '/app/sign-in') {
+                throw new Error(`the page to browse is no sign-in page of the stand-in: ${page}`);
+            }
+            const opened = await fetch(`${cloud.env.CROSSBIND_CLOUD_URL}/app/sign-in${asked.search}`, { redirect: 'manual' });
+            const back = opened.headers.get('location');
+            if (!back) return { waits: opened.status === 200 };
+            if (!back.startsWith('http:')) {
+                await app.handLink(back);
+                return { handed: true };
+            }
+            const returned = await fetch(back);
+            return { status: returned.status, text: await returned.text() };
+        },
+        // Whether the way back of the last sign-in's page still takes a request: the app's loopback on Windows and
+        // Linux, which closes as its sign-in ends; null where the way back is the app's scheme.
+        wayBack: async () => {
+            const asked = cloud.calls.findLast((each) => each.host === 'api' && each.call.startsWith('GET /app/sign-in?'));
+            const back = asked ? new URL(asked.call.slice('GET '.length), 'http://cloud').searchParams.get('redirect_uri') : null;
+            if (!LOOPBACK_RETURN.test(back ?? '')) return { answers: null };
+            return { answers: await fetch(back).then(() => true, () => false) };
+        },
         calls: ({ call }) => ({ count: callsOf(call) }),
         unreachable: ({ call, isUnreachable = true }) => cloud.unreachable(call, isUnreachable),
         compiles: answerCompiles,

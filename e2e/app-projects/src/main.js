@@ -24,13 +24,16 @@ async function ask(path, body) {
     return text ? JSON.parse(text) : null;
 }
 
-// The device sign-in, typing the number given once the page asks for one, and the account the app is signed in to then.
-async function signIn({ number }) {
+// The sign-in in one pass, and the account the app is signed in to then: with sheet, its page opens in the system's sheet
+// of iOS and macOS; else it goes to the run, which opens it as the system's browser would.
+async function signIn({ sheet = false } = {}) {
     const messages = [];
     const signedIn = await outcome(preview.signIn({
         onMessage: (message) => {
             messages.push(message);
-            if (message.number) preview.signInNumber(number).catch((error) => messages.push({ refused: failure(error) }));
+            if (!message.page) return;
+            const opened = sheet ? preview.openSignInPage() : note({ event: 'sign-in page', page: message.page });
+            opened.catch((error) => messages.push({ refused: failure(error) }));
         },
     }));
     return { messages, signedIn, after: await preview.account() };

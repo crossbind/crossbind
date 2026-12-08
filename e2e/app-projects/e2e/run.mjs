@@ -44,7 +44,6 @@ const HOT_MS = 5000;
 const LINE_MS = 30000;
 const ASKED_MS = 10000;
 const SETTLE_MS = 1000;
-const NUMBER = 47;
 const PREVIEW_LISTED = /Projects lists it in the crossbind app on every device signed in as made-up-e2e/;
 const ROLE_REFUSAL = (name) => `a page of the role project does not reach ${name}, which pages of the role app call`;
 const ABSENT = (name) => `Error: crossbind: an app has no function ${name}`;
@@ -74,7 +73,9 @@ const WORDS = {
     signedOut: 'Sign in to open your projects. crossbind app preview lists each project it runs on the account it is signed in with.',
     empty: (account) => `No preview runs as ${account}. Run crossbind app preview in your project, signed in as ${account} (crossbind login), and it shows here.`,
     notListed: (account) => `This preview is not on ${account}'s list. It ended, or it runs as another account: sign in to the same account here and in crossbind app preview.`,
-    wrongNumber: 'That was not the number the page showed. Start again.',
+    ended: 'This sign-in has ended; start it again in the app.',
+    signedIn: (account) => `Signed in to crossbind as ${account}. You can close this tab.`,
+    notThisOne: "The page came back with another sign-in's code. Start again.",
     checkFirst: 'crossbind opens the preview it checked last: check it first.',
     signedInAs: (account) => `crossbind is signed in as ${account}: sign out first.`,
     signInToCompile: 'Sign in to compile your own C++ and Rust. The samples run as they are.',
@@ -182,8 +183,9 @@ function finish(problem) {
     const calls = (cloud?.calls ?? []).map(({ host, call, status }) => `${host} ${call}${status ? ` ${status}` : ''}`).join('\n');
     const said = `--- the preview's terminal:\n${terminal.text()}\n--- the app:\n${device.text()}\n--- the pages' notes:\n${(endpoint?.notes ?? []).map((note) => JSON.stringify(note)).join('\n')}\n--- crossbind cloud's calls:\n${calls}`;
     if (problem) {
-        // A phone's own log as the run failed: what its system did with the app, which the app's lines do not tell.
-        const logged = platform ? `\n--- what the device logged lately:\n${deviceLog({ platform, adb, device: opened?.device, name })}` : '';
+        // A phone's own log as the run failed: what its system did with the app, which the app's lines do not tell; an
+        // Android device's once the run has its adb, which it finds as it opens the app.
+        const logged = platform === 'ios' || adb ? `\n--- what the device logged lately:\n${deviceLog({ platform, adb, device: opened?.device, name })}` : '';
         console.error(`FAIL: ${problem}\n${said}${logged}`);
         process.exit(1);
     }
@@ -507,13 +509,50 @@ async function snapshotOf(dev) {
     return snapshot;
 }
 
-// 1, the sign-in: the run approves each code for an account and a number, which the page types; a wrong one ends the
-// code with its words and no token.
-async function signIn(account, typed) {
-    cloud.approve(account, NUMBER);
-    const { messages, signedIn, after } = await valueOf('the sign-in', { do: 'signIn', number: typed });
-    expect(messages[0]?.code === 'NPCC-CNQN' && messages[0]?.page === `${CLOUD.cloud}/device` && messages.some((message) => message.number === true),
-        `the sign-in's messages were ${JSON.stringify(messages)}`);
+// The run as the system's browser: it opens the sign-in's page, which the stand-in sends back to the app at once, and
+// hands the app the address it goes back to as the system does, on Android a link of the app's scheme, on Windows and
+// Linux a request to the app's loopback, whose page it reads. With forged, a return of a made-up code and state comes
+// first, which the app drops: on the loopback, with its page's words.
+async function browse(page, { forged = false } = {}) {
+    const opened = await fetch(page, { redirect: 'manual' });
+    const back = opened.headers.get('location') ?? '';
+    expect(opened.status === 302 && back, `the sign-in's page answered ${opened.status}`);
+    const made = new URL(back);
+    made.search = `?code=${randomBytes(32).toString('base64url')}&state=${randomBytes(32).toString('base64url')}`;
+    const returns = forged ? [made.href, back] : [back];
+    if (platform === 'android') {
+        const { adbPath } = await import('@crossbind/extension-app/src/actions/androidDevice.js');
+        for (const url of returns) execFileSync(adbPath(), ['shell', `am start -W -a android.intent.action.VIEW -p ${applicationIdOf(builtForDevice)} -d '${url}'`]);
+        return { back, pages: [] };
+    }
+    const pages = [];
+    for (const url of returns) {
+        const answered = await fetch(url);
+        pages.push({ status: answered.status, store: answered.headers.get('cache-control'), text: await answered.text() });
+    }
+    return { back, pages };
+}
+
+// The address of a sign-in's page: crossbind cloud's, with the S256 challenge of the app's verifier, its state, and its
+// way back, the app's scheme on iOS, macOS and Android, its loopback on Windows and Linux.
+const WAY_BACK = isApple || platform === 'android' ? 'dev\\.crossbind\\.app%3A%2F%2Fsigned-in' : 'http%3A%2F%2F127\\.0\\.0\\.1%3A[1-9]\\d{3,4}%2Fsigned-in';
+const PAGE = new RegExp(`^${CLOUD.cloud.replaceAll('.', '\\.')}/app/sign-in\\?code_challenge_method=S256&code_challenge=[A-Za-z0-9_-]{43}&state=[A-Za-z0-9_-]{43}&redirect_uri=${WAY_BACK}$`);
+
+// 1, the sign-in in one pass: the run approves the next for an account. On iOS and macOS the system's sheet opens its
+// page; elsewhere the run does, as the system's browser would (browse()). With isEnded, the code has ended by the time
+// the app trades it, which its words say.
+async function signIn(account, { isEnded = false, forged = false } = {}) {
+    cloud.approve(account, { isEnded });
+    const paged = isApple ? null : endpoint.waitForNote((note) => note.event === 'sign-in page', LINE_MS, "the sign-in's page");
+    const [{ messages, signedIn, after }, browsed] = await Promise.all([
+        valueOf('the sign-in', { do: 'signIn', sheet: isApple }),
+        paged?.then(({ page }) => browse(page, { forged })),
+    ]);
+    expect(messages.length === 1 && PAGE.test(messages[0].page ?? ''), `the sign-in's messages were ${JSON.stringify(messages)}`);
+    const words = isEnded ? WORDS.ended : WORDS.signedIn(account.name);
+    const pages = browsed?.pages ?? [];
+    expect(pages.every(({ status, store }) => status === 200 && store === 'no-store') && (pages.length === 0 || pages.at(-1).text.includes(words))
+        && (!forged || pages.length === 0 || pages[0].text.includes(WORDS.notThisOne)), `the loopback's pages were ${JSON.stringify(pages)}`);
     return { signedIn, after };
 }
 
@@ -576,7 +615,7 @@ async function checkAcrossSignOut(address) {
     const { value, error } = await report;
     expect(error === undefined, `the check across a sign-out: ${error}`);
     expect(value.opened.error === WORDS.checkFirst && value.served === false, `a check that ended after a sign-out opened ${JSON.stringify(value)}`);
-    await signIn(ACCOUNTS.main, NUMBER);
+    await signIn(ACCOUNTS.main);
     return value.opened.error;
 }
 
@@ -920,31 +959,26 @@ async function checkSnapshot(snapshot) {
 // then the account of the preview, whose list holds it with the snapshot and the sessions that stop.
 async function checkAccounts(dev, snapshot) {
     const out = await valueOf('the list signed out', { do: 'sessions' });
-    cloud.pageAt('https://crossbind-e2e.invalid/device');
-    cloud.approve(ACCOUNTS.empty, NUMBER);
-    const offPage = await valueOf('a sign-in whose page is off the cloud', { do: 'signIn', number: NUMBER });
-    cloud.pageAt(null);
-    expect(offPage.signedIn.error === 'crossbind cloud named a sign-in page off its own address: https://crossbind-e2e.invalid/device' && offPage.after.account === null,
-        `a sign-in whose page is off the cloud answered ${JSON.stringify(offPage)}`);
     expect(out.account === null && out.message === WORDS.signedOut, `the list signed out was ${JSON.stringify(out)}`);
     expect(await errorOf('the link signed out', { do: 'check', session: dev.id }) === WORDS.signedOut, 'the link signed out did not ask for a sign-in');
-    const wrong = await signIn(ACCOUNTS.empty, NUMBER - 1);
-    expect(wrong.signedIn.error === WORDS.wrongNumber && wrong.after.account === null, `a wrong number signed in as ${JSON.stringify(wrong)}`);
-    const empty = await signIn(ACCOUNTS.empty, NUMBER);
+    const ended = await signIn(ACCOUNTS.empty, { isEnded: true });
+    expect(ended.signedIn.error === WORDS.ended && ended.after.account === null, `a code that had ended signed in as ${JSON.stringify(ended)}`);
+    const trades = () => cloud.calls.filter((call) => call.call === 'POST /v1/app/token').length;
+    const traded = trades();
+    const empty = await signIn(ACCOUNTS.empty, { forged: true });
+    expect(trades() === traded + 1, `the app traded a forged code: ${trades() - traded} trades`);
     expect(empty.signedIn.value?.account?.name === ACCOUNTS.empty.name, `the sign-in gave ${JSON.stringify(empty)}`);
     const emptyList = await valueOf('the empty list', { do: 'sessions' });
     expect(emptyList.sessions.length === 0 && emptyList.message === WORDS.empty(ACCOUNTS.empty.name), `the empty list was ${JSON.stringify(emptyList)}`);
     expect(await errorOf("another account's link", { do: 'check', session: dev.id }) === WORDS.notListed(ACCOUNTS.empty.name), "another account's session opened");
     const signedOut = await valueOf('the sign-out', { do: 'signOut' });
     expect(signedOut.revoked === true && cloud.calls.some((call) => call.call === 'DELETE /v1/token'), `the sign-out was ${JSON.stringify(signedOut)}`);
-    const main = await signIn(ACCOUNTS.main, NUMBER);
+    const main = await signIn(ACCOUNTS.main);
     expect(main.signedIn.value?.account?.name === ACCOUNTS.main.name, `the sign-in gave ${JSON.stringify(main)}`);
     const { keyring } = main.signedIn.value;
-    // One account at a time: a sign-in over the one signed in is refused before crossbind cloud hears of it.
-    const authorizations = () => cloud.calls.filter((call) => call.call === 'POST /v1/device/authorize').length;
-    const authorized = authorizations();
-    const over = await valueOf('a sign-in over the account signed in', { do: 'signIn', number: NUMBER });
-    expect(over.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name) && over.after.account?.id === ACCOUNTS.main.id && authorizations() === authorized,
+    // One account at a time: a sign-in over the one signed in is refused before it has a page.
+    const over = await valueOf('a sign-in over the account signed in', { do: 'signIn', sheet: isApple });
+    expect(over.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name) && over.after.account?.id === ACCOUNTS.main.id && over.messages.length === 0,
         `a sign-in over the account signed in answered ${JSON.stringify(over)}`);
     // An id that reaches a URL's path is checked for its form first: none of these asks crossbind cloud.
     const before = cloud.calls.length;
@@ -981,7 +1015,7 @@ async function checkCompileRefused() {
     const refused = await errorOf('a compile after the token was refused', { do: 'compile', files: { 'main.js': 'console.log(1);' }, packages: [] });
     const after = await valueOf('the account after the compile was refused', { do: 'account' });
     expect(refused === WORDS.signInToCompile && after.account === null, `a compile the cloud answered 401 left ${JSON.stringify({ refused, account: after.account })}`);
-    await signIn(ACCOUNTS.main, NUMBER);
+    await signIn(ACCOUNTS.main);
 }
 
 // The system's store: a start again keeps the sign-in where the store took the token, and the account's deletion signs
@@ -990,17 +1024,17 @@ async function checkStore(keyring) {
     await relaunch();
     if (keyring) {
         // The store is read before a sign-in starts: the first call after a start, a sign-in, meets the account kept.
-        const first = await valueOf('a sign-in as the app starts again', { do: 'signIn', number: NUMBER });
+        const first = await valueOf('a sign-in as the app starts again', { do: 'signIn', sheet: isApple });
         expect(first.signedIn.error === WORDS.signedInAs(ACCOUNTS.main.name), `a sign-in as the app started again answered ${JSON.stringify(first)}`);
     }
     const held = await valueOf('the account after a start again', { do: 'account' });
     expect(keyring ? held.account?.id === ACCOUNTS.main.id : held.account === null, `after a start again the app was signed in as ${JSON.stringify(held)}`);
-    if (!keyring) await signIn(ACCOUNTS.main, NUMBER);
+    if (!keyring) await signIn(ACCOUNTS.main);
     if (platform === 'android') {
         // A key of the Keystore's that no longer seals is made anew: the next sign-in keeps its token.
         await valueOf("the preview's key of the Keystore broken", { do: 'breakKey' });
         await valueOf('the sign-out before a sign-in with a broken key', { do: 'signOut' });
-        const again = await signIn(ACCOUNTS.main, NUMBER);
+        const again = await signIn(ACCOUNTS.main);
         expect(again.signedIn.value?.keyring === true, `a sign-in with a key that no longer seals answered ${JSON.stringify(again)}`);
     }
     const deleted = await valueOf("the account's deletion", { do: 'deleteAccount' });
@@ -1132,7 +1166,7 @@ async function flow() {
         second: { session: second.session, origin: originName(ACCOUNTS.main, second.session.project.id) },
         cloud,
         heardOf,
-        signIn: () => signIn(ACCOUNTS.main, NUMBER),
+        signIn: () => signIn(ACCOUNTS.main),
         inPage,
         adb: adbPath,
         applicationId: () => applicationIdOf(builtForDevice),
@@ -1163,7 +1197,7 @@ async function flow() {
         stepsProject: (projectName, extra) => stepsProject(address, projectName, extra),
         stepsSnapshot,
         cloud,
-        signIn: () => signIn(ACCOUNTS.main, NUMBER),
+        signIn: () => signIn(ACCOUNTS.main),
         returnToFront,
         device,
         adb: adbPath,
@@ -1243,7 +1277,7 @@ async function flow() {
         applicationId: () => applicationIdOf(builtForDevice),
         accountName: ACCOUNTS.main.name,
         otherAccount: ACCOUNTS.other,
-        signIn: () => signIn(ACCOUNTS.main, NUMBER),
+        signIn: () => signIn(ACCOUNTS.main),
         openSession,
         closePreview,
         stepsProject: (projectName) => stepsProject(address, projectName),

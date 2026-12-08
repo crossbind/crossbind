@@ -1,7 +1,7 @@
 // The account's pages against a local Worker: `wrangler dev` of wrangler.jsonc beside this file, on a local D1 made for
 // the run, and Chromium signing in on /login through stand-ins for GitHub's page and Apple's, signing devices out,
 // signing out everywhere and deleting the account, while the site, an origin of the same site as the API's, is refused;
-// a device's sign-in on /device, by scripts/device-check.mjs playing the app and by crossbind login's own code, each
+// a device's sign-in on /device, by scripts/device-check.mjs playing crossbind login and by crossbind login's own code, each
 // typing the number read off the page, and the app's compile by scripts/compile-check.mjs, against a compiler that stands
 // in for one, found again in workerd's cache; then a first sign-in's question; a session crossbind app preview lists, which
 // scripts/session-check.mjs, playing the app of two accounts, finds for its own and not for the other; a snapshot crossbind
@@ -181,6 +181,7 @@ const post = async (route, body) => (await fetch(`${API}${route}`, { method: 'PO
 const APP = {
     client: 'app', version: '1.0.0', platform: 'ios', os: '27.1',
 };
+const CLI_DEVICE = { client: 'cli', version: '0.0.0' };
 
 async function until(read, ms = 30_000) {
     const deadline = Date.now() + ms;
@@ -231,36 +232,43 @@ async function deviceCheck(page) {
     const exited = new Promise((resolve) => { checker.on('close', resolve); });
     try {
         const shown = await until(() => /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(printed)?.[1], STEP_MS);
-        const app = await decideOnPage(page, ` ${shown.toLowerCase().replace('-', ' ')} `);
+        const cli = await decideOnPage(page, ` ${shown.toLowerCase().replace('-', ' ')} `);
         await until(() => printed.includes('type it here'), STEP_MS);
-        checker.stdin.end(`${app.number}\n`);
+        checker.stdin.end(`${cli.number}\n`);
         const status = await exited;
         // An answer piped in is not echoed, so the check after the question shares its line.
         const passes = printed.match(/(?:PASS|FAIL) [^\n]*/g) ?? [];
         return {
-            ok: status === 0 && app.ended && app.words === `The crossbind app 0.0.0 on macOS 0.0 asked just now, from ${COUNTRY_NAME}, to sign in as ${NAME}.`
-                && passes.length === 4 && passes.every((line) => line.startsWith('PASS')),
-            detail: `${app.words} ${app.said} ${passes.join('; ')}`,
+            ok: status === 0 && cli.ended && cli.words === `The crossbind CLI 0.0.0 asked just now, from ${COUNTRY_NAME}, to sign in as ${NAME}.`
+                && passes.length === 5 && passes.every((line) => line.startsWith('PASS')),
+            detail: `${cli.words} ${cli.said} ${passes.join('; ')}`,
         };
     } finally {
         checker.kill();
     }
 }
 
-// scripts/compile-check.mjs playing the app: its code approved on the page and the number typed into it; it compiles with
-// its token through the Worker, whose stand-in compiler answers a module, and finds the same compile again in the cache.
+// The app's page a check script printed, its `at`th, opened in `page`, signed in to an account, and Continue pressed: the
+// browser goes back to the script's port of 127.0.0.1, whose page says how the sign-in ended.
+async function continueOnAppPage(page, said, at = 0) {
+    const asked = await until(() => [...said.text.matchAll(/open (http\S+\/app\/sign-in\?\S+) in a browser/g)][at]?.[1], STEP_MS);
+    await page.goto(asked);
+    await page.click('button:has-text("Continue as ")', { timeout: STEP_MS });
+    await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/signed-in\?/, { timeout: STEP_MS });
+    return page.textContent('body');
+}
+
+// scripts/compile-check.mjs playing the app: Continue on the app's page it prints; it compiles with its token through
+// the Worker, whose stand-in compiler answers a module, and finds the same compile again in the cache.
 async function compileCheck(page) {
     const checker = spawn(process.execPath, [path.join(PACKAGE_DIR, 'scripts/compile-check.mjs'), '--url', API], { stdio: ['pipe', 'pipe', 'pipe'] });
     const said = outputOf(checker);
     const exited = new Promise((resolve) => { checker.on('close', resolve); });
     try {
-        const code = await until(() => /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(said.text)?.[1], STEP_MS);
-        const decided = await decideOnPage(page, code);
-        await until(() => said.text.includes('type it here'), STEP_MS);
-        checker.stdin.end(`${decided.number}\n`);
+        const back = await continueOnAppPage(page, said);
         const status = await exited;
         const passes = said.text.match(/(?:PASS|FAIL) [^\n]*/g) ?? [];
-        return { ok: status === 0 && passes.length === 4 && passes.every((line) => line.startsWith('PASS')), detail: passes.join('; ') };
+        return { ok: status === 0 && back === 'crossbind: Signed in. You can close this tab.' && passes.length === 4 && passes.every((line) => line.startsWith('PASS')), detail: `${back}; ${passes.join('; ')}` };
     } finally {
         checker.kill();
     }
@@ -335,7 +343,7 @@ function outputOf(child) {
 }
 
 // crossbind app preview, signed in on the device page as `owner`'s account, lists its session with this Worker; then
-// scripts/session-check.mjs plays the crossbind app of that account and of `other`'s, approving each code on its page:
+// scripts/session-check.mjs plays the crossbind app of that account and of `other`'s, Continue on each app's page:
 // the first lists the session with its key, the second lists nothing of it, and a Ctrl-C to the preview takes it off.
 // No address or key of the session is printed.
 async function runSessions(owner, other) {
@@ -367,12 +375,7 @@ async function runSessions(owner, other) {
             const said = outputOf(checker);
             const exited = new Promise((resolve) => { checker.on('close', resolve); });
             try {
-                for (const [at, page] of [[0, owner], [1, other]]) {
-                    const code = await until(() => [...said.text.matchAll(/enter the code ([A-Z]{4}-[A-Z]{4})/g)][at]?.[1], STEP_MS);
-                    const decided = await decideOnPage(page, code);
-                    await until(() => said.text.split('type it here').length > at + 1, STEP_MS);
-                    checker.stdin.write(`${decided.number}\n`);
-                }
+                for (const [at, page] of [[0, owner], [1, other]]) await continueOnAppPage(page, said, at);
                 await until(() => said.text.includes('stop crossbind app preview with Ctrl-C'), STEP_MS);
                 process.kill(-preview.pid, 'SIGINT');
                 const ended = await previewEnded;
@@ -391,11 +394,11 @@ async function runSessions(owner, other) {
     }
 }
 
-// crossbind app preview --cloud, signed in on the device page as `owner`'s account, uploads the web build a Vite standing
-// in for one writes into the Worker's local bucket, and draws its link as a QR code; then scripts/snapshot-check.mjs,
-// whose two codes the same page approves, opens it through the snapshot host as the crossbind app does, reads a byte
-// range, finds the caps held and removes its own; then --cloud --remove removes the project's, and --cloud makes it anew.
-// Every write of the bucket is workerd's own.
+// crossbind app preview --cloud, signed in on the device page as `owner`'s account, uploads the web build a Vite
+// standing in for one writes into the Worker's local bucket, and draws its link as a QR code; then
+// scripts/snapshot-check.mjs, whose CLI's code and app's page the same page approves, opens it through the snapshot
+// host as the crossbind app does, reads a byte range, finds the caps held and removes its own; then --cloud --remove
+// removes the project's, and --cloud makes it anew. Every write of the bucket is workerd's own.
 async function runSnapshots(owner) {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'crossbind-cloud-local-snapshot-'));
     const project = previewProject();
@@ -429,12 +432,11 @@ async function runSnapshots(owner) {
             const said = outputOf(checker);
             const exited = new Promise((resolve) => { checker.on('close', resolve); });
             try {
-                for (const at of [0, 1]) {
-                    const code = await until(() => [...said.text.matchAll(/enter the code ([A-Z]{4}-[A-Z]{4})/g)][at]?.[1], STEP_MS);
-                    const decided = await decideOnPage(owner, code);
-                    await until(() => said.text.split('type it here').length > at + 1, STEP_MS);
-                    checker.stdin.write(`${decided.number}\n`);
-                }
+                const code = await until(() => /enter the code ([A-Z]{4}-[A-Z]{4})/.exec(said.text)?.[1], STEP_MS);
+                const decided = await decideOnPage(owner, code);
+                await until(() => said.text.includes('type it here'), STEP_MS);
+                checker.stdin.write(`${decided.number}\n`);
+                await continueOnAppPage(owner, said);
                 const status = await exited;
                 const passes = said.text.match(/(?:PASS|FAIL) [^\n]*/g) ?? [];
                 return { ok: status === 0 && passes.length === 10 && passes.every((line) => line.startsWith('PASS')), detail: passes.join('; ') };
@@ -467,14 +469,15 @@ async function runSnapshots(owner) {
 // How many objects the local bucket holds under a prefix, the snapshots' by default.
 const snapshotObjects = async (prefix = 'snapshots/') => (await (await fetch(`${API}/__standin/objects?prefix=${encodeURIComponent(prefix)}`)).json()).count;
 
-// A device's sign-in, approved on the device page by `page`, signed in to the stand-in's account: the app played by
-// scripts/device-check.mjs, which reads the number from its input, and the CLI by crossbind login's own code; a denial;
-// the site refused; and the device page's own sign-in. Answers the CLI's token.
+// A device's sign-in, approved on the device page by `page`, signed in to the stand-in's account: crossbind login played
+// by scripts/device-check.mjs, which reads the number from its input, and by crossbind login's own code; a denial; the
+// site refused; and the device page's own sign-in. The app's compile, by its sign-in in one pass. Answers the CLI's
+// token.
 async function runDevice(browser, page) {
-    await step('scripts/device-check.mjs, playing the app, signs in through the device page: its code typed in lower case with spaces, what asked named with its country, and the number read off the page typed into it',
+    await step('scripts/device-check.mjs finds the app given no code, then, playing crossbind login, signs in through the device page: its code typed in lower case with spaces, what asked named with its country, and the number read off the page typed into it',
         () => deviceCheck(page));
 
-    await step('scripts/compile-check.mjs, playing the app, compiles with its token through the Worker, against a compiler that stands in for one, and finds the same compile again in the cache',
+    await step('scripts/compile-check.mjs, playing the app, signs in on the app\'s page, compiles with its token through the Worker, against a compiler that stands in for one, and finds the same compile again in the cache',
         () => compileCheck(page));
 
     let cliToken;
@@ -485,14 +488,14 @@ async function runDevice(browser, page) {
     });
 
     await step('a code denied on the page ends for its device', async () => {
-        const denied = await post('/v1/device/authorize', APP);
+        const denied = await post('/v1/device/authorize', CLI_DEVICE);
         const deny = await decideOnPage(page, denied.user_code, false);
         const after = await post('/v1/device/token', { device_code: denied.device_code });
         return { ok: deny.said === 'Denied. That code no longer works.' && deny.ended && after.error === 'access_denied', detail: `${deny.said} ${after.error}` };
     });
 
     await step('the site, another origin of the same site, approves no code: its JSON request blocked and its plain request refused, the code still waiting for the page', async () => {
-        const waiting = await post('/v1/device/authorize', APP);
+        const waiting = await post('/v1/device/authorize', CLI_DEVICE);
         const site = await page.context().newPage();
         await site.goto(`${SITE}/approve.html#${waiting.user_code}`);
         await site.waitForFunction(() => document.title.endsWith(', sent'), null, { timeout: STEP_MS });

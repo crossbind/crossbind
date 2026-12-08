@@ -6,21 +6,20 @@
 // what of it is not Projects'.
 import { events } from 'crossbind/app';
 import { invoke } from 'crossbind/app/core';
+import { preview } from '@crossbind/extension-preview';
 import { PROJECTS_FUNCTIONS } from './functions.js';
 import {
     area, control, discardEdits, find, go, nameOf, openStep, pick, press, runShown, say, sheet, sleep, toRun, type, waitFor,
 } from './page.js';
 
-const NUMBER = 47;
-const WRONG = 46;
-// A sign-in's number is asked once the stand-in's polls, a second apart, have found the code approved.
 const SHEET_MS = 30000;
 const QUIET_MS = 60000;
 // How long a press has to take, and how long a link handed to the app in the background has to bring a read.
 const PRESS_MS = 5000;
 const AWAY_MS = 10000;
-// How long a sign-in let go may still poll: one poll on its way.
+// How long a call let go may still be on its way, and a loopback closed may still take one.
 const LET_GO_MS = 3000;
+const TRADE_POLL_MS = 200;
 const OPEN = 'Open a preview';
 const SIGN_IN = 'Sign in';
 const DELETE = 'Delete account';
@@ -72,24 +71,37 @@ async function okay() {
     await down(OPEN);
 }
 
-async function digits(shown, number) {
-    const [first, second] = String(number);
-    await type('First digit', first, shown);
-    await type('Second digit', second, shown);
+// Where no system's sheet of iOS or macOS shows the sign-in's page, the run opens it as the system's browser would and
+// hands the app its return as the system does (e2e/stand-in.mjs, browse): the page the app would open goes to the run,
+// as the run's plan says for each load of the page (e2e/flow.js).
+export function browseByRun() {
+    const { signIn } = preview;
+    let page = null;
+    preview.signIn = (options = {}) => signIn({
+        ...options,
+        onMessage: (message) => {
+            page = message.page ?? page;
+            options.onMessage?.(message);
+        },
+    });
+    preview.openSignInPage = () => toRun('browse', { page });
 }
 
-// A sign-in as its user makes one: the run approves the next code for an account, the page shows the code, then asks
-// for the number the cloud's page shows, which is typed once.
+// The sign-in's codes the run's stand-in took, as the app trades each for its token; and a wait for one more.
+const trades = async () => (await toRun('calls', { call: 'POST /v1/app/token' })).count;
+async function traded(before) {
+    for (const until = performance.now() + SHEET_MS; (await trades()) <= before; await sleep(TRADE_POLL_MS)) {
+        if (performance.now() > until) throw new Error(`the sign-in traded no code in ${SHEET_MS / 1000} s`);
+    }
+}
+
+// A sign-in as its user makes one: the run approves the next for an account, whose page goes back to the app at once.
 async function signIn(account) {
-    await toRun('approve', { account, match: NUMBER });
+    await toRun('approve', { account });
+    const before = await trades();
     await press('button', SIGN_IN);
-    const shown = await up(SIGN_IN);
-    const code = await waitFor(() => textIn(shown, '.bigcode'), SHEET_MS, 'the code');
-    await waitFor(() => find('textbox', 'First digit', shown), SHEET_MS, 'the number asked');
-    await digits(shown, NUMBER);
-    await press('button', SIGN_IN, shown);
+    await traded(before);
     await down(SIGN_IN);
-    return code;
 }
 
 // A bench with a C++ edit: Run, why it is off, and Sign in where it is.
@@ -129,49 +141,38 @@ async function signedOut({ projects: hasProjects }) {
 // A sign-in from Projects, or from Settings in a build without Projects.
 async function signIns({ projects: hasProjects }) {
     await go(hasProjects ? 'Projects' : 'Settings');
-    // A wrong number: its words, and the page signed out.
-    await toRun('approve', { account: 'empty', match: NUMBER });
+    // A code that has ended by the time the app trades it: its words, and the page signed out.
+    await toRun('approve', { account: 'empty', isEnded: true });
     await press('button', SIGN_IN);
     const shown = await up(SIGN_IN);
-    const code = await waitFor(() => textIn(shown, '.bigcode'), SHEET_MS, 'the code');
-    const words = textIn(shown, '.say');
-    await waitFor(() => find('textbox', 'First digit', shown), SHEET_MS, 'the number asked');
-    const asked = textIn(shown, '.say');
-    await digits(shown, WRONG);
-    await shot('signin-number');
-    await press('button', SIGN_IN, shown);
-    const refused = await waitFor(() => textIn(shown, '.say.warn'), SHEET_MS, 'the refusal of a wrong number');
+    const refused = await waitFor(() => textIn(shown, '.say.warn'), SHEET_MS, 'the refusal of a code that had ended');
     await shot('signin-refused');
-    // Start again, then Cancel: the sign-in under way ends, and its polls with it.
+    // Start again, which no account is approved for: its page waits, as its user's does until they sign in, and the
+    // sheet with it. Cancel ends the sign-in, and on Windows and Linux its loopback with it.
     await press('button', 'Start again', shown);
-    await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, 'the code again');
-    // This code has no approval waiting, so it stays at its code, as a user's does until they enter it.
-    await shot('signin-code');
-    const polls = (await toRun('calls', { call: 'POST /v1/device/token' })).count;
+    const waiting = await waitFor(() => !textIn(sheet(SIGN_IN), '.say.warn') && textIn(sheet(SIGN_IN), '.say'), SHEET_MS, 'the sheet that waits');
+    await shot('signin-waiting');
     await press('button', 'Cancel', sheet(SIGN_IN));
     await down(SIGN_IN);
     await sleep(LET_GO_MS);
-    const pollsAfter = (await toRun('calls', { call: 'POST /v1/device/token' })).count;
-    await sleep(LET_GO_MS);
     const cancelled = {
-        polls: pollsAfter - polls,
-        later: (await toRun('calls', { call: 'POST /v1/device/token' })).count - pollsAfter,
+        wayBack: await toRun('wayBack'),
         ...(hasProjects ? { hint: textIn(area(), '.hint') } : { row: textIn(area(), '.rows .row .main') }),
     };
-    // A sign-in started over another before its code came: one sheet, and nothing of the first's end.
+    // A sign-in started over another before its page came: one sheet, and nothing of the first's end.
     const button = await control('button', SIGN_IN);
     button.click();
     await sleep(0);
     button.click();
     const over = await up(SIGN_IN);
-    await waitFor(() => textIn(over, '.bigcode'), SHEET_MS, 'the code of the second');
+    await waitFor(() => textIn(over, '.say'), SHEET_MS, 'the sheet of the second');
     await sleep(LET_GO_MS);
     const overShown = { warn: textIn(over, '.say.warn'), sheets: document.querySelectorAll('dialog[open]').length };
     await press('button', 'Cancel', over);
     await down(SIGN_IN);
     // The empty account: the page's own words for an empty list, the account's name at the head's side and in Settings.
-    const emptyCode = await signIn('empty');
-    let empty = { code: emptyCode };
+    await signIn('empty');
+    let empty = {};
     if (hasProjects) {
         await showing('Projects');
         await waitFor(() => textIn(area(), '.hint'), SHEET_MS, 'the empty list');
@@ -185,9 +186,8 @@ async function signIns({ projects: hasProjects }) {
     await press('button', 'Sign out');
     await control('button', SIGN_IN);
     say('SIGNIN', {
-        wrong: {
-            code, words, asked, refused,
-        },
+        refused,
+        waiting,
         cancelled,
         over: overShown,
         empty,
@@ -565,7 +565,7 @@ async function back({ leave }) {
     await press('tab', 'native.cpp');
     await type('native.cpp', `${(await control('textbox', 'native.cpp')).value}\n// edited\n`);
     await press('button', SIGN_IN, area().querySelector('.bench .why'));
-    await waitFor(() => textIn(sheet(SIGN_IN), '.bigcode'), SHEET_MS, "the sign-in's code");
+    await waitFor(() => textIn(sheet(SIGN_IN), '.say'), SHEET_MS, "the sign-in's sheet that waits");
     backs.push(await toRun('back'));
     const closed = Boolean(await waitFor(() => !sheet(SIGN_IN), SHEET_MS, 'the sign-in closed by Back'));
     const under = Boolean(find('button', '‹ Learn', area()));

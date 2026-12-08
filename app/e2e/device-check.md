@@ -27,10 +27,15 @@ otherwise is written down with what it showed.
 
 ## The account, Projects and Settings
 
-1. Projects reads "Sign in to open your projects on this device." Press Sign in: the sheet shows a code and the minutes
-   it works for. Copy code and open page opens crossbind.dev's device page, the code on the clipboard: on an iPhone in
-   a sheet over the app, not in the phone's browser; on Android in a Custom Tab of the system's browser. Enter it
-   there, and type in the app the number the page shows: Projects names the account at its top.
+1. Projects reads "Sign in to open your projects on this device." Press Sign in: crossbind cloud's page opens, on an
+   iPhone in the system's sign-in sheet over the app, not in the phone's browser; on Android in a Custom Tab of the
+   system's browser. Sign in there with Apple, then sign out in the app and again with Google, then with GitHub: each
+   goes back to the app with no question and no code, and Projects names the account at its top. Once more, with the
+   browser still signed in to the cloud, the page offers Continue as the account, which goes back the same way. Close
+   the sheet before signing in: on an iPhone the app shows Projects signed out, with no words; on Android, Back from
+   the Custom Tab leaves the app's sheet saying "Finish signing in on the page that opened.", whose Cancel ends it.
+   On macOS, Windows and Linux, sign in once with each of the three: on macOS in the system's sheet, on Windows and
+   Linux in the default browser, whose tab then says "Signed in to crossbind as <account>. You can close this tab."
 2. On a computer on the same network, run `crossbind app preview` in a project signed in to the same account, then
    press Refresh: the project is listed with its address. Tap it: the sheet says it checks the address, then reads
    "Open <project>?", Runs as the account, From the address. Open shows the project; the preview's own menu closes it,

@@ -4,16 +4,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// What a built Apple app declares of what the app without Projects leaves out: a URL scheme, an associated domain, the
-// local network's text, App Transport Security's exceptions, and the microphone's and the location's usage texts, with
-// their entitlements on macOS; and beside it the camera's, which both builds declare for Learn's camera step. Read from
-// its Info.plist and its entitlements: its signature's, and those Xcode puts in a Simulator build's executable
-// (__TEXT,__entitlements), whose signature carries none.
+// What a built Apple app declares of what the app without Projects leaves out: an associated domain, the local network's
+// text, App Transport Security's exceptions, and the microphone's and the location's usage texts, with their
+// entitlements on macOS; and beside it what both builds declare: the camera's, for Learn's camera step, and the URL
+// scheme the sign-in returns to. Read from its Info.plist and its entitlements: its signature's, and those Xcode puts in
+// a Simulator build's executable (__TEXT,__entitlements), whose signature carries none.
 // `node scripts/declared.mjs <app>` prints what an .app declares of each and ends non-zero where it declares any of what
 // the app without Projects leaves out: whether the app is one without Projects, whatever it was built as. It installs
 // and opens nothing.
 export const LEFT_OUT = Object.freeze({
-    info: ['CFBundleURLTypes', 'NSLocalNetworkUsageDescription', 'NSAppTransportSecurity', 'NSMicrophoneUsageDescription',
+    info: ['NSLocalNetworkUsageDescription', 'NSAppTransportSecurity', 'NSMicrophoneUsageDescription',
         'NSLocationWhenInUseUsageDescription', 'NSLocationUsageDescription'],
     entitlements: ['com.apple.developer.associated-domains', 'com.apple.security.device.audio-input',
         'com.apple.security.device.microphone', 'com.apple.security.personal-information.location'],
@@ -22,6 +22,7 @@ export const CAMERA_KEYS = Object.freeze({
     info: ['NSCameraUsageDescription'],
     entitlements: ['com.apple.security.device.camera'],
 });
+export const SCHEME_KEYS = Object.freeze({ info: ['CFBundleURLTypes'], entitlements: [] });
 
 const plistOf = (text) => JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', '--', '-'], { input: text, encoding: 'utf8' }));
 
@@ -67,13 +68,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         process.stderr.write('Give the path of a built .app: node scripts/declared.mjs <app>\n');
         process.exit(2);
     }
-    const declared = Object.entries(declaredOf(app));
-    const camera = Object.entries(declaredOf(app, CAMERA_KEYS));
-    process.stdout.write(`${app} declares the camera's, for Learn's camera step:\n${camera.map(([key, value]) => `  ${key}: ${JSON.stringify(value)}\n`).join('') || '  none\n'}`);
-    if (declared.length === 0) {
+    const lines = (keys) => Object.entries(declaredOf(app, keys)).map(([key, value]) => `  ${key}: ${JSON.stringify(value)}\n`).join('');
+    const declared = lines(LEFT_OUT);
+    process.stdout.write(`${app} declares the camera's, for Learn's camera step:\n${lines(CAMERA_KEYS) || '  none\n'}`);
+    process.stdout.write(`${app} declares the URL scheme the sign-in returns to:\n${lines(SCHEME_KEYS) || '  none\n'}`);
+    if (!declared) {
         process.stdout.write(`${app} declares none of what the app without Projects leaves out.\n`);
         process.exit(0);
     }
-    process.stdout.write(`${app} declares what the app without Projects leaves out:\n${declared.map(([key, value]) => `  ${key}: ${JSON.stringify(value)}\n`).join('')}`);
+    process.stdout.write(`${app} declares what the app without Projects leaves out:\n${declared}`);
     process.exit(1);
 }

@@ -1,15 +1,16 @@
-// What the extension asks crossbind cloud, the app's token in every call that needs one, which no page sees: the device
-// sign-in with the number its user types, the account's list, signing out, the account's deletion, a compile and a
-// snapshot's removal.
+// What the extension asks crossbind cloud, the app's token in every call that needs one, which no page sees: the sign-in
+// in one pass, the account's list, signing out, the account's deletion, a compile and a snapshot's removal.
 #include "preview.h"
 
-#include <algorithm>
 #include <chrono>
 #include <condition_variable>
-#include <future>
 #include <memory>
 #include <mutex>
 #include <thread>
+
+#if defined(_WIN32) || (defined(__linux__) && !defined(__ANDROID__))
+#define PREVIEW_RETURNS_TO_LOOPBACK 1
+#endif
 
 namespace preview {
 namespace {
@@ -17,165 +18,196 @@ namespace {
 using crossbind::Call;
 
 constexpr std::size_t MAX_BODY_BYTES = 1024 * 1024;
-constexpr int MATCH_FROM = 10;
-constexpr int MATCH_TO = 99;
-constexpr int SLOW_DOWN_SECONDS = 5;
-constexpr int LEAST_POLL_SECONDS = 1;
 constexpr std::size_t MOST_ADDRESSES = 4;
-const std::string WRONG_NUMBER = "That was not the number the page showed. Start again.";
-const std::string DENIED = "The sign-in was denied on the page.";
-const std::string EXPIRED = "The code ran out after 10 minutes. Start again.";
+// The verifier's bytes and the state's, each 43 characters of base64url, as crossbind cloud takes them.
+constexpr std::size_t DRAWN_BYTES = 32;
+// As long as crossbind cloud keeps a browser's sign-in for the app.
+constexpr int SIGN_IN_SECONDS = 1800;
+// Where the page returns on iOS, macOS and Android: the system's sheet takes it on Apple's, a link hands it over on
+// Android. Windows and Linux take it on the loopback.
+const std::string SCHEME_RETURN = "dev.crossbind.app://signed-in";
+const std::string EXPIRED = "The sign-in ran out after 30 minutes. Start again.";
+const std::string ENDED = "This sign-in has ended. Start again in crossbind.";
+const std::string NOT_THIS_ONE = "The page came back with another sign-in's code. Start again.";
+const std::string UNDER_WAY = "This sign-in is under way in crossbind.";
+const std::string REPLACED = "Another sign-in started in this one's place.";
 const std::string NO_LIST = "Projects needs the network to read your account's list.";
 const std::string SIGN_IN_TO_COMPILE = "Sign in to compile your own C++ and Rust. The samples run as they are.";
 const std::string SIGN_IN_TO_DELETE = "Sign in again to delete your account.";
 
 std::string unreachableCloud(const std::string &failure) { return "crossbind cannot reach crossbind cloud: " + failure; }
 
-// A device sign-in under way: the number its user types, once the page has approved the code.
+// A cloud on this machine is a test's: its sheet is one of its own, which asks its user nothing first.
+bool isOnThisMachine() { return config().api.rfind("http://127.0.0.1:", 0) == 0 || config().api.rfind("http://localhost:", 0) == 0; }
+
+// A sign-in under way: its call, the verifier its challenge is of and the state it drew, both before its page is
+// given; its page; whether a sheet of the system's may show it; whether its code is being traded; and on Windows and Linux
+// what closes the port its return comes to.
 struct SignIn {
+    explicit SignIn(Call call) : call(std::move(call)), verifier(toBase64url(randomBytes(DRAWN_BYTES))), state(toBase64url(randomBytes(DRAWN_BYTES))) {}
+
+    const Call call;
+    const std::string verifier;
+    const std::string state;
     std::mutex mutex;
     std::condition_variable changed;
     bool isEnded = false;
-    bool asksNumber = false;
-    std::optional<int> number;
+    bool hasSheet = false;
+    bool isTrading = false;
     std::string page;
+    std::function<void()> closeLoopback;
 };
 
 std::mutex signInMutex;
 std::shared_ptr<SignIn> running;
-
-void endSignIn(const std::shared_ptr<SignIn> &attempt) {
-    {
-        std::lock_guard<std::mutex> lock(attempt->mutex);
-        attempt->isEnded = true;
-    }
-    attempt->changed.notify_all();
-    std::lock_guard<std::mutex> lock(signInMutex);
-    if (running == attempt) running.reset();
-}
 
 std::shared_ptr<SignIn> runningSignIn() {
     std::lock_guard<std::mutex> lock(signInMutex);
     return running;
 }
 
-// The cloud's answer, waited for on a thread of the sign-in's own.
-struct Answer {
-    Failure failure;
-    int status = 0;
-    Value json;
-};
-
-Answer askedNow(const std::string &path, const std::string &body) {
-    auto promise = std::make_shared<std::promise<Answer>>();
-    std::future<Answer> answer = promise->get_future();
-    askCloud("POST", path, "", body, [promise](Failure failure, int status, Value json) { promise->set_value({std::move(failure), status, std::move(json)}); });
-    return answer.get();
+// Ends the sign-in, once: whether this call ended it, whose caller then answers its call. Its sheet closes, where one
+// shows, and its port.
+bool endSignIn(const std::shared_ptr<SignIn> &attempt) {
+    std::function<void()> closeLoopback;
+    bool hadSheet = false;
+    {
+        std::lock_guard<std::mutex> lock(attempt->mutex);
+        if (attempt->isEnded) return false;
+        attempt->isEnded = true;
+        hadSheet = attempt->hasSheet;
+        closeLoopback = std::move(attempt->closeLoopback);
+    }
+    attempt->changed.notify_all();
+    {
+        std::lock_guard<std::mutex> lock(signInMutex);
+        if (running == attempt) running.reset();
+    }
+    if (closeLoopback) closeLoopback();
+    if (hadSheet) closeSignInPage();
+    return true;
 }
 
-void finishSignIn(Call call, const std::shared_ptr<SignIn> &attempt, const Value &answer) {
-    const std::string token = textOf(answer["access_token"]);
-    const Account account{textOf(answer["account"]["id"]), textOf(answer["account"]["name"])};
-    if (token.empty() || account.id.empty() || account.name.empty()) {
-        endSignIn(attempt);
-        call.reject("crossbind cloud signed the app in with an answer it cannot read: start again.");
-        return;
+void failSignIn(const std::shared_ptr<SignIn> &attempt, const std::string &words) {
+    if (endSignIn(attempt)) attempt->call.reject(words);
+}
+
+// The page's return, traded with the sign-in's verifier for the app's token, which the system's store keeps; one at a
+// time, as a browser may send it twice. told gets the words of how it ended, which the loopback's page shows.
+void trade(const std::shared_ptr<SignIn> &attempt, const Returned &returned, std::function<void(const std::string &words)> told) {
+    std::optional<std::string> refused;
+    {
+        std::lock_guard<std::mutex> lock(attempt->mutex);
+        if (attempt->isEnded) refused = ENDED;
+        else if (attempt->isTrading) refused = UNDER_WAY;
+        else attempt->isTrading = true;
     }
-    keepSignIn(account, token, [call, attempt, account](bool isKept) {
-        endSignIn(attempt);
-        call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
+    if (refused) return told(*refused);
+    const Value::Object body{{"code", returned.code}, {"code_verifier", attempt->verifier}, {"client", "app"}, {"version", config().version},
+        {"platform", config().platform}, {"os", config().system}};
+    askCloud("POST", "/v1/app/token", "", Value(body).json(), [attempt, told](Failure failure, int status, Value answer) {
+        const auto failed = [&attempt, &told](const std::string &words) {
+            told(words);
+            failSignIn(attempt, words);
+        };
+        if (failure) return failed(unreachableCloud(*failure));
+        if (status != 200) return failed(cloudWords(answer, "crossbind cloud did not finish the sign-in: start again."));
+        const std::string token = textOf(answer["access_token"]);
+        const Account account{textOf(answer["account"]["id"]), textOf(answer["account"]["name"])};
+        if (token.empty() || account.id.empty() || account.name.empty()) return failed("crossbind cloud signed the app in with an answer it cannot read: start again.");
+        // A sign-in ended meanwhile, by its user or by a newer one, keeps no token: the cloud signs this one out again.
+        if (!endSignIn(attempt)) {
+            told(ENDED);
+            askCloud("DELETE", "/v1/token", token, "", [](Failure, int, Value) {});
+            return;
+        }
+        keepSignIn(account, token, [attempt, account, told](bool isKept) {
+            told("Signed in to crossbind as " + account.name + ". You can close this tab.");
+            attempt->call.resolve(Value::Object{{"account", Value::Object{{"id", account.id}, {"name", account.name}}}, {"keyring", isKept}});
+        });
     });
 }
 
-// Polls the device's sign-in every interval the cloud names, as RFC 8628 has it, five seconds more for each slow_down,
-// until the page approves the code; then sends the number its user typed, once.
-void poll(Call call, std::shared_ptr<SignIn> attempt, std::string deviceCode, int interval, std::chrono::steady_clock::time_point deadline) {
-    const auto failed = [&call, &attempt](const std::string &words) {
-        endSignIn(attempt);
-        call.reject(words);
-    };
-    std::optional<int> sent;
-    for (;;) {
-        {
-            std::unique_lock<std::mutex> lock(attempt->mutex);
-            // The number goes as soon as its user typed it.
-            if (!attempt->number || sent) attempt->changed.wait_for(lock, std::chrono::seconds(interval), [&attempt] { return attempt->isEnded; });
-            if (attempt->isEnded) return;
-        }
-        if (std::chrono::steady_clock::now() > deadline) return failed(EXPIRED);
-        Value::Object body{{"device_code", deviceCode}};
-        {
-            std::lock_guard<std::mutex> lock(attempt->mutex);
-            if (attempt->number) sent = attempt->number;
-        }
-        if (sent) body.emplace_back("match", *sent);
-        const Answer answer = askedNow("/v1/device/token", Value(std::move(body)).json());
-        // A connection lost is the next poll's to try again.
-        if (answer.failure) continue;
-        if (answer.status == 200) return finishSignIn(call, attempt, answer.json);
-        const std::string error = textOf(answer.json["error"]);
-        if (error == "authorization_pending") continue;
-        if (error == "slow_down") {
-            interval += SLOW_DOWN_SECONDS;
-            continue;
-        }
-        if (error == "matching_required" && !sent) {
-            // The number is taken from the moment the page is asked for it.
-            {
-                std::lock_guard<std::mutex> lock(attempt->mutex);
-                attempt->asksNumber = true;
-            }
-            call.send(Value::Object{{"number", true}});
-            std::unique_lock<std::mutex> lock(attempt->mutex);
-            attempt->changed.wait_until(lock, deadline, [&attempt] { return attempt->isEnded || attempt->number.has_value(); });
-            if (attempt->isEnded) return;
-            if (!attempt->number) {
-                lock.unlock();
-                return failed(EXPIRED);
-            }
-            continue;
-        }
-        if (error == "access_denied") return failed(sent ? WRONG_NUMBER : DENIED);
-        if (error == "expired_token") return failed(EXPIRED);
-        return failed(cloudWords(answer.json, "crossbind cloud ended the sign-in: start again."));
-    }
+// A return that carries the sign-in's state, as the app drew it for this sign-in alone: its proof.
+std::optional<Returned> returnOf(const std::shared_ptr<SignIn> &attempt, const std::string &query) {
+    std::optional<Returned> returned = returnedOf(query);
+    if (!returned || !isSameSecret(returned->state, attempt->state)) return std::nullopt;
+    return returned;
 }
 
-// The sign-in: the page gets its code and the address of the page that approves it as the call's first message, then
-// a message that asks for the number that page shows, which preview.signInNumber gives; the call answers the account.
+// The sheet's answer on iOS and macOS: the address the page returned to; none as its user closed the sheet, which ends
+// the sign-in with null; or why it failed.
+void sheetReturned(const std::shared_ptr<SignIn> &attempt, Failure failure, std::optional<std::string> returned) {
+    if (failure) return failSignIn(attempt, *failure);
+    if (!returned) {
+        if (endSignIn(attempt)) attempt->call.resolve();
+        return;
+    }
+    const std::optional<Returned> back = returnOf(attempt, signedInQuery(*returned).value_or(""));
+    if (!back) return failSignIn(attempt, NOT_THIS_ONE);
+    trade(attempt, *back, [](const std::string &) {});
+}
+
+#if defined(PREVIEW_RETURNS_TO_LOOPBACK)
+// A return to the loopback, which the browser waits on for the page of how it ended: one of no sign-in under way, or of
+// another, ends nothing, and the port takes the next.
+void loopbackReturned(const std::weak_ptr<SignIn> &weak, const std::string &query, const Answer &answer) {
+    const std::shared_ptr<SignIn> attempt = weak.lock();
+    if (!attempt) return answer(ENDED);
+    const std::optional<Returned> back = returnOf(attempt, query);
+    if (!back) return answer(NOT_THIS_ONE);
+    trade(attempt, *back, answer);
+}
+#endif
+
+// Waits out the sign-in: one still under way after the cloud's half hour ends.
+void waitOut(std::shared_ptr<SignIn> attempt) {
+    std::unique_lock<std::mutex> lock(attempt->mutex);
+    if (attempt->changed.wait_for(lock, std::chrono::seconds(SIGN_IN_SECONDS), [&attempt] { return attempt->isEnded; })) return;
+    lock.unlock();
+    failSignIn(attempt, EXPIRED);
+}
+
+// The sign-in in one pass (RFC 8252): the call's first message is { page }, crossbind cloud's page for it, with the S256
+// challenge of its verifier, its state and the way back, which preview.openSignInPage shows; the call answers the
+// account once the page returns with a code for that state, which it trades with the verifier.
 void startSignIn(Call call) {
-    auto attempt = std::make_shared<SignIn>();
+    auto attempt = std::make_shared<SignIn>(call);
     std::shared_ptr<SignIn> before;
     {
         std::lock_guard<std::mutex> lock(signInMutex);
         before = running;
         running = attempt;
     }
-    if (before) endSignIn(before);
+    if (before) failSignIn(before, REPLACED);
     call.onCancel([attempt] { endSignIn(attempt); });
-    const Value::Object body{{"client", "app"}, {"version", config().version}, {"platform", config().platform}, {"os", config().system}};
-    askCloud("POST", "/v1/device/authorize", "", Value(body).json(), [call, attempt](Failure failure, int status, Value answer) {
-        const auto failed = [&call, &attempt](const std::string &words) {
-            endSignIn(attempt);
-            call.reject(words);
-        };
-        if (failure) return failed(unreachableCloud(*failure));
-        if (status != 200) return failed(cloudWords(answer, "crossbind cloud did not start the sign-in: try again."));
-        const std::string deviceCode = textOf(answer["device_code"]);
-        const std::string code = textOf(answer["user_code"]);
-        const std::string page = textOf(answer["verification_uri"]);
-        // The page is the cloud's own, as the CLI holds it to.
-        if (page.rfind(config().api + "/", 0) != 0) return failed("crossbind cloud named a sign-in page off its own address: " + page);
-        if (deviceCode.empty() || code.empty()) return failed("crossbind cloud started a sign-in this app cannot read: try again.");
-        const int interval = std::max(integerOf(answer["interval"]).value_or(SLOW_DOWN_SECONDS), LEAST_POLL_SECONDS);
-        const int expiresIn = integerOf(answer["expires_in"]).value_or(0);
+    std::string back = SCHEME_RETURN;
+#if defined(PREVIEW_RETURNS_TO_LOOPBACK)
+    try {
+        const Listener listener = listenOnLoopback([weak = std::weak_ptr<SignIn>(attempt)](std::string query, Answer answer) { loopbackReturned(weak, query, answer); });
+        back = "http://127.0.0.1:" + std::to_string(listener.port) + "/signed-in";
+        bool isEnded = false;
         {
             std::lock_guard<std::mutex> lock(attempt->mutex);
+            isEnded = attempt->isEnded;
+            if (!isEnded) attempt->closeLoopback = listener.close;
+        }
+        if (isEnded) return listener.close();
+    } catch (const std::exception &error) {
+        return failSignIn(attempt, std::string("crossbind cannot wait for the sign-in on this device's loopback: ") + error.what());
+    }
+#endif
+    sha256(attempt->verifier, [attempt, back](Failure failure, std::string digest) {
+        if (failure) return failSignIn(attempt, "crossbind could not start the sign-in: " + *failure);
+        const std::string page = config().api + "/app/sign-in?code_challenge_method=S256&code_challenge=" + toBase64url(digest) + "&state="
+                                 + attempt->state + "&redirect_uri=" + escapedValue(back);
+        {
+            std::lock_guard<std::mutex> lock(attempt->mutex);
+            if (attempt->isEnded) return;
             attempt->page = page;
         }
-        call.send(Value::Object{{"code", code}, {"page", page}, {"expiresIn", expiresIn}});
-        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(expiresIn);
-        std::thread(poll, call, attempt, deviceCode, interval, deadline).detach();
+        attempt->call.send(Value::Object{{"page", page}});
+        std::thread(waitOut, attempt).detach();
     });
 }
 
@@ -187,43 +219,25 @@ void signIn(Call call) {
     });
 }
 
-void signInNumber(Call call) {
-    const std::optional<int> number = integerOf(call.options()["number"]);
-    if (!number || *number < MATCH_FROM || *number > MATCH_TO) {
-        call.reject("crossbind: preview.signInNumber takes the two digits the page shows, as { number: 47 }.");
-        return;
-    }
-    const std::shared_ptr<SignIn> attempt = runningSignIn();
-    if (!attempt) {
-        call.reject("No sign-in waits for a number: start again.");
-        return;
-    }
-    {
-        std::lock_guard<std::mutex> lock(attempt->mutex);
-        if (!attempt->asksNumber || attempt->number) {
-            call.reject(attempt->number ? "The sign-in takes one number: start again." : "The page has not approved the code yet.");
-            return;
-        }
-        attempt->number = number;
-    }
-    attempt->changed.notify_all();
-    call.resolve();
-}
-
+// The page of the sign-in under way, shown as the platform shows it; on iOS and macOS the sheet's answer goes to that
+// sign-in.
 void openPage(Call call) {
     const std::shared_ptr<SignIn> attempt = runningSignIn();
     std::string page;
     if (attempt) {
         std::lock_guard<std::mutex> lock(attempt->mutex);
         page = attempt->page;
+        attempt->hasSheet = !page.empty();
     }
     if (page.empty()) {
         call.reject("No sign-in is under way: start one first.");
         return;
     }
-    openSignInPage(page, [call](Failure failure) {
+    openSignInPage(page, isOnThisMachine(), [call](Failure failure) {
         if (failure) call.reject(*failure);
         else call.resolve();
+    }, [weak = std::weak_ptr<SignIn>(attempt)](Failure failure, std::optional<std::string> returned) {
+        if (const std::shared_ptr<SignIn> attempt = weak.lock()) sheetReturned(attempt, std::move(failure), std::move(returned));
     });
 }
 
@@ -447,9 +461,18 @@ std::string cloudWords(const Value &answer, const std::string &otherwise) {
     return error.empty() ? otherwise : error;
 }
 
+bool takeSignInLink(const std::string &url) {
+    const std::optional<std::string> query = signedInQuery(url);
+    if (!query) return false;
+    // A return of no sign-in under way, or of another, is dropped: the state the app drew for each is its proof.
+    const std::shared_ptr<SignIn> attempt = runningSignIn();
+    const std::optional<Returned> back = attempt ? returnOf(attempt, *query) : std::nullopt;
+    if (back) trade(attempt, *back, [](const std::string &) {});
+    return true;
+}
+
 void addCloudFunctions(crossbind::Registry &registry) {
     registry.function("preview.signIn", signIn);
-    registry.function("preview.signInNumber", signInNumber);
     registry.function("preview.openSignInPage", openPage);
     registry.function("preview.signOut", signOut);
     registry.function("preview.deleteAccount", deleteAccount);

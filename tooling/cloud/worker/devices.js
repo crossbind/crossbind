@@ -1,9 +1,9 @@
 import { hashOf } from './accounts.js';
 import { randomToken } from './session.js';
 
-// crossbind's own device sign-in, RFC 8628 with the number match: a device, the crossbind app or `crossbind login`, asks
-// for a code; its person enters the code on the device page (/device, worker/device-page.js), signed in there, approves
-// it, and types on the device the number that page shows. The device code is kept as its hash alone.
+// crossbind's own device sign-in, RFC 8628 with the number match: `crossbind login` asks for a code; its person enters
+// the code on the device page (/device, worker/device-page.js), signed in there, approves it, and types on the device
+// the number that page shows. The device code is kept as its hash alone.
 
 export const DEVICE_CODE_SECONDS = 600;
 export const POLL_SECONDS = 5;

@@ -1,10 +1,10 @@
-// The device sign-in, checked against a crossbind cloud that is up, staging by default: a test client starts a sign-in
-// as the crossbind app does, prints the code to enter on the cloud's device page, asks for the number that page shows
-// once the code is approved there, and prints the account its token signs in to. It then shows that the cloud reads
-// the token as the app's (its account read, usage refused), and signs it out. The client sends made-up values of its
-// own alone, and its token is never printed.
+// The device sign-in, checked against a crossbind cloud that is up, staging by default: the cloud gives the crossbind
+// app, which signs in in one pass, no code; then a test client starts a sign-in as `crossbind login` does, prints the
+// code to enter on the cloud's device page, asks for the number that page shows once the code is approved there, and
+// prints the account its token signs in to. It then shows that the cloud reads the token as the CLI's (its account and
+// its usage read), and signs it out. The client sends made-up values of its own alone, and its token is never printed.
 // usage: node scripts/device-check.mjs [--url https://api-staging.crossbind.dev]
-import { CLIENT, deviceClient } from './device-client.mjs';
+import { APP_CLIENT, CLI_CLIENT, deviceClient } from './device-client.mjs';
 
 const DEFAULT_URL = 'https://api-staging.crossbind.dev';
 
@@ -17,7 +17,10 @@ function check(name, ok, detail) {
     process.stdout.write(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? `: ${detail}` : ''}\n`);
 }
 
-const started = await call('POST', '/v1/device/authorize', { body: CLIENT });
+const app = await call('POST', '/v1/device/authorize', { body: APP_CLIENT });
+check('the cloud gives the crossbind app no code, with words an app of before shows', app.status === 400 && app.body.error_description === 'Update the crossbind app to sign in.',
+    `${app.status} ${app.body.error_description}`);
+const started = await call('POST', '/v1/device/authorize', { body: CLI_CLIENT });
 if (started.status !== 200) throw new Error(`${url} answered the start with ${started.status}: ${JSON.stringify(started.body)}`);
 const page = started.body.verification_uri;
 check('the start answers a code of eight letters and the cloud\'s own device page', URL.parse(page)?.origin === url && /^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(started.body.user_code), page);
@@ -31,7 +34,7 @@ if (signed) {
     const token = signed.access_token;
     const account = await call('GET', '/v1/account', { token });
     const usage = await call('GET', '/v1/usage', { token });
-    check('the token is the crossbind app\'s: it reads its account, and usage refuses it', account.status === 200 && account.body.id === signed.account.id && usage.status === 403, `account ${account.status}, usage ${usage.status}`);
+    check('the token is the CLI\'s: it reads its account and its usage', account.status === 200 && account.body.id === signed.account.id && usage.status === 200, `account ${account.status}, usage ${usage.status}`);
     const signedOut = await call('DELETE', '/v1/token', { token });
     const after = await call('GET', '/v1/account', { token });
     check('the token is signed out', signedOut.status === 204 && after.status === 401, `${signedOut.status}, then ${after.status}`);

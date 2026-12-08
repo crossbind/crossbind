@@ -37,7 +37,7 @@ export const createProgram = () => new Command()
 
 export function addSystemCommands(program) {
     program.command('login')
-        .description('sign in to crossbind cloud with GitHub or Apple, on its device page')
+        .description('sign in to crossbind cloud with Apple, Google or GitHub, on its device page')
         .action(async () => {
             const url = cloudUrl(loadSystemConfig());
             const { login } = await loginToCloud({ url, version: packageJSON.version });

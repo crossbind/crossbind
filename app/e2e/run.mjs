@@ -12,7 +12,7 @@ import { isDeepStrictEqual, promisify } from 'node:util';
 import { DEMOS } from '../../scripts/site/build-example-demos.mjs';
 import config from '../crossbind.config.js';
 import { HAS_PROJECTS } from '../projects-switch.mjs';
-import { CAMERA_KEYS, declaredOf } from '../scripts/declared.mjs';
+import { CAMERA_KEYS, SCHEME_KEYS, declaredOf } from '../scripts/declared.mjs';
 import { centerOf, questionsOn, screenOf } from '../../e2e/app-projects/e2e/questions.mjs';
 import { deviceLog, deviceNow } from '../../e2e/app-projects/e2e/device-log.mjs';
 import { DEVICE_STEPS } from '../src/device.js';
@@ -85,9 +85,9 @@ const PICK_CHROME_PX = 24 + 2 + 20 + 4;
 // What the samples' modules link that Licenses must name, by the names crossbind licenses gives them: SQLite's port of
 // beta.63 carries no upstream name, and reads sqlite3 until the playground's ports move on.
 const SAMPLE_ROWS = [['SQLite', ['sqlite', 'sqlite3']], ['zstd', ['zstd']], ['zlib', ['zlib']], ['the semver crate', ['semver']]];
-// 6a's and the device part's twenty-four screens, and 6b's twenty-six in both themes (e2e/account.js); without
-// Projects, the fourteen of 6b's that are not Projects' and 6d's Settings signed in.
-const SHOTS = HAS_PROJECTS ? 24 + 26 * 2 : 24 + (14 + 1) * 2;
+// 6a's and the device part's twenty-four screens, and 6b's twenty-five in both themes (e2e/account.js); without
+// Projects, the thirteen of 6b's that are not Projects' and 6d's Settings signed in.
+const SHOTS = HAS_PROJECTS ? 24 + 25 * 2 : 24 + (13 + 1) * 2;
 // How long a screenshot's command may take, where one took 8 s on CI's iOS runner.
 const SHOT_MS = 60000;
 // How long the app stays in the background before its user brings it back.
@@ -409,14 +409,15 @@ function refuseAnotherId(id, app) {
 }
 const bundleIdOf = (app) => execFileSync('plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', join(app, 'Info.plist')], { encoding: 'utf8' }).trim();
 
+const previewApp = () => config.extensions.find(({ name }) => name === 'preview').app;
+
 // What the Apple app the run first opens declares of what a build without Projects leaves out (scripts/declared.mjs),
 // held to its build: none without Projects; with them, each as the config and the extension give it, which shows that
 // the reading reads.
 function declaredWithProjects() {
-    const own = config.extensions.find(({ name }) => name === 'preview').app;
+    const own = previewApp();
     const { microphone, location } = appSettings.permissions;
     return {
-        CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: own.urlSchemes }],
         ...own[leg].plist,
         NSMicrophoneUsageDescription: microphone,
         NSLocationWhenInUseUsageDescription: location,
@@ -431,13 +432,17 @@ function declaredWithProjects() {
 function holdDeclared(app) {
     const declared = declaredOf(app);
     const camera = declaredOf(app, CAMERA_KEYS);
-    console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}, and the camera's ${JSON.stringify(camera)}`);
+    const scheme = declaredOf(app, SCHEME_KEYS);
+    console.log(`APP E2E DECLARES on ${leg}: ${JSON.stringify(declared)}, the camera's ${JSON.stringify(camera)} and the scheme ${JSON.stringify(scheme)}`);
     const expected = HAS_PROJECTS ? declaredWithProjects() : {};
-    // Both builds declare the camera for Learn's camera step: its usage text, and on macOS its entitlement.
+    // Both builds declare the camera for Learn's camera step, its usage text and on macOS its entitlement, and the app's
+    // scheme, which the sign-in returns to.
     const expectedCamera = { NSCameraUsageDescription: appSettings.permissions.camera, ...(leg === 'macos' ? { 'com.apple.security.device.camera': true } : {}) };
+    const expectedScheme = { CFBundleURLTypes: [{ CFBundleURLName: TEST_ID, CFBundleURLSchemes: previewApp().urlSchemes }] };
     const problems = [];
     if (!isDeepStrictEqual(declared, expected)) problems.push(`${app} declares ${JSON.stringify(declared)}, where the app ${HAS_PROJECTS ? 'with' : 'without'} Projects declares ${JSON.stringify(expected)}`);
     if (!isDeepStrictEqual(camera, expectedCamera)) problems.push(`${app} declares the camera's ${JSON.stringify(camera)}, where each build declares ${JSON.stringify(expectedCamera)}`);
+    if (!isDeepStrictEqual(scheme, expectedScheme)) problems.push(`${app} declares the scheme ${JSON.stringify(scheme)}, where each build declares ${JSON.stringify(expectedScheme)}`);
     if (problems.length) finish(problems);
 }
 // A desktop build's id: its bundle's on macOS, its package's identity for an MSIX, else the one its executable carries.
@@ -988,7 +993,10 @@ try {
         },
         hasProjects: HAS_PROJECTS,
         routes: {
-            plan: () => ({ only: isMeasuring ? 'restart' : null, run: RUN_ID, projects: HAS_PROJECTS }),
+            // The run opens the sign-in's page where no system's sheet of iOS or macOS does (e2e/account.js browseByRun).
+            plan: () => ({
+                only: isMeasuring ? 'restart' : null, run: RUN_ID, projects: HAS_PROJECTS, opensSignIn: !(platform === 'ios' || (!isPhone && process.platform === 'darwin')),
+            }),
             // The app's window brought to the front as its user brings it, on macOS through LaunchServices.
             front: () => {
                 if (!isPhone && process.platform === 'darwin') execFileSync('open', ['-a', shippedApp()]);

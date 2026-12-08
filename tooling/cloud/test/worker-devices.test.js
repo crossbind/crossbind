@@ -90,12 +90,12 @@ const read = async (response) => ({ status: response.status, body: await respons
 const rows = async (db, sql) => (await db.prepare(sql).all()).results;
 const hashOf = (text) => createHash('sha256').update(text).digest('hex');
 const cookieOf = async (user) => `${SESSION_COOKIE}=${await signSession({ id: user.id, name: user.login }, env.SESSION_SECRET, NOW)}`;
-const start = async (context, device = APP, options = {}) => (await context.call('POST', '/v1/device/authorize', { body: device, ...options })).json();
+const start = async (context, device = CLI, options = {}) => (await context.call('POST', '/v1/device/authorize', { body: device, ...options })).json();
 const poll = (context, deviceCode, match) => context.call('POST', '/v1/device/token', { body: match === undefined ? { device_code: deviceCode } : { device_code: deviceCode, match } });
 const otherThan = (match) => (match === MATCH_TO ? MATCH_FROM : match + 1);
 
 // A device's start, approved on the page by `user`: the start's answer and the number the page showed.
-async function approved(context, user, device = APP) {
+async function approved(context, user, device = CLI) {
     const started = await start(context, device);
     const page = await context.call('POST', '/account/device/approve', { origin: API, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } });
     return { started, match: (await page.json()).match };
@@ -104,9 +104,9 @@ async function approved(context, user, device = APP) {
 test('starts a device\'s sign-in with a code of eight letters and the cloud\'s own page, and keeps the device code as its hash alone', async () => {
     const context = setup();
 
-    const response = await context.call('POST', '/v1/device/authorize', { body: APP, country: 'TR' });
+    const response = await context.call('POST', '/v1/device/authorize', { body: CLI, country: 'TR' });
     const started = await response.json();
-    const cli = await start(context, CLI);
+    const other = await start(context, { ...CLI, version: '2.0.0' });
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(started).sort(), ['device_code', 'expires_in', 'interval', 'user_code', 'verification_uri']);
@@ -114,12 +114,12 @@ test('starts a device\'s sign-in with a code of eight letters and the cloud\'s o
     assert.match(started.user_code, /^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/);
     assert.deepEqual([started.verification_uri, started.expires_in, started.interval], [`${API}/device`, 600, 5]);
     assert.deepEqual([response.headers.get('cache-control'), response.headers.get('access-control-allow-origin')], ['no-store', null]);
-    assert.deepEqual(await rows(context.db, 'SELECT * FROM device_codes ORDER BY client'), [
+    assert.deepEqual(await rows(context.db, 'SELECT * FROM device_codes ORDER BY rowid'), [
         {
             hash: hashOf(started.device_code),
             user_code: started.user_code.replace('-', ''),
-            client: 'app',
-            label: 'crossbind app 1.0.0 on iOS 27.1',
+            client: 'cli',
+            label: 'crossbind CLI 2.0.0-beta.79',
             country: 'TR',
             created_at: '2026-11-21T10:00:00.000Z',
             expires_at: '2026-11-21T10:10:00.000Z',
@@ -128,10 +128,10 @@ test('starts a device\'s sign-in with a code of eight letters and the cloud\'s o
             match: null,
         },
         {
-            hash: hashOf(cli.device_code),
-            user_code: cli.user_code.replace('-', ''),
+            hash: hashOf(other.device_code),
+            user_code: other.user_code.replace('-', ''),
             client: 'cli',
-            label: 'crossbind CLI 2.0.0-beta.79',
+            label: 'crossbind CLI 2.0.0',
             country: null,
             created_at: '2026-11-21T10:00:00.000Z',
             expires_at: '2026-11-21T10:10:00.000Z',
@@ -153,17 +153,27 @@ test('keeps no country where Cloudflare reads none: XX, its unknown, nor T1, whi
 test('refuses a start out of its form, free text included, and writes nothing', async () => {
     const context = setup({ limits: { login: limiter() } });
     const bodies = [
-        {}, 'not JSON', [APP], { ...APP, client: 'web' }, { ...APP, name: 'made-up name' }, { ...CLI, os: '27.1' }, { ...APP, platform: 'ios ' },
-        { ...APP, platform: ['ios'] }, { ...APP, platform: 'constructor' }, { ...APP, version: '1.0' }, { ...APP, version: ['1.0.0'] },
-        { ...APP, os: 'twenty-seven' }, { ...CLI, version: '2.0.0-beta.79; made-up' }, { ...CLI, version: '2.0.0-Beta.79' }, `{"client":"cli","version":"${'1'.repeat(1100)}"}`,
+        {}, 'not JSON', [CLI], { ...CLI, client: 'web' }, { ...CLI, client: 'constructor' }, { ...CLI, name: 'made-up name' }, { ...CLI, os: '27.1' },
+        { ...CLI, platform: 'ios' }, { ...CLI, version: '1.0' }, { ...CLI, version: ['2.0.0'] }, { ...CLI, version: '2.0.0-beta.79; made-up' },
+        { ...CLI, version: '2.0.0-Beta.79' }, `{"client":"cli","version":"${'1'.repeat(1100)}"}`,
     ];
 
     const answers = [];
     for (const body of bodies) answers.push(await read(await context.call('POST', '/v1/device/authorize', { body })));
 
     assert.deepEqual(new Set(answers.map(JSON.stringify)), new Set([JSON.stringify({
-        status: 400, body: { error: 'invalid_request', error_description: 'Send {"client": "app", "version", "platform", "os"} or {"client": "cli", "version"}.' },
+        status: 400, body: { error: 'invalid_request', error_description: 'Send {"client": "cli", "version"}.' },
     })]));
+    assert.deepEqual(await rows(context.db, 'SELECT count(1) AS codes FROM device_codes'), [{ codes: 0 }]);
+});
+
+test('refuses a code to the crossbind app, which signs in in one pass, with words an app of before shows, and writes nothing', async () => {
+    const context = setup({ limits: { login: limiter() } });
+
+    const answers = [];
+    for (const body of [APP, { ...APP, platform: 'constructor' }]) answers.push(await read(await context.call('POST', '/v1/device/authorize', { body })));
+
+    assert.deepEqual(answers, Array(2).fill({ status: 400, body: { error: 'invalid_request', error_description: 'Update the crossbind app to sign in.' } }));
     assert.deepEqual(await rows(context.db, 'SELECT count(1) AS codes FROM device_codes'), [{ codes: 0 }]);
 });
 
@@ -222,7 +232,7 @@ test('keeps a device waiting until its code is approved, then asks for the numbe
     assert.match(signed.body.access_token, /^cbt_[A-Za-z0-9_-]{43}$/);
     assert.deepEqual({ ...signed.body, access_token: 'cbt_…' }, { access_token: 'cbt_…', token_type: 'Bearer', account: { id: user.id, name: 'made_up_dev' } });
     assert.deepEqual(await read(await context.call('GET', '/v1/account', { token: signed.body.access_token })), { status: 200, body: { id: user.id, name: 'made_up_dev' } });
-    assert.deepEqual(await rows(context.db, 'SELECT user_id, kind, label FROM tokens'), [{ user_id: Number(user.id), kind: 'app', label: 'crossbind app 1.0.0 on iOS 27.1' }]);
+    assert.deepEqual(await rows(context.db, 'SELECT user_id, kind, label FROM tokens'), [{ user_id: Number(user.id), kind: 'cli', label: 'crossbind CLI 2.0.0-beta.79' }]);
     assert.deepEqual(again, { status: 400, body: { error: 'access_denied', error_description: POLL_WORDS.ended } });
 });
 
@@ -416,14 +426,14 @@ test('logs a device\'s sign-in by the account\'s id and the kind alone: no code,
     const context = setup();
     const { user } = await context.accounts.signIn(dev);
     const lines = t.mock.method(console, 'log', () => {});
-    const started = await start(context, APP, { country: 'TR' });
+    const started = await start(context, CLI, { country: 'TR' });
     const page = await (await context.call('POST', '/account/device/approve', { origin: API, cookie: await cookieOf(user), body: { user_code: started.user_code, approve: true } })).json();
     const signed = await (await poll(context, started.device_code, page.match)).json();
 
     const logged = lines.mock.calls.map((each) => each.arguments[0]);
     assert.deepEqual(logged.map((line) => JSON.parse(line)), [
         { event: 'device-approved', who: `user:${user.id}` },
-        { event: 'device-signed-in', who: `user:${user.id}`, kind: 'app' },
+        { event: 'device-signed-in', who: `user:${user.id}`, kind: 'cli' },
     ]);
     for (const secret of [started.device_code, started.user_code, started.user_code.replace('-', ''), signed.access_token]) {
         assert.ok(!logged.some((line) => line.includes(secret)), 'a code or a token logged');

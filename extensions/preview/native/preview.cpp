@@ -338,19 +338,22 @@ void crossbind_extension_preview(crossbind::Registry &registry) {
     preview::events = registry.events();
     registry.function("preview.account", preview::accountFunction);
     preview::addCloudFunctions(registry);
-    // An app without Projects has the account and its compiles alone: none of Projects' functions, no page's request,
-    // no hook of the indicator and no link, as it holds no role of the host's and declares no scheme or link.
-    if (!preview::config().hasProjects) return;
-    preview::addOpenerFunctions(registry);
-    preview::addPageRequests(registry);
-    preview::addIndicatorHooks(registry);
-    preview::addClearingFunctions(registry);
-    // A link of the app's scheme, or on a phone of crossbind.dev/open, names a session alone, which the app's page opens
-    // from the account's list: the preview open ends, so that the page shows again and asks for the link as it loads.
-    registry.onOpenUrl([](const crossbind::OpenUrl &open) {
+    const bool hasProjects = preview::config().hasProjects;
+    // A link of the app's scheme may return a sign-in. With Projects, another, or on a phone one of crossbind.dev/open,
+    // names a session alone, which the app's page opens from the account's list: the preview open ends, so that the page
+    // shows again and asks for the link as it loads.
+    registry.onOpenUrl([hasProjects](const crossbind::OpenUrl &open) {
+        if (preview::takeSignInLink(open.url) || !hasProjects) return;
         const std::string session = preview::linkedSession(open.url).value_or("");
         preview::endPreview();
         if (session.empty()) preview::holdEvent("link", crossbind::Value::Object{{"message", "This link opens no preview."}});
         else preview::holdEvent("link", crossbind::Value::Object{{"session", session}});
     });
+    // An app without Projects has the account and its compiles alone: none of Projects' functions, no page's request
+    // and no hook of the indicator, as it holds no role of the host's.
+    if (!hasProjects) return;
+    preview::addOpenerFunctions(registry);
+    preview::addPageRequests(registry);
+    preview::addIndicatorHooks(registry);
+    preview::addClearingFunctions(registry);
 }

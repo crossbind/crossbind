@@ -1,12 +1,12 @@
 // A compile, checked against a crossbind cloud that is up, staging by default: a test client signs in as the crossbind
-// app with one code approved on the cloud's device page, compiles the playground's function sample with its token
-// (`POST /playground/compile`, as the app's extension sends one), and prints the status, the seconds and the module that
-// came back; the same compile again must come from the cache; then the token is signed out. A comment of the run's own
-// keeps the first compile from an earlier run's cache. It spends one of the account's compiles of the day, and prints
-// no token, key or source.
+// app does, on the app's page opened in a browser of this machine, compiles the playground's function sample with its
+// token (`POST /playground/compile`, as the app's extension sends one), and prints the status, the seconds and the
+// module that came back; the same compile again must come from the cache; then the token is signed out. A comment of
+// the run's own keeps the first compile from an earlier run's cache. It spends one of the account's compiles of the
+// day, and prints no token, key or source.
 // usage: node scripts/compile-check.mjs [--url https://api-staging.crossbind.dev]
 import { randomBytes } from 'node:crypto';
-import { CLIENT, deviceClient } from './device-client.mjs';
+import { deviceClient } from './device-client.mjs';
 
 const DEFAULT_URL = 'https://api-staging.crossbind.dev';
 // The cache keeps a compile once it is answered, by a write of its own: a moment for it before the same compile again.
@@ -15,7 +15,7 @@ const WASM_MAGIC = '\0asm';
 
 const at = process.argv.indexOf('--url');
 const url = new URL(at === -1 ? DEFAULT_URL : process.argv[at + 1]).origin;
-const { call, signIn } = deviceClient(url);
+const { call, appSignIn } = deviceClient(url);
 const results = [];
 function check(name, ok, detail) {
     results.push(ok);
@@ -58,10 +58,7 @@ const hasModule = ({ status, answer, wasm }) => status === 200 && answer.ok === 
     && wasm.subarray(0, WASM_MAGIC.length).toString('latin1') === WASM_MAGIC;
 const told = ({ status, seconds, words }) => `${status} in ${seconds} s${words ? `: ${words}` : ''}`;
 
-const started = await call('POST', '/v1/device/authorize', { body: CLIENT });
-if (started.status !== 200) throw new Error(`${url} answered the start with ${started.status}: ${JSON.stringify(started.body)}`);
-process.stdout.write(`open ${started.body.verification_uri} signed in as the account to check, and enter the code ${started.body.user_code}; approve it, then type here the number the page shows\n`);
-const { signed, refused } = await signIn(started.body);
+const { signed, refused } = await appSignIn('the account to check');
 check('the test client signs in as the crossbind app', signed !== undefined, signed ? signed.account.name : refused?.error_description);
 if (signed) {
     const token = signed.access_token;

@@ -18,6 +18,8 @@ const GONE = "This snapshot is no longer on your account's list.";
 const NO_PREVIEW = 'This link opens no preview.';
 const SIGN_IN_TO_COMPILE = 'Sign in to compile your own C++ and Rust. The samples run as they are.';
 const SIGN_IN_TO_DELETE = 'Sign in again to delete your account.';
+const ENDED = 'This sign-in has ended; start it again in the app.';
+const WAITING = 'Finish signing in on the page that opened.';
 
 export function accountProblems({
     one, terminal, names, secrets, output, isPhone, isAndroid, canPressMenu, hasProjects,
@@ -41,12 +43,12 @@ export function accountProblems({
     check(out?.bench.runOff === true && out.bench.why === COMPILE_OFF.playground && out.bench.signIn, `a C++ edit signed out left the bench ${shown(out?.bench)}`);
 
     const signIn = one('SIGNIN');
-    const wrong = signIn?.wrong;
-    check(wrong?.code === 'NPCC-CNQN' && wrong.words === 'Enter this code on the page that opens. It works for 10 minutes.', `the sign-in's code read ${shown(wrong)}`);
-    check(wrong?.asked === 'Type the number the page shows. One try.' && wrong.refused === 'That was not the number the page showed. Start again.', `a wrong number read ${shown(wrong)}`);
-    // Signed out where the sign-in began: Projects' words, or Settings' without Projects.
+    check(signIn?.refused === ENDED, `a code that had ended read ${shown(signIn?.refused)}`);
+    check(signIn?.waiting === WAITING, `the sheet of a sign-in under way read ${shown(signIn?.waiting)}`);
+    // Signed out where the sign-in began: Projects' words, or Settings' without Projects; and on Windows and Linux the
+    // loopback closed with the sign-in.
     const isSignedOut = hasProjects ? signIn?.cancelled.hint === SIGNED_OUT : signIn?.cancelled.row === NOT_SIGNED_IN;
-    check(signIn?.cancelled.later === 0 && signIn.cancelled.polls <= 1 && isSignedOut, `Cancel left the sign-in polling, or the page signed in: ${shown(signIn?.cancelled)}`);
+    check(signIn?.cancelled.wayBack.answers !== true && isSignedOut, `Cancel left the sign-in's loopback taking requests, or the page signed in: ${shown(signIn?.cancelled)}`);
     check(signIn?.over.warn === null && signIn.over.sheets === 1, `a sign-in started over another showed ${shown(signIn?.over)}`);
     const empty = signIn?.empty;
     check(empty?.settings === 'empty-e2e', `the empty account's name in Settings read ${shown(empty?.settings)}`);

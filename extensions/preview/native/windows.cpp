@@ -1,5 +1,5 @@
 // Windows' own for the preview extension: the Credential Manager keeps the app's token, CNG makes HMAC-SHA256, SHA-256
-// and random bytes, the default browser shows the page that approves a sign-in, a project's question, and Clear this
+// and random bytes, the default browser shows the sign-in's page, a project's question, and Clear this
 // project's data…'s, is a task dialog of its window, what shows that a preview is one is the window's title and the
 // preview's items at the top of its system menu, which Alt+Space and a right click on the title bar open, and WebView2's
 // DevTools protocol removes what an origin keeps, which a project's service worker cannot answer for.
@@ -349,9 +349,12 @@ void deleteSecret(const std::string &cloud, Done done) {
     }).detach();
 }
 
-void openSignInPage(const std::string &url, Done done) {
+// The page in the default browser, which returns to the loopback.
+void openSignInPage(const std::string &url, bool, Done done, SheetBack) {
     crossbind::invoke("shell.openExternal", Value::Object{{"url", url}}, [done](Failure failure, Value) { done(failure); });
 }
+
+void closeSignInPage() {}
 
 std::string platformName() { return "windows"; }
 

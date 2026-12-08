@@ -95,9 +95,9 @@ async function keep(answer, { url, file, fetcher, print }) {
     return { login: name };
 }
 
-// crossbind's own device sign-in: the user enters a code on the cloud's device page, signed in there with GitHub or
-// Apple, approves it, and types here the number that page shows, which gets one try. The page must be the cloud's own,
-// on the origin this asks.
+// crossbind's own device sign-in: the user enters a code on the cloud's device page, signed in there with Apple, Google
+// or GitHub, approves it, and types here the number that page shows, which gets one try. The page must be the cloud's
+// own, on the origin this asks.
 export async function login({
     url, version, file = CREDENTIALS_FILE, fetcher = fetch, sleep = wait, now = Date.now, print = console.log, ask = askLine, isTerminal = hasTerminal,
 }) {
@@ -108,7 +108,7 @@ export async function login({
     if (URL.parse(page)?.origin !== url || typeof userCode !== 'string' || typeof deviceCode !== 'string') {
         throw new Error(`crossbind: crossbind cloud sent a sign-in page that is not its own, at ${url}.`);
     }
-    print(`crossbind: open ${printable(page)} and enter the code ${printable(userCode)} to sign in with GitHub or Apple.`);
+    print(`crossbind: open ${printable(page)} and enter the code ${printable(userCode)} to sign in with Apple, Google or GitHub.`);
     let pace = paceOf(device.body.interval, MIN_INTERVAL_SECONDS);
     const deadline = now() + (device.body.expires_in ?? DEFAULT_EXPIRES_SECONDS) * 1000;
     let match;

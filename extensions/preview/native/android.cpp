@@ -1,6 +1,6 @@
 // Android's own for the preview extension, which its Java does, as the NDK gives no crypto of the system's: a key of the
-// Android Keystore seals the app's token, javax.crypto makes HMAC-SHA256 and SHA-256, a Custom Tab shows the page that
-// approves a sign-in, and a pill above the WebView shows that a preview is one, with its menu, Clear this project's
+// Android Keystore seals the app's token, javax.crypto makes HMAC-SHA256 and SHA-256, a Custom Tab shows the sign-in's
+// page, and a pill above the WebView shows that a preview is one, with its menu, Clear this project's
 // data…'s question and Back (Indicator.java).
 #include "preview.h"
 
@@ -58,9 +58,12 @@ void deleteSecret(const std::string &cloud, Done done) {
     inJava("deleteSecret", {{"cloud", cloud}}, [done](Failure failure, Value) { done(failure); });
 }
 
-void openSignInPage(const std::string &url, Done done) {
+// The page in a Custom Tab, which returns to the app as a link of its scheme.
+void openSignInPage(const std::string &url, bool, Done done, SheetBack) {
     inJava("openSignInPage", {{"url", url}}, [done](Failure failure, Value) { done(failure); });
 }
+
+void closeSignInPage() {}
 
 std::string platformName() { return "android"; }
 

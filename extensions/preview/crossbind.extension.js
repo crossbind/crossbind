@@ -19,12 +19,13 @@ function cloudOf(cloud, snapshots) {
     throw new Error(`crossbind: preview's cloud is 'production', 'staging', or one on this machine for a test, as { cloud: 'http://127.0.0.1:8686', snapshots: 'http://127.0.0.1:8687' }, not ${JSON.stringify({ cloud, snapshots })}.`);
 }
 
-// The crossbind app's previews of the account it is signed in to: the device sign-in and the token in the system's
-// store, the account's list, the opener and the proxy of a session's origin, with links of the app's own scheme and,
-// on a phone, of crossbind.dev/open; and what a page asks to use and the files dropped on it, by the page's role, in
-// place of the host's page-permissions and page-drops, a project's camera, microphone and location at the app's own
-// question. With projects: false, an app without Projects: the device sign-in, the token and the compiles alone, with
-// no role of the host's, no scheme or link, no local network and no plain http.
+// The crossbind app's previews of the account it is signed in to: the sign-in in one pass, which returns as a link of
+// the app's own scheme or, on Windows and Linux, to the loopback, and the token in the system's store; the account's
+// list, the opener and the proxy of a session's origin, with links of the app's scheme and, on a phone, of
+// crossbind.dev/open; and what a page asks to use and the files dropped on it, by the page's role, in place of the
+// host's page-permissions and page-drops, a project's camera, microphone and location at the app's own question. With
+// projects: false, an app without Projects: the sign-in, the token and the compiles alone, with no role of the host's,
+// no link of crossbind.dev, no local network and no plain http.
 export default function preview({ cloud = 'production', snapshots, projects = true } = {}) {
     const asked = cloudOf(cloud, snapshots);
     if (typeof projects !== 'boolean') {
@@ -47,12 +48,13 @@ export default function preview({ cloud = 'production', snapshots, projects = tr
         ...(projects ? { replaces: ['page-permissions', 'page-drops'] } : {}),
         fromApp: (api) => ({ ...asked, version: api.app.version, ...(projects ? {} : { projects }) }),
         app: {
-            ...(projects ? { urlSchemes: ['dev.crossbind.app'], links: ['crossbind.dev/open'] } : {}),
+            urlSchemes: ['dev.crossbind.app'],
+            ...(projects ? { links: ['crossbind.dev/open'] } : {}),
             sources: ['native/preview.cpp', 'native/cloud.cpp', 'native/opener.cpp', 'native/clearing.cpp', 'native/indicator.cpp', 'native/requests.cpp', 'native/consents.cpp', 'native/values.cpp'],
             macos: apple,
             ios: apple,
-            windows: { sources: ['native/windows.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32'] },
-            linux: { sources: ['native/linux.cpp'], packages: LIBSECRET, libraries: ['secret-1'], depends: ['libsecret-1-0'] },
+            windows: { sources: ['native/windows.cpp', 'native/loopback.cpp'], libraries: ['advapi32', 'bcrypt', 'comctl32', 'ws2_32'] },
+            linux: { sources: ['native/linux.cpp', 'native/loopback.cpp'], packages: LIBSECRET, libraries: ['secret-1'], depends: ['libsecret-1-0'] },
             android: {
                 sources: ['native/android.cpp'],
                 java: 'native/android',
