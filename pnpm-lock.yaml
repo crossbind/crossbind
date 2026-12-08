@@ -805,6 +805,9 @@ importers:
       '@crossbind/extension-activities':
         specifier: workspace:^
         version: link:../../extensions/activities
+      '@crossbind/extension-app':
+        specifier: workspace:^
+        version: link:../../extensions/app
       '@crossbind/extension-cargo':
         specifier: workspace:^
         version: link:../../extensions/cargo
@@ -827,9 +830,6 @@ importers:
         specifier: workspace:^
         version: link:../../extensions/updater
     devDependencies:
-      '@crossbind/extension-app':
-        specifier: workspace:^
-        version: link:../../extensions/app
       crossbind:
         specifier: workspace:^
         version: link:../../core/crossbind

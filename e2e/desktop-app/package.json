@@ -17,6 +17,7 @@
         "@crossbind/conformance-rust": "workspace:^",
         "@crossbind/embind-rust-demo": "workspace:^",
         "@crossbind/extension-activities": "workspace:^",
+        "@crossbind/extension-app": "workspace:^",
         "@crossbind/extension-cargo": "workspace:^",
         "@crossbind/extension-clipboard": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^",
@@ -26,7 +27,6 @@
         "@crossbind/extension-updater": "workspace:^"
     },
     "devDependencies": {
-        "@crossbind/extension-app": "workspace:^",
         "crossbind": "workspace:^",
         "vite": "^8.2.1"
     }
