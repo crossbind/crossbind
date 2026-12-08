@@ -710,7 +710,10 @@ export async function checkIndicator(run) {
                 let seen;
                 let detail = {};
                 if (isDesktop) {
+                    // The hook reads the screen's pixel on Windows, which another window over the app's would give.
+                    const cleared = platform === 'windows' ? { front: await questions.front() } : {};
                     ({ seen, ...detail } = await step('project', { do: 'behind', x: page.x, y: page.y }));
+                    detail = { ...detail, ...cleared };
                 } else {
                     const folder = join(import.meta.dirname, '..', 'dist', 'indicator');
                     mkdirSync(folder, { recursive: true });

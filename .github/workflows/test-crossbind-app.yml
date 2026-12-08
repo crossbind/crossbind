@@ -52,6 +52,7 @@ on:
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
             - e2e/app-projects/e2e/questions.mjs
+            - e2e/app-projects/e2e/foreground.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - .github/actions/boot-simulator/**
@@ -102,6 +103,7 @@ on:
             - e2e/app-preview/**
             - e2e/app-projects/e2e/cloud.mjs
             - e2e/app-projects/e2e/questions.mjs
+            - e2e/app-projects/e2e/foreground.mjs
             - .nvmrc
             - .github/workflows/test-crossbind-app.yml
             - .github/actions/boot-simulator/**
