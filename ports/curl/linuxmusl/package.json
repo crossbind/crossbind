@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-curl-linuxmusl",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "8.23.0",
     "description": "Linux (musl) build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",

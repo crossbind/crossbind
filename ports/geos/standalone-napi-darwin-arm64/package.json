@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-geos-standalone-napi-darwin-arm64",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "3.15.1",
     "homepage": "https://crossbind.dev/extensions/geos/",
     "repository": "https://github.com/crossbind/crossbind.git",

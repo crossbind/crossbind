@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-webp-standalone-wasi",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "1.6.0",
     "description": "cwebp/dwebp/webpinfo prebuilt as WASI (wasm32-wasip3) command components.",
     "homepage": "https://crossbind.dev/extensions/webp/",

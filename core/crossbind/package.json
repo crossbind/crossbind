@@ -1,6 +1,6 @@
 {
     "name": "crossbind",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "license": "MIT",
     "homepage": "https://crossbind.dev",
     "repository": "https://github.com/crossbind/crossbind.git",
@@ -86,10 +86,10 @@
     ],
     "crossbind": {
         "companions": {
-            "@crossbind/extension-app": "^2.0.0-beta.87",
-            "@crossbind/core-embind-jsi": "^2.0.0-beta.87",
-            "@crossbind/core-embind-napi": "^2.0.0-beta.87",
-            "@crossbind/extension-react-native": "^2.0.0-beta.87"
+            "@crossbind/extension-app": "^2.0.0-beta.88",
+            "@crossbind/core-embind-jsi": "^2.0.0-beta.88",
+            "@crossbind/core-embind-napi": "^2.0.0-beta.88",
+            "@crossbind/extension-react-native": "^2.0.0-beta.88"
         }
     }
 }

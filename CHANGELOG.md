@@ -3,6 +3,99 @@
 <!-- release-notes:start -->
 <!-- Generated from releases/crossbind/<version>.md by scripts/release/render-changelog.mjs. Edit the note, then run `pnpm changelog`. -->
 
+## 2.0.0-beta.88
+
+C and C++ headers bind through @crossbind/extension-cpp and the app host is @crossbind/extension-app, each listed in extensions; every library package takes the extension- prefix; toolchain images 1.0.26.
+
+### Highlights
+
+- C and C++ headers bind through `cpp()`, from the new `@crossbind/extension-cpp`, a language a project lists as it
+  lists Rust. A project with headers of its own lists it with where they are, `cpp({ paths: { header: ['include'] } })`.
+  A library that ships headers brings it, with what SWIG needs to read them, for its own headers alone, so a project
+  that imports only its libraries' headers adds nothing. Compiling C and C++ stays crossbind's.
+- The app host is an extension, `app()` from `@crossbind/extension-app`, in the place of `@crossbind/core-app-host`.
+  An app lists it in `extensions`, and its settings are the call's options, as
+  `app({ name: 'My App', id: 'com.example.myapp' })`. `crossbind add @crossbind/extension-app@beta` installs it and
+  lists `app()`. The page imports `crossbind/app` as before.
+- Every package of a library takes the prefix of crossbind's other extensions: `@crossbind/port-gdal` is
+  `@crossbind/extension-gdal`, with its platform packages, from `@crossbind/extension-gdal-wasm` to
+  `@crossbind/extension-gdal-win32`, its standalone ones, `-standalone-napi` with an addon per platform and
+  `-standalone-wasi`, and its iOS pod, `crossbind-extension-gdal`. `crossbind add` lists a library as `gdal()`, where
+  it listed `portGdal()`, and the npm keyword of the libraries is `crossbind-library`.
+- Extension contract 12 adds what a language whose files bind through a bridge gives, as cpp does, and the `host`
+  role, which the app host takes. crossbind takes 11 and 12, and an extension written for 11 builds as it did.
+- crossbind.dev/extensions/ lists the extensions others publish beside crossbind's own: those npm finds by the keyword
+  `crossbind-extension` whose latest version takes `crossbind` as a peer dependency. `crossbind.category` in the
+  package's `package.json` names the heading it goes under.
+- On a Windows host, a build in a toolchain container writes each object inside the container and then copies it to
+  the project, where the compiler wrote it over the file share Docker Desktop serves the project on. From a cold
+  cache, web-react-vite's dev start went from 88 s to 42 s, and on a Mac from 7.2 s to 5.6 s.
+- The toolchain images are 1.0.26, which a build pulls the first time: they no longer carry npm, which crossbind never
+  runs in them, and are built on Debian's OpenSSL 3.5.10 with Node 26.14.0.
+
+### Breaking changes
+
+- A C or C++ setting at the top of `crossbind.config.js` stops the build, naming `cpp({ … })`: `paths.header`,
+  `paths.module`, `ext.header`, `ext.module`, `types`, and `export`'s `bindings.headers`, `publicHeaders`,
+  `headerPrelude`, `ignoredDeclarations`, `swigPreamble` and `swigInlineIncludes`. So does a header a project imports
+  when it lists no cpp and none of its libraries brings it. `paths.bridge` is no longer read: a header's bridge is
+  written in the build folder.
+- Two languages that take one file ending stop the build, `.h` included.
+- An `app` key in `crossbind.config.js` stops the build, naming `app({ … })`, and an app that lists no host stops,
+  naming `crossbind add @crossbind/extension-app`.
+- beta.87 is the last release of `@crossbind/core-app-host` and of every `@crossbind/port-*` package.
+
+### Migration notes
+
+```js
+// before
+import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+
+export default {
+    extensions: [gdal()],
+    paths: { header: ['include'] },
+    app: { name: 'My App', id: 'com.example.myapp' },
+};
+
+// now
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
+import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
+import app from '@crossbind/extension-app/crossbind.extension.js';
+
+export default {
+    extensions: [
+        gdal(),
+        cpp({ paths: { header: ['include'] } }),
+        app({ name: 'My App', id: 'com.example.myapp' }),
+    ],
+};
+```
+
+- For each library, remove `@crossbind/port-gdal` and its platform packages from `package.json` and run
+  `npx crossbind add @crossbind/extension-gdal@beta`, which installs it with the packages of the project's platforms
+  and lists `gdal()`. A header imported from a library's package, as `@crossbind/port-zlib/zlib.h`, is imported from
+  `@crossbind/extension-zlib/zlib.h`.
+- A project with headers of its own runs `npx crossbind add @crossbind/extension-cpp@beta` and moves its settings into
+  `cpp({ … })` under the same names: `paths`, `ext` and `types` as they were, and the six of `export` at the top of the
+  call, as `cpp({ publicHeaders: ['zlib.h'] })`. A library gives its own from its descriptor,
+  `extensions: () => [cpp({ … })]`.
+- An app runs `npx crossbind add @crossbind/extension-app@beta`, which lists `app()`, moves what `app: { … }` held into
+  the call, and removes `@crossbind/core-app-host` where `package.json` lists it.
+- An extension that gives a language whose files bind through a bridge, or the `host` role, names `contract: 12`; the
+  others keep `contract: 11`.
+
+### Fixes
+
+- The libraries' READMEs, which npm shows, add a library with `crossbind add` and list it in `extensions`: beta.87's
+  still taught `dependencies`, which beta.87 refuses.
+- webpack loads a SWIG module (`.i`) a page imports, as the other tools do.
+
+### Known limitations
+
+- `crossbind add` with an `@crossbind/` name and no version installs npm's `latest`, which for crossbind's extensions
+  and libraries is still a placeholder with no code, and then stops: add `@beta`, as
+  `npx crossbind add @crossbind/extension-cpp@beta`. The commands crossbind's messages name need it too.
+
 ## 2.0.0-beta.87
 
 A project lists everything it builds with in extensions, libraries included, and each extension may bring others; crossbind doctor; app preview and license lists on every tool; Node 24.20.

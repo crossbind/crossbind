@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-geos-darwin",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "3.15.1",
     "description": "macOS build of the precompiled GEOS geometry library, built with crossbind. Use it together with the main package @crossbind/extension-geos.",
     "homepage": "https://crossbind.dev/extensions/geos/",

@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-jpegturbo-win32",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "3.2.1",
     "description": "Windows build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/extension-jpegturbo.",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",

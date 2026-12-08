@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-cpp",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "description": "crossbind extension: C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own.",
     "homepage": "https://github.com/crossbind/crossbind/tree/main/extensions/cpp#readme",
     "repository": "https://github.com/crossbind/crossbind.git",

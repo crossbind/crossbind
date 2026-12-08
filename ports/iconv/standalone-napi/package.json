@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-iconv-standalone-napi",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "1.19.1",
     "homepage": "https://crossbind.dev/extensions/iconv/",
     "repository": "https://github.com/crossbind/crossbind.git",

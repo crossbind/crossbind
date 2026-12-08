@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-geotiff-standalone-napi-linux-arm64",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "1.7.4",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",

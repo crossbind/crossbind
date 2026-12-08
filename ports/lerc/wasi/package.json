@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-lerc-wasi",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "4.3.0",
     "description": "WASI build of the precompiled LERC (Limited Error Raster Compression) library, built with crossbind. Use it together with the main package @crossbind/extension-lerc.",
     "homepage": "https://crossbind.dev/extensions/lerc/",

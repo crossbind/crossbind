@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-sqlite3-standalone-napi-darwin-arm64",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "3.54.1",
     "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",

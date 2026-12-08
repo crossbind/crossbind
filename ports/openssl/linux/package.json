@@ -1,6 +1,6 @@
 {
     "name": "@crossbind/extension-openssl-linux",
-    "version": "2.0.0-beta.87",
+    "version": "2.0.0-beta.88",
     "nativeVersion": "4.1.1",
     "description": "Linux build of the precompiled OpenSSL library, built with crossbind. Use it together with the main package @crossbind/extension-openssl.",
     "homepage": "https://crossbind.dev/extensions/openssl/",
