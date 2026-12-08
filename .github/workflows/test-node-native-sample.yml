@@ -128,11 +128,13 @@ jobs:
             # simctl boot returns while the device is still booting, which crossbind would boot again.
             - name: Wait for the Simulator to finish booting
               run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+            # A library builds as one, without the app's platform, as the Android job's does.
+            - name: Build examples/lib-prebuilt-matrix for iOS
+              run: pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios
             - name: Build examples/desktop-app for iOS and run it in the Simulator
               env:
                   CROSSBIND_APP_PLATFORM: ios
               run: |
-                  pnpm --filter=@crossbind/example-lib-prebuilt-matrix run build:ios
                   pnpm --filter=@crossbind/example-desktop-app run build
                   pnpm --filter=@crossbind/example-desktop-app run e2e:prod
             # sccache finishes the cache writes it still holds as it stops, and reports what the job took from the cache.
