@@ -3,7 +3,7 @@
 // package: the extension does not depend on its tool.
 //
 // crossbind ships arm64-only iOS simulator slices for its xcframeworks (react-native-crossbind,
-// @crossbind/example-lib-prebuilt-matrix, the @crossbind/port-* family, ...). A Release build compiles every architecture
+// @crossbind/example-lib-prebuilt-matrix, the @crossbind/extension-<name> family, ...). A Release build compiles every architecture
 // (ONLY_ACTIVE_ARCH=NO), so the simulator build otherwise tries x86_64 and fails with `ld: library '...' not found`
 // because there is no matching x86_64 slice. This drops x86_64 from every Pod target and the app target, and raises any
 // pod left on CocoaPods' 9.0 default to the deployment target crossbind builds for.

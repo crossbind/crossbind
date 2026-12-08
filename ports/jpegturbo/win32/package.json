@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-jpegturbo-win32",
+    "name": "@crossbind/extension-jpegturbo-win32",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.2.1",
-    "description": "Windows build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/port-jpegturbo.",
+    "description": "Windows build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/extension-jpegturbo.",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "jpeg",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "windows",
         "node",
         "node-api"
@@ -24,7 +24,7 @@
         "prepublishOnly": "crossbind build -p win32"
     },
     "dependencies": {
-        "@crossbind/port-jpegturbo": "workspace:^"
+        "@crossbind/extension-jpegturbo": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

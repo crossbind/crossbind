@@ -188,7 +188,7 @@ console.log(await MySampleClass.sample());`,
             type: 'ul',
             items: [
                 '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.',
-                '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.',
+                '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.',
                 '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.',
                 '[Troubleshooting](/guide/troubleshooting/): when the first build fails.',
             ],

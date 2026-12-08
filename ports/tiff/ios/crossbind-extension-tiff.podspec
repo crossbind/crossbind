@@ -3,7 +3,7 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
 Pod::Spec.new do |s|
   s.module_name  = "tiff"
-  s.name         = "crossbind-port-tiff"
+  s.name         = "crossbind-extension-tiff"
   s.version      = package["nativeVersion"]
   s.summary      = "The LibTIFF software provides support for the Tag Image File Format (TIFF), a widely used format for storing image data."
   s.homepage     = "https://libtiff.gitlab.io/libtiff/index.html"

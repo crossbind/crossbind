@@ -6,8 +6,8 @@ import {
 
 describe('resolveDependencyOverride', () => {
     const dep = () => ({
-        general: { name: 'gdal', alias: { package: '@crossbind/port-gdal' } },
-        package: { name: '@crossbind/port-gdal-wasm', nativeVersion: '3.13.0' },
+        general: { name: 'gdal', alias: { package: '@crossbind/extension-gdal' } },
+        package: { name: '@crossbind/extension-gdal-wasm', nativeVersion: '3.13.0' },
     });
 
     test('matches by general.name and normalizes { rebuild: true } to an empty recipe', () => {
@@ -15,13 +15,13 @@ describe('resolveDependencyOverride', () => {
     });
 
     test('matches by package.name and returns the override object', () => {
-        const r = resolveDependencyOverride({ '@crossbind/port-gdal-wasm': { nativeVersion: '3.12.0' } }, dep());
-        expect(r).toEqual({ key: '@crossbind/port-gdal-wasm', override: { nativeVersion: '3.12.0' } });
+        const r = resolveDependencyOverride({ '@crossbind/extension-gdal-wasm': { nativeVersion: '3.12.0' } }, dep());
+        expect(r).toEqual({ key: '@crossbind/extension-gdal-wasm', override: { nativeVersion: '3.12.0' } });
     });
 
     test('matches by alias.package', () => {
-        expect(resolveDependencyOverride({ '@crossbind/port-gdal': { rebuild: true } }, dep())?.key)
-            .toBe('@crossbind/port-gdal');
+        expect(resolveDependencyOverride({ '@crossbind/extension-gdal': { rebuild: true } }, dep())?.key)
+            .toBe('@crossbind/extension-gdal');
     });
 
     test('returns null when no key matches the dependency', () => {
@@ -51,8 +51,8 @@ describe('resolveDependencyOverride', () => {
 
 describe('resolveDependencyReplace', () => {
     const dep = () => ({
-        general: { name: 'gdal', alias: { package: '@crossbind/port-gdal' } },
-        package: { name: '@crossbind/port-gdal-wasm' },
+        general: { name: 'gdal', alias: { package: '@crossbind/extension-gdal' } },
+        package: { name: '@crossbind/extension-gdal-wasm' },
     });
     const replacement = { general: { name: 'aaagdal' }, paths: { project: '/new' } };
 
@@ -61,8 +61,8 @@ describe('resolveDependencyReplace', () => {
     });
 
     test('matches by package.name and alias.package', () => {
-        expect(resolveDependencyReplace({ '@crossbind/port-gdal-wasm': { replace: replacement } }, dep())).toBe(replacement);
-        expect(resolveDependencyReplace({ '@crossbind/port-gdal': { replace: replacement } }, dep())).toBe(replacement);
+        expect(resolveDependencyReplace({ '@crossbind/extension-gdal-wasm': { replace: replacement } }, dep())).toBe(replacement);
+        expect(resolveDependencyReplace({ '@crossbind/extension-gdal': { replace: replacement } }, dep())).toBe(replacement);
     });
 
     test('returns null without `replace` or on no match', () => {
@@ -74,8 +74,8 @@ describe('resolveDependencyReplace', () => {
 
 describe('restampIdentity', () => {
     const oldNode = () => ({
-        general: { name: 'gdal', alias: { package: '@crossbind/port-gdal' } },
-        package: { name: '@crossbind/port-gdal-wasm', nativeVersion: '3.13.0' },
+        general: { name: 'gdal', alias: { package: '@crossbind/extension-gdal' } },
+        package: { name: '@crossbind/extension-gdal-wasm', nativeVersion: '3.13.0' },
         export: { type: 'cmake', libName: ['gdal'] },
         paths: { project: '/old', output: '/old/dist' },
     });
@@ -91,7 +91,7 @@ describe('restampIdentity', () => {
     test('keeps the old identity and takes the new implementation', () => {
         const r = restampIdentity(newNode(), oldNode());
         expect(r.general).toEqual(oldNode().general);
-        expect(r.package.name).toBe('@crossbind/port-gdal-wasm');
+        expect(r.package.name).toBe('@crossbind/extension-gdal-wasm');
         expect(r.package.nativeVersion).toBe('9.9.9');
         expect(r.export.libName).toEqual(['gdal']);
         expect(r.export.wholeArchive).toBe(true);

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-jpegturbo-ios",
+    "name": "@crossbind/extension-jpegturbo-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.2.1",
-    "description": "iOS build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/port-jpegturbo.",
+    "description": "iOS build of the precompiled libjpeg-turbo (JPEG) library, built with crossbind. Use it together with the main package @crossbind/extension-jpegturbo.",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "jpeg",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-jpegturbo": "workspace:^"
+        "@crossbind/extension-jpegturbo": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

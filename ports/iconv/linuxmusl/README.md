@@ -1,8 +1,8 @@
-# @crossbind/port-iconv-linuxmusl
+# @crossbind/extension-iconv-linuxmusl
 
 The **Linux (musl)** build of the precompiled **libiconv** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-iconv](https://www.npmjs.com/package/@crossbind/port-iconv)**.
+> For installation and usage, see the main package: **[@crossbind/extension-iconv](https://www.npmjs.com/package/@crossbind/extension-iconv)**.
 
 ## Supported targets
 - Linux (musl) — `x64` (x86_64)

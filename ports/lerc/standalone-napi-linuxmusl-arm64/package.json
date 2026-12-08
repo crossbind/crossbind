@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-lerc-standalone-napi-linuxmusl-arm64",
+    "name": "@crossbind/extension-lerc-standalone-napi-linuxmusl-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
     "homepage": "https://crossbind.dev/extensions/lerc/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND Apache-2.0 AND MIT",
-    "description": "Linux arm64 (musl) addon of @crossbind/port-lerc-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (musl) addon of @crossbind/extension-lerc-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-lerc-darwin": "workspace:^",
-        "@crossbind/port-lerc-linux": "workspace:^",
-        "@crossbind/port-lerc-linuxmusl": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^"
+        "@crossbind/extension-lerc-darwin": "workspace:^",
+        "@crossbind/extension-lerc-linux": "workspace:^",
+        "@crossbind/extension-lerc-linuxmusl": "workspace:^",
+        "@crossbind/extension-lerc-win32": "workspace:^"
     }
 }

@@ -90,7 +90,7 @@ export default {
     'Headers in src/native': 'src/native 中的头文件',
     'Your Rust': '你的 Rust',
     'Files beside your C++': '放在 C++ 旁边的文件',
-    'crossbind ports': 'crossbind port',
+    'crossbind libraries': 'crossbind 库',
     '{count} prebuilt libraries': '{count} 个预编译库',
     'Rust crates': 'Rust crate',
     'C and C++ packages': 'C 和 C++ 包',
@@ -124,8 +124,8 @@ export default {
     'Use Rust in my JavaScript project.': '在我的 JavaScript 项目中使用 Rust。',
     'Build tool': '构建工具',
     'C, C++ and Rust libraries, as modules': 'C、C++ 和 Rust 库，以模块的形式使用',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        '像导入任何模块一样，导入 crossbind 的 port、crates.io 上的 crate 或 ConanCenter 上的包。port 是预编译的；crate 和包会在你首次构建时用 crossbind 的工具链构建。',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        '像导入任何模块一样，导入 crossbind 的库、crates.io 上的 crate 或 ConanCenter 上的包。crossbind 的库是预编译的；crate 和包会在你首次构建时用 crossbind 的工具链构建。',
     'Add SQLite to my app, so it works offline.': '把 SQLite 加入我的应用，让它可以离线运行。',
     'Add the semver crate from crates.io to my app.': '把 crates.io 上的 semver crate 加入我的应用。',
     'Add zlib from ConanCenter to my app.': '把 ConanCenter 上的 zlib 加入我的应用。',
@@ -165,8 +165,8 @@ export default {
     names: '名称',
     'Install {version}?': '要安装 {version} 版本吗？',
     'Open a SQLite database from the File menu.': '可从“文件”菜单打开 SQLite 数据库。',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'crossbind 以 port 形式提供的每个库，按类别收录在一个 SQLite 数据库中。',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'crossbind 提供的每个库，按类别收录在一个 SQLite 数据库中。',
     'Open-source licenses': '开源许可证',
     name: '名称',
     Stats: '统计',
@@ -238,7 +238,7 @@ export default {
     Console: '控制台',
     Code: '代码',
     '{file}, written from the packages': '{file}，根据包生成',
-    'crossbind port': 'crossbind port',
+    'crossbind library': 'crossbind 库',
     New: '新建',
     Add: '添加',
     'Delete {name}': '删除 {name}',

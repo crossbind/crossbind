@@ -18,7 +18,7 @@ const SYSTEM_LIBRARY = /^(linux-vdso|libdl|libpthread|libm|libc|libgcc_s|librt)\
 const dist = resolve(import.meta.dirname, '../dist');
 const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
 const executableOf = (platform) => `crossbind-e2e-cli-native.${platform}-${arch}`;
-const { nativeVersion } = createRequire(import.meta.url)('@crossbind/port-zlib-linux/package.json');
+const { nativeVersion } = createRequire(import.meta.url)('@crossbind/extension-zlib-linux/package.json');
 const markers = ['argv[1]=merhaba', 'fs roundtrip: PASS', 'exceptions: PASS', `zlib ${nativeVersion}: PASS`];
 
 function check(label, out) {

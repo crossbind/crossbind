@@ -2,21 +2,21 @@ PODS:
   - boost (1.84.0):
     - ReactNativeDependencies
   - confrust (0.1.0)
-  - crossbind-example-lib-prebuilt-matrix (2.0.0-beta.69)
-  - crossbind-port-curl (8.23.0)
-  - crossbind-port-expat (2.10.0)
-  - crossbind-port-gdal (3.13.3)
-  - crossbind-port-geos (3.15.0)
-  - crossbind-port-geotiff (1.7.4)
-  - crossbind-port-iconv (1.19.1)
-  - crossbind-port-openssl (4.1.0)
-  - crossbind-port-proj (9.9.0)
-  - crossbind-port-spatialite (5.1.0)
-  - crossbind-port-sqlite3 (3.54.1):
-    - crossbind-port-zlib
-  - crossbind-port-tiff (4.7.2)
-  - crossbind-port-webp (1.6.0)
-  - crossbind-port-zlib (1.4)
+  - crossbind-example-lib-prebuilt-matrix (2.0.0-beta.87)
+  - crossbind-extension-curl (8.23.0)
+  - crossbind-extension-expat (2.11.0)
+  - crossbind-extension-gdal (3.13.3)
+  - crossbind-extension-geos (3.15.1)
+  - crossbind-extension-geotiff (1.7.4)
+  - crossbind-extension-iconv (1.19.1)
+  - crossbind-extension-openssl (4.1.1)
+  - crossbind-extension-proj (9.9.0)
+  - crossbind-extension-spatialite (5.1.0)
+  - crossbind-extension-sqlite3 (3.54.1):
+    - crossbind-extension-zlib
+  - crossbind-extension-tiff (4.7.2)
+  - crossbind-extension-webp (1.6.0)
+  - crossbind-extension-zlib (1.4)
   - demo (0.1.0)
   - DoubleConversion (1.1.6):
     - ReactNativeDependencies
@@ -1366,8 +1366,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-crossbind (2.0.0-beta.69)
-  - react-native-crossbind-ios-helper (2.0.0-beta.69):
+  - react-native-crossbind (2.0.0-beta.87)
+  - react-native-crossbind-ios-helper (2.0.0-beta.87):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -1863,19 +1863,19 @@ DEPENDENCIES:
   - boost (from `build/rndeps-facades/boost`)
   - "confrust (from `../node_modules/@crossbind/conformance-rust`)"
   - "crossbind-example-lib-prebuilt-matrix (from `../node_modules/@crossbind/example-lib-prebuilt-matrix`)"
-  - "crossbind-port-curl (from `../node_modules/@crossbind/port-curl-ios`)"
-  - "crossbind-port-expat (from `../node_modules/@crossbind/port-expat-ios`)"
-  - "crossbind-port-gdal (from `../node_modules/@crossbind/port-gdal-ios`)"
-  - "crossbind-port-geos (from `../node_modules/@crossbind/port-geos-ios`)"
-  - "crossbind-port-geotiff (from `../node_modules/@crossbind/port-geotiff-ios`)"
-  - "crossbind-port-iconv (from `../node_modules/@crossbind/port-iconv-ios`)"
-  - "crossbind-port-openssl (from `../node_modules/@crossbind/port-openssl-ios`)"
-  - "crossbind-port-proj (from `../node_modules/@crossbind/port-proj-ios`)"
-  - "crossbind-port-spatialite (from `../node_modules/@crossbind/port-spatialite-ios`)"
-  - "crossbind-port-sqlite3 (from `../node_modules/@crossbind/port-sqlite3-ios`)"
-  - "crossbind-port-tiff (from `../node_modules/@crossbind/port-tiff-ios`)"
-  - "crossbind-port-webp (from `../node_modules/@crossbind/port-webp-ios`)"
-  - "crossbind-port-zlib (from `../node_modules/@crossbind/port-zlib-ios`)"
+  - "crossbind-extension-curl (from `../node_modules/@crossbind/extension-curl-ios`)"
+  - "crossbind-extension-expat (from `../node_modules/@crossbind/extension-expat-ios`)"
+  - "crossbind-extension-gdal (from `../node_modules/@crossbind/extension-gdal-ios`)"
+  - "crossbind-extension-geos (from `../node_modules/@crossbind/extension-geos-ios`)"
+  - "crossbind-extension-geotiff (from `../node_modules/@crossbind/extension-geotiff-ios`)"
+  - "crossbind-extension-iconv (from `../node_modules/@crossbind/extension-iconv-ios`)"
+  - "crossbind-extension-openssl (from `../node_modules/@crossbind/extension-openssl-ios`)"
+  - "crossbind-extension-proj (from `../node_modules/@crossbind/extension-proj-ios`)"
+  - "crossbind-extension-spatialite (from `../node_modules/@crossbind/extension-spatialite-ios`)"
+  - "crossbind-extension-sqlite3 (from `../node_modules/@crossbind/extension-sqlite3-ios`)"
+  - "crossbind-extension-tiff (from `../node_modules/@crossbind/extension-tiff-ios`)"
+  - "crossbind-extension-webp (from `../node_modules/@crossbind/extension-webp-ios`)"
+  - "crossbind-extension-zlib (from `../node_modules/@crossbind/extension-zlib-ios`)"
   - "demo (from `../node_modules/@crossbind/embind-rust-demo`)"
   - DoubleConversion (from `build/rndeps-facades/DoubleConversion`)
   - fast_float (from `build/rndeps-facades/fast_float`)
@@ -1924,8 +1924,8 @@ DEPENDENCIES:
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
   - React-mutationobservernativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver`)
-  - "react-native-crossbind (from `../node_modules/@crossbind/plugin-react-native`)"
-  - "react-native-crossbind-ios-helper (from `../node_modules/@crossbind/plugin-react-native-ios-helper`)"
+  - "react-native-crossbind (from `../node_modules/@crossbind/extension-react-native`)"
+  - "react-native-crossbind-ios-helper (from `../node_modules/@crossbind/extension-react-native-ios`)"
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-networking (from `../node_modules/react-native/ReactCommon/react/networking`)
@@ -1974,32 +1974,32 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@crossbind/conformance-rust"
   crossbind-example-lib-prebuilt-matrix:
     :path: "../node_modules/@crossbind/example-lib-prebuilt-matrix"
-  crossbind-port-curl:
-    :path: "../node_modules/@crossbind/port-curl-ios"
-  crossbind-port-expat:
-    :path: "../node_modules/@crossbind/port-expat-ios"
-  crossbind-port-gdal:
-    :path: "../node_modules/@crossbind/port-gdal-ios"
-  crossbind-port-geos:
-    :path: "../node_modules/@crossbind/port-geos-ios"
-  crossbind-port-geotiff:
-    :path: "../node_modules/@crossbind/port-geotiff-ios"
-  crossbind-port-iconv:
-    :path: "../node_modules/@crossbind/port-iconv-ios"
-  crossbind-port-openssl:
-    :path: "../node_modules/@crossbind/port-openssl-ios"
-  crossbind-port-proj:
-    :path: "../node_modules/@crossbind/port-proj-ios"
-  crossbind-port-spatialite:
-    :path: "../node_modules/@crossbind/port-spatialite-ios"
-  crossbind-port-sqlite3:
-    :path: "../node_modules/@crossbind/port-sqlite3-ios"
-  crossbind-port-tiff:
-    :path: "../node_modules/@crossbind/port-tiff-ios"
-  crossbind-port-webp:
-    :path: "../node_modules/@crossbind/port-webp-ios"
-  crossbind-port-zlib:
-    :path: "../node_modules/@crossbind/port-zlib-ios"
+  crossbind-extension-curl:
+    :path: "../node_modules/@crossbind/extension-curl-ios"
+  crossbind-extension-expat:
+    :path: "../node_modules/@crossbind/extension-expat-ios"
+  crossbind-extension-gdal:
+    :path: "../node_modules/@crossbind/extension-gdal-ios"
+  crossbind-extension-geos:
+    :path: "../node_modules/@crossbind/extension-geos-ios"
+  crossbind-extension-geotiff:
+    :path: "../node_modules/@crossbind/extension-geotiff-ios"
+  crossbind-extension-iconv:
+    :path: "../node_modules/@crossbind/extension-iconv-ios"
+  crossbind-extension-openssl:
+    :path: "../node_modules/@crossbind/extension-openssl-ios"
+  crossbind-extension-proj:
+    :path: "../node_modules/@crossbind/extension-proj-ios"
+  crossbind-extension-spatialite:
+    :path: "../node_modules/@crossbind/extension-spatialite-ios"
+  crossbind-extension-sqlite3:
+    :path: "../node_modules/@crossbind/extension-sqlite3-ios"
+  crossbind-extension-tiff:
+    :path: "../node_modules/@crossbind/extension-tiff-ios"
+  crossbind-extension-webp:
+    :path: "../node_modules/@crossbind/extension-webp-ios"
+  crossbind-extension-zlib:
+    :path: "../node_modules/@crossbind/extension-zlib-ios"
   demo:
     :path: "../node_modules/@crossbind/embind-rust-demo"
   DoubleConversion:
@@ -2096,9 +2096,9 @@ EXTERNAL SOURCES:
   React-mutationobservernativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/mutationobserver"
   react-native-crossbind:
-    :path: "../node_modules/@crossbind/plugin-react-native"
+    :path: "../node_modules/@crossbind/extension-react-native"
   react-native-crossbind-ios-helper:
-    :path: "../node_modules/@crossbind/plugin-react-native-ios-helper"
+    :path: "../node_modules/@crossbind/extension-react-native-ios"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   React-NativeModulesApple:
@@ -2183,20 +2183,20 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   boost: 2a9d6e1d9873337543f08d9dbc007b288f4e113b
   confrust: 5e3a730e1e0a740afb23688864641a779df84498
-  crossbind-example-lib-prebuilt-matrix: 3feaa6992fbd1c5fd9a9541e802f16a16f0ab3b5
-  crossbind-port-curl: 09d85970296d22b92314fccd9a9c2b8e55f3b5f6
-  crossbind-port-expat: 42e662c48642ea107e62ca05dc8c4374a07885a3
-  crossbind-port-gdal: f7906c362a91e493baea07d7ea20c5c0de7bb6ed
-  crossbind-port-geos: d86b1e5b371054cae3306784c79dee2c87e571d6
-  crossbind-port-geotiff: 4d9f5835ed7caf7e0019f377b834c12cbc001e90
-  crossbind-port-iconv: 17c6582eaa4aa03a7d131b4ae22d55f9d9edaaef
-  crossbind-port-openssl: 66d0bd3aa0d13d60f38e13729c1d46a2b02864a7
-  crossbind-port-proj: 4634bad46a3b2611eef9edbb839f62a765947284
-  crossbind-port-spatialite: 579f81531852d0809be75f5863bb641e42876a0f
-  crossbind-port-sqlite3: 4c7d20968c4a25a73bea590d247cda9887fee136
-  crossbind-port-tiff: 3bd7dce9652c8f9cf5d61d25cd23c0c98b5e416c
-  crossbind-port-webp: 880abe57cd45f11026f3713986fbf1def6c46e1e
-  crossbind-port-zlib: 44a74976f8137badd41cdb62a9881e466391b778
+  crossbind-example-lib-prebuilt-matrix: b234f69d876734f6d3e038752298e1227cd86365
+  crossbind-extension-curl: 64e34cee3c2abe680834aa2b1275de86276512e9
+  crossbind-extension-expat: 5c697fe6e218608b84592e0ebaa2b5bfdb826dd0
+  crossbind-extension-gdal: 5f1eeae2c743c9a66bdd24d1df3ec0aee8228912
+  crossbind-extension-geos: 2ec83e8d9b76ee5dfc3b0b72d13c08879a58b99c
+  crossbind-extension-geotiff: 35943605285165aa5db47fa5cc542d2d407b1061
+  crossbind-extension-iconv: c797e6224a3c51d9a9f645723afbd1083c21a27e
+  crossbind-extension-openssl: c034e69d0a8a59d45a61c0073820f838ae4af854
+  crossbind-extension-proj: 411014178c6dce3ffdbdc304477ad303a289fffc
+  crossbind-extension-spatialite: 47203f5e053ce14370fef63fb17cbab98b0f0ac7
+  crossbind-extension-sqlite3: 54c14d3e0c4e5932d6ac9542270a6f0b93b2cdca
+  crossbind-extension-tiff: 01397420af9a585aa229b5fffded92fb88010005
+  crossbind-extension-webp: 6497a1f74c75dd2786e724166a369d16968faa8f
+  crossbind-extension-zlib: fcb2eb53533627702a2535c558c9723304006b92
   demo: 3d1206528f359e8339d2886bb758eccc0e04dad0
   DoubleConversion: e85e4faac763226bfd1cc4c6a98d8355149b27a5
   fast_float: 908e5ee35999f3d91af4b962ac951acac591866c
@@ -2244,8 +2244,8 @@ SPEC CHECKSUMS:
   React-Mapbuffer: e4505b37aee54da1ba7ecba6b29481d33d42f84f
   React-microtasksnativemodule: 6c601251d281bad8babd1cdbf8ed87e7300da711
   React-mutationobservernativemodule: f2011b103c51b040b871f9b6cdc1cd1ac4984ce4
-  react-native-crossbind: 774117ff975e032c90c912883ebd0d115e1350e3
-  react-native-crossbind-ios-helper: f19e7c85baf8e7aa44295d124f0b09461cd9def5
+  react-native-crossbind: daa109163c7e869180e80712e251061eeced1f4f
+  react-native-crossbind-ios-helper: 293195501b324591c46253c7954a3c857e9b8486
   react-native-safe-area-context: f0a72873520949c9284ae231bc5237ad5bf38c1a
   React-NativeModulesApple: 928f694d81d073721cbad4edab22cf0319a02607
   React-networking: f052224066cdfbe8b79aa493d6186307e344a7e9
@@ -2281,7 +2281,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 72d05297a563e466e9609605a8a136f7331ed92d
   React-webperformancenativemodule: 7493223544508476409185f7d529130f83e93391
   ReactAppDependencyProvider: 8f58674985de7d21f6156d5c9bff1e41a119a82b
-  ReactCodegen: 93e6d1dd8adeabd48e4d4540df38157dc93d0dd6
+  ReactCodegen: 717602fedf40f777cb832a5102fb00a07343d990
   ReactCommon: b815fa26d04751d8b1a076de6888634fb34fb44e
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   SocketRocket: d57b1af80c029e12a75cd9b218287c67381e4593

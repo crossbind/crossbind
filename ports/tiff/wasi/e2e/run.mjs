@@ -45,7 +45,7 @@ const includes = [
 ];
 const archives = [
     join(own, 'lib', 'libtiff.a'),
-    join(depDist('@crossbind/port-zlib-wasi'), 'lib', 'libz.a'),
+    join(depDist('@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-wasi-e2e-'));

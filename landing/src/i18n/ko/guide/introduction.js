@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust도 같은 방식으로 동작합니다. 앱의 `.rs` 파일을 가져오거나, `cargo:`로 crates.io 크레이트를 가져오세요. [Rust](/guide/rust/)를 참고하세요.',
     'Libraries you do not have to build': '직접 빌드하지 않아도 되는 라이브러리',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        'C 및 C++ 라이브러리 16개가 `@crossbind/port-*`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [crossbind 포트](/guide/libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        'C 및 C++ 라이브러리 16개가 `@crossbind/extension-<name>`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [미리 빌드된 라이브러리](/guide/libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '같은 import로 두 레지스트리에도 닿습니다. `cargo:`로 [crates.io](/guide/crates-io/)의 Rust 크레이트를, `conan:`으로 [ConanCenter](/guide/conan/)의 C 또는 C++ 패키지를 가져옵니다.',
     'Where the output runs': '결과물이 실행되는 곳',
@@ -58,14 +58,14 @@ export default {
         '**타깃을 인식하는 배포.** 하나의 패키지 계열에 WebAssembly, iOS, Android, 데스크톱, WASI 변형이 들어 있고, 각 빌드는 자기 타깃에 맞는 것만 가져갑니다.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**네이티브 의존성 해결.** 패키지가 네이티브 의존성을 선언하므로 올바른 순서로 빌드되고 링크됩니다.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**재현 가능한 패키지 계약.** 포트 레시피는 업스트림 버전, 소스 해시, 라이선스를 고정합니다.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**재현 가능한 패키지 계약.** 라이브러리 레시피는 업스트림 버전, 소스 해시, 라이선스를 고정합니다.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**손으로 작성하는 바인딩 글루 코드 없음.** 함수, 클래스, 열거형, 컨테이너, 표준 라이브러리 타입이 이미 있는 헤더 파일에서 바인딩됩니다.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++와 Rust.** 내 소스, `cargo:` 크레이트, 네이티브 패키지를 모두 같은 방식으로 가져옵니다.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**공식 통합과 포트.** 번들러 플러그인은 바뀐 것만 다시 빌드하고, 미리 빌드된 포트는 GDAL, SQLite, OpenSSL, GEOS, PROJ 등을 제공합니다.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**공식 통합과 라이브러리.** 번들러 플러그인은 바뀐 것만 다시 빌드하고, 미리 빌드된 라이브러리는 GDAL, SQLite, OpenSSL, GEOS, PROJ 등을 제공합니다.',
     'Limits worth knowing': '알아 두어야 할 제한',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         '브라우저 OPFS에는 `useWorker: true`가 필요합니다. 브라우저는 동기 파일 접근을 워커에서만 허용하기 때문입니다.',

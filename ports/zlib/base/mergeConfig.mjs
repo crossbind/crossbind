@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'z',
-        alias: { package: '@crossbind/port-zlib' },
+        alias: { package: '@crossbind/extension-zlib' },
     },
     export: {
         type: 'cmake',

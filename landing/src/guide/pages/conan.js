@@ -2,7 +2,7 @@ export default {
     slug: 'conan',
     title: 'ConanCenter',
     description: 'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.',
-    lede: "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.",
+    lede: "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.",
     blocks: [
         { type: 'h2', id: 'requirement', text: 'What you need' },
         {
@@ -149,7 +149,7 @@ console.log(await Text.price(3.14159));`,
                 'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.',
                 "A recipe that does not build for Emscripten, the NDK, iOS, macOS, a Linux sysroot or llvm-mingw fails with Conan's own error; its options can often switch the failing part off.",
                 "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.",
-                "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.",
+                "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.",
                 'Packages come from ConanCenter only; another remote, or a login to one, is not supported.',
             ],
         },

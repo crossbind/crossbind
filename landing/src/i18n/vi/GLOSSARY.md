@@ -228,7 +228,7 @@ as it is, in Vietnamese word order.
 | playbook (docs/playbooks) | playbook |
 | plugin | plugin (Vue) |
 | pointer | con trỏ (Microsoft) |
-| port (a crossbind port) | port |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): thư viện, "thư viện của crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Thư viện build sẵn". |
 | post-quantum | hậu lượng tử |
 | prebuilt | build sẵn: "thư viện build sẵn" |
 | predictor (compression) | predictor |
@@ -308,7 +308,7 @@ as it is, in Vietnamese word order.
 | updater | trình cập nhật |
 | upstream | dự án gốc (upstream): "thư viện gốc" |
 | variadic | variadic |
-| variant (a port's) | biến thể |
+| variant (a library's) | biến thể |
 | version | phiên bản |
 | viewshed | vùng nhìn thấy (viewshed) |
 | warning; problem (what a check finds) | cảnh báo; vấn đề (Android Developers) |

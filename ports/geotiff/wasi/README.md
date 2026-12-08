@@ -1,8 +1,8 @@
-# @crossbind/port-geotiff-wasi
+# @crossbind/extension-geotiff-wasi
 
 The **WASI** build of the precompiled **libgeotiff** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-geotiff](https://www.npmjs.com/package/@crossbind/port-geotiff)**.
+> For installation and usage, see the main package: **[@crossbind/extension-geotiff](https://www.npmjs.com/package/@crossbind/extension-geotiff)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

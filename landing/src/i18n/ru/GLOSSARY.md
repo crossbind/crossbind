@@ -207,7 +207,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | playbook (docs/playbooks) | плейбук |
 | plugin | плагин |
 | pointer | указатель |
-| port (a crossbind port) | порт |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): библиотека, библиотеки; «библиотеки crossbind» where it must be told from another's. The guide page "Prebuilt libraries" is «Готовые библиотеки». |
 | post-quantum | постквантовый |
 | prebuilt | готовый: "готовые библиотеки"; предсобранный where the build is the point |
 | predictor (compression) | предиктор |
@@ -281,7 +281,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | updater | модуль обновления |
 | upstream | оригинальный проект (upstream); "оригинальная библиотека" |
 | variadic | с переменным числом аргументов |
-| variant (a port's) | вариант |
+| variant (a library's) | вариант |
 | viewshed | зона видимости |
 | warning; problem (what a check finds) | предупреждение; проблема (VS Code) |
 | warranty | гарантия |

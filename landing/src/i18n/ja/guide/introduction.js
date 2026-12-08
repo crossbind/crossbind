@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust も同じように使えます。アプリの `.rs` ファイルか、`cargo:` で crates.io のクレートをインポートします。[Rust](/guide/rust/) を参照してください。',
     'Libraries you do not have to build': 'ビルドしなくてよいライブラリ',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 個の C と C++ のライブラリが、`@crossbind/port-*` としてビルド済みでリリースされています。GDAL、OpenSSL、SQLite、GEOS、PROJ などを、アップストリームのソースから固定したバージョンでビルドしたものです。お使いのプラットフォーム向けのバリアントをインストールしてヘッダーファイルをインポートすれば、コンパイルされるのは独自のコード、バインディング、最後のリンクだけです。',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        '1 回の `initNative()` で、インポートするすべてのヘッダーファイルを扱えます。詳しくは [crossbind のポート](/guide/libraries/)を参照してください。すべてのライブラリは[ライブラリ](/extensions/#libraries)に一覧があります。',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 個の C と C++ のライブラリが、`@crossbind/extension-<name>` としてビルド済みでリリースされています。GDAL、OpenSSL、SQLite、GEOS、PROJ などを、アップストリームのソースから固定したバージョンでビルドしたものです。お使いのプラットフォーム向けのバリアントをインストールしてヘッダーファイルをインポートすれば、コンパイルされるのは独自のコード、バインディング、最後のリンクだけです。',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '1 回の `initNative()` で、インポートするすべてのヘッダーファイルを扱えます。詳しくは[ビルド済みライブラリ](/guide/libraries/)を参照してください。すべてのライブラリは[ライブラリ](/extensions/#libraries)に一覧があります。',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '同じインポートで 2 つのレジストリに届きます。`cargo:` で [crates.io](/guide/crates-io/) の Rust クレートを、`conan:` で [ConanCenter](/guide/conan/) の C や C++ のパッケージを使えます。',
     'Where the output runs': '出力が動く場所',
@@ -58,14 +58,14 @@ export default {
         '**ターゲットに応じた配布。** 1 つのパッケージファミリーが WebAssembly、iOS、Android、デスクトップ、WASI のバリアントを持ち、各ビルドは自分のターゲット向けのものだけを使います。',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**ネイティブの依存関係の解決。** パッケージがネイティブの依存関係を宣言するので、正しい順序でビルドしてリンクされます。',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**再現可能なパッケージ契約。** ポートのレシピは、アップストリームのバージョン、ソースのハッシュ、ライセンスを固定します。',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**再現可能なパッケージ契約。** ライブラリのレシピは、アップストリームのバージョン、ソースのハッシュ、ライセンスを固定します。',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**手書きのバインディンググルーは不要。** 関数、クラス、列挙型、コンテナー、標準ライブラリの型は、手元にあるヘッダーファイルからバインドされます。',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ と Rust。** 独自のソース、`cargo:` のクレート、ネイティブパッケージを同じ方法でインポートします。',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**公式のインテグレーションとポート。** バンドラープラグインは変更された部分だけを再ビルドし、ビルド済みのポートが GDAL、SQLite、OpenSSL、GEOS、PROJ などを提供します。',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**公式のインテグレーションとライブラリ。** バンドラープラグインは変更された部分だけを再ビルドし、ビルド済みのライブラリが GDAL、SQLite、OpenSSL、GEOS、PROJ などを提供します。',
     'Limits worth knowing': '知っておくべき制限',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'ブラウザーの OPFS には `useWorker: true` が必要です。ブラウザーが同期的なファイルアクセスを許すのはワーカーの中だけだからです。',

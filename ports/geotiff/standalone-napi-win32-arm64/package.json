@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-geotiff-standalone-napi-win32-arm64",
+    "name": "@crossbind/extension-geotiff-standalone-napi-win32-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND Apache-2.0 AND blessing AND libtiff AND LicenseRef-MinGW-w64-runtime AND MIT AND Zlib",
-    "description": "Windows arm64 addon of @crossbind/port-geotiff-standalone-napi, which npm installs on a matching machine.",
+    "description": "Windows arm64 addon of @crossbind/extension-geotiff-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "win32"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-geotiff-darwin": "workspace:^",
-        "@crossbind/port-geotiff-linux": "workspace:^",
-        "@crossbind/port-geotiff-linuxmusl": "workspace:^",
-        "@crossbind/port-geotiff-win32": "workspace:^"
+        "@crossbind/extension-geotiff-darwin": "workspace:^",
+        "@crossbind/extension-geotiff-linux": "workspace:^",
+        "@crossbind/extension-geotiff-linuxmusl": "workspace:^",
+        "@crossbind/extension-geotiff-win32": "workspace:^"
     }
 }

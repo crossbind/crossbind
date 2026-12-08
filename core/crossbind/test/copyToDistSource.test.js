@@ -29,19 +29,19 @@ describe('copyToDistSource', () => {
     });
 
     test('reads a file of another package from the node_modules beside the package', () => {
-        const file = put('ports/curl/linux/node_modules/@crossbind/port-curl/include/curl/curl_crossbind.h');
+        const file = put('ports/curl/linux/node_modules/@crossbind/extension-curl/include/curl/curl_crossbind.h');
 
-        expect(copyToDistSource(upath.join(work, 'ports/curl/linux'), 'node_modules/@crossbind/port-curl/include/curl/curl_crossbind.h'))
+        expect(copyToDistSource(upath.join(work, 'ports/curl/linux'), 'node_modules/@crossbind/extension-curl/include/curl/curl_crossbind.h'))
             .toBe(file);
     });
 
     // npm hoists the family package above the platform package that depends on it.
     test('finds a file of another package that npm hoisted above the package', () => {
-        put('app/node_modules/@crossbind/port-curl-linux/package.json', '{"name":"@crossbind/port-curl-linux"}');
-        put('app/node_modules/@crossbind/port-curl/package.json', '{"name":"@crossbind/port-curl"}');
-        const file = put('app/node_modules/@crossbind/port-curl/include/curl/curl_crossbind.h');
+        put('app/node_modules/@crossbind/extension-curl-linux/package.json', '{"name":"@crossbind/extension-curl-linux"}');
+        put('app/node_modules/@crossbind/extension-curl/package.json', '{"name":"@crossbind/extension-curl"}');
+        const file = put('app/node_modules/@crossbind/extension-curl/include/curl/curl_crossbind.h');
 
-        expect(copyToDistSource(upath.join(work, 'app/node_modules/@crossbind/port-curl-linux'), 'node_modules/@crossbind/port-curl/include/curl/curl_crossbind.h'))
+        expect(copyToDistSource(upath.join(work, 'app/node_modules/@crossbind/extension-curl-linux'), 'node_modules/@crossbind/extension-curl/include/curl/curl_crossbind.h'))
             .toBe(file);
     });
 });

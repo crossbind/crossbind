@@ -30,12 +30,12 @@ npm install --save-dev crossbind${tag}`,
         },
         {
             type: 'p',
-            text: 'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:',
+            text: 'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:',
         },
         {
             type: 'code',
             file: 'crossbind.config.mjs',
-            code: `import zlib from '@crossbind/port-zlib/crossbind.extension.js';
+            code: `import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
 
 export default {
     extensions: [zlib()],
@@ -112,7 +112,7 @@ npm run ios`,
             items: [
                 'ABIs: `arm64-v8a` and `x86_64`, narrowed to the app\'s `reactNativeArchitectures`.',
                 'CMake 3.28 or newer, which the extension\'s CMake script requires.',
-                'Your C++ compiles with the app\'s NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind\'s Android image, built against API level 33.',
+                'Your C++ compiles with the app\'s NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind\'s Android image, built against API level 33.',
             ],
         },
 
@@ -190,7 +190,7 @@ npx expo run:android --variant release`,
             items: [
                 'React Native 0.81 or newer.',
                 'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.',
-                'A function newly imported from a port\'s header works only after the next native build; until then the call fails with `... is not bound in the native module`.',
+                'A function newly imported from a library\'s header works only after the next native build; until then the call fails with `... is not bound in the native module`.',
             ],
         },
 

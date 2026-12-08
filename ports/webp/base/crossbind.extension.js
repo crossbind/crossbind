@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-webp: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-webp: a library, its package for each platform linking what that package's package.json names.
 export default function webp(options) {
     return {
         name: 'webp',
@@ -8,14 +8,14 @@ export default function webp(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-webp-wasm',
-                wasi: '@crossbind/port-webp-wasi',
-                android: '@crossbind/port-webp-android',
-                ios: '@crossbind/port-webp-ios',
-                darwin: '@crossbind/port-webp-darwin',
-                linux: '@crossbind/port-webp-linux',
-                linuxmusl: '@crossbind/port-webp-linuxmusl',
-                win32: '@crossbind/port-webp-win32',
+                wasm: '@crossbind/extension-webp-wasm',
+                wasi: '@crossbind/extension-webp-wasi',
+                android: '@crossbind/extension-webp-android',
+                ios: '@crossbind/extension-webp-ios',
+                darwin: '@crossbind/extension-webp-darwin',
+                linux: '@crossbind/extension-webp-linux',
+                linuxmusl: '@crossbind/extension-webp-linuxmusl',
+                win32: '@crossbind/extension-webp-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

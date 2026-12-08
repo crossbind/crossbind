@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-expat-standalone-wasi",
+    "name": "@crossbind/extension-expat-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "2.11.0",
     "description": "The xmlwf well-formedness checker prebuilt as a WASI command component.",
@@ -11,7 +11,7 @@
         "expat",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-expat": "workspace:^",
+        "@crossbind/extension-expat": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -32,7 +32,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-expat",
+                "name": "@crossbind/extension-expat",
                 "version": "2.0.0-beta.67",
                 "nativeVersion": "2.11.0"
             },

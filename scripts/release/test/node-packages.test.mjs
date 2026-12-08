@@ -123,31 +123,31 @@ test('a package the node runner links comes from the dist of the tarball another
 });
 
 const workspace = {
-    '@crossbind/port-zlib-standalone-napi': {
+    '@crossbind/extension-zlib-standalone-napi': {
         path: 'ports/zlib/standalone-napi',
         buildKind: 'node',
-        runtimeLocalDependencies: ['@crossbind/port-zlib-standalone-napi-linux-x64'],
+        runtimeLocalDependencies: ['@crossbind/extension-zlib-standalone-napi-linux-x64'],
     },
-    '@crossbind/port-zlib-standalone-napi-linux-x64': {
+    '@crossbind/extension-zlib-standalone-napi-linux-x64': {
         path: 'ports/zlib/standalone-napi-linux-x64',
         buildKind: 'node',
         runtimeLocalDependencies: [],
     },
-    '@crossbind/port-geos-standalone-napi': {
+    '@crossbind/extension-geos-standalone-napi': {
         path: 'ports/geos/standalone-napi',
         buildKind: 'node',
-        runtimeLocalDependencies: ['@crossbind/port-geos-standalone-napi-darwin-arm64'],
+        runtimeLocalDependencies: ['@crossbind/extension-geos-standalone-napi-darwin-arm64'],
     },
-    '@crossbind/port-geos-standalone-napi-darwin-arm64': {
+    '@crossbind/extension-geos-standalone-napi-darwin-arm64': {
         path: 'ports/geos/standalone-napi-darwin-arm64',
         buildKind: 'node-macos',
         runtimeLocalDependencies: [],
     },
     '@crossbind/example-lib-prebuilt-matrix': { path: 'examples/lib-prebuilt-matrix', buildKind: 'multi-platform', runtimeLocalDependencies: [] },
-    '@crossbind/port-zlib-linux': { path: 'ports/zlib/linux', buildKind: 'linux-native' },
-    '@crossbind/port-zlib-darwin': { path: 'ports/zlib/darwin', buildKind: 'macos' },
-    '@crossbind/port-zlib-win32': { path: 'ports/zlib/win32', buildKind: 'win32-native' },
-    '@crossbind/port-zlib-wasm': { path: 'ports/zlib/wasm', buildKind: 'wasm' },
+    '@crossbind/extension-zlib-linux': { path: 'ports/zlib/linux', buildKind: 'linux-native' },
+    '@crossbind/extension-zlib-darwin': { path: 'ports/zlib/darwin', buildKind: 'macos' },
+    '@crossbind/extension-zlib-win32': { path: 'ports/zlib/win32', buildKind: 'win32-native' },
+    '@crossbind/extension-zlib-wasm': { path: 'ports/zlib/wasm', buildKind: 'wasm' },
 };
 const pathOf = (name) => workspace[name]?.path;
 
@@ -160,7 +160,7 @@ test('names the platforms a family needs that no package it links brought a dist
     fs.mkdirSync(path.join(root, 'ports/zlib/standalone-napi'), { recursive: true });
     fs.writeFileSync(
         path.join(root, 'ports/zlib/standalone-napi/package.json'),
-        JSON.stringify({ devDependencies: { '@crossbind/port-zlib-linux': '*', '@crossbind/port-zlib-win32': '*', crossbind: '*' } }),
+        JSON.stringify({ devDependencies: { '@crossbind/extension-zlib-linux': '*', '@crossbind/extension-zlib-win32': '*', crossbind: '*' } }),
     );
     prebuilt(root, 'ports/zlib/linux', 'linux-x64-mt-release', 'linux-arm64-mt-release');
 
@@ -196,10 +196,10 @@ test('merges what other runners staged of a multi-platform package, with one hos
 
 test('picks the tarballs of the platform packages a runner links, from every build manifest it received', () => {
     const inputs = [
-        { directory: '/in/linux-native', artifacts: [{ package: '@crossbind/port-zlib-linux', filename: 'zlib-linux.tgz' }] },
-        { directory: '/in/win32-native', artifacts: [{ package: '@crossbind/port-zlib-win32', filename: 'zlib-win32.tgz' }] },
-        { directory: '/in/wasm', artifacts: [{ package: '@crossbind/port-zlib-wasm', filename: 'zlib-wasm.tgz' }] },
-        { directory: '/in/macos', artifacts: [{ package: '@crossbind/port-zlib-darwin', filename: 'zlib-darwin.tgz' }] },
+        { directory: '/in/linux-native', artifacts: [{ package: '@crossbind/extension-zlib-linux', filename: 'zlib-linux.tgz' }] },
+        { directory: '/in/win32-native', artifacts: [{ package: '@crossbind/extension-zlib-win32', filename: 'zlib-win32.tgz' }] },
+        { directory: '/in/wasm', artifacts: [{ package: '@crossbind/extension-zlib-wasm', filename: 'zlib-wasm.tgz' }] },
+        { directory: '/in/macos', artifacts: [{ package: '@crossbind/extension-zlib-darwin', filename: 'zlib-darwin.tgz' }] },
     ];
 
     assert.deepEqual(variantTarballs(inputs, workspace, ['linux', 'win32']), [
@@ -254,7 +254,7 @@ const licenseFiles = (name) => ({
     'sbom.cdx.json': JSON.stringify({ metadata: { component: { name } }, components: [] }),
 });
 const addonManifest = {
-    name: '@crossbind/port-zlib-standalone-napi-linux-x64',
+    name: '@crossbind/extension-zlib-standalone-napi-linux-x64',
     license,
     os: ['linux'],
     cpu: ['x64'],
@@ -289,9 +289,9 @@ test('refuses a hollow addon package, a wrong addon and incomplete license files
 
 test('a bindings package needs its entry with the types and the loader it boots', () => {
     const manifest = {
-        name: '@crossbind/port-zlib-standalone-napi',
+        name: '@crossbind/extension-zlib-standalone-napi',
         license,
-        optionalDependencies: { '@crossbind/port-zlib-standalone-napi-linux-x64': '*' },
+        optionalDependencies: { '@crossbind/extension-zlib-standalone-napi-linux-x64': '*' },
     };
     const entry =
         "import { createRequire } from 'node:module';\nconst boot = createRequire(import.meta.url)('../zlib-standalone-napi.native.cjs');\n";
@@ -390,5 +390,5 @@ test('nodePlatformOf names the node platform an addon package builds for, and no
     assert.equal(nodePlatformOf({ os: ['linux'], cpu: ['arm64'], libc: ['musl'] }), 'linuxmusl');
     assert.equal(nodePlatformOf({ os: ['win32'], cpu: ['arm64'] }), 'win32');
     assert.equal(nodePlatformOf({ os: ['darwin'], cpu: ['x64'] }), 'darwin');
-    assert.equal(nodePlatformOf({ name: '@crossbind/port-zlib-standalone-napi' }), null);
+    assert.equal(nodePlatformOf({ name: '@crossbind/extension-zlib-standalone-napi' }), null);
 });

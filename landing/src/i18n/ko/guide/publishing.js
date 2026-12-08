@@ -1,13 +1,13 @@
 // The guide's "Publishing packages" page (src/guide/pages/publishing.js) in Korean, keyed by its English.
 export default {
     'Publishing packages': '패키지 게시',
-    'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.':
-        '포트를 빌드하는 방식 그대로, 내 C, C++, Rust를 모든 플랫폼용으로 미리 빌드한 패키지로 npm에 배포하세요.',
-    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.':
-        'crossbind 패키지는 앱이 `crossbind.extension.js`가 내보내는 함수를 통해 `extensions`에 나열하는 npm 패키지입니다. 플랫폼마다 한 번 빌드해 라이브러리를 게시하면, 앱은 여러분의 코드를 컴파일하지 않고 링크합니다. 모든 `@crossbind/port-*` 패키지가 이렇게 만들어졌습니다.',
+    "Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way crossbind's libraries are built.":
+        'crossbind의 라이브러리를 빌드하는 방식 그대로, 내 C, C++, Rust를 모든 플랫폼용으로 미리 빌드한 패키지로 npm에 배포하세요.',
+    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/extension-<name>` package is made this way.':
+        'crossbind 패키지는 앱이 `crossbind.extension.js`가 내보내는 함수를 통해 `extensions`에 나열하는 npm 패키지입니다. 플랫폼마다 한 번 빌드해 라이브러리를 게시하면, 앱은 여러분의 코드를 컴파일하지 않고 링크합니다. 모든 `@crossbind/extension-<name>` 패키지가 이렇게 만들어졌습니다.',
     'Package types': '패키지 유형',
-    'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. The ports are prebuilt, and so is what the rest of this page builds.':
-        '기본값. 플랫폼별로 컴파일된 라이브러리가 `dist/prebuilt/` 아래에 있어서 앱은 내 코드를 하나도 컴파일하지 않습니다. 포트도 미리 빌드된 패키지이며, 이 페이지의 나머지 부분이 빌드하는 것도 그렇습니다.',
+    "The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. crossbind's libraries are prebuilt, and so is what the rest of this page builds.":
+        '기본값. 플랫폼별로 컴파일된 라이브러리가 `dist/prebuilt/` 아래에 있어서 앱은 내 코드를 하나도 컴파일하지 않습니다. crossbind의 라이브러리도 미리 빌드된 패키지이며, 이 페이지의 나머지 부분이 빌드하는 것도 그렇습니다.',
     "Your headers and sources, compiled in the app's own build.": '내 헤더 파일과 소스. 앱 자체의 빌드에서 컴파일됩니다.',
     "Your own `CMakeLists.txt`, with `paths.output: '.'`: the app adds it with `add_subdirectory` and builds it. Name the library target after the `CROSSBIND_LIB_NAME` the app's build passes in, since only that target's `PUBLIC` include directories reach the app.":
         "`paths.output: '.'`을 쓰는 내 `CMakeLists.txt`. 앱이 `add_subdirectory`로 추가하고 빌드합니다. 그 타깃의 `PUBLIC` include 디렉터리만 앱에 닿으므로, 라이브러리 타깃의 이름은 앱의 빌드가 넘기는 `CROSSBIND_LIB_NAME`을 따르세요.",
@@ -30,15 +30,15 @@ export default {
         '각 타깃은 `<platform>-<arch>-<runtime>-<buildType>`이라는 이름의 폴더를 받습니다.',
     "`dist/prebuilt/CMakeLists.txt` is how an app's build finds your libraries, and an import path after your package name resolves in the target's `include/`. An iOS build also writes `<libName>.xcframework` at the package root, and a `.podspec` beside it when the package has none.":
         '`dist/prebuilt/CMakeLists.txt`는 앱의 빌드가 내 라이브러리를 찾는 방법이며, 패키지 이름 뒤의 import 경로는 타깃의 `include/`에서 해석됩니다. iOS 빌드는 패키지 루트에 `<libName>.xcframework`도 작성하고, 패키지에 `.podspec`이 없으면 그 옆에 작성합니다.',
-    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the ports' `.npmignore` does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
-        '`dist/`, xcframework, podspec을 게시하고, 포트의 `.npmignore`처럼 `.crossbind/`는 제외하세요. 빌드를 실행하는 `prepublishOnly` 스크립트를 두면 `npm publish`가 오래된 라이브러리를 배포하지 않습니다.',
+    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the `.npmignore` of crossbind's libraries does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
+        '`dist/`, xcframework, podspec을 게시하고, crossbind 라이브러리의 `.npmignore`처럼 `.crossbind/`는 제외하세요. 빌드를 실행하는 `prepublishOnly` 스크립트를 두면 `npm publish`가 오래된 라이브러리를 배포하지 않습니다.',
     'One package, or a family': '패키지 하나 또는 계열',
-    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, `@crossbind/port-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
-        '[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix)처럼 패키지 하나에 모든 플랫폼을 담을 수도 있지만, 그러면 모든 앱이 전부를 내려받습니다. 포트는 대신 각 라이브러리를 패밀리로 나눕니다. 공유 레시피와 설정, 앱이 나열하는 `crossbind.extension.js`를 담은 메타 패키지 `@crossbind/port-zlib`가 있고, 그 `library.platforms`가 플랫폼마다 패키지 하나(`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`)를 지정합니다. 각 패키지는 메타 패키지에 의존하며 자체 `crossbind build -p <platform>`으로 빌드됩니다.',
-    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
-        '`general.alias`는 앱이 보기에 변형들을 하나의 라이브러리로 만듭니다. 각 변형이 그곳에 메타 패키지 이름을 쓰므로, `@crossbind/port-zlib/zlib.h`는 타깃이 링크하는 변형으로 해석됩니다. zlib wasm 변형의 설정은 요약하면 다음과 같습니다.',
-    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.":
-        "zlib은 공유 부분을 메타 패키지의 `mergeConfig.mjs`에 한 번 작성하고, 각 변형의 설정이 이를 호출합니다. 각 변형의 `crossbind.build.js`는 레시피를 다시 내보내는 한 줄 `export { default } from '@crossbind/port-zlib/build.mjs';`입니다.",
+    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. crossbind splits each of its libraries into a family instead: a meta package, `@crossbind/extension-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
+        '[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix)처럼 패키지 하나에 모든 플랫폼을 담을 수도 있지만, 그러면 모든 앱이 전부를 내려받습니다. crossbind는 대신 각 라이브러리를 패밀리로 나눕니다. 공유 레시피와 설정, 앱이 나열하는 `crossbind.extension.js`를 담은 메타 패키지 `@crossbind/extension-zlib`가 있고, 그 `library.platforms`가 플랫폼마다 패키지 하나(`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`)를 지정합니다. 각 패키지는 메타 패키지에 의존하며 자체 `crossbind build -p <platform>`으로 빌드됩니다.',
+    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/extension-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
+        '`general.alias`는 앱이 보기에 변형들을 하나의 라이브러리로 만듭니다. 각 변형이 그곳에 메타 패키지 이름을 쓰므로, `@crossbind/extension-zlib/zlib.h`는 타깃이 링크하는 변형으로 해석됩니다. zlib wasm 변형의 설정은 요약하면 다음과 같습니다.',
+    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/extension-zlib/build.mjs';`, re-exporting the recipe.":
+        "zlib은 공유 부분을 메타 패키지의 `mergeConfig.mjs`에 한 번 작성하고, 각 변형의 설정이 이를 호출합니다. 각 변형의 `crossbind.build.js`는 레시피를 다시 내보내는 한 줄 `export { default } from '@crossbind/extension-zlib/build.mjs';`입니다.",
     "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).":
         '메타 패키지의 `crossbind.extension.js`는 SWIG가 zlib의 헤더 파일을 읽는 데 필요한 것과 함께 cpp를 가져옵니다. 앱이 통째로 노출하는 공개 헤더 파일과, 헤더 파일이 그 자체로 완결되지 않은 라이브러리라면 각 헤더 파일이 먼저 필요로 하는 헤더 파일입니다. 이 설정은 zlib 자신의 헤더 파일에만 적용됩니다([C와 C++ 헤더 파일](/guide/configuration/#cpp)).',
     'Wrapping an upstream project': '업스트림 프로젝트 감싸기',
@@ -73,8 +73,8 @@ export default {
     "Apps import the package by name, as in `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`, with types mapped as on the [Rust](/guide/rust/#mapping) page. An app that finds no prebuilt for its target, or one built against another embind-rs, builds it first, with the toolchain any Rust build needs ([Rust](/guide/rust/#setup)).":
         "앱은 `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`처럼 패키지를 이름으로 가져오며, 타입은 [Rust](/guide/rust/#mapping) 페이지에서처럼 대응됩니다. 타깃용으로 미리 빌드된 것이 없거나 다른 embind-rs로 빌드된 것을 찾은 앱은 Rust 빌드에 필요한 툴체인으로 먼저 빌드합니다([Rust](/guide/rust/#setup)).",
     Licenses: '라이선스',
-    'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as the ports do:':
-        '내 패키지를 배포하는 앱은 그 라이선스와 링크된 모든 것의 라이선스를 떠안으므로, 포트처럼 이를 확인할 수 있게 하세요.',
+    "An app that ships your package takes on its license and those of everything linked in, so make that checkable, as crossbind's libraries do:":
+        '내 패키지를 배포하는 앱은 그 라이선스와 링크된 모든 것의 라이선스를 떠안으므로, crossbind의 라이브러리처럼 이를 확인할 수 있게 하세요.',
     'Pin the upstream source with `sha256` in the recipe. A mismatch refuses the build; without a pin the download is not checked.':
         '레시피에서 `sha256`으로 업스트림 소스를 고정하세요. 일치하지 않으면 빌드가 거부되며, 고정하지 않으면 다운로드를 확인하지 않습니다.',
     "Ship the upstream license text as `LICENSE` in every package that carries binaries, and set the npm `license` field to the wrapped library's license as an SPDX expression.":

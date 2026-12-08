@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-gdal-standalone-napi",
+    "name": "@crossbind/extension-gdal-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
     "homepage": "https://crossbind.dev/extensions/gdal/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-gdal-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-gdal-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-gdal-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-gdal-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-gdal-darwin": "workspace:^",
-        "@crossbind/port-gdal-linux": "workspace:^",
-        "@crossbind/port-gdal-linuxmusl": "workspace:^",
-        "@crossbind/port-gdal-win32": "workspace:^",
-        "@crossbind/port-gdal": "workspace:^",
+        "@crossbind/extension-gdal-darwin": "workspace:^",
+        "@crossbind/extension-gdal-linux": "workspace:^",
+        "@crossbind/extension-gdal-linuxmusl": "workspace:^",
+        "@crossbind/extension-gdal-win32": "workspace:^",
+        "@crossbind/extension-gdal": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -56,7 +56,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

@@ -1,8 +1,8 @@
-# @crossbind/port-spatialite-linuxmusl
+# @crossbind/extension-spatialite-linuxmusl
 
 The **Linux (musl)** build of the precompiled **SpatiaLite** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-spatialite](https://www.npmjs.com/package/@crossbind/port-spatialite)**.
+> For installation and usage, see the main package: **[@crossbind/extension-spatialite](https://www.npmjs.com/package/@crossbind/extension-spatialite)**.
 
 ## Supported targets
 - Linux (musl) — `x64` (x86_64)

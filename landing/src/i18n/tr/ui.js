@@ -107,7 +107,7 @@ export default {
     'Headers in src/native': "src/native'deki .h dosyaları",
     'Your Rust': 'Rust kodunuz',
     'Files beside your C++': 'C++ kodunuzun yanında',
-    'crossbind ports': 'crossbind portları',
+    'crossbind libraries': 'crossbind kütüphaneleri',
     '{count} prebuilt libraries': '{count} hazır kütüphane',
     'Rust crates': "Rust crate'leri",
     'C and C++ packages': 'C ve C++ paketleri',
@@ -148,8 +148,8 @@ export default {
 
     // Libraries: a port, a crate and a ConanCenter package, the port's result the live SQLite demo
     'C, C++ and Rust libraries, as modules': 'C, C++ ve Rust kütüphaneleri, birer modül olarak',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        "Bir crossbind portunu, crates.io'dan bir crate'i ya da ConanCenter'dan bir paketi herhangi bir modül gibi içe aktarın. Portlar hazır derlenmiş gelir; crate'ler ve paketler ise ilk derlemenizde crossbind'ın araç zincirleriyle derlenir.",
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        "Bir crossbind kütüphanesini, crates.io'dan bir crate'i ya da ConanCenter'dan bir paketi herhangi bir modül gibi içe aktarın. crossbind'ın kütüphaneleri hazır derlenmiş gelir; crate'ler ve paketler ise ilk derlemenizde crossbind'ın araç zincirleriyle derlenir.",
     'Add SQLite to my app, so it works offline.': 'Uygulamama SQLite ekle, çevrimdışı da çalışsın.',
     'Add the semver crate from crates.io to my app.': "crates.io'daki semver crate'ini uygulamama ekle.",
     'Add zlib from ConanCenter to my app.': "ConanCenter'dan zlib'i uygulamama ekle.",
@@ -199,7 +199,7 @@ export default {
     names: 'adlar',
     'Install {version}?': '{version} sürümü yüklensin mi?',
     'Open a SQLite database from the File menu.': 'Dosya menüsünden bir SQLite veritabanı açın.',
-    'Every library crossbind ports, by category, in a SQLite database.': "crossbind'ın port ettiği her kütüphane, kategorisiyle birlikte bir SQLite veritabanında.",
+    'Every library crossbind ships, by category, in a SQLite database.': "crossbind'ın sunduğu her kütüphane, kategorisiyle birlikte bir SQLite veritabanında.",
     'Open-source licenses': 'Açık kaynak lisansları',
     name: 'ad',
     Stats: 'İstatistikler',
@@ -282,7 +282,7 @@ export default {
     Console: 'Konsol',
     Code: 'Kod',
     '{file}, written from the packages': '{file}, paketlerden üretilir',
-    'crossbind port': 'crossbind portu',
+    'crossbind library': 'crossbind kütüphanesi',
     New: 'Yeni',
     Add: 'Ekle',
     'Delete {name}': '{name} dosyasını sil',

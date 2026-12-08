@@ -8,8 +8,8 @@ export default {
     'Set up': '设置',
     'Install the runtime packages as dependencies, so React Native autolinks them, and `crossbind` as a dev dependency.':
         '把运行时包安装为依赖，以便 React Native 自动链接它们；把 `crossbind` 安装为开发依赖。',
-    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/port-zlib` installs a port with its `-android` and `-ios` packages and lists it:':
-        'Android 构建需要 Docker 或[远程运行器](/guide/remote-builds/)；iOS 构建在 Mac 上运行。两者都需要[前提条件](/guide/quick-start/#prerequisites)中的移动端工具。在项目根目录添加 `crossbind.config.mjs`；`crossbind add @crossbind/port-zlib` 会连同 `-android` 和 `-ios` 包一起安装 port 并把它列出：',
+    'Android builds need Docker or a [remote runner](/guide/remote-builds/); iOS builds run on the Mac. Both need the mobile tools in [Prerequisites](/guide/quick-start/#prerequisites). Add a `crossbind.config.mjs` at the project root; `crossbind add @crossbind/extension-zlib` installs a library with its `-android` and `-ios` packages and lists it:':
+        'Android 构建需要 Docker 或[远程运行器](/guide/remote-builds/)；iOS 构建在 Mac 上运行。两者都需要[前提条件](/guide/quick-start/#prerequisites)中的移动端工具。在项目根目录添加 `crossbind.config.mjs`；`crossbind add @crossbind/extension-zlib` 会连同 `-android` 和 `-ios` 包一起安装库并把它列出：',
     'Your C++ goes in `src/native`. Import its header from a component and call it once `initNative()` resolves (`Native` is a class in `src/native/native.h`):':
         '你的 C++ 代码放在 `src/native` 中。在组件中导入它的头文件，并在 `initNative()` 完成后调用它（`Native` 是 `src/native/native.h` 中的一个类）：',
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
@@ -33,8 +33,8 @@ export default {
     "ABIs: `arm64-v8a` and `x86_64`, narrowed to the app's `reactNativeArchitectures`.":
         'ABI：`arm64-v8a` 和 `x86_64`，并按应用的 `reactNativeArchitectures` 缩小范围。',
     "CMake 3.28 or newer, which the extension's CMake script requires.": 'CMake 3.28 或更新版本，这是扩展的 CMake 脚本所要求的。',
-    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The port libraries come prebuilt from crossbind's Android image, built against API level 33.":
-        '你的 C++ 使用应用的 NDK，按应用的 `minSdkVersion` 编译；应用未设置时为 24。port 库来自 crossbind 的 Android 镜像，已针对 API 级别 33 预编译。',
+    "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
+        '你的 C++ 使用应用的 NDK，按应用的 `minSdkVersion` 编译；应用未设置时为 24。预编译库来自 crossbind 的 Android 镜像，针对 API 级别 33 构建。',
     Expo: 'Expo',
     "Expo Go cannot load your C++, so the app needs native projects of its own, which `expo prebuild` generates. Install the same packages as above, add `crossbind` to `app.json`'s plugins and list the React Native extension in `crossbind.config.mjs` before prebuilding; `crossbind add @crossbind/extension-react-native` installs and lists it in one step.":
         'Expo Go 无法加载你的 C++，因此应用需要自己的原生项目，由 `expo prebuild` 生成。在执行 prebuild 之前，安装与上文相同的包，把 `crossbind` 添加到 `app.json` 的插件中，并在 `crossbind.config.mjs` 中列出 React Native 扩展；`crossbind add @crossbind/extension-react-native` 可以一步完成安装和列出。',
@@ -54,8 +54,8 @@ export default {
     'React Native 0.81 or newer.': 'React Native 0.81 或更新版本。',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'iOS 模拟器构建仅支持 arm64，因此需要搭载 Apple 芯片的 Mac。',
-    "A function newly imported from a port's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
-        '从 port 头文件中新导入的函数，要等到下一次原生构建之后才能使用；在此之前，调用会以 `... is not bound in the native module` 失败。',
+    "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":
+        '从库的头文件中新导入的函数，要等到下一次原生构建之后才能使用；在此之前，调用会以 `... is not bound in the native module` 失败。',
     '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) and [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) are complete apps.':
         '[examples/mobile-reactnative-cli](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-cli) 和 [examples/mobile-reactnative-expo](https://github.com/crossbind/crossbind/tree/main/examples/mobile-reactnative-expo) 是完整的应用。',
 };

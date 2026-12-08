@@ -1,4 +1,4 @@
-import base from '@crossbind/port-zstd/build.mjs';
+import base from '@crossbind/extension-zstd/build.mjs';
 
 export default {
     ...base,

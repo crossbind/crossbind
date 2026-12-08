@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-curl-wasm",
+    "name": "@crossbind/extension-curl-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
-    "description": "WebAssembly build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/port-curl.",
+    "description": "WebAssembly build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "http",
         "networking",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -23,8 +23,8 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-curl": "workspace:^",
-        "@crossbind/port-openssl-wasm": "workspace:^"
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-openssl-wasm": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

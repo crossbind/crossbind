@@ -129,7 +129,7 @@ crossbind app build -p android`,
             type: 'code',
             file: 'shell',
             code: `crossbind add @crossbind/extension-clipboard
-crossbind add @crossbind/port-gdal -p wasm,darwin
+crossbind add @crossbind/extension-gdal -p wasm,darwin
 crossbind add ./crossbind-extension-greeter-0.1.0.tgz`,
         },
         {

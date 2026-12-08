@@ -34,6 +34,6 @@ Then ask:
 
 > Inspect this project and tell me how you would add GDAL with crossbind. Do not edit anything yet.
 
-The agent should inspect the project, identify the framework, find `@crossbind/port-gdal`, load the matching integration reference and mention production COOP/COEP only if a browser multithread build is relevant.
+The agent should inspect the project, identify the framework, find `@crossbind/extension-gdal`, load the matching integration reference and mention production COOP/COEP only if a browser multithread build is relevant.
 
 See `docs/playbooks/verify-install.md` for the complete verification checklist.

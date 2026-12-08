@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. {targets}용으로 미리 빌드되었습니다.',
     'no published target yet': '아직 게시된 타깃 없음',
     '{summary}.': '{summary}.',
-    'Port recipe': '포트 레시피',
+    'Build recipe': '빌드 레시피',
     'Upstream source': '업스트림 소스',
     'Web and Node.js': '웹과 Node.js',
     'WASI library': 'WASI 라이브러리',

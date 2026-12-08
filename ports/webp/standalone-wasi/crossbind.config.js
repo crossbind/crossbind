@@ -1,4 +1,4 @@
-import mergeConfig from '@crossbind/port-webp/mergeConfig.mjs';
+import mergeConfig from '@crossbind/extension-webp/mergeConfig.mjs';
 
 // Links what package.json names, the -wasi library variant's set; only the recipe (crossbind.build.js) differs.
 export default mergeConfig({

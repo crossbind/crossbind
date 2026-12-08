@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-proj-linux",
+    "name": "@crossbind/extension-proj-linux",
     "version": "2.0.0-beta.87",
     "nativeVersion": "9.9.0",
-    "description": "Linux build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/port-proj.",
+    "description": "Linux build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/extension-proj.",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "projection",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "node",
         "node-api"
@@ -24,9 +24,9 @@
         "prepublishOnly": "crossbind build -p linux"
     },
     "dependencies": {
-        "@crossbind/port-proj": "workspace:^",
-        "@crossbind/port-tiff-linux": "workspace:^",
-        "@crossbind/port-sqlite3-linux": "workspace:^"
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-tiff-linux": "workspace:^",
+        "@crossbind/extension-sqlite3-linux": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

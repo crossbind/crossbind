@@ -174,7 +174,7 @@ worker.
 | exit code | 結束代碼（VS Code） |
 | extension (a file name's) | 副檔名 |
 | extension | 擴充功能 |
-| family (a port's packages) | 系列：GDAL 系列；套件系列 |
+| family (a library's packages) | 系列：GDAL 系列；套件系列 |
 | feature (a GIS vector record) | 圖徵 |
 | feature (Cargo) | feature, as written |
 | feature graphic (Google Play) | 主題圖片 |
@@ -276,7 +276,7 @@ worker.
 | plugin | 外掛：Vite 外掛 |
 | pointer | 指標；a Git LFS pointer file: Git LFS 指標檔 |
 | pool, provider (Workload Identity) | 集區，提供者 |
-| port (a crossbind port) | port |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): 函式庫，"crossbind 的函式庫" where it must be told from another's. The guide page "Prebuilt libraries" is 預編譯函式庫. |
 | post-quantum | 後量子 |
 | prebuilt | 預編譯 |
 | predicate (GEOS) | 述詞 |
@@ -400,7 +400,7 @@ worker.
 | upload, upload key | 上傳，上傳金鑰 |
 | upstream | 上游 |
 | variadic | 可變參數 |
-| variant (a port's) | 變體 |
+| variant (a library's) | 變體 |
 | vendored copy | 內附的副本 |
 | viewshed | 視域 |
 | warning; problem (what a check finds) | 警告；問題（VS Code） |

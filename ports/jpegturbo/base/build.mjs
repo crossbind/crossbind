@@ -4,7 +4,7 @@ export default {
     buildType: 'cmake',
     // The typed forms of variadic calls crossbind adds (see the header), shipped beside the upstream headers.
     copyToDist: {
-        'node_modules/@crossbind/port-jpegturbo/include/jpeglib_crossbind.h': 'include/jpeglib_crossbind.h',
+        'node_modules/@crossbind/extension-jpegturbo/include/jpeglib_crossbind.h': 'include/jpeglib_crossbind.h',
     },
     getBuildParams: (target) => {
         if (target.platform === 'android') {

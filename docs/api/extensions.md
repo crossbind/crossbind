@@ -3,7 +3,7 @@
 An extension is a package a project lists in `extensions` of its `crossbind.config.js`, called with its options.
 Everything a project builds with is one, of one role or more:
 
-- a library, which the project links, as `@crossbind/port-gdal` is ([Libraries](#libraries));
+- a library, which the project links, as `@crossbind/extension-gdal` is ([Libraries](#libraries));
 - a package source, which gives a project the packages of another package manager, as `conan` gives ConanCenter's
   ([Package sources](#package-sources));
 - a language, which builds the files of its endings, as `rust` builds `.rs` ([Languages](#languages));
@@ -1608,7 +1608,7 @@ both, and an extension that takes the place of one of crossbind's own takes the 
 ## Libraries
 
 A library is an extension whose `library` names its platform packages: what a build links for each platform, its
-headers, archives and the licenses of what it carries, built as a port builds them. `@crossbind/port-gdal` is one:
+headers, archives and the licenses of what it carries, built as crossbind's own libraries build them. `@crossbind/extension-gdal` is one:
 
 ```js
 // crossbind.extension.js
@@ -1621,9 +1621,9 @@ export default function gdal(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-gdal-wasm',
-                android: '@crossbind/port-gdal-android',
-                ios: '@crossbind/port-gdal-ios',
+                wasm: '@crossbind/extension-gdal-wasm',
+                android: '@crossbind/extension-gdal-android',
+                ios: '@crossbind/extension-gdal-ios',
             },
         },
         features: {
@@ -1649,9 +1649,9 @@ export default function gdal(options) {
   pnpm installs and builds them in that order ([ADR-0002](../adr/0002-pnpm-topological-build-order.md)), and
   the graph brings each one's library. A linked package outside the range the one that links it was built against is
   said in a line, naming what to rebuild.
-- `crossbind add @crossbind/port-gdal` installs the library and its platform packages for the project's platforms: an
+- `crossbind add @crossbind/extension-gdal` installs the library and its platform packages for the project's platforms: an
   app's web build and those it builds, else every platform but the desktop ones and WASI, which `-p` adds, as
-  `crossbind add @crossbind/port-gdal -p wasm,darwin`. A library builds the platforms its packages are installed for:
+  `crossbind add @crossbind/extension-gdal -p wasm,darwin`. A library builds the platforms its packages are installed for:
   a build `-p` asks for another stops, naming the package to install.
 - `features`: Its optional parts. `default` lists those its prebuilts are built with; each other key names one, with
   `extensions`, a function that gives what it brings, as a source with the packages it needs, `getBuildParams(target,
@@ -1686,7 +1686,7 @@ An extension that brings another has its package as a dependency, as `cargo` has
 
 An extension's `packageSource` gives a project the packages of another package manager: the project declares them and
 imports their headers, and crossbind installs them with the source's tool for each target of a build, checks what the
-tool reports and links them like a port. crossbind's own are `conan`, for ConanCenter's packages
+tool reports and links them like a prebuilt library. crossbind's own are `conan`, for ConanCenter's packages
 ([conan.md](./conan.md)), and `cargo`, for crates.io's ([rust.md](./rust.md)), which a project adds as any extension,
 `crossbind add @crossbind/extension-conan`, and calls with its packages. A source needs no app, so every kind of project
 takes one. It names `contract: 11`, as [Versions](#versions) says.
@@ -1778,7 +1778,7 @@ the same module:
 - `flags`: What every archive of the target compiles and links with, as `-fwasm-exceptions`, `-pthread` and `-fPIC`.
 - `compilers`: `{ c, cpp }`, and `rc` on Windows, as the image or the machine has them. None on iOS, where Xcode's are
   found with `xcrun` for the SDK that `arch` names.
-- `env`: The environment the target's port archives build in, as `CC`, `AR` and `PKG_CONFIG_LIBDIR`.
+- `env`: The environment the target's library archives build in, as `CC`, `AR` and `PKG_CONFIG_LIBDIR`.
 - `cmakeToolchainFile`, `triple`: Linux and Windows: the image's CMake toolchain file and the target's triple.
 - `libc`: Linux: `glibc` or `musl`.
 - `ndk`, `apiLevel`: Android: the NDK's folder in the image, and the API level.
@@ -1804,7 +1804,7 @@ What a tool reports comes from recipes, which are code, so crossbind checks it b
 library names are plain names, a define that is no plain name with a plain value is left out, with a notice, and every
 path, links followed, stays inside the folder the package reports as its own, a folder of the store below its top
 level. It then copies each package to
-`.crossbind/<name>/packages/<package>/dist/prebuilt/<target>/`, the layout a port ships, with the `licenses/` its
+`.crossbind/<name>/packages/<package>/dist/prebuilt/<target>/`, the layout a prebuilt library ships, with the `licenses/` its
 folder holds, and for iOS makes each library an xcframework. `crossbind licenses` lists each package, and the SBOM
 names it `pkg:<name>/<package>@<version>`.
 
@@ -2301,7 +2301,7 @@ The host's core does what every extension stands on, and no extension takes its 
   development profile of its own, the App Group the page wrote and the widget drew, and a push of APNs' sandbox the
   service changed.
 - **Package sources** give static libraries alone, as `lib<name>.a`, for every target but WASI, and a package's header
-  binds as far as a port's does ([`cpp-binding-rules.md`](./cpp-binding-rules.md)). Web and React Native builds link a
+  binds as far as a prebuilt library's does ([`cpp-binding-rules.md`](./cpp-binding-rules.md)). Web and React Native builds link a
   package's own archives only: the system libraries and Apple frameworks it asks for are not added there.
 - **Origins** take GET and HEAD alone, as routes do; `fetch()` sends a body of 1 MiB at most, with `POST` and `DELETE`
   alone, and reads no answer in parts. On Windows a served origin is `http://<name>.localhost`, which WebView2 gives

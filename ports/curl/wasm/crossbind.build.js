@@ -1,4 +1,4 @@
-import build from '@crossbind/port-curl/build.mjs';
+import build from '@crossbind/extension-curl/build.mjs';
 
 const EMSCRIPTEN = (code) => `#ifdef __EMSCRIPTEN__\n${code}#endif\n`;
 // A line of lib/multi.c's public calls that crossbind_fetch_multi.c answers instead in this build.

@@ -229,7 +229,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | playbook (docs/playbooks) | playbook (m), invariable |
 | plugin | plugin (m), invariable: plugin del bundler |
 | pointer | puntatore (m) |
-| port (a crossbind port) | port (m), invariable: "i port di crossbind" |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): libreria (f), librerie; "librerie di crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Librerie precompilate". |
 | post-quantum | post-quantistico: crittografia post-quantistica |
 | prebuilt | precompilato; a ready-made library: libreria pronta all’uso |
 | predictor (compression) | predittore (m) |
@@ -314,7 +314,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | updater | updater (m), invariable; the feature: aggiornamenti automatici |
 | upstream | upstream: "il progetto upstream" |
 | variadic | variadico: "una funzione variadica" |
-| variant (a port's) | variante (f) |
+| variant (a library's) | variante (f) |
 | viewshed | bacino visivo (m); (viewshed) on first use |
 | warning; problem (what a check finds) | avviso (m); problema (m) (VS Code) |
 | warranty | garanzia (f) |

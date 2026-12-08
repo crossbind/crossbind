@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-jpegturbo-standalone-napi-linuxmusl-arm64",
+    "name": "@crossbind/extension-jpegturbo-standalone-napi-linuxmusl-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.2.1",
     "homepage": "https://crossbind.dev/extensions/jpegturbo/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND MIT",
-    "description": "Linux arm64 (musl) addon of @crossbind/port-jpegturbo-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (musl) addon of @crossbind/extension-jpegturbo-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-jpegturbo-darwin": "workspace:^",
-        "@crossbind/port-jpegturbo-linux": "workspace:^",
-        "@crossbind/port-jpegturbo-linuxmusl": "workspace:^",
-        "@crossbind/port-jpegturbo-win32": "workspace:^"
+        "@crossbind/extension-jpegturbo-darwin": "workspace:^",
+        "@crossbind/extension-jpegturbo-linux": "workspace:^",
+        "@crossbind/extension-jpegturbo-linuxmusl": "workspace:^",
+        "@crossbind/extension-jpegturbo-win32": "workspace:^"
     }
 }

@@ -127,7 +127,7 @@ export const INTEGRATION_GROUPS = [
             {
                 id: 'npm',
                 name: 'npm',
-                summary: fill('The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources', { count: PORTS.length }),
+                summary: fill('Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources', { count: PORTS.length }),
                 href: LIBRARIES_URL,
             },
             {

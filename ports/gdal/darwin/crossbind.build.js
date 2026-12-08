@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-gdal/build.mjs';
+export { default } from '@crossbind/extension-gdal/build.mjs';

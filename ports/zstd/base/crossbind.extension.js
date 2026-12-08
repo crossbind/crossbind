@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-zstd: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-zstd: a library, its package for each platform linking what that package's package.json names.
 export default function zstd(options) {
     return {
         name: 'zstd',
@@ -8,14 +8,14 @@ export default function zstd(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-zstd-wasm',
-                wasi: '@crossbind/port-zstd-wasi',
-                android: '@crossbind/port-zstd-android',
-                ios: '@crossbind/port-zstd-ios',
-                darwin: '@crossbind/port-zstd-darwin',
-                linux: '@crossbind/port-zstd-linux',
-                linuxmusl: '@crossbind/port-zstd-linuxmusl',
-                win32: '@crossbind/port-zstd-win32',
+                wasm: '@crossbind/extension-zstd-wasm',
+                wasi: '@crossbind/extension-zstd-wasi',
+                android: '@crossbind/extension-zstd-android',
+                ios: '@crossbind/extension-zstd-ios',
+                darwin: '@crossbind/extension-zstd-darwin',
+                linux: '@crossbind/extension-zstd-linux',
+                linuxmusl: '@crossbind/extension-zstd-linuxmusl',
+                win32: '@crossbind/extension-zstd-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

@@ -33,7 +33,7 @@ if (bindings.length === 0) throw new Error(`verify-node-packages: ${artifactDir}
 
 // A port's package is ports/<family>/standalone-napi.
 function checkOf(manifest) {
-    const family = /^@crossbind\/port-(.+)-standalone-napi$/.exec(manifest.name)?.[1];
+    const family = /^@crossbind\/extension-(.+)-standalone-napi$/.exec(manifest.name)?.[1];
     const file = family && path.join(ROOT, 'ports', family, 'standalone-napi', 'e2e', 'check.mjs');
     if (!file || !fs.existsSync(file)) throw new Error(`${manifest.name} has no e2e/check.mjs to verify it with.`);
     return file;

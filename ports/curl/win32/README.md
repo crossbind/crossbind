@@ -1,8 +1,8 @@
-# @crossbind/port-curl-win32
+# @crossbind/extension-curl-win32
 
 The **Windows** build of the precompiled **libcurl** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-curl](https://www.npmjs.com/package/@crossbind/port-curl)**.
+> For installation and usage, see the main package: **[@crossbind/extension-curl](https://www.npmjs.com/package/@crossbind/extension-curl)**.
 
 ## Supported targets
 - Windows — `x64`

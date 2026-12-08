@@ -124,7 +124,7 @@ source = "dist/<name>-wasi-wasm32-st-release.http.wasm"
 ## Prebuilt packages
 
 Every library package has a dedicated wasi platform package —
-`@crossbind/port-<name>-wasi`, next to its `-wasm`/`-android`/`-ios`
+`@crossbind/extension-<name>-wasi`, next to its `-wasm`/`-android`/`-ios`
 siblings — carrying the `wasi-wasm32-st-release` prebuilt: zlib, sqlite3,
 tiff, geotiff, proj, gdal, jpegturbo, zstd, lerc, webp, expat, geos, iconv,
 spatialite, openssl and curl. openssl builds against a custom `wasi-p3`
@@ -147,11 +147,11 @@ wasi-sdk (34 or later, wasm32-wasip3), wasmtime or the prebuilt is missing.
 ## Prebuilt CLI tools (`-standalone-wasi` packages)
 
 Where the upstream ships command-line tools, a separate
-`@crossbind/port-<name>-standalone-wasi` package carries them prebuilt — install
+`@crossbind/extension-<name>-standalone-wasi` package carries them prebuilt — install
 from npm and run, no compiler involved:
 
 ```bash
-npm i -g @crossbind/port-gdal-standalone-wasi@beta   # or npx/pnpm dlx
+npm i -g @crossbind/extension-gdal-standalone-wasi@beta   # or npx/pnpm dlx
 gdalinfo-wasi --version                  # wasmtime must be on PATH
 ```
 
@@ -172,7 +172,7 @@ third-party notices and the CycloneDX SBOM next to each prebuilt.
 
 ## Your own command on npm
 
-A project's own command, the `main()` of its `src/native`, becomes an npm command as the ports' tools do: its config
+A project's own command, the `main()` of its `src/native`, becomes an npm command as the libraries' tools do: its config
 names the command in a `bin` map and gives the package an output of its own.
 
 ```js
@@ -200,16 +200,16 @@ export default {
 runs with them. `crossbind build -p wasi -e wasi -b release` then also writes
 `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which
 runs the command through `crossbind/wasi-run`, the runner of the `-standalone-wasi` packages: it mounts the working
-directory and the data of the ports the config depends on. Whoever installs the package needs wasmtime 47+ on `PATH`:
+directory and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47+ on `PATH`:
 
 ```bash
 npm i -g wordfreq
 wordfreq-wasi README.md
 ```
 
-- The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`, as the ports' tools do.
-- Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the ports
-  and the wasi-sdk runtime, as a port's tools carry them. The project's `LICENSE` and `package.json`'s `license` stay
+- The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`, as the libraries' tools do.
+- Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries
+  and the wasi-sdk runtime, as a library's tools carry them. The project's `LICENSE` and `package.json`'s `license` stay
   yours.
 - The build stops, naming the line to add, when `paths.output` is the build directory or when `package.json`'s `bin`
   lacks the command. It never edits `package.json`.

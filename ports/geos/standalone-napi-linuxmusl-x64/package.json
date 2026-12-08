@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-geos-standalone-napi-linuxmusl-x64",
+    "name": "@crossbind/extension-geos-standalone-napi-linuxmusl-x64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.15.1",
     "homepage": "https://crossbind.dev/extensions/geos/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND LGPL-2.1-only AND MIT",
-    "description": "Linux x64 (musl) addon of @crossbind/port-geos-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux x64 (musl) addon of @crossbind/extension-geos-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-geos-darwin": "workspace:^",
-        "@crossbind/port-geos-linux": "workspace:^",
-        "@crossbind/port-geos-linuxmusl": "workspace:^",
-        "@crossbind/port-geos-win32": "workspace:^"
+        "@crossbind/extension-geos-darwin": "workspace:^",
+        "@crossbind/extension-geos-linux": "workspace:^",
+        "@crossbind/extension-geos-linuxmusl": "workspace:^",
+        "@crossbind/extension-geos-win32": "workspace:^"
     }
 }

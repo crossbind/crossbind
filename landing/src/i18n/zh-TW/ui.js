@@ -90,7 +90,7 @@ export default {
     'Headers in src/native': 'src/native 中的標頭檔',
     'Your Rust': '你的 Rust',
     'Files beside your C++': '放在 C++ 旁邊的檔案',
-    'crossbind ports': 'crossbind port',
+    'crossbind libraries': 'crossbind 函式庫',
     '{count} prebuilt libraries': '{count} 個預編譯函式庫',
     'Rust crates': 'Rust crate',
     'C and C++ packages': 'C 和 C++ 套件',
@@ -124,8 +124,8 @@ export default {
     'Use Rust in my JavaScript project.': '在我的 JavaScript 專案中使用 Rust。',
     'Build tool': '建置工具',
     'C, C++ and Rust libraries, as modules': 'C、C++ 和 Rust 函式庫，以模組的形式使用',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        '像匯入任何模組一樣，匯入 crossbind 的 port、crates.io 上的 crate 或 ConanCenter 上的套件。port 已預先編譯；crate 和套件會在你第一次建置時，以 crossbind 的工具鏈建置。',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        '像匯入任何模組一樣，匯入 crossbind 的函式庫、crates.io 上的 crate 或 ConanCenter 上的套件。crossbind 的函式庫已預先編譯；crate 和套件會在你第一次建置時，以 crossbind 的工具鏈建置。',
     'Add SQLite to my app, so it works offline.': '把 SQLite 加入我的應用程式，讓它可以離線運作。',
     'Add the semver crate from crates.io to my app.': '把 crates.io 上的 semver crate 加入我的應用程式。',
     'Add zlib from ConanCenter to my app.': '把 ConanCenter 上的 zlib 加入我的應用程式。',
@@ -165,8 +165,8 @@ export default {
     names: '名稱',
     'Install {version}?': '要安裝 {version} 版本嗎？',
     'Open a SQLite database from the File menu.': '可從「檔案」選單開啟 SQLite 資料庫。',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'crossbind 以 port 形式提供的每個函式庫，依類別收錄在一個 SQLite 資料庫中。',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'crossbind 提供的每個函式庫，依類別收錄在一個 SQLite 資料庫中。',
     'Open-source licenses': '開放原始碼授權',
     name: '名稱',
     Stats: '統計',
@@ -238,7 +238,7 @@ export default {
     Console: '主控台',
     Code: '程式碼',
     '{file}, written from the packages': '{file}，根據套件產生',
-    'crossbind port': 'crossbind port',
+    'crossbind library': 'crossbind 函式庫',
     New: '新增',
     Add: '加入',
     'Delete {name}': '刪除 {name}',

@@ -34,7 +34,7 @@ The web build needs neither: Metro compiles the C++ to WebAssembly in crossbind'
 
 ## Files involved
 
-- `package.json`: add `@crossbind/extension-react-native`, `@crossbind/extension-react-native-ios`, `@crossbind/core-embind-jsi` (dependencies), `crossbind` (devDependency), optional `@crossbind/port-<name>`.
+- `package.json`: add `@crossbind/extension-react-native`, `@crossbind/extension-react-native-ios`, `@crossbind/core-embind-jsi` (dependencies), `crossbind` (devDependency), optional `@crossbind/extension-<name>`.
 - `metro.config.js`: Wrap Expo's `getDefaultConfig` with `crossbind(...)`.
 - `crossbind.config.{js,mjs}` *(new at root)*: Project-level crossbind config, which lists the React Native extension.
 - `app.json` / `app.config.{js,ts}`: Add `"crossbind"` to `plugins`. Expo calls crossbind with its config, and the React Native extension changes the native projects `expo prebuild` makes: it also sets the app's `ndkVersion` to the NDK crossbind's Android libraries need, unless the app sets one.
@@ -46,7 +46,7 @@ The web build needs neither: Metro compiles the C++ to WebAssembly in crossbind'
 ```bash
 pnpm add @crossbind/extension-react-native@beta @crossbind/extension-react-native-ios@beta @crossbind/core-embind-jsi@beta
 pnpm add -D crossbind@beta     # crossbind(config) in metro.config.js, and "crossbind" among app.json's plugins
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 # List the React Native extension in crossbind.config.mjs, and add "crossbind" to expo.plugins in app.json, before prebuilding
 
@@ -153,7 +153,7 @@ On the web, `runtime: 'mt'` needs a cross-origin isolated page:
 - **Mixing Expo's `expo/metro-config` with bare `@react-native/metro-config`.** Use `expo/metro-config` for Expo projects (see canonical above).
 - **`package.json` has both `expo` and stale RN-cli scripts.** Clean up: `expo run:android` replaces `react-native run-android` in Expo workflow.
 - **EAS managed credentials prompt blocks CI.** When automating EAS, use `EAS_NO_VCS=1` or pre-set credentials.
-- **arm64e / x86_64 simulator.** `@crossbind/port-*-ios` podspecs already exclude `x86_64` for simulators. Custom packages must include the exclusion (see `react-native-cli.md` "Common pitfalls").
+- **arm64e / x86_64 simulator.** `@crossbind/extension-<name>-ios` podspecs already exclude `x86_64` for simulators. Custom packages must include the exclusion (see `react-native-cli.md` "Common pitfalls").
 - **`crossbind: compressBound is not bound in the native module` after a new import.** A port's header binds the functions the app imports, and Metro binds the new one when the file is saved, without a restart. The app gets it from its next build: rebuild the iOS and Android apps, and reload the page on the web.
 - **A web binding is `undefined` after `.crossbind` was deleted.** A warm Metro cache skips the `.h` transforms that write the bridges, so the wasm links without them. Restart with `expo start --web --clear`. The bridges are shared with the native builds, so a header whose declarations differ on Android needs the same restart after an Android build.
 - **`'conan:<pkg>/<header>' - <pkg> is declared in conan({ … }) but not installed` on the web.** The config stages the web build's packages in an app with `react-native-web` alone. Install it, as Expo's web needs, then start Metro again.

@@ -79,7 +79,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}。{targets} 向けにビルド済みです。',
     'no published target yet': '公開済みのターゲットはまだありません',
     '{summary}.': '{summary}。',
-    'Port recipe': 'ポートのレシピ',
+    'Build recipe': 'ビルドレシピ',
     'Upstream source': 'アップストリームのソース',
     'Web and Node.js': 'Web と Node.js',
     'WASI library': 'WASI ライブラリ',

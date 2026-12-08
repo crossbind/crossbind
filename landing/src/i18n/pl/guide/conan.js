@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'Importuj bibliotekę C lub C++ z rejestru ConanCenter przez schemat conan:, budowaną ze źródeł przez crossbind.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'Zadeklaruj pakiet ConanCenter w `conan({ … })` w pliku `crossbind.config.js` i importuj jego pliki nagłówkowe z prefiksem `conan:`. crossbind buduje pakiet ze źródeł, linkuje go statycznie i udostępnia plik nagłówkowy tak jak plik portu.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'Zadeklaruj pakiet ConanCenter w `conan({ … })` w pliku `crossbind.config.js` i importuj jego pliki nagłówkowe z prefiksem `conan:`. crossbind buduje pakiet ze źródeł, linkuje go statycznie i udostępnia plik nagłówkowy tak jak plik gotowej biblioteki.',
     'What you need': 'Czego potrzebujesz',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'Z domyślnym runnerem Docker budowanie dla przeglądarki oraz systemów Android, Linux i Windows nie wymaga niczego zainstalowanego: obrazy zawierają narzędzie Conan. Pakiety dla systemów iOS i macOS są budowane na komputerze Mac przy użyciu środowiska Xcode z każdym runnerem, więc wymagają w `PATH` narzędzi Conan 2.19 lub nowszego i CMake. Pierwsze budowanie pakietu wymaga dostępu do sieci.',
@@ -62,8 +62,8 @@ export default {
         'Przepis, który nie buduje się dla kompilatora Emscripten, NDK, systemów iOS i macOS, sysrootu systemu Linux ani llvm-mingw, kończy się błędem narzędzia Conan; jego opcje często pozwalają wyłączyć problematyczną część.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Kompilacje dla przeglądarki i React Native linkują tylko własne archiwa pakietu: biblioteki systemowe i frameworki Apple, których wymaga jego przepis, nie są dodawane.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'Plik nagłówkowy jest udostępniany w takim samym zakresie jak plik nagłówkowy portu: API języka C są udostępniane, funkcje ze zmienną liczbą argumentów, gdy są importowane po nazwie, a szablony nie.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'Plik nagłówkowy jest udostępniany w takim samym zakresie jak plik nagłówkowy gotowej biblioteki: API języka C są udostępniane, funkcje ze zmienną liczbą argumentów, gdy są importowane po nazwie, a szablony nie.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'Pakiety pochodzą tylko z rejestru ConanCenter; inne repozytorium zdalne ani logowanie do niego nie są obsługiwane.',
 };

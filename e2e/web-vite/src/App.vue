@@ -47,8 +47,8 @@ import {
     allocBuffer, cstring, readCString, readNumberAt, readPointerAt, writeNumberAt, writePointerAt,
 } from '@crossbind/conformance/native/confextras.h'
 // Package headers as the ports ship them: their C structs' fields are the packageFields section.
-import * as zlibHeader from '@crossbind/port-zlib/zlib.h'
-import * as webpEncode from '@crossbind/port-webp/encode.h'
+import * as zlibHeader from '@crossbind/extension-zlib/zlib.h'
+import * as webpEncode from '@crossbind/extension-webp/encode.h'
 import {
     Widget, Mode, RustIntVector, checkedParse,
     jsonEcho, jsonTally, jsonPick, SharedDoc, dupDoc, sharedDropCount,

@@ -398,7 +398,7 @@ sentence that uses the term.
 | playground | playground, with its capital where the English has one: "Coba di Playground", "server playground"; its address stays /id/playground/ |
 | plugin | plugin (Microsoft) |
 | pointer | pointer (Microsoft); a Git LFS pointer file: file pointer Git LFS |
-| port (a crossbind port) | port (Microsoft): "port crossbind" |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): pustaka, "pustaka crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Pustaka siap pakai". |
 | post-quantum | pascakuantum |
 | prebuilt | siap pakai: "pustaka siap pakai" |
 | predicate | predikat |
@@ -552,7 +552,7 @@ sentence that uses the term.
 | upstream | upstream |
 | user gesture | tindakan pengguna |
 | variadic | variadik |
-| variant (a port's) | varian |
+| variant (a library's) | varian |
 | vendor, vendored | menyimpan salinan sendiri (vendoring), salinan yang disertakan (vendored) |
 | version requirement | persyaratan versi |
 | vertex | verteks, as KBBI writes it (Microsoft's puncak is a peak) |
@@ -583,7 +583,7 @@ A page's title, which its sidebar entry, its links and its search result show, a
 | English | Indonesian |
 |---|---|
 | Introduction, Quick start, Agent setup | Pengantar, Mulai cepat (Microsoft), Penyiapan dengan agen |
-| C++, Rust, crossbind ports, crates.io, ConanCenter | C++, Rust, Port crossbind, crates.io, ConanCenter |
+| C++, Rust, Prebuilt libraries, crates.io, ConanCenter | C++, Rust, Pustaka siap pakai, crates.io, ConanCenter |
 | Browser, Node.js, Edge, Electron, React Native, Executables | Browser, Node.js, Edge, Electron, React Native, Program native |
 | Apps, Extensions | Aplikasi, Ekstensi |
 | Installers and signing, Updates, App Store, Google Play | Penginstal dan penandatanganan, Pembaruan, App Store, Google Play |

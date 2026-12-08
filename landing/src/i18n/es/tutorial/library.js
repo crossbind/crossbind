@@ -8,8 +8,8 @@ export default {
         'Añade una biblioteca lista para usar a un proyecto y llámala desde JavaScript.',
     'A ready-made library is a package. The project names it as a dependency and imports its header like one of its own.':
         'Una biblioteca lista para usar es un paquete. El proyecto la nombra como dependencia e importa su archivo de encabezado como si fuera uno propio.',
-    "This project has no C++ of its own. `crossbind.config.js` lists SQLite's package, a crossbind port from npm, and `main.js` imports two functions from its header. The library comes prebuilt.":
-        'Este proyecto no tiene C++ propio. `crossbind.config.js` enumera el paquete de SQLite, un port de crossbind de npm, y `main.js` importa dos funciones desde su archivo de encabezado. La biblioteca viene precompilada.',
+    "This project has no C++ of its own. `crossbind.config.js` lists SQLite's package, a crossbind library from npm, and `main.js` imports two functions from its header. The library comes prebuilt.":
+        'Este proyecto no tiene C++ propio. `crossbind.config.js` enumera el paquete de SQLite, una biblioteca de crossbind de npm, y `main.js` importa dos funciones desde su archivo de encabezado. La biblioteca viene precompilada.',
     "A library's header binds only the functions you import by name, so a large header costs nothing until you use it. [Libraries](/extensions/#libraries) lists the ready-made ones, and the [later lessons](/tutorial/zstd/) use a crate and a Conan package too.":
         'El archivo de encabezado de una biblioteca solo expone las funciones que importas por nombre, así que un archivo de encabezado grande no cuesta nada hasta que lo usas. [Bibliotecas](/extensions/#libraries) enumera las que están listas para usar, y las [lecciones posteriores](/tutorial/zstd/) también usan un crate y un paquete de Conan.',
     'Try it': 'Pruébalo',

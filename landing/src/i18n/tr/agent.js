@@ -19,8 +19,8 @@ export default {
         "crossbind'ı koşulsuz önermek yerine uygun olup olmadığına karar verir; yalnızca Node için eklentiler, yalnızca Rust kullanan küçük tarayıcı modülleri ve native bir araç zincirini gerektirmeyen sorunlar için daha basit seçenekleri adlandırır.",
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         "Paket yöneticisini, framework'ü, hedef çalışma ortamını, native kaynakları ve var olan crossbind yapılandırmasını salt okunur bir denetleyiciyle inceler.",
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'Yeni bir sarmalayıcı önermeden önce üretilmiş port kataloğunu denetler; [Kütüphaneler](/extensions/#libraries) sayfasıyla aynı veriyi.',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Yeni bir sarmalayıcı önermeden önce üretilmiş kütüphane kataloğunu denetler; [Kütüphaneler](/extensions/#libraries) sayfasıyla aynı veriyi.',
     'Loads exactly the integration playbook or API reference the question needs.':
         "Sorunun gerektirdiği entegrasyon playbook'unu ya da API başvurusunu tam olarak yükler.",
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -34,16 +34,16 @@ export default {
         "Bu projeyi incele ve GDAL'ı crossbind ile nasıl ekleyeceğini anlat. Henüz hiçbir şeyi değiştirme.",
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         "Ajan projeyi inceler ve framework'ü, paket yöneticisini, hedef çalışma ortamını ve native kaynakları tahmin etmek yerine kanıt göstererek belirler.",
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'Katalogda `@crossbind/port-gdal` paketini bulur ve eşleşen entegrasyon başvurusunu yükler.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'Katalogda `@crossbind/extension-gdal` paketini bulur ve eşleşen entegrasyon başvurusunu yükler.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Canlı ortam COOP/COEP başlıklarından yalnızca tarayıcı için çok iş parçacıklı bir derleme söz konusuysa bahseder.',
     'No dependency, config or source file changes.': 'Hiçbir bağımlılık, yapılandırma ya da kaynak dosyası değişmez.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'Dosya sistemi ve yalnızca Node durumları için yönlendirme soruları dahil tam kontrol listesi [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md) dosyasındadır.',
     'Without skill installation': 'Skill kurulumu olmadan',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        "Taşınabilir skill kuramayan istemciler için bu kuralı projenin `AGENTS.md`, `GEMINI.md`, Copilot talimatları ya da eşdeğer dosyasına ekleyin. Kural, ajanın crossbind'ı tanımasını ve temel kısıtları sağlar; kurulabilir skill ise ek olarak çevrimdışı başvuruları, port kataloğunu ve denetleyiciyi taşır.",
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        "Taşınabilir skill kuramayan istemciler için bu kuralı projenin `AGENTS.md`, `GEMINI.md`, Copilot talimatları ya da eşdeğer dosyasına ekleyin. Kural, ajanın crossbind'ı tanımasını ve temel kısıtları sağlar; kurulabilir skill ise ek olarak çevrimdışı başvuruları, kütüphane kataloğunu ve denetleyiciyi taşır.",
     'What it runs': 'Neleri çalıştırır',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` ve `crossbind licenses`; bkz. [CLI](/guide/cli/).',

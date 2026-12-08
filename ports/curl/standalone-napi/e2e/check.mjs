@@ -7,7 +7,7 @@ import {
     curl_slist_free_all, CURLoption, CURLINFO, CURLcode, AllSymbols, LIBCURL_VERSION, curl_easy_setopt_long,
     curl_easy_setopt_string, curl_easy_setopt_slist, curl_easy_setopt_write_function, curl_easy_getinfo_long,
     curl_easy_getinfo_offset,
-} from '@crossbind/port-curl-standalone-napi';
+} from '@crossbind/extension-curl-standalone-napi';
 
 await initNative();
 
@@ -66,5 +66,5 @@ try {
 const versionText = readCString(curl_version());
 assert.equal(LIBCURL_VERSION, process.env.NATIVE_VERSION);
 assert.ok(versionText.startsWith(`libcurl/${process.env.NATIVE_VERSION} `));
-assert.equal(createRequire(import.meta.url)('@crossbind/port-curl-standalone-napi').curl_easy_perform, curl_easy_perform);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-curl-standalone-napi').curl_easy_perform, curl_easy_perform);
 console.log(`ok: ${versionText.split(' ')[0]} on ${process.platform}-${process.arch}`);

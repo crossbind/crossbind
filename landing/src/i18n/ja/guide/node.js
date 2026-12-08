@@ -21,8 +21,8 @@ export default {
     Threads: 'スレッド',
     '`-r mt` runs pthreads, with no setup': '`-r mt` で pthreads が動く。セットアップ不要',
     'one Node environment per process, so no `worker_threads`': '1 つのプロセスに 1 つの Node 環境なので、`worker_threads` は使えない',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        'アドオンを選ぶのは、[Electron](/guide/electron/) のメインプロセス、ネイティブのメモリやシステムへのアクセス、ビルド不要でポートを使いたいときです。自動的に速くなるわけではありません。アドオンのほうが速い呼び出しもあれば、wasm のほうが速い呼び出しもあります（[計測結果](/guide/performance/#speed)）。切り替える前に、手元の処理で計測してください。',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        'アドオンを選ぶのは、[Electron](/guide/electron/) のメインプロセス、ネイティブのメモリやシステムへのアクセス、何もビルドせずにビルド済みのライブラリを使いたいときです。自動的に速くなるわけではありません。アドオンのほうが速い呼び出しもあれば、wasm のほうが速い呼び出しもあります（[計測結果](/guide/performance/#speed)）。切り替える前に、手元の処理で計測してください。',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         '`crossbind` をインストールし、`paths.output` を `dist` に向けて、`-e node` でビルドします：',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -44,13 +44,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'アドオンは Node のプロセスの中のネイティブコードです。プラットフォームとアーキテクチャごとの `.node` ファイルと、正しいものを選ぶ CommonJS のローダー（Linux では C ライブラリでも選びます）から成ります。',
     Prebuilt: 'ビルド済み',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        '各ポートは、アドオンを `@crossbind/port-<name>-standalone-napi` としてビルド済みで公開しています。ビルドも Docker も crossbind も不要です。npm はそのマシン向けのアドオンだけをインストールします。これらのパッケージには Node.js 22.12 以降が必要です。',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        '各ライブラリは、アドオンを `@crossbind/extension-<name>-standalone-napi` としてビルド済みで公開しています。ビルドも Docker も crossbind も不要です。npm はそのマシン向けのアドオンだけをインストールします。これらのパッケージには Node.js 22.12 以降が必要です。',
     'Your own addon': '独自のアドオン',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "アプリに独自の C++ がある場合はアドオンをビルドします。`crossbind` の隣に Node-API ホストをインストールし、設定の `output: 'dist'` はそのままにして、`-p host` でこのマシンのプラットフォーム向けにビルドします：",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        'これにより、アーキテクチャごとのアドオン（`dist/my-app.darwin-arm64.node` など）、ローダー `dist/my-app.native.cjs`、バインドしたすべての名前を持つ `dist/node/napi.mjs`、`dist/data` 内のライブラリのデータファイルが書き出されます。ポートには `@crossbind/port-zlib-linux` のようなデスクトップ向けパッケージが必要で、それらは `crossbind add -p` がインストールします：[crossbind のポート](/guide/libraries/)を参照してください。',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        'これにより、アーキテクチャごとのアドオン（`dist/my-app.darwin-arm64.node` など）、ローダー `dist/my-app.native.cjs`、バインドしたすべての名前を持つ `dist/node/napi.mjs`、`dist/data` 内のライブラリのデータファイルが書き出されます。ライブラリには `@crossbind/extension-zlib-linux` のようなデスクトップ向けパッケージが必要で、それらは `crossbind add -p` がインストールします：[ビルド済みライブラリ](/guide/libraries/)を参照してください。',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'インポートのフックも同じように動きます。`@crossbind/core-embind-napi` をインストールすると、`crossbind/node/dev` は wasm の代わりにアドオンをビルドし、デプロイしたアプリは `--import ./dist/node/napi.register.mjs` で起動します。',
     Platform: 'プラットフォーム',

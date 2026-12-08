@@ -41,8 +41,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': 'Phục vụ cùng component WASI HTTP đó bằng `spin up`',
     'Serves the same WASI HTTP component with `wash dev`': 'Phục vụ cùng component WASI HTTP đó bằng `wash dev`',
     'Package registries': 'Registry package',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'Các port crossbind: {count} thư viện C và C++, build sẵn từ mã nguồn gốc đã ghim phiên bản',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        'Thư viện build sẵn: {count} thư viện C và C++, build từ mã nguồn gốc đã ghim phiên bản',
     'Crates declared in `cargo({ … })` and imported with `cargo:`':
         'Crate được khai báo trong `cargo({ … })` và import bằng `cargo:`',
     'Packages declared in `conan({ … })`, built from source for each target':

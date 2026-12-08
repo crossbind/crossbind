@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'spatialite',
-        alias: { package: '@crossbind/port-spatialite' },
+        alias: { package: '@crossbind/extension-spatialite' },
     },
     export: {
         type: 'cmake',

@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-geos-standalone-napi",
+    "name": "@crossbind/extension-geos-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.15.1",
     "homepage": "https://crossbind.dev/extensions/geos/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-geos-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-geos-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-geos-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-geos-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-geos-darwin": "workspace:^",
-        "@crossbind/port-geos-linux": "workspace:^",
-        "@crossbind/port-geos-linuxmusl": "workspace:^",
-        "@crossbind/port-geos-win32": "workspace:^",
-        "@crossbind/port-geos": "workspace:^",
+        "@crossbind/extension-geos-darwin": "workspace:^",
+        "@crossbind/extension-geos-linux": "workspace:^",
+        "@crossbind/extension-geos-linuxmusl": "workspace:^",
+        "@crossbind/extension-geos-win32": "workspace:^",
+        "@crossbind/extension-geos": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -54,7 +54,7 @@
         "geometry",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

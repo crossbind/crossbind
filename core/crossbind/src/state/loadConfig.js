@@ -107,7 +107,7 @@ export default async function loadConfig(configDir = process.cwd(), configName =
     const { app: appChanges, ...exportChanges } = changes ?? {};
     const given = changes ? changedConfig(exported, exportChanges) : exported;
     if ('dependencies' in given) {
-        throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/port-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/port-gdal.");
+        throw new Error("crossbind: dependencies in crossbind.config.js is no longer read: list each library in extensions, as extensions: [gdal()] with gdal from '@crossbind/extension-gdal/crossbind.extension.js' is, or add it with crossbind add @crossbind/extension-gdal.");
     }
     assertNoPackagesKey(given, `${configDir}/${configName}`);
     assertNoCppKeys(given, `${configDir}/${configName}`);

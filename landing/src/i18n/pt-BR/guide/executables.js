@@ -1,13 +1,13 @@
 // The guide's "Executables" page (src/guide/pages/executables.js) in Brazilian Portuguese, keyed by its English.
 export default {
     Executables: 'Executáveis',
-    'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.':
-        'Executáveis nativos, comandos WASI, ferramentas de linha de comando pré-compiladas e bibliotecas estáticas dos ports na sua própria compilação.',
-    "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
-        'Para programas sem um host JavaScript, o crossbind vincula o seu `main()` e os ports que ele usa em um executável nativo para macOS, Linux e Windows, ou em um comando WASI para o wasmtime. Você também pode rodar as ferramentas de linha de comando de {count} ports direto do npm, ou vincular as bibliotecas estáticas dos ports em uma compilação sua.',
+    'Native executables, WASI commands, prebuilt command-line tools, and library archives in your own build.':
+        'Executáveis nativos, comandos WASI, ferramentas de linha de comando pré-compiladas e as bibliotecas estáticas do crossbind na sua própria compilação.',
+    "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
+        'Para programas sem um host JavaScript, o crossbind vincula o seu `main()` e as bibliotecas que ele usa em um executável nativo para macOS, Linux e Windows, ou em um comando WASI para o wasmtime. Você também pode rodar as ferramentas de linha de comando de {count} bibliotecas direto do npm, ou vincular as bibliotecas estáticas delas em uma compilação sua.',
     'Native executables': 'Executáveis nativos',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
-        '`-e native` vincula o `main(int, char**)` de `src/native` em um executável. Um port entra pelos pacotes de desktop dele, que `crossbind add -p` instala para as plataformas que você compila:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` vincula o `main(int, char**)` de `src/native` em um executável. Uma biblioteca entra pelos pacotes de desktop dela, que `crossbind add -p` instala para as plataformas que você compila:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         'Escreve `dist/<name>.linux-<arch>`. Roda na glibc 2.28 ou posterior e só precisa de libc, libm, libdl, libpthread e libgcc_s.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -18,17 +18,17 @@ export default {
         'Escreve `dist/<name>.win32-<arch>.exe`, com o tempo de execução do C++ vinculado. Roda no Windows 10 ou posterior.',
     "`<arch>` is `arm64` or `x64`; a debug build adds `.debug` before the extension. `-p host` builds this machine's platform for both; `-p linux,linuxmusl,darwin,win32` builds all four. Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools.":
         '`<arch>` é `arm64` ou `x64`; uma compilação de depuração adiciona `.debug` antes da extensão. `-p host` compila a plataforma desta máquina para as duas; `-p linux,linuxmusl,darwin,win32` compila as quatro. Executáveis de Linux e Windows são compilados no Docker, e os de macOS só em um Mac com as ferramentas de linha de comando do Xcode.',
-    "Your own archive links whole; a port's archive keeps only what `main` reaches.":
-        'A sua própria biblioteca estática é vinculada inteira; a de um port mantém só o que o `main` alcança.',
-    "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
-        'Os dados de um port, como `GDAL_DATA` e `proj.db`, são copiados para `dist/data`, mas nada aponta o executável para eles: defina `GDAL_DATA` e `PROJ_DATA` antes de rodá-lo.',
+    "Your own archive links whole; a library's archive keeps only what `main` reaches.":
+        'A sua própria biblioteca estática é vinculada inteira; a de uma biblioteca mantém só o que o `main` alcança.',
+    "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
+        'Os dados de uma biblioteca, como `GDAL_DATA` e `proj.db`, são copiados para `dist/data`, mas nada aponta o executável para eles: defina `GDAL_DATA` e `PROJ_DATA` antes de rodá-lo.',
     '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
         '`-e node,native` gera o addon e o executável a partir das mesmas bibliotecas estáticas. Um pacote Rust (`rust({ crate })`) não gera executável.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         'Um executável também traz código da toolchain: o tempo de execução C++ do LLVM no Linux e no Windows, partes do tempo de execução do mingw-w64 no Windows e a biblioteca C do musl na compilação musl. `npx crossbind licenses --platform <platform> -e native --notices` escreve os avisos deles junto com os dos pacotes.',
     'WASI commands': 'Comandos WASI',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` compila o mesmo tipo de programa em um comando `wasm32-wasip3`, sem JavaScript. Ele roda em um runtime WASI 0.3 com exceções do Wasm 3.0, como o wasmtime 47 ou mais recente. Os ports são vinculados a partir dos pacotes `-wasi` deles, que `crossbind add -p wasi` instala; os `-wasm` não são vinculados aqui.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Libraries link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` compila o mesmo tipo de programa em um comando `wasm32-wasip3`, sem JavaScript. Ele roda em um runtime WASI 0.3 com exceções do Wasm 3.0, como o wasmtime 47 ou mais recente. As bibliotecas são vinculadas a partir dos pacotes `-wasi` delas, que `crossbind add -p wasi` instala; os `-wasm` não são vinculados aqui.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'O comando e a pasta `data/` das dependências dele vão para `paths.output`. O programa só enxerga as pastas que você pré-abre com `--dir` e as variáveis que você passa com `--env`; os sockets funcionam depois de liberados com `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [A página do PROJ](/extensions/proj/#wasi-program) tem o programa inteiro, e toda página de biblioteca termina com um assim.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
@@ -42,8 +42,8 @@ export default {
     'Prebuilt tools on npm': 'Ferramentas pré-compiladas no npm',
     'Where an upstream project ships command-line tools, a `-standalone-wasi` package carries them prebuilt for `wasm32-wasip3`. Nothing compiles; wasmtime 47 or newer has to be on `PATH`:':
         'Quando um projeto upstream inclui ferramentas de linha de comando, um pacote `-standalone-wasi` as traz pré-compiladas para `wasm32-wasip3`. Nada é compilado; o wasmtime 47 ou mais recente precisa estar no `PATH`:',
-    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
-        'Cada ferramenta é instalada como `<tool>-wasi`, então nunca encobre uma nativa. Ela só enxerga a pasta atual, então os caminhos precisam estar dentro dela. Os dados de que um pacote precisa (como os dados da GDAL e do PROJ e o pacote de certificados de CA do OpenSSL) e o acesso à rede já vêm configurados. Para rodar uma ferramenta sem instalá-la: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
+    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
+        'Cada ferramenta é instalada como `<tool>-wasi`, então nunca encobre uma nativa. Ela só enxerga a pasta atual, então os caminhos precisam estar dentro dela. Os dados de que um pacote precisa (como os dados da GDAL e do PROJ e o pacote de certificados de CA do OpenSSL) e o acesso à rede já vêm configurados. Para rodar uma ferramenta sem instalá-la: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
     Library: 'Biblioteca',
     Package: 'Pacote',
     Commands: 'Comandos',
@@ -52,8 +52,8 @@ export default {
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         'O campo `license` de um pacote no npm cobre tudo o que está vinculado nele, e o pacote inclui os textos de licença, um SBOM e um registro de procedência da compilação dele.',
     'Prebuilt archives in your own build': 'Bibliotecas estáticas pré-compiladas na sua própria compilação',
-    'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
-        'Cada pacote de desktop, `@crossbind/port-<name>-<platform>` para `darwin`, `linux`, `linuxmusl` e `win32`, traz uma árvore de instalação por arquitetura que uma compilação C ou C++ sua pode vincular:',
+    'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
+        'Cada pacote de desktop, `@crossbind/extension-<name>-<platform>` para `darwin`, `linux`, `linuxmusl` e `win32`, traz uma árvore de instalação por arquitetura que uma compilação C ou C++ sua pode vincular:',
     Platform: 'Plataforma',
     'Built with': 'Compilado com',
     'Runs on': 'Roda em',

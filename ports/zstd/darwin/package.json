@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-zstd-darwin",
+    "name": "@crossbind/extension-zstd-darwin",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
-    "description": "macOS build of the precompiled Zstandard (zstd) library, built with crossbind. Use it together with the main package @crossbind/port-zstd.",
+    "description": "macOS build of the precompiled Zstandard (zstd) library, built with crossbind. Use it together with the main package @crossbind/extension-zstd.",
     "homepage": "https://crossbind.dev/extensions/zstd/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "libzstd",
         "compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "macos",
         "node",
         "node-api"
@@ -24,7 +24,7 @@
         "prepublishOnly": "crossbind build -p darwin"
     },
     "dependencies": {
-        "@crossbind/port-zstd": "workspace:^"
+        "@crossbind/extension-zstd": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

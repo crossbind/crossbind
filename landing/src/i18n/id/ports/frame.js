@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. Siap pakai untuk {targets}.',
     'no published target yet': 'belum ada target yang diterbitkan',
     '{summary}.': '{summary}.',
-    'Port recipe': 'Resep port',
+    'Build recipe': 'Resep build',
     'Upstream source': 'Kode sumber upstream',
     'Web and Node.js': 'Web dan Node.js',
     'WASI library': 'pustaka WASI',

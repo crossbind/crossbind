@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-proj-standalone-napi",
+    "name": "@crossbind/extension-proj-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "9.9.0",
     "homepage": "https://crossbind.dev/extensions/proj/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-proj-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-proj-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-proj-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-proj-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-proj-darwin": "workspace:^",
-        "@crossbind/port-proj-linux": "workspace:^",
-        "@crossbind/port-proj-linuxmusl": "workspace:^",
-        "@crossbind/port-proj-win32": "workspace:^",
-        "@crossbind/port-proj": "workspace:^",
+        "@crossbind/extension-proj-darwin": "workspace:^",
+        "@crossbind/extension-proj-linux": "workspace:^",
+        "@crossbind/extension-proj-linuxmusl": "workspace:^",
+        "@crossbind/extension-proj-win32": "workspace:^",
+        "@crossbind/extension-proj": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -54,7 +54,7 @@
         "projection",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

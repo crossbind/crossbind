@@ -19,8 +19,8 @@ export default {
         'Entscheidet, ob crossbind gut passt, statt es bedingungslos zu empfehlen; er nennt einfachere Alternativen für Add-ons nur für Node, kleine Browsermodule nur in Rust und Probleme, die keine native Toolchain rechtfertigen.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Untersucht Paketmanager, Framework, Ziel-Laufzeitumgebung, nativen Quellcode und eine vorhandene crossbind-Konfiguration mit einem Inspektor, der nur liest.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'Prüft den generierten Port-Katalog, bevor er einen neuen Wrapper vorschlägt – dieselben Daten wie unter [Bibliotheken](/extensions/#libraries).',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Prüft den generierten Bibliothekskatalog, bevor er einen neuen Wrapper vorschlägt – dieselben Daten wie unter [Bibliotheken](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Lädt genau das Integrations-Playbook oder die API-Referenz, die die Frage braucht.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -33,16 +33,16 @@ export default {
         'Untersuche dieses Projekt und sag mir, wie du GDAL mit crossbind hinzufügen würdest. Ändere noch nichts.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'Der Agent untersucht das Projekt und erkennt Framework, Paketmanager, Ziel-Laufzeitumgebung und nativen Quellcode, mit Belegen statt Vermutungen.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'Er findet `@crossbind/port-gdal` im Katalog und lädt die passende Integrationsreferenz.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'Er findet `@crossbind/extension-gdal` im Katalog und lädt die passende Integrationsreferenz.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Er erwähnt die COOP/COEP-Header für die Produktion nur, wenn ein Multithread-Build für den Browser relevant ist.',
     'No dependency, config or source file changes.': 'Keine Abhängigkeit, Konfiguration oder Quelldatei ändert sich.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'Die vollständige Checkliste, einschließlich der Routing-Fragen zum Dateisystem und zu Fällen nur mit Node, steht in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
     'Without skill installation': 'Ohne Installation des Skills',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'Für Clients, die keine portablen Skills installieren können, füge diese Regel in die Datei `AGENTS.md`, `GEMINI.md`, die Copilot-Anweisungen oder eine entsprechende Datei des Projekts ein. Sie sorgt dafür, dass der Agent crossbind erkennt, und nennt die wesentlichen Einschränkungen; der installierbare Skill bringt zusätzlich die Offline-Referenzen, den Port-Katalog und den Inspektor mit.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'Für Clients, die keine portablen Skills installieren können, füge diese Regel in die Datei `AGENTS.md`, `GEMINI.md`, die Copilot-Anweisungen oder eine entsprechende Datei des Projekts ein. Sie sorgt dafür, dass der Agent crossbind erkennt, und nennt die wesentlichen Einschränkungen; der installierbare Skill bringt zusätzlich die Offline-Referenzen, den Bibliothekskatalog und den Inspektor mit.',
     'What it runs': 'Was er ausführt',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` und `crossbind licenses` – siehe [CLI](/guide/cli/).',

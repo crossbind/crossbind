@@ -14,8 +14,8 @@ export default {
         '`crossbind()` dari `crossbind`, satu plugin untuk semua bundler ([langkah 4](#bundler))',
     '`@cpp.js/package-<name>`, every platform in one package':
         '`@cpp.js/package-<name>`, semua platform dalam satu paket',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`, dipisah per platform: `-wasm`, `-android`, `-ios`, `-wasi`',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`, dipisah per platform: `-wasm`, `-android`, `-ios`, `-wasi`',
     '`cppjs.build.js`, package authors only': '`cppjs.build.js`, khusus pembuat paket',
     '`.cppjs/` cache directory': 'folder cache `.cppjs/`',
     '`~/.cppjs.json` system config': 'konfigurasi sistem `~/.cppjs.json`',
@@ -35,15 +35,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind memerlukan **Node.js 24.20 atau yang lebih baru**; cpp.js memerlukan 18. Docker, CMake 3.28+ untuk seluler, dan Xcode dengan CocoaPods untuk iOS tidak berubah. Hingga rilis stabil pertama, paket crossbind berada di tag npm `{tag}`, sehingga perintah instalasi menyertakan `{suffix}`.',
     '2. Replace the packages': '2. Ganti paket',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        'Paket 1.x membawa biner Web, Android, dan iOS sekaligus. Pustaka 2.x dipecah per platform: `-wasm` untuk browser, Node.js, dan edge, `-android` dan `-ios` untuk React Native, `-wasi` untuk WASI. `crossbind add` menginstal paket meta, `@crossbind/port-gdal`, beserta varian setiap platform yang Anda build.',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        'Paket 1.x membawa biner Web, Android, dan iOS sekaligus. Pustaka 2.x dipecah per platform: `-wasm` untuk browser, Node.js, dan edge, `-android` dan `-ios` untuk React Native, `-wasi` untuk WASI. `crossbind add` menginstal paket meta, `@crossbind/extension-gdal`, beserta varian setiap platform yang Anda build.',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         'Kesebelas pustaka 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, dan zlib) sudah diterbitkan, bersama pustaka-pustaka baru; [Pustaka](/extensions/#libraries) mencantumkan semuanya.',
     '3. Rename and update the config': '3. Ganti nama dan perbarui konfigurasi',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. `general`, `paths`, `ext`, dan `export` tetap dalam bentuknya; dua hal berubah di dalamnya.',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**Pustaka menjadi ekstensi.** `dependencies: [proj]` menjadi `extensions: [proj()]`, diimpor dari `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` menginstalnya beserta paketnya untuk platform yang Anda build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Pengaturan per platform berpindah.** `platform` menjadi `targetSpecs`: kunci 1.x miliknya, yaitu `Emscripten-x86_64`, `Android-arm64-v8a`, dan `iOS-iphoneos`, menjadi filter (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, dengan `arch`, `runtime`, `buildType`, dan `runtimeEnv` yang opsional), serta `data`, `env`, dan `ignoreLibName` berpindah ke bawah `specs`.",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -52,8 +52,8 @@ export default {
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
         'Rollup, Webpack, dan Rspack memakai `crossbind()` yang sama di tempat plugin cpp.js sebelumnya; di Webpack dan Rspack, hapus juga baris `getRule()` dan `getDevServerConfig()` milik plugin tersebut, karena `crossbind()` sudah menambahkan keduanya. Konfigurasi Metro ditempatkan di dalam `crossbind(...)`, dan aplikasi React Native menginstal `@crossbind/extension-react-native` dan `@crossbind/extension-react-native-ios` sebagai pengganti `@cpp.js/plugin-react-native`. Lihat [Plugin bundler](/guide/bundler-plugins/) dan [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Perbarui kode JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Impor file header tetap memakai jalur yang sama, dengan nama paket baru untuk pustaka, seperti `@crossbind/port-gdal/gdal.h`. `initNative()` menerima opsi, yang tidak diterima `initCppJs()`: mode worker, penyimpanan permanen, dan variabel lingkungan ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        'Impor file header tetap memakai jalur yang sama, dengan nama paket baru untuk pustaka, seperti `@crossbind/extension-gdal/gdal.h`. `initNative()` menerima opsi, yang tidak diterima `initCppJs()`: mode worker, penyimpanan permanen, dan variabel lingkungan ([Runtime API](/guide/runtime-api/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Fungsi bantu pada modul yang dihasilkan tetap memakai nama yang sama: `toArray`, `toVector`, `getFileBytes`, `getFileList`, dan `autoMountFiles`. Dua hal berubah:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` sekarang menjadi `getRandomPath()`.',

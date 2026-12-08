@@ -1,8 +1,8 @@
-# @crossbind/port-jpegturbo
+# @crossbind/extension-jpegturbo
 **The libjpeg-turbo (JPEG) library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-jpegturbo">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-jpegturbo/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-jpegturbo">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-jpegturbo/beta?style=for-the-badge" />
 </a>
 <a href="https://github.com/libjpeg-turbo/libjpeg-turbo">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-jpegturbo%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=LIBJPEG-TURBO" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-jpegturbo`](https://github.com/cro
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-jpegturbo@beta
+npx crossbind add @crossbind/extension-jpegturbo@beta
 ```
 
 ```diff
-+import jpegturbo from '@crossbind/port-jpegturbo/crossbind.extension.js';
++import jpegturbo from '@crossbind/extension-jpegturbo/crossbind.extension.js';
 
 export default {
 +    extensions: [jpegturbo()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-jpegturbo@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-jpegturbo-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-jpegturbo@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one encodes RGBA pixels to a JPEG in memory with a chosen quality and chroma subsampling. Put it in your project's native folder (`src/native/` by default):
@@ -175,16 +175,16 @@ Setup for every platform: [crossbind.dev/extensions/jpegturbo](https://crossbind
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-jpegturbo-wasm`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-jpegturbo-android`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-jpegturbo-ios`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-jpegturbo-darwin`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-jpegturbo-linux`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-jpegturbo-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-jpegturbo-win32`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-jpegturbo-wasi`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-wasi): `wasm32-wasip3`; single-threaded.
-- **WASI command**, [`@crossbind/port-jpegturbo-standalone-wasi`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-standalone-wasi): the upstream `cjpeg`, `djpeg` and `jpegtran` as `cjpeg-wasi`, `djpeg-wasi` and `jpegtran-wasi` commands (wasmtime 47+).
-- **Node.js, ready-made**, [`@crossbind/port-jpegturbo-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-jpegturbo-wasm`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-jpegturbo-android`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-jpegturbo-ios`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-jpegturbo-darwin`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-jpegturbo-linux`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-jpegturbo-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-jpegturbo-win32`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-jpegturbo-wasi`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-wasi): `wasm32-wasip3`; single-threaded.
+- **WASI command**, [`@crossbind/extension-jpegturbo-standalone-wasi`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-standalone-wasi): the upstream `cjpeg`, `djpeg` and `jpegtran` as `cjpeg-wasi`, `djpeg-wasi` and `jpegtran-wasi` commands (wasmtime 47+).
+- **Node.js, ready-made**, [`@crossbind/extension-jpegturbo-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled libjpeg-turbo library, which is distributed under the [libjpeg-turbo licenses](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.1/LICENSE.md) (IJG AND BSD-3-Clause AND Zlib): the [IJG License](https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.1/README.ijg) for the libjpeg API library, the [Modified (3-clause) BSD License](https://spdx.org/licenses/BSD-3-Clause.html) for its build system, and the [zlib License](https://spdx.org/licenses/Zlib.html) for the SIMD code in the iOS and Android builds.

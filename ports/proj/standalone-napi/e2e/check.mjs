@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import {
     initNative, proj_info, proj_context_create, proj_context_destroy, proj_context_errno, proj_create_crs_to_crs,
     proj_normalize_for_visualization, proj_trans_generic, proj_destroy, PJ_DIRECTION, AllSymbols,
-} from '@crossbind/port-proj-standalone-napi';
+} from '@crossbind/extension-proj-standalone-napi';
 
 await initNative();
 
@@ -35,5 +35,5 @@ proj_context_destroy(context);
 
 const { major, minor, patch } = proj_info();
 assert.equal(`${major}.${minor}.${patch}`, process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-proj-standalone-napi').proj_info, proj_info);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-proj-standalone-napi').proj_info, proj_info);
 console.log(`ok: proj ${major}.${minor}.${patch} on ${process.platform}-${process.arch}`);

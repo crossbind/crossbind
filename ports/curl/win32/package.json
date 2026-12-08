@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-curl-win32",
+    "name": "@crossbind/extension-curl-win32",
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
-    "description": "Windows build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/port-curl.",
+    "description": "Windows build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "http",
         "networking",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "windows",
         "node",
         "node-api"
@@ -24,8 +24,8 @@
         "prepublishOnly": "crossbind build -p win32"
     },
     "dependencies": {
-        "@crossbind/port-curl": "workspace:^",
-        "@crossbind/port-openssl-win32": "workspace:^"
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-openssl-win32": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

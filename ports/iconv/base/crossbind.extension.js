@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-iconv: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-iconv: a library, its package for each platform linking what that package's package.json names.
 export default function iconv(options) {
     return {
         name: 'iconv',
@@ -8,14 +8,14 @@ export default function iconv(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-iconv-wasm',
-                wasi: '@crossbind/port-iconv-wasi',
-                android: '@crossbind/port-iconv-android',
-                ios: '@crossbind/port-iconv-ios',
-                darwin: '@crossbind/port-iconv-darwin',
-                linux: '@crossbind/port-iconv-linux',
-                linuxmusl: '@crossbind/port-iconv-linuxmusl',
-                win32: '@crossbind/port-iconv-win32',
+                wasm: '@crossbind/extension-iconv-wasm',
+                wasi: '@crossbind/extension-iconv-wasi',
+                android: '@crossbind/extension-iconv-android',
+                ios: '@crossbind/extension-iconv-ios',
+                darwin: '@crossbind/extension-iconv-darwin',
+                linux: '@crossbind/extension-iconv-linux',
+                linuxmusl: '@crossbind/extension-iconv-linuxmusl',
+                win32: '@crossbind/extension-iconv-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

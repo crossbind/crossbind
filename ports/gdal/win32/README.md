@@ -1,8 +1,8 @@
-# @crossbind/port-gdal-win32
+# @crossbind/extension-gdal-win32
 
 The **Windows** build of the precompiled **GDAL** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-gdal](https://www.npmjs.com/package/@crossbind/port-gdal)**.
+> For installation and usage, see the main package: **[@crossbind/extension-gdal](https://www.npmjs.com/package/@crossbind/extension-gdal)**.
 
 ## Supported targets
 - Windows — `x64`

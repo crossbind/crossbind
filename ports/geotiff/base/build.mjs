@@ -50,7 +50,7 @@ export default {
     buildType: 'configure',
     // The typed forms of variadic calls crossbind adds (see the header), shipped beside the upstream headers.
     copyToDist: {
-        'node_modules/@crossbind/port-geotiff/include/geotiff_crossbind.h': 'include/geotiff_crossbind.h',
+        'node_modules/@crossbind/extension-geotiff/include/geotiff_crossbind.h': 'include/geotiff_crossbind.h',
     },
     sourceReplaceList: () => noToolsReplaceList,
     getBuildParams: (target, depPaths) => [

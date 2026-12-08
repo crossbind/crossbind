@@ -76,7 +76,7 @@ export function packagesLabel({ packages }, t = english) {
 }
 
 const familyOf = (item) => item.path.split('/')[1];
-const librarySlug = (family) => `port-${family}`;
+const librarySlug = (family) => `extension-${family}`;
 
 function familiesOf(items) {
     return [...new Set(items.map(familyOf))]

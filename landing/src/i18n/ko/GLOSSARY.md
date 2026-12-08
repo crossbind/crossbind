@@ -246,7 +246,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | playbook (docs/playbooks) | playbook |
 | plugin | 플러그인 (ko.react.dev) |
 | pointer | 포인터; a Git LFS pointer file: Git LFS 포인터 파일 |
-| port (a crossbind port) | 포트 |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): 라이브러리, "crossbind 라이브러리" where it must be told from another's. The guide page "Prebuilt libraries" is 미리 빌드된 라이브러리. |
 | post-quantum | 양자 내성 |
 | prebuilt | 미리 빌드된; as a label: 미리 빌드됨 |
 | predictor (compression) | 예측기; (predictor) on first use |
@@ -331,7 +331,7 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | upstream | 업스트림 |
 | user | 사용자 (ko.react.dev; never 유저) |
 | variadic | 가변 인자 |
-| variant (a port's) | 변형 |
+| variant (a library's) | 변형 |
 | viewshed | 가시권 |
 | warning; problem (what a check finds) | 경고; 문제 (VS Code) |
 | warranty | 보증 |

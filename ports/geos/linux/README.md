@@ -1,8 +1,8 @@
-# @crossbind/port-geos-linux
+# @crossbind/extension-geos-linux
 
 The **Linux** build of the precompiled **GEOS** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-geos](https://www.npmjs.com/package/@crossbind/port-geos)**.
+> For installation and usage, see the main package: **[@crossbind/extension-geos](https://www.npmjs.com/package/@crossbind/extension-geos)**.
 
 ## Supported targets
 - Linux — `x64` (x86_64)

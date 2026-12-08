@@ -1,8 +1,8 @@
-# @crossbind/port-spatialite-win32
+# @crossbind/extension-spatialite-win32
 
 The **Windows** build of the precompiled **SpatiaLite** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-spatialite](https://www.npmjs.com/package/@crossbind/port-spatialite)**.
+> For installation and usage, see the main package: **[@crossbind/extension-spatialite](https://www.npmjs.com/package/@crossbind/extension-spatialite)**.
 
 ## Supported targets
 - Windows — `x64`

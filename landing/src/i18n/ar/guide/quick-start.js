@@ -58,8 +58,8 @@ export default {
     'Where to next': 'ما التالي',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++\u200e](/guide/bindings/): ما يُتاح في JavaScript، وأنواع C++\u200e و JavaScript.',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[مكتبات crossbind المنقولة](/guide/libraries/): استخدام مكتبة مبنية مسبقًا بدلًا من تحويلها برمجيًا.',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[المكتبات المبنية مسبقًا](/guide/libraries/): استخدام مكتبة مبنية مسبقًا بدلًا من تحويلها برمجيًا.',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[الملفات](/guide/filesystem/): أين توجد الملفات في المتصفح وفي Node.js وعلى الحافة.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

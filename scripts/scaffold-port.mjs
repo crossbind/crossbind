@@ -50,7 +50,7 @@ export function parseArguments(args) {
 
 function rewritePackage(content, { name, license }) {
     const pkg = JSON.parse(content);
-    if (pkg.name) pkg.name = pkg.name.replace('port-zlib', `port-${name}`);
+    if (pkg.name) pkg.name = pkg.name.replace('extension-zlib', `extension-${name}`);
     if ('version' in pkg) pkg.version = '0.1.0';
     if ('nativeVersion' in pkg) pkg.nativeVersion = 'TODO';
     if (pkg.crossbind?.category) pkg.crossbind.category = 'TODO';
@@ -63,8 +63,8 @@ function rewritePackage(content, { name, license }) {
     for (const group of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
         if (!pkg[group]) continue;
         for (const dependency of Object.keys(pkg[group])) {
-            if (!dependency.startsWith('@crossbind/port-zlib')) continue;
-            const renamed = dependency.replace('port-zlib', `port-${name}`);
+            if (!dependency.startsWith('@crossbind/extension-zlib')) continue;
+            const renamed = dependency.replace('extension-zlib', `extension-${name}`);
             pkg[group][renamed] = pkg[group][dependency];
             delete pkg[group][dependency];
         }
@@ -82,7 +82,7 @@ function rewritePackage(content, { name, license }) {
 
 function rewriteText(content, { name, lib }) {
     return content
-        .replaceAll('port-zlib', `port-${name}`)
+        .replaceAll('extension-zlib', `extension-${name}`)
         .replaceAll('ports/zlib', `ports/${name}`)
         .replaceAll('libz.a', `lib${lib}.a`)
         .replaceAll('libz.so', `lib${lib}.so`)
@@ -113,7 +113,7 @@ function copyTemplate(source, destination, options) {
     for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
         if (entry.isDirectory() && (SKIP_DIRECTORIES.has(entry.name) || entry.name.endsWith('.xcframework') || isNodePackage(source, entry, options))) continue;
         const sourcePath = path.join(source, entry.name);
-        const destinationName = entry.name.replaceAll('port-zlib', `port-${options.name}`);
+        const destinationName = entry.name.replaceAll('extension-zlib', `extension-${options.name}`);
         const destinationPath = path.join(destination, destinationName);
         if (entry.isDirectory()) {
             copyTemplate(sourcePath, destinationPath, options);
@@ -157,7 +157,7 @@ function main(args) {
     const options = parseArguments(args);
     const destination = scaffoldPort(options);
     process.stdout.write([
-        `Scaffolded @crossbind/port-${options.name} at ${path.relative(ROOT, destination)}.`,
+        `Scaffolded @crossbind/extension-${options.name} at ${path.relative(ROOT, destination)}.`,
         'Next: update every target recipe, upstream metadata and license, then build each claimed target.',
     ].join('\n') + '\n');
 }

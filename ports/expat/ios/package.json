@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-expat-ios",
+    "name": "@crossbind/extension-expat-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "2.11.0",
-    "description": "iOS build of the precompiled Expat XML parser library, built with crossbind. Use it together with the main package @crossbind/port-expat.",
+    "description": "iOS build of the precompiled Expat XML parser library, built with crossbind. Use it together with the main package @crossbind/extension-expat.",
     "homepage": "https://crossbind.dev/extensions/expat/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libexpat",
         "xml",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -22,7 +22,7 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-expat": "workspace:^"
+        "@crossbind/extension-expat": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

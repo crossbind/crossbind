@@ -13,8 +13,8 @@ export default {
     '`crossbind()` from `crossbind`, one plugin for every bundler ([step 4](#bundler))':
         '來自 `crossbind` 的 `crossbind()`，一個外掛適用於所有打包工具（[步驟 4](#bundler)）',
     '`@cpp.js/package-<name>`, every platform in one package': '`@cpp.js/package-<name>`，所有平台都在一個套件中',
-    '`@crossbind/port-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
-        '`@crossbind/port-<name>`，依平台拆分：`-wasm`、`-android`、`-ios`、`-wasi`',
+    '`@crossbind/extension-<name>`, split per platform: `-wasm`, `-android`, `-ios`, `-wasi`':
+        '`@crossbind/extension-<name>`，依平台拆分：`-wasm`、`-android`、`-ios`、`-wasi`',
     '`cppjs.build.js`, package authors only': '`cppjs.build.js`，僅限套件作者',
     '`.cppjs/` cache directory': '`.cppjs/` 快取目錄',
     '`~/.cppjs.json` system config': '`~/.cppjs.json` 系統設定',
@@ -33,15 +33,15 @@ export default {
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged. Until the first stable release, crossbind packages are on the npm `{tag}` tag, so install commands carry `{suffix}`.':
         'crossbind 需要 **Node.js 24.20 或更新版本**；cpp.js 需要的是 18。Docker、行動平台所需的 CMake 3.28+，以及 iOS 所需的 Xcode 和 CocoaPods 都沒有改變。在第一個穩定版本發布之前，crossbind 的套件位於 npm 的 `{tag}` 標籤下，所以安裝指令要加上 `{suffix}`。',
     '2. Replace the packages': '2. 替換套件',
-    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
-        '1.x 的套件把 Web、Android 和 iOS 的二進位檔放在一起。2.x 的函式庫按平台拆分：`-wasm` 用於瀏覽器、Node.js 和邊緣環境，`-android` 和 `-ios` 用於 React Native，`-wasi` 用於 WASI。`crossbind add` 會安裝中繼套件 `@crossbind/port-gdal`，以及你建置的每個平台的變體。',
+    'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/extension-gdal`, with the variant of each platform you build.':
+        '1.x 的套件把 Web、Android 和 iOS 的二進位檔放在一起。2.x 的函式庫按平台拆分：`-wasm` 用於瀏覽器、Node.js 和邊緣環境，`-android` 和 `-ios` 用於 React Native，`-wasi` 用於 WASI。`crossbind add` 會安裝中繼套件 `@crossbind/extension-gdal`，以及你建置的每個平台的變體。',
     'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
         '1.x 的全部十一個函式庫（expat、GDAL、GEOS、GeoTIFF、iconv、PROJ、SpatiaLite、SQLite3、libTIFF、WebP 和 zlib）都已發布，另外還有新的函式庫；[函式庫](/extensions/#libraries)頁面列出了它們。',
     '3. Rename and update the config': '3. 重新命名並更新設定',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         '把 `cppjs.config.js` 重新命名為 `crossbind.config.js`。`general`、`paths`、`ext` 和 `export` 維持原本的結構；內部有兩處變更。',
-    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/port-proj/crossbind.extension.js`; `crossbind add @crossbind/port-proj` installs it with its packages for the platforms you build.':
-        '**函式庫變成擴充功能。** `dependencies: [proj]` 變為 `extensions: [proj()]`，從 `@crossbind/port-proj/crossbind.extension.js` 匯入；`crossbind add @crossbind/port-proj` 會連同你建置的平台對應的套件一起安裝它。',
+    '**Libraries become extensions.** `dependencies: [proj]` becomes `extensions: [proj()]`, imported from `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` installs it with its packages for the platforms you build.':
+        '**函式庫變成擴充功能。** `dependencies: [proj]` 變為 `extensions: [proj()]`，從 `@crossbind/extension-proj/crossbind.extension.js` 匯入；`crossbind add @crossbind/extension-proj` 會連同你建置的平台對應的套件一起安裝它。',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**各平台的設定換了位置。**`platform` 變為 `targetSpecs`：它在 1.x 中的鍵 `Emscripten-x86_64`、`Android-arm64-v8a` 和 `iOS-iphoneos` 變為篩選條件（`platform: 'wasm' | 'android' | 'ios' | 'wasi'`，以及選用的 `arch`、`runtime`、`buildType` 和 `runtimeEnv`），`data`、`env` 和 `ignoreLibName` 則移到 `specs` 下。",
     'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
@@ -50,8 +50,8 @@ export default {
     "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
         'Rollup、Webpack 和 Rspack 在原本放 cpp.js 外掛的位置使用同一個 `crossbind()`；Webpack 和 Rspack 還要刪掉外掛的 `getRule()` 和 `getDevServerConfig()` 這兩行，因為 `crossbind()` 會加入這兩者。Metro 的設定要放進 `crossbind(...)` 中，React Native 應用程式則安裝 `@crossbind/extension-react-native` 和 `@crossbind/extension-react-native-ios`，以取代 `@cpp.js/plugin-react-native`。請參閱[打包工具外掛](/guide/bundler-plugins/)和 [React Native](/guide/react-native/#metro)。',
     '5. Update the JavaScript': '5. 更新 JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/port-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        '標頭檔匯入保持原本的路徑，只是函式庫要使用新的套件名稱，例如 `@crossbind/port-gdal/gdal.h`。`initNative()` 接受選項，而 `initCppJs()` 不接受：worker 模式、永久儲存空間、環境變數（[Runtime API](/guide/runtime-api/#options)）。',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
+        '標頭檔匯入保持原本的路徑，只是函式庫要使用新的套件名稱，例如 `@crossbind/extension-gdal/gdal.h`。`initNative()` 接受選項，而 `initCppJs()` 不接受：worker 模式、永久儲存空間、環境變數（[Runtime API](/guide/runtime-api/#options)）。',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         '回傳的模組上的輔助函式保持原名：`toArray`、`toVector`、`getFileBytes`、`getFileList` 和 `autoMountFiles`。有兩處改變：',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` 現在是 `getRandomPath()`。',

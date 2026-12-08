@@ -1,6 +1,6 @@
 # Playbook — Author a native library port
 
-> **Port author** — Use this workflow when an upstream C or C++ library should be published as an `@crossbind/port-*` family.
+> **Port author** — Use this workflow when an upstream C or C++ library should be published as an `@crossbind/extension-<name>` family.
 
 ## Goal
 
@@ -33,14 +33,14 @@ Use `pnpm run scaffold:port -- <name>` and compare the result with `ports/zlib/`
 
 ```text
 ports/<name>/
-├── base/                     # @crossbind/port-<name>
+├── base/                     # @crossbind/extension-<name>
 │   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension, crossbind.category
 │   ├── crossbind.extension.js  # the library's descriptor: its package for each platform
 │   ├── build.mjs             # shared source acquisition and build recipe
 │   ├── mergeConfig.mjs       # merges the recipe into a platform config
 │   ├── README.md
 │   └── .npmignore
-├── wasm/                     # @crossbind/port-<name>-wasm
+├── wasm/                     # @crossbind/extension-<name>-wasm
 │   ├── package.json
 │   ├── crossbind.config.js
 │   ├── crossbind.build.js
@@ -62,19 +62,19 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 
 ### `base/package.json`
 
-- Name it `@crossbind/port-<name>`.
+- Name it `@crossbind/extension-<name>`.
 - Pin `nativeVersion` to the upstream stable release.
 - Declare `crossbind.upstream.license` according to `ports/README.md`.
 - Give `crossbind.upstream.name` the upstream project's own name, and `cpe` its NVD `vendor:product` when the dictionary lists one.
-- Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/port-<name>` installs its packages for the app's platforms.
+- Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/extension-<name>` installs its packages for the app's platforms.
 - Name what the library is for in `crossbind.category`, one of `geo`, `image`, `database`, `crypto`, `network`, `text` and `compression`: the Extensions page lists it under that heading. The scaffold writes `TODO`, which the site's build refuses. Its one-line summary goes in `ports/catalog.json`.
 - Keep family metadata here instead of duplicating it across variants.
 
 ### Platform-variant `package.json`
 
-- Name it `@crossbind/port-<name>-<platform>`.
-- Depend on `@crossbind/port-<name>` with a workspace range.
-- Declare every native dependency using its matching platform variant. For example, a wasm consumer of zlib depends on `@crossbind/port-zlib-wasm`, while its iOS sibling depends on `@crossbind/port-zlib-ios`. List them in the order they link.
+- Name it `@crossbind/extension-<name>-<platform>`.
+- Depend on `@crossbind/extension-<name>` with a workspace range.
+- Declare every native dependency using its matching platform variant. For example, a wasm consumer of zlib depends on `@crossbind/extension-zlib-wasm`, while its iOS sibling depends on `@crossbind/extension-zlib-ios`. List them in the order they link.
 - Keep the `crossbind build -p <platform>` script aligned with the directory name.
 
 These dependencies are load-bearing: pnpm's package graph determines native build order, and crossbind links what they name, in their order. The platform config imports none of them.
@@ -128,10 +128,10 @@ pnpm run scaffold:port -- <name>
 pnpm run check:native -- --update
 
 # Build every package in the family.
-pnpm --filter '@crossbind/port-<name>*' run build
+pnpm --filter '@crossbind/extension-<name>*' run build
 
 # Iterate on one variant.
-pnpm --filter @crossbind/port-<name>-wasm run build
+pnpm --filter @crossbind/extension-<name>-wasm run build
 
 # Check publish and artifact contracts.
 pnpm run check:dist
@@ -159,7 +159,7 @@ Add or update an `e2e/` fixture that consumes the port through the same public s
 
 - Putting shared recipe files in every platform directory instead of `base/`.
 - Treating `base/` as an aggregate package that depends on its variants; dependency direction goes from a platform variant to its base recipe.
-- Depending on `@crossbind/port-zlib` where the linker needs `@crossbind/port-zlib-wasm` or another matching platform variant.
+- Depending on `@crossbind/extension-zlib` where the linker needs `@crossbind/extension-zlib-wasm` or another matching platform variant.
 - Omitting `wasi/` from a library family merely because the first consumer is a browser.
 - Adding `standalone-wasi/` without a real npm `bin` map and command-level E2E coverage.
 - Publishing without an upstream version pin, digest or license metadata.

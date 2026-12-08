@@ -93,7 +93,7 @@ export default {
     'Headers in src/native': 'File header trong src/native',
     'Your Rust': 'Rust của bạn',
     'Files beside your C++': 'File cạnh C++ của bạn',
-    'crossbind ports': 'Port crossbind',
+    'crossbind libraries': 'Thư viện crossbind',
     '{count} prebuilt libraries': '{count} thư viện build sẵn',
     'Rust crates': 'Crate Rust',
     'C and C++ packages': 'Package C và C++',
@@ -127,8 +127,8 @@ export default {
     'Use Rust in my JavaScript project.': 'Dùng Rust trong dự án JavaScript của tôi.',
     'Build tool': 'Công cụ build',
     'C, C++ and Rust libraries, as modules': 'Thư viện C, C++ và Rust, dưới dạng module',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        'Import một port crossbind, một crate từ crates.io hoặc một package từ ConanCenter như mọi module khác. Port được build sẵn; crate và package được build bằng toolchain của crossbind trong lần build đầu tiên của bạn.',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        'Import một thư viện crossbind, một crate từ crates.io hoặc một package từ ConanCenter như mọi module khác. Thư viện crossbind được build sẵn; crate và package được build bằng toolchain của crossbind trong lần build đầu tiên của bạn.',
     'Add SQLite to my app, so it works offline.':
         'Thêm SQLite vào ứng dụng của tôi để nó chạy được cả khi không có mạng.',
     'Add the semver crate from crates.io to my app.': 'Thêm crate semver từ crates.io vào ứng dụng của tôi.',
@@ -171,8 +171,8 @@ export default {
     names: 'tên',
     'Install {version}?': 'Cài đặt phiên bản {version}?',
     'Open a SQLite database from the File menu.': 'Mở một cơ sở dữ liệu SQLite từ menu Tệp.',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'Mọi thư viện mà crossbind cung cấp dưới dạng port, theo danh mục, trong một cơ sở dữ liệu SQLite.',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'Mọi thư viện mà crossbind cung cấp, theo danh mục, trong một cơ sở dữ liệu SQLite.',
     'Open-source licenses': 'Giấy phép nguồn mở',
     name: 'tên',
     Stats: 'Thống kê',
@@ -249,7 +249,7 @@ export default {
     Console: 'Console',
     Code: 'Code',
     '{file}, written from the packages': '{file}, được tạo từ các package',
-    'crossbind port': 'port crossbind',
+    'crossbind library': 'thư viện crossbind',
     New: 'Mới',
     Add: 'Thêm',
     'Delete {name}': 'Xóa {name}',

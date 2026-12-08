@@ -1,8 +1,8 @@
-# @crossbind/port-tiff-android
+# @crossbind/extension-tiff-android
 
 The **Android** build of the precompiled **TIFF** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-tiff](https://www.npmjs.com/package/@crossbind/port-tiff)**.
+> For installation and usage, see the main package: **[@crossbind/extension-tiff](https://www.npmjs.com/package/@crossbind/extension-tiff)**.
 
 ## Supported targets
 - Android `arm64-v8a` — 64-bit ARM (physical devices)

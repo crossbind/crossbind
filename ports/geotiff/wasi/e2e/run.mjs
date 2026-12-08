@@ -42,15 +42,15 @@ const depDist = (...names) => {
 
 const includes = [
     join(own, 'include'),
-    join(depDist('@crossbind/port-tiff-wasi'), 'include'),
+    join(depDist('@crossbind/extension-tiff-wasi'), 'include'),
 ];
 const archives = [
     join(own, 'lib', 'libgeotiff.a'),
     // GTIFNew/GTIFFree hold a proj context, so proj and its sqlite rider are on the link even for a pure geokey roundtrip.
-    join(depDist('@crossbind/port-proj-wasi'), 'lib', 'libproj.a'),
-    join(depDist('@crossbind/port-tiff-wasi'), 'lib', 'libtiff.a'),
-    join(depDist('@crossbind/port-proj-wasi', '@crossbind/port-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
-    join(depDist('@crossbind/port-zlib-wasi'), 'lib', 'libz.a'),
+    join(depDist('@crossbind/extension-proj-wasi'), 'lib', 'libproj.a'),
+    join(depDist('@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
+    join(depDist('@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-wasi-e2e-'));

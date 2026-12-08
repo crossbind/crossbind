@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import {
     initNative, WebPGetDecoderVersion, WebPGetInfo, WebPDecodeRGBA, AllSymbols, WebPEncodeLosslessRGBA, WebPFree,
-} from '@crossbind/port-webp-standalone-napi';
+} from '@crossbind/extension-webp-standalone-napi';
 
 await initNative();
 
@@ -33,5 +33,5 @@ WebPFree(encoded);
 const version = WebPGetDecoderVersion();
 const versionText = `${version >> 16}.${(version >> 8) & 0xff}.${version & 0xff}`;
 assert.equal(versionText, process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-webp-standalone-napi').WebPDecodeRGBA, WebPDecodeRGBA);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-webp-standalone-napi').WebPDecodeRGBA, WebPDecodeRGBA);
 console.log(`ok: webp ${versionText} on ${process.platform}-${process.arch}`);

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-webp-wasm",
+    "name": "@crossbind/extension-webp-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
-    "description": "WebAssembly build of the precompiled WebP image library, built with crossbind. Use it together with the main package @crossbind/port-webp.",
+    "description": "WebAssembly build of the precompiled WebP image library, built with crossbind. Use it together with the main package @crossbind/extension-webp.",
     "homepage": "https://crossbind.dev/extensions/webp/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libwebp",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -22,7 +22,7 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-webp": "workspace:^"
+        "@crossbind/extension-webp": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

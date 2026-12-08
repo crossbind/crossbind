@@ -23,7 +23,7 @@ const gdalRows = [
     row('llvm-runtimes', 'Apache-2.0 WITH LLVM-exception', { licenseText: null }),
 ];
 const addon = {
-    name: '@crossbind/port-gdal-standalone-napi-linux-x64',
+    name: '@crossbind/extension-gdal-standalone-napi-linux-x64',
     version: '2.0.0-beta.63',
     repository: 'https://github.com/crossbind/crossbind.git',
     projectPath: 'ports/gdal/standalone-napi-linux-x64',
@@ -62,11 +62,11 @@ describe('nodePackageLicense', () => {
     test('an addon linking LGPL libraries carries the source tag and the steps to relink it in its own package', () => {
         const { expression, text } = nodePackageLicense({ ...addon, rows: gdalRows });
 
-        expect(text).toMatch(/^@crossbind\/port-gdal-standalone-napi-linux-x64 ships a Node-API addon/);
+        expect(text).toMatch(/^@crossbind\/extension-gdal-standalone-napi-linux-x64 ships a Node-API addon/);
         expect(text).toContain(`    ${expression}\n`);
         expect(expression).toMatch(/\bLGPL-2\.1-only\b/);
         expect(text).toContain('geos, iconv and spatialite');
-        expect(text).toContain('https://github.com/crossbind/crossbind/tree/@crossbind/port-gdal-standalone-napi-linux-x64@2.0.0-beta.63');
+        expect(text).toContain('https://github.com/crossbind/crossbind/tree/@crossbind/extension-gdal-standalone-napi-linux-x64@2.0.0-beta.63');
         expect(text).toContain('overrides in crossbind.config.js');
         expect(text).toContain('pnpm --dir ports/gdal/standalone-napi-linux-x64 build');
         expect(text).toContain('The build writes dist/gdal-standalone-napi.linux-x64.node in ports/gdal/standalone-napi-linux-x64');
@@ -79,9 +79,9 @@ describe('nodePackageLicense', () => {
         const permissive = [row('zlib', 'Zlib'), row('crossbind', 'MIT')];
 
         expect(nodePackageLicense({ ...addon, rows: permissive }).text).not.toMatch(/Relinking/);
-        const bindings = nodePackageLicense({ ...addon, name: '@crossbind/port-gdal-standalone-napi', addonFile: null, rows: gdalRows });
+        const bindings = nodePackageLicense({ ...addon, name: '@crossbind/extension-gdal-standalone-napi', addonFile: null, rows: gdalRows });
         expect(bindings.text).not.toMatch(/Relinking/);
-        expect(bindings.text).toMatch(/^@crossbind\/port-gdal-standalone-napi ships the JavaScript bindings/);
+        expect(bindings.text).toMatch(/^@crossbind\/extension-gdal-standalone-napi ships the JavaScript bindings/);
     });
 
     test('refuses a component whose text is missing, except a runtime its exception covers', () => {
@@ -157,7 +157,7 @@ describe('nodePackageMeta', () => {
     });
 
     test('names no addon for the package of the bindings, and reads a repository object', () => {
-        const manifest = { name: '@crossbind/port-gdal-standalone-napi', version: addon.version, repository: { type: 'git', url: addon.repository } };
+        const manifest = { name: '@crossbind/extension-gdal-standalone-napi', version: addon.version, repository: { type: 'git', url: addon.repository } };
 
         expect(nodePackageMeta({ package: manifest, paths: { base: '/repo', project: '/repo/ports/gdal/standalone-napi' } }))
             .toMatchObject({ repository: addon.repository, projectPath: 'ports/gdal/standalone-napi', addonFile: null });

@@ -1,4 +1,4 @@
-@crossbind/port-geos-standalone-wasi ships statically linked binaries aggregating multiple
+@crossbind/extension-geos-standalone-wasi ships statically linked binaries aggregating multiple
 third-party components. The full license text of every component follows
 below.
 
@@ -18,7 +18,7 @@ is not legal advice; the compliance assessment is yours.
 
 ## geos — LGPL-2.1-only
 
-- package: @crossbind/port-geos-standalone-wasi@2.0.0-beta.56
+- package: @crossbind/extension-geos-standalone-wasi@2.0.0-beta.56
 - native version: 3.15.0
 - source: https://download.osgeo.org/geos/geos-3.15.0.tar.bz2 (sha256: d5e5192a686d065eaed082de14dd26244c5c8e02bff16b2c6cce3265f648e00e)
 

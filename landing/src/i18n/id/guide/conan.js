@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'Impor pustaka C atau C++ dari ConanCenter dengan skema conan:, yang dibangun crossbind dari kode sumber.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'Deklarasikan paket ConanCenter di `conan({ … })` di `crossbind.config.js` dan impor file header-nya dengan awalan `conan:`. crossbind mem-build paket dari kode sumber, menautkannya secara statis, dan menyediakan file header di JavaScript seperti file header sebuah port.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'Deklarasikan paket ConanCenter di `conan({ … })` di `crossbind.config.js` dan impor file header-nya dengan awalan `conan:`. crossbind mem-build paket dari kode sumber, menautkannya secara statis, dan menyediakan file header di JavaScript seperti file header sebuah pustaka siap pakai.',
     'What you need': 'Yang Anda perlukan',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'Dengan runner Docker default, build web, Android, Linux, dan Windows tidak memerlukan instalasi apa pun: image sudah berisi Conan. Paket iOS dan macOS dibangun di Mac Anda dengan Xcode pada runner apa pun, sehingga memerlukan Conan 2.19 atau yang lebih baru dan CMake di `PATH`. Build pertama sebuah paket memerlukan jaringan.',
@@ -62,8 +62,8 @@ export default {
         'Resep yang tidak dapat dibangun untuk Emscripten, NDK, iOS, macOS, sysroot Linux, atau llvm-mingw gagal dengan kesalahan dari Conan sendiri; opsi resep tersebut sering kali dapat menonaktifkan bagian yang gagal.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Build web dan React Native hanya menautkan arsip milik paket itu sendiri: pustaka sistem dan kerangka kerja (framework) Apple yang diminta resepnya tidak ditambahkan.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'File header tersedia di JavaScript sejauh file header port: API C tersedia, fungsi variadik tersedia jika diimpor berdasarkan nama, templat tidak.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'File header tersedia di JavaScript sejauh file header pustaka siap pakai: API C tersedia, fungsi variadik tersedia jika diimpor berdasarkan nama, templat tidak.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'Paket hanya berasal dari ConanCenter; remote lain, atau masuk ke remote tersebut, tidak didukung.',
 };

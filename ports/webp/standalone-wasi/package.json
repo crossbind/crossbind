@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-webp-standalone-wasi",
+    "name": "@crossbind/extension-webp-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
     "description": "cwebp/dwebp/webpinfo prebuilt as WASI (wasm32-wasip3) command components.",
@@ -11,7 +11,7 @@
         "webp",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-webp": "workspace:^",
+        "@crossbind/extension-webp": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -34,7 +34,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-webp",
+                "name": "@crossbind/extension-webp",
                 "version": "2.0.0-beta.53",
                 "nativeVersion": "1.6.0"
             },

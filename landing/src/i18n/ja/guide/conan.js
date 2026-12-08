@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'crossbind がソースからビルドする ConanCenter の C や C++ のライブラリを、conan: スキームでインポートします。',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'ConanCenter のパッケージを `crossbind.config.js` の `conan({ … })` に宣言し、そのヘッダーファイルを `conan:` プレフィックスでインポートします。crossbind はパッケージをソースからビルドし、静的にリンクし、ヘッダーファイルをポートのものと同じように JavaScript にバインドします。',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'ConanCenter のパッケージを `crossbind.config.js` の `conan({ … })` に宣言し、そのヘッダーファイルを `conan:` プレフィックスでインポートします。crossbind はパッケージをソースからビルドし、静的にリンクし、ヘッダーファイルをビルド済みライブラリのものと同じように JavaScript にバインドします。',
     'What you need': '必要なもの',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         '既定の Docker ランナーでは、Web、Android、Linux、Windows のビルドに何もインストールする必要はありません。イメージに Conan が入っているからです。iOS と macOS のパッケージは、どのランナーでも Mac 上の Xcode でビルドされるので、`PATH` 上に Conan 2.19 以降と CMake が必要です。パッケージの最初のビルドにはネットワークが必要です。',
@@ -61,8 +61,8 @@ export default {
         'Emscripten、NDK、iOS、macOS、Linux の sysroot、llvm-mingw 向けにビルドできないレシピは、Conan 自身のエラーで失敗します。多くの場合、そのオプションで失敗する部分をオフにできます。',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Web と React Native のビルドは、パッケージ自身のアーカイブだけをリンクします。レシピが求めるシステムライブラリや Apple のフレームワークは追加されません。',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'ヘッダーはポートのものと同じ範囲でバインドされます。C の API はバインドされ、可変長引数の関数は名前でインポートした場合にバインドされ、テンプレートはバインドされません。',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'ヘッダーはビルド済みライブラリのものと同じ範囲でバインドされます。C の API はバインドされ、可変長引数の関数は名前でインポートした場合にバインドされ、テンプレートはバインドされません。',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'パッケージは ConanCenter からのみ取得します。ほかのリモートや、そこへのログインには対応していません。',
 };

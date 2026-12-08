@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-proj-wasm",
+    "name": "@crossbind/extension-proj-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "9.9.0",
-    "description": "WebAssembly build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/port-proj.",
+    "description": "WebAssembly build of the precompiled PROJ coordinate-transformation library, built with crossbind. Use it together with the main package @crossbind/extension-proj.",
     "homepage": "https://crossbind.dev/extensions/proj/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "projection",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -23,9 +23,9 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-proj": "workspace:^",
-        "@crossbind/port-tiff-wasm": "workspace:^",
-        "@crossbind/port-sqlite3-wasm": "workspace:^"
+        "@crossbind/extension-proj": "workspace:^",
+        "@crossbind/extension-tiff-wasm": "workspace:^",
+        "@crossbind/extension-sqlite3-wasm": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

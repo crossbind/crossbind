@@ -40,12 +40,12 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     const build = fs.readFileSync(path.join(destination, 'base', 'build.mjs'), 'utf8');
     const license = fs.readFileSync(path.join(destination, 'wasm', 'LICENSE'), 'utf8');
 
-    assert.equal(base.name, '@crossbind/port-demo-lib');
+    assert.equal(base.name, '@crossbind/extension-demo-lib');
     assert.equal(base.nativeVersion, 'TODO');
     assert.equal(base.license, 'Apache-2.0');
     assert.equal(base.crossbind.upstream.license.declared, 'Apache-2.0');
-    assert.equal(wasm.dependencies['@crossbind/port-demo-lib'], 'workspace:^');
-    assert.equal(wasm.dependencies['@crossbind/port-zlib'], undefined);
+    assert.equal(wasm.dependencies['@crossbind/extension-demo-lib'], 'workspace:^');
+    assert.equal(wasm.dependencies['@crossbind/extension-zlib'], undefined);
     assert.match(build, /sha256: 'TODO'/);
     assert.match(license, /replace this file with the complete upstream demo-lib license/);
 
@@ -56,8 +56,8 @@ test('scaffolds a neutral port family without carrying zlib metadata', async (t)
     fs.symlinkSync(CPP, path.join(root, 'node_modules', '@crossbind', 'extension-cpp'), 'junction');
     const descriptor = (await import(pathToFileURL(path.join(destination, 'base', 'crossbind.extension.js')).href)).default();
     assert.equal(descriptor.name, 'demo-lib');
-    assert.equal(descriptor.library.platforms.wasm, '@crossbind/port-demo-lib-wasm');
-    assert.equal(descriptor.library.platforms.win32, '@crossbind/port-demo-lib-win32');
+    assert.equal(descriptor.library.platforms.wasm, '@crossbind/extension-demo-lib-wasm');
+    assert.equal(descriptor.library.platforms.win32, '@crossbind/extension-demo-lib-win32');
     assert.deepEqual(descriptor.extensions().map(({ name, options }) => [name, options]), [['cpp', { publicHeaders: ['demo-lib.h'] }]]);
 });
 

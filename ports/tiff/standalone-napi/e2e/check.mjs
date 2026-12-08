@@ -8,7 +8,7 @@ import {
     TIFFTAG_IMAGEWIDTH, TIFFTAG_IMAGELENGTH, TIFFTAG_BITSPERSAMPLE, TIFFTAG_SAMPLESPERPIXEL, TIFFTAG_PHOTOMETRIC,
     TIFFTAG_PLANARCONFIG, TIFFTAG_ROWSPERSTRIP, PHOTOMETRIC_MINISBLACK, PLANARCONFIG_CONTIG, TIFFSetFieldUInt16,
     TIFFSetFieldUInt32, TIFFGetFieldUInt32,
-} from '@crossbind/port-tiff-standalone-napi';
+} from '@crossbind/extension-tiff-standalone-napi';
 
 await initNative();
 
@@ -48,5 +48,5 @@ try {
 }
 
 assert.match(TIFFGetVersion(), new RegExp(`^LIBTIFF, Version ${process.env.NATIVE_VERSION.replaceAll('.', '\\.')}\\b`));
-assert.equal(createRequire(import.meta.url)('@crossbind/port-tiff-standalone-napi').TIFFOpen, TIFFOpen);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-tiff-standalone-napi').TIFFOpen, TIFFOpen);
 console.log(`ok: libtiff ${process.env.NATIVE_VERSION} on ${process.platform}-${process.arch}`);

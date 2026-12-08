@@ -37,7 +37,7 @@ if (!existsSync(own)) {
 
 // Dep archives resolve through the dependency chain, so strict installs work.
 const hop = (fromDir, name) => dirname(createRequire(join(fromDir, 'package.json')).resolve(`${name}/package.json`));
-const opensslDist = join(hop(pkgDir, '@crossbind/port-openssl-wasi'), 'dist/prebuilt', P);
+const opensslDist = join(hop(pkgDir, '@crossbind/extension-openssl-wasi'), 'dist/prebuilt', P);
 
 const includes = [
     join(own, 'include'),

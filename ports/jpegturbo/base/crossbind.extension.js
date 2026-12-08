@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-jpegturbo: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-jpegturbo: a library, its package for each platform linking what that package's package.json names.
 export default function jpegturbo(options) {
     return {
         name: 'jpegturbo',
@@ -8,14 +8,14 @@ export default function jpegturbo(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-jpegturbo-wasm',
-                wasi: '@crossbind/port-jpegturbo-wasi',
-                android: '@crossbind/port-jpegturbo-android',
-                ios: '@crossbind/port-jpegturbo-ios',
-                darwin: '@crossbind/port-jpegturbo-darwin',
-                linux: '@crossbind/port-jpegturbo-linux',
-                linuxmusl: '@crossbind/port-jpegturbo-linuxmusl',
-                win32: '@crossbind/port-jpegturbo-win32',
+                wasm: '@crossbind/extension-jpegturbo-wasm',
+                wasi: '@crossbind/extension-jpegturbo-wasi',
+                android: '@crossbind/extension-jpegturbo-android',
+                ios: '@crossbind/extension-jpegturbo-ios',
+                darwin: '@crossbind/extension-jpegturbo-darwin',
+                linux: '@crossbind/extension-jpegturbo-linux',
+                linuxmusl: '@crossbind/extension-jpegturbo-linuxmusl',
+                win32: '@crossbind/extension-jpegturbo-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

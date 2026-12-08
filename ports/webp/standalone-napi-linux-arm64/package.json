@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-webp-standalone-napi-linux-arm64",
+    "name": "@crossbind/extension-webp-standalone-napi-linux-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
     "homepage": "https://crossbind.dev/extensions/webp/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(Apache-2.0 WITH LLVM-exception) AND (MIT OR NCSA) AND BSD-3-Clause AND MIT",
-    "description": "Linux arm64 (glibc) addon of @crossbind/port-webp-standalone-napi, which npm installs on a matching machine.",
+    "description": "Linux arm64 (glibc) addon of @crossbind/extension-webp-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "linux"
     ],
@@ -27,9 +27,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-webp-darwin": "workspace:^",
-        "@crossbind/port-webp-linux": "workspace:^",
-        "@crossbind/port-webp-linuxmusl": "workspace:^",
-        "@crossbind/port-webp-win32": "workspace:^"
+        "@crossbind/extension-webp-darwin": "workspace:^",
+        "@crossbind/extension-webp-linux": "workspace:^",
+        "@crossbind/extension-webp-linuxmusl": "workspace:^",
+        "@crossbind/extension-webp-win32": "workspace:^"
     }
 }

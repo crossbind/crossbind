@@ -1,8 +1,8 @@
-# @crossbind/port-webp-ios
+# @crossbind/extension-webp-ios
 
 The **iOS** build of the precompiled **WebP** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-webp](https://www.npmjs.com/package/@crossbind/port-webp)**.
+> For installation and usage, see the main package: **[@crossbind/extension-webp](https://www.npmjs.com/package/@crossbind/extension-webp)**.
 
 ## Supported targets
 - iOS device — `arm64`

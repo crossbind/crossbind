@@ -1,4 +1,4 @@
-import base from '@crossbind/port-openssl/build.mjs';
+import base from '@crossbind/extension-openssl/build.mjs';
 
 export default {
     ...base,

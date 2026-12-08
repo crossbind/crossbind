@@ -1,8 +1,8 @@
-# @crossbind/port-lerc-wasi
+# @crossbind/extension-lerc-wasi
 
 The **WASI** build of the precompiled **LERC** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-lerc](https://www.npmjs.com/package/@crossbind/port-lerc)**.
+> For installation and usage, see the main package: **[@crossbind/extension-lerc](https://www.npmjs.com/package/@crossbind/extension-lerc)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

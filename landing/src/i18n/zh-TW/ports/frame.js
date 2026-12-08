@@ -78,7 +78,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}。預編譯目標：{targets}。',
     'no published target yet': '尚無已發布的目標',
     '{summary}.': '{summary}。',
-    'Port recipe': 'Port 配方',
+    'Build recipe': '建置配方',
     'Upstream source': '上游原始碼',
     'Web and Node.js': 'Web 和 Node.js',
     'WASI library': 'WASI 函式庫',

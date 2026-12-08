@@ -67,7 +67,7 @@ contextBridge.exposeInMainWorld('native', {
         },
         {
             type: 'p',
-            text: 'The page calls `await window.native.sample()` and keeps Electron\'s sandbox. A prebuilt port works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).',
+            text: 'The page calls `await window.native.sample()` and keeps Electron\'s sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).',
         },
         {
             type: 'p',
@@ -97,7 +97,7 @@ asarUnpack:
         },
         {
             type: 'p',
-            text: 'A `-standalone-napi` port keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: \'dist\'`, and under pnpm it also wants `node-linker=hoisted`.',
+            text: 'A library\'s `-standalone-napi` package keeps its data in its own `dist/data`, so unpack `node_modules/@crossbind/**` as well. Electron Forge takes `packagerConfig.asar.unpackDir: \'dist\'`, and under pnpm it also wants `node-linker=hoisted`.',
         },
 
         { type: 'h2', id: 'limits', text: 'Limits' },

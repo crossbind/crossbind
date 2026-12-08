@@ -251,7 +251,7 @@ function remote(tags) {
 }
 
 test('ensureGitTags pushes only the missing tags at the commit, 64 to a push, and reads them back', async () => {
-    const names = Array.from({ length: 130 }, (_, index) => `@crossbind/port-${index}@1.0.0-beta.41`);
+    const names = Array.from({ length: 130 }, (_, index) => `@crossbind/extension-${index}@1.0.0-beta.41`);
     const git = remote(new Map([[names[0], COMMIT]]));
     const outcome = await ensureGitTags({ git, tags: names, commit: COMMIT, apply: true, log: () => {} });
     assert.deepEqual(outcome, { reused: 1, created: 129 });

@@ -9,7 +9,7 @@ import { msg } from '../i18n/index.js';
 // the lists both looks share.
 
 export const CONFIG = 'crossbind.config.js';
-export const SOURCE_LABELS = Object.freeze({ port: msg('crossbind port'), crate: 'crates.io', conan: 'ConanCenter' });
+export const SOURCE_LABELS = Object.freeze({ port: msg('crossbind library'), crate: 'crates.io', conan: 'ConanCenter' });
 
 export const plainButton = {
     background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer',

@@ -1,13 +1,13 @@
-# @crossbind/port-gdal-standalone-wasi
+# @crossbind/extension-gdal-standalone-wasi
 
-The upstream **`gdal` CLI**, built by GDAL's own build system (`BUILD_APPS=ON` - nothing vendored, nothing copied), shipped as a single **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). The `lib`/`bin` split mirrors Debian's `libgdal-dev` vs `gdal-bin`: link against [`@crossbind/port-gdal-wasi`](https://www.npmjs.com/package/@crossbind/port-gdal-wasi) when you build your own tool, install this package when you just want to run GDAL.
+The upstream **`gdal` CLI**, built by GDAL's own build system (`BUILD_APPS=ON` - nothing vendored, nothing copied), shipped as a single **WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). The `lib`/`bin` split mirrors Debian's `libgdal-dev` vs `gdal-bin`: link against [`@crossbind/extension-gdal-wasi`](https://www.npmjs.com/package/@crossbind/extension-gdal-wasi) when you build your own tool, install this package when you just want to run GDAL.
 
 ## Run
 
 No compiler, no build step - every tool installs as a `<tool>-wasi` command (generated shims that run wasmtime with the right flags; GDAL/PROJ data and the CA bundle are discovered and mounted from the config graph automatically, so relative paths and `/vsicurl` just work):
 
 ```bash
-npm i -g @crossbind/port-gdal-standalone-wasi@beta
+npm i -g @crossbind/extension-gdal-standalone-wasi@beta
 
 gdal-wasi --version
 gdal-wasi raster convert input.tif output.png
@@ -15,14 +15,14 @@ ogr2ogr-wasi out.gpkg in.geojson
 gdalinfo-wasi /vsicurl/https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/byte.tif
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-gdal-standalone-wasi@beta gdal-wasi --version`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
+One-off use without installing globally: `npx -p @crossbind/extension-gdal-standalone-wasi@beta gdal-wasi --version`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
 
 ### Calling wasmtime yourself
 
 Full control over preopens, permissions and env:
 
 ```bash
-npm i @crossbind/port-gdal-standalone-wasi@beta
+npm i @crossbind/extension-gdal-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release
@@ -33,7 +33,7 @@ gdalw raster convert /work/input.tif /work/output.png
 gdalw raster info /vsicurl/https://raw.githubusercontent.com/OSGeo/gdal/master/autotest/gcore/data/byte.tif
 ```
 
-GDAL's share files ship in this package; `proj.db` and the CA bundle are mounted straight from the dependency packages npm installs alongside (`@crossbind/port-proj-wasi`, `@crossbind/port-openssl-wasi`) - nothing is duplicated; the shims discover the same paths automatically. The `-S` socket grants and `CURL_CA_BUNDLE` are only needed for network access (`/vsicurl` & friends over `wasi:sockets`, verified https) - drop them for purely local runs.
+GDAL's share files ship in this package; `proj.db` and the CA bundle are mounted straight from the dependency packages npm installs alongside (`@crossbind/extension-proj-wasi`, `@crossbind/extension-openssl-wasi`) - nothing is duplicated; the shims discover the same paths automatically. The `-S` socket grants and `CURL_CA_BUNDLE` are only needed for network access (`/vsicurl` & friends over `wasi:sockets`, verified https) - drop them for purely local runs.
 
 ## What's inside
 

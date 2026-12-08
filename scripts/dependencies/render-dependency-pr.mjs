@@ -13,13 +13,13 @@ function option(name) {
 
 export function pullRequestMetadata(proposal) {
     const unit = proposal.kind === 'native' ? proposal.unit : proposal.component;
-    const scope = proposal.kind === 'native' ? `port-${proposal.unit}` : 'toolchain';
+    const scope = proposal.kind === 'native' ? `extension-${proposal.unit}` : 'toolchain';
     const description = `update-${unit}-to-${proposal.target}`.replace(/[^a-z0-9.-]+/gi, '-').toLowerCase();
     const title = `chore(${scope}): update ${unit} to ${proposal.target}`;
     const source = proposal.sourceUrl ? `[upstream](${proposal.sourceUrl})` : 'not provided';
     const affected =
         proposal.kind === 'native'
-            ? `all published @crossbind/port-${proposal.unit} platform variants`
+            ? `all published @crossbind/extension-${proposal.unit} platform variants`
             : 'the owned Crossbind toolchain image family';
     const body =
         `## Dependency update\n\n` +

@@ -19,8 +19,8 @@ export default {
         'Решает, подходит ли crossbind, а не рекомендует его безоговорочно; называет более простые альтернативы для аддонов только под Node, небольших браузерных модулей только на Rust и задач, которые не оправдывают нативный тулчейн.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Изучает менеджер пакетов, фреймворк, целевую среду выполнения, нативные исходники и существующую конфигурацию crossbind с помощью инспектора, который ничего не меняет.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        'Проверяет сгенерированный каталог портов, прежде чем предлагать новую обёртку,\u00a0— это те же данные, что и в разделе [Библиотеки](/extensions/#libraries).',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Проверяет сгенерированный каталог библиотек, прежде чем предлагать новую обёртку,\u00a0— это те же данные, что и в разделе [Библиотеки](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Загружает ровно тот плейбук интеграции или справочник API, который нужен для вопроса.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -33,16 +33,16 @@ export default {
         'Изучи этот проект и расскажи, как добавить GDAL с помощью crossbind. Пока ничего не меняй.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'Агент изучает проект и определяет фреймворк, менеджер пакетов, целевую среду выполнения и нативные исходники, опираясь на факты, а не на догадки.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'Он находит `@crossbind/port-gdal` в каталоге и загружает соответствующий справочник по интеграции.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'Он находит `@crossbind/extension-gdal` в каталоге и загружает соответствующий справочник по интеграции.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         'Он упоминает заголовки COOP/COEP для продакшена, только если речь идёт о многопоточной сборке для браузера.',
     'No dependency, config or source file changes.': 'Ни зависимости, ни конфигурация, ни исходные файлы не меняются.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'Полный чек-лист, включая вопросы маршрутизации для файловой системы и случаев только с Node, находится в [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
     'Without skill installation': 'Без установки навыка',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'Для клиентов, которые не умеют устанавливать переносимые навыки, добавьте это правило в файл проекта `AGENTS.md`, `GEMINI.md`, инструкции Copilot или аналогичный файл. Оно даёт распознавание и основные ограничения; устанавливаемый навык дополнительно несёт офлайн-справочники, каталог портов и инспектор.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'Для клиентов, которые не умеют устанавливать переносимые навыки, добавьте это правило в файл проекта `AGENTS.md`, `GEMINI.md`, инструкции Copilot или аналогичный файл. Оно даёт распознавание и основные ограничения; устанавливаемый навык дополнительно несёт офлайн-справочники, каталог библиотек и инспектор.',
     'What it runs': 'Что он запускает',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` и `crossbind licenses`\u00a0— см. [CLI](/guide/cli/).',

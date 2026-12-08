@@ -1,6 +1,6 @@
 import cpp from '@crossbind/extension-cpp/crossbind.extension.js';
 
-// @crossbind/port-expat: a library, its package for each platform linking what that package's package.json names.
+// @crossbind/extension-expat: a library, its package for each platform linking what that package's package.json names.
 export default function expat(options) {
     return {
         name: 'expat',
@@ -8,14 +8,14 @@ export default function expat(options) {
         root: import.meta.dirname,
         library: {
             platforms: {
-                wasm: '@crossbind/port-expat-wasm',
-                wasi: '@crossbind/port-expat-wasi',
-                android: '@crossbind/port-expat-android',
-                ios: '@crossbind/port-expat-ios',
-                darwin: '@crossbind/port-expat-darwin',
-                linux: '@crossbind/port-expat-linux',
-                linuxmusl: '@crossbind/port-expat-linuxmusl',
-                win32: '@crossbind/port-expat-win32',
+                wasm: '@crossbind/extension-expat-wasm',
+                wasi: '@crossbind/extension-expat-wasi',
+                android: '@crossbind/extension-expat-android',
+                ios: '@crossbind/extension-expat-ios',
+                darwin: '@crossbind/extension-expat-darwin',
+                linux: '@crossbind/extension-expat-linux',
+                linuxmusl: '@crossbind/extension-expat-linuxmusl',
+                win32: '@crossbind/extension-expat-win32',
             },
         },
         // Its public headers and what SWIG needs to read them, which cpp applies to its headers alone.

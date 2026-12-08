@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-gdal-standalone-napi-darwin-arm64",
+    "name": "@crossbind/extension-gdal-standalone-napi-darwin-arm64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MIT OR NCSA) AND (MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later) AND Apache-2.0 AND blessing AND BSD-3-Clause AND curl AND LGPL-2.1-only AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib",
-    "description": "macOS arm64 addon of @crossbind/port-gdal-standalone-napi, which npm installs on a matching machine.",
+    "description": "macOS arm64 addon of @crossbind/extension-gdal-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "darwin"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-gdal-darwin": "workspace:^",
-        "@crossbind/port-gdal-linux": "workspace:^",
-        "@crossbind/port-gdal-linuxmusl": "workspace:^",
-        "@crossbind/port-gdal-win32": "workspace:^"
+        "@crossbind/extension-gdal-darwin": "workspace:^",
+        "@crossbind/extension-gdal-linux": "workspace:^",
+        "@crossbind/extension-gdal-linuxmusl": "workspace:^",
+        "@crossbind/extension-gdal-win32": "workspace:^"
     }
 }

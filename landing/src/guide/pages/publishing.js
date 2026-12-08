@@ -7,14 +7,14 @@ const RANGE = `^${RELEASE.version}`;
 export default {
     slug: 'publishing',
     title: 'Publishing packages',
-    description: 'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.',
-    lede: 'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.',
+    description: 'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way crossbind\'s libraries are built.',
+    lede: 'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/extension-<name>` package is made this way.',
     blocks: [
         { type: 'h2', id: 'package-types', text: 'Package types' },
         {
             type: 'entries',
             items: [
-                { name: 'Prebuilt', type: "export.type: 'cmake'", text: 'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. The ports are prebuilt, and so is what the rest of this page builds.' },
+                { name: 'Prebuilt', type: "export.type: 'cmake'", text: 'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. crossbind\'s libraries are prebuilt, and so is what the rest of this page builds.' },
                 { name: 'Source', type: "export.type: 'source'", text: "Your headers and sources, compiled in the app's own build." },
                 {
                     name: 'CMake',
@@ -117,17 +117,17 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
         },
         {
             type: 'p',
-            text: "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the ports' `.npmignore` does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.",
+            text: "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the `.npmignore` of crossbind's libraries does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.",
         },
 
         { type: 'h2', id: 'family', text: 'One package, or a family' },
         {
             type: 'p',
-            text: `One package can carry every platform, as [lib-prebuilt-matrix](${REPO_URL}/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, \`@crossbind/port-zlib\`, with the shared recipe and config and the \`crossbind.extension.js\` apps list, whose \`library.platforms\` names one package per platform (\`-wasm\`, \`-android\`, \`-ios\`, \`-darwin\`, \`-linux\`, \`-linuxmusl\`, \`-win32\`, \`-wasi\`), each depending on the meta package and built with its own \`crossbind build -p <platform>\`.`,
+            text: `One package can carry every platform, as [lib-prebuilt-matrix](${REPO_URL}/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. crossbind splits each of its libraries into a family instead: a meta package, \`@crossbind/extension-zlib\`, with the shared recipe and config and the \`crossbind.extension.js\` apps list, whose \`library.platforms\` names one package per platform (\`-wasm\`, \`-android\`, \`-ios\`, \`-darwin\`, \`-linux\`, \`-linuxmusl\`, \`-win32\`, \`-wasi\`), each depending on the meta package and built with its own \`crossbind build -p <platform>\`.`,
         },
         {
             type: 'p',
-            text: "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:",
+            text: "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/extension-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:",
         },
         {
             type: 'code',
@@ -135,7 +135,7 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
             code: `export default {
     general: {
         name: 'z',
-        alias: { package: '@crossbind/port-zlib' },
+        alias: { package: '@crossbind/extension-zlib' },
     },
     export: { type: 'cmake' },
     paths: { config: import.meta.url, output: 'dist' },
@@ -143,7 +143,7 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
         },
         {
             type: 'p',
-            text: "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.",
+            text: "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/extension-zlib/build.mjs';`, re-exporting the recipe.",
         },
         {
             type: 'p',
@@ -199,18 +199,18 @@ crossbind build -p darwin,linux,linuxmusl,win32`,
             type: 'code',
             file: 'package.json',
             code: `{
-    "name": "@crossbind/port-gdal-wasm",
+    "name": "@crossbind/extension-gdal-wasm",
     "dependencies": {
-        "@crossbind/port-gdal": "${RANGE}",
-        "@crossbind/port-proj-wasm": "${RANGE}",
-        "@crossbind/port-zlib-wasm": "${RANGE}"
+        "@crossbind/extension-gdal": "${RANGE}",
+        "@crossbind/extension-proj-wasm": "${RANGE}",
+        "@crossbind/extension-zlib-wasm": "${RANGE}"
     }
 }`,
         },
         {
             type: 'code',
             file: 'crossbind.config.js',
-            code: `import mergeConfig from '@crossbind/port-gdal/mergeConfig.mjs';
+            code: `import mergeConfig from '@crossbind/extension-gdal/mergeConfig.mjs';
 
 export default mergeConfig({
     paths: { config: import.meta.url },
@@ -249,7 +249,7 @@ export default {
         { type: 'h2', id: 'licenses', text: 'Licenses' },
         {
             type: 'p',
-            text: 'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as the ports do:',
+            text: 'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as crossbind\'s libraries do:',
         },
         {
             type: 'ul',

@@ -400,11 +400,11 @@ test('a translation fills its placeholders, and an English string stays as writt
 const [FSI, PDI] = ['\u2068', '\u2069'];
 
 test("on a right-to-left page a filled-in value is a run of its own, a list's items each; in inline code or an address it stays bare", () => {
-    const text = 'Run `npm i @crossbind/port-{name}` from [{name}](/ports/{name}/) on {platforms}';
+    const text = 'Run `npm i @crossbind/extension-{name}` from [{name}](/ports/{name}/) on {platforms}';
     const values = { name: 'curl', platforms: ['Web', 'iOS'] };
 
-    assert.equal(fillIn(text, values, 'ar', 'rtl'), `Run \`npm i @crossbind/port-curl\` from [${FSI}curl${PDI}](/ports/curl/) on ${FSI}Web${PDI}، ${FSI}iOS${PDI}`);
-    assert.equal(fillIn(text, values, 'en'), 'Run `npm i @crossbind/port-curl` from [curl](/ports/curl/) on Web, iOS');
+    assert.equal(fillIn(text, values, 'ar', 'rtl'), `Run \`npm i @crossbind/extension-curl\` from [${FSI}curl${PDI}](/ports/curl/) on ${FSI}Web${PDI}، ${FSI}iOS${PDI}`);
+    assert.equal(fillIn(text, values, 'en'), 'Run `npm i @crossbind/extension-curl` from [curl](/ports/curl/) on Web, iOS');
 });
 
 // A code block's file name (.github/workflows/winget.yml, C++) is never translated: on a right-to-left page it reads left

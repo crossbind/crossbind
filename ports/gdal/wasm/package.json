@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-wasm",
+    "name": "@crossbind/extension-gdal-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "WebAssembly build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "WebAssembly build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -25,21 +25,21 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-wasm": "workspace:^",
-        "@crossbind/port-expat-wasm": "workspace:^",
-        "@crossbind/port-geos-wasm": "workspace:^",
-        "@crossbind/port-geotiff-wasm": "workspace:^",
-        "@crossbind/port-iconv-wasm": "workspace:^",
-        "@crossbind/port-jpegturbo-wasm": "workspace:^",
-        "@crossbind/port-zstd-wasm": "workspace:^",
-        "@crossbind/port-lerc-wasm": "workspace:^",
-        "@crossbind/port-proj-wasm": "workspace:^",
-        "@crossbind/port-spatialite-wasm": "workspace:^",
-        "@crossbind/port-sqlite3-wasm": "workspace:^",
-        "@crossbind/port-tiff-wasm": "workspace:^",
-        "@crossbind/port-webp-wasm": "workspace:^",
-        "@crossbind/port-zlib-wasm": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-wasm": "workspace:^",
+        "@crossbind/extension-expat-wasm": "workspace:^",
+        "@crossbind/extension-geos-wasm": "workspace:^",
+        "@crossbind/extension-geotiff-wasm": "workspace:^",
+        "@crossbind/extension-iconv-wasm": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasm": "workspace:^",
+        "@crossbind/extension-zstd-wasm": "workspace:^",
+        "@crossbind/extension-lerc-wasm": "workspace:^",
+        "@crossbind/extension-proj-wasm": "workspace:^",
+        "@crossbind/extension-spatialite-wasm": "workspace:^",
+        "@crossbind/extension-sqlite3-wasm": "workspace:^",
+        "@crossbind/extension-tiff-wasm": "workspace:^",
+        "@crossbind/extension-webp-wasm": "workspace:^",
+        "@crossbind/extension-zlib-wasm": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

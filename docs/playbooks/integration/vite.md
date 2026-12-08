@@ -20,7 +20,7 @@ Add crossbind to a Vite project so:
 
 | File | Role |
 |------|------|
-| `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
+| `package.json` | + `crossbind` (devDependency), optional `@crossbind/extension-<name>` |
 | `vite.config.{js,ts}` | Add `crossbind()` to the `plugins` array |
 | `crossbind.config.js` *(new at project root)* | Project-level crossbind config: deps to consume, build target |
 | `src/native/` *(only if user wraps own C++)* | `.h` + `.cpp` source files (default location) |
@@ -32,7 +32,7 @@ Add crossbind to a Vite project so:
 # Install
 pnpm add -D crossbind@beta
 # Plus any prebuilt package the user wants to consume:
-pnpm add @crossbind/port-<name>@beta
+pnpm add @crossbind/extension-<name>@beta
 
 # Dev (HMR rebuilds wasm; COOP/COEP set automatically)
 pnpm dev

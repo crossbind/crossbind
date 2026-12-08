@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-iconv/build.mjs';
+export { default } from '@crossbind/extension-iconv/build.mjs';

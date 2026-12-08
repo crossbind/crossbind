@@ -24,7 +24,7 @@ Add `crossbind()` to a Rollup config so:
 
 | File | Role |
 |------|------|
-| `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
+| `package.json` | + `crossbind` (devDependency), optional `@crossbind/extension-<name>` |
 | `rollup.config.{js,mjs,ts}` or `rolldown.config.{js,mjs,ts}` | Add `crossbind()` to `plugins` |
 | `crossbind.config.js` *(new at root)* | Project-level crossbind config |
 | `src/native/` *(only if user wraps own C++)* | `.h` + `.cpp` source |
@@ -33,7 +33,7 @@ Add `crossbind()` to a Rollup config so:
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 # Build
 pnpm rollup -c

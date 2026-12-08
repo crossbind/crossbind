@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust funziona allo stesso modo: importa un file `.rs` dell’app o un crate di crates.io con `cargo:`. Vedi [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'Librerie che non devi compilare',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 librerie C e C++ sono distribuite precompilate come `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ e altre, compilate dai sorgenti upstream a versioni fissate. Installa la variante per la tua piattaforma e importa il suo file di intestazione; vengono compilati solo il tuo codice, i binding e il linking finale.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Un solo `initNative()` copre tutti i file di intestazione che importi. Altro in [Port di crossbind](/guide/libraries/); tutte le librerie sono elencate in [Librerie](/extensions/#libraries).',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 librerie C e C++ sono distribuite precompilate come `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ e altre, compilate dai sorgenti upstream a versioni fissate. Installa la variante per la tua piattaforma e importa il suo file di intestazione; vengono compilati solo il tuo codice, i binding e il linking finale.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Un solo `initNative()` copre tutti i file di intestazione che importi. Altro in [Librerie precompilate](/guide/libraries/); tutte le librerie sono elencate in [Librerie](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Lo stesso import raggiunge due registri: un crate Rust da [crates.io](/guide/crates-io/) con `cargo:` e un pacchetto C o C++ da [ConanCenter](/guide/conan/) con `conan:`.',
     'Where the output runs': 'Dove gira il risultato',
@@ -62,14 +62,14 @@ export default {
         '**Distribuzione consapevole del target.** Una famiglia di pacchetti include le varianti WebAssembly, iOS, Android, desktop e WASI, e ogni build prende solo quella del suo target.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**Risoluzione delle dipendenze native.** I pacchetti dichiarano le loro dipendenze native, quindi vengono compilati e collegati nell’ordine giusto.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**Un contratto di pacchetto riproducibile.** Le ricette dei port fissano le versioni upstream, gli hash dei sorgenti e le licenze.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**Un contratto di pacchetto riproducibile.** Le ricette delle librerie fissano le versioni upstream, gli hash dei sorgenti e le licenze.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**Nessun codice di binding scritto a mano.** Funzioni, classi, enum, contenitori e tipi della libreria standard vengono esposti dal file di intestazione che hai già.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ e Rust.** Importa allo stesso modo i tuoi sorgenti, un crate `cargo:` o un pacchetto nativo.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**Integrazioni e port ufficiali.** I plugin per bundler ricompilano solo ciò che è cambiato, e i port precompilati portano GDAL, SQLite, OpenSSL, GEOS, PROJ e altro.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**Integrazioni e librerie ufficiali.** I plugin per bundler ricompilano solo ciò che è cambiato, e le librerie precompilate portano GDAL, SQLite, OpenSSL, GEOS, PROJ e altro.',
     'Limits worth knowing': 'Limiti da conoscere',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'L’OPFS del browser richiede `useWorker: true`: i browser danno accesso sincrono ai file solo nei worker.',

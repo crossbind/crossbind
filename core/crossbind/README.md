@@ -150,12 +150,12 @@ its packages for your project's platforms and lists it in `crossbind.config.js`;
 then import its headers:
 
 ```bash
-npx crossbind add @crossbind/port-gdal@beta
+npx crossbind add @crossbind/extension-gdal@beta
 ```
 
 ```js
 // crossbind.config.js
-import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     extensions: [gdal()],
@@ -165,7 +165,7 @@ export default {
 
 ```js
 // src/main.js
-import { initNative, GDALOpenEx } from '@crossbind/port-gdal/gdal.h';
+import { initNative, GDALOpenEx } from '@crossbind/extension-gdal/gdal.h';
 
 await initNative();
 ```

@@ -57,8 +57,8 @@ export default {
     'Where to next': '다음 단계',
     '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
         '[C++](/guide/bindings/): 바인딩되는 것과 C++ 및 JavaScript 타입.',
-    '[crossbind ports](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[crossbind 포트](/guide/libraries/): 직접 컴파일하는 대신 미리 빌드된 라이브러리 사용하기.',
+    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
+        '[미리 빌드된 라이브러리](/guide/libraries/): 직접 컴파일하는 대신 미리 빌드된 라이브러리 사용하기.',
     '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
         '[파일](/guide/filesystem/): 브라우저, Node.js, 에지에서 파일이 있는 곳.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':

@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-lerc-standalone-napi",
+    "name": "@crossbind/extension-lerc-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.3.0",
     "homepage": "https://crossbind.dev/extensions/lerc/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-lerc-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-lerc-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-lerc-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-lerc-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-lerc-darwin": "workspace:^",
-        "@crossbind/port-lerc-linux": "workspace:^",
-        "@crossbind/port-lerc-linuxmusl": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^",
-        "@crossbind/port-lerc": "workspace:^",
+        "@crossbind/extension-lerc-darwin": "workspace:^",
+        "@crossbind/extension-lerc-linux": "workspace:^",
+        "@crossbind/extension-lerc-linuxmusl": "workspace:^",
+        "@crossbind/extension-lerc-win32": "workspace:^",
+        "@crossbind/extension-lerc": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -53,7 +53,7 @@
         "libLerc",
         "raster-compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

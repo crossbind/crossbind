@@ -19,7 +19,7 @@
 //   node scripts/release/bootstrap-npm-packages.mjs --trust-only          # check which trust the workflow
 //   node scripts/release/bootstrap-npm-packages.mjs --apply               # placeholders, then the trusts
 //   node scripts/release/bootstrap-npm-packages.mjs --apply --trust-only  # only the trusts
-//   node scripts/release/bootstrap-npm-packages.mjs --apply --package @crossbind/port-zlib-linux
+//   node scripts/release/bootstrap-npm-packages.mjs --apply --package @crossbind/extension-zlib-linux
 
 import fs from 'node:fs';
 import os from 'node:os';

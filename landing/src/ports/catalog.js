@@ -8,7 +8,7 @@ export const PORTS = [...catalog.ports].sort((left, right) => left.name.localeCo
 
 function portOf(family) {
     const port = PORTS.find((entry) => entry.family === family);
-    if (!port) throw new Error(`There is no port ${family}.`);
+    if (!port) throw new Error(`There is no library ${family}.`);
     return port;
 }
 

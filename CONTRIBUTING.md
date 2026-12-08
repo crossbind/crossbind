@@ -19,8 +19,8 @@ pnpm run build        # full build (long; pick a filter for faster iteration)
 For day-to-day iteration, scope your build to the touched package:
 
 ```bash
-pnpm --filter @crossbind/port-zlib-wasm run build       # one sub-arch
-pnpm --filter '@crossbind/port-zlib*' run build          # one family
+pnpm --filter @crossbind/extension-zlib-wasm run build       # one sub-arch
+pnpm --filter '@crossbind/extension-zlib*' run build          # one family
 pnpm --filter @crossbind/example-web-vue-vite dev            # one sample
 ```
 
@@ -45,8 +45,8 @@ Directories carry no brand prefix; the npm name does.
 | `core/crossbind` | `crossbind` |
 | `core/embind-jsi` | `@crossbind/core-embind-jsi` |
 | `extensions/vite` | `@crossbind/extension-vite` |
-| `ports/<lib>/base` | `@crossbind/port-<lib>` |
-| `ports/<lib>/<target>` | `@crossbind/port-<lib>-<target>` |
+| `ports/<lib>/base` | `@crossbind/extension-<lib>` |
+| `ports/<lib>/<target>` | `@crossbind/extension-<lib>-<target>` |
 
 `base/` is the brand package of a port family; the sibling directories are its platform targets
 (`wasm`, `wasi`, `standalone-wasi`, `android`, `ios`, `darwin`, `linux`, `linuxmusl`, `win32`). `examples/` holds the

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-tiff-android",
+    "name": "@crossbind/extension-tiff-android",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.7.2",
-    "description": "Android build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/port-tiff.",
+    "description": "Android build of the precompiled TIFF (libtiff) image library, built with crossbind. Use it together with the main package @crossbind/extension-tiff.",
     "homepage": "https://crossbind.dev/extensions/tiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libtiff",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "android",
         "react-native"
     ],
@@ -23,11 +23,11 @@
         "build:android": "crossbind build -p android"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "workspace:^",
-        "@crossbind/port-zlib-android": "workspace:^",
-        "@crossbind/port-jpegturbo-android": "workspace:^",
-        "@crossbind/port-zstd-android": "workspace:^",
-        "@crossbind/port-lerc-android": "workspace:^"
+        "@crossbind/extension-tiff": "workspace:^",
+        "@crossbind/extension-zlib-android": "workspace:^",
+        "@crossbind/extension-jpegturbo-android": "workspace:^",
+        "@crossbind/extension-zstd-android": "workspace:^",
+        "@crossbind/extension-lerc-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { discoverPublishablePackages } from '../../scripts/release/workspace-release.mjs';
 import catalog from '../generated/packages-catalog.js';
 import { CHANGELOG_PAGE } from '../src/changelog/page.js';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/index.js';
 import { REPO_URL } from '../src/data.js';
 import { renderLlmsIndex } from '../src/llms/index.js';
 import PACKAGES_PAGE, { changeText, groupOf, PACKAGE_GROUPS, PACKAGE_PAGES, packagesLabel, versionSpan } from '../src/pages/packages.js';
@@ -44,7 +45,7 @@ test('the groups come in the agreed order, each package in the group of its fold
         ['crossbind', 'create-crossbind', '@crossbind/bridge-tools'],
     );
     assert.equal(groupOfPackage('@crossbind/extension-react-native'), 'extensions');
-    assert.equal(groupOfPackage('@crossbind/port-gdal-wasm'), 'libraries');
+    assert.equal(groupOfPackage('@crossbind/extension-gdal-wasm'), 'libraries');
     assert.equal(groupOfPackage('@crossbind/core-store-kit'), 'apps');
     assert.equal(groupOfPackage('@crossbind/extension-dialog'), 'extensions');
     assert.equal(groupOfPackage('@crossbind/core-embind-napi'), 'bindings');
@@ -71,8 +72,8 @@ test("a library's packages fold under its name, whose row shows the versions the
     const gdal = LIBRARIES.find(({ id }) => id === 'gdal');
 
     assert.equal(gdal.name, 'GDAL');
-    assert.equal(gdal.packages[0].name, '@crossbind/port-gdal');
-    assert.ok(gdal.packages.every(({ name }) => name.startsWith('@crossbind/port-gdal')));
+    assert.equal(gdal.packages[0].name, '@crossbind/extension-gdal');
+    assert.ok(gdal.packages.every(({ name }) => name.startsWith('@crossbind/extension-gdal')));
     assert.equal(gdal.version, versionSpan(gdal.packages.map(({ version }) => version)));
 });
 
@@ -98,12 +99,21 @@ test("a published package's row opens its page, beside npm's page of its version
 
 test("a library's packages all open the library's page, which holds its releases alone", () => {
     for (const library of LIBRARIES.filter(({ version }) => version)) {
-        const page = pageOf(`port-${library.id}`);
+        const page = pageOf(`extension-${library.id}`);
         for (const row of library.packages.filter(({ version }) => version)) assert.equal(row.href, page.href, row.name);
         assert.deepEqual(
             page.blocks.filter(({ type }) => type === 'h2').map(({ id }) => id),
             catalog.histories[`ports/${library.id}`].map(({ version }) => version),
         );
+    }
+});
+
+test("a library's page under its former name, /packages/port-<family>/, goes to the one under its name now in every language", () => {
+    const rules = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').split('\n');
+    const prefixes = ['', ...LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE).map(({ code }) => `/${code}`)];
+    for (const prefix of prefixes) {
+        const rule = `${prefix}/packages/port-* ${prefix}/packages/extension-:splat 301`;
+        assert.ok(rules.includes(rule), rule);
     }
 });
 

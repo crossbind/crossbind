@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-spatialite-standalone-napi",
+    "name": "@crossbind/extension-spatialite-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-spatialite-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-spatialite-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-spatialite-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-spatialite-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-spatialite-darwin": "workspace:^",
-        "@crossbind/port-spatialite-linux": "workspace:^",
-        "@crossbind/port-spatialite-linuxmusl": "workspace:^",
-        "@crossbind/port-spatialite-win32": "workspace:^",
-        "@crossbind/port-spatialite": "workspace:^",
+        "@crossbind/extension-spatialite-darwin": "workspace:^",
+        "@crossbind/extension-spatialite-linux": "workspace:^",
+        "@crossbind/extension-spatialite-linuxmusl": "workspace:^",
+        "@crossbind/extension-spatialite-win32": "workspace:^",
+        "@crossbind/extension-spatialite": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -55,7 +55,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

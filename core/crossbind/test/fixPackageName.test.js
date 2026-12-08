@@ -11,7 +11,7 @@ describe('fixPackageName', () => {
     });
 
     test('strips scope characters from a scoped npm name', () => {
-        expect(fixPackageName('@crossbind/port-zlib')).toBe('crossbindport-zlib');
+        expect(fixPackageName('@crossbind/extension-zlib')).toBe('crossbindextension-zlib');
     });
 
     test('strips spaces and punctuation, keeps hyphens and underscores', () => {

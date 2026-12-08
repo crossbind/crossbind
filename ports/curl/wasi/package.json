@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-curl-wasi",
+    "name": "@crossbind/extension-curl-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "8.23.0",
-    "description": "WASI build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/port-curl.",
+    "description": "WASI build of the precompiled libcurl (CURL) library, built with crossbind. Use it together with the main package @crossbind/extension-curl.",
     "homepage": "https://crossbind.dev/extensions/curl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "http",
         "networking",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi"
     ],
@@ -24,8 +24,8 @@
         "prepublishOnly": "crossbind build -p wasi"
     },
     "dependencies": {
-        "@crossbind/port-curl": "workspace:^",
-        "@crossbind/port-openssl-wasi": "workspace:^"
+        "@crossbind/extension-curl": "workspace:^",
+        "@crossbind/extension-openssl-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -95,7 +95,7 @@ export default {
         },
         {
             type: 'p',
-            text: `App Store Connect refuses an app that calls Apple's required reason APIs without giving reasons (ITMS-91053). The host and Hermes call none, but six of crossbind's ports do, through \`stat\` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. \`app({ privacy })\` gives the reasons, each category with Apple's codes from [Describing use of required reason API](${REQUIRED_REASONS}), and the build writes them into the app's privacy manifest. The categories are \`fileTimestamp\`, \`systemBootTime\`, \`diskSpace\`, \`activeKeyboards\` and \`userDefaults\`.`,
+            text: `App Store Connect refuses an app that calls Apple's required reason APIs without giving reasons (ITMS-91053). The host and Hermes call none, but six of crossbind's libraries do, through \`stat\` and its kin: curl, GDAL, OpenSSL, PROJ, SQLite and libtiff. \`app({ privacy })\` gives the reasons, each category with Apple's codes from [Describing use of required reason API](${REQUIRED_REASONS}), and the build writes them into the app's privacy manifest. The categories are \`fileTimestamp\`, \`systemBootTime\`, \`diskSpace\`, \`activeKeyboards\` and \`userDefaults\`.`,
         },
         {
             type: 'p',

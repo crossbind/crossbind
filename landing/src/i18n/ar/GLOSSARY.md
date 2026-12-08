@@ -238,7 +238,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | playbook (docs/playbooks) | دليل العمل (playbook) |
 | plugin | مكوّن إضافي (Microsoft)، والجمع مكوّنات إضافية |
 | pointer | مؤشر (pointer) عند أول ذكر؛ ملف مؤشر Git LFS |
-| port (a crossbind port) | مكتبة منقولة (port) عند أول ذكر، والجمع مكتبات منقولة. As a title, "crossbind ports" is «المكتبات المنقولة», by measurement: the platform map's card title is 165 px wide at 1280 px, where «مكتبات crossbind المنقولة» takes 170 px, and the «@crossbind» chip above it names crossbind; running text keeps «مكتبات crossbind المنقولة» |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): a crossbind library is مكتبة, plural مكتبات, «مكتبات crossbind» where it must be told from another's. The guide page "Prebuilt libraries" is «المكتبات المبنية مسبقًا», and the home row and the playground's tab "crossbind libraries" are «مكتبات crossbind». |
 | post-quantum | ما بعد الكم: «تشفير ما بعد الكم» |
 | prebuilt | مبني مسبقًا |
 | predictor (compression) | المتنبئ (predictor) عند أول ذكر |
@@ -312,7 +312,7 @@ the English in parentheses goes in a page's first body sentence that uses the te
 | updater | أداة التحديث |
 | upstream | المشروع الأصلي (upstream) |
 | variadic | متغيّر عدد الوسائط |
-| variant (a port's) | متغيّر (variant) |
+| variant (a library's) | متغيّر (variant) |
 | viewshed | نطاق الرؤية |
 | warning; problem (what a check finds) | تحذير؛ مشكلة (Android Developers) |
 | warranty | ضمان (Microsoft) |

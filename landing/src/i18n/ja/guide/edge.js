@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers は JavaScript を V8 の isolate で実行し、Web Worker も `SharedArrayBuffer` もありません。バンドラープラグインもなく、Worker がビルドの出力を直接インポートします。CLI をインストールし、プロジェクトに名前を付けます。この名前が出力ファイルの名前になります：',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        'バンドラーなしでは、ビルドは `src/native` のすべての `.h` ファイルをバインドするので、ポートには独自のヘッダーファイルを通して到達します。ビルドすると、ローダーとその wasm が `dist` に置かれます：',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        'バンドラーなしでは、ビルドは `src/native` のすべての `.h` ファイルをバインドするので、ライブラリには独自のヘッダーファイルを通して到達します。ビルドすると、ローダーとその wasm が `dist` に置かれます：',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         '`Native` は `src/native/native.h` のクラスです。Workers はバイト列から WebAssembly をコンパイルできないので、Worker は `.wasm` をモジュールとしてインポートし、`getWasmFunction`（[Runtime API](/guide/runtime-api/#options)）がそれをローダーに渡します。`initNative()` は isolate ごとに 1 回起動します。',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -30,8 +30,8 @@ export default {
     '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
         '`-e http` は、`wasi:http/handler@0.3.0`（`wasi:http/service` ワールド）をエクスポートするコンポーネントに C++ をリンクします。`main()` も JavaScript もありません。`src/native` が `<crossbind/http.h>` の宣言する 1 つの関数を定義し、ホストがリクエストごとにそれを呼び出します。',
     'Spin 4 serves the same file from a manifest, with `spin up`:': 'Spin 4 は、マニフェストから同じファイルを `spin up` で配信します：',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        'wasmCloud の `wash dev` は、それを `.wash/config.yaml` の `build.component_path` として受け取ります。ビルドは [WASI コマンド](/guide/executables/#wasi)と同じようにコンパイルされ、ポートはその `-wasi` パッケージからリンクされます。',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        'wasmCloud の `wash dev` は、それを `.wash/config.yaml` の `build.component_path` として受け取ります。ビルドは [WASI コマンド](/guide/executables/#wasi)と同じようにコンパイルされ、ライブラリはその `-wasi` パッケージからリンクされます。',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         '`Request` は、クライアントが送ったままの `method`、`authority`、`path`、`query`、小文字の名前を持つ `headers`、そして `handle` の実行前に全体が読まれる `body` を持ちます。`Response` は `status`（設定しなければ 200）、`headers`、`body` です。',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

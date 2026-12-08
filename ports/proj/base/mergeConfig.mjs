@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'proj',
-        alias: { package: '@crossbind/port-proj' },
+        alias: { package: '@crossbind/extension-proj' },
     },
     export: {
         type: 'cmake',

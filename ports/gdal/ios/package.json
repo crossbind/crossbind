@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-ios",
+    "name": "@crossbind/extension-gdal-ios",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "iOS build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "iOS build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "ios",
         "react-native"
     ],
@@ -25,21 +25,21 @@
         "prepublishOnly": "crossbind build -p ios"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-ios": "workspace:^",
-        "@crossbind/port-expat-ios": "workspace:^",
-        "@crossbind/port-geos-ios": "workspace:^",
-        "@crossbind/port-geotiff-ios": "workspace:^",
-        "@crossbind/port-iconv-ios": "workspace:^",
-        "@crossbind/port-jpegturbo-ios": "workspace:^",
-        "@crossbind/port-zstd-ios": "workspace:^",
-        "@crossbind/port-lerc-ios": "workspace:^",
-        "@crossbind/port-proj-ios": "workspace:^",
-        "@crossbind/port-spatialite-ios": "workspace:^",
-        "@crossbind/port-sqlite3-ios": "workspace:^",
-        "@crossbind/port-tiff-ios": "workspace:^",
-        "@crossbind/port-webp-ios": "workspace:^",
-        "@crossbind/port-zlib-ios": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-ios": "workspace:^",
+        "@crossbind/extension-expat-ios": "workspace:^",
+        "@crossbind/extension-geos-ios": "workspace:^",
+        "@crossbind/extension-geotiff-ios": "workspace:^",
+        "@crossbind/extension-iconv-ios": "workspace:^",
+        "@crossbind/extension-jpegturbo-ios": "workspace:^",
+        "@crossbind/extension-zstd-ios": "workspace:^",
+        "@crossbind/extension-lerc-ios": "workspace:^",
+        "@crossbind/extension-proj-ios": "workspace:^",
+        "@crossbind/extension-spatialite-ios": "workspace:^",
+        "@crossbind/extension-sqlite3-ios": "workspace:^",
+        "@crossbind/extension-tiff-ios": "workspace:^",
+        "@crossbind/extension-webp-ios": "workspace:^",
+        "@crossbind/extension-zlib-ios": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

@@ -177,7 +177,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | playbook (docs/playbooks) | playbook |
 | plugin | 插件 |
 | pointer | 指针；a Git LFS pointer file: Git LFS 指针文件 |
-| port (a crossbind port) | port |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): 库，"crossbind 的库" where it must be told from another's. The guide page "Prebuilt libraries" is 预编译库. |
 | post-quantum | 后量子 |
 | prebuilt | 预编译 |
 | predictor (compression) | 预测器；（predictor） on first use |
@@ -251,7 +251,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | updater | 更新程序 |
 | upstream | 上游 |
 | variadic | 可变参数 |
-| variant (a port's) | 变体 |
+| variant (a library's) | 变体 |
 | viewshed | 可视域 |
 | warning; problem (what a check finds) | 警告；问题（VS Code） |
 | warranty | 担保 |

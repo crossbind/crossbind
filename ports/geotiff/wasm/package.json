@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-geotiff-wasm",
+    "name": "@crossbind/extension-geotiff-wasm",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
-    "description": "WebAssembly build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/port-geotiff.",
+    "description": "WebAssembly build of the precompiled libgeotiff (GeoTIFF) library, built with crossbind. Use it together with the main package @crossbind/extension-geotiff.",
     "homepage": "https://crossbind.dev/extensions/geotiff/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -13,7 +13,7 @@
         "gis",
         "geospatial",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasm"
     ],
@@ -23,11 +23,11 @@
         "prepublishOnly": "crossbind build -p wasm"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "workspace:^",
-        "@crossbind/port-proj-wasm": "workspace:^",
-        "@crossbind/port-tiff-wasm": "workspace:^",
-        "@crossbind/port-zlib-wasm": "workspace:^",
-        "@crossbind/port-jpegturbo-wasm": "workspace:^"
+        "@crossbind/extension-geotiff": "workspace:^",
+        "@crossbind/extension-proj-wasm": "workspace:^",
+        "@crossbind/extension-tiff-wasm": "workspace:^",
+        "@crossbind/extension-zlib-wasm": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasm": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

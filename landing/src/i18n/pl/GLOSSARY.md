@@ -211,7 +211,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | playbook (docs/playbooks) | playbook |
 | plugin | wtyczka (Microsoft; QGIS 78 of 101, Vue's Polish docs 24 of 33) |
 | pointer | wskaźnik (Microsoft); a Git LFS pointer file: wskaźnik Git LFS |
-| port (a crossbind port) | port (m), portu, porty |
+| port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): biblioteka (f), biblioteki, bibliotek; "biblioteki crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Gotowe biblioteki". |
 | post-quantum | postkwantowy: "kryptografia postkwantowa" |
 | prebuilt | gotowy: "16 gotowych bibliotek"; wstępnie zbudowany in a sentence |
 | predictor (compression) | predyktor, the word Polish uses for a predictor in statistics and signal coding; no Polish platform string names the TIFF one; (predictor) on first use |
@@ -285,7 +285,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | updater | moduł aktualizacji |
 | upstream | projekt źródłowy (upstream) |
 | variadic | ze zmienną liczbą argumentów (Microsoft) |
-| variant (a port's) | wariant (Microsoft) |
+| variant (a library's) | wariant (Microsoft) |
 | viewshed | pole widzenia (QGIS) |
 | warning; problem (what a check finds) | ostrzeżenie; problem (VS Code) |
 | warranty | gwarancja: "BEZ JAKIEJKOLWIEK GWARANCJI" |
@@ -303,7 +303,7 @@ Every term Turkish decided, and the ones the Polish pages added.
 | provenance (npm) | zapis pochodzenia (provenance) |
 | meta package | metapakiet |
 | stub out | zastąpić zaślepką |
-| count the page does not mark ({count} commands) | "Polecenia: {count}", "(liczba takich portów: {count})", by the Voice |
+| count the page does not mark ({count} commands) | "Polecenia: {count}", "(liczba takich bibliotek: {count})", by the Voice |
 | features (Cargo) | flagi funkcji (features), as Microsoft names feature flags; a language feature: funkcja języka (the Rust site's Polish) |
 | lockfile | plik blokady wersji: "Wersje i plik blokady wersji" |
 | inline table (TOML) | tabela wbudowana (inline table) |
@@ -409,7 +409,7 @@ The noun that goes before a name where Polish would give the name an ending (Voi
 | a device (iPhone, iPad, Mac) | urządzenie; komputer for a Mac | "na urządzeniu iPad", "na komputerze Mac" |
 | a web console (App Store Connect) | serwis | "w serwisie App Store Connect"; Google's and Microsoft's consoles take their Polish names (Konsola Play, Centrum partnerskie) |
 | a store (App Store, Google Play, Microsoft Store) | sklep | "w sklepie App Store" |
-| a package, a file, a function, a command | pakiet, plik, funkcja, polecenie | "pakiet `@crossbind/port-zlib`", "polecenie `npm install`" |
+| a package, a file, a function, a command | pakiet, plik, funkcja, polecenie | "pakiet `@crossbind/extension-zlib`", "polecenie `npm install`" |
 
 ## Release notes
 

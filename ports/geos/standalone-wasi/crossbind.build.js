@@ -1,4 +1,4 @@
-import base from '@crossbind/port-geos/build.mjs';
+import base from '@crossbind/extension-geos/build.mjs';
 
 export default {
     ...base,

@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-android",
+    "name": "@crossbind/extension-gdal-android",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "Android build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "Android build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "android",
         "react-native"
     ],
@@ -26,21 +26,21 @@
         "build:android": "crossbind build -p android"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-android": "workspace:^",
-        "@crossbind/port-expat-android": "workspace:^",
-        "@crossbind/port-geos-android": "workspace:^",
-        "@crossbind/port-geotiff-android": "workspace:^",
-        "@crossbind/port-iconv-android": "workspace:^",
-        "@crossbind/port-jpegturbo-android": "workspace:^",
-        "@crossbind/port-zstd-android": "workspace:^",
-        "@crossbind/port-lerc-android": "workspace:^",
-        "@crossbind/port-proj-android": "workspace:^",
-        "@crossbind/port-spatialite-android": "workspace:^",
-        "@crossbind/port-sqlite3-android": "workspace:^",
-        "@crossbind/port-tiff-android": "workspace:^",
-        "@crossbind/port-webp-android": "workspace:^",
-        "@crossbind/port-zlib-android": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-android": "workspace:^",
+        "@crossbind/extension-expat-android": "workspace:^",
+        "@crossbind/extension-geos-android": "workspace:^",
+        "@crossbind/extension-geotiff-android": "workspace:^",
+        "@crossbind/extension-iconv-android": "workspace:^",
+        "@crossbind/extension-jpegturbo-android": "workspace:^",
+        "@crossbind/extension-zstd-android": "workspace:^",
+        "@crossbind/extension-lerc-android": "workspace:^",
+        "@crossbind/extension-proj-android": "workspace:^",
+        "@crossbind/extension-spatialite-android": "workspace:^",
+        "@crossbind/extension-sqlite3-android": "workspace:^",
+        "@crossbind/extension-tiff-android": "workspace:^",
+        "@crossbind/extension-webp-android": "workspace:^",
+        "@crossbind/extension-zlib-android": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

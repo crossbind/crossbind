@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-linux",
+    "name": "@crossbind/extension-gdal-linux",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "Linux build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "Linux build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "node",
         "node-api"
@@ -26,21 +26,21 @@
         "prepublishOnly": "crossbind build -p linux"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-linux": "workspace:^",
-        "@crossbind/port-expat-linux": "workspace:^",
-        "@crossbind/port-geos-linux": "workspace:^",
-        "@crossbind/port-geotiff-linux": "workspace:^",
-        "@crossbind/port-iconv-linux": "workspace:^",
-        "@crossbind/port-jpegturbo-linux": "workspace:^",
-        "@crossbind/port-zstd-linux": "workspace:^",
-        "@crossbind/port-lerc-linux": "workspace:^",
-        "@crossbind/port-proj-linux": "workspace:^",
-        "@crossbind/port-spatialite-linux": "workspace:^",
-        "@crossbind/port-sqlite3-linux": "workspace:^",
-        "@crossbind/port-tiff-linux": "workspace:^",
-        "@crossbind/port-webp-linux": "workspace:^",
-        "@crossbind/port-zlib-linux": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-linux": "workspace:^",
+        "@crossbind/extension-expat-linux": "workspace:^",
+        "@crossbind/extension-geos-linux": "workspace:^",
+        "@crossbind/extension-geotiff-linux": "workspace:^",
+        "@crossbind/extension-iconv-linux": "workspace:^",
+        "@crossbind/extension-jpegturbo-linux": "workspace:^",
+        "@crossbind/extension-zstd-linux": "workspace:^",
+        "@crossbind/extension-lerc-linux": "workspace:^",
+        "@crossbind/extension-proj-linux": "workspace:^",
+        "@crossbind/extension-spatialite-linux": "workspace:^",
+        "@crossbind/extension-sqlite3-linux": "workspace:^",
+        "@crossbind/extension-tiff-linux": "workspace:^",
+        "@crossbind/extension-webp-linux": "workspace:^",
+        "@crossbind/extension-zlib-linux": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

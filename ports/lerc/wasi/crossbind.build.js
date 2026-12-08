@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-lerc/build.mjs';
+export { default } from '@crossbind/extension-lerc/build.mjs';

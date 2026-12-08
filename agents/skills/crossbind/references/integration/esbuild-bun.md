@@ -22,7 +22,7 @@ Add `crossbind()` to the build's `plugins` so:
 
 | File | Role |
 |------|------|
-| `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
+| `package.json` | + `crossbind` (devDependency), optional `@crossbind/extension-<name>` |
 | `build.mjs`, or the project's build script | `crossbind()` in `plugins` |
 | `crossbind.config.js` *(new at root)* | Project-level crossbind config |
 | `src/native/` *(only if the user wraps own C++)* | `.h` + `.cpp` source |

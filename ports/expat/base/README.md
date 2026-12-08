@@ -1,8 +1,8 @@
-# @crossbind/port-expat
+# @crossbind/extension-expat
 **The Expat XML parser library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-expat">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-expat/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-expat">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-expat/beta?style=for-the-badge" />
 </a>
 <a href="https://github.com/libexpat/libexpat">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-expat%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=Expat" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-expat`](https://github.com/crossbi
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-expat@beta
+npx crossbind add @crossbind/extension-expat@beta
 ```
 
 ```diff
-+import expat from '@crossbind/port-expat/crossbind.extension.js';
++import expat from '@crossbind/extension-expat/crossbind.extension.js';
 
 export default {
 +    extensions: [expat()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-expat-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-expat@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-expat-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-expat@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one turns XML into plain objects with Expat's element and character data handlers, and reports errors with their line and column. Put it in your project's native folder (`src/native/` by default):
@@ -193,16 +193,16 @@ Setup for every platform: [crossbind.dev/extensions/expat](https://crossbind.dev
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-expat-wasm`](https://www.npmjs.com/package/@crossbind/port-expat-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-expat-android`](https://www.npmjs.com/package/@crossbind/port-expat-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-expat-ios`](https://www.npmjs.com/package/@crossbind/port-expat-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-expat-darwin`](https://www.npmjs.com/package/@crossbind/port-expat-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-expat-linux`](https://www.npmjs.com/package/@crossbind/port-expat-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-expat-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-expat-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-expat-win32`](https://www.npmjs.com/package/@crossbind/port-expat-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-expat-wasi`](https://www.npmjs.com/package/@crossbind/port-expat-wasi): `wasm32-wasip3`; single-threaded.
-- **WASI command**, [`@crossbind/port-expat-standalone-wasi`](https://www.npmjs.com/package/@crossbind/port-expat-standalone-wasi): the upstream `xmlwf` well-formedness checker as an `xmlwf-wasi` command (wasmtime 47+).
-- **Node.js, ready-made**, [`@crossbind/port-expat-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-expat-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-expat-wasm`](https://www.npmjs.com/package/@crossbind/extension-expat-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-expat-android`](https://www.npmjs.com/package/@crossbind/extension-expat-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-expat-ios`](https://www.npmjs.com/package/@crossbind/extension-expat-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-expat-darwin`](https://www.npmjs.com/package/@crossbind/extension-expat-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-expat-linux`](https://www.npmjs.com/package/@crossbind/extension-expat-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-expat-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-expat-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-expat-win32`](https://www.npmjs.com/package/@crossbind/extension-expat-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-expat-wasi`](https://www.npmjs.com/package/@crossbind/extension-expat-wasi): `wasm32-wasip3`; single-threaded.
+- **WASI command**, [`@crossbind/extension-expat-standalone-wasi`](https://www.npmjs.com/package/@crossbind/extension-expat-standalone-wasi): the upstream `xmlwf` well-formedness checker as an `xmlwf-wasi` command (wasmtime 47+).
+- **Node.js, ready-made**, [`@crossbind/extension-expat-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-expat-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled Expat library, which is distributed under the [MIT License](https://github.com/libexpat/libexpat/blob/master/COPYING).

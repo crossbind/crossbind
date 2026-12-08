@@ -1,13 +1,13 @@
 // The guide's "Executables" page (src/guide/pages/executables.js) in Indonesian, keyed by its English.
 export default {
     Executables: 'Program native',
-    'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.':
-        'Program native, perintah WASI, alat baris perintah siap pakai, dan arsip port di build Anda sendiri.',
-    "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
-        'Untuk program tanpa host JavaScript, crossbind menautkan `main()` Anda beserta port yang digunakannya menjadi program native untuk macOS, Linux, dan Windows, atau perintah WASI untuk wasmtime. Anda juga dapat menjalankan alat baris perintah dari {count} port langsung dari npm, atau menautkan arsip port ke build Anda sendiri.',
+    'Native executables, WASI commands, prebuilt command-line tools, and library archives in your own build.':
+        'Program native, perintah WASI, alat baris perintah siap pakai, dan arsip pustaka di build Anda sendiri.',
+    "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
+        'Untuk program tanpa host JavaScript, crossbind menautkan `main()` Anda beserta pustaka yang digunakannya menjadi program native untuk macOS, Linux, dan Windows, atau perintah WASI untuk wasmtime. Anda juga dapat menjalankan alat baris perintah dari {count} pustaka langsung dari npm, atau menautkan arsip pustaka ke build Anda sendiri.',
     'Native executables': 'Program native',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
-        '`-e native` menautkan `main(int, char**)` di `src/native` menjadi file yang dapat dieksekusi. Port ikut melalui paket desktop-nya, yang diinstal `crossbind add -p` untuk platform yang Anda build:',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` menautkan `main(int, char**)` di `src/native` menjadi file yang dapat dieksekusi. Pustaka ikut melalui paket desktop-nya, yang diinstal `crossbind add -p` untuk platform yang Anda build:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         'Menghasilkan `dist/<name>.linux-<arch>`. Berjalan di glibc 2.28 atau yang lebih baru dan hanya memerlukan libc, libm, libdl, libpthread, dan libgcc_s.',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -18,17 +18,17 @@ export default {
         'Menghasilkan `dist/<name>.win32-<arch>.exe`, dengan runtime C++ yang ditautkan ke dalamnya. Berjalan di Windows 10 atau yang lebih baru.',
     "`<arch>` is `arm64` or `x64`; a debug build adds `.debug` before the extension. `-p host` builds this machine's platform for both; `-p linux,linuxmusl,darwin,win32` builds all four. Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools.":
         '`<arch>` adalah `arm64` atau `x64`; build debug menambahkan `.debug` sebelum ekstensi file. `-p host` membangun platform mesin ini untuk keduanya; `-p linux,linuxmusl,darwin,win32` membangun keempatnya. Program Linux dan Windows dibangun di Docker, sedangkan program macOS hanya di Mac dengan alat baris perintah Xcode.',
-    "Your own archive links whole; a port's archive keeps only what `main` reaches.":
-        'Arsip Anda sendiri ditautkan seluruhnya; dari arsip port, hanya bagian yang dijangkau `main` yang disertakan.',
-    "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
-        'Data port, seperti `GDAL_DATA` dan `proj.db`, disalin ke `dist/data`, tetapi tidak ada yang mengarahkan program ke data tersebut: atur `GDAL_DATA` dan `PROJ_DATA` sebelum menjalankannya.',
+    "Your own archive links whole; a library's archive keeps only what `main` reaches.":
+        'Arsip Anda sendiri ditautkan seluruhnya; dari arsip pustaka, hanya bagian yang dijangkau `main` yang disertakan.',
+    "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
+        'Data pustaka, seperti `GDAL_DATA` dan `proj.db`, disalin ke `dist/data`, tetapi tidak ada yang mengarahkan program ke data tersebut: atur `GDAL_DATA` dan `PROJ_DATA` sebelum menjalankannya.',
     '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
         '`-e node,native` membuat addon dan program native dari arsip yang sama. Paket Rust (`rust({ crate })`) tidak menghasilkan program native.',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         'Program juga membawa kode toolchain: runtime C++ milik LLVM di Linux dan Windows, sebagian runtime mingw-w64 di Windows, dan pustaka (library) C milik musl di build musl. `npx crossbind licenses --platform <platform> -e native --notices` menulis pemberitahuan untuk kode tersebut bersama pemberitahuan milik paket.',
     'WASI commands': 'Perintah WASI',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` mem-build jenis program yang sama menjadi perintah `wasm32-wasip3`, tanpa JavaScript. Program ini berjalan di runtime WASI 0.3 dengan exception Wasm 3.0, seperti wasmtime 47 atau yang lebih baru. Port ditautkan dari paket `-wasi`-nya, yang diinstal `crossbind add -p wasi`; paket `-wasm` tidak ditautkan di sini.',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Libraries link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` mem-build jenis program yang sama menjadi perintah `wasm32-wasip3`, tanpa JavaScript. Program ini berjalan di runtime WASI 0.3 dengan exception Wasm 3.0, seperti wasmtime 47 atau yang lebih baru. Pustaka ditautkan dari paket `-wasi`-nya, yang diinstal `crossbind add -p wasi`; paket `-wasm` tidak ditautkan di sini.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Perintah tersebut beserta folder `data/` milik dependensinya ditempatkan di `paths.output`. Program hanya melihat folder yang Anda buka terlebih dahulu (preopen) dengan `--dir` dan variabel yang Anda teruskan dengan `--env`; soket berfungsi setelah diizinkan dengan `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [Halaman PROJ](/extensions/proj/#wasi-program) memuat program lengkapnya, dan setiap halaman pustaka diakhiri dengan program serupa.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
@@ -40,8 +40,8 @@ export default {
     'Prebuilt tools on npm': 'Alat siap pakai di npm',
     'Where an upstream project ships command-line tools, a `-standalone-wasi` package carries them prebuilt for `wasm32-wasip3`. Nothing compiles; wasmtime 47 or newer has to be on `PATH`:':
         'Jika proyek upstream merilis alat baris perintah, paket `-standalone-wasi` membawa alat tersebut dalam bentuk siap pakai untuk `wasm32-wasip3`. Tidak ada yang dikompilasi; wasmtime 47 atau yang lebih baru harus ada di `PATH`:',
-    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
-        'Setiap alat diinstal sebagai `<tool>-wasi`, sehingga tidak pernah membayangi alat native. Alat hanya melihat folder saat ini, jadi jalur harus berada di dalamnya. Data yang diperlukan paket (seperti data GDAL dan PROJ serta bundel CA OpenSSL) dan akses jaringan sudah disiapkan. Untuk menjalankan alat tanpa menginstalnya: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
+    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
+        'Setiap alat diinstal sebagai `<tool>-wasi`, sehingga tidak pernah membayangi alat native. Alat hanya melihat folder saat ini, jadi jalur harus berada di dalamnya. Data yang diperlukan paket (seperti data GDAL dan PROJ serta bundel CA OpenSSL) dan akses jaringan sudah disiapkan. Untuk menjalankan alat tanpa menginstalnya: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
     Library: 'Pustaka',
     Package: 'Paket',
     Commands: 'Perintah',
@@ -50,8 +50,8 @@ export default {
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         'Bidang `license` npm milik paket mencakup semua yang ditautkan ke dalamnya, dan paket menyertakan teks lisensi, SBOM, serta catatan asal-usul (provenance) dari build paket tersebut.',
     'Prebuilt archives in your own build': 'Arsip siap pakai di build Anda sendiri',
-    'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
-        'Setiap paket desktop, `@crossbind/port-<name>-<platform>` untuk `darwin`, `linux`, `linuxmusl`, dan `win32`, menyertakan satu pohon instalasi per arsitektur yang dapat ditautkan oleh build C atau C++ Anda sendiri:',
+    'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
+        'Setiap paket desktop, `@crossbind/extension-<name>-<platform>` untuk `darwin`, `linux`, `linuxmusl`, dan `win32`, menyertakan satu pohon instalasi per arsitektur yang dapat ditautkan oleh build C atau C++ Anda sendiri:',
     Platform: 'Platform',
     'Built with': 'Dibangun dengan',
     'Runs on': 'Berjalan di',

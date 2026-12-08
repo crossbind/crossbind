@@ -20,7 +20,7 @@ Add `crossbind()` to an Rsbuild config so:
 
 | File | Role |
 |------|------|
-| `package.json` | + `crossbind` (devDependency), optional `@crossbind/port-<name>` |
+| `package.json` | + `crossbind` (devDependency), optional `@crossbind/extension-<name>` |
 | `rsbuild.config.{js,mjs,ts}` | `crossbind()` in `plugins` |
 | `crossbind.config.js` *(new at root)* | Project-level crossbind config |
 | `src/native/` *(only if the user wraps own C++)* | `.h` + `.cpp` source |
@@ -29,7 +29,7 @@ Add `crossbind()` to an Rsbuild config so:
 
 ```bash
 pnpm add -D crossbind@beta
-pnpm add @crossbind/port-<name>@beta     # optional
+pnpm add @crossbind/extension-<name>@beta     # optional
 
 pnpm rsbuild dev
 pnpm rsbuild build && pnpm rsbuild preview

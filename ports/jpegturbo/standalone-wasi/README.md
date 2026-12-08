@@ -1,27 +1,27 @@
-# @crossbind/port-jpegturbo-standalone-wasi
+# @crossbind/extension-jpegturbo-standalone-wasi
 
-The upstream **libjpeg-turbo tools** (`cjpeg`, `djpeg`, `jpegtran`), built by libjpeg-turbo's own build system, shipped as **WASI command components** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/port-jpegturbo-wasi`](https://www.npmjs.com/package/@crossbind/port-jpegturbo-wasi) when you build your own tool, install this package when you just want to run the tools.
+The upstream **libjpeg-turbo tools** (`cjpeg`, `djpeg`, `jpegtran`), built by libjpeg-turbo's own build system, shipped as **WASI command components** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/extension-jpegturbo-wasi`](https://www.npmjs.com/package/@crossbind/extension-jpegturbo-wasi) when you build your own tool, install this package when you just want to run the tools.
 
 ## Run
 
 No compiler, no build step - every tool installs as a `<tool>-wasi` command (generated shims that run wasmtime with the right flags, so relative paths just work):
 
 ```bash
-npm i -g @crossbind/port-jpegturbo-standalone-wasi@beta
+npm i -g @crossbind/extension-jpegturbo-standalone-wasi@beta
 
 cjpeg-wasi -quality 90 -outfile out.jpg in.ppm
 jpegtran-wasi -rotate 90 -outfile rot.jpg out.jpg
 djpeg-wasi -ppm -outfile back.ppm rot.jpg
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-jpegturbo-standalone-wasi@beta cjpeg-wasi ...`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
+One-off use without installing globally: `npx -p @crossbind/extension-jpegturbo-standalone-wasi@beta cjpeg-wasi ...`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
 
 ### Calling wasmtime yourself
 
 Full control over preopens, permissions and env:
 
 ```bash
-npm i @crossbind/port-jpegturbo-standalone-wasi@beta
+npm i @crossbind/extension-jpegturbo-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release

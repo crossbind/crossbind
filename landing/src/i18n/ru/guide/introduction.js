@@ -14,10 +14,10 @@ export default {
     'Rust works the same way: import a `.rs` file of the app, or a crates.io crate with `cargo:`. See [Rust](/guide/rust/).':
         'Rust работает так же: импортируйте файл `.rs` приложения или крейт с crates.io через `cargo:`. См. [Rust](/guide/rust/).',
     'Libraries you do not have to build': 'Библиотеки, которые не нужно собирать',
-    '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
-        '16 библиотек C и C++ поставляются готовыми как `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ и другие, собранные из исходников оригинальных проектов закреплённых версий. Установите вариант для своей платформы и импортируйте его заголовочный файл; компилируются только ваш собственный код, биндинги и финальная линковка.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Один `initNative()` охватывает все импортируемые заголовочные файлы. Подробнее\u00a0— в разделе [Порты crossbind](/guide/libraries/); все библиотеки перечислены в разделе [Библиотеки](/extensions/#libraries).',
+    '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
+        '16 библиотек C и C++ поставляются готовыми как `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ и другие, собранные из исходников оригинальных проектов закреплённых версий. Установите вариант для своей платформы и импортируйте его заголовочный файл; компилируются только ваш собственный код, биндинги и финальная линковка.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Один `initNative()` охватывает все импортируемые заголовочные файлы. Подробнее\u00a0— в разделе [Готовые библиотеки](/guide/libraries/); все библиотеки перечислены в разделе [Библиотеки](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Тот же импорт достаёт до двух реестров: крейт Rust с [crates.io](/guide/crates-io/) через `cargo:` и пакет C или C++ из [ConanCenter](/guide/conan/) через `conan:`.',
     'Where the output runs': 'Где работает результат',
@@ -62,14 +62,14 @@ export default {
         '**Распространение с учётом целевой платформы.** Одно семейство пакетов несёт варианты для WebAssembly, iOS, Android, десктопа и WASI, и каждая сборка берёт только вариант для своей платформы.',
     '**Native dependency resolution.** Packages declare their native dependencies, so they are built and linked in the right order.':
         '**Разрешение нативных зависимостей.** Пакеты объявляют свои нативные зависимости, поэтому собираются и линкуются в правильном порядке.',
-    '**A reproducible package contract.** Port recipes pin upstream versions, source hashes and licenses.':
-        '**Воспроизводимый контракт пакета.** Рецепты портов закрепляют версии оригинальных проектов, хеши исходников и лицензии.',
+    '**A reproducible package contract.** Library recipes pin upstream versions, source hashes and licenses.':
+        '**Воспроизводимый контракт пакета.** Рецепты библиотек закрепляют версии оригинальных проектов, хеши исходников и лицензии.',
     '**No hand-written binding glue.** Functions, classes, enums, containers and standard-library types bind from the header you already have.':
         '**Никакого написанного вручную связующего кода.** Функции, классы, перечисления, контейнеры и типы стандартной библиотеки становятся доступны в JavaScript по уже имеющемуся заголовочному файлу.',
     '**C++ and Rust.** Import your own sources, a `cargo:` crate or a native package the same way.':
         '**C++ и Rust.** Импортируйте собственные исходники, крейт через `cargo:` или нативный пакет одинаково.',
-    '**First-party integrations and ports.** Bundler plugins rebuild only what changed, and prebuilt ports bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
-        '**Собственные интеграции и порты.** Плагины бандлеров пересобирают только изменённое, а готовые порты приносят GDAL, SQLite, OpenSSL, GEOS, PROJ и другие.',
+    '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
+        '**Собственные интеграции и библиотеки.** Плагины бандлеров пересобирают только изменённое, а готовые библиотеки приносят GDAL, SQLite, OpenSSL, GEOS, PROJ и другие.',
     'Limits worth knowing': 'Ограничения, которые стоит знать',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'OPFS в браузере требует `useWorker: true`: браузеры дают синхронный доступ к файлам только в worker.',

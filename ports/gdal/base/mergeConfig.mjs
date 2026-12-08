@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'gdal',
-        alias: { package: '@crossbind/port-gdal' },
+        alias: { package: '@crossbind/extension-gdal' },
     },
     export: {
         type: 'cmake',

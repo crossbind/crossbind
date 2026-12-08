@@ -1,4 +1,4 @@
-import base from '@crossbind/port-geotiff/build.mjs';
+import base from '@crossbind/extension-geotiff/build.mjs';
 
 export default {
     ...base,

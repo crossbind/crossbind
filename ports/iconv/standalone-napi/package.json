@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-iconv-standalone-napi",
+    "name": "@crossbind/extension-iconv-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.19.1",
     "homepage": "https://crossbind.dev/extensions/iconv/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-iconv-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-iconv-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-iconv-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-iconv-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-iconv-darwin": "workspace:^",
-        "@crossbind/port-iconv-linux": "workspace:^",
-        "@crossbind/port-iconv-linuxmusl": "workspace:^",
-        "@crossbind/port-iconv-win32": "workspace:^",
-        "@crossbind/port-iconv": "workspace:^",
+        "@crossbind/extension-iconv-darwin": "workspace:^",
+        "@crossbind/extension-iconv-linux": "workspace:^",
+        "@crossbind/extension-iconv-linuxmusl": "workspace:^",
+        "@crossbind/extension-iconv-win32": "workspace:^",
+        "@crossbind/extension-iconv": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -54,7 +54,7 @@
         "charset",
         "encoding",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

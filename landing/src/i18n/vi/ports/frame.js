@@ -80,7 +80,7 @@ export default {
     '{summary}. Prebuilt for {targets}.': '{summary}. Build sẵn cho {targets}.',
     'no published target yet': 'chưa có target nào được phát hành',
     '{summary}.': '{summary}.',
-    'Port recipe': 'Recipe của port',
+    'Build recipe': 'Recipe build',
     'Upstream source': 'Mã nguồn gốc',
     'Web and Node.js': 'Web và Node.js',
     'WASI library': 'Thư viện WASI',

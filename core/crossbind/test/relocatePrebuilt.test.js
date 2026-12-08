@@ -185,7 +185,7 @@ describe('relocatePrebuilt', () => {
     });
 
     test('reduces dependency archive paths in CMake files to library names', () => {
-        const hostSsl = upath.join(work, 'node_modules/@crossbind/port-openssl-linux/dist/prebuilt', TARGET, 'lib/libssl.a');
+        const hostSsl = upath.join(work, 'node_modules/@crossbind/extension-openssl-linux/dist/prebuilt', TARGET, 'lib/libssl.a');
         put('lib/cmake/CURL/CURLConfig.cmake', `set(CURL_LIBRARIES_PRIVATE "${OPENSSL_LIB}/libssl.a;${OPENSSL_LIB}/libcrypto.a;dl;${hostSsl}")\n`);
 
         relocate();

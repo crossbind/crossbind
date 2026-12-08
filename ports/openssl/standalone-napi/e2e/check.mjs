@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import {
     initNative, OpenSSL_version, OPENSSL_VERSION, AllSymbols, OPENSSL_VERSION_STR, EVP_Digest, EVP_sha256, HMAC,
     RAND_bytes,
-} from '@crossbind/port-openssl-standalone-napi';
+} from '@crossbind/extension-openssl-standalone-napi';
 
 await initNative();
 
@@ -33,5 +33,5 @@ assert.equal(RAND_bytes(allocBuffer(16), 16), 1);
 
 assert.equal(OPENSSL_VERSION_STR, process.env.NATIVE_VERSION);
 assert.ok(OpenSSL_version(OPENSSL_VERSION).startsWith(`OpenSSL ${process.env.NATIVE_VERSION} `));
-assert.equal(createRequire(import.meta.url)('@crossbind/port-openssl-standalone-napi').EVP_Digest, EVP_Digest);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-openssl-standalone-napi').EVP_Digest, EVP_Digest);
 console.log(`ok: ${OpenSSL_version(OPENSSL_VERSION)} on ${process.platform}-${process.arch}`);

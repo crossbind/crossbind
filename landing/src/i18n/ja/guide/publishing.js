@@ -1,13 +1,13 @@
 // The guide's "Publishing packages" page (src/guide/pages/publishing.js) in Japanese, keyed by its English.
 export default {
     'Publishing packages': 'パッケージの公開',
-    'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.':
-        '独自の C、C++、Rust を、ポートと同じ方法で、すべてのプラットフォーム向けのビルド済みパッケージとして npm でリリースします。',
-    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.':
-        'crossbind パッケージとは、アプリが `crossbind.extension.js` のエクスポートする関数を通じて `extensions` に登録する npm パッケージです。プラットフォームごとに 1 回ビルドしてライブラリを公開すれば、アプリはあなたのコードをコンパイルせずにそれらをリンクします。`@crossbind/port-*` パッケージはすべてこの方法で作られています。',
+    "Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way crossbind's libraries are built.":
+        '独自の C、C++、Rust を、crossbind のライブラリと同じ方法で、すべてのプラットフォーム向けのビルド済みパッケージとして npm でリリースします。',
+    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/extension-<name>` package is made this way.':
+        'crossbind パッケージとは、アプリが `crossbind.extension.js` のエクスポートする関数を通じて `extensions` に登録する npm パッケージです。プラットフォームごとに 1 回ビルドしてライブラリを公開すれば、アプリはあなたのコードをコンパイルせずにそれらをリンクします。`@crossbind/extension-<name>` パッケージはすべてこの方法で作られています。',
     'Package types': 'パッケージの種類',
-    'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. The ports are prebuilt, and so is what the rest of this page builds.':
-        '既定の種類です。プラットフォームごとのコンパイル済みライブラリが `dist/prebuilt/` に入るので、アプリはパッケージのコードを何もコンパイルしません。ポートはビルド済みで、このページの残りの部分でビルドするものもビルド済みです。',
+    "The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. crossbind's libraries are prebuilt, and so is what the rest of this page builds.":
+        '既定の種類です。プラットフォームごとのコンパイル済みライブラリが `dist/prebuilt/` に入るので、アプリはパッケージのコードを何もコンパイルしません。crossbind のライブラリはビルド済みで、このページの残りの部分でビルドするものもビルド済みです。',
     "Your headers and sources, compiled in the app's own build.": 'ヘッダーファイルとソース。アプリ自身のビルドでコンパイルされます。',
     "Your own `CMakeLists.txt`, with `paths.output: '.'`: the app adds it with `add_subdirectory` and builds it. Name the library target after the `CROSSBIND_LIB_NAME` the app's build passes in, since only that target's `PUBLIC` include directories reach the app.":
         "`paths.output: '.'` を指定した独自の `CMakeLists.txt`：アプリが `add_subdirectory` でそれを追加してビルドします。ライブラリのターゲットには、アプリのビルドが渡す `CROSSBIND_LIB_NAME` の名前を付けてください。アプリに届くのは、そのターゲットの `PUBLIC` のインクルードディレクトリだけだからです。",
@@ -31,15 +31,15 @@ export default {
         '各ターゲットには `<platform>-<arch>-<runtime>-<buildType>` という名前のフォルダーができます：',
     "`dist/prebuilt/CMakeLists.txt` is how an app's build finds your libraries, and an import path after your package name resolves in the target's `include/`. An iOS build also writes `<libName>.xcframework` at the package root, and a `.podspec` beside it when the package has none.":
         'アプリのビルドは `dist/prebuilt/CMakeLists.txt` でライブラリを見つけ、パッケージ名に続くインポートパスはターゲットの `include/` で解決されます。iOS のビルドは、パッケージのルートに `<libName>.xcframework` も書き出し、パッケージに `.podspec` がなければその隣に書き出します。',
-    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the ports' `.npmignore` does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
-        '`dist/`、xcframework、podspec を公開し、ポートの `.npmignore` と同じように `.crossbind/` は除外します。ビルドを実行する `prepublishOnly` スクリプトがあれば、`npm publish` が古いライブラリをリリースすることはありません。',
+    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the `.npmignore` of crossbind's libraries does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
+        '`dist/`、xcframework、podspec を公開し、crossbind のライブラリの `.npmignore` と同じように `.crossbind/` は除外します。ビルドを実行する `prepublishOnly` スクリプトがあれば、`npm publish` が古いライブラリをリリースすることはありません。',
     'One package, or a family': '1 つのパッケージか、ファミリか',
-    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, `@crossbind/port-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
-        '[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) のように 1 つのパッケージにすべてのプラットフォームを入れることもできますが、その場合すべてのアプリがすべてをダウンロードします。ポートは代わりに各ライブラリをファミリーに分けます：共有のレシピと設定、そしてアプリが登録する `crossbind.extension.js` を持つメタパッケージ `@crossbind/port-zlib` があり、その `library.platforms` がプラットフォームごとに 1 つのパッケージ（`-wasm`、`-android`、`-ios`、`-darwin`、`-linux`、`-linuxmusl`、`-win32`、`-wasi`）を挙げます。各パッケージはメタパッケージに依存し、それぞれの `crossbind build -p <platform>` でビルドされます。',
-    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
-        '`general.alias` は、アプリから見てバリアントを 1 つのライブラリにします。各バリアントはそこにメタパッケージ名を書くので、`@crossbind/port-zlib/zlib.h` はターゲットがリンクするバリアントに解決されます。zlib の wasm バリアントの設定は、要するに次のとおりです：',
-    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.":
-        "zlib は共有の部分をメタパッケージの `mergeConfig.mjs` に一度だけ書き、各バリアントの設定がそれを呼び出します。各バリアントの `crossbind.build.js` は、レシピを再エクスポートする 1 行 `export { default } from '@crossbind/port-zlib/build.mjs';` です。",
+    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. crossbind splits each of its libraries into a family instead: a meta package, `@crossbind/extension-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
+        '[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) のように 1 つのパッケージにすべてのプラットフォームを入れることもできますが、その場合すべてのアプリがすべてをダウンロードします。crossbind は代わりに各ライブラリをファミリーに分けます：共有のレシピと設定、そしてアプリが登録する `crossbind.extension.js` を持つメタパッケージ `@crossbind/extension-zlib` があり、その `library.platforms` がプラットフォームごとに 1 つのパッケージ（`-wasm`、`-android`、`-ios`、`-darwin`、`-linux`、`-linuxmusl`、`-win32`、`-wasi`）を挙げます。各パッケージはメタパッケージに依存し、それぞれの `crossbind build -p <platform>` でビルドされます。',
+    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/extension-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
+        '`general.alias` は、アプリから見てバリアントを 1 つのライブラリにします。各バリアントはそこにメタパッケージ名を書くので、`@crossbind/extension-zlib/zlib.h` はターゲットがリンクするバリアントに解決されます。zlib の wasm バリアントの設定は、要するに次のとおりです：',
+    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/extension-zlib/build.mjs';`, re-exporting the recipe.":
+        "zlib は共有の部分をメタパッケージの `mergeConfig.mjs` に一度だけ書き、各バリアントの設定がそれを呼び出します。各バリアントの `crossbind.build.js` は、レシピを再エクスポートする 1 行 `export { default } from '@crossbind/extension-zlib/build.mjs';` です。",
     "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).":
         'メタパッケージの `crossbind.extension.js` は、SWIG が zlib のヘッダーファイルを読むのに必要なものと一緒に cpp を持ち込みます：アプリがまるごと公開する公開ヘッダーファイルと、ヘッダーファイルが自己完結していないライブラリなら、それぞれが先に必要とするヘッダーファイル。これらは zlib 自身のヘッダーファイルにだけ適用されます（[C・C++ ヘッダーファイル](/guide/configuration/#cpp)）。',
     'Wrapping an upstream project': 'アップストリームのプロジェクトをラップする',
@@ -74,8 +74,8 @@ export default {
     "Apps import the package by name, as in `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`, with types mapped as on the [Rust](/guide/rust/#mapping) page. An app that finds no prebuilt for its target, or one built against another embind-rs, builds it first, with the toolchain any Rust build needs ([Rust](/guide/rust/#setup)).":
         "アプリは、`import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'` のように名前でパッケージをインポートし、型は [Rust](/guide/rust/#mapping) のページのとおりに対応付けられます。ターゲット向けのビルド済みのものがないアプリや、別の embind-rs でビルドされたものしかないアプリは、Rust のビルドに必要なツールチェーンを使って、先にそれをビルドします（[Rust](/guide/rust/#setup)）。",
     Licenses: 'ライセンス',
-    'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as the ports do:':
-        'パッケージを含めてリリースするアプリは、そのライセンスと、リンクするすべてのもののライセンスを負うので、ポートと同じように、それを確認できるようにしてください：',
+    "An app that ships your package takes on its license and those of everything linked in, so make that checkable, as crossbind's libraries do:":
+        'パッケージを含めてリリースするアプリは、そのライセンスと、リンクするすべてのもののライセンスを負うので、crossbind のライブラリと同じように、それを確認できるようにしてください：',
     'Pin the upstream source with `sha256` in the recipe. A mismatch refuses the build; without a pin the download is not checked.':
         'レシピの `sha256` でアップストリームのソースを固定します。一致しなければビルドは拒否され、固定しなければダウンロードは確認されません。',
     "Ship the upstream license text as `LICENSE` in every package that carries binaries, and set the npm `license` field to the wrapped library's license as an SPDX expression.":

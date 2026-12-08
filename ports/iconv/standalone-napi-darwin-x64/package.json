@@ -1,11 +1,11 @@
 {
-    "name": "@crossbind/port-iconv-standalone-napi-darwin-x64",
+    "name": "@crossbind/extension-iconv-standalone-napi-darwin-x64",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.19.1",
     "homepage": "https://crossbind.dev/extensions/iconv/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(MIT OR NCSA) AND LGPL-2.1-or-later AND MIT",
-    "description": "macOS x64 addon of @crossbind/port-iconv-standalone-napi, which npm installs on a matching machine.",
+    "description": "macOS x64 addon of @crossbind/extension-iconv-standalone-napi, which npm installs on a matching machine.",
     "os": [
         "darwin"
     ],
@@ -24,9 +24,9 @@
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-iconv-darwin": "workspace:^",
-        "@crossbind/port-iconv-linux": "workspace:^",
-        "@crossbind/port-iconv-linuxmusl": "workspace:^",
-        "@crossbind/port-iconv-win32": "workspace:^"
+        "@crossbind/extension-iconv-darwin": "workspace:^",
+        "@crossbind/extension-iconv-linux": "workspace:^",
+        "@crossbind/extension-iconv-linuxmusl": "workspace:^",
+        "@crossbind/extension-iconv-win32": "workspace:^"
     }
 }

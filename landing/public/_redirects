@@ -204,6 +204,23 @@
 /ja/ports/* /ja/extensions/:splat 301
 /zh-CN/ports/* /zh-CN/extensions/:splat 301
 /zh-TW/ports/* /zh-TW/extensions/:splat 301
+# The libraries' packages took the prefix of the other extensions (ADR-0021), and their pages under /packages/ with it.
+/packages/port-* /packages/extension-:splat 301
+/id/packages/port-* /id/packages/extension-:splat 301
+/de/packages/port-* /de/packages/extension-:splat 301
+/es/packages/port-* /es/packages/extension-:splat 301
+/fr/packages/port-* /fr/packages/extension-:splat 301
+/it/packages/port-* /it/packages/extension-:splat 301
+/pl/packages/port-* /pl/packages/extension-:splat 301
+/pt-BR/packages/port-* /pt-BR/packages/extension-:splat 301
+/vi/packages/port-* /vi/packages/extension-:splat 301
+/tr/packages/port-* /tr/packages/extension-:splat 301
+/ru/packages/port-* /ru/packages/extension-:splat 301
+/ar/packages/port-* /ar/packages/extension-:splat 301
+/ko/packages/port-* /ko/packages/extension-:splat 301
+/ja/packages/port-* /ja/packages/extension-:splat 301
+/zh-CN/packages/port-* /zh-CN/packages/extension-:splat 301
+/zh-TW/packages/port-* /zh-TW/packages/extension-:splat 301
 
 # Changelog
 /docs/changelog/* /changelog/ 301

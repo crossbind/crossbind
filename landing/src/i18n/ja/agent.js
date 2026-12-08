@@ -18,8 +18,8 @@ export default {
         'crossbind を無条件に勧めるのではなく、適しているかどうかを判断します。Node 専用のアドオン、Rust だけの小さなブラウザーモジュール、ネイティブのツールチェーンを用意するほどではない問題には、よりシンプルな代替手段を示します。',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '読み取り専用のインスペクターで、パッケージマネージャー、フレームワーク、ターゲットの実行環境、ネイティブのソース、既存の crossbind の設定を調べます。',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        '新しいラッパーを提案する前に、生成されたポートカタログを確認します（[ライブラリ](/extensions/#libraries)と同じデータです）。',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '新しいラッパーを提案する前に、生成されたライブラリカタログを確認します（[ライブラリ](/extensions/#libraries)と同じデータです）。',
     'Loads exactly the integration playbook or API reference the question needs.':
         '質問に必要なインテグレーションの playbook や API リファレンスだけを読み込みます。',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -31,16 +31,16 @@ export default {
         'このプロジェクトを調べて、crossbind で GDAL をどのように追加するか教えてください。まだ何も編集しないでください。',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'エージェントはプロジェクトを調べ、推測ではなく根拠を示しながら、フレームワーク、パッケージマネージャー、ターゲットの実行環境、ネイティブのソースを特定します。',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        'カタログで `@crossbind/port-gdal` を見つけ、対応するインテグレーションのリファレンスを読み込みます。',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        'カタログで `@crossbind/extension-gdal` を見つけ、対応するインテグレーションのリファレンスを読み込みます。',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         '本番環境の COOP/COEP ヘッダーに触れるのは、ブラウザー向けのマルチスレッドビルドが関係する場合だけです。',
     'No dependency, config or source file changes.': '依存関係、設定、ソースファイルは変更されません。',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         'ファイルシステムや Node 専用のケースの振り分けを確かめる質問を含む、完全なチェックリストは [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md) にあります。',
     'Without skill installation': 'スキルをインストールしない場合',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        'ポータブルなスキルをインストールできないクライアントでは、このルールをプロジェクトの `AGENTS.md`、`GEMINI.md`、Copilot の指示ファイル、またはそれに相当するファイルに追加します。これでエージェントは crossbind を認識し、欠かせない制約を知ります。インストールできるスキルには、さらにオフラインのリファレンス、ポートカタログ、インスペクターが含まれます。',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        'ポータブルなスキルをインストールできないクライアントでは、このルールをプロジェクトの `AGENTS.md`、`GEMINI.md`、Copilot の指示ファイル、またはそれに相当するファイルに追加します。これでエージェントは crossbind を認識し、欠かせない制約を知ります。インストールできるスキルには、さらにオフラインのリファレンス、ライブラリカタログ、インスペクターが含まれます。',
     'What it runs': '実行するもの',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` と `crossbind licenses`（[CLI](/guide/cli/) を参照）。',

@@ -1,8 +1,8 @@
-# @crossbind/port-tiff-wasi
+# @crossbind/extension-tiff-wasi
 
 The **WASI** build of the precompiled **TIFF** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-tiff](https://www.npmjs.com/package/@crossbind/port-tiff)**.
+> For installation and usage, see the main package: **[@crossbind/extension-tiff](https://www.npmjs.com/package/@crossbind/extension-tiff)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

@@ -4,7 +4,7 @@ import {
     initNative, spatialite_version, spatialite_alloc_connection, spatialite_init_ex, spatialite_cleanup_ex,
     sqlite3_open, sqlite3_prepare_v2, sqlite3_step, sqlite3_column_double, sqlite3_column_text, sqlite3_finalize,
     sqlite3_close, SQLITE_OK, SQLITE_ROW, AllSymbols,
-} from '@crossbind/port-spatialite-standalone-napi';
+} from '@crossbind/extension-spatialite-standalone-napi';
 
 await initNative();
 
@@ -29,5 +29,5 @@ assert.equal(sqlite3_close(db), SQLITE_OK);
 spatialite_cleanup_ex(connection);
 
 assert.equal(spatialite_version(), process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-spatialite-standalone-napi').spatialite_version, spatialite_version);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-spatialite-standalone-napi').spatialite_version, spatialite_version);
 console.log(`ok: spatialite ${spatialite_version()} on ${process.platform}-${process.arch}`);

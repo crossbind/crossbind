@@ -13,7 +13,7 @@ const found = (answer) => ungrounded(answer, vocabulary).map(({ kind, text }) =>
 test('the vocabulary holds what the documents and the workspace have', () => {
     for (const command of ['build', 'app', 'add', 'login', 'licenses', 'runner']) assert.ok(vocabulary.commands.has(command), command);
     for (const pair of ['app build', 'app dev', 'app upload', 'app release', 'app key', 'config set', 'runner start']) assert.ok(vocabulary.subcommands.has(pair), pair);
-    for (const name of ['@crossbind/port-gdal', '@crossbind/extension-app', '@crossbind/extension-vite']) assert.ok(vocabulary.packages.has(name), name);
+    for (const name of ['@crossbind/extension-gdal', '@crossbind/extension-app', '@crossbind/extension-vite']) assert.ok(vocabulary.packages.has(name), name);
     for (const name of ['app', 'dialog', 'events', 'shell']) assert.ok(vocabulary.imports.get('crossbind/app').has(name), name);
     assert.ok(vocabulary.imports.get('crossbind/licenses').has('licenses'));
     assert.ok(vocabulary.templates.has('desktop app') && vocabulary.templates.has('library prebuilt') && vocabulary.templates.has('extension'));
@@ -21,7 +21,7 @@ test('the vocabulary holds what the documents and the workspace have', () => {
 
 test('an answer that keeps to them is grounded', () => {
     const answer = [
-        'crossbind builds the page for you. Install `@crossbind/port-gdal@beta` and run `pnpm crossbind app build -p ios`.',
+        'crossbind builds the page for you. Install `@crossbind/extension-gdal@beta` and run `pnpm crossbind app build -p ios`.',
         '```bash',
         'npm create crossbind@beta -- my-app Desktop App',
         'npx crossbind add @crossbind/extension-clipboard',
@@ -36,7 +36,7 @@ test('an invented command, package, import or template is named', () => {
     assert.deepEqual(found('Run `crossbind deploy`.'), ['command: crossbind deploy']);
     assert.deepEqual(found('```\npnpm crossbind app publish --draft\n```'), ['command: crossbind app publish']);
     assert.deepEqual(found('Run `crossbind key updater`.'), ['command: crossbind key']);
-    assert.deepEqual(found('Install @crossbind/port-tesseract first.'), ['package: @crossbind/port-tesseract']);
+    assert.deepEqual(found('Install @crossbind/extension-tesseract first.'), ['package: @crossbind/extension-tesseract']);
     assert.deepEqual(found("```js\nimport { app, fs } from 'crossbind/app';\n```"), ['import: fs from crossbind/app']);
     assert.deepEqual(found('`npm create crossbind@beta -- my-app Desktop Widget`'), ['template: Desktop Widget']);
 });
@@ -49,16 +49,16 @@ test('a template ends where its shell command or a closing parenthesis does, and
 });
 
 test('prose, placeholders and file names are left alone', () => {
-    const answer = 'crossbind deploys nothing by itself. Pick a `@crossbind/port-<name>` or `@crossbind/port-gdal-<platform>`, '
+    const answer = 'crossbind deploys nothing by itself. Pick a `@crossbind/extension-<name>` or `@crossbind/extension-gdal-<platform>`, '
         + 'edit `crossbind.config.js`, run `crossbind <command>` or `expo export -p web`, '
         + 'and start from `npm create crossbind@beta -- <dir> <template>`.';
     assert.deepEqual(found(answer), []);
 });
 
 test('each kind of slip is reported once', () => {
-    assert.deepEqual(found('`crossbind deploy`, then `crossbind deploy` again, with @crossbind/port-ocr and @crossbind/port-ocr.'), [
+    assert.deepEqual(found('`crossbind deploy`, then `crossbind deploy` again, with @crossbind/extension-ocr and @crossbind/extension-ocr.'), [
         'command: crossbind deploy',
-        'package: @crossbind/port-ocr',
+        'package: @crossbind/extension-ocr',
     ]);
 });
 

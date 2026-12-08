@@ -14,14 +14,14 @@ const HEADER_EXTENSIONS = ['h', 'hpp', 'hxx', 'hh'];
 describe('findHeaderImports', () => {
     test('reads the names each import and re-export takes from a header', () => {
         const source = [
-            "import { deflate, Z_FINISH as FINISH } from '@crossbind/port-zlib/zlib.h';",
+            "import { deflate, Z_FINISH as FINISH } from '@crossbind/extension-zlib/zlib.h';",
             "import initNative, { Native } from './native/native.h';",
             "export { CONF_INT, CONF_STRING as NAME } from '@crossbind/conformance/native/confconstants.h';",
             "import { helper } from './helper.js';",
         ].join('\n');
 
         expect(findHeaderImports(source, HEADER_EXTENSIONS)).toEqual([
-            { specifier: '@crossbind/port-zlib/zlib.h', names: ['deflate', 'Z_FINISH'] },
+            { specifier: '@crossbind/extension-zlib/zlib.h', names: ['deflate', 'Z_FINISH'] },
             { specifier: './native/native.h', names: ['Native'] },
             { specifier: '@crossbind/conformance/native/confconstants.h', names: ['CONF_INT', 'CONF_STRING'] },
         ]);

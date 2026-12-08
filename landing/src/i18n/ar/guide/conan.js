@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'استيراد مكتبة C أو C++\u200e من ConanCenter باستخدام مخطط conan:\u200e فيبنيها crossbind من المصدر.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'أعلن حزمة من ConanCenter في `conan({ … })` في `crossbind.config.js` واستورد ملفات الرأس الخاصة بها بالبادئة `conan:`. يبني crossbind الحزمة من المصدر، ويربطها ربطًا ثابتًا، ويتيح ملف الرأس كما يتيح ملف مكتبة منقولة.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'أعلن حزمة من ConanCenter في `conan({ … })` في `crossbind.config.js` واستورد ملفات الرأس الخاصة بها بالبادئة `conan:`. يبني crossbind الحزمة من المصدر، ويربطها ربطًا ثابتًا، ويتيح ملف الرأس كما يتيح ملف مكتبة مبنية مسبقًا.',
     'What you need': 'ما يلزم',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'مع مشغّل Docker الافتراضي، لا تحتاج عمليات البناء للويب و Android و Linux و Windows إلى تثبيت أي شيء: فالصور تحمل Conan. أما حزم iOS و macOS فتُبنى على جهاز Mac لديك باستخدام Xcode مع أي مشغّل، لذا تحتاج إلى Conan 2.19 أو أحدث و CMake في `PATH`. ويحتاج البناء الأول للحزمة إلى الشبكة.',
@@ -61,8 +61,8 @@ export default {
         'الوصفة التي لا تُبنى لأداة Emscripten أو NDK أو iOS أو macOS أو sysroot لنظام Linux أو llvm-mingw تفشل بخطأ Conan نفسه؛ وكثيرًا ما تستطيع خياراتها تعطيل الجزء الفاشل.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'لا تربط عمليات بناء الويب و React Native إلا أرشيفات الحزمة نفسها: فلا تُضاف مكتبات النظام وأطر Apple التي تطلبها وصفتها.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'يُتاح ملف الرأس بالقدر الذي يُتاح به ملف رأس مكتبة منقولة: تُتاح واجهات C، والدوال متغيّرة عدد الوسائط حين تُستورد بالاسم، أما القوالب فلا.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'يُتاح ملف الرأس بالقدر الذي يُتاح به ملف رأس مكتبة مبنية مسبقًا: تُتاح واجهات C، والدوال متغيّرة عدد الوسائط حين تُستورد بالاسم، أما القوالب فلا.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'تأتي الحزم من ConanCenter فقط؛ ولا يُدعم مستودع بعيد آخر، ولا تسجيل الدخول إلى مستودع.',
 };

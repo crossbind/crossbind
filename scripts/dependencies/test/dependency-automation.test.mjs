@@ -51,22 +51,22 @@ test('a target group builds each native package once, dependencies first, and pa
         fs.writeFileSync(path.join(root, directory, 'package.json'), JSON.stringify(manifest));
     };
     const scripts = { prepublishOnly: 'crossbind build -p wasm' };
-    write('ports/zlib/base', { name: '@crossbind/port-zlib' });
-    write('ports/zlib/wasm', { name: '@crossbind/port-zlib-wasm', scripts, dependencies: { '@crossbind/port-zlib': 'workspace:^' } });
-    write('ports/curl/base', { name: '@crossbind/port-curl' });
+    write('ports/zlib/base', { name: '@crossbind/extension-zlib' });
+    write('ports/zlib/wasm', { name: '@crossbind/extension-zlib-wasm', scripts, dependencies: { '@crossbind/extension-zlib': 'workspace:^' } });
+    write('ports/curl/base', { name: '@crossbind/extension-curl' });
     write('ports/curl/wasm', {
-        name: '@crossbind/port-curl-wasm',
+        name: '@crossbind/extension-curl-wasm',
         scripts,
-        dependencies: { '@crossbind/port-curl': 'workspace:^', '@crossbind/port-zlib-wasm': 'workspace:^' },
+        dependencies: { '@crossbind/extension-curl': 'workspace:^', '@crossbind/extension-zlib-wasm': 'workspace:^' },
     });
-    write('ports/gdal/base', { name: '@crossbind/port-gdal' });
+    write('ports/gdal/base', { name: '@crossbind/extension-gdal' });
     write('ports/gdal/wasm', {
-        name: '@crossbind/port-gdal-wasm',
+        name: '@crossbind/extension-gdal-wasm',
         scripts,
         dependencies: {
-            '@crossbind/port-gdal': 'workspace:^',
-            '@crossbind/port-curl-wasm': 'workspace:^',
-            '@crossbind/port-zlib-wasm': 'workspace:^',
+            '@crossbind/extension-gdal': 'workspace:^',
+            '@crossbind/extension-curl-wasm': 'workspace:^',
+            '@crossbind/extension-zlib-wasm': 'workspace:^',
         },
     });
     const steps = (families, targets) =>
@@ -100,16 +100,16 @@ test("the win32 group builds a port's Windows addons with their build script, af
         fs.writeFileSync(path.join(root, directory, 'package.json'), JSON.stringify(manifest));
     };
     const port = (platform) => ({
-        name: `@crossbind/port-zlib-${platform}`,
+        name: `@crossbind/extension-zlib-${platform}`,
         scripts: { prepublishOnly: `crossbind build -p ${platform}` },
-        dependencies: { '@crossbind/port-zlib': 'workspace:^' },
+        dependencies: { '@crossbind/extension-zlib': 'workspace:^' },
     });
     const addon = (arch) => ({
-        name: `@crossbind/port-zlib-standalone-napi-win32-${arch}`,
+        name: `@crossbind/extension-zlib-standalone-napi-win32-${arch}`,
         scripts: { build: `crossbind build -p win32 -a ${arch} -e node -b release` },
-        devDependencies: { '@crossbind/port-zlib-darwin': 'workspace:^', '@crossbind/port-zlib-win32': 'workspace:^' },
+        devDependencies: { '@crossbind/extension-zlib-darwin': 'workspace:^', '@crossbind/extension-zlib-win32': 'workspace:^' },
     });
-    write('ports/zlib/base', { name: '@crossbind/port-zlib' });
+    write('ports/zlib/base', { name: '@crossbind/extension-zlib' });
     write('ports/zlib/darwin', port('darwin'));
     write('ports/zlib/win32', port('win32'));
     write('ports/zlib/standalone-napi-win32-x64', addon('x64'));
@@ -129,7 +129,7 @@ test("the win32 group builds a port's Windows addons with their build script, af
         );
         // Its ports are dev dependencies: it waits for the one this group builds, so a failed port skips its addons.
         for (const step of steps.filter((candidate) => candidate.type === 'build' && candidate.script === 'build')) {
-            assert.deepEqual(step.requires, ['@crossbind/port-zlib-win32']);
+            assert.deepEqual(step.requires, ['@crossbind/extension-zlib-win32']);
         }
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
@@ -146,14 +146,18 @@ function nativeFixture() {
     };
     const scripts = { prepublishOnly: 'crossbind build' };
     const on = (...names) => Object.fromEntries(names.map((name) => [name, 'workspace:^']));
-    write('ports/zlib/base', { name: '@crossbind/port-zlib' });
-    write('ports/zlib/wasm', { name: '@crossbind/port-zlib-wasm', scripts, dependencies: on('@crossbind/port-zlib') });
-    write('ports/zlib/linux', { name: '@crossbind/port-zlib-linux', scripts, dependencies: on('@crossbind/port-zlib') });
-    write('ports/curl/base', { name: '@crossbind/port-curl' });
-    write('ports/curl/wasm', { name: '@crossbind/port-curl-wasm', scripts, dependencies: on('@crossbind/port-curl', '@crossbind/port-zlib-wasm') });
-    write('ports/zstd/base', { name: '@crossbind/port-zstd' });
-    write('ports/zstd/wasm', { name: '@crossbind/port-zstd-wasm', scripts, dependencies: on('@crossbind/port-zstd') });
-    write('ports/zstd/ios', { name: '@crossbind/port-zstd-ios', scripts, dependencies: on('@crossbind/port-zstd') });
+    write('ports/zlib/base', { name: '@crossbind/extension-zlib' });
+    write('ports/zlib/wasm', { name: '@crossbind/extension-zlib-wasm', scripts, dependencies: on('@crossbind/extension-zlib') });
+    write('ports/zlib/linux', { name: '@crossbind/extension-zlib-linux', scripts, dependencies: on('@crossbind/extension-zlib') });
+    write('ports/curl/base', { name: '@crossbind/extension-curl' });
+    write('ports/curl/wasm', {
+        name: '@crossbind/extension-curl-wasm',
+        scripts,
+        dependencies: on('@crossbind/extension-curl', '@crossbind/extension-zlib-wasm'),
+    });
+    write('ports/zstd/base', { name: '@crossbind/extension-zstd' });
+    write('ports/zstd/wasm', { name: '@crossbind/extension-zstd-wasm', scripts, dependencies: on('@crossbind/extension-zstd') });
+    write('ports/zstd/ios', { name: '@crossbind/extension-zstd-ios', scripts, dependencies: on('@crossbind/extension-zstd') });
     fs.writeFileSync(path.join(root, 'ports/README.md'), '');
     fs.mkdirSync(path.join(root, 'ports/empty'));
     fs.writeFileSync(path.join(root, 'ports/empty/README.md'), '');
@@ -208,7 +212,7 @@ test('the bot gate runs every group for its family, and a failed build stops onl
 
         fixture.resetCalls();
         process.env.PNPM_FAIL_IN = 'ports/zlib/wasm';
-        assert.throws(() => validateNativeTargets(['curl', 'zlib', 'zstd'], ['wasm'], fixture.root), /@crossbind\/port-zlib-wasm/);
+        assert.throws(() => validateNativeTargets(['curl', 'zlib', 'zstd'], ['wasm'], fixture.root), /@crossbind\/extension-zlib-wasm/);
         // curl needs the failed zlib build, zstd does not: zstd still builds and packs.
         assert.deepEqual(fixture.calls(), ['ports/zlib/wasm run', 'ports/zstd/wasm run', 'ports/zstd/wasm pack']);
 
@@ -451,7 +455,7 @@ test('native planning selects one coherent PR per outdated family', async () => 
             nativeInventory: {
                 rows: [
                     {
-                        package: '@crossbind/port-zlib',
+                        package: '@crossbind/extension-zlib',
                         library: 'zlib',
                         nativeVersion: '1.3.2',
                         latestVersion: '1.3.3',
@@ -460,7 +464,7 @@ test('native planning selects one coherent PR per outdated family', async () => 
                         homepage: 'https://zlib.net/',
                     },
                     {
-                        package: '@crossbind/port-zlib-ios',
+                        package: '@crossbind/extension-zlib-ios',
                         library: 'zlib',
                         nativeVersion: '1.3.2',
                         latestVersion: '1.3.3',
@@ -486,7 +490,7 @@ test('native security priority requires an affected current commit and a checked
             nativeInventory: {
                 rows: [
                     {
-                        package: '@crossbind/port-curl',
+                        package: '@crossbind/extension-curl',
                         library: 'curl',
                         nativeVersion: '8.21.0',
                         latestVersion: '8.22.0',
@@ -515,7 +519,7 @@ test('native security fails closed when the proposed target commit is also affec
             nativeInventory: {
                 rows: [
                     {
-                        package: '@crossbind/port-curl',
+                        package: '@crossbind/extension-curl',
                         library: 'curl',
                         nativeVersion: '8.21.0',
                         latestVersion: '8.22.0',
@@ -543,7 +547,7 @@ test('native security counts what the recipe patches fix, by id or alias, and bl
         );
     };
     const row = (library, nativeVersion) => ({
-        package: `@crossbind/port-${library}`,
+        package: `@crossbind/extension-${library}`,
         library,
         nativeVersion,
         latestVersion: nativeVersion,
@@ -593,7 +597,7 @@ test('a family whose recipe carries patches is updated by hand, since the gate c
         );
     };
     const row = (library, nativeVersion, latestVersion) => ({
-        package: `@crossbind/port-${library}`,
+        package: `@crossbind/extension-${library}`,
         library,
         nativeVersion,
         latestVersion,
@@ -641,7 +645,7 @@ test('a reviewed manual library stands as a notice instead of blocking every run
             nativeInventory: {
                 rows: [
                     {
-                        package: '@crossbind/port-iconv',
+                        package: '@crossbind/extension-iconv',
                         library: 'iconv',
                         nativeVersion: '1.19',
                         latestVersion: '1.20',
@@ -666,7 +670,7 @@ test('a library with no reviewed commit identity blocks until one is configured'
             nativeInventory: {
                 rows: [
                     {
-                        package: '@crossbind/port-freetype',
+                        package: '@crossbind/extension-freetype',
                         library: 'freetype',
                         nativeVersion: '2.13.3',
                         latestVersion: '2.14.0',
@@ -856,8 +860,8 @@ test('generated dependency PRs are draft-reviewable release-neutral changes', ()
         reason: 'new-upstream-stable',
         macos: true,
     });
-    assert.equal(metadata.branch, 'chore/port-zlib/update-zlib-to-1.3.3');
-    assert.match(metadata.title, /^chore\(port-zlib\):/);
+    assert.equal(metadata.branch, 'chore/extension-zlib/update-zlib-to-1.3.3');
+    assert.match(metadata.title, /^chore\(extension-zlib\):/);
     assert.match(metadata.body, /does not publish packages or images/);
 });
 

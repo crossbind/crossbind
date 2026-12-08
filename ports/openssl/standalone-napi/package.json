@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-openssl-standalone-napi",
+    "name": "@crossbind/extension-openssl-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.1.1",
     "homepage": "https://crossbind.dev/extensions/openssl/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-openssl-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-openssl-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-openssl-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-openssl-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-openssl-darwin": "workspace:^",
-        "@crossbind/port-openssl-linux": "workspace:^",
-        "@crossbind/port-openssl-linuxmusl": "workspace:^",
-        "@crossbind/port-openssl-win32": "workspace:^",
-        "@crossbind/port-openssl": "workspace:^",
+        "@crossbind/extension-openssl-darwin": "workspace:^",
+        "@crossbind/extension-openssl-linux": "workspace:^",
+        "@crossbind/extension-openssl-linuxmusl": "workspace:^",
+        "@crossbind/extension-openssl-win32": "workspace:^",
+        "@crossbind/extension-openssl": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -55,7 +55,7 @@
         "crypto",
         "libcrypto",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

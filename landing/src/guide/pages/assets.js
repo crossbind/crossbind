@@ -79,7 +79,7 @@ export default {
         { type: 'h2', id: 'packages', text: 'Assets that come with a package' },
         {
             type: 'p',
-            text: 'A prebuilt package declares its own data, so installing `@crossbind/port-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency\'s data goes.',
+            text: 'A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency\'s data goes.',
         },
         {
             type: 'callout',

@@ -18,8 +18,8 @@ export default {
         'crossbind를 무조건 권하지 않고 잘 맞는지 판단합니다. Node 전용 애드온, Rust만 쓰는 작은 브라우저 모듈, 네이티브 툴체인까지 둘 필요가 없는 문제에는 더 간단한 대안을 알려 줍니다.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '읽기 전용 검사기로 패키지 관리자, 프레임워크, 대상 실행 환경, 네이티브 소스, 기존 crossbind 설정을 살펴봅니다.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        '새 래퍼를 제안하기 전에 생성된 포트 카탈로그를 확인합니다. [라이브러리](/extensions/#libraries)와 같은 데이터입니다.',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '새 래퍼를 제안하기 전에 생성된 라이브러리 카탈로그를 확인합니다. [라이브러리](/extensions/#libraries)와 같은 데이터입니다.',
     'Loads exactly the integration playbook or API reference the question needs.':
         '질문에 필요한 통합 playbook이나 API 레퍼런스만 정확히 불러옵니다.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
@@ -31,16 +31,16 @@ export default {
         '이 프로젝트를 살펴보고 crossbind로 GDAL을 추가하는 방법을 알려 줘. 아직 아무것도 수정하지 마.',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         '에이전트는 프로젝트를 살펴보고 프레임워크, 패키지 관리자, 대상 실행 환경, 네이티브 소스를 짐작이 아닌 근거를 들어 파악합니다.',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        '카탈로그에서 `@crossbind/port-gdal`을 찾고, 맞는 통합 레퍼런스를 불러옵니다.',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        '카탈로그에서 `@crossbind/extension-gdal`을 찾고, 맞는 통합 레퍼런스를 불러옵니다.',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         '프로덕션의 COOP/COEP 헤더는 브라우저 멀티스레드 빌드와 관련이 있을 때만 언급합니다.',
     'No dependency, config or source file changes.': '의존성, 설정, 소스 파일은 바뀌지 않습니다.',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         '파일 시스템과 Node 전용 사례를 위한 질문을 포함한 전체 체크리스트는 [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md)에 있습니다.',
     'Without skill installation': '스킬을 설치하지 않고 쓰기',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        '이식 가능한 스킬을 설치할 수 없는 클라이언트에서는 프로젝트의 `AGENTS.md`, `GEMINI.md`, Copilot 지침 또는 그에 해당하는 파일에 이 규칙을 추가하세요. 에이전트가 crossbind를 알아보고 핵심 제약을 지키게 합니다. 설치형 스킬은 여기에 더해 오프라인 레퍼런스, 포트 카탈로그, 검사기를 함께 제공합니다.',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        '이식 가능한 스킬을 설치할 수 없는 클라이언트에서는 프로젝트의 `AGENTS.md`, `GEMINI.md`, Copilot 지침 또는 그에 해당하는 파일에 이 규칙을 추가하세요. 에이전트가 crossbind를 알아보고 핵심 제약을 지키게 합니다. 설치형 스킬은 여기에 더해 오프라인 레퍼런스, 라이브러리 카탈로그, 검사기를 함께 제공합니다.',
     'What it runs': '실행하는 명령',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build`와 `crossbind licenses`. [CLI](/guide/cli/)를 참고하세요.',

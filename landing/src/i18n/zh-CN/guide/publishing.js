@@ -1,13 +1,13 @@
 // The guide's "Publishing packages" page (src/guide/pages/publishing.js) in Chinese (China), keyed by its English.
 export default {
     'Publishing packages': '发布包',
-    'Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way the ports are built.':
-        '像构建 port 那样，把你自己的 C、C++ 或 Rust 以面向各平台的预编译包发布到 npm。',
-    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/port-*` package is made this way.':
-        'crossbind 包是应用通过其 `crossbind.extension.js` 导出的函数列在 `extensions` 中的 npm 包。你为每个平台构建一次并发布这些库；应用无需编译你的代码就能链接它们。每个 `@crossbind/port-*` 包都是这样做的。',
+    "Ship your own C, C++ or Rust to npm as prebuilt packages for every platform, the way crossbind's libraries are built.":
+        '像构建 crossbind 的库那样，把你自己的 C、C++ 或 Rust 以面向各平台的预编译包发布到 npm。',
+    'A crossbind package is an npm package that apps list in their `extensions`, by the function its `crossbind.extension.js` exports. You build it once per platform and publish the libraries; apps link them without compiling your code. Every `@crossbind/extension-<name>` package is made this way.':
+        'crossbind 包是应用通过其 `crossbind.extension.js` 导出的函数列在 `extensions` 中的 npm 包。你为每个平台构建一次并发布这些库；应用无需编译你的代码就能链接它们。每个 `@crossbind/extension-<name>` 包都是这样做的。',
     'Package types': '包类型',
-    'The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. The ports are prebuilt, and so is what the rest of this page builds.':
-        '默认类型。按平台编译好的库放在 `dist/prebuilt/` 下，因此应用无需编译你的任何代码。port 都是预编译的，本页其余部分构建的也是预编译包。',
+    "The default. Compiled libraries per platform under `dist/prebuilt/`, so the app compiles nothing of yours. crossbind's libraries are prebuilt, and so is what the rest of this page builds.":
+        '默认类型。按平台编译好的库放在 `dist/prebuilt/` 下，因此应用无需编译你的任何代码。crossbind 的库都是预编译的，本页其余部分构建的也是预编译包。',
     "Your headers and sources, compiled in the app's own build.": '你的头文件和源码，在应用自己的构建中编译。',
     "Your own `CMakeLists.txt`, with `paths.output: '.'`: the app adds it with `add_subdirectory` and builds it. Name the library target after the `CROSSBIND_LIB_NAME` the app's build passes in, since only that target's `PUBLIC` include directories reach the app.":
         "你自己的 `CMakeLists.txt`，并设置 `paths.output: '.'`：应用用 `add_subdirectory` 添加并构建它。请以应用构建传入的 `CROSSBIND_LIB_NAME` 命名库目标，因为只有该目标的 `PUBLIC` include 目录才会传递给应用。",
@@ -30,15 +30,15 @@ export default {
         '每个目标都会得到一个名为 `<platform>-<arch>-<runtime>-<buildType>` 的文件夹：',
     "`dist/prebuilt/CMakeLists.txt` is how an app's build finds your libraries, and an import path after your package name resolves in the target's `include/`. An iOS build also writes `<libName>.xcframework` at the package root, and a `.podspec` beside it when the package has none.":
         '应用的构建通过 `dist/prebuilt/CMakeLists.txt` 找到你的库，包名之后的导入路径会在目标的 `include/` 中解析。iOS 构建还会在包的根目录生成 `<libName>.xcframework`；如果包中没有 `.podspec`，还会在它旁边生成一个。',
-    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the ports' `.npmignore` does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
-        '发布 `dist/`、xcframework 和 podspec，并像 port 的 `.npmignore` 那样排除 `.crossbind/`。用一个运行构建的 `prepublishOnly` 脚本，可以避免 `npm publish` 发布过时的库。',
+    "Publish `dist/`, the xcframework and the podspec, and keep `.crossbind/` out, as the `.npmignore` of crossbind's libraries does. A `prepublishOnly` script that runs the build keeps `npm publish` from shipping stale libraries.":
+        '发布 `dist/`、xcframework 和 podspec，并像 crossbind 库的 `.npmignore` 那样排除 `.crossbind/`。用一个运行构建的 `prepublishOnly` 脚本，可以避免 `npm publish` 发布过时的库。',
     'One package, or a family': '单个包，还是包系列',
-    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. The ports split each library into a family instead: a meta package, `@crossbind/port-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
-        '一个包可以包含所有平台，[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) 就是这样做的，但这样每个应用都会下载全部平台。port 则把每个库拆成一个包系列：元包 `@crossbind/port-zlib` 包含共享的配方和配置，以及应用列出的 `crossbind.extension.js`，其 `library.platforms` 为每个平台指定一个包（`-wasm`、`-android`、`-ios`、`-darwin`、`-linux`、`-linuxmusl`、`-win32`、`-wasi`），每个包都依赖元包，并用各自的 `crossbind build -p <platform>` 构建。',
-    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/port-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
-        '`general.alias` 让各变体在应用看来是同一个库：每个变体都在这里写上元包名，因此 `@crossbind/port-zlib/zlib.h` 会解析到目标所链接的变体。zlib 的 wasm 变体配置归结为：',
-    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/port-zlib/build.mjs';`, re-exporting the recipe.":
-        "zlib 把共享的部分写在元包的 `mergeConfig.mjs` 中，只写一次，每个变体的配置都调用它；每个变体的 `crossbind.build.js` 只有一行 `export { default } from '@crossbind/port-zlib/build.mjs';`，用于重新导出配方。",
+    'One package can carry every platform, as [lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) does, but then every app downloads all of them. crossbind splits each of its libraries into a family instead: a meta package, `@crossbind/extension-zlib`, with the shared recipe and config and the `crossbind.extension.js` apps list, whose `library.platforms` names one package per platform (`-wasm`, `-android`, `-ios`, `-darwin`, `-linux`, `-linuxmusl`, `-win32`, `-wasi`), each depending on the meta package and built with its own `crossbind build -p <platform>`.':
+        '一个包可以包含所有平台，[lib-prebuilt-matrix](https://github.com/crossbind/crossbind/tree/main/examples/lib-prebuilt-matrix) 就是这样做的，但这样每个应用都会下载全部平台。crossbind 则把每个库拆成一个包系列：元包 `@crossbind/extension-zlib` 包含共享的配方和配置，以及应用列出的 `crossbind.extension.js`，其 `library.platforms` 为每个平台指定一个包（`-wasm`、`-android`、`-ios`、`-darwin`、`-linux`、`-linuxmusl`、`-win32`、`-wasi`），每个包都依赖元包，并用各自的 `crossbind build -p <platform>` 构建。',
+    "`general.alias` makes the variants one library to an app: every variant names the meta package there, so `@crossbind/extension-zlib/zlib.h` resolves to the variant the target links. The config of zlib's wasm variant comes down to:":
+        '`general.alias` 让各变体在应用看来是同一个库：每个变体都在这里写上元包名，因此 `@crossbind/extension-zlib/zlib.h` 会解析到目标所链接的变体。zlib 的 wasm 变体配置归结为：',
+    "zlib writes the shared part once, in the meta package's `mergeConfig.mjs`, and each variant's config calls it; each variant's `crossbind.build.js` is one line, `export { default } from '@crossbind/extension-zlib/build.mjs';`, re-exporting the recipe.":
+        "zlib 把共享的部分写在元包的 `mergeConfig.mjs` 中，只写一次，每个变体的配置都调用它；每个变体的 `crossbind.build.js` 只有一行 `export { default } from '@crossbind/extension-zlib/build.mjs';`，用于重新导出配方。",
     "The meta package's `crossbind.extension.js` brings cpp with what SWIG needs to read zlib's headers: the public ones an app binds whole, and for a library whose headers are not self-contained the headers each needs first. They reach zlib's own headers alone ([C and C++ headers](/guide/configuration/#cpp)).":
         '元包的 `crossbind.extension.js` 会带上 cpp，以及 SWIG 读取 zlib 头文件所需的内容：应用完整暴露的公共头文件，以及对于头文件不自包含的库，每个头文件需要预先包含的头文件。这些只作用于 zlib 自己的头文件（[C 和 C++ 头文件](/guide/configuration/#cpp)）。',
     'Wrapping an upstream project': '封装上游项目',
@@ -72,8 +72,8 @@ export default {
     "Apps import the package by name, as in `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`, with types mapped as on the [Rust](/guide/rust/#mapping) page. An app that finds no prebuilt for its target, or one built against another embind-rs, builds it first, with the toolchain any Rust build needs ([Rust](/guide/rust/#setup)).":
         "应用按名称导入该包，例如 `import { initNative, RustyCounter } from '@crossbind/embind-rust-demo'`，类型映射与 [Rust](/guide/rust/#mapping) 页面相同。如果应用找不到适合其目标的预编译版本，或找到的版本是基于其他 embind-rs 构建的，它会先用任何 Rust 构建都需要的工具链构建该包（[Rust](/guide/rust/#setup)）。",
     Licenses: '许可证',
-    'An app that ships your package takes on its license and those of everything linked in, so make that checkable, as the ports do:':
-        '发布你的包的应用，要承担它的许可证以及所有链接进来的内容的许可证，所以请像 port 那样，让这些都可以核查：',
+    "An app that ships your package takes on its license and those of everything linked in, so make that checkable, as crossbind's libraries do:":
+        '发布你的包的应用，要承担它的许可证以及所有链接进来的内容的许可证，所以请像 crossbind 的库那样，让这些都可以核查：',
     'Pin the upstream source with `sha256` in the recipe. A mismatch refuses the build; without a pin the download is not checked.':
         '在配方中用 `sha256` 固定上游源码。不匹配时会拒绝构建；没有固定时，下载内容不会被校验。',
     "Ship the upstream license text as `LICENSE` in every package that carries binaries, and set the npm `license` field to the wrapped library's license as an SPDX expression.":

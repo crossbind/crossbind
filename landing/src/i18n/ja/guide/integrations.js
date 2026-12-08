@@ -37,8 +37,8 @@ export default {
     'Serves the same WASI HTTP component with `spin up`': '`spin up` で同じ WASI HTTP コンポーネントを提供します',
     'Serves the same WASI HTTP component with `wash dev`': '`wash dev` で同じ WASI HTTP コンポーネントを提供します',
     'Package registries': 'パッケージレジストリ',
-    'The crossbind ports: {count} C and C++ libraries, prebuilt from pinned upstream sources':
-        'crossbind のポート：固定したアップストリームのソースからビルド済みの、{count} 個の C と C++ のライブラリ',
+    'Prebuilt libraries: {count} C and C++ libraries, built from pinned upstream sources':
+        'ビルド済みライブラリ：固定したアップストリームのソースからビルドした、{count} 個の C と C++ のライブラリ',
     'Crates declared in `cargo({ … })` and imported with `cargo:`': '`cargo({ … })` で宣言し、`cargo:` でインポートするクレート',
     'Packages declared in `conan({ … })`, built from source for each target':
         '`conan({ … })` で宣言し、ターゲットごとにソースからビルドするパッケージ',

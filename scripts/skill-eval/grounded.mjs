@@ -110,7 +110,7 @@ export function ungrounded(answer, vocabulary) {
     }
     for (const match of answer.matchAll(PACKAGE)) {
         const name = match[1];
-        // `@crossbind/port-<name>` and `@crossbind/port-gdal-<platform>` stand for a family, not for one package.
+        // `@crossbind/extension-<name>` and `@crossbind/extension-gdal-<platform>` stand for a family, not for one package.
         const isPlaceholder = name.endsWith('-') || '<*{$'.includes(answer[match.index + match[0].length] ?? ' ');
         if (!isPlaceholder && !vocabulary.packages.has(`@crossbind/${name}`)) note('package', `@crossbind/${name}`);
     }

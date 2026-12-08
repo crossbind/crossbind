@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'zstd',
-        alias: { package: '@crossbind/port-zstd' },
+        alias: { package: '@crossbind/extension-zstd' },
     },
     export: {
         type: 'cmake',

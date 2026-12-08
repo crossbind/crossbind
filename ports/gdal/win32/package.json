@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-gdal-win32",
+    "name": "@crossbind/extension-gdal-win32",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.13.3",
-    "description": "Windows build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/port-gdal.",
+    "description": "Windows build of the precompiled GDAL geospatial library, built with crossbind. Use it together with the main package @crossbind/extension-gdal.",
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -15,7 +15,7 @@
         "raster",
         "vector",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "windows",
         "node",
         "node-api"
@@ -26,21 +26,21 @@
         "prepublishOnly": "crossbind build -p win32"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "workspace:^",
-        "@crossbind/port-curl-win32": "workspace:^",
-        "@crossbind/port-expat-win32": "workspace:^",
-        "@crossbind/port-geos-win32": "workspace:^",
-        "@crossbind/port-geotiff-win32": "workspace:^",
-        "@crossbind/port-iconv-win32": "workspace:^",
-        "@crossbind/port-jpegturbo-win32": "workspace:^",
-        "@crossbind/port-zstd-win32": "workspace:^",
-        "@crossbind/port-lerc-win32": "workspace:^",
-        "@crossbind/port-proj-win32": "workspace:^",
-        "@crossbind/port-spatialite-win32": "workspace:^",
-        "@crossbind/port-sqlite3-win32": "workspace:^",
-        "@crossbind/port-tiff-win32": "workspace:^",
-        "@crossbind/port-webp-win32": "workspace:^",
-        "@crossbind/port-zlib-win32": "workspace:^"
+        "@crossbind/extension-gdal": "workspace:^",
+        "@crossbind/extension-curl-win32": "workspace:^",
+        "@crossbind/extension-expat-win32": "workspace:^",
+        "@crossbind/extension-geos-win32": "workspace:^",
+        "@crossbind/extension-geotiff-win32": "workspace:^",
+        "@crossbind/extension-iconv-win32": "workspace:^",
+        "@crossbind/extension-jpegturbo-win32": "workspace:^",
+        "@crossbind/extension-zstd-win32": "workspace:^",
+        "@crossbind/extension-lerc-win32": "workspace:^",
+        "@crossbind/extension-proj-win32": "workspace:^",
+        "@crossbind/extension-spatialite-win32": "workspace:^",
+        "@crossbind/extension-sqlite3-win32": "workspace:^",
+        "@crossbind/extension-tiff-win32": "workspace:^",
+        "@crossbind/extension-webp-win32": "workspace:^",
+        "@crossbind/extension-zlib-win32": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

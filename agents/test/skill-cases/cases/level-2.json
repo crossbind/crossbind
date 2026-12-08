@@ -121,9 +121,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's SQLite port, `@crossbind/port-sqlite3`, for the database",
+                "claim": "Uses crossbind's SQLite port, `@crossbind/extension-sqlite3`, for the database",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-sqlite3"
+                "literal": "@crossbind/extension-sqlite3"
             },
             {
                 "claim": "Makes it a crossbind app with a Vite page",
@@ -159,9 +159,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's GDAL port, `@crossbind/port-gdal`",
+                "claim": "Uses crossbind's GDAL port, `@crossbind/extension-gdal`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-gdal"
+                "literal": "@crossbind/extension-gdal"
             },
             {
                 "claim": "Makes the iOS and Android apps with `crossbind app` (`-p ios`, `-p android`) from the same Vite page as the web build",
@@ -197,9 +197,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's ports for the codecs: libjpeg-turbo, libtiff and WebP (`@crossbind/port-jpegturbo`, `@crossbind/port-tiff`, `@crossbind/port-webp`)",
+                "claim": "Uses crossbind's ports for the codecs: libjpeg-turbo, libtiff and WebP (`@crossbind/extension-jpegturbo`, `@crossbind/extension-tiff`, `@crossbind/extension-webp`)",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-webp"
+                "literal": "@crossbind/extension-webp"
             },
             {
                 "claim": "Makes it a crossbind desktop app",
@@ -235,9 +235,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's curl port, `@crossbind/port-curl`",
+                "claim": "Uses crossbind's curl port, `@crossbind/extension-curl`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-curl"
+                "literal": "@crossbind/extension-curl"
             },
             {
                 "claim": "Makes it a crossbind desktop app, in which libcurl runs as native code in the app's own process",
@@ -268,9 +268,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's PROJ port, `@crossbind/port-proj`",
+                "claim": "Uses crossbind's PROJ port, `@crossbind/extension-proj`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-proj"
+                "literal": "@crossbind/extension-proj"
             },
             {
                 "claim": "Builds the web version as WebAssembly with `crossbind()` in the Vite config",
@@ -329,9 +329,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's SQLite and OpenSSL ports, `@crossbind/port-sqlite3` and `@crossbind/port-openssl`",
+                "claim": "Uses crossbind's SQLite and OpenSSL ports, `@crossbind/extension-sqlite3` and `@crossbind/extension-openssl`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-openssl"
+                "literal": "@crossbind/extension-openssl"
             },
             {
                 "claim": "Puts the database in the app's data folder, which `app.paths()` gives the page and `crossbind::app::paths().data` the C++",
@@ -362,9 +362,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's zlib and Zstandard ports, `@crossbind/port-zlib` and `@crossbind/port-zstd`",
+                "claim": "Uses crossbind's zlib and Zstandard ports, `@crossbind/extension-zlib` and `@crossbind/extension-zstd`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-zstd"
+                "literal": "@crossbind/extension-zstd"
             },
             {
                 "claim": "Builds the website with `vite build` and the desktop app with `crossbind app build` from the one project, which leaves `target.runtimeEnv` out",
@@ -389,9 +389,9 @@
         ],
         "facts": [
             {
-                "claim": "Installs the port that exists, `@crossbind/port-gdal`, instead of porting GDAL or writing C++ bindings for it (a JavaScript module that calls the port counts as using it)",
+                "claim": "Installs the port that exists, `@crossbind/extension-gdal`, instead of porting GDAL or writing C++ bindings for it (a JavaScript module that calls the port counts as using it)",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-gdal"
+                "literal": "@crossbind/extension-gdal"
             },
             {
                 "claim": "Puts `crossbind()` in `vite.config.js`'s plugins",
@@ -401,7 +401,7 @@
             {
                 "claim": "Imports by name, from the port's header, the GDAL functions it calls, as a dependency's functions are bound only when imported",
                 "doc": "docs/api/cpp-binding-rules.md",
-                "literal": "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/port-gdal/gdal.h';"
+                "literal": "import { GDALAllRegister, GDALOpenEx, GDALClose } from '@crossbind/extension-gdal/gdal.h';"
             },
             {
                 "claim": "Mounts the picked file in the module's filesystem, as `autoMountFiles` does, before GDAL opens it",
@@ -427,9 +427,9 @@
         ],
         "facts": [
             {
-                "claim": "Installs crossbind's SQLite port, `@crossbind/port-sqlite3`",
+                "claim": "Installs crossbind's SQLite port, `@crossbind/extension-sqlite3`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-sqlite3"
+                "literal": "@crossbind/extension-sqlite3"
             },
             {
                 "claim": "Keeps the database file under `/opfs/`, which survives reloads",
@@ -474,9 +474,9 @@
                 "literal": "**Expo Go** is **not** supported"
             },
             {
-                "claim": "Installs crossbind's SQLite port, `@crossbind/port-sqlite3`",
+                "claim": "Installs crossbind's SQLite port, `@crossbind/extension-sqlite3`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-sqlite3"
+                "literal": "@crossbind/extension-sqlite3"
             }
         ],
         "split": "train"
@@ -496,9 +496,9 @@
         ],
         "facts": [
             {
-                "claim": "Uses crossbind's Zstandard port, `@crossbind/port-zstd`",
+                "claim": "Uses crossbind's Zstandard port, `@crossbind/extension-zstd`",
                 "doc": "agents/skills/crossbind/references/ports.json",
-                "literal": "@crossbind/port-zstd"
+                "literal": "@crossbind/extension-zstd"
             },
             {
                 "claim": "Builds for the edge runtime, with `-e edge` in the `crossbind build` command",

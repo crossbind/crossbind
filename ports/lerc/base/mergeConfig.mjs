@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'Lerc',
-        alias: { package: '@crossbind/port-lerc' },
+        alias: { package: '@crossbind/extension-lerc' },
     },
     export: {
         type: 'cmake',

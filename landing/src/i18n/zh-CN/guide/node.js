@@ -21,8 +21,8 @@ export default {
     Threads: '线程',
     '`-r mt` runs pthreads, with no setup': '`-r mt` 即可运行 pthreads，无需任何设置',
     'one Node environment per process, so no `worker_threads`': '每个进程只有一个 Node 环境，因此不支持 `worker_threads`',
-    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a port with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
-        '以下情况请选择插件：用于 [Electron](/guide/electron/) 的主进程、需要原生内存或系统访问，或想要无需构建就使用 port。它并不会自动更快：有些调用在插件中更快，有些则在 wasm 上更快（[实测数据](/guide/performance/#speed)），所以在切换之前请先测量你的工作负载。',
+    "Take the addon for [Electron](/guide/electron/)'s main process, for native memory or system access, or to use a prebuilt library with nothing to build. It is not automatically faster: some calls are quicker as an addon and some on wasm ([measured](/guide/performance/#speed)), so measure your workload before switching.":
+        '以下情况请选择插件：用于 [Electron](/guide/electron/) 的主进程、需要原生内存或系统访问，或想要无需构建就使用预编译库。它并不会自动更快：有些调用在插件中更快，有些则在 wasm 上更快（[实测数据](/guide/performance/#speed)），所以在切换之前请先测量你的工作负载。',
     'Install `crossbind`, point `paths.output` at `dist` and build with `-e node`:':
         '安装 `crossbind`，把 `paths.output` 指向 `dist`，然后用 `-e node` 构建：',
     'The loader, `dist/my-app-wasm-wasm32-st-release.node.js`, is CommonJS, so `require` and `import` both load it. Calls are synchronous: Node.js runs the module without a worker.':
@@ -44,13 +44,13 @@ export default {
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         '插件是运行在 Node 进程内的原生代码：每个平台和架构一个 `.node` 文件，外加一个挑选正确文件的 CommonJS 加载器（在 Linux 上还会按 C 库来挑选）。',
     Prebuilt: '预编译',
-    'Each port publishes its addon prebuilt as `@crossbind/port-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
-        '每个 port 都以 `@crossbind/port-<name>-standalone-napi` 的形式发布预编译的插件：无需构建，无需 Docker，也无需 crossbind。npm 只会安装适合当前机器的插件。这些包需要 Node.js 22.12 或更高版本。',
+    'Each library publishes its addon prebuilt as `@crossbind/extension-<name>-standalone-napi`: no build, no Docker, no crossbind. npm installs only the addon for the machine. These packages need Node.js 22.12 or later.':
+        '每个库都以 `@crossbind/extension-<name>-standalone-napi` 的形式发布预编译的插件：无需构建，无需 Docker，也无需 crossbind。npm 只会安装适合当前机器的插件。这些包需要 Node.js 22.12 或更高版本。',
     'Your own addon': '你自己的插件',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "当应用有自己的 C++ 代码时，就构建一个插件。在 `crossbind` 旁安装 Node-API 宿主，在配置中保留 `output: 'dist'`，然后用 `-p host` 为本机平台构建：",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A port needs its desktop packages, such as `@crossbind/port-zlib-linux`, which `crossbind add -p` installs; see [crossbind ports](/guide/libraries/).':
-        '这会为每个架构写出一个插件（例如 `dist/my-app.darwin-arm64.node`）、加载器 `dist/my-app.native.cjs`、包含每个绑定名称的 `dist/node/napi.mjs`，以及 `dist/data` 中的库数据文件。port 需要它的桌面包，例如 `@crossbind/port-zlib-linux`，由 `crossbind add -p` 安装；参见 [crossbind port](/guide/libraries/)。',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
+        '这会为每个架构写出一个插件（例如 `dist/my-app.darwin-arm64.node`）、加载器 `dist/my-app.native.cjs`、包含每个绑定名称的 `dist/node/napi.mjs`，以及 `dist/data` 中的库数据文件。库需要它的桌面包，例如 `@crossbind/extension-zlib-linux`，由 `crossbind add -p` 安装；参见[预编译库](/guide/libraries/)。',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         '导入钩子的工作方式相同：安装了 `@crossbind/core-embind-napi` 后，`crossbind/node/dev` 会构建插件而不是 wasm，已部署的应用则用 `--import ./dist/node/napi.register.mjs` 启动。',
     Platform: '平台',

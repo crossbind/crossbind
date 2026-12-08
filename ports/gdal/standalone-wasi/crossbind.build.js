@@ -1,4 +1,4 @@
-import base from '@crossbind/port-gdal/build.mjs';
+import base from '@crossbind/extension-gdal/build.mjs';
 
 const multicallEntry = { kind: 'multicall-entry', publish: true };
 

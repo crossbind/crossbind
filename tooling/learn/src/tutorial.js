@@ -59,7 +59,7 @@ export const tutorialSteps = ({
         description: 'Add a ready-made library to a project and call it from JavaScript.',
         lede: 'A ready-made library is a package. The project names it as a dependency and imports its header like one of its own.',
         blocks: [
-            { type: 'p', text: "This project has no C++ of its own. `crossbind.config.js` lists SQLite's package, a crossbind port from npm, and `main.js` imports two functions from its header. The library comes prebuilt." },
+            { type: 'p', text: "This project has no C++ of its own. `crossbind.config.js` lists SQLite's package, a crossbind library from npm, and `main.js` imports two functions from its header. The library comes prebuilt." },
             { type: 'p', text: `A library's header binds only the functions you import by name, so a large header costs nothing until you use it. [Libraries](${libraries}) lists the ready-made ones, and the [later lessons](${lesson('zstd')}) use a crate and a Conan package too.` },
             tryIt('Take the semicolon off `sql`, or open a quote and leave it open, and ask again whether the statement is complete.'),
         ],
@@ -203,7 +203,7 @@ export const tutorialSteps = ({
         description: 'Include a ready-made library from your own C++ and expose a function of your own.',
         lede: 'A library is also there for your own C++: include its header and call it.',
         blocks: [
-            { type: 'p', text: "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would." },
+            { type: 'p', text: "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would." },
             { type: 'p', text: 'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.' },
             tryIt('Compress a text that repeats less, the alphabet say, and compare the two sizes.'),
         ],

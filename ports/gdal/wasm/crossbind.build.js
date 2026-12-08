@@ -1,4 +1,4 @@
-import build from '@crossbind/port-gdal/build.mjs';
+import build from '@crossbind/extension-gdal/build.mjs';
 
 export default {
     ...build,

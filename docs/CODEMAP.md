@@ -37,7 +37,7 @@ crossbind/
 ├── ports/                            ← native libraries built for crossbind's targets
 │   ├── README.md                     ← Bin & License Contract (K1-K4 rules, bin map + provenance schemas)
 │   └── <name>/
-│       ├── base/                     ← brand package (@crossbind/port-<name>): recipe body (build.mjs) + upstream license truth
+│       ├── base/                     ← brand package (@crossbind/extension-<name>): recipe body (build.mjs) + upstream license truth
 │       ├── wasm/                     ← per-platform variants
 │       ├── android/
 │       ├── ios/
@@ -104,6 +104,7 @@ Load-bearing decisions live in `docs/adr/`. Read the relevant ADR before changin
 - [ADR-0017](./adr/0017-own-app-host.md) — apps on an own host: the system webview, Hermes and embind-jsi.
 - [ADR-0019](./adr/0019-libraries-languages-and-sources-as-extensions.md) — libraries, languages and package sources as extensions of one graph; the flat binding ABI in crossbind.
 - [ADR-0020](./adr/0020-the-app-host-as-an-extension.md) — the app host as the extension `@crossbind/extension-app`, whose options are the app's settings.
+- [ADR-0021](./adr/0021-the-libraries-packages-named-extension.md) — every package of a library named `@crossbind/extension-<library>`, as crossbind's other extensions are.
 
 Index + template: [`docs/adr/README.md`](./adr/README.md).
 
@@ -291,11 +292,11 @@ Each `ports/<name>/<name>-<arch>/` has the same skeleton:
 
 | File | Purpose |
 |------|---------|
-| `package.json` | npm metadata + `nativeVersion` + workspace deps to other `@crossbind/port-*-<arch>` |
+| `package.json` | npm metadata + `nativeVersion` + workspace deps to other `@crossbind/extension-<name>-<arch>` |
 | `crossbind.config.js` | exported targetSpecs (env, data, libName, build params) |
 | `crossbind.build.js` | source acquisition (URL, copy, patches), CMake/configure invocation |
 | `assets/CMakeLists.txt` *(if needed)* | per-package CMake override |
-| `crossbind-port-<name>.podspec` *(ios only)* | CocoaPods manifest with `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` |
+| `crossbind-extension-<name>.podspec` *(ios only)* | CocoaPods manifest with `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` |
 | `README.md` | one-paragraph intent + license note |
 | `LICENSE` | upstream library license |
 | `.npmignore` | exclude `.crossbind/`, `dist/.../source/`, etc. from publish |
@@ -322,7 +323,7 @@ To add a new `ports/<X>`: see `docs/playbooks/new-port.md` (uses `ports/zlib` as
 | `examples/mobile-reactnative-cli` | RN-cli (canonical mobile reference) |
 | `examples/mobile-reactnative-expo` | RN with Expo |
 | `examples/lib-prebuilt-matrix` | Minimal C++ library packaging (no UI) — canonical for Persona 3; ships its Node-API addons and the `node/napi`, `node/wasm` and `edge/wasm` entries |
-| `e2e/*` | Internal test benches: bigger demos against multiple `@crossbind/port-*` (curl, gdal, geos, …) + the conformance kit |
+| `e2e/*` | Internal test benches: bigger demos against multiple `@crossbind/extension-<name>` (curl, gdal, geos, …) + the conformance kit |
 
 ## Repo-level scripts (`scripts/`)
 
@@ -389,7 +390,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 1. Read `docs/playbooks/new-port.md`.
 2. Mirror `ports/zlib/` (smallest, simplest).
 3. Add workspace deps in each sub-arch's `package.json` to its native deps.
-4. Run `pnpm --filter=@crossbind/port-<name>* run build`.
+4. Run `pnpm --filter=@crossbind/extension-<name>* run build`.
 
 ### "Support a new bundler"
 
@@ -408,7 +409,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 1. `pnpm run check:native` to see drift.
 2. `pnpm run check:native -- --update` to auto-bump `nativeVersion` in every affected `package.json`.
-3. `pnpm --filter=@crossbind/port-<name>* run build` to verify.
+3. `pnpm --filter=@crossbind/extension-<name>* run build` to verify.
 
 ### "Fix a build pipeline bug"
 

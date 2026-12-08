@@ -1,27 +1,27 @@
-# @crossbind/port-proj-standalone-wasi
+# @crossbind/extension-proj-standalone-wasi
 
-The upstream **PROJ apps** - `proj`, `cct`, `cs2cs`, `geod`, `gie`, `projinfo` - built by PROJ's own build system and shipped as **one multicall WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/port-proj-wasi`](https://www.npmjs.com/package/@crossbind/port-proj-wasi) when you build your own tool, install this package when you just want to run the apps.
+The upstream **PROJ apps** - `proj`, `cct`, `cs2cs`, `geod`, `gie`, `projinfo` - built by PROJ's own build system and shipped as **one multicall WASI command component** (`wasm32-wasip3`) with [crossbind](https://crossbind.dev). Link against [`@crossbind/extension-proj-wasi`](https://www.npmjs.com/package/@crossbind/extension-proj-wasi) when you build your own tool, install this package when you just want to run the apps.
 
 ## Run
 
 No compiler, no build step - every tool installs as a `<tool>-wasi` command (generated shims that run wasmtime with the right flags, mounts and env; `proj.db` is discovered and mounted automatically, multicall dispatch included):
 
 ```bash
-npm i -g @crossbind/port-proj-standalone-wasi@beta
+npm i -g @crossbind/extension-proj-standalone-wasi@beta
 
 echo "2 49" | proj-wasi +proj=merc +lat_ts=56.5
 echo "2 49" | cs2cs-wasi +proj=latlong +to +proj=merc +lat_ts=56.5
 projinfo-wasi EPSG:4326
 ```
 
-One-off use without installing globally: `npx -p @crossbind/port-proj-standalone-wasi@beta projinfo-wasi EPSG:4326`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
+One-off use without installing globally: `npx -p @crossbind/extension-proj-standalone-wasi@beta projinfo-wasi EPSG:4326`. Requires a WASI 0.3 runtime with Wasm 3.0 exception support (wasmtime 47+).
 
 ### Calling wasmtime yourself
 
 Full control over preopens, permissions and env:
 
 ```bash
-npm i @crossbind/port-proj-standalone-wasi@beta
+npm i @crossbind/extension-proj-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release

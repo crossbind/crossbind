@@ -32,7 +32,7 @@ export default {
     buildType: 'cmake',
     // The typed forms of variadic calls crossbind adds (see the header), shipped beside the upstream headers.
     copyToDist: {
-        'node_modules/@crossbind/port-curl/include/curl/curl_crossbind.h': 'include/curl/curl_crossbind.h',
+        'node_modules/@crossbind/extension-curl/include/curl/curl_crossbind.h': 'include/curl/curl_crossbind.h',
     },
     getBuildParams: (target, depPaths) => [
         ...(platformBuild[target.platform] || []),

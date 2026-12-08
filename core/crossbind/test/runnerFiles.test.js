@@ -68,12 +68,12 @@ describe('runner file sync', () => {
     });
 
     test('walks a root that is itself inside node_modules, as an installed port is', () => {
-        write('app/node_modules/@crossbind/port-zlib/dist/include/zlib.h', 'x');
-        write('app/node_modules/@crossbind/port-zlib/dist/index.js', 'x');
+        write('app/node_modules/@crossbind/extension-zlib/dist/include/zlib.h', 'x');
+        write('app/node_modules/@crossbind/extension-zlib/dist/index.js', 'x');
 
-        const files = snapshot(base, ['app/node_modules/@crossbind/port-zlib/dist'], REMOTE_EXCLUDE_RULES);
+        const files = snapshot(base, ['app/node_modules/@crossbind/extension-zlib/dist'], REMOTE_EXCLUDE_RULES);
 
-        expect([...files.keys()]).toEqual(['app/node_modules/@crossbind/port-zlib/dist/include/zlib.h']);
+        expect([...files.keys()]).toEqual(['app/node_modules/@crossbind/extension-zlib/dist/include/zlib.h']);
     });
 
     test('lists every folder below the roots, empty ones too, so the runner can recreate them', () => {

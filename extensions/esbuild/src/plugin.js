@@ -38,7 +38,7 @@ export default function esbuildPlugin(api) {
             const entries = new Map(api.packageEntries().map(({ name, entry }) => [name, entry]));
             const languages = api.languages();
             const files = languages.flatMap((language) => language.files);
-            // A dependency's header (`@crossbind/port-zlib/zlib.h`) names the package, not a file, as an import of a
+            // A dependency's header (`@crossbind/extension-zlib/zlib.h`) names the package, not a file, as an import of a
             // language's scheme names its store's package; a language's package ships no JS entry, so its name becomes the
             // entry its language gives.
             const schemes = languages.flatMap((language) => language.schemes).map((scheme) => `^${escaped(scheme)}:`);

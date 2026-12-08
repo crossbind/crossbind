@@ -2,7 +2,7 @@ export default (newConfig = {}) => ({
     ...newConfig,
     general: {
         name: 'tiff',
-        alias: { package: '@crossbind/port-tiff' },
+        alias: { package: '@crossbind/extension-tiff' },
     },
     export: {
         type: 'cmake',

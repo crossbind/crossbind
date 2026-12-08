@@ -1,8 +1,8 @@
-# @crossbind/port-geos
+# @crossbind/extension-geos
 **The GEOS geometry library, prebuilt with crossbind for JavaScript, WebAssembly and React Native projects.**
 
-<a href="https://www.npmjs.com/package/@crossbind/port-geos">
-    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/port-geos/beta?style=for-the-badge" />
+<a href="https://www.npmjs.com/package/@crossbind/extension-geos">
+    <img alt="NPM version" src="https://img.shields.io/npm/v/@crossbind/extension-geos/beta?style=for-the-badge" />
 </a>
 <a href="https://github.com/libgeos/geos">
     <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.npmjs.org%2F%40crossbind%2Fport-geos%2Fbeta&query=%24.nativeVersion&style=for-the-badge&label=Geos" />
@@ -26,11 +26,11 @@ Their C++ wrappers are in [`landing/demos/lib-geos`](https://github.com/crossbin
 `crossbind add` installs the main package with the platform builds the project needs, the web, Android and iOS unless `-p` names others, and lists the library in `crossbind.config.js`; each build links the one for its target:
 
 ```sh
-npx crossbind add @crossbind/port-geos@beta
+npx crossbind add @crossbind/extension-geos@beta
 ```
 
 ```diff
-+import geos from '@crossbind/port-geos/crossbind.extension.js';
++import geos from '@crossbind/extension-geos/crossbind.extension.js';
 
 export default {
 +    extensions: [geos()],
@@ -42,7 +42,7 @@ export default {
 
 It brings cpp, `@crossbind/extension-cpp`, which its headers and the wrapper below need.
 
-A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/port-geos-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/port-geos@beta -p darwin,linux,linuxmusl,win32` installs them.
+A Node.js addon (`crossbind build -e node`) links the desktop build of its platform instead: `@crossbind/extension-geos-darwin`, `-linux`, `-linuxmusl` (Alpine and other musl systems) or `-win32`. `npx crossbind add @crossbind/extension-geos@beta -p darwin,linux,linuxmusl,win32` installs them.
 
 ## Usage
 crossbind binds your C++ headers to JavaScript, so the usual pattern is a small wrapper around the library. This one runs GEOS overlays on shapes written as WKT, through GEOS's reentrant C API. Put it in your project's native folder (`src/native/` by default):
@@ -168,21 +168,21 @@ Setup for every platform: [crossbind.dev/extensions/geos](https://crossbind.dev/
 - GEOS 3.15.0 (C API 1.21.0) as two static libraries: `libgeos_c`, the stable C API the examples use, and `libgeos`, the C++ library behind it.
 - The C API the apps above run: overlays, prepared predicates and DE-9IM, buffers and offset curves, validity checks and both repair methods, coverage simplification and validation, Delaunay and Voronoi, hulls, and WKT and GeoJSON output.
 - No data files: a GEOS module is its `.wasm` and loader alone. The one behind the examples and apps is about 1.6 MB of WebAssembly.
-- GEOS's own `geosop` tool is not in the library packages; `@crossbind/port-geos-standalone-wasi` ships it as a WASI command.
+- GEOS's own `geosop` tool is not in the library packages; `@crossbind/extension-geos-standalone-wasi` ships it as a WASI command.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:
 
-- **WebAssembly**, [`@crossbind/port-geos-wasm`](https://www.npmjs.com/package/@crossbind/port-geos-wasm): `wasm32`; single-threaded and multi-threaded.
-- **Android**, [`@crossbind/port-geos-android`](https://www.npmjs.com/package/@crossbind/port-geos-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
-- **iOS**, [`@crossbind/port-geos-ios`](https://www.npmjs.com/package/@crossbind/port-geos-ios): device (`arm64`), simulator (`arm64`).
-- **macOS**, [`@crossbind/port-geos-darwin`](https://www.npmjs.com/package/@crossbind/port-geos-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
-- **Linux**, [`@crossbind/port-geos-linux`](https://www.npmjs.com/package/@crossbind/port-geos-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
-- **Linux (musl)**, [`@crossbind/port-geos-linuxmusl`](https://www.npmjs.com/package/@crossbind/port-geos-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
-- **Windows**, [`@crossbind/port-geos-win32`](https://www.npmjs.com/package/@crossbind/port-geos-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
-- **WASI library**, [`@crossbind/port-geos-wasi`](https://www.npmjs.com/package/@crossbind/port-geos-wasi): `wasm32-wasip3`; single-threaded.
-- **WASI command**, [`@crossbind/port-geos-standalone-wasi`](https://www.npmjs.com/package/@crossbind/port-geos-standalone-wasi): the upstream `geosop` CLI as a `geosop-wasi` command (wasmtime 47+).
-- **Node.js, ready-made**, [`@crossbind/port-geos-standalone-napi`](https://www.npmjs.com/package/@crossbind/port-geos-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
+- **WebAssembly**, [`@crossbind/extension-geos-wasm`](https://www.npmjs.com/package/@crossbind/extension-geos-wasm): `wasm32`; single-threaded and multi-threaded.
+- **Android**, [`@crossbind/extension-geos-android`](https://www.npmjs.com/package/@crossbind/extension-geos-android): `arm64-v8a` (64-bit ARM), `x86_64` (emulator).
+- **iOS**, [`@crossbind/extension-geos-ios`](https://www.npmjs.com/package/@crossbind/extension-geos-ios): device (`arm64`), simulator (`arm64`).
+- **macOS**, [`@crossbind/extension-geos-darwin`](https://www.npmjs.com/package/@crossbind/extension-geos-darwin): `arm64` (Apple silicon), `x64` (Intel); native Node.js addons.
+- **Linux**, [`@crossbind/extension-geos-linux`](https://www.npmjs.com/package/@crossbind/extension-geos-linux): `x64`, `arm64`; glibc 2.28 or later, native Node.js addons.
+- **Linux (musl)**, [`@crossbind/extension-geos-linuxmusl`](https://www.npmjs.com/package/@crossbind/extension-geos-linuxmusl): `x64`, `arm64`; musl 1.2.5 or later (Alpine 3.21 and later), native Node.js addons.
+- **Windows**, [`@crossbind/extension-geos-win32`](https://www.npmjs.com/package/@crossbind/extension-geos-win32): `x64`, `arm64`; Windows 10 or later, native Node.js addons.
+- **WASI library**, [`@crossbind/extension-geos-wasi`](https://www.npmjs.com/package/@crossbind/extension-geos-wasi): `wasm32-wasip3`; single-threaded.
+- **WASI command**, [`@crossbind/extension-geos-standalone-wasi`](https://www.npmjs.com/package/@crossbind/extension-geos-standalone-wasi): the upstream `geosop` CLI as a `geosop-wasi` command (wasmtime 47+).
+- **Node.js, ready-made**, [`@crossbind/extension-geos-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-geos-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
 This project includes the precompiled GEOS library, which is distributed under the [GNU LGPL 2.1](https://github.com/libgeos/geos/blob/main/COPYING).

@@ -26,7 +26,7 @@ vi.mock('../src/utils/provenance.js', () => ({ default: (target) => ({ sbom: `di
 
 const { default: buildBinTools } = await import('../src/actions/buildBinTools.js');
 
-const NAME = '@crossbind/port-demo-standalone-wasi';
+const NAME = '@crossbind/extension-demo-standalone-wasi';
 let dir;
 
 beforeEach(() => {

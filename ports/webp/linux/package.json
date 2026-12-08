@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-webp-linux",
+    "name": "@crossbind/extension-webp-linux",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
-    "description": "Linux build of the precompiled WebP image library, built with crossbind. Use it together with the main package @crossbind/port-webp.",
+    "description": "Linux build of the precompiled WebP image library, built with crossbind. Use it together with the main package @crossbind/extension-webp.",
     "homepage": "https://crossbind.dev/extensions/webp/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -12,7 +12,7 @@
         "libwebp",
         "image",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "node",
         "node-api"
@@ -23,7 +23,7 @@
         "prepublishOnly": "crossbind build -p linux"
     },
     "dependencies": {
-        "@crossbind/port-webp": "workspace:^"
+        "@crossbind/extension-webp": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

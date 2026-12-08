@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-geotiff-standalone-wasi",
+    "name": "@crossbind/extension-geotiff-standalone-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.7.4",
     "description": "listgeo/geotifcp/applygeo prebuilt as WASI (wasm32-wasip3) command components.",
@@ -11,7 +11,7 @@
         "geotiff",
         "cli",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi",
         "wasmtime"
@@ -23,10 +23,10 @@
         "prepublishOnly": "crossbind build -p wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "workspace:^",
-        "@crossbind/port-proj-wasi": "workspace:^",
-        "@crossbind/port-tiff-wasi": "workspace:^",
-        "@crossbind/port-zlib-wasi": "workspace:^",
+        "@crossbind/extension-geotiff": "workspace:^",
+        "@crossbind/extension-proj-wasi": "workspace:^",
+        "@crossbind/extension-tiff-wasi": "workspace:^",
+        "@crossbind/extension-zlib-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -37,7 +37,7 @@
     "crossbind": {
         "provenance": {
             "recipe": {
-                "name": "@crossbind/port-geotiff",
+                "name": "@crossbind/extension-geotiff",
                 "version": "2.0.0-beta.53",
                 "nativeVersion": "1.7.4"
             },

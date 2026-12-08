@@ -23,7 +23,7 @@ test('detects Vite, pnpm, native sources and existing crossbind packages', (t) =
             dependencies: {
                 crossbind: '^2.0.0',
                 vite: '^7.0.0',
-                '@crossbind/port-gdal': '^2.0.0',
+                '@crossbind/extension-gdal': '^2.0.0',
             },
         },
         files: {
@@ -43,7 +43,7 @@ test('detects Vite, pnpm, native sources and existing crossbind packages', (t) =
     assert.equal(result.existingCrossbind.installed, true);
     assert.deepEqual(result.existingCrossbind.extensions, []);
     assert.deepEqual(result.existingCrossbind.legacyPlugins, []);
-    assert.deepEqual(result.existingCrossbind.ports, ['@crossbind/port-gdal']);
+    assert.deepEqual(result.existingCrossbind.ports, ['@crossbind/extension-gdal']);
     assert.equal(result.constraints.coopCoepRequiredForMt, true);
 });
 

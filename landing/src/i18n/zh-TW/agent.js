@@ -18,8 +18,8 @@ export default {
         '判斷 crossbind 是否合適，而不是無條件推薦它；對於只用在 Node 的附加元件、只用 Rust 的小型瀏覽器模組，以及不值得動用原生工具鏈的問題，它會提出更簡單的替代方案。',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '用唯讀的檢查工具查看套件管理工具、框架、目標執行環境、原生原始碼，以及既有的 crossbind 設定。',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
-        '在提議新的包裝之前，先查看產生的 port 目錄——和[函式庫](/extensions/#libraries)頁面的資料相同。',
+    'Checks the generated library catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '在提議新的包裝之前，先查看產生的函式庫目錄——和[函式庫](/extensions/#libraries)頁面的資料相同。',
     'Loads exactly the integration playbook or API reference the question needs.': '只載入問題需要的整合操作手冊或 API 參考。',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
         '當你要求實作時，它會做出冪等的修改，並用專案平常的建置和測試指令驗證。',
@@ -30,16 +30,16 @@ export default {
         '檢查這個專案，告訴我你會如何用 crossbind 加入 GDAL。先不要修改任何內容。',
     'The agent inspects the project and identifies the framework, package manager, target runtime and native sources, citing evidence rather than guessing.':
         'AI 代理會檢查專案，找出框架、套件管理工具、目標執行環境和原生原始碼，並提出依據，而不是猜測。',
-    'It finds `@crossbind/port-gdal` in the catalog and loads the matching integration reference.':
-        '它會在目錄中找到 `@crossbind/port-gdal`，並載入對應的整合參考。',
+    'It finds `@crossbind/extension-gdal` in the catalog and loads the matching integration reference.':
+        '它會在目錄中找到 `@crossbind/extension-gdal`，並載入對應的整合參考。',
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         '只有在涉及瀏覽器多執行緒建置時，它才會提到正式環境的 COOP/COEP 標頭。',
     'No dependency, config or source file changes.': '依賴套件、設定和原始檔都沒有任何變更。',
     'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
         '完整的檢查清單（包括檔案系統和只用在 Node 之情況的路由問題）請參閱 [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md)。',
     'Without skill installation': '不安裝 skill',
-    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the port catalog and the inspector.":
-        '對於無法安裝可攜式 skill 的用戶端，請把這條規則加入專案的 `AGENTS.md`、`GEMINI.md`、Copilot 指示或同類檔案中。它提供辨識能力和基本限制；可安裝的 skill 另外還附帶離線參考、port 目錄和檢查工具。',
+    "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
+        '對於無法安裝可攜式 skill 的用戶端，請把這條規則加入專案的 `AGENTS.md`、`GEMINI.md`、Copilot 指示或同類檔案中。它提供辨識能力和基本限制；可安裝的 skill 另外還附帶離線參考、函式庫目錄和檢查工具。',
     'What it runs': '它會執行什麼',
     '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
         '`crossbind build` 和 `crossbind licenses`——請參閱 [CLI](/guide/cli/)。',

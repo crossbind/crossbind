@@ -1,8 +1,8 @@
-# @crossbind/port-zstd-wasi
+# @crossbind/extension-zstd-wasi
 
 The **WASI** build of the precompiled **zstd** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zstd](https://www.npmjs.com/package/@crossbind/port-zstd)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zstd](https://www.npmjs.com/package/@crossbind/extension-zstd)**.
 
 ## Supported targets
 - WASI (`wasm32-wasip3`) — single-threaded command modules; run with `wasmtime` (47+)

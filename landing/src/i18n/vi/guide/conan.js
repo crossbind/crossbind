@@ -3,8 +3,8 @@ export default {
     ConanCenter: 'ConanCenter',
     'Import a C or C++ library from ConanCenter with the conan: scheme, built from source by crossbind.':
         'Import một thư viện C hoặc C++ từ ConanCenter bằng scheme conan:, được crossbind build từ mã nguồn.',
-    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a port's.":
-        'Khai báo một package ConanCenter trong `conan({ … })` trong `crossbind.config.js` và import các file header của nó với tiền tố `conan:`. crossbind build package từ mã nguồn, link tĩnh nó và đưa file header sang JavaScript như file header của một port.',
+    "Declare a ConanCenter package in `conan({ … })` in `crossbind.config.js` and import its headers with the `conan:` prefix. crossbind builds the package from source, links it statically and binds the header like a prebuilt library's.":
+        'Khai báo một package ConanCenter trong `conan({ … })` trong `crossbind.config.js` và import các file header của nó với tiền tố `conan:`. crossbind build package từ mã nguồn, link tĩnh nó và đưa file header sang JavaScript như file header của một thư viện build sẵn.',
     'What you need': 'Những gì bạn cần',
     'With the default Docker runner, web, Android, Linux and Windows builds need nothing installed: the images carry Conan. iOS and macOS packages build on your Mac with Xcode on any runner, so they need Conan 2.19 or later and CMake on the `PATH`. The first build of a package needs the network.':
         'Với runner Docker mặc định, bản build web, Android, Linux và Windows không cần cài gì: các image có sẵn Conan. Package iOS và macOS được build trên máy Mac của bạn bằng Xcode với mọi runner, nên chúng cần Conan 2.19 trở lên và CMake trong `PATH`. Lần build đầu tiên của một package cần mạng.',
@@ -61,8 +61,8 @@ export default {
         'Một recipe không build được cho Emscripten, NDK, iOS, macOS, một sysroot Linux hoặc llvm-mingw sẽ lỗi với chính thông báo lỗi của Conan; các tùy chọn của nó thường có thể tắt phần bị lỗi.',
     "Web and React Native builds link a package's own archives only: the system libraries and Apple frameworks its recipe asks for are not added.":
         'Bản build web và React Native chỉ link chính các archive của package: các thư viện hệ thống và framework Apple mà recipe của nó yêu cầu không được thêm vào.',
-    "A header binds as far as a port's does: C APIs bind, variadic functions when imported by name, templates do not.":
-        'Một file header tạo binding đến mức một port làm được: C API có binding, hàm variadic có binding khi được import theo tên, template thì không.',
+    "A header binds as far as a prebuilt library's does: C APIs bind, variadic functions when imported by name, templates do not.":
+        'Một file header tạo binding đến mức một thư viện build sẵn làm được: C API có binding, hàm variadic có binding khi được import theo tên, template thì không.',
     'Packages come from ConanCenter only; another remote, or a login to one, is not supported.':
         'Package chỉ đến từ ConanCenter; một remote khác, hoặc đăng nhập vào một remote, không được hỗ trợ.',
 };

@@ -1,1 +1,1 @@
-export { default } from '@crossbind/port-openssl/build.mjs';
+export { default } from '@crossbind/extension-openssl/build.mjs';

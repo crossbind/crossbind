@@ -10,14 +10,14 @@ describe('findImportSpecifiers', () => {
             "import { Native } from './native/native.h';",
             "import initNative from './a.h';",
             "import './b.h';",
-            "export * from '@crossbind/port-zlib/zlib.h';",
+            "export * from '@crossbind/extension-zlib/zlib.h';",
             "const c = await import('./c.hpp');",
             "const d = require('cargo:serde_json/de');",
             "import { Native as Again } from './native/native.h';",
         ].join('\n');
 
         expect(findImportSpecifiers(source)).toEqual([
-            './native/native.h', './a.h', './b.h', '@crossbind/port-zlib/zlib.h', './c.hpp', 'cargo:serde_json/de',
+            './native/native.h', './a.h', './b.h', '@crossbind/extension-zlib/zlib.h', './c.hpp', 'cargo:serde_json/de',
         ]);
     });
 

@@ -7,8 +7,8 @@ export default {
         '在你自己的 C++ 中 include 一個現成的函式庫，並對外提供你自己的函式。',
     'A library is also there for your own C++: include its header and call it.':
         '函式庫也可以給你自己的 C++ 使用：include 它的標頭檔並呼叫它就可以了。',
-    "`crossbind.config.js` lists zstd's package, a crossbind port, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
-        '`crossbind.config.js` 把 zstd 的套件（一個 crossbind port）列為依賴套件。這樣 `zstd.h` 就會加入 include 路徑，函式庫也會被連結，所以 `native.h` 可以像任何 C++ 專案一樣使用它。',
+    "`crossbind.config.js` lists zstd's package, a crossbind library, as a dependency. That puts `zstd.h` on the include path and links the library, so `native.h` uses it as any C++ project would.":
+        '`crossbind.config.js` 把 zstd 的套件（一個 crossbind 函式庫）列為依賴套件。這樣 `zstd.h` 就會加入 include 路徑，函式庫也會被連結，所以 `native.h` 可以像任何 C++ 專案一樣使用它。',
     'JavaScript sees only the two functions the header defines. This is the way in for a library whose API is all templates, and for one you would rather keep behind a few functions of your own.':
         'JavaScript 只看得到標頭檔定義的兩個函式。對於 API 完全由樣板構成的函式庫，以及你寧可藏在自己幾個函式後面的函式庫，都可以用這種方式使用。',
     'Try it': '試試看',

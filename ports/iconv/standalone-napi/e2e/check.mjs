@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import {
     initNative, iconv_open, iconv, iconv_close, _LIBICONV_VERSION, AllSymbols,
-} from '@crossbind/port-iconv-standalone-napi';
+} from '@crossbind/extension-iconv-standalone-napi';
 
 await initNative();
 
@@ -41,5 +41,5 @@ assert.equal(iconv_close(converter), 0);
 // The upstream macro encodes only major and minor, including for patch releases such as 1.19.1.
 const version = `${_LIBICONV_VERSION >> 8}.${_LIBICONV_VERSION & 0xff}`;
 assert.equal(version, process.env.NATIVE_VERSION.split('.').slice(0, 2).join('.'));
-assert.equal(createRequire(import.meta.url)('@crossbind/port-iconv-standalone-napi').iconv_open, iconv_open);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-iconv-standalone-napi').iconv_open, iconv_open);
 console.log(`ok: libiconv ${process.env.NATIVE_VERSION} (API ${version}) on ${process.platform}-${process.arch}`);

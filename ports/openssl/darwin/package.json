@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-openssl-darwin",
+    "name": "@crossbind/extension-openssl-darwin",
     "version": "2.0.0-beta.87",
     "nativeVersion": "4.1.1",
-    "description": "macOS build of the precompiled OpenSSL library, built with crossbind. Use it together with the main package @crossbind/port-openssl.",
+    "description": "macOS build of the precompiled OpenSSL library, built with crossbind. Use it together with the main package @crossbind/extension-openssl.",
     "homepage": "https://crossbind.dev/extensions/openssl/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "crypto",
         "libcrypto",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "macos",
         "node",
         "node-api"
@@ -25,7 +25,7 @@
         "prepublishOnly": "crossbind build -p darwin"
     },
     "dependencies": {
-        "@crossbind/port-openssl": "workspace:^"
+        "@crossbind/extension-openssl": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

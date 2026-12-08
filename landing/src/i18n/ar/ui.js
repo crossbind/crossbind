@@ -92,7 +92,7 @@ export default {
     'Headers in src/native': 'ملفات الرأس في src/native',
     'Your Rust': 'كودك بلغة Rust',
     'Files beside your C++': 'ملفات بجوار كود C++\u200e',
-    'crossbind ports': 'المكتبات المنقولة',
+    'crossbind libraries': 'مكتبات crossbind',
     '{count} prebuilt libraries': 'مكتبات مبنية مسبقًا: {count}',
     'Rust crates': 'حزم Rust',
     'C and C++ packages': 'حزم C و C++\u200e',
@@ -126,8 +126,8 @@ export default {
     'Use Rust in my JavaScript project.': 'استخدم Rust في مشروع JavaScript الخاص بي.',
     'Build tool': 'أداة البناء',
     'C, C++ and Rust libraries, as modules': 'مكتبات C و C++\u200e و Rust، كوحدات',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        'يمكنك استيراد مكتبة منقولة (port) من crossbind، أو حزمة crate من crates.io، أو حزمة من ConanCenter مثل أي وحدة. تأتي المكتبات المنقولة مبنية مسبقًا؛ أما حزم crate والحزم الأخرى فتُبنى بسلاسل أدوات crossbind في أول بناء.',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        'يمكنك استيراد مكتبة من crossbind، أو حزمة crate من crates.io، أو حزمة من ConanCenter مثل أي وحدة. تأتي مكتبات crossbind مبنية مسبقًا؛ أما حزم crate والحزم الأخرى فتُبنى بسلاسل أدوات crossbind في أول بناء.',
     'Add SQLite to my app, so it works offline.': 'أضف SQLite إلى تطبيقي ليعمل دون اتصال.',
     'Add the semver crate from crates.io to my app.': 'أضف حزمة crate \u200fsemver من crates.io إلى تطبيقي.',
     'Add zlib from ConanCenter to my app.': 'أضف zlib من ConanCenter إلى تطبيقي.',
@@ -175,8 +175,8 @@ export default {
     names: 'الأسماء',
     'Install {version}?': 'هل تريد تثبيت الإصدار {version}؟',
     'Open a SQLite database from the File menu.': 'يمكنك فتح قاعدة بيانات SQLite من قائمة «ملف».',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'كل المكتبات المنقولة في crossbind، مصنّفةً حسب الفئة، في قاعدة بيانات SQLite.',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'كل المكتبات التي يقدّمها crossbind، مصنّفةً حسب الفئة، في قاعدة بيانات SQLite.',
     'Open-source licenses': 'تراخيص المصادر المفتوحة',
     name: 'الاسم',
     Stats: 'إحصاءات',
@@ -251,7 +251,7 @@ export default {
     Console: 'وحدة التحكم',
     Code: 'الكود',
     '{file}, written from the packages': '{file}، مكتوب من الحزم',
-    'crossbind port': 'مكتبة crossbind منقولة',
+    'crossbind library': 'مكتبة crossbind',
     New: 'جديد',
     Add: 'إضافة',
     'Delete {name}': 'حذف {name}',

@@ -91,7 +91,7 @@ export default {
     'Headers in src/native': 'src/native의 헤더 파일',
     'Your Rust': '내 Rust',
     'Files beside your C++': 'C++ 옆에 둔 파일',
-    'crossbind ports': 'crossbind 포트',
+    'crossbind libraries': 'crossbind 라이브러리',
     '{count} prebuilt libraries': '미리 빌드된 라이브러리 {count}개',
     'Rust crates': 'Rust 크레이트',
     'C and C++ packages': 'C 및 C++ 패키지',
@@ -125,8 +125,8 @@ export default {
     'Use Rust in my JavaScript project.': '내 JavaScript 프로젝트에서 Rust를 쓰게 해 줘.',
     'Build tool': '빌드 도구',
     'C, C++ and Rust libraries, as modules': '모듈로 쓰는 C, C++, Rust 라이브러리',
-    "Import a crossbind port, a crate from crates.io or a package from ConanCenter like any module. Ports come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
-        'crossbind 포트, crates.io의 크레이트, ConanCenter의 패키지를 다른 모듈처럼 가져옵니다. 포트는 미리 빌드되어 제공되고, 크레이트와 패키지는 첫 빌드 때 crossbind의 툴체인으로 빌드됩니다.',
+    "Import a crossbind library, a crate from crates.io or a package from ConanCenter like any module. crossbind's libraries come prebuilt; crates and packages build with crossbind's toolchains on your first build.":
+        'crossbind 라이브러리, crates.io의 크레이트, ConanCenter의 패키지를 다른 모듈처럼 가져옵니다. crossbind 라이브러리는 미리 빌드되어 제공되고, 크레이트와 패키지는 첫 빌드 때 crossbind의 툴체인으로 빌드됩니다.',
     'Add SQLite to my app, so it works offline.': '내 앱에 SQLite를 추가해서 오프라인에서도 동작하게 해 줘.',
     'Add the semver crate from crates.io to my app.': 'crates.io의 semver 크레이트를 내 앱에 추가해 줘.',
     'Add zlib from ConanCenter to my app.': 'ConanCenter의 zlib을 내 앱에 추가해 줘.',
@@ -166,8 +166,8 @@ export default {
     names: '이름',
     'Install {version}?': '{version} 버전을 설치할까요?',
     'Open a SQLite database from the File menu.': '파일 메뉴에서 SQLite 데이터베이스를 열 수 있습니다.',
-    'Every library crossbind ports, by category, in a SQLite database.':
-        'crossbind가 포트로 제공하는 모든 라이브러리를 카테고리별로 SQLite 데이터베이스에 담았습니다.',
+    'Every library crossbind ships, by category, in a SQLite database.':
+        'crossbind가 제공하는 모든 라이브러리를 카테고리별로 SQLite 데이터베이스에 담았습니다.',
     'Open-source licenses': '오픈 소스 라이선스',
     name: '이름',
     Stats: '통계',
@@ -240,7 +240,7 @@ export default {
     Console: '콘솔',
     Code: '코드',
     '{file}, written from the packages': '{file}, 패키지에서 생성됨',
-    'crossbind port': 'crossbind 포트',
+    'crossbind library': 'crossbind 라이브러리',
     New: '새로 만들기',
     Add: '추가',
     'Delete {name}': '{name} 삭제',

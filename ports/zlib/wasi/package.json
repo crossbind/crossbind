@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-zlib-wasi",
+    "name": "@crossbind/extension-zlib-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.4",
-    "description": "WASI build of the precompiled zlib library, built with crossbind. Use it together with the main package @crossbind/port-zlib.",
+    "description": "WASI build of the precompiled zlib library, built with crossbind. Use it together with the main package @crossbind/extension-zlib.",
     "homepage": "https://crossbind.dev/extensions/zlib/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "Zlib",
@@ -14,7 +14,7 @@
         "prepublishOnly": "crossbind build -p wasi"
     },
     "dependencies": {
-        "@crossbind/port-zlib": "workspace:^"
+        "@crossbind/extension-zlib": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"
@@ -24,7 +24,7 @@
         "libz",
         "compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi"
     ]

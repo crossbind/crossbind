@@ -6,7 +6,7 @@ import {
     OGR_G_CreateGeometryFromJson, OGR_G_Area, OGR_G_Buffer, OGR_G_DestroyGeometry, OSRNewSpatialReference,
     OSRImportFromEPSG, OSRSetAxisMappingStrategy, OSRAxisMappingStrategy, OSRDestroySpatialReference,
     OCTNewCoordinateTransformation, OCTTransform, OCTDestroyCoordinateTransformation, CPLFindFile, VSIUnlink,
-} from '@crossbind/port-gdal-standalone-napi';
+} from '@crossbind/extension-gdal-standalone-napi';
 
 await initNative();
 
@@ -48,7 +48,7 @@ GDALClose(GDALCreate(GDALGetDriverByName('GTiff'), RASTER, 4, 3, 1, GDALDataType
 const raster = GDALOpen(RASTER, GDALAccess.GA_ReadOnly);
 assert.deepEqual([GDALGetRasterXSize(raster), GDALGetRasterYSize(raster)], [4, 3]);
 assert.equal(GDALChecksumImage(GDALGetRasterBand(raster, 1), 0, 0, 4, 3), 0);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-gdal-standalone-napi').GDALOpen, GDALOpen);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-gdal-standalone-napi').GDALOpen, GDALOpen);
 
 GDALClose(raster);
 VSIUnlink(RASTER);

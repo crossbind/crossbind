@@ -1,9 +1,9 @@
 # crossbind Packages
 
-This directory holds the recipe families behind the prebuilt `@crossbind/port-*`
+This directory holds the recipe families behind the prebuilt `@crossbind/extension-<name>`
 npm packages. Each family directory contains:
 
-- the **family (recipe) package** — `@crossbind/port-<name>`: the build recipe
+- the **family (recipe) package** — `@crossbind/extension-<name>`: the build recipe
   (`build.mjs`), the upstream pin and the license metadata; it distributes no
   upstream code itself,
 - **platform variants** — `-wasm`, `-wasi`, `-android`, `-ios`, `-darwin`,
@@ -96,7 +96,7 @@ expression, followed by EVERY component's license section with its full text
 (the same rows the NOTICE and SBOM are built from, so the four artifacts can
 never tell different stories). A hand-typed single license on an aggregate
 binary - or a missing/out-of-sync LICENSE file - is a K4 violation.
-Standalone Node-API packages (`@crossbind/port-<family>-standalone-napi` and its
+Standalone Node-API packages (`@crossbind/extension-<family>-standalone-napi` and its
 `-standalone-napi-<platform>-<arch>` packages) are aggregate binaries too, and
 each one's build derives the same three things for itself with
 `crossbind licenses [--platform <platform>] -e node --package`, whose rows add the
@@ -271,6 +271,6 @@ copies out of the web image beside the build (`toolchain-licenses/wasm`).
    wasm-tools.
 
 **Placement (decided).** The distribution's home is crossbind: users install the
-`-bin` package directly (e.g. `@crossbind/port-gdal-standalone-wasi`); no
+`-bin` package directly (e.g. `@crossbind/extension-gdal-standalone-wasi`); no
 product-package wrapper will be opened. The contract is placement-independent —
 if this ever changes, K1-K4 travel with the binaries.

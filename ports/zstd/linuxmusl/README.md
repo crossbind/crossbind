@@ -1,8 +1,8 @@
-# @crossbind/port-zstd-linuxmusl
+# @crossbind/extension-zstd-linuxmusl
 
 The **Linux (musl)** build of the precompiled **zstd** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-zstd](https://www.npmjs.com/package/@crossbind/port-zstd)**.
+> For installation and usage, see the main package: **[@crossbind/extension-zstd](https://www.npmjs.com/package/@crossbind/extension-zstd)**.
 
 ## Supported targets
 - Linux (musl) — `x64` (x86_64)

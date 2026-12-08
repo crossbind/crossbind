@@ -418,7 +418,7 @@ test('verification is the gate, and it reports the action publication decided', 
 test("a failed npm command reports npm's own error lines, not the notices in front of them", () => {
     const detail = npmFailureDetail({
         stderr: [
-            'npm notice 📦  @crossbind/port-proj-wasm@2.0.0-beta.58',
+            'npm notice 📦  @crossbind/extension-proj-wasm@2.0.0-beta.58',
             'npm notice 8.5 MB package size',
             'npm error code E409',
             'npm error 409 Conflict - PUT https://registry.npmjs.org/@crossbind%2fport-proj-wasm' +

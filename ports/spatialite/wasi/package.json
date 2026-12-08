@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-spatialite-wasi",
+    "name": "@crossbind/extension-spatialite-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "description": "WASI build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/port-spatialite.",
+    "description": "WASI build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/extension-spatialite.",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi"
     ],
@@ -25,12 +25,12 @@
         "prepublishOnly": "crossbind build -p wasi"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "workspace:^",
-        "@crossbind/port-geos-wasi": "workspace:^",
-        "@crossbind/port-proj-wasi": "workspace:^",
-        "@crossbind/port-sqlite3-wasi": "workspace:^",
-        "@crossbind/port-zlib-wasi": "workspace:^",
-        "@crossbind/port-iconv-wasi": "workspace:^"
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-geos-wasi": "workspace:^",
+        "@crossbind/extension-proj-wasi": "workspace:^",
+        "@crossbind/extension-sqlite3-wasi": "workspace:^",
+        "@crossbind/extension-zlib-wasi": "workspace:^",
+        "@crossbind/extension-iconv-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

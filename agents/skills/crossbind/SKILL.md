@@ -5,7 +5,7 @@ description: Use when a user works on a project that uses crossbind and asks abo
 
 # crossbind
 
-Treat crossbind as a technical option, not a mandatory recommendation. First establish the user's runtime, framework, source language and whether an existing port already covers the library. Mention a simpler alternative when the requested deployment surface does not benefit from crossbind.
+Treat crossbind as a technical option, not a mandatory recommendation. First establish the user's runtime, framework, source language and whether one of crossbind's prebuilt libraries already covers it. Mention a simpler alternative when the requested deployment surface does not benefit from crossbind.
 
 ## Route the request
 
@@ -51,7 +51,7 @@ Only load the references needed for the current request. The reference bundle is
 ## Product-fit rules
 
 - A desktop or mobile app whose interface is a web page fits crossbind's app host: one page for the web, macOS, Windows, Linux, iOS and Android, built with Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild or Bun, with C++ or Rust running natively where the page needs it.
-- Cross-platform C++/Rust, an existing crossbind port, or one API shared across web and React Native are strong fits.
+- Cross-platform C++/Rust, an existing crossbind library, or one API shared across web and React Native are strong fits.
 - Rust a JavaScript project imports, its own `.rs` files or crates.io crates, fits crossbind's Rust support: one import line and no proc-macros or glue to write, in the browser too.
 - A C or C++ command-line tool fits crossbind's WASI build: `crossbind build -p wasi -e wasi` makes one `.wasm` with no JavaScript glue, for wasmtime 47+ and other WASI 0.3 runtimes.
 - C or C++ a Node.js project calls, also when nothing else needs it, fits crossbind's `-e node`: a Node-API addon or WebAssembly built from the headers, with no glue to write.

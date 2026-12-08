@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-spatialite-linuxmusl",
+    "name": "@crossbind/extension-spatialite-linuxmusl",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "description": "Linux (musl) build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/port-spatialite.",
+    "description": "Linux (musl) build of the precompiled SpatiaLite (spatial SQLite extension) library, built with crossbind. Use it together with the main package @crossbind/extension-spatialite.",
     "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
@@ -14,7 +14,7 @@
         "spatial",
         "gis",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "linux",
         "musl",
         "alpine",
@@ -27,12 +27,12 @@
         "prepublishOnly": "crossbind build -p linuxmusl"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "workspace:^",
-        "@crossbind/port-geos-linuxmusl": "workspace:^",
-        "@crossbind/port-proj-linuxmusl": "workspace:^",
-        "@crossbind/port-sqlite3-linuxmusl": "workspace:^",
-        "@crossbind/port-zlib-linuxmusl": "workspace:^",
-        "@crossbind/port-iconv-linuxmusl": "workspace:^"
+        "@crossbind/extension-spatialite": "workspace:^",
+        "@crossbind/extension-geos-linuxmusl": "workspace:^",
+        "@crossbind/extension-proj-linuxmusl": "workspace:^",
+        "@crossbind/extension-sqlite3-linuxmusl": "workspace:^",
+        "@crossbind/extension-zlib-linuxmusl": "workspace:^",
+        "@crossbind/extension-iconv-linuxmusl": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

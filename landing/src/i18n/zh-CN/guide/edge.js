@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers 在 V8 隔离环境（isolate）中运行 JavaScript，没有 Web Worker，也没有 `SharedArrayBuffer`，而且没有对应的打包工具插件：Worker 直接导入构建输出。安装 CLI 并为项目命名，输出文件也以此命名：',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        '不使用打包工具时，构建会绑定 `src/native` 中的每个 `.h` 文件，因此要通过你自己的头文件来使用 port。构建之后，加载器及其 wasm 会放在 `dist` 中：',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        '不使用打包工具时，构建会绑定 `src/native` 中的每个 `.h` 文件，因此要通过你自己的头文件来使用库。构建之后，加载器及其 wasm 会放在 `dist` 中：',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         '`Native` 是 `src/native/native.h` 中的一个类。Workers 无法从字节编译 WebAssembly，因此 Worker 会把 `.wasm` 作为模块导入，再由 `getWasmFunction`（[Runtime API](/guide/runtime-api/#options)）把它交给加载器。`initNative()` 在每个隔离环境中启动一次。',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -30,8 +30,8 @@ export default {
     '`-e http` links your C++ into a component that exports `wasi:http/handler@0.3.0` (the `wasi:http/service` world). There is no `main()` and no JavaScript: `src/native` defines the one function `<crossbind/http.h>` declares, and the host calls it for each request.':
         '`-e http` 把你的 C++ 链接成一个导出 `wasi:http/handler@0.3.0`（即 `wasi:http/service` world）的组件。没有 `main()`，也没有 JavaScript：`src/native` 定义 `<crossbind/http.h>` 所声明的那一个函数，宿主会为每个请求调用它。',
     'Spin 4 serves the same file from a manifest, with `spin up`:': 'Spin 4 通过清单文件，用 `spin up` 提供同一个文件：',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        'wasmCloud 的 `wash dev` 通过 `.wash/config.yaml` 中的 `build.component_path` 使用它。构建的编译方式与 [WASI 命令](/guide/executables/#wasi)相同，port 则从它们的 `-wasi` 包链接。',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        'wasmCloud 的 `wash dev` 通过 `.wash/config.yaml` 中的 `build.component_path` 使用它。构建的编译方式与 [WASI 命令](/guide/executables/#wasi)相同，库则从它们的 `-wasi` 包链接。',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         '`Request` 包含客户端发送的原样 `method`、`authority`、`path` 和 `query`，名称均为小写的 `headers`，以及在 `handle` 运行前已完整读取的 `body`。`Response` 由 `status`（未设置时为 200）、`headers` 和 `body` 组成。',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

@@ -1,8 +1,8 @@
-# @crossbind/port-tiff-ios
+# @crossbind/extension-tiff-ios
 
 The **iOS** build of the precompiled **TIFF** library, built with [crossbind](https://crossbind.dev).
 
-> For installation and usage, see the main package: **[@crossbind/port-tiff](https://www.npmjs.com/package/@crossbind/port-tiff)**.
+> For installation and usage, see the main package: **[@crossbind/extension-tiff](https://www.npmjs.com/package/@crossbind/extension-tiff)**.
 
 ## Supported targets
 - iOS device — `arm64`

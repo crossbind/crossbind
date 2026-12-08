@@ -8,8 +8,8 @@ export default {
     'Cloudflare Workers': 'Cloudflare Workers',
     'Workers run JavaScript in V8 isolates, with no Web Workers and no `SharedArrayBuffer`, and there is no bundler plugin: the Worker imports the build output itself. Install the CLI and name the project, which names the output files:':
         'Workers ejecuta JavaScript en isolates de V8, sin Web Workers ni `SharedArrayBuffer`, y no hay plugin de empaquetador: el Worker importa directamente la salida de la compilación. Instala la CLI y ponle nombre al proyecto, que da nombre a los archivos de salida:',
-    'Without a bundler, the build binds every `.h` file in `src/native`, so a port is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
-        'Sin empaquetador, la compilación expone todos los archivos `.h` de `src/native`, así que a un port se llega a través de un archivo de encabezado propio. Compila; el cargador y su wasm terminan en `dist`:',
+    'Without a bundler, the build binds every `.h` file in `src/native`, so a library is reached through a header of your own. Build; the loader and its wasm land in `dist`:':
+        'Sin empaquetador, la compilación expone todos los archivos `.h` de `src/native`, así que a una biblioteca se llega a través de un archivo de encabezado propio. Compila; el cargador y su wasm terminan en `dist`:',
     '`Native` is a class in `src/native/native.h`. Workers cannot compile WebAssembly from bytes, so the Worker imports the `.wasm` as a module and `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) hands it to the loader. `initNative()` starts once per isolate.':
         '`Native` es una clase de `src/native/native.h`. Workers no puede compilar WebAssembly a partir de bytes, así que el Worker importa el `.wasm` como módulo y `getWasmFunction` ([Runtime API](/guide/runtime-api/#options)) se lo entrega al cargador. `initNative()` se inicia una vez por isolate.',
     "Start it in the handler, not with a top-level `await`: Workers forbid random numbers in global scope, and Rust's standard library asks for some as the module starts. The build also writes `dist/edge/wasm.mjs`, which does both imports and exports `initNative` and every bound name; a package publishes it as its edge entry ([Publishing packages](/guide/publishing/#package-types)).":
@@ -32,8 +32,8 @@ export default {
         '`-e http` enlaza tu C++ en un componente que exporta `wasi:http/handler@0.3.0` (el mundo `wasi:http/service`). No hay `main()` ni JavaScript: `src/native` define la única función que declara `<crossbind/http.h>`, y el host la llama para cada solicitud.',
     'Spin 4 serves the same file from a manifest, with `spin up`:':
         'Spin 4 sirve el mismo archivo desde un manifiesto, con `spin up`:',
-    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and ports link from their `-wasi` packages.":
-        '`wash dev` de wasmCloud lo recibe como `build.component_path` en `.wash/config.yaml`. La compilación se hace como la de un [comando WASI](/guide/executables/#wasi), y los ports se enlazan desde sus paquetes `-wasi`.',
+    "wasmCloud's `wash dev` takes it as `build.component_path` in `.wash/config.yaml`. The build compiles like a [WASI command](/guide/executables/#wasi), and libraries link from their `-wasi` packages.":
+        '`wash dev` de wasmCloud lo recibe como `build.component_path` en `.wash/config.yaml`. La compilación se hace como la de un [comando WASI](/guide/executables/#wasi), y las bibliotecas se enlazan desde sus paquetes `-wasi`.',
     '`Request` carries `method`, `authority`, `path` and `query` as the client sent them, `headers` with lowercase names, and `body`, read whole before `handle` runs. `Response` is `status` (200 unless set), `headers` and `body`.':
         '`Request` lleva `method`, `authority`, `path` y `query` tal como los envió el cliente, `headers` con los nombres en minúsculas, y `body`, leído entero antes de que se ejecute `handle`. `Response` es `status` (200 si no se define), `headers` y `body`.',
     'An exception out of `handle` answers 500 and logs `crossbind: <method> <path> threw: <what>` to stderr.':

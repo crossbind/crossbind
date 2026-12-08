@@ -1,8 +1,8 @@
 {
-    "name": "@crossbind/port-sqlite3-wasi",
+    "name": "@crossbind/extension-sqlite3-wasi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
-    "description": "WASI build of the precompiled SQLite3 database engine, built with crossbind. Use it together with the main package @crossbind/port-sqlite3.",
+    "description": "WASI build of the precompiled SQLite3 database engine, built with crossbind. Use it together with the main package @crossbind/extension-sqlite3.",
     "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "blessing",
@@ -14,7 +14,7 @@
         "prepublishOnly": "crossbind build -p wasi"
     },
     "dependencies": {
-        "@crossbind/port-sqlite3": "workspace:^"
+        "@crossbind/extension-sqlite3": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"
@@ -26,7 +26,7 @@
         "database",
         "sql",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "webassembly",
         "wasi"
     ]

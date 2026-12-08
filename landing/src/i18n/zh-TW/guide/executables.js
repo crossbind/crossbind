@@ -1,13 +1,13 @@
 // The guide's "Executables" page (src/guide/pages/executables.js) in Chinese (Taiwan), keyed by its English.
 export default {
     Executables: '執行檔',
-    'Native executables, WASI commands, prebuilt command-line tools, and port archives in your own build.':
-        '原生執行檔、WASI 指令、預編譯的命令列工具，以及在你自己的建置中使用 port 封存檔。',
-    "For programs with no JavaScript host, crossbind links your `main()` and the ports it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} ports straight from npm, or link the ports' archives into a build of your own.":
-        '對於沒有 JavaScript 宿主的程式，crossbind 會把你的 `main()` 及其用到的 port 連結成適用於 macOS、Linux 和 Windows 的原生執行檔，或適用於 wasmtime 的 WASI 指令。你也可以直接從 npm 執行 {count} 個 port 的命令列工具，或把 port 的封存檔連結到你自己的建置中。',
+    'Native executables, WASI commands, prebuilt command-line tools, and library archives in your own build.':
+        '原生執行檔、WASI 指令、預編譯的命令列工具，以及在你自己的建置中使用函式庫封存檔。',
+    "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
+        '對於沒有 JavaScript 宿主的程式，crossbind 會把你的 `main()` 及其用到的函式庫連結成適用於 macOS、Linux 和 Windows 的原生執行檔，或適用於 wasmtime 的 WASI 指令。你也可以直接從 npm 執行 {count} 個函式庫的命令列工具，或把函式庫的封存檔連結到你自己的建置中。',
     'Native executables': '原生執行檔',
-    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A port joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
-        '`-e native` 會把 `src/native` 中的 `main(int, char**)` 連結成執行檔。port 透過其桌面套件加入，這些套件由 `crossbind add -p` 為你建置的平台安裝：',
+    '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
+        '`-e native` 會把 `src/native` 中的 `main(int, char**)` 連結成執行檔。函式庫透過其桌面套件加入，這些套件由 `crossbind add -p` 為你建置的平台安裝：',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
         '寫出 `dist/<name>.linux-<arch>`。可在 glibc 2.28 或更新版本上執行，只需要 libc、libm、libdl、libpthread 和 libgcc_s。',
     'Writes `dist/<name>.linuxmusl-<arch>`, fully static: it runs on any Linux, musl or glibc.':
@@ -18,17 +18,17 @@ export default {
         '寫出連結了 C++ 執行階段的 `dist/<name>.win32-<arch>.exe`。可在 Windows 10 或更新版本上執行。',
     "`<arch>` is `arm64` or `x64`; a debug build adds `.debug` before the extension. `-p host` builds this machine's platform for both; `-p linux,linuxmusl,darwin,win32` builds all four. Linux and Windows executables build in Docker, macOS ones only on a Mac with Xcode's command line tools.":
         '`<arch>` 為 `arm64` 或 `x64`；除錯建置會在副檔名之前加上 `.debug`。`-p host` 會為這台機器的平台建置這兩種架構；`-p linux,linuxmusl,darwin,win32` 會建置全部四個平台。Linux 和 Windows 執行檔在 Docker 中建置，macOS 執行檔則只能在裝有 Xcode 命令列工具的 Mac 上建置。',
-    "Your own archive links whole; a port's archive keeps only what `main` reaches.":
-        '你自己的封存檔會整個連結進來；port 的封存檔只保留 `main` 用到的部分。',
-    "A port's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
-        'port 的資料（例如 `GDAL_DATA` 和 `proj.db`）會複製到 `dist/data`，但沒有任何東西會讓執行檔指向它：執行之前請設定 `GDAL_DATA` 和 `PROJ_DATA`。',
+    "Your own archive links whole; a library's archive keeps only what `main` reaches.":
+        '你自己的封存檔會整個連結進來；函式庫的封存檔只保留 `main` 用到的部分。',
+    "A library's data, such as `GDAL_DATA` and `proj.db`, is copied to `dist/data`, but nothing points the executable at it: set `GDAL_DATA` and `PROJ_DATA` before running it.":
+        '函式庫的資料（例如 `GDAL_DATA` 和 `proj.db`）會複製到 `dist/data`，但沒有任何東西會讓執行檔指向它：執行之前請設定 `GDAL_DATA` 和 `PROJ_DATA`。',
     '`-e node,native` makes the addon and the executable from the same archives. A Rust package (`rust({ crate })`) makes no executable.':
         '`-e node,native` 會用同一批封存檔產生附加元件和執行檔。Rust 套件（`rust({ crate })`）不會產生執行檔。',
     "An executable also carries toolchain code: LLVM's C++ runtime on Linux and Windows, parts of the mingw-w64 runtime on Windows and musl's C library in the musl build. `npx crossbind licenses --platform <platform> -e native --notices` writes their notices with the packages'.":
         '執行檔中還包含工具鏈的程式碼：Linux 和 Windows 上的 LLVM C++ 執行階段、Windows 上 mingw-w64 執行階段的一部分，以及 musl 建置中的 musl C 函式庫。`npx crossbind licenses --platform <platform> -e native --notices` 會把它們的聲明和各套件的聲明一起寫出。',
     'WASI commands': 'WASI 指令',
-    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Ports link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
-        '`-p wasi -e wasi` 會把同類程式建置成一個 `wasm32-wasip3` 命令，不含 JavaScript。它在支援 Wasm 3.0 例外的 WASI 0.3 執行環境上執行，例如 wasmtime 47 或更新版本。port 從其 `-wasi` 套件連結，這些套件由 `crossbind add -p wasi` 安裝；`-wasm` 套件不會在這裡連結。',
+    '`-p wasi -e wasi` builds the same kind of program into a `wasm32-wasip3` command, with no JavaScript. It runs on a WASI 0.3 runtime with Wasm 3.0 exceptions, such as wasmtime 47 or newer. Libraries link from their `-wasi` packages, which `crossbind add -p wasi` installs; the `-wasm` ones do not link here.':
+        '`-p wasi -e wasi` 會把同類程式建置成一個 `wasm32-wasip3` 命令，不含 JavaScript。它在支援 Wasm 3.0 例外的 WASI 0.3 執行環境上執行，例如 wasmtime 47 或更新版本。函式庫從其 `-wasi` 套件連結，這些套件由 `crossbind add -p wasi` 安裝；`-wasm` 套件不會在這裡連結。',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         '指令及其依賴的 `data/` 資料夾會放在 `paths.output` 中。程式只看得到你用 `--dir` 預先開啟的資料夾，以及你用 `--env` 傳入的變數；用 `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y` 授權之後，就可以使用 socket。[PROJ 的頁面](/extensions/proj/#wasi-program)中有完整的程式，每個函式庫頁面的結尾也都有一個類似的程式。',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
@@ -40,8 +40,8 @@ export default {
     'Prebuilt tools on npm': 'npm 上的預編譯工具',
     'Where an upstream project ships command-line tools, a `-standalone-wasi` package carries them prebuilt for `wasm32-wasip3`. Nothing compiles; wasmtime 47 or newer has to be on `PATH`:':
         '如果上游專案提供命令列工具，`-standalone-wasi` 套件會附上為 `wasm32-wasip3` 預編譯的版本。不需要任何編譯；`PATH` 中需要有 wasmtime 47 或更新版本：',
-    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
-        '每個工具都以 `<tool>-wasi` 的名稱安裝，因此永遠不會遮蔽同名的原生工具。它只看得到目前的資料夾，所以路徑必須在其中。套件所需的資料（例如 GDAL 和 PROJ 的資料，以及 OpenSSL 的 CA 憑證包）和網路存取都已設定好。不安裝就直接執行工具：`npx -p @crossbind/port-gdal-standalone-wasi{suffix} gdal-wasi --version`。',
+    "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
+        '每個工具都以 `<tool>-wasi` 的名稱安裝，因此永遠不會遮蔽同名的原生工具。它只看得到目前的資料夾，所以路徑必須在其中。套件所需的資料（例如 GDAL 和 PROJ 的資料，以及 OpenSSL 的 CA 憑證包）和網路存取都已設定好。不安裝就直接執行工具：`npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`。',
     Library: '函式庫',
     Package: '套件',
     Commands: '指令',
@@ -50,8 +50,8 @@ export default {
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         '套件在 npm 上的 `license` 欄位涵蓋連結進其中的所有內容，而且套件中附有授權條款全文、SBOM，以及其建置的出處證明紀錄。',
     'Prebuilt archives in your own build': '在你自己的建置中使用預編譯封存檔',
-    'Each desktop package, `@crossbind/port-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
-        '每個桌面平台套件（`darwin`、`linux`、`linuxmusl` 和 `win32` 的 `@crossbind/port-<name>-<platform>`）都會為每個架構附上一個安裝目錄樹，你自己的 C 或 C++ 建置可以連結它：',
+    'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
+        '每個桌面平台套件（`darwin`、`linux`、`linuxmusl` 和 `win32` 的 `@crossbind/extension-<name>-<platform>`）都會為每個架構附上一個安裝目錄樹，你自己的 C 或 C++ 建置可以連結它：',
     Platform: '平台',
     'Built with': '建置工具',
     'Runs on': '執行環境',

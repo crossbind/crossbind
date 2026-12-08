@@ -19,7 +19,7 @@ test('every port family in the tree yields a catalog entry with canonical facts'
     const entries = await readPortsTree();
     assert.ok(entries.length >= 16, `expected the 16 known families, found ${entries.length}`);
     for (const entry of entries) {
-        assert.match(entry.npm, /^@crossbind\/port-[a-z0-9]+$/);
+        assert.match(entry.npm, /^@crossbind\/extension-[a-z0-9]+$/);
         assert.ok(entry.name && entry.category && entry.summary, `${entry.family} lacks name/category/summary`);
         assert.match(entry.nativeVersion, /^\d+\.\d+(?:\.\d+)?$/);
         assert.ok(entry.license, `${entry.family} lacks a license`);
@@ -39,7 +39,7 @@ test('every port family in the tree yields a catalog entry with canonical facts'
     assert.deepEqual(LIBRARY_TARGETS, ['wasm', 'wasi', 'android', 'ios', 'darwin', 'linux', 'linuxmusl', 'win32']);
     assert.ok(['darwin', 'linux', 'linuxmusl', 'win32'].every((platform) => gdal.targets.some((target) => target.target === platform)));
     // The prebuilt Node-API package is a target of its own, so the site can offer it.
-    assert.ok(gdal.targets.some((target) => target.target === NAPI_TARGET && target.package === '@crossbind/port-gdal-standalone-napi'));
+    assert.ok(gdal.targets.some((target) => target.target === NAPI_TARGET && target.package === '@crossbind/extension-gdal-standalone-napi'));
 });
 
 test("a library whose wasi build brings data files or environment, its own or a dependency's, is marked", async () => {
@@ -53,10 +53,10 @@ test('publication comes from the dist-tag npm serves, not from the directory exi
         {
             family: 'demo',
             name: 'Demo',
-            npm: '@crossbind/port-demo',
+            npm: '@crossbind/extension-demo',
             targets: [
-                { target: 'wasm', package: '@crossbind/port-demo-wasm' },
-                { target: 'ios', package: '@crossbind/port-demo-ios' },
+                { target: 'wasm', package: '@crossbind/extension-demo-wasm' },
+                { target: 'ios', package: '@crossbind/extension-demo-ios' },
             ],
             binCommands: [],
         },
@@ -64,8 +64,8 @@ test('publication comes from the dist-tag npm serves, not from the directory exi
     const registry = createFixtureRegistryClient({
         npm: {
             packages: {
-                '@crossbind/port-demo': { distTags: { beta: '2.0.0-beta.56', latest: '0.0.1' } },
-                '@crossbind/port-demo-wasm': { distTags: { beta: '2.0.0-beta.56' } },
+                '@crossbind/extension-demo': { distTags: { beta: '2.0.0-beta.56', latest: '0.0.1' } },
+                '@crossbind/extension-demo-wasm': { distTags: { beta: '2.0.0-beta.56' } },
             },
         },
     });
@@ -79,18 +79,18 @@ test('publication comes from the dist-tag npm serves, not from the directory exi
             ['ios', null],
         ],
     );
-    assert.match(logged[0], /port-demo-ios/);
+    assert.match(logged[0], /extension-demo-ios/);
 });
 
 test('the registry client treats 404 as unpublished and other failures as errors', async () => {
     const okClient = createRegistryClient({
         fetchImplementation: async () => ({ ok: true, status: 200, json: async () => ({ 'dist-tags': { beta: '1.0.0' } }) }),
     });
-    assert.deepEqual(await okClient.distTags('@crossbind/port-x'), { beta: '1.0.0' });
+    assert.deepEqual(await okClient.distTags('@crossbind/extension-x'), { beta: '1.0.0' });
     const missing = createRegistryClient({ fetchImplementation: async () => ({ ok: false, status: 404 }) });
-    assert.equal(await missing.distTags('@crossbind/port-x'), null);
+    assert.equal(await missing.distTags('@crossbind/extension-x'), null);
     const broken = createRegistryClient({ fetchImplementation: async () => ({ ok: false, status: 503 }) });
-    await assert.rejects(broken.distTags('@crossbind/port-x'), /HTTP 503/);
+    await assert.rejects(broken.distTags('@crossbind/extension-x'), /HTTP 503/);
 });
 
 test('the registry client requests a scoped package by its escaped name', async () => {
@@ -102,8 +102,8 @@ test('the registry client requests a scoped package by its escaped name', async 
         },
         registry: 'https://registry.example',
     });
-    await client.distTags('@crossbind/port-x');
-    assert.deepEqual(requested, ['https://registry.example/@crossbind%2fport-x']);
+    await client.distTags('@crossbind/extension-x');
+    assert.deepEqual(requested, ['https://registry.example/@crossbind%2fextension-x']);
 });
 
 test('a remembering client asks the registry once for each package, however many catalogs list it', async () => {

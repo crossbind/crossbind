@@ -1,5 +1,5 @@
 {
-    "name": "@crossbind/port-zstd-standalone-napi",
+    "name": "@crossbind/extension-zstd-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "1.6.0",
     "homepage": "https://crossbind.dev/extensions/zstd/",
@@ -30,22 +30,22 @@
         "prepack": "node ../../../scripts/check-node-package.mjs"
     },
     "optionalDependencies": {
-        "@crossbind/port-zstd-standalone-napi-darwin-arm64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-darwin-x64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-linux-arm64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-linux-x64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-linuxmusl-arm64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-linuxmusl-x64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-win32-arm64": "workspace:*",
-        "@crossbind/port-zstd-standalone-napi-win32-x64": "workspace:*"
+        "@crossbind/extension-zstd-standalone-napi-darwin-arm64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-darwin-x64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-linux-arm64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-linux-x64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-linuxmusl-arm64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-linuxmusl-x64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-win32-arm64": "workspace:*",
+        "@crossbind/extension-zstd-standalone-napi-win32-x64": "workspace:*"
     },
     "devDependencies": {
         "crossbind": "workspace:^",
-        "@crossbind/port-zstd-darwin": "workspace:^",
-        "@crossbind/port-zstd-linux": "workspace:^",
-        "@crossbind/port-zstd-linuxmusl": "workspace:^",
-        "@crossbind/port-zstd-win32": "workspace:^",
-        "@crossbind/port-zstd": "workspace:^",
+        "@crossbind/extension-zstd-darwin": "workspace:^",
+        "@crossbind/extension-zstd-linux": "workspace:^",
+        "@crossbind/extension-zstd-linuxmusl": "workspace:^",
+        "@crossbind/extension-zstd-win32": "workspace:^",
+        "@crossbind/extension-zstd": "workspace:^",
         "@crossbind/extension-cpp": "workspace:^"
     },
     "keywords": [
@@ -54,7 +54,7 @@
         "libzstd",
         "compression",
         "crossbind",
-        "crossbind-port",
+        "crossbind-library",
         "node",
         "node-api",
         "prebuilt"

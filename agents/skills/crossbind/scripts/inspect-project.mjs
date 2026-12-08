@@ -2,11 +2,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const CLOUDFLARE_CONFIG_FILES = ['wrangler.toml', 'wrangler.jsonc', 'wrangler.json'];
 const VITE_CONFIG_FILES = ['vite.config.js', 'vite.config.mjs', 'vite.config.cjs', 'vite.config.ts'];
 const CROSSBIND_CONFIG_FILES = ['crossbind.config.js', 'crossbind.config.mjs', 'crossbind.config.cjs', 'crossbind.config.ts'];
+// The libraries crossbind ships, which the skill's catalog names: their packages share @crossbind/extension- with
+// crossbind's other extensions.
+const LIBRARY_CATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'references', 'ports.json');
 const FRAMEWORK_RULES = [
     {
         framework: 'crossbind-app',
@@ -268,10 +271,12 @@ export function inspectProject(projectPath = process.cwd()) {
     const dependencies = dependencySet(pkg);
     const detection = detectFramework(root, pkg, dependencies);
     const packageManager = detectPackageManager(root, pkg);
-    const extensions = [...dependencies].filter((name) => name.startsWith('@crossbind/extension-')).sort();
+    const libraries = (readJsonSafe(LIBRARY_CATALOG)?.ports ?? []).map((port) => port.npm);
+    const isLibrary = (name) => libraries.some((library) => name === library || name.startsWith(`${library}-`));
+    const extensions = [...dependencies].filter((name) => name.startsWith('@crossbind/extension-') && !isLibrary(name)).sort();
     // The bundler plugins before crossbind(), which crossbind() replaces.
     const legacyPlugins = [...dependencies].filter((name) => name.startsWith('@crossbind/plugin-')).sort();
-    const ports = [...dependencies].filter((name) => name.startsWith('@crossbind/port-')).sort();
+    const ports = [...dependencies].filter(isLibrary).sort();
     const configFile = firstExistingFile(root, CROSSBIND_CONFIG_FILES);
     const nativeSources = findNativeSources(root);
     const language = [

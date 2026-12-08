@@ -6,7 +6,7 @@ import {
     jpeg_destroy_compress, jpeg_read_header, jpeg_start_decompress, jpeg_read_scanlines, jpeg_finish_decompress,
     jpeg_destroy_decompress, J_COLOR_SPACE, JPEG_HEADER_OK, AllSymbols, jpeg_throwing_error,
     jpeg_create_compress_struct, jpeg_create_decompress_struct, LIBJPEG_TURBO_VERSION_NUMBER,
-} from '@crossbind/port-jpegturbo-standalone-napi';
+} from '@crossbind/extension-jpegturbo-standalone-napi';
 
 await initNative();
 
@@ -81,5 +81,5 @@ jpeg_destroy_decompress(broken.info);
 const versionNumber = LIBJPEG_TURBO_VERSION_NUMBER;
 const version = `${Math.floor(versionNumber / 1e6)}.${Math.floor(versionNumber / 1e3) % 1e3}.${versionNumber % 1e3}`;
 assert.equal(version, process.env.NATIVE_VERSION);
-assert.equal(createRequire(import.meta.url)('@crossbind/port-jpegturbo-standalone-napi').jpeg_read_header, jpeg_read_header);
+assert.equal(createRequire(import.meta.url)('@crossbind/extension-jpegturbo-standalone-napi').jpeg_read_header, jpeg_read_header);
 console.log(`ok: libjpeg-turbo ${version} on ${process.platform}-${process.arch}`);
