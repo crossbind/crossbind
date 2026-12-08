@@ -21,8 +21,8 @@ export default {
         '[C++ バインディング](/guide/bindings/)：すべての型、ポインターとバッファー、定数とメモリ。',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) と [crates.io](/guide/crates-io/)：Rust ファイルとクレート。',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[ライブラリ](/ports/)：SQLite から GDAL まで、既製の C と C++ のライブラリ。',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[ライブラリ](/extensions/#libraries)：SQLite から GDAL まで、既製の C と C++ のライブラリ。',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[アプリ](/guide/apps/)：同じページとネイティブコードを、デスクトップとスマートフォンのアプリとして。',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

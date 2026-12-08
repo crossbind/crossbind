@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Turkish, keyed by its English: its rows and what search reads.
 export default {
     Extensions: 'Uzantılar',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'Bir crossbind uygulamasının sayfası dışında ihtiyaç duyduğu her şey: menüler, diyaloglar, yükleyiciler, güncellemeler, mağaza yüklemeleri. Herhangi birini değiştirin ya da kendinizinkini yazın.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'Bir crossbind uygulamasının sayfası dışında ihtiyaç duyduğu her şey: menüler, diyaloglar, yükleyiciler, güncellemeler, mağaza yüklemeleri. Çoğu her uygulamayla gelir; gerisini gerektikçe ekleyin.',
     Publishing: 'Yayınlama',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         "Bir iOS ya da macOS uygulamasını TestFlight ve App Review için App Store Connect'e yükler",
@@ -15,7 +11,6 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         "Bir masaüstü uygulamasının yükleyicilerini ve güncellemesini bir GitHub release'ine koyar",
     'Installers and updates': 'Yükleyiciler ve güncellemeler',
-    'App host': "Uygulama host'u",
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         "Bir projeyi macOS, Linux, Windows, iOS ve Android'de bir uygulama yapan uygulama host'u",
     'A macOS disk image, which is also what Apple notarizes': "Bir macOS disk imajı; Apple'ın notarize ettiği de budur",
@@ -98,4 +93,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'Bunlardan herhangi birini değiştirebilir, birini dışarıda bırakabilir ya da kendinizinkini yazabilirsiniz: nasıl yapılacağını [rehber](/guide/extensions/) gösterir. Bunlar dahil her uzantı npm anahtar kelimesi [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) taşır; crossbind başkalarının yayınladıklarını incelemez.',
+    Shipping: 'Dağıtım',
+    Tools: 'Araçlar',
+    Other: 'Diğer',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        "crossbind'ın önceden derlenmiş C ve C++ kütüphaneleri ve uzantıları: bir uygulamanın menüleri, diyalogları, yükleyicileri, güncellemeleri ve mağaza yüklemeleri ile bir projenin derlerken kullandığı araçlar.",
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        "Önceden derlenmiş C ve C++ kütüphaneleri, bir uygulamanın sayfası dışında ihtiyaç duydukları, nasıl dağıtıldığı ve bir projenin derlerken kullandığı araçlar. Her başlık altında önce crossbind'ın kendi paketleri gelir.",
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'Önceden derlenmiş C ve C++ kütüphaneleri, bir uygulamanın sayfası dışında ihtiyaç duydukları, nasıl dağıtıldığı ve bir projenin derlerken kullandığı araçlar.',
+    Community: 'Topluluk',
+    'Published by someone other than crossbind, which does not review it':
+        'crossbind dışında biri yayınladı; crossbind bunu incelemez',
+    Provenance: 'Provenance',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        "npm'de bir provenance kanıtı var: onu bir CI iş akışı herkese açık deposundan derledi",
+    Outdated: 'Güncel değil',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        "crossbind aralığı {range}; ne crossbind'ın bu sürümünü ne de onun vardığı kararlı sürümü kapsıyor",
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        'Kütüphanelerin {count} tanesi komut satırı araçlarını da wasmtime üzerinde çalışan npm programları olarak getirir; bkz. [Programlar]({href}#tools).',
 };

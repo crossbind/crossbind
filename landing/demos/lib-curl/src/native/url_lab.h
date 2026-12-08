@@ -4,7 +4,7 @@
 
 #include "../support/url_json.h"
 
-// The URL apps on crossbind.dev/ports/curl/: libcurl's URL API on typed URLs, every part returned as
+// The URL apps on crossbind.dev/extensions/curl/: libcurl's URL API on typed URLs, every part returned as
 // JSON so the page can set it beside the browser's own URL parser. Both calls use the flags libcurl
 // uses itself, so the parts are the ones a transfer would use.
 class UrlLab {

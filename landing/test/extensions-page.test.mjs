@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import GUIDE_PAGE, { ANATOMY, REACH } from '../src/guide/pages/extensions.js';
-import CATALOG, { EXTENSION_GROUPS, EXTENSION_PAGES } from '../src/pages/extensions.js';
+import { CATEGORY_GROUPS, CATEGORY_IDS } from '../src/extensions/categories.js';
+import CATALOG, { CATALOG_GROUPS, COMMUNITY_ROWS, EXTENSION_PAGES, EXTENSION_ROWS } from '../src/pages/extensions.js';
+import { LIBRARY_ROWS } from '../src/ports/pages.js';
 import { findSitePage } from '../src/site-pages.js';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -16,7 +18,8 @@ const broughtDependencies = [...dependenciesOf('extensions/app'), ...dependencie
 // The extensions npm has: a private one is in no catalog, and a package with no crossbind.extension.js is no extension.
 const PACKAGES = readdirSync(new URL('extensions/', ROOT))
     .filter((name) => manifestOf(name).private !== true && existsSync(new URL(`extensions/${name}/crossbind.extension.js`, ROOT)));
-const ROWS = EXTENSION_GROUPS.flatMap((group) => group.items);
+const ROWS = EXTENSION_ROWS;
+const rowsOf = (category) => ROWS.filter((row) => row.category === category).map(({ id }) => id);
 
 test('the catalog and the guide page are pages of the site, each linking to the other', () => {
     assert.equal(findSitePage(CATALOG.href), CATALOG);
@@ -25,9 +28,8 @@ test('the catalog and the guide page are pages of the site, each linking to the 
     assert.match(GUIDE_PAGE.lede, /\(\/extensions\/\)/);
 });
 
-test('the Ecosystem menu links to the catalog', () => {
-    assert.match(read('landing/src/components/EcosystemMenu.jsx'), /label: msg\('Extensions'\), href: EXTENSIONS_URL/);
-    assert.match(read('landing/src/components/Nav.jsx'), /ECOSYSTEM_PREFIXES = \[[^\]]*'\/extensions'/);
+test("the site's bar links to the catalog, before the playground", () => {
+    assert.match(read('landing/src/components/Nav.jsx'), /\{ id: 'extensions', label: msg\('Extensions'\), href: EXTENSIONS_URL, prefix: '\/extensions' \},\n\s+\{ id: 'playground'/);
 });
 
 test("every package of the repository has one row, which opens the extension's own page, with its package's source", () => {
@@ -63,17 +65,45 @@ test("a row's summary is its package's description, which npm shows", () => {
     }
 });
 
-test("every row's package has the keyword of its group, by which npm finds those of one kind", () => {
+test("every row's package has the keyword of its category, by which npm finds those of one kind", () => {
     const keywords = {
-        publishing: 'publishing', installers: 'installer', host: 'host', system: 'system', launches: 'launch', 'page-behavior': 'page', 'package-sources': 'package-source', languages: 'language', integrations: 'integration',
+        publishing: ['publishing'], installers: ['installer'], system: ['system', 'host'], links: ['launch'], webview: ['page'], sources: ['package-source'], languages: ['language'], integrations: ['integration'],
     };
-    for (const group of EXTENSION_GROUPS) {
-        for (const { id } of group.items) assert.ok(manifestOf(id).keywords.includes(keywords[group.id]), `${id} has no keyword ${keywords[group.id]}`);
+    for (const { id, category } of ROWS) {
+        assert.ok(keywords[category].some((keyword) => manifestOf(id).keywords.includes(keyword)), `${id} has no keyword of ${category}`);
     }
 });
 
-test('publishing comes first and the installers next, as what ships an app', () => {
-    assert.deepEqual(EXTENSION_GROUPS.slice(0, 2).map(({ id }) => id), ['publishing', 'installers']);
+test('every row of ours sits under the category its package.json names, and every library carries the keyword', () => {
+    for (const { id, category } of ROWS) assert.equal(category, manifestOf(id).crossbind.category, id);
+    for (const { id, category } of LIBRARY_ROWS) {
+        const manifest = JSON.parse(read(`ports/${id}/base/package.json`));
+        assert.equal(category, manifest.crossbind.category, id);
+        assert.ok(manifest.keywords.includes('crossbind-extension'), `${id} has no keyword crossbind-extension`);
+    }
+    for (const { category } of [...ROWS, ...LIBRARY_ROWS]) assert.ok(CATEGORY_IDS.includes(category), category);
+});
+
+test('the groups come as the categories list them, libraries first, each category under its group with every row it has', () => {
+    const others = COMMUNITY_ROWS.some(({ category }) => category === 'other') ? ['other'] : [];
+    assert.deepEqual(CATALOG_GROUPS.map(({ id }) => id), ['libraries', 'app', 'shipping', 'tools', ...others]);
+    for (const group of CATALOG_GROUPS.filter(({ id }) => id !== 'other')) {
+        const listed = CATEGORY_GROUPS.find(({ id }) => id === group.id).categories.map(({ id }) => id);
+        assert.deepEqual(group.categories.map(({ id }) => id), listed.filter((id) => group.categories.some((category) => category.id === id)), group.id);
+    }
+    const shown = CATALOG_GROUPS.flatMap((group) => [...group.categories.flatMap((category) => category.rows), ...group.rows].map(({ href }) => href));
+    assert.deepEqual(shown.toSorted(), [...LIBRARY_ROWS, ...ROWS, ...COMMUNITY_ROWS].map(({ href }) => href).toSorted());
+});
+
+test("a community package comes after crossbind's own under its category, marked as the community's", () => {
+    assert.ok(COMMUNITY_ROWS.length, 'the offline fixture lists one community package');
+    for (const item of COMMUNITY_ROWS) {
+        const rows = CATALOG_GROUPS.flatMap((group) => [...group.categories.filter(({ id }) => id === item.category).flatMap((category) => category.rows), ...(group.id === item.category ? group.rows : [])]);
+        const kinds = rows.map(({ kind }) => kind);
+        assert.ok(kinds.includes('community'), item.name);
+        assert.equal(kinds.indexOf('community'), kinds.length - kinds.filter((kind) => kind === 'community').length, item.category);
+        assert.ok(item.marks.includes('community'), item.name);
+    }
 });
 
 test('the code of an extension in the guide is the code of the example, line by line', () => {
@@ -100,10 +130,10 @@ test('what the pages say of roles, of when one enters and of without is what the
     assert.match(packageOf('updater'), /\.\.\.\(parameters === undefined \? \{\} : \{ parameters \}\)/);
     assert.match(packageOf('google-play'), /isDefault: true/);
     assert.match(packageOf('app-store'), /isDefault: \['ios'\]/);
-    for (const name of EXTENSION_GROUPS.find((group) => group.id === 'launches').items.map(({ id }) => id)) {
+    for (const name of rowsOf('links')) {
         assert.match(packageOf(name), /fromApp/, name);
     }
-    for (const name of EXTENSION_GROUPS.find((group) => group.id === 'package-sources').items.map(({ id }) => id)) {
+    for (const name of rowsOf('sources')) {
         assert.match(packageOf(name), /combine: /, name);
     }
     assert.match(packageOf('conan'), /packageSource: \{/);

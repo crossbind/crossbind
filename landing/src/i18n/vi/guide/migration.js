@@ -36,8 +36,8 @@ export default {
     '2. Replace the packages': '2. Thay thế các package',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         'Một package 1.x mang chung binary cho Web, Android và iOS. Một thư viện 2.x được tách theo nền tảng: `-wasm` cho trình duyệt, Node.js và edge, `-android` và `-ios` cho React Native, `-wasi` cho WASI. `crossbind add` cài package meta, `@crossbind/port-gdal`, cùng biến thể của mỗi nền tảng bạn build.',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        'Cả mười một thư viện 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP và zlib) đều đã được phát hành, cùng các thư viện mới bên cạnh; [Thư viện](/ports/) liệt kê chúng.',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        'Cả mười một thư viện 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP và zlib) đều đã được phát hành, cùng các thư viện mới bên cạnh; [Thư viện](/extensions/#libraries) liệt kê chúng.',
     '3. Rename and update the config': '3. Đổi tên và cập nhật cấu hình',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Đổi tên `cppjs.config.js` thành `crossbind.config.js`. `general`, `paths`, `ext` và `export` giữ nguyên dạng; có hai thay đổi bên trong.',

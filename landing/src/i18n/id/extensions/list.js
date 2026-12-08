@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Indonesian, keyed by its English: its rows and what search reads.
 export default {
     Extensions: 'Ekstensi',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'Semua yang dibutuhkan aplikasi crossbind di luar halamannya: menu, dialog, penginstal, pembaruan, unggahan ke toko aplikasi. Ganti ekstensi mana pun, atau tulis ekstensi Anda sendiri.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'Semua yang dibutuhkan aplikasi crossbind di luar halamannya: menu, dialog, penginstal, pembaruan, unggahan ke toko aplikasi. Sebagian besar sudah disertakan di setiap aplikasi; tambahkan sisanya sesuai kebutuhan.',
     Publishing: 'Penerbitan',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'Mengunggah aplikasi iOS atau macOS ke App Store Connect, untuk TestFlight dan App Review',
@@ -15,7 +11,6 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Menempatkan penginstal dan pembaruan aplikasi desktop di GitHub Release',
     'Installers and updates': 'Penginstal dan pembaruan',
-    'App host': 'Host aplikasi',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         'Host aplikasi, yang menjadikan proyek sebuah aplikasi di macOS, Linux, Windows, iOS, dan Android',
     'A macOS disk image, which is also what Apple notarizes': 'Image disk macOS, yang juga dinotarisasi oleh Apple',
@@ -98,4 +93,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'Anda dapat mengganti ekstensi mana pun di atas, mengecualikan salah satunya, atau menulis ekstensi sendiri: [panduan](/guide/extensions/) menunjukkan caranya. Setiap ekstensi membawa kata kunci npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), termasuk ekstensi di halaman ini; crossbind tidak meninjau ekstensi yang diterbitkan pihak lain.',
+    Shipping: 'Distribusi',
+    Tools: 'Alat',
+    Other: 'Lainnya',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'Pustaka C dan C++ siap pakai dari crossbind beserta ekstensinya: menu, dialog, penginstal, pembaruan, dan unggahan ke toko aplikasi untuk sebuah aplikasi, serta alat yang dipakai sebuah proyek untuk build.',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        'Pustaka C dan C++ siap pakai, yang dibutuhkan aplikasi di luar halamannya, cara aplikasi didistribusikan, dan alat yang dipakai sebuah proyek untuk build. Di bawah setiap judul, paket milik crossbind sendiri tampil lebih dulu.',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'Pustaka C dan C++ siap pakai, yang dibutuhkan aplikasi di luar halamannya, cara aplikasi didistribusikan, dan alat yang dipakai sebuah proyek untuk build.',
+    Community: 'Komunitas',
+    'Published by someone other than crossbind, which does not review it':
+        'Diterbitkan oleh pihak selain crossbind, yang tidak meninjaunya',
+    Provenance: 'Provenance',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm menyimpan atestasi provenance: workflow CI mem-build-nya dari repositori publiknya',
+    Outdated: 'Usang',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'Rentang crossbind-nya, {range}, tidak mencakup versi crossbind ini maupun rilis stabil yang dituju versi ini',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        '{count} di antara pustaka ini juga merilis alat baris perintahnya sebagai program npm yang berjalan di wasmtime; lihat [Program native]({href}#tools).',
 };

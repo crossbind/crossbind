@@ -18,8 +18,8 @@ export default {
         'crossbind를 무조건 권하지 않고 잘 맞는지 판단합니다. Node 전용 애드온, Rust만 쓰는 작은 브라우저 모듈, 네이티브 툴체인까지 둘 필요가 없는 문제에는 더 간단한 대안을 알려 줍니다.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '읽기 전용 검사기로 패키지 관리자, 프레임워크, 대상 실행 환경, 네이티브 소스, 기존 crossbind 설정을 살펴봅니다.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        '새 래퍼를 제안하기 전에 생성된 포트 카탈로그를 확인합니다. [라이브러리](/ports/)와 같은 데이터입니다.',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '새 래퍼를 제안하기 전에 생성된 포트 카탈로그를 확인합니다. [라이브러리](/extensions/#libraries)와 같은 데이터입니다.',
     'Loads exactly the integration playbook or API reference the question needs.':
         '질문에 필요한 통합 playbook이나 API 레퍼런스만 정확히 불러옵니다.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

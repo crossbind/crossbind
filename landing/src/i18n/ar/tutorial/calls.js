@@ -23,8 +23,8 @@ export default {
         '[طبقات الربط في C++\u200e](/guide/bindings/): كل نوع، والمؤشرات والمخازن المؤقتة، والثوابت والذاكرة.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) و [crates.io](/guide/crates-io/): ملفات Rust وحزم crate.',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[المكتبات](/ports/): مكتبات C و C++\u200e جاهزة، من SQLite إلى GDAL.',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[المكتبات](/extensions/#libraries): مكتبات C و C++\u200e جاهزة، من SQLite إلى GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[التطبيقات](/guide/apps/): الصفحة نفسها والكود الأصلي نفسه كتطبيق لسطح المكتب والهاتف.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

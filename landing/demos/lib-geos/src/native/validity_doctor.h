@@ -5,7 +5,7 @@
 
 #include "../support/geos_session.h"
 
-// The Validity doctor on crossbind.dev/ports/geos/: what is wrong with a shape and where, and what
+// The Validity doctor on crossbind.dev/extensions/geos/: what is wrong with a shape and where, and what
 // each of GEOS's two repair methods makes of it.
 class ValidityDoctor {
 public:

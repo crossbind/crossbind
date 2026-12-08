@@ -14,7 +14,8 @@
         "src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "integrations"
     },
     "peerDependencies": {
         "esbuild": ">=0.17.0"

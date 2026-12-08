@@ -13,7 +13,8 @@
         "crossbind.extension.js"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "installers"
     },
     "keywords": [
         "crossbind-extension",

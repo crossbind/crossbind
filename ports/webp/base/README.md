@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/webp](https://crossbind.dev/ports/webp/#apps)** run this package in your browser, on the same generated images every time:
+Three apps on **[crossbind.dev/extensions/webp](https://crossbind.dev/extensions/webp/#apps)** run this package in your browser, on the same generated images every time:
 
 - **WebP Studio.** Encodes a generated 512×384 test card, or your own image, and puts the result next to the original with its size, PSNR and SSIM. The test card is 14,852 B lossy at quality 75 and 114,478 B lossless with every pixel unchanged; a quality sweep runs from 3,980 B at quality 0 to 54,280 B at quality 100. The same wasm runs in Safari's engine, WebKit, which cannot encode WebP from a canvas.
 - **Sticker maker.** Crops a picture's transparent border, fits it into 512×512 with an 8 px white outline and finds the highest quality under a byte budget: the sample smiley is 33,610 B at quality 100, and 11,952 B at quality 12 under a 12,000 B budget.
@@ -160,13 +160,13 @@ console.log((await WebpCodec.decode(lossless)) === rgba); // true
 - For large images, pass paths instead of bytes: write the pixels with `m.FS.writeFile`, read and write the files in C++, and read the result back with `m.getFileBytes`. The apps above work that way.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/webp](https://crossbind.dev/ports/webp/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/webp](https://crossbind.dev/extensions/webp/#examples), next to the code shown there:
 
-- [Tune the encoder and measure what it gave away](https://crossbind.dev/ports/webp/#02-tune): `WebPConfigPreset`, method, sharp YUV and a target size, measured with `WebPPlaneDistortion`.
-- [Keep transparency, and decide what happens under it](https://crossbind.dev/ports/webp/#03-transparency): `alpha_quality` for lossy files and `exact` for lossless ones.
-- [Inspect a WebP, then decode only what you need](https://crossbind.dev/ports/webp/#04-read): `WebPGetFeatures`, and `WebPDecode` scaling to a thumbnail or cropping a region.
+- [Tune the encoder and measure what it gave away](https://crossbind.dev/extensions/webp/#02-tune): `WebPConfigPreset`, method, sharp YUV and a target size, measured with `WebPPlaneDistortion`.
+- [Keep transparency, and decide what happens under it](https://crossbind.dev/extensions/webp/#03-transparency): `alpha_quality` for lossy files and `exact` for lossless ones.
+- [Inspect a WebP, then decode only what you need](https://crossbind.dev/extensions/webp/#04-read): `WebPGetFeatures`, and `WebPDecode` scaling to a thumbnail or cropping a region.
 
-Setup for every platform: [crossbind.dev/ports/webp](https://crossbind.dev/ports/webp/#install). The same page has [a command-line program](https://crossbind.dev/ports/webp/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/webp](https://crossbind.dev/extensions/webp/#install). The same page has [a command-line program](https://crossbind.dev/extensions/webp/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - libwebp 1.6.0: static libraries for WebAssembly, iOS, macOS, Linux, Windows and WASI, shared libraries for Android.

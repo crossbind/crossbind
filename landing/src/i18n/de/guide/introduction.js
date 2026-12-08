@@ -16,8 +16,8 @@ export default {
     'Libraries you do not have to build': 'Bibliotheken, die du nicht bauen musst',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 C- und C++-Bibliotheken werden vorkompiliert als `@crossbind/port-*` ausgeliefert: GDAL, OpenSSL, SQLite, GEOS, PROJ und weitere, gebaut aus dem Upstream-Quellcode in festgelegten Versionen. Installiere die Variante für deine Plattform und importiere ihre Header-Datei; kompiliert werden nur dein eigener Code, die Bindings und das abschließende Linken.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        'Ein einziges `initNative()` deckt jede Header-Datei ab, die du importierst. Mehr unter [crossbind-Ports](/guide/libraries/); jede Bibliothek ist unter [Bibliotheken](/ports/) aufgeführt.',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Ein einziges `initNative()` deckt jede Header-Datei ab, die du importierst. Mehr unter [crossbind-Ports](/guide/libraries/); jede Bibliothek ist unter [Bibliotheken](/extensions/#libraries) aufgeführt.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Derselbe Import erreicht zwei Registrys: ein Rust-Crate von [crates.io](/guide/crates-io/) mit `cargo:` und ein C- oder C++-Paket von [ConanCenter](/guide/conan/) mit `conan:`.',
     'Where the output runs': 'Wo das Ergebnis läuft',

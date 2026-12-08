@@ -22,8 +22,8 @@ export default {
         '[C++ 바인딩](/guide/bindings/): 모든 타입, 포인터와 버퍼, 상수와 메모리.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/)와 [crates.io](/guide/crates-io/): Rust 파일과 크레이트.',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[라이브러리](/ports/): SQLite부터 GDAL까지, 바로 쓸 수 있는 C와 C++ 라이브러리.',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[라이브러리](/extensions/#libraries): SQLite부터 GDAL까지, 바로 쓸 수 있는 C와 C++ 라이브러리.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[앱](/guide/apps/): 같은 페이지와 네이티브 코드로 만드는 데스크톱 앱과 모바일 앱.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

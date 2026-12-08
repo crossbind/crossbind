@@ -16,8 +16,8 @@ export default {
     'Libraries you do not have to build': '직접 빌드하지 않아도 되는 라이브러리',
     '16 C and C++ libraries ship prebuilt as `@crossbind/port-*`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         'C 및 C++ 라이브러리 16개가 `@crossbind/port-*`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
-    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/ports/).':
-        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [crossbind 포트](/guide/libraries/)에 있고, 모든 라이브러리는 [라이브러리](/ports/)에 나와 있습니다.',
+    'One `initNative()` covers every header you import. More in [crossbind ports](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [crossbind 포트](/guide/libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '같은 import로 두 레지스트리에도 닿습니다. `cargo:`로 [crates.io](/guide/crates-io/)의 Rust 크레이트를, `conan:`으로 [ConanCenter](/guide/conan/)의 C 또는 C++ 패키지를 가져옵니다.',
     'Where the output runs': '결과물이 실행되는 곳',

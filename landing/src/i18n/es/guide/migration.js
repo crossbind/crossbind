@@ -37,8 +37,8 @@ export default {
     '2. Replace the packages': '2. Reemplaza los paquetes',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         'Un paquete 1.x llevaba juntos los binarios de web, Android e iOS. Una biblioteca 2.x se divide por plataforma: `-wasm` para el navegador, Node.js y edge, `-android` e `-ios` para React Native, `-wasi` para WASI. `crossbind add` instala el metapaquete, `@crossbind/port-gdal`, con la variante de cada plataforma que compilas.',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        'Las once bibliotecas 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP y zlib) están publicadas, con otras nuevas junto a ellas; [Bibliotecas](/ports/) las enumera.',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        'Las once bibliotecas 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP y zlib) están publicadas, con otras nuevas junto a ellas; [Bibliotecas](/extensions/#libraries) las enumera.',
     '3. Rename and update the config': '3. Renombra y actualiza la configuración',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Renombra `cppjs.config.js` a `crossbind.config.js`. `general`, `paths`, `ext` y `export` conservan su forma; dentro cambian dos cosas.',

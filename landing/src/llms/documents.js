@@ -72,7 +72,7 @@ export function pageDocument(page) {
         page.lede ? render([{ type: 'p', text: page.lede }]) : '',
         page.kind === 'port' ? portFacts(page) : '',
         render(page.blocks),
-        page.kind === 'ports-index' ? portsTable() : '',
+        page.kind === 'extensions' ? portsTable() : '',
     ];
     return {
         title: page.title,

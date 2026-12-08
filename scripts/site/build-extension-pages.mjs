@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CATEGORY_IDS } from '../../landing/src/extensions/categories.js';
 import { releaseNotesBlocks } from '../release/release-notes-blocks.mjs';
 import { REPOSITORY_ROOT } from './build-ports-catalog.mjs';
 
 // The site's page of each app extension, from its README, as the release notes are made: the line under its title is
 // the page's lede and the rest its blocks, so that the site says what the package says. A link to the site itself
 // becomes one of the site's own. A private package, which npm has not, has no page, as it is in no catalog, and neither
-// has a package with no crossbind.extension.js, which is no extension.
+// has a package with no crossbind.extension.js, which is no extension. Each names its heading on /extensions/ as its
+// crossbind.category.
 
 const SITE_LINK = /\]\(https:\/\/crossbind\.dev\//g;
 // A code block's language, as the site's blocks name what a block holds.
@@ -21,6 +23,12 @@ export function readExtensionPages(root = REPOSITORY_ROOT) {
         .map((entry) => ({ entry, manifest: JSON.parse(fs.readFileSync(path.join(folder, entry.name, 'package.json'), 'utf8')) }))
         .filter(({ manifest }) => manifest.private !== true)
         .map(({ entry, manifest }) => {
+            const category = manifest.crossbind?.category;
+            if (!CATEGORY_IDS.includes(category)) {
+                throw new Error(
+                    `extensions/${entry.name}/package.json names ${JSON.stringify(category ?? null)} as its crossbind.category, which is none of ${CATEGORY_IDS.join(', ')}.`,
+                );
+            }
             const file = `extensions/${entry.name}/README.md`;
             const [title, ...lines] = fs.readFileSync(path.join(root, file), 'utf8').replace(SITE_LINK, '](/').split('\n');
             if (title !== `# ${manifest.name}`) throw new Error(`${file} opens with no # ${manifest.name}, the title of its page.`);
@@ -29,7 +37,7 @@ export function readExtensionPages(root = REPOSITORY_ROOT) {
             );
             const [lede, ...rest] = blocks;
             if (lede?.type !== 'p') throw new Error(`${file} has no line under its title, which its page opens with.`);
-            return { name: entry.name, package: manifest.name, homepage: manifest.homepage, lede: lede.text, blocks: rest };
+            return { name: entry.name, package: manifest.name, homepage: manifest.homepage, category, lede: lede.text, blocks: rest };
         })
         .sort((left, right) => left.name.localeCompare(right.name, 'en'));
 }

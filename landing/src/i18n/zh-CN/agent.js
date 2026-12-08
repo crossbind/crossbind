@@ -18,8 +18,8 @@ export default {
         '判断 crossbind 是否合适，而不是无条件推荐它；对于仅限 Node 的插件、仅用 Rust 的小型浏览器模块，以及不值得动用原生工具链的问题，它会给出更简单的替代方案。',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         '用只读检查器查看包管理器、框架、目标运行环境、原生源码以及现有的 crossbind 配置。',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        '在提议新的封装之前，先查看生成的 port 目录——与[库](/ports/)页面的数据相同。',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        '在提议新的封装之前，先查看生成的 port 目录——与[库](/extensions/#libraries)页面的数据相同。',
     'Loads exactly the integration playbook or API reference the question needs.': '只加载问题所需的集成 playbook 或 API 参考。',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":
         '当你要求实现时，它会做出幂等的修改，并用项目常规的构建和测试命令进行验证。',

@@ -12,7 +12,7 @@
 #include "../support/pkcs12_info.h"
 #include "../support/pki.h"
 
-// The PFX app on crossbind.dev/ports/openssl/: .p12 and .pfx files opened into PEM, and PEM packed
+// The PFX app on crossbind.dev/extensions/openssl/: .p12 and .pfx files opened into PEM, and PEM packed
 // back into either kind, with what protects each part named as `openssl pkcs12 -info` names it.
 // Files travel as base64; nothing is written anywhere.
 class PfxTool {

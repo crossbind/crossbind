@@ -172,8 +172,8 @@ test("search finds a library before its releases, and a version's notes rather t
     const hrefs = (query) => searchGuide(query).map(({ href }) => href);
     const curl = hrefs('curl');
 
-    assert.ok(curl.includes('/ports/curl/'));
-    assert.ok(!curl.includes('/packages/port-curl/') || curl.indexOf('/ports/curl/') < curl.indexOf('/packages/port-curl/'));
+    assert.ok(curl.includes('/extensions/curl/'));
+    assert.ok(!curl.includes('/packages/port-curl/') || curl.indexOf('/extensions/curl/') < curl.indexOf('/packages/port-curl/'));
     assert.deepEqual(
         hrefs('2.0.0-beta.68').filter((href) => /^\/packages\/[^/]+\/#/.test(href)),
         [],

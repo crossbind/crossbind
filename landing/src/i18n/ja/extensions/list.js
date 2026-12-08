@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Japanese, keyed by its English: its rows and what search reads.
 export default {
     Extensions: '拡張機能',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'crossbind アプリがページ以外に必要とするものすべて：メニュー、ダイアログ、インストーラー、アップデート、ストアへのアップロード。どれでも置き換えられ、独自に作ることもできます。',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'crossbind アプリがページ以外に必要とするものすべて：メニュー、ダイアログ、インストーラー、アップデート、ストアへのアップロード。ほとんどはすべてのアプリに含まれ、残りは必要に応じて追加します。',
     Publishing: '公開',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'iOS や macOS のアプリを、TestFlight と App Review のために App Store Connect にアップロード',
@@ -14,7 +10,6 @@ export default {
         'Windows アプリの MSIX パッケージと掲載情報を、パートナーセンターの申請 API で Microsoft Store に送信',
     "Puts a desktop app's installers and update on a GitHub release": 'デスクトップアプリのインストーラーとアップデートを GitHub Release に配置',
     'Installers and updates': 'インストーラーとアップデート',
-    'App host': 'アプリのホスト',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         'プロジェクトを macOS、Linux、Windows、iOS、Android のアプリにする、アプリのホスト',
     'A macOS disk image, which is also what Apple notarizes': 'Apple の公証の対象にもなる、macOS のディスクイメージ',
@@ -84,4 +79,23 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'これらはどれでも置き換えたり、外したり、独自に作ったりできます。方法は[ガイド](/guide/extensions/)で説明しています。ここにあるものも含め、すべての拡張機能には npm のキーワード [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) が付いています。ほかの人が公開する拡張機能を crossbind がレビューすることはありません。',
+    Shipping: '配布',
+    Tools: 'ツール',
+    Other: 'その他',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'crossbind のビルド済みの C と C++ のライブラリと拡張機能：アプリのメニュー、ダイアログ、インストーラー、アップデート、ストアへのアップロード、そしてプロジェクトのビルドに使うツール。',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        'ビルド済みの C と C++ のライブラリ、アプリがページ以外に必要とするもの、アプリの配布方法、そしてプロジェクトのビルドに使うツール。各見出しでは crossbind 自身のものが先に並びます。',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'ビルド済みの C と C++ のライブラリ、アプリがページ以外に必要とするもの、アプリの配布方法、そしてプロジェクトのビルドに使うツール。',
+    Community: 'コミュニティ',
+    'Published by someone other than crossbind, which does not review it': 'crossbind 以外が公開したもので、crossbind はレビューしていません',
+    Provenance: '来歴',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm に来歴の証明があります：CI ワークフローが公開リポジトリからビルドしました',
+    Outdated: '旧版向け',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'crossbind の範囲 {range} は、この crossbind のバージョンも、その先の安定版も含みません',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        'ライブラリのうち {count} 個は、wasmtime で動く npm の実行可能ファイルとしてコマンドラインツールもリリースしています（[実行可能ファイル]({href}#tools)を参照）。',
 };

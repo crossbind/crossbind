@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/zstd](https://crossbind.dev/ports/zstd/#apps)** run this package in your browser, on the same generated data every time:
+Three apps on **[crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#apps)** run this package in your browser, on the same generated data every time:
 
 - **Dictionary trainer.** Trains a 4 KB dictionary on 1,000 JSON records in the tab. The next 1,000 records, compressed one by one, shrink 7.55× with it against 1.82× without.
 - **Ship only the diff.** A 1,081,692-byte dataset update, compressed with the previous version as its dictionary, becomes a 1,022-byte [RFC 9842](https://www.rfc-editor.org/rfc/rfc9842.html) `dcz` stream.
@@ -107,13 +107,13 @@ console.log((await Zstd.decompress(frame)) === text); // true
 - For files, pass paths instead of bytes: mount the file into the module's filesystem (`autoMountFiles`) and read it in C++ with `fopen`. The `.tar.zst` opener above works that way.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/zstd](https://crossbind.dev/ports/zstd/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#examples), next to the code shown there:
 
-- [Stream a file through zstd](https://crossbind.dev/ports/zstd/#02-stream): `ZSTD_compressStream2` and `ZSTD_decompressStream`, file to file in 128 KB steps.
-- [Choose a level, a checksum and a window](https://crossbind.dev/ports/zstd/#03-parameters): `ZSTD_CCtx_setParameter`, read back with `ZSTD_getFrameHeader`.
-- [Compress small messages with a dictionary](https://crossbind.dev/ports/zstd/#04-dictionary): train with `ZDICT_trainFromBuffer`, then compress against `ZSTD_createCDict` and `ZSTD_createDDict`.
+- [Stream a file through zstd](https://crossbind.dev/extensions/zstd/#02-stream): `ZSTD_compressStream2` and `ZSTD_decompressStream`, file to file in 128 KB steps.
+- [Choose a level, a checksum and a window](https://crossbind.dev/extensions/zstd/#03-parameters): `ZSTD_CCtx_setParameter`, read back with `ZSTD_getFrameHeader`.
+- [Compress small messages with a dictionary](https://crossbind.dev/extensions/zstd/#04-dictionary): train with `ZDICT_trainFromBuffer`, then compress against `ZSTD_createCDict` and `ZSTD_createDDict`.
 
-Setup for every platform: [crossbind.dev/ports/zstd](https://crossbind.dev/ports/zstd/#install). The same page has [a command-line program](https://crossbind.dev/ports/zstd/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/zstd](https://crossbind.dev/extensions/zstd/#install). The same page has [a command-line program](https://crossbind.dev/extensions/zstd/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - zstd 1.5.7 as a static library, with the dictionary builder (`ZDICT_*`) compiled in.

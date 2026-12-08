@@ -4,7 +4,7 @@ import { msg, plural } from '../i18n/index.js';
 import AppCard, { Failure, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, marked, Meta, percent, Placeholder, precise, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The LERC apps on /ports/lerc/. Each one drives landing/demos/lib-lerc, whose index.html checks the
+// The LERC apps on /extensions/lerc/. Each one drives landing/demos/lib-lerc, whose index.html checks the
 // same calls against numbers from Esri's Python wrapper over a native build of LERC 4.2.0, and numpy,
 // on the same generated rasters.
 

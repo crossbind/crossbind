@@ -21,15 +21,7 @@ export const licenseUrlOf = (family) => portOf(family).licenseUrl;
 export const BIN_TARGET = 'standalone-wasi';
 export const NAPI_TARGET = 'standalone-napi';
 
-export const CATEGORY_LABELS = {
-    geo: msg('Geospatial'),
-    image: msg('Imaging'),
-    database: msg('Database'),
-    crypto: msg('Crypto and TLS'),
-    network: msg('Networking'),
-    text: msg('Text'),
-    compression: msg('Compression'),
-};
+export { CATEGORY_LABELS } from '../extensions/categories.js';
 
 export const TARGET_LABELS = {
     wasm: msg('Web and Node.js'),

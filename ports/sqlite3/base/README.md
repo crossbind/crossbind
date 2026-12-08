@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/sqlite3](https://crossbind.dev/ports/sqlite3/#apps)** run this package in your browser, each with a small C++ wrapper next to SQLite:
+Three apps on **[crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensions/sqlite3/#apps)** run this package in your browser, each with a small C++ wrapper next to SQLite:
 
 - **Search the site as you type.** Every section of crossbind.dev's guide, reference, library and changelog pages goes into an FTS4 index in the tab. A BM25 function written in C++ and registered with `sqlite3_create_function` ranks the matches, because FTS4 has no ranking of its own.
 - **Ask 50,000 points what is inside a box.** SQLite's R\*Tree answers a box query, and the same query runs against a B-tree index on x and a table with no index, each timed in the tab next to its query plan. The box 400–599 × 400–599 holds 2,018 of the points.
@@ -140,14 +140,14 @@ console.log(await notes.find('the'));
 - `:memory:` keeps the database in memory. For a file, open a path instead: in the browser a path in the module's filesystem (`/memfs/…`, or `/opfs/…` with `useWorker: true`), on Android and iOS a path in the app's storage, in a native Node.js addon any path of the file system.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/sqlite3](https://crossbind.dev/ports/sqlite3/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensions/sqlite3/#examples), next to the code shown there:
 
-- [Apply a batch in one transaction](https://crossbind.dev/ports/sqlite3/#02-transaction): `BEGIN`, one prepared upsert (`ON CONFLICT DO UPDATE`) reset for every row, then `COMMIT`, or `ROLLBACK` when a row breaks a `CHECK` constraint.
-- [Query JSON documents with SQL](https://crossbind.dev/ports/sqlite3/#03-json): `->>`, `json_each`, `json_group_object` and `json_group_array`.
-- [Search text with FTS4](https://crossbind.dev/ports/sqlite3/#04-search): `MATCH` with stemming, phrases, prefixes, `NOT` and `NEAR`, cut into `snippet()`s.
-- [Save a database to bytes and open it again](https://crossbind.dev/ports/sqlite3/#05-serialize): `sqlite3_serialize` and `sqlite3_deserialize`, then the tables listed with `pragma_table_info`.
+- [Apply a batch in one transaction](https://crossbind.dev/extensions/sqlite3/#02-transaction): `BEGIN`, one prepared upsert (`ON CONFLICT DO UPDATE`) reset for every row, then `COMMIT`, or `ROLLBACK` when a row breaks a `CHECK` constraint.
+- [Query JSON documents with SQL](https://crossbind.dev/extensions/sqlite3/#03-json): `->>`, `json_each`, `json_group_object` and `json_group_array`.
+- [Search text with FTS4](https://crossbind.dev/extensions/sqlite3/#04-search): `MATCH` with stemming, phrases, prefixes, `NOT` and `NEAR`, cut into `snippet()`s.
+- [Save a database to bytes and open it again](https://crossbind.dev/extensions/sqlite3/#05-serialize): `sqlite3_serialize` and `sqlite3_deserialize`, then the tables listed with `pragma_table_info`.
 
-Setup for every platform: [crossbind.dev/ports/sqlite3](https://crossbind.dev/ports/sqlite3/#install). The same page has [a command-line program](https://crossbind.dev/ports/sqlite3/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/sqlite3](https://crossbind.dev/extensions/sqlite3/#install). The same page has [a command-line program](https://crossbind.dev/extensions/sqlite3/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - SQLite 3.54.1, built from the amalgamation as a static library. The recipe passes the same `SQLITE_ENABLE_*` options to every platform; the WebAssembly and WASI builds report them as below.

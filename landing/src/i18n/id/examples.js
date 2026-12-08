@@ -39,5 +39,5 @@ export default {
     Networking: 'Jaringan',
     Text: 'Teks',
     Compression: 'Kompresi',
-    '[{title}](/ports/{family}/), with {library}': '[{title}](/ports/{family}/), dengan {library}',
+    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), dengan {library}',
 };

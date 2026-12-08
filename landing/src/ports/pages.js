@@ -1,17 +1,20 @@
 import LIBRARY_EXAMPLES from '../../generated/library-examples.js';
+import { libraryHref } from '../data.js';
 import { guideHref } from '../guide/nav.js';
 import { fill, msg } from '../i18n/index.js';
 import {
-    CATEGORY_LABELS, PORTS, publishedLibraryTargets, publishedTarget, TARGET_LABELS, WASI_TOOL_PORTS,
+    PORTS, publishedLibraryTargets, publishedTarget, TARGET_LABELS, WASI_TOOL_PORTS,
 } from './catalog.js';
 import { installTabs } from './platforms.js';
 
-// /ports/ and /ports/<family>/. Every fact comes from the generated catalog and the checked usage
-// examples; the prose here only frames them. Must stay importable from Node with no JSX.
+// Each library's page at /extensions/<family>/ and its row on /extensions/ (pages/extensions.js). Every fact comes from
+// the generated catalog and the checked usage examples; the prose here only frames them. Must stay importable from
+// Node with no JSX.
 
-export const PORTS_BASE = '/ports';
-export const PORTS_INDEX_HREF = `${PORTS_BASE}/`;
-export const portHref = (family) => `${PORTS_BASE}/${family}/`;
+export const PORTS_BASE = '/extensions';
+// Where a library's page goes back to: the Libraries heading of /extensions/.
+export const PORTS_INDEX_HREF = `${PORTS_BASE}/#libraries`;
+export const portHref = libraryHref;
 
 // The id the checked command-line program keeps on the page; the ports' READMEs link to it.
 const PROGRAM_ID = 'wasi-program';
@@ -98,7 +101,7 @@ function detailPage(port) {
         title: port.name,
         description: fill('{summary}. Prebuilt for {targets}.', { summary: port.summary, targets: targets.length ? targets : [msg('no published target yet')] }, ['summary', 'targets']),
         lede: fill('{summary}.', { summary: port.summary }, ['summary']),
-        section: 'Libraries',
+        section: 'Extensions',
         path: `${PORTS_BASE}/${port.family}`,
         href: portHref(port.family),
         port,
@@ -114,17 +117,16 @@ function detailPage(port) {
 
 export const PORT_PAGES = PORTS.map(detailPage);
 
-const librariesCount = PORTS.filter((port) => publishedLibraryTargets(port).length).length;
-
-// The targets every library is published for, named the way the catalog's one-line summary reads.
+// The targets every library is published for, named the way the Libraries heading's line reads.
 const SHIPPED_FOR = [
     ['wasm', msg('Web and Node.js')], ['android', msg('Android')], ['ios', msg('iOS')], ['darwin', msg('macOS')],
     ['linux', msg('Linux')], ['linuxmusl', msg('Linux (musl)')], ['win32', msg('Windows')], ['wasi', msg('WASI')],
 ];
 const shippedEverywhere = SHIPPED_FOR.filter(([target]) => PORTS.every((port) => publishedTarget(port, target))).map(([, label]) => label);
 
-// "… and shipped for Web and Node.js, Android and iOS": what the release ships every library for, if anything.
-function indexLede(shipped) {
+// "… and shipped for Web and Node.js, Android and iOS": what the release ships every library for, if anything, under
+// the Libraries heading of /extensions/.
+function librariesIntro(shipped) {
     if (shipped.length > 1) {
         return fill('Prebuilt C and C++ libraries, each compiled from its pinned upstream source and shipped for {targets} and {last}.', { targets: shipped.slice(0, -1), last: shipped.at(-1) }, ['targets', 'last']);
     }
@@ -132,31 +134,14 @@ function indexLede(shipped) {
     return msg('Prebuilt C and C++ libraries, each compiled from its pinned upstream source.');
 }
 
-// The rows of /ports/: each library under what it is for, with what a reader picks a library by.
-const CATEGORY_ORDER = ['geo', 'image', 'database', 'crypto', 'network', 'text', 'compression'];
-const LIBRARY_GROUPS = [...new Set([...CATEGORY_ORDER, ...PORTS.map((port) => port.category)])]
-    .map((category) => ({
-        id: `category-${category}`,
-        label: CATEGORY_LABELS[category] ?? category,
-        libraries: PORTS.filter((port) => port.category === category).map((port) => ({
-            name: port.name, summary: port.summary, version: port.nativeVersion, license: port.license, href: portHref(port.family),
-        })),
-    }))
-    .filter((group) => group.libraries.length);
+export const LIBRARIES_INTRO = librariesIntro(shippedEverywhere);
 
-export const PORTS_INDEX = {
-    kind: 'ports-index',
-    slug: '',
-    title: 'Libraries',
-    description: fill('{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.', { libraries: librariesCount, tools: WASI_TOOL_PORTS.length }),
-    lede: indexLede(shippedEverywhere),
-    section: 'Libraries',
-    path: PORTS_BASE,
-    href: PORTS_INDEX_HREF,
-    groups: LIBRARY_GROUPS,
-    blocks: WASI_TOOL_PORTS.length
-        ? [{ type: 'p', text: fill('{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).', { count: WASI_TOOL_PORTS.length, href: guideHref('executables') }) }]
-        : [],
-};
+// A library's row on /extensions/, under its category: what a reader picks a library by.
+export const LIBRARY_ROWS = PORTS.map((port) => ({
+    kind: 'library', id: port.family, category: port.category, name: port.name, summary: port.summary, version: port.nativeVersion, license: port.license, href: portHref(port.family),
+}));
 
-export const PORTS_ROUTES = [PORTS_INDEX.href, ...PORT_PAGES.map((page) => page.href)];
+// The closing line of /extensions/ on the libraries that ship command-line tools, where any do.
+export const WASI_TOOLS_BLOCKS = WASI_TOOL_PORTS.length
+    ? [{ type: 'p', text: fill('{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).', { count: WASI_TOOL_PORTS.length, href: guideHref('executables') }) }]
+    : [];

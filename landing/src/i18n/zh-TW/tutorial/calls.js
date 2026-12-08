@@ -20,8 +20,8 @@ export default {
         '[C++](/guide/bindings/)：所有型別、指標和緩衝區、常數和記憶體。',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) 和 [crates.io](/guide/crates-io/)：Rust 檔案和 crate。',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[函式庫](/ports/)：現成的 C 和 C++ 函式庫，從 SQLite 到 GDAL。',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[函式庫](/extensions/#libraries)：現成的 C 和 C++ 函式庫，從 SQLite 到 GDAL。',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[應用程式](/guide/apps/)：把同樣的頁面和原生程式碼做成桌面和手機應用程式。',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import INTEGRATIONS_PAGE, { INTEGRATION_GROUPS } from '../src/pages/integrations.js';
+import INTEGRATIONS_PAGE, { INTEGRATION_GROUPS } from '../src/guide/pages/integrations.js';
+import { INTEGRATIONS_URL } from '../src/data.js';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/index.js';
 import { findSitePage } from '../src/site-pages.js';
 
 const ITEMS = INTEGRATION_GROUPS.flatMap((group) => group.items);
 const headingIds = (page) => new Set(page.blocks.filter((block) => block.type === 'h2').map((block) => block.id));
 const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+const REDIRECTS = read('landing/public/_redirects');
 
-test('the page is a page of the site', () => {
-    assert.equal(findSitePage(INTEGRATIONS_PAGE.href), INTEGRATIONS_PAGE);
+test('the page is a page of the guide, in Get started, which /integrations/ in every language goes to', () => {
+    assert.equal(findSitePage(INTEGRATIONS_URL)?.slug, INTEGRATIONS_PAGE.slug);
+    assert.equal(findSitePage(INTEGRATIONS_URL).section, 'Get started');
+    const prefixes = ['', ...LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE).map(({ code }) => `/${code}`)];
+    const rules = [...prefixes.flatMap((prefix) => [`${prefix}/integrations/ ${prefix}/guide/integrations/ 301`, `${prefix}/integrations ${prefix}/guide/integrations/ 301`]), '/integrations.md /guide/integrations.md 301'];
+    for (const rule of rules) assert.ok(REDIRECTS.split('\n').includes(rule), rule);
 });
 
 test('every row opens a page of the site, at a heading that page has', () => {
@@ -27,10 +34,6 @@ test("a row is one line of what the tool is, as an extension's is, with no link 
         assert.doesNotMatch(summary, /\.$/, id);
         assert.doesNotMatch(summary, /\]\(/, id);
     }
-});
-
-test('the page draws its rows as /extensions/ does', () => {
-    for (const page of ['IntegrationsPage', 'ExtensionsPage']) assert.match(read(`landing/src/pages/${page}.jsx`), /<SummaryRows /, page);
 });
 
 test('no two rows share an id, and every group of the page has an anchor of its own', () => {

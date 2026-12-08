@@ -37,8 +37,8 @@ export default {
     '2. Replace the packages': '2. Ganti paket',
     'A 1.x package carried the Web, Android and iOS binaries together. A 2.x library is split per platform: `-wasm` for the browser, Node.js and edge, `-android` and `-ios` for React Native, `-wasi` for WASI. `crossbind add` installs the meta package, `@crossbind/port-gdal`, with the variant of each platform you build.':
         'Paket 1.x membawa biner Web, Android, dan iOS sekaligus. Pustaka 2.x dipecah per platform: `-wasm` untuk browser, Node.js, dan edge, `-android` dan `-ios` untuk React Native, `-wasi` untuk WASI. `crossbind add` menginstal paket meta, `@crossbind/port-gdal`, beserta varian setiap platform yang Anda build.',
-    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.':
-        'Kesebelas pustaka 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, dan zlib) sudah diterbitkan, bersama pustaka-pustaka baru; [Pustaka](/ports/) mencantumkan semuanya.',
+    'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.':
+        'Kesebelas pustaka 1.x (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP, dan zlib) sudah diterbitkan, bersama pustaka-pustaka baru; [Pustaka](/extensions/#libraries) mencantumkan semuanya.',
     '3. Rename and update the config': '3. Ganti nama dan perbarui konfigurasi',
     'Rename `cppjs.config.js` to `crossbind.config.js`. `general`, `paths`, `ext` and `export` keep their shape; two things change inside.':
         'Ganti nama `cppjs.config.js` menjadi `crossbind.config.js`. `general`, `paths`, `ext`, dan `export` tetap dalam bentuknya; dua hal berubah di dalamnya.',

@@ -2,7 +2,7 @@
     "name": "@crossbind/port-sqlite3-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
-    "homepage": "https://crossbind.dev/ports/sqlite3/",
+    "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(MIT OR NCSA) AND MIT",
     "description": "sqlite3 for Node.js with nothing to build: prebuilt Node-API addons for macOS, Linux and Windows, built with crossbind.",

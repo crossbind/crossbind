@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Vietnamese, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`, đơn luồng và đa luồng',
@@ -90,8 +90,4 @@ export default {
         'Thư viện C và C++ build sẵn, mỗi thư viện được biên dịch từ mã nguồn gốc đã ghim phiên bản và phát hành cho {last}.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'Thư viện C và C++ build sẵn, mỗi thư viện được biên dịch từ mã nguồn gốc đã ghim phiên bản.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        '{libraries} thư viện C và C++ build sẵn cho web, Node.js, iOS, Android và WASI, cùng công cụ dòng lệnh của {tools} thư viện trong số đó dưới dạng file thực thi npm.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        '{count} thư viện trong số đó còn phát hành công cụ dòng lệnh dưới dạng file thực thi npm chạy trên wasmtime; xem [File thực thi]({href}#tools).',
 };

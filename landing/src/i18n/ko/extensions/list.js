@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Korean, keyed by its English: its rows and what search reads.
 export default {
     Extensions: '확장',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        '메뉴, 대화 상자, 설치 프로그램, 업데이트, 스토어 업로드처럼 페이지 외에 crossbind 앱에 필요한 모든 것입니다. 무엇이든 대체하거나 직접 작성할 수 있습니다.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        '메뉴, 대화 상자, 설치 프로그램, 업데이트, 스토어 업로드처럼 페이지 외에 crossbind 앱에 필요한 모든 것입니다. 대부분은 모든 앱에 함께 들어 있으며, 나머지는 필요할 때 추가하세요.',
     Publishing: '게시',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'TestFlight와 App Review를 위해 iOS 또는 macOS 앱을 App Store Connect에 업로드합니다',
@@ -14,7 +10,6 @@ export default {
         'Partner Center의 제출 API로 Windows 앱의 MSIX 패키지와 스토어 등록정보를 Microsoft Store에 보냅니다',
     "Puts a desktop app's installers and update on a GitHub release": '데스크톱 앱의 설치 파일과 업데이트를 GitHub 릴리스에 올립니다',
     'Installers and updates': '설치 프로그램과 업데이트',
-    'App host': '앱 호스트',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         '프로젝트를 macOS, Linux, Windows, iOS, Android 앱으로 만드는 앱 호스트',
     'A macOS disk image, which is also what Apple notarizes': 'Apple이 공증하는 대상이기도 한 macOS 디스크 이미지',
@@ -85,4 +80,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         '이 중 무엇이든 대체하거나, 빼거나, 직접 작성할 수 있습니다. 방법은 [가이드](/guide/extensions/)에 있습니다. 여기 있는 것을 포함해 모든 확장에는 npm 키워드 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)이 붙어 있으며, crossbind는 다른 사람이 게시한 확장을 검토하지 않습니다.',
+    Shipping: '배포',
+    Tools: '도구',
+    Other: '기타',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'crossbind의 미리 빌드된 C와 C++ 라이브러리와 확장: 앱의 메뉴, 대화 상자, 설치 프로그램, 업데이트, 스토어 업로드, 그리고 프로젝트를 빌드하는 도구입니다.',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        '미리 빌드된 C와 C++ 라이브러리, 앱이 페이지 외에 필요한 것, 앱을 배포하는 방법, 그리고 프로젝트를 빌드하는 도구입니다. 각 제목 아래에는 crossbind 자체 패키지가 먼저 나옵니다.',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        '미리 빌드된 C와 C++ 라이브러리, 앱이 페이지 외에 필요한 것, 앱을 배포하는 방법, 그리고 프로젝트를 빌드하는 도구입니다.',
+    Community: '커뮤니티',
+    'Published by someone other than crossbind, which does not review it':
+        'crossbind가 아닌 다른 사람이 게시했으며, crossbind는 검토하지 않습니다',
+    Provenance: '출처 증명',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm에 출처 증명이 있습니다. CI 워크플로가 공개 저장소에서 빌드했습니다',
+    Outdated: '오래됨',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'crossbind 범위 {range}에는 이 crossbind 버전도, 이 버전이 이어지는 안정 릴리스도 포함되지 않습니다',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        '라이브러리 중 {count}개는 wasmtime에서 실행되는 npm 실행 파일로 명령줄 도구도 배포합니다. [실행 파일]({href}#tools)을 참고하세요.',
 };

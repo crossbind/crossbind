@@ -2,7 +2,7 @@
     "name": "@crossbind/port-spatialite-standalone-napi",
     "version": "2.0.0-beta.87",
     "nativeVersion": "5.1.0",
-    "homepage": "https://crossbind.dev/ports/spatialite/",
+    "homepage": "https://crossbind.dev/extensions/spatialite/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "license": "(MIT OR NCSA) AND MIT",
     "description": "spatialite for Node.js with nothing to build: prebuilt Node-API addons for macOS, Linux and Windows, built with crossbind.",

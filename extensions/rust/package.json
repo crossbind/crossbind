@@ -17,7 +17,8 @@
         "crate/src"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "languages"
     },
     "keywords": [
         "crossbind-extension",

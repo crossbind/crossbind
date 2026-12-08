@@ -1,7 +1,7 @@
 # @crossbind/landing
 
 The crossbind.dev site: the landing page, the `/guide/` docs, the `/agent/` setup page, the
-`/ports/` library catalog, `/integrations/`, `/extensions/`, `/examples/`, the `/changelog/` and `/packages/` with each package's releases. Plain Vite + React, no
+`/extensions/` with every library's and every extension's page, `/examples/`, the `/changelog/` and `/packages/` with each package's releases. Plain Vite + React, no
 router and no CMS: the landing is one page built from a [Claude Design](https://claude.ai/design)
 mock, and every other page is prerendered to its own static HTML file, so links are plain
 `<a href>` and the browser does the navigating.
@@ -20,7 +20,7 @@ This is separate from `website/`, which is the Docusaurus documentation site and
 
 ## Release snapshot
 
-The navbar version menu, the `/changelog/` page, the Quick Start install commands and the `/ports/`
+The navbar version menu, the `/changelog/` page, the Quick Start install commands and the `/extensions/`
 catalog are generated from one verified release snapshot, so they cannot disagree. `dev` and
 `build` run `scripts/site/prepare-site.mjs` first, which resolves the release through
 `scripts/release/resolve-site-release.mjs`:
@@ -37,7 +37,7 @@ catalog are generated from one verified release snapshot, so they cannot disagre
    tables and quotes; images, HTML and other heading levels fail the build);
 4. resolves `create-crossbind`, which the Quick Start scaffolds with, through the same dist-tag -
    each package keeps its own version, nothing is copied across;
-5. builds the Libraries catalog (`scripts/site/build-ports-catalog.mjs`) from `ports/catalog.json`,
+5. builds the libraries' catalog (`scripts/site/build-ports-catalog.mjs`) from `ports/catalog.json`,
    every port's `package.json` and `build.mjs`, and what npm serves for each variant on the same
    dist-tag - a variant counts as published only when the registry has it - and the Apps guide's
    list of crossbind's extensions (`scripts/site/build-extensions-catalog.mjs`) from
@@ -89,10 +89,10 @@ switch, and it is deliberately not automatic.
 | `src/release.js` | The verified release snapshot every version-dependent surface reads |
 | `src/data.js` | Every piece of copy, every figure, every outbound URL |
 | `src/site-pages.js` | Every page of the site in one list: routing, prerender, sitemap, llms.txt and search derive from it |
-| `src/pages/` | `/agent/` as a page object rendered in the guide shell; `/examples/` as a page object plus its own `ExamplesPage.jsx`: every create-crossbind template's command, then every library app with its captured picture; `/integrations/` as `integrations.js` plus `IntegrationsPage.jsx`: a row per bundler, mobile and desktop framework, runtime and package registry, with one line of what it does, as `/extensions/` has them (`SummaryRows` in `ports/LibrariesPage.jsx`), each opening its guide section, which `test/integrations.test.mjs` checks against the guide's headings; `/privacy/` and `/license/` as page objects in `DocumentPage.jsx`'s single column, the license text being the repository's `LICENSE`, which `prepare-site.mjs` writes to `generated/license.js`; `/packages/` as `packages.js` plus `PackagesPage.jsx`: every package the release train publishes, grouped by its folder, with the version npm serves on the dist-tag and a library's packages folded under its name, reached from the version menu; and each published package's releases at `/packages/<name>/` in `PackagePage.jsx`, a library's packages sharing one page |
+| `src/pages/` | `/agent/` as a page object rendered in the guide shell; `/examples/` as a page object plus its own `ExamplesPage.jsx`: every create-crossbind template's command, then every library app with its captured picture; `/extensions/` as `extensions.js` plus `ExtensionsPage.jsx`: crossbind's libraries and extensions under the four groups of `src/extensions/categories.js`, each row opening its page; `/privacy/` and `/license/` as page objects in `DocumentPage.jsx`'s single column, the license text being the repository's `LICENSE`, which `prepare-site.mjs` writes to `generated/license.js`; `/packages/` as `packages.js` plus `PackagesPage.jsx`: every package the release train publishes, grouped by its folder, with the version npm serves on the dist-tag and a library's packages folded under its name, reached from the version menu; and each published package's releases at `/packages/<name>/` in `PackagePage.jsx`, a library's packages sharing one page |
 | `src/demos.js` | The live demos manifest (`generated/example-demos.js`), keyed by example id |
 | `src/playground/`, `src/tutorial/` | `/playground/` and `/tutorial/`: the site's pages, its session with the playground service and its sign-in, around [`@crossbind/learn`](../tooling/learn/README.md), which holds the samples, the lessons, the runner, the editor and the sandbox page the site serves at `/playground/sandbox.html` |
-| `src/ports/` | `/ports/` and `/ports/<name>/` from the generated catalog, each with its own page component (`LibrariesPage.jsx`, `PortPage.jsx`) |
+| `src/ports/` | each library's `/extensions/<name>/` from the generated catalog (`PortPage.jsx`), and the rows `/extensions/` and `/packages/` share (`LibrariesPage.jsx`) |
 | `src/changelog/` | `/changelog/`: the page object built from `generated/changelog.js`, its own `ChangelogPage.jsx` with a version rail, the anchor helper and the release row; reached from the navbar's version menu, not the docs sidebar |
 | `src/why.js` | The "why" bullets and the limits, shared by the introduction and llms.txt |
 | `src/llms/` | Renders `/llms.txt`, `/llms-full.txt` and the Markdown twin of every page (its path plus `.md`; the reference documents under `/api/`) at build time from the snapshot, the catalog and the page list; `pnpm test` covers the block renderer and the link rewriting |
@@ -104,7 +104,7 @@ switch, and it is deliberately not automatic.
 | `public/.well-known/assetlinks.json` | What Android reads to open crossbind.dev's links in an app: the crossbind app (`dev.crossbind.app`), by every certificate that signs it, each as Play Console writes it: Play App Signing's three, for the app as Play hands it out (a classical key on Android 16 and lower; a classical and a post-quantum key on Android 17 and higher), and the upload key's, for a build installed by cable; served as JSON by its rule in `public/_headers`, with no redirect, as Android asks; `test/open.test.mjs` holds the three, and `scripts/site/check-site-links.mjs` that the build has it |
 | `public/security-txt-signing-key.txt` | The public half of the key that signs `/.well-known/security.txt`: Ed25519, signing alone, with no subkey a report could be encrypted to; `SECURITY.md` gives its fingerprint. To replace it, make a key in an empty `GNUPGHOME` with `gpg --quick-gen-key 'crossbind security.txt <security@crossbind.dev>' ed25519 sign never`, put `gpg --armor --export` here and its fingerprint in `SECURITY.md`, and `gpg --armor --export-secret-keys` in the secret |
 | `src/theme.js` | Palettes, the light/dark token tables, and the persisted theme hook |
-| `src/components/` | `Nav` with its `DocsMenu`, its `EcosystemMenu` (Libraries and Integrations) and its `VersionMenu` (the version, with the changelog, all packages, the migration guide and the v1 docs), and the shared `ui.jsx` primitives |
+| `src/components/` | `Nav` with its `DocsMenu`, the Extensions and Playground links and its `VersionMenu` (the version, with the changelog, all packages, the migration guide and the v1 docs), and the shared `ui.jsx` primitives |
 | `src/sections/` | One file per band of the page, composed in `src/App.jsx` |
 | `src/guide/pages/` | One file per guide page — content as data, no markup |
 | `src/guide/nav.js` | The order everything derives from: sidebar, prev/next, routes |

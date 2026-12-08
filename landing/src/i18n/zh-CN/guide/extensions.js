@@ -58,4 +58,15 @@ export default {
         '**去掉扩展是为了控制应用暴露的功能，而不是为了减小体积：**默认扩展增加的体积很小（[实测数据](/guide/performance/#size)）。',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**TypeScript 页面**通过 `/// <reference types="@crossbind/extension-app/app" />` 读取默认扩展的类型，就像读取 `vite/client` 的类型一样，因为 `crossbind/app` 是由打包工具插件组装起来的。',
+    'On the Extensions page': '在扩展页面上',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[扩展页面](/extensions/)列出 npm 通过关键字 `crossbind-extension` 找到、且最新版本将 `crossbind` 作为 peer 依赖的每个包，内容与构建网站时 npm 提供的一致：名称、描述和仓库，不含 README，也不含任何代码。在 npm 上将其标记为弃用（deprecate）后，它会从页面上移除。',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        '在其 `package.json` 中用 `crossbind.category` 写明它所属的标题：库用 `geo`、`image`、`database`、`crypto`、`network`、`text` 或 `compression`，应用功能用 `system`、`links` 或 `webview`，应用分发用 `publishing` 或 `installers`，工具用 `integrations`、`languages` 或 `sources`。其他任何值都归入“其他”。',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**社区**标记所有不是 crossbind 发布的包，crossbind 不会审核它们。',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**来源证明**标记 npm 保存了来源证明的包：它由 CI 工作流从其公开仓库构建。在 CI 中用 `npm publish --provenance` 发布，或通过可信发布者（trusted publisher）发布，即可获得来源证明。',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**已过时**标记 `crossbind` 版本范围既不包含网站的版本、也不包含它将通向的稳定版的包。',
 };

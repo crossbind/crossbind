@@ -1,5 +1,5 @@
 {
-    "_comment": "Offline fixture for CROSSBIND_SITE_RELEASE_FIXTURE and the site-release tests. A copy of the crossbind@2.0.0-beta.56 release data as published (captured 2026-09-11) plus the companion package tags npm served that day, with the traps a live registry carries: a stale npm latest, an unrelated GitHub latest release and a pre-manifest crossbind release. Builds from it are marked source=fixture and cannot be deployed.",
+    "_comment": "Offline fixture for CROSSBIND_SITE_RELEASE_FIXTURE and the site-release tests. A copy of the crossbind@2.0.0-beta.56 release data as published (captured 2026-09-11) plus the companion package tags npm served that day, with the traps a live registry carries: a stale npm latest, an unrelated GitHub latest release and a pre-manifest crossbind release. Builds from it are marked source=fixture and cannot be deployed. npm.search and crossbind-extension-share are the one community package /extensions/ lists from npm's search by its keyword, made up for the site's offline build.",
     "npm": {
         "distTags": {
             "latest": "0.0.1",
@@ -490,7 +490,42 @@
                 "distTags": {
                     "beta": "2.0.0-beta.56"
                 }
+            },
+            "crossbind-extension-share": {
+                "distTags": {
+                    "latest": "1.2.0"
+                },
+                "versions": {
+                    "1.2.0": {
+                        "name": "crossbind-extension-share",
+                        "version": "1.2.0",
+                        "description": "The system's share sheet on iOS, Android and macOS, for a page's text, links and files",
+                        "keywords": ["crossbind-extension", "share"],
+                        "repository": {
+                            "type": "git",
+                            "url": "git+https://github.com/example/crossbind-extension-share.git"
+                        },
+                        "peerDependencies": {
+                            "crossbind": "^2.0.0-beta.50"
+                        },
+                        "crossbind": {
+                            "extension": "./crossbind.extension.js",
+                            "category": "system"
+                        },
+                        "dist": {
+                            "attestations": {
+                                "url": "https://registry.npmjs.org/-/npm/v1/attestations/crossbind-extension-share@1.2.0",
+                                "provenance": {
+                                    "predicateType": "https://slsa.dev/provenance/v1"
+                                }
+                            }
+                        }
+                    }
+                }
             }
+        },
+        "search": {
+            "crossbind-extension": ["@crossbind/extension-dialog", "crossbind-extension-share"]
         }
     },
     "github": {

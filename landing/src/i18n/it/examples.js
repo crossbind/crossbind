@@ -39,5 +39,5 @@ export default {
     Networking: 'Rete',
     Text: 'Testo',
     Compression: 'Compressione',
-    '[{title}](/ports/{family}/), with {library}': '[{title}](/ports/{family}/), con {library}',
+    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), con {library}',
 };

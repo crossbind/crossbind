@@ -72,7 +72,7 @@ npx crossbind add @crossbind/port-gdal${suffix}`,
         },
         {
             type: 'p',
-            text: 'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/ports/) lists them.',
+            text: 'All eleven 1.x libraries (expat, GDAL, GEOS, GeoTIFF, iconv, PROJ, SpatiaLite, SQLite3, libTIFF, WebP and zlib) are published, with new ones beside them; [Libraries](/extensions/#libraries) lists them.',
         },
 
         { type: 'h2', id: 'config', text: '3. Rename and update the config' },

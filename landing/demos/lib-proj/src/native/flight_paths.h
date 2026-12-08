@@ -10,7 +10,7 @@
 
 #include "../support/map_projection.h"
 
-// Why flights curve, on crossbind.dev/ports/proj/: the shortest route between two places on the
+// Why flights curve, on crossbind.dev/extensions/proj/: the shortest route between two places on the
 // WGS 84 ellipsoid next to the route that keeps one compass heading, drawn on any projection. On
 // Mercator the constant heading is the straight line and the shortest route bends toward the pole;
 // on a map centred on the departure, the shortest route is the straight one.

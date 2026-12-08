@@ -1,4 +1,4 @@
-// The integrations page (src/pages/integrations.js) in Vietnamese, keyed by its English: its rows and what search reads.
+// The Integrations page of the guide (src/guide/pages/integrations.js) in Vietnamese, keyed by its English: its rows and what search reads.
 export default {
     Integrations: 'Tích hợp',
     'The bundlers, mobile and desktop frameworks, runtimes and package registries crossbind works with, each opening its setup.':

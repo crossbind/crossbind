@@ -4,7 +4,7 @@ import { msg, plural, separatorsOf } from '../i18n/index.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, download, FileButton, grouped, Hint, Meta, pair, Placeholder, precise, SecondaryButton, Stat } from './controls.jsx';
 
-// The libgeotiff apps on /ports/geotiff/. Each one drives landing/demos/lib-geotiff, whose index.html
+// The libgeotiff apps on /extensions/geotiff/. Each one drives landing/demos/lib-geotiff, whose index.html
 // checks the same calls against the host's own listgeo, GDAL and PROJ, the Krueger series for
 // transverse Mercator and a Python model of the generated terrain.
 

@@ -36,7 +36,7 @@ Use `pnpm run scaffold:port -- <name>` and compare the result with `ports/zlib/`
 ```text
 ports/<name>/
 ├── base/                     # @crossbind/port-<name>
-│   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension
+│   ├── package.json          # family metadata, nativeVersion, upstream license, crossbind.extension, crossbind.category
 │   ├── crossbind.extension.js  # the library's descriptor: its package for each platform
 │   ├── build.mjs             # shared source acquisition and build recipe
 │   ├── mergeConfig.mjs       # merges the recipe into a platform config
@@ -69,6 +69,7 @@ The family recipe lives once in `base/build.mjs`. Each platform variant reuses i
 - Declare `crossbind.upstream.license` according to `ports/README.md`.
 - Give `crossbind.upstream.name` the upstream project's own name, and `cpe` its NVD `vendor:product` when the dictionary lists one.
 - Name the descriptor in `crossbind.extension`: `./crossbind.extension.js`, whose `library.platforms` gives the package of each platform the port builds. An app lists the library as `extensions: [<name>()]`, and `crossbind add @crossbind/port-<name>` installs its packages for the app's platforms.
+- Name what the library is for in `crossbind.category`, one of `geo`, `image`, `database`, `crypto`, `network`, `text` and `compression`: the Extensions page lists it under that heading. The scaffold writes `TODO`, which the site's build refuses. Its one-line summary goes in `ports/catalog.json`.
 - Keep family metadata here instead of duplicating it across variants.
 
 ### Platform-variant `package.json`

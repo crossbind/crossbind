@@ -6,7 +6,6 @@ import releaseNotes from '../../../generated/changelog-ru.js';
 import examples from './examples.js';
 import extensions from './extensions/index.js';
 import guide, { sections } from './guide/index.js';
-import integrations from './integrations.js';
 import license from './license.js';
 import packagePages from './package-pages.js';
 import packages from './packages.js';
@@ -26,8 +25,8 @@ import ui from './ui.js';
 // Each page in Russian by its path, with its catalog; a page is listed once every string on it is in Russian. A path
 // ending in /* stands for that page and every page under it, which share the catalog: /packages/ and each package's.
 const pageCatalogs = {
-    ...guide, ...tutorial, '/playground/': playground, '/integrations/': integrations, '/examples/': examples, ...extensions,
-    '/ports/': portFrame, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
+    ...guide, ...tutorial, '/playground/': playground, '/examples/': examples, ...extensions,
+    '/extensions/': { ...extensions['/extensions/'], ...portFrame }, ...ports, '/changelog/': changelog, '/packages/*': packagePages,
     '/agent/': agent, '/support/': support, '/privacy/': privacy, '/terms/': terms, '/license/': license,
 };
 

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LIBRARY_CATEGORY_IDS } from '../../landing/src/extensions/categories.js';
 import { BASE, listFamilies, PLATFORMS, portDir, portName } from '../lib/ports.js';
 
 // The Libraries catalog for the site, read from the same canonical sources the agent bundle uses
-// (ports/catalog.json for category and summary, every port's package.json and build.mjs for
+// (ports/catalog.json for the summary, every port's package.json for its category, and its build.mjs for
 // versions, licenses and the upstream source) plus what npm actually serves on the site's
 // dist-tag. Nothing here is a second hand-maintained list: a variant directory in the tree is
 // "defined", a dist-tag on npm is "published", and only the latter is shown as supported.
@@ -87,7 +88,13 @@ export async function readPortsTree(root = REPOSITORY_ROOT) {
     for (const family of families) {
         const base = readJson(path.join(portDir(root, family), 'package.json'));
         const meta = curated[family];
-        if (!meta?.category || !meta?.summary) throw new Error(`ports/catalog.json has no category/summary for ${family}.`);
+        if (!meta?.summary) throw new Error(`ports/catalog.json has no summary for ${family}.`);
+        const category = base.crossbind?.category;
+        if (!LIBRARY_CATEGORY_IDS.includes(category)) {
+            throw new Error(
+                `${portName(family)}'s package.json names ${JSON.stringify(category ?? null)} as its crossbind.category, which is none of ${LIBRARY_CATEGORY_IDS.join(', ')}.`,
+            );
+        }
         if (typeof base.nativeVersion !== 'string') throw new Error(`${portName(family)} declares no nativeVersion.`);
         const targets = [...PLATFORMS, NAPI_TARGET]
             .filter((target) => fs.existsSync(path.join(portDir(root, family, target), 'package.json')))
@@ -101,7 +108,7 @@ export async function readPortsTree(root = REPOSITORY_ROOT) {
             family,
             name: DISPLAY_NAMES[family] ?? family,
             npm: portName(family),
-            category: meta.category,
+            category,
             summary: meta.summary,
             nativeVersion: base.nativeVersion,
             license: base.license ?? null,

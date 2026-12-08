@@ -72,4 +72,15 @@ export default {
         '**Bir uzantıyı boyut için değil, uygulamanın açtığı yüzey için dışarıda bırakın:** varsayılanlar çok az şey ekler ([ölçüldü](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Bir TypeScript sayfası**, varsayılanların tiplerini `vite/client` tiplerini okuduğu gibi `/// <reference types="@crossbind/extension-app/app" />` ile okur, çünkü `crossbind/app` modülünü bir paketleyici eklentisi bir araya getirir.',
+    'On the Extensions page': 'Uzantılar sayfasında',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        "[Uzantılar sayfası](/extensions/), npm'in `crossbind-extension` anahtar kelimesiyle bulduğu ve son sürümü `crossbind` paketini peer dependency olarak alan her paketi, site derlenirken npm'in sunduğu haliyle listeler: adını, açıklamasını ve deposunu; README'sinden ve kodundan hiçbir şeyi değil. npm'de kullanımdan kaldırılan (deprecate edilen) bir paket sayfadan çıkar.",
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Paketin hangi başlık altında yer alacağını `package.json` dosyasında `crossbind.category` olarak belirtin: bir kütüphane için `geo`, `image`, `database`, `crypto`, `network`, `text` ya da `compression`; bir uygulamanın yaptıkları için `system`, `links` ya da `webview`; nasıl dağıtıldığı için `publishing` ya da `installers`; bir araç için `integrations`, `languages` ya da `sources`. Bunların dışındaki her değer Diğer altına girer.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        "**Topluluk**, crossbind'ın yayınlamadığı her paketi işaretler; crossbind bunları incelemez.",
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        "**Provenance**, npm'in provenance kanıtı tuttuğu paketi işaretler: onu bir CI iş akışı herkese açık deposundan derlemiştir. CI'dan `npm publish --provenance` ile ya da bir trusted publisher üzerinden yayınlamak pakete bu kanıtı verir.",
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Güncel değil**, `crossbind` aralığı ne sitenin sürümünü ne de onun vardığı kararlı sürümü kapsayan paketi işaretler.',
 };

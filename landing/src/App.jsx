@@ -5,12 +5,10 @@ import Guide from './guide/Guide.jsx';
 import DocumentPage from './pages/DocumentPage.jsx';
 import ExtensionPage from './pages/ExtensionPage.jsx';
 import ExtensionsPage from './pages/ExtensionsPage.jsx';
-import IntegrationsPage from './pages/IntegrationsPage.jsx';
 import PackagePage from './pages/PackagePage.jsx';
 import PackagesPage from './pages/PackagesPage.jsx';
 import ExamplesPage from './pages/ExamplesPage.jsx';
 import PlaygroundPage from './playground/PlaygroundPage.jsx';
-import LibrariesPage from './ports/LibrariesPage.jsx';
 import PortPage from './ports/PortPage.jsx';
 import Search from './guide/Search.jsx';
 import Apps from './sections/Apps.jsx';
@@ -43,9 +41,7 @@ function currentPath(url) {
 // Libraries, Integrations, Examples, the playground, the tutorial, Privacy and License are pages of their own;
 // everything else that is not the landing renders in the guide shell.
 function Page({ tokens, page }) {
-    if (page.kind === 'ports-index') return <LibrariesPage tokens={tokens} page={page} />;
     if (page.kind === 'port') return <PortPage tokens={tokens} page={page} />;
-    if (page.kind === 'integrations') return <IntegrationsPage tokens={tokens} page={page} />;
     if (page.kind === 'extensions') return <ExtensionsPage tokens={tokens} page={page} />;
     if (page.kind === 'extension') return <ExtensionPage tokens={tokens} page={page} />;
     if (page.kind === 'examples') return <ExamplesPage tokens={tokens} page={page} />;

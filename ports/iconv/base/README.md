@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/iconv](https://crossbind.dev/ports/iconv/#apps)** run this package in your browser:
+Three apps on **[crossbind.dev/extensions/iconv](https://crossbind.dev/extensions/iconv/#apps)** run this package in your browser:
 
 - **Mojibake doctor.** Turns `Ã©tÃ©` back into `été` and `ÐŸÑ€Ð¸Ð²ÐµÑ‚` into `Привет`. It encodes the garbled text back into Windows-1252 bytes, which no browser API can do, then reads those bytes again. We garbled 516 strings through 25 common mix-ups; it ranked the original first for 498 of them, including all 414 that had been saved as UTF-8.
 - **Legacy exporter.** Writes a two-line Japanese customer list as 86 bytes of Windows Shift_JIS (132 bytes in UTF-8). It names the one character CP932 lacks (`€` at line 2, column 31), flags `表` and `ソ`, whose second byte is the backslash `5C`, and pads fixed-width fields by bytes.
@@ -148,13 +148,13 @@ try {
 - For files, pass paths instead of bytes: mount the file into the module's filesystem (`autoMountFiles`) and read it in C++ with `fopen`. The TextDecoder app above works that way.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/iconv](https://crossbind.dev/ports/iconv/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/iconv](https://crossbind.dev/extensions/iconv/#examples), next to the code shown there:
 
-- [Transliterate or drop what the target cannot hold](https://crossbind.dev/ports/iconv/#02-fallbacks): the `//TRANSLIT` and `//IGNORE` suffixes, and the count `iconv` returns.
-- [Decode a stream that cuts characters in two](https://crossbind.dev/ports/iconv/#03-stream): `EINVAL` at a cut character, whose bytes wait for the next piece.
-- [List the encodings and check a name](https://crossbind.dev/ports/iconv/#04-encodings): `iconvlist`, `iconv_canonicalize`, and `iconv_open` as the real test.
+- [Transliterate or drop what the target cannot hold](https://crossbind.dev/extensions/iconv/#02-fallbacks): the `//TRANSLIT` and `//IGNORE` suffixes, and the count `iconv` returns.
+- [Decode a stream that cuts characters in two](https://crossbind.dev/extensions/iconv/#03-stream): `EINVAL` at a cut character, whose bytes wait for the next piece.
+- [List the encodings and check a name](https://crossbind.dev/extensions/iconv/#04-encodings): `iconvlist`, `iconv_canonicalize`, and `iconv_open` as the real test.
 
-Setup for every platform: [crossbind.dev/ports/iconv](https://crossbind.dev/ports/iconv/#install). The same page has [an iconv-style command-line program](https://crossbind.dev/ports/iconv/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/iconv](https://crossbind.dev/extensions/iconv/#install). The same page has [an iconv-style command-line program](https://crossbind.dev/extensions/iconv/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - GNU libiconv 1.19.1 as a static library. The GPL `iconv` program and its gnulib support are not built.

@@ -18,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-// The vector converter on crossbind.dev/ports/gdal/: which formats GDAL reads and writes here, what
+// The vector converter on crossbind.dev/extensions/gdal/: which formats GDAL reads and writes here, what
 // a file holds (ogrinfo) and a conversion of it (ogr2ogr), all in the page.
 class VectorStudio {
 public:

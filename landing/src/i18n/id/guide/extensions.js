@@ -58,4 +58,15 @@ export default {
         '**Kecualikan ekstensi untuk membatasi apa yang diekspos aplikasi, bukan demi ukuran:** ekstensi default hanya menambah sedikit ([hasil pengukuran](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Halaman TypeScript** membaca tipe ekstensi default dengan `/// <reference types="@crossbind/extension-app/app" />`, seperti halnya tipe `vite/client`, karena plugin bundler yang menyusun `crossbind/app`.',
+    'On the Extensions page': 'Di halaman Ekstensi',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[Halaman Ekstensi](/extensions/) mencantumkan setiap paket yang ditemukan npm lewat kata kunci `crossbind-extension` dan versi terbarunya menjadikan `crossbind` sebagai peer dependency, sebagaimana npm menyajikannya saat situs di-build: namanya, deskripsinya, dan repositorinya, tanpa README dan tanpa kodenya. Menandainya sebagai deprecated di npm akan menghapusnya dari halaman.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Tulis judul tempat paket itu berada di `package.json`-nya, sebagai `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text`, atau `compression` untuk pustaka; `system`, `links`, atau `webview` untuk hal yang dilakukan aplikasi; `publishing` atau `installers` untuk cara aplikasi didistribusikan; `integrations`, `languages`, atau `sources` untuk alat. Nilai lain masuk ke Lainnya.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Komunitas** menandai setiap paket yang tidak diterbitkan crossbind, yang tidak ditinjau crossbind.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Provenance** menandai paket yang atestasi provenance-nya disimpan npm: workflow CI mem-build-nya dari repositori publiknya. Menerbitkan dari CI dengan `npm publish --provenance`, atau lewat trusted publisher, memberinya atestasi tersebut.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Usang** menandai paket yang rentang `crossbind`-nya tidak mencakup versi situs maupun rilis stabil yang dituju versi tersebut.',
 };

@@ -95,10 +95,10 @@ async function launchBrowser() {
 }
 
 async function openLibraryPage(page, siteUrl, family) {
-    await page.goto(new URL(`/ports/${family}/`, siteUrl).href, { waitUntil: 'networkidle' });
+    await page.goto(new URL(`/extensions/${family}/`, siteUrl).href, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: STATIC_HEADER });
     if (!(await page.locator('article[data-app]').count()))
-        throw new Error(`/ports/${family}/ shows no apps; build its module first (pnpm run demos)`);
+        throw new Error(`/extensions/${family}/ shows no apps; build its module first (pnpm run demos)`);
 }
 
 // Every app shows itself at work from its first run button, on the sample it opens with.

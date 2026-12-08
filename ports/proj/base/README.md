@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/proj](https://crossbind.dev/ports/proj/#apps)** run this package in your browser:
+Three apps on **[crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#apps)** run this package in your browser:
 
 - **Projection atlas.** Any projected CRS, by its EPSG or ESRI code, WKT or PROJ string, drawn over its area of use as a graticule and circles that are all the same size on the ground; click the map to measure the distortion there with `proj_factors`. Equal Earth keeps every area at ×1.000 while angles are off by up to 36.03° at 60°E 60°N; World Mercator draws areas at 60°N 3.98 times too big.
 - **CRS detective.** Paste a `.prj`, WKT, PROJJSON, PROJ string or code, and PROJ names its EPSG code, where it applies and its axis order, writes it in four formats and lists every transformation path to a second CRS. A shapefile's `.prj` for UTM zone 35N is EPSG:32635 at 100%; of the 10 operations EPSG knows from NAD27 to NAD83, 9 need a grid file this build does not ship.
@@ -139,14 +139,14 @@ console.log(x.toFixed(2), y.toFixed(2)); // 3225860.73 5013551.24
 - When PROJ cannot read a definition, the wrapper throws the reason PROJ logged: `new Transformer('EPSG:4326', 'EPSG:99999')` rejects with `std::runtime_error: proj_create: crs not found: EPSG:99999`.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/proj](https://crossbind.dev/ports/proj/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#examples), next to the code shown there:
 
-- [Write a CRS as WKT, a .prj, PROJJSON or a PROJ string](https://crossbind.dev/ports/proj/#02-formats): `proj_create`, `proj_as_wkt` for WKT2 and ESRI WKT, `proj_as_projjson` and `proj_as_proj_string`.
-- [Read where a CRS applies and the order of its axes](https://crossbind.dev/ports/proj/#03-area-axes): `proj_get_area_of_use`, `proj_crs_get_coordinate_system` and `proj_cs_get_axis_info`.
-- [Measure distances, headings and areas on the ellipsoid](https://crossbind.dev/ports/proj/#04-geodesic): `geod_inverse`, `geod_direct` and `geod_polygonarea` from `geodesic.h`.
-- [Find the EPSG code of a .prj, and the UTM zone of a point](https://crossbind.dev/ports/proj/#05-identify): `proj_identify` and `proj_get_crs_info_list_from_database`.
+- [Write a CRS as WKT, a .prj, PROJJSON or a PROJ string](https://crossbind.dev/extensions/proj/#02-formats): `proj_create`, `proj_as_wkt` for WKT2 and ESRI WKT, `proj_as_projjson` and `proj_as_proj_string`.
+- [Read where a CRS applies and the order of its axes](https://crossbind.dev/extensions/proj/#03-area-axes): `proj_get_area_of_use`, `proj_crs_get_coordinate_system` and `proj_cs_get_axis_info`.
+- [Measure distances, headings and areas on the ellipsoid](https://crossbind.dev/extensions/proj/#04-geodesic): `geod_inverse`, `geod_direct` and `geod_polygonarea` from `geodesic.h`.
+- [Find the EPSG code of a .prj, and the UTM zone of a point](https://crossbind.dev/extensions/proj/#05-identify): `proj_identify` and `proj_get_crs_info_list_from_database`.
 
-Setup for every platform: [crossbind.dev/ports/proj](https://crossbind.dev/ports/proj/#install). The same page has [a command-line program](https://crossbind.dev/ports/proj/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/proj](https://crossbind.dev/extensions/proj/#install). The same page has [a command-line program](https://crossbind.dev/extensions/proj/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - PROJ 9.9.0 as a static library, `libproj`, with its C API (`proj.h`), the geodesic library (`geodesic.h`) and the C++ API headers. SQLite 3.53.4 reads its database and libtiff 4.7.2 its GeoTIFF grid files.

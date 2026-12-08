@@ -16,7 +16,7 @@
 LERC, from Esri, compresses rasters such as elevation models so that no value moves by more than the error you choose, or by nothing at all. ArcGIS elevation services send their tiles as LERC, and GDAL's GeoTIFF and MRF drivers read and write it.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/lerc](https://crossbind.dev/ports/lerc/#apps)** run this package in your browser, on the same generated rasters every time:
+Three apps on **[crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#apps)** run this package in your browser, on the same generated rasters every time:
 
 - **Error budgets.** A 512 × 512 elevation model (1,048,576 B of float32) is encoded at six budgets, from lossless to 5 m, and every height is decoded and compared. Within 1 cm, mountains take 464,085 B (2.26× smaller) and a lowland 257,823 B (4.07×); within 5 m the lowland takes 17,190 B (61×), and its relief shows what that error looks like.
 - **Tile inspector.** Reads a LERC blob's header without decoding it (size, data type, bands, valid pixels, value range and the error it was stored with), then decodes a band and draws it. Legacy Lerc1 tiles open too.
@@ -180,13 +180,13 @@ console.log(`largest error ${worst.toFixed(4)} m, within 1 cm: ${worst <= 0.01}`
 - For files, pass paths instead of bytes: mount the file into the module's filesystem (`autoMountFiles`) and read it in C++ with `fopen`. The tile inspector above works that way.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/lerc](https://crossbind.dev/ports/lerc/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#examples), next to the code shown there:
 
-- [Read a blob's header without decoding it](https://crossbind.dev/ports/lerc/#02-blob-info): `lerc_getBlobInfo` reports size, data type, bands, valid pixels, the value range and the error used.
-- [Keep integer data exact](https://crossbind.dev/ports/lerc/#03-lossless): lossless LERC for any of its eight data types, here a 12-bit sensor band in `uint16`.
-- [Leave out pixels that have no data](https://crossbind.dev/ports/lerc/#04-nodata): a NoData value goes into LERC's validity mask instead of the heights, through `lerc_encode` and `lerc_decode`.
+- [Read a blob's header without decoding it](https://crossbind.dev/extensions/lerc/#02-blob-info): `lerc_getBlobInfo` reports size, data type, bands, valid pixels, the value range and the error used.
+- [Keep integer data exact](https://crossbind.dev/extensions/lerc/#03-lossless): lossless LERC for any of its eight data types, here a 12-bit sensor band in `uint16`.
+- [Leave out pixels that have no data](https://crossbind.dev/extensions/lerc/#04-nodata): a NoData value goes into LERC's validity mask instead of the heights, through `lerc_encode` and `lerc_decode`.
 
-Setup for every platform: [crossbind.dev/ports/lerc](https://crossbind.dev/ports/lerc/#install). The same page has [a command-line program](https://crossbind.dev/ports/lerc/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/lerc](https://crossbind.dev/extensions/lerc/#install). The same page has [a command-line program](https://crossbind.dev/extensions/lerc/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - LERC 4.2.0 with all 12 functions of `Lerc_c_api.h`: encoding as well as decoding, the `_4D` variants with NoData values, and `lerc_encodeForVersion` for older decoders.

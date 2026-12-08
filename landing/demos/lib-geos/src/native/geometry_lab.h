@@ -7,7 +7,7 @@
 
 #include "../support/geos_session.h"
 
-// The Geometry lab on crossbind.dev/ports/geos/: fifteen GEOS operations on two shapes, A and B,
+// The Geometry lab on crossbind.dev/extensions/geos/: fifteen GEOS operations on two shapes, A and B,
 // written as WKT. Each result comes back described as JSON, with GeoJSON the page draws.
 class GeometryLab {
 public:

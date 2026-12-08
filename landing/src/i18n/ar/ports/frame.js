@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Arabic, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`، أحادي سلسلة التنفيذ ومتعدد سلاسل التنفيذ',
@@ -90,8 +90,4 @@ export default {
         'مكتبات C و C++\u200e مبنية مسبقًا، كل منها محوّلة برمجيًا من مصدر المشروع الأصلي المثبَّت الإصدار، ومطروحة من أجل {last}.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'مكتبات C و C++\u200e مبنية مسبقًا، كل منها محوّلة برمجيًا من مصدر المشروع الأصلي المثبَّت الإصدار.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        'مكتبات C و C++\u200e مبنية مسبقًا للويب و Node.js و iOS و Android و WASI، عددها {libraries}، إضافةً إلى أدوات سطر الأوامر لعدد {tools} منها كملفات تنفيذية في npm.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        'تطرح مكتبات منها عددها {count} أدوات سطر الأوامر الخاصة بها أيضًا كملفات تنفيذية في npm تعمل على wasmtime؛ والتفاصيل في [الملفات التنفيذية]({href}#tools).',
 };

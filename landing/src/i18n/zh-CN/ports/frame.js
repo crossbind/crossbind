@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Chinese (China), keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`，单线程和多线程',
@@ -87,8 +87,4 @@ export default {
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source and shipped for {last}.':
         '预编译的 C 和 C++ 库，每个都从固定版本的上游源码编译，并为 {last} 发布。',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.': '预编译的 C 和 C++ 库，每个都从固定版本的上游源码编译。',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        '{libraries} 个为 Web、Node.js、iOS、Android 和 WASI 预编译的 C 和 C++ 库，其中 {tools} 个还以 npm 可执行文件的形式提供命令行工具。',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        '其中 {count} 个还以可在 wasmtime 上运行的 npm 可执行文件形式提供命令行工具；参见[可执行文件]({href}#tools)。',
 };

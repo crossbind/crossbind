@@ -34,8 +34,8 @@ export default {
     'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
         '独自のライブラリも同じ方法でリリースできます。[パッケージの公開](/guide/publishing/)を参照してください。',
     'The catalog': 'カタログ',
-    "[The catalog](/ports/) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
-        '[カタログ](/ports/)には、すべてのライブラリが、アップストリームのバージョンとライセンスとともに載っています。各ライブラリのページには、すべてのプラットフォーム向けのインストールコマンドと、ある場合は、ブラウザーで動くアプリ、使用例、コマンドラインツールがあります。',
+    "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
+        '[カタログ](/extensions/#libraries)には、すべてのライブラリが、アップストリームのバージョンとライセンスとともに載っています。各ライブラリのページには、すべてのプラットフォーム向けのインストールコマンドと、ある場合は、ブラウザーで動くアプリ、使用例、コマンドラインツールがあります。',
     'Nothing to build': 'ビルド不要',
     'Two kinds of package need no crossbind build. Every port has a `-standalone-napi` package for Node.js: npm installs the prebuilt addon for your machine, and the package exports every function, class and constant of the public headers ([Node.js](/guide/node/#addon)). For {count} ports, a `-standalone-wasi` package publishes the upstream command-line tools as npm commands (`gdalinfo-wasi`, `ogr2ogr-wasi`, `sqlite3-wasi`) that run on wasmtime ([Executables](/guide/executables/#tools)). Both ship an SBOM and a `license` field covering everything linked in.':
         'crossbind のビルドを必要としないパッケージが 2 種類あります。すべてのポートには Node.js 向けの `-standalone-napi` パッケージがあり、npm がお使いのマシン向けのビルド済みアドオンをインストールし、パッケージは公開ヘッダーファイルのすべての関数、クラス、定数をエクスポートします（[Node.js](/guide/node/#addon)）。{count} 個のポートには、アップストリームのコマンドラインツールを wasmtime で動く npm コマンド（`gdalinfo-wasi`、`ogr2ogr-wasi`、`sqlite3-wasi`）として公開する `-standalone-wasi` パッケージがあります（[実行可能ファイル](/guide/executables/#tools)）。どちらも、リンクされたすべてのものを対象とする SBOM と `license` フィールドを同梱しています。',

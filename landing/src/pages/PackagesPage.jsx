@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/context.jsx';
 import { RowGroup, RowsPage } from '../ports/LibrariesPage.jsx';
 import { NOT_PUBLISHED, PACKAGE_GROUPS, packagesLabel } from './packages.js';
 
-// /packages/ (pages/packages.js), as /ports/ is laid out: a package's name and its version per row, and a row per library
+// /packages/ (pages/packages.js), as /extensions/ is laid out: a package's name and its version per row, and a row per library
 // that opens to its packages. A row opens its package's page wherever it is clicked but on its npm and GitHub links.
 
 const rowStyle = (tokens) => ({ color: tokens.textDim, fontSize: 14, lineHeight: 1.5 });

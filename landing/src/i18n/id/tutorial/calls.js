@@ -23,8 +23,8 @@ export default {
         '[C++](/guide/bindings/): setiap tipe, pointer dan buffer, serta konstanta dan memori.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) dan [crates.io](/guide/crates-io/): file Rust dan crate.',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[Pustaka](/ports/): pustaka (library) C dan C++ siap pakai, dari SQLite hingga GDAL.',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[Pustaka](/extensions/#libraries): pustaka (library) C dan C++ siap pakai, dari SQLite hingga GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Aplikasi](/guide/apps/): halaman dan kode native yang sama sebagai aplikasi desktop dan ponsel.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

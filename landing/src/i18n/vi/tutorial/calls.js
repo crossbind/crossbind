@@ -23,8 +23,8 @@ export default {
         '[Binding C++](/guide/bindings/): mọi kiểu dữ liệu, con trỏ và buffer, hằng số và bộ nhớ.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) và [crates.io](/guide/crates-io/): file Rust và crate.',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[Thư viện](/ports/): các thư viện C và C++ dựng sẵn, từ SQLite đến GDAL.',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[Thư viện](/extensions/#libraries): các thư viện C và C++ dựng sẵn, từ SQLite đến GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Ứng dụng](/guide/apps/): cùng trang và code native đó dưới dạng ứng dụng desktop và điện thoại.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

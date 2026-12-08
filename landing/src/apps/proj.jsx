@@ -6,7 +6,7 @@ import { licenseUrlOf, versionOf } from '../ports/catalog.js';
 import AppCard, { Failure, fieldStyle, Label, RunButton, useNativeTask } from './AppCard.jsx';
 import { counted, decimal, FileButton, Hint, Meta, percent, Placeholder, SecondaryButton, Select, Stat } from './controls.jsx';
 
-// The PROJ apps on /ports/proj/. Each one drives landing/demos/lib-proj, whose index.html checks the
+// The PROJ apps on /extensions/proj/. Each one drives landing/demos/lib-proj, whose index.html checks the
 // same calls against cs2cs, projinfo and proj of a host PROJ reading the same proj.db, against
 // pyproj and GeographicLib, and against closed-form maths.
 

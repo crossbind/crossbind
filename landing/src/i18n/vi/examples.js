@@ -39,5 +39,5 @@ export default {
     Networking: 'Mạng',
     Text: 'Văn bản',
     Compression: 'Nén dữ liệu',
-    '[{title}](/ports/{family}/), with {library}': '[{title}](/ports/{family}/), với {library}',
+    '[{title}](/extensions/{family}/), with {library}': '[{title}](/extensions/{family}/), với {library}',
 };

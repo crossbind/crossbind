@@ -18,7 +18,6 @@ export default {
     Guide: '指南',
     Tutorial: '教程',
     Examples: '示例',
-    Ecosystem: '生态',
     Libraries: '库',
     Integrations: '集成',
     Extensions: '扩展',

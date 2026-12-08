@@ -14,7 +14,8 @@
         "native"
     ],
     "crossbind": {
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "webview"
     },
     "keywords": [
         "crossbind-extension",

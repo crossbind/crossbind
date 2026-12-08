@@ -18,8 +18,8 @@ export default {
         'Quyết định crossbind có thật sự phù hợp hay không thay vì luôn đề xuất nó; skill nêu các lựa chọn đơn giản hơn cho addon chỉ dành cho Node, module trình duyệt nhỏ chỉ viết bằng Rust và những bài toán không đáng dùng đến toolchain native.',
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         'Xem xét package manager, framework, runtime đích, mã nguồn native và mọi cấu hình crossbind hiện có bằng một công cụ kiểm tra chỉ đọc.',
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        'Kiểm tra danh mục port được tạo tự động trước khi đề xuất một wrapper mới, cùng dữ liệu với trang [Thư viện](/ports/).',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Kiểm tra danh mục port được tạo tự động trước khi đề xuất một wrapper mới, cùng dữ liệu với trang [Thư viện](/extensions/#libraries).',
     'Loads exactly the integration playbook or API reference the question needs.':
         'Chỉ tải đúng playbook tích hợp hoặc tài liệu tham khảo API mà câu hỏi cần.',
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

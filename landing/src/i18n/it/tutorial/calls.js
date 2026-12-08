@@ -23,8 +23,8 @@ export default {
         '[Binding C++](/guide/bindings/): ogni tipo, puntatori e buffer, costanti e memoria.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) e [crates.io](/guide/crates-io/): file Rust e crate.',
-    '[Libraries](/ports/): ready-made C and C++ libraries, from SQLite to GDAL.':
-        '[Librerie](/ports/): librerie C e C++ pronte all’uso, da SQLite a GDAL.',
+    '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
+        '[Librerie](/extensions/#libraries): librerie C e C++ pronte all’uso, da SQLite a GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[App](/guide/apps/): la stessa pagina e lo stesso codice nativo come app per desktop e telefono.',
     '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':

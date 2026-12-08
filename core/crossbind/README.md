@@ -17,7 +17,7 @@
     <a href="https://crossbind.dev/guide/">Guide</a>
     · <a href="https://crossbind.dev/tutorial/">Tutorial</a>
     · <a href="https://crossbind.dev/playground/">Playground</a>
-    · <a href="https://crossbind.dev/ports/">Libraries</a>
+    · <a href="https://crossbind.dev/extensions/#libraries">Libraries</a>
     · <a href="https://crossbind.dev/examples/">Examples</a>
   </p>
 </div>
@@ -170,7 +170,7 @@ import { initNative, GDALOpenEx } from '@crossbind/port-gdal/gdal.h';
 await initNative();
 ```
 
-[Libraries](https://crossbind.dev/ports/) lists the package of each library for
+[Libraries](https://crossbind.dev/extensions/#libraries) lists the package of each library for
 every platform. You can also import a crates.io crate with
 [`cargo:`](https://crossbind.dev/guide/crates-io/) and a ConanCenter package
 with [`conan:`](https://crossbind.dev/guide/conan/).

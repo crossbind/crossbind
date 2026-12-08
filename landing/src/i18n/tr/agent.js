@@ -19,8 +19,8 @@ export default {
         "crossbind'ı koşulsuz önermek yerine uygun olup olmadığına karar verir; yalnızca Node için eklentiler, yalnızca Rust kullanan küçük tarayıcı modülleri ve native bir araç zincirini gerektirmeyen sorunlar için daha basit seçenekleri adlandırır.",
     'Inspects the package manager, framework, target runtime, native sources and any existing crossbind configuration with a read-only inspector.':
         "Paket yöneticisini, framework'ü, hedef çalışma ortamını, native kaynakları ve var olan crossbind yapılandırmasını salt okunur bir denetleyiciyle inceler.",
-    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/ports/).':
-        'Yeni bir sarmalayıcı önermeden önce üretilmiş port kataloğunu denetler; [Kütüphaneler](/ports/) sayfasıyla aynı veriyi.',
+    'Checks the generated port catalog before proposing a new wrapper - the same data as [Libraries](/extensions/#libraries).':
+        'Yeni bir sarmalayıcı önermeden önce üretilmiş port kataloğunu denetler; [Kütüphaneler](/extensions/#libraries) sayfasıyla aynı veriyi.',
     'Loads exactly the integration playbook or API reference the question needs.':
         "Sorunun gerektirdiği entegrasyon playbook'unu ya da API başvurusunu tam olarak yükler.",
     "Applies an idempotent change and validates it with the project's normal build and test commands when you ask for implementation.":

@@ -1,10 +1,6 @@
 // The /extensions/ page (src/pages/extensions.js) in Spanish, keyed by its English: its rows and what search reads.
 export default {
     Extensions: 'Extensiones',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Replace any of them or write your own.':
-        'Todo lo que necesita una app de crossbind más allá de su página: menús, diálogos, instaladores, actualizaciones y subidas a tiendas. Reemplaza cualquiera de ellas o escribe una propia.',
-    'Everything a crossbind app needs beyond its page: menus, dialogs, installers, updates, store uploads. Most come with every app; add the rest as needed.':
-        'Todo lo que necesita una app de crossbind más allá de su página: menús, diálogos, instaladores, actualizaciones y subidas a tiendas. La mayoría vienen con todas las apps; añade el resto según lo necesites.',
     Publishing: 'Publicación',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review':
         'Sube una app de iOS o de macOS a App Store Connect, para TestFlight y App Review',
@@ -15,7 +11,6 @@ export default {
     "Puts a desktop app's installers and update on a GitHub release":
         'Pone los instaladores y la actualización de una app de escritorio en una release de GitHub',
     'Installers and updates': 'Instaladores y actualizaciones',
-    'App host': 'Host de la app',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
         'El host de la app, que convierte un proyecto en una app para macOS, Linux, Windows, iOS y Android',
     'A macOS disk image, which is also what Apple notarizes':
@@ -101,4 +96,24 @@ export default {
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
     'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
         'Puedes reemplazar cualquiera de ellas, dejar una fuera o escribir la tuya: [la guía](/guide/extensions/) muestra cómo. Todas las extensiones llevan la palabra clave de npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), estas incluidas; crossbind no revisa las que publican otras personas.',
+    Shipping: 'Distribución',
+    Tools: 'Herramientas',
+    Other: 'Otros',
+    "crossbind's prebuilt C and C++ libraries and its extensions: an app's menus, dialogs, installers, updates and store uploads, and the tools a project builds with.":
+        'Las bibliotecas de C y C++ precompiladas de crossbind y sus extensiones: los menús, diálogos, instaladores, actualizaciones y subidas a tiendas de una app, y las herramientas con las que se compila un proyecto.',
+    "Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with. crossbind's own come first under each heading.":
+        'Bibliotecas de C y C++ precompiladas, lo que necesita una app más allá de su página, cómo se distribuye y las herramientas con las que se compila un proyecto. Bajo cada encabezado aparecen primero los paquetes del propio crossbind.',
+    'Prebuilt C and C++ libraries, what an app needs beyond its page, how it ships, and the tools a project builds with.':
+        'Bibliotecas de C y C++ precompiladas, lo que necesita una app más allá de su página, cómo se distribuye y las herramientas con las que se compila un proyecto.',
+    Community: 'Comunidad',
+    'Published by someone other than crossbind, which does not review it':
+        'Publicado por alguien que no es crossbind, que no lo revisa',
+    Provenance: 'Procedencia',
+    'npm holds a provenance attestation: a CI workflow built it from its public repository':
+        'npm tiene una atestación de procedencia: un flujo de trabajo de CI lo compiló desde su repositorio público',
+    Outdated: 'Desactualizado',
+    'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
+        'Su rango de crossbind, {range}, no admite ni esta versión de crossbind ni la versión estable a la que lleva',
+    '{count} of the libraries also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
+        'De las bibliotecas, {count} también publican sus herramientas de línea de comandos como ejecutables de npm que se ejecutan en wasmtime; consulta [Ejecutables]({href}#tools).',
 };

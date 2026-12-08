@@ -58,4 +58,15 @@ export default {
         '**Deja una fuera por lo que expone una app, no por tamaño:** las predeterminadas añaden poco ([medido](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Una página en TypeScript** lee los tipos de las predeterminadas con `/// <reference types="@crossbind/extension-app/app" />`, como lee los de `vite/client`, porque un plugin de empaquetador arma `crossbind/app`.',
+    'On the Extensions page': 'En la página de extensiones',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        'La [página de extensiones](/extensions/) lista cada paquete que npm encuentra con la palabra clave `crossbind-extension` y cuya última versión toma `crossbind` como dependencia peer, tal como npm lo sirve cuando se compila el sitio: su nombre, su descripción y su repositorio, nada de su README y nada de su código. Marcarlo como obsoleto (deprecated) en npm lo quita de la página.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Indica en su `package.json`, como `crossbind.category`, el encabezado bajo el que va: `geo`, `image`, `database`, `crypto`, `network`, `text` o `compression` para una biblioteca; `system`, `links` o `webview` para lo que hace una app; `publishing` o `installers` para cómo se distribuye; `integrations`, `languages` o `sources` para una herramienta. Cualquier otro valor va en Otros.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Comunidad** marca cada paquete que no publicó crossbind, que crossbind no revisa.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Procedencia** marca el que tiene en npm una atestación de procedencia: un flujo de trabajo de CI lo compiló desde su repositorio público. Publicar desde CI con `npm publish --provenance`, o mediante un publicador de confianza (trusted publisher), le da una.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Desactualizado** marca el que tiene un rango de `crossbind` que no admite ni la versión del sitio ni la versión estable a la que lleva.',
 };

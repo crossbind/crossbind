@@ -18,7 +18,6 @@ export default {
     Guide: 'الدليل',
     Tutorial: 'البرنامج التعليمي',
     Examples: 'أمثلة',
-    Ecosystem: 'المنظومة',
     Libraries: 'المكتبات',
     Integrations: 'التكاملات',
     Extensions: 'الملحقات',

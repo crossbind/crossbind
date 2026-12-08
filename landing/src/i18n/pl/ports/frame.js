@@ -1,4 +1,4 @@
-// The Libraries page (src/ports/pages.js) and the frame every library's page shares, its install tabs
+// The Libraries heading of /extensions/ (src/ports/pages.js) and the frame every library's page shares, its install tabs
 // (src/ports/platforms.js) and target labels (src/ports/catalog.js), in Polish, keyed by the English.
 export default {
     '`wasm32`, single-threaded and multi-threaded': '`wasm32`, w wersji jednowątkowej i wielowątkowej',
@@ -90,8 +90,4 @@ export default {
         'Gotowe biblioteki C i C++, każda skompilowana z przypiętej wersji kodu projektu źródłowego i dostarczana dla platform: {last}.',
     'Prebuilt C and C++ libraries, each compiled from its pinned upstream source.':
         'Gotowe biblioteki C i C++, każda skompilowana z przypiętej wersji kodu projektu źródłowego.',
-    '{libraries} C and C++ libraries prebuilt for the web, Node.js, iOS, Android and WASI, plus the command-line tools of {tools} of them as npm executables.':
-        'Gotowe biblioteki C i C++ ({libraries}) dla platform web, Node.js, iOS, Android i WASI, a także narzędzia wiersza poleceń niektórych z nich ({tools}) jako pliki wykonywalne npm.',
-    '{count} of them also ship their command-line tools as npm executables that run on wasmtime; see [Executables]({href}#tools).':
-        'Niektóre z nich ({count}) dostarczają też swoje narzędzia wiersza poleceń jako pliki wykonywalne npm działające w środowisku wasmtime; zobacz [Programy]({href}#tools).',
 };

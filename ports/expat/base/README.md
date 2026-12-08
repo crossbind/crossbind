@@ -14,7 +14,7 @@
 > Use it with **[crossbind](https://crossbind.dev)**, which lets JavaScript, TypeScript, Node.js and React Native code import C and C++ headers.
 
 ## See it run
-Three apps on **[crossbind.dev/ports/expat](https://crossbind.dev/ports/expat/#apps)** run this package in your browser, on the same generated data every time:
+Three apps on **[crossbind.dev/extensions/expat](https://crossbind.dev/extensions/expat/#apps)** run this package in your browser, on the same generated data every time:
 
 - **XML firehose.** Parses an OpenStreetMap-style document that is generated as it goes: up to 1.07 GB and 28.8 million elements, 1 MiB at a time, inside the Web Worker the module runs in. The module's memory stays the same size from start to finish. An XML file you pick streams through the same way.
 - **Attack lab.** A 784-byte billion-laughs document that would expand to 3 GB stops at line 14, column 6, before any of its text comes through. A quadratic blowup, an external entity pointing at `file:///etc/passwd` (reported to a handler, never loaded) and 100,000 levels of nesting run the same way, with the limits adjustable.
@@ -174,13 +174,13 @@ try {
 - For large documents, pass a path instead of a string and let Expat read the file in pieces: the streaming example below does that.
 
 ### More examples
-Each one runs in your browser on [crossbind.dev/ports/expat](https://crossbind.dev/ports/expat/#examples), next to the code shown there:
+Each one runs in your browser on [crossbind.dev/extensions/expat](https://crossbind.dev/extensions/expat/#examples), next to the code shown there:
 
-- [Stream a file through Expat](https://crossbind.dev/ports/expat/#02-stream): `XML_GetBuffer` and `XML_ParseBuffer`, 64 KiB at a time.
-- [Read namespaced XML whatever the prefixes](https://crossbind.dev/ports/expat/#03-namespaces): `XML_ParserCreateNS` and `XML_SetStartNamespaceDeclHandler`.
-- [Expand entities without a billion laughs](https://crossbind.dev/ports/expat/#04-limits): `XML_SetBillionLaughsAttackProtectionMaximumAmplification` and `XML_SetBillionLaughsAttackProtectionActivationThreshold`.
+- [Stream a file through Expat](https://crossbind.dev/extensions/expat/#02-stream): `XML_GetBuffer` and `XML_ParseBuffer`, 64 KiB at a time.
+- [Read namespaced XML whatever the prefixes](https://crossbind.dev/extensions/expat/#03-namespaces): `XML_ParserCreateNS` and `XML_SetStartNamespaceDeclHandler`.
+- [Expand entities without a billion laughs](https://crossbind.dev/extensions/expat/#04-limits): `XML_SetBillionLaughsAttackProtectionMaximumAmplification` and `XML_SetBillionLaughsAttackProtectionActivationThreshold`.
 
-Setup for every platform: [crossbind.dev/ports/expat](https://crossbind.dev/ports/expat/#install). The same page has [a command-line program](https://crossbind.dev/ports/expat/#wasi-program) built with `crossbind build -p wasi -e wasi`.
+Setup for every platform: [crossbind.dev/extensions/expat](https://crossbind.dev/extensions/expat/#install). The same page has [a command-line program](https://crossbind.dev/extensions/expat/#wasi-program) built with `crossbind build -p wasi -e wasi`.
 
 ## What this build includes
 - Expat 2.8.5 as a static library, built with upstream's CMake defaults: DTD and general entity support (`XML_DTD`, `XML_GE`), namespaces (`XML_NS`) and 1,024 bytes of context (`XML_CONTEXT_BYTES`). The API speaks UTF-8.

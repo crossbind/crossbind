@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../src/i18n/index.js';
 import { PORTS } from '../src/ports/catalog.js';
 import { PORT_PAGES } from '../src/ports/pages.js';
 
@@ -19,4 +21,18 @@ test('every library package the install tabs name is published on the release ch
         assert.ok(named.length, `${page.title}: the install tabs name no package`);
         for (const name of named) assert.ok(published.has(name), `${page.title}: ${name} is not published`);
     }
+});
+
+test("every library's page is at /extensions/<family>/, and its old /ports/ address goes there in every language", () => {
+    const rules = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8').split('\n');
+    for (const page of PORT_PAGES) assert.equal(page.href, `/extensions/${page.slug}/`);
+    const prefixes = ['', ...LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE).map(({ code }) => `/${code}`)];
+    for (const prefix of prefixes) {
+        for (const rule of [`${prefix}/ports/* ${prefix}/extensions/:splat 301`, `${prefix}/ports/ ${prefix}/extensions/ 301`, `${prefix}/ports ${prefix}/extensions/ 301`]) {
+            assert.ok(rules.includes(rule), rule);
+        }
+    }
+    assert.deepEqual(rules.filter((rule) => / \/ports\//.test(rule)), [], 'no rule leads to an old /ports/ address');
+    // Cloudflare Pages applies a redirect before a page, and a placeholder first segment matches any: /:lang/x/ is /guide/x/ too.
+    assert.deepEqual(rules.filter((rule) => rule.startsWith('/:')), [], 'no rule starts with a placeholder');
 });

@@ -3,7 +3,7 @@
     "version": "2.0.0-beta.87",
     "nativeVersion": "3.54.1",
     "description": "This package provides the precompiled sqlite3 library, built using crossbind, for easy integration into JavaScript, WebAssembly and React Native projects. It offers database functionalities through the sqlite3 API, ensuring high performance and cross-platform compatibility. Ideal for use in web and mobile applications.",
-    "homepage": "https://crossbind.dev/ports/sqlite3/",
+    "homepage": "https://crossbind.dev/extensions/sqlite3/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
     "license": "blessing",
@@ -17,6 +17,7 @@
         "database",
         "sql",
         "crossbind",
+        "crossbind-extension",
         "crossbind-port",
         "webassembly",
         "wasm",
@@ -36,6 +37,7 @@
                 "notes": "Public domain (SQLite blessing); the amalgamation tarball ships no license file."
             }
         },
-        "extension": "./crossbind.extension.js"
+        "extension": "./crossbind.extension.js",
+        "category": "database"
     }
 }
