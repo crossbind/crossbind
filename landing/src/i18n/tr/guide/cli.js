@@ -188,8 +188,8 @@ export default {
         "Her denetim bir satır yazdırır: başarılıysa `✓`, bazı derlemeleri durduran bir uyarıysa `!`, bir derlemeyi durduran bir sorunsa `✗`; uyarılar ve sorunlar ne yapılacağını da söyler. Bir sorun bulursa 1 çıkış koduyla sonlanır. Hiçbir şey sormaz ve hiçbir şeyi değiştirmez, bu yüzden CI'da da çalıştırılabilir; bir projenin dışında yalnızca makineyi denetler. Mağazalar ve uygulamayı imzalayan anahtarlar için `crossbind app store` ve `crossbind app key` komutlarını çalıştırın.",
     'login, logout, usage, account':
         'login, logout, usage, account',
-    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
-        "crossbind cloud'da oturum açar: yazdırılan kodu, orada GitHub ya da Apple ile oturum açmış olarak crossbind.dev/device adresine girin, sonra sayfanın gösterdiği sayıyı yazın; bu yüzden bir terminal gerektirir. Belirteç `~/.crossbind/credentials.json` içinde tutulur.",
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        "crossbind cloud'da oturum açar: yazdırılan kodu, orada Apple, Google ya da GitHub ile oturum açmış olarak crossbind.dev/device adresine girin, sonra sayfanın gösterdiği sayıyı yazın; bu yüzden bir terminal gerektirir. Belirteç `~/.crossbind/credentials.json` içinde tutulur.",
     "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
         'Bu makinenin belirtecini unutur ve iptal eder. `--all`, hesapta oturum açmış her makinenin belirteçlerini iptal eder.',
     "This month's cloud build time by image and what is left, and today's playground compiles left.":

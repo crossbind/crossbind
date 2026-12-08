@@ -137,8 +137,8 @@ export default {
     'Each check prints a line: `✓` when it passes, `!` for a warning, which stops some builds, or `✗` for a problem, which stops a build, with what to do about it. It exits 1 on a problem. It asks nothing and changes nothing, so CI can run it too; outside a project it checks the machine alone. For the stores and the keys that sign the app, run `crossbind app store` and `crossbind app key`.':
         '每项检查输出一行：通过时为 `✓`；警告为 `!`，会让部分构建停止；问题为 `✗`，会让构建停止；警告和问题都会说明该怎么做。有问题时以退出代码 1 退出。它不询问任何内容，也不修改任何内容，因此也可以在 CI 中运行；在项目之外，它只检查本机。关于应用商店和为应用签名的密钥，请运行 `crossbind app store` 和 `crossbind app key`。',
     'login, logout, usage, account': 'login, logout, usage, account',
-    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with GitHub or Apple, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
-        '登录 crossbind cloud：在 crossbind.dev/device 上用 GitHub 或 Apple 登录，输入终端中显示的验证码，然后在终端中输入页面显示的数字，因此它需要在终端中运行。令牌保存在 `~/.crossbind/credentials.json` 中。',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        '登录 crossbind cloud：在 crossbind.dev/device 上用 Apple、Google 或 GitHub 登录，输入终端中显示的验证码，然后在终端中输入页面显示的数字，因此它需要在终端中运行。令牌保存在 `~/.crossbind/credentials.json` 中。',
     "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
         '清除并吊销本机的令牌。`--all` 会吊销已登录该账号的所有机器的令牌。',
     "This month's cloud build time by image and what is left, and today's playground compiles left.":

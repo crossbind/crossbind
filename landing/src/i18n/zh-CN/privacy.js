@@ -3,8 +3,8 @@ export default {
     Privacy: '隐私',
     'What crossbind.dev, the playground and crossbind cloud keep about you, for how long, how to delete it, and where a Google sign-in for publishing stays.':
         'crossbind.dev、演练场和 crossbind cloud 会保存你的哪些信息、保存多久、如何删除，以及用于发布的 Google 登录凭据保存在哪里。',
-    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your GitHub id and name, or Apple's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No email, no GitHub or Apple token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 21 November 2026.":
-        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的 GitHub id 和用户名，或 Apple 为你提供的 id；你的用量；以及你作为快照上传的项目 Web 构建产物。不保存电子邮件，不保存 GitHub 或 Apple 令牌，也不保存任何支付信息。用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上。最后修改于 2026年11月21日。',
+    "crossbind.dev has no analytics and sets no tracking cookies. The playground and crossbind cloud keep what they need to run and to stop abuse: your GitHub id and name, or Apple's or Google's id for you, once you sign in, how much you used, and a project's web build that you upload as a snapshot. No email, no GitHub, Apple or Google token, nothing to pay with. A Google sign-in for publishing to Google Play stays on your machine. Last changed 7 December 2026.":
+        'crossbind.dev 不做任何统计分析，也不设置跟踪 Cookie。演练场和 crossbind cloud 只保存运行和防止滥用所需的信息：登录后你的 GitHub id 和用户名，或 Apple 或 Google 为你提供的 id；你的用量；以及你作为快照上传的项目 Web 构建产物。不保存电子邮件，不保存 GitHub、Apple 或 Google 令牌，也不保存任何支付信息。用于发布到 Google Play 的 Google 登录凭据保留在你自己的机器上。最后修改于 2026年12月7日。',
     'This site': '本站',
     'The pages are static files served by Cloudflare. Your browser keeps your theme and your edits to the samples in the playground and the tutorial in its local storage; none of it leaves your browser.':
         '这些页面是由 Cloudflare 提供的静态文件。你的浏览器会在本地存储中保存你的主题，以及你在演练场和教程中对示例所做的修改；这些数据都不会离开你的浏览器。',
@@ -13,14 +13,14 @@ export default {
         '未修改的示例运行的是随本站一起构建的模块，不会发送任何内容。一旦它的原生文件、包或导入发生变化，“运行”会把项目发送给演练场编译器：`main.js`、`native/` 下的文件以及所用包的名称。编译器在没有网络访问的沙盒中构建它们，只读取 `main.js` 中的导入，之后即删除这些文件。构建结果（模块及其构建日志）以项目的哈希为键缓存最多一周，构建失败时缓存十分钟，因此相同的代码只编译一次。',
     'Compiles count per network (your IP address, or the /64 an IPv6 address belongs to) or per account, for the day. Without an account, Cloudflare Turnstile checks your browser before a compile.':
         '编译次数按网络（你的 IP 地址，或 IPv6 地址所属的 /64）或按账号逐日计算。没有账号时，Cloudflare Turnstile 会在编译前检查你的浏览器。',
-    "Signing in, with GitHub or with Apple, asks for no permission, no name and no email. It records your GitHub id and name, and when GitHub made a GitHub account younger than 30 days, or Apple's id for you, and sets a cookie that keeps you signed in for 30 days or until you sign out.":
-        '使用 GitHub 或 Apple 登录时，不会请求任何权限，也不会索取姓名或电子邮件。登录会记录你的 GitHub id 和用户名（对于注册不满 30 天的 GitHub 账号，还会记录其创建时间），或 Apple 为你提供的 id，并设置一个 Cookie，让你保持登录 30 天或直到你退出登录。',
-    'An account with no GitHub account linked, one made by signing in with Apple, compiles 20 a day of its own, with no browser check, and has no cloud build minutes for its first 30 days, or until it links a GitHub account at least 30 days old. An account that a GitHub account younger than 30 days made, or was linked to, has the same until that GitHub account is 30 days old.':
-        '未关联 GitHub 账号的账号（即通过 Apple 登录创建的账号）每天可单独编译 20 次，无需浏览器检查；在创建后的前 30 天内，或在关联一个注册至少 30 天的 GitHub 账号之前，它没有云构建时长。由注册不满 30 天的 GitHub 账号创建或关联的账号也是如此，直到该 GitHub 账号满 30 天。',
+    "Signing in, with Apple, Google or GitHub, asks for no permission, no name and no email. It records your GitHub id and name, and when GitHub made a GitHub account younger than 30 days, or Apple's or Google's id for you, and sets a cookie that keeps you signed in for 30 days or until you sign out.":
+        '使用 Apple、Google 或 GitHub 登录时，不会请求任何权限，也不会索取姓名或电子邮件。登录会记录你的 GitHub id 和用户名（对于注册不满 30 天的 GitHub 账号，还会记录其创建时间），或 Apple 或 Google 为你提供的 id，并设置一个 Cookie，让你保持登录 30 天或直到你退出登录。',
+    'An account with no GitHub account linked, one made by signing in with Apple or Google, compiles 20 a day of its own, with no browser check, and has no cloud build minutes for its first 30 days, or until it links a GitHub account at least 30 days old. An account that a GitHub account younger than 30 days made, or was linked to, has the same until that GitHub account is 30 days old.':
+        '未关联 GitHub 账号的账号（即通过 Apple 或 Google 登录创建的账号）每天可单独编译 20 次，无需浏览器检查；在创建后的前 30 天内，或在关联一个注册至少 30 天的 GitHub 账号之前，它没有云构建时长。由注册不满 30 天的 GitHub 账号创建或关联的账号也是如此，直到该 GitHub 账号满 30 天。',
     '`main.js` runs only in your browser, in a sandboxed frame.': '`main.js` 只在你的浏览器中、在沙盒框架里运行。',
     'crossbind cloud': 'crossbind cloud',
-    "`crossbind login` signs in as a device does, below: with a code you approve on crossbind cloud's device page, signed in there with GitHub or with Apple. crossbind cloud gives your machine a token of its own, which it keeps only as a hash and your machine keeps in `~/.crossbind/credentials.json`.":
-        '`crossbind login` 的登录方式与下文的设备登录相同：在 crossbind cloud 的设备页面上用 GitHub 或 Apple 登录后，批准一个验证码。crossbind cloud 会给你的机器一个专属令牌，它只以哈希形式保存该令牌，而你的机器将其保存在 `~/.crossbind/credentials.json` 中。',
+    "`crossbind login` signs in as a device does, below: with a code you approve on crossbind cloud's device page, signed in there with Apple, Google or GitHub. crossbind cloud gives your machine a token of its own, which it keeps only as a hash and your machine keeps in `~/.crossbind/credentials.json`.":
+        '`crossbind login` 的登录方式与下文的设备登录相同：在 crossbind cloud 的设备页面上用 Apple、Google 或 GitHub 登录后，批准一个验证码。crossbind cloud 会给你的机器一个专属令牌，它只以哈希形式保存该令牌，而你的机器将其保存在 `~/.crossbind/credentials.json` 中。',
     'A cloud build sends your native sources and build files to a runner of your own, a virtual machine that only your builds use. It reaches crates.io, ConanCenter and GitHub, and only to download. It is stopped and wiped a minute after your last step; the files a step produces come back to your machine.':
         '云构建会把你的原生源码和构建文件发送到你专属的运行器，这是一台只供你的构建使用的虚拟机。它只会访问 crates.io、ConanCenter 和 GitHub，而且只用于下载。在你的最后一个步骤结束一分钟后，它会被停止并清空；各步骤生成的文件会传回你的机器。',
     'crossbind cloud records how long your runners were up, per month and toolchain image, against your monthly minutes; `crossbind usage` shows it.':
@@ -30,16 +30,20 @@ export default {
     "`crossbind app preview --cloud` uploads your project's web build to crossbind cloud as a snapshot, which the crossbind app signed in to your account opens from anywhere: its files, kept at Cloudflare (R2), with the project's name, an id made from its name and folder, and the key that pairs a device with it. Only the crossbind app signed in to your account reads them. A snapshot is kept for 30 days after its last upload; a new upload replaces it, and removing it, in the crossbind app or with `crossbind app preview --cloud --remove`, or deleting your account, deletes it at once. Its files are looked at only to answer a report of abuse.":
         '`crossbind app preview --cloud` 会把你项目的 Web 构建产物作为快照上传到 crossbind cloud，登录了你账号的 crossbind 应用可以在任何地方打开它：快照的文件保存在 Cloudflare（R2），同时保存项目名称、由名称和文件夹生成的 id，以及用于与设备配对的密钥。只有登录了你账号的 crossbind 应用能读取这些信息。快照在最后一次上传后保留 30 天；新的上传会替换它，而在 crossbind 应用中或用 `crossbind app preview --cloud --remove` 移除它，或删除你的账号，都会立即删除它。只有在处理滥用举报时，才会查看快照的文件。',
     "Your account's sign-ins": '你账号的登录方式',
-    "Your account is crossbind's own. You sign in to it, on its page at [api.crossbind.dev/login](https://api.crossbind.dev/login), with a GitHub account, an Apple ID or both: one of each can be linked to it, and one unlinked as long as another is left.":
-        '你的账号是 crossbind 自己的账号。你可以在 [api.crossbind.dev/login](https://api.crossbind.dev/login) 页面上用 GitHub 账号、Apple ID 或两者登录：每种各可关联一个，只要还保留另一个，就可以解除其中一个的关联。',
-    'A first sign-in with a GitHub account or an Apple ID that crossbind does not know makes no account until you say so on that page. What the sign-in confirmed waits in your browser alone, for ten minutes.':
-        '首次使用 crossbind 不认识的 GitHub 账号或 Apple ID 登录时，在你于该页面上确认之前，不会创建账号。登录确认的信息只在你的浏览器中等待十分钟。',
+    "Your account is crossbind's own. You sign in to it, on its page at [api.crossbind.dev/login](https://api.crossbind.dev/login), with an Apple ID, a Google account, a GitHub account or more than one of them: one of each can be linked to it, and one unlinked as long as another is left.":
+        '你的账号是 crossbind 自己的账号。你可以在 [api.crossbind.dev/login](https://api.crossbind.dev/login) 页面上用 Apple ID、Google 账号、GitHub 账号或其中多个登录：每种各可关联一个，只要还保留另一个，就可以解除其中一个的关联。',
+    'A first sign-in with an Apple ID, a Google account or a GitHub account that crossbind does not know makes no account until you say so on that page. What the sign-in confirmed waits in your browser alone, for ten minutes.':
+        '首次使用 crossbind 不认识的 Apple ID、Google 账号或 GitHub 账号登录时，在你于该页面上确认之前，不会创建账号。登录确认的信息只在你的浏览器中等待十分钟。',
     "Sign in with Apple asks Apple for no name and no email. crossbind keeps Apple's id for you, which Apple makes for crossbind alone, and no Apple token: the one a sign-in gives is revoked at once. To end it, unlink the Apple ID on your account's page or delete the account.":
         '“通过 Apple 登录”不会向 Apple 索取姓名或电子邮件。crossbind 保存 Apple 为你提供的 id（这是 Apple 专为 crossbind 生成的），不保存任何 Apple 令牌：登录时得到的令牌会被立即吊销。要终止它，请在账号页面上解除 Apple ID 的关联，或删除账号。',
+    "Sign in with Google asks Google for no name and no email. crossbind keeps Google's id for you and no Google token: the one a sign-in gives goes unused and expires within the hour. To end it, unlink the Google account on your account's page or delete the account; to also remove crossbind from your Google Account, remove it under Your connections to third-party apps & services, on its Security page.":
+        '“使用 Google 账号登录”不会向 Google 索取姓名或电子邮件。crossbind 保存 Google 为你提供的 id，不保存任何 Google 令牌：登录时得到的令牌不会被使用，并会在一小时内过期。要终止它，请在账号页面上解除 Google 账号的关联，或删除账号；如果还要从你的 Google 账号中移除 crossbind，请在该账号的 Security 页面中，于 Your connections to third-party apps & services 下移除 crossbind。',
     'A sign-in unlinked from an account that has used cloud build minutes this month stays with that account until the month ends, so that it cannot start a fresh month of minutes elsewhere: until then it signs in to nothing, and can be linked back. Unlinked from an account without them, it is deleted at once.':
         '如果某个登录方式从本月已使用云构建时长的账号上解除关联，它会一直保留在该账号下直到月底，以免它在别处重新开始一个月的时长：在此之前，它无法登录任何账号，但可以重新关联。如果从没有使用过时长的账号上解除关联，它会被立即删除。',
     "A device signs in with a code: `crossbind login`, or the crossbind app. You enter the code on [api.crossbind.dev/device](https://api.crossbind.dev/device), signed in there, and approve it. The page shows what asked (the CLI or the app, its version, and the device's system and version) and the country it asked from, as Cloudflare reads it from the device's address, and once you approve, a number that you type on the device. The code works for ten minutes, and what it recorded, what asked and its country among it, is deleted within a day.":
         '设备通过验证码登录：`crossbind login` 或 crossbind 应用。你在 [api.crossbind.dev/device](https://api.crossbind.dev/device) 上登录后输入验证码并批准。该页面会显示请求方（CLI 或应用、其版本，以及设备的系统和版本）以及 Cloudflare 根据设备地址判断出的请求所在国家；你批准后，还会显示一个要在设备上输入的数字。验证码的有效期为十分钟，它所记录的信息（包括请求方及其国家）会在一天内被删除。',
+    "The crossbind app can instead sign in through your system's browser: you sign in on crossbind cloud's page there, or continue as the account that browser is signed in to, and the browser hands the app a code that the app trades for a token of its own. What the app asked waits in your browser alone, for half an hour; the code works once and for two minutes, is kept only as a hash, and is deleted within a day.":
+        'crossbind 应用也可以改为通过你系统的浏览器登录：你在该浏览器中登录 crossbind cloud 的页面，或以该浏览器已登录的账号继续，然后浏览器把一个验证码交给应用，应用用它换取自己的令牌。应用请求的信息只在你的浏览器中保留半小时；验证码只能使用一次，有效期两分钟，只以哈希形式保存，并会在一天内被删除。',
     "Your account's page lists the devices signed in to it, each machine of `crossbind login` and each crossbind app, by what asked and when each signed in and was last used: Sign out ends one, and Sign out everywhere ends them all, every browser included.":
         '你的账号页面会列出已登录的设备——每台使用 `crossbind login` 的机器和每个 crossbind 应用——并显示请求方、登录时间和最后使用时间：Sign out 会结束其中一个，Sign out everywhere 会结束全部，包括所有浏览器。',
     'Publishing to the app stores': '上架应用商店',
@@ -71,14 +75,21 @@ export default {
     'Until you delete your account': '直到你删除账号',
     "Apple's id for you": 'Apple 为你提供的 id',
     'Until you unlink it or delete your account': '直到你解除关联或删除账号',
+    "Google's id for you": 'Google 为你提供的 id',
     'A sign-in unlinked from an account with build minutes this month': '从本月有构建时长的账号上解除关联的登录方式',
     'Until the month ends': '直到月底',
     'A first sign-in waiting for your answer': '等待你确认的首次登录',
     'Ten minutes, in your browser alone': '十分钟，仅在你的浏览器中',
     "Apple's tokens": 'Apple 令牌',
     'None: each is revoked at once': '不保留：每个令牌都会被立即吊销',
+    "Google's tokens": 'Google 令牌',
+    'None: each goes unused and expires within the hour': '不保留：每个令牌都不会被使用，并在一小时内过期',
     "A device's sign-in code, with what asked and its country": '设备的登录验证码，以及请求方及其国家',
     'It works ten minutes, and is deleted within a day': '有效期十分钟，一天内删除',
+    'What the crossbind app asked, while you sign it in': '登录期间 crossbind 应用请求的信息',
+    'Half an hour, in your browser alone': '半小时，仅在你的浏览器中',
+    "The crossbind app's sign-in code, as a hash": 'crossbind 应用的登录验证码，以哈希形式',
+    'It works two minutes and once, and is deleted within a day': '有效期两分钟，仅可使用一次，一天内删除',
     'Tokens of the CLI and the crossbind app, as hashes': 'CLI 和 crossbind 应用的令牌（以哈希形式）',
     'Until you sign out, or 90 days unused': '直到你退出登录，或 90 天未使用',
     "A preview's session: the project's name and id, the dev server's address, the key that pairs a device":
@@ -100,9 +111,9 @@ export default {
         '不指向任何个人的全体汇总数据会被保留，用于限制每天和每月的费用上限。',
     'Delete your account': '删除账号',
     'From any machine signed in with `crossbind login`:': '在任何已通过 `crossbind login` 登录的机器上：',
-    "Or sign in on [your account's page](https://api.crossbind.dev/login) and press Delete account. Either deletes your account, with the sessions of its previews and its snapshots, and signs out every machine at once. Two things stay after it, under your account's id with the GitHub account or Apple ID it signed in with: this month's build minutes, until the month ends, so that signing in again does not bring a fresh month; and, for an account blocked for abuse, the block. To also remove crossbind from your GitHub account, revoke it under Settings, Applications, Authorized OAuth Apps.":
-        '或者在[你的账号页面](https://api.crossbind.dev/login)登录后点击 Delete account。两种方式都会删除你的账号及其预览会话和快照，并立即让所有机器退出登录。删除后，有两项信息会以你的账号 id 以及登录所用的 GitHub 账号或 Apple ID 为键保留下来：本月的构建时长，保留到月底，以免重新登录就能获得新一个月的时长；以及因滥用而被封禁的账号的封禁记录。如果还要从你的 GitHub 账号中移除 crossbind，请在 Settings、Applications、Authorized OAuth Apps 中撤销授权。',
+    "Or sign in on [your account's page](https://api.crossbind.dev/login) and press Delete account. Either deletes your account, with the sessions of its previews and its snapshots, and signs out every machine at once. Two things stay after it, under your account's id with the Apple ID, Google account or GitHub account it signed in with: this month's build minutes, until the month ends, so that signing in again does not bring a fresh month; and, for an account blocked for abuse, the block. To also remove crossbind from your GitHub account, revoke it under Settings, Applications, Authorized OAuth Apps.":
+        '或者在[你的账号页面](https://api.crossbind.dev/login)登录后点击 Delete account。两种方式都会删除你的账号及其预览会话和快照，并立即让所有机器退出登录。删除后，有两项信息会以你的账号 id 以及登录所用的 Apple ID、Google 账号或 GitHub 账号为键保留下来：本月的构建时长，保留到月底，以免重新登录就能获得新一个月的时长；以及因滥用而被封禁的账号的封禁记录。如果还要从你的 GitHub 账号中移除 crossbind，请在 Settings、Applications、Authorized OAuth Apps 中撤销授权。',
     'Who runs it': '运营方',
-    'crossbind and crossbind cloud are run by the crossbind open-source project, on Cloudflare (hosting, the compiler and the runners, Turnstile, logs) with GitHub and Apple for signing in; each handles what passes through it under its own privacy policy. For anything about your data, write to [privacy@crossbind.dev](mailto:privacy@crossbind.dev). General questions go to [GitHub Discussions](https://github.com/crossbind/crossbind/discussions), without personal details there.':
-        'crossbind 和 crossbind cloud 由 crossbind 开源项目运营，运行在 Cloudflare 上（托管、编译器和运行器、Turnstile、日志），并使用 GitHub 和 Apple 提供登录；各方依照各自的隐私政策处理经过其服务的数据。凡与你的数据有关的事宜，请发邮件至 [privacy@crossbind.dev](mailto:privacy@crossbind.dev)。一般问题请到 [GitHub Discussions](https://github.com/crossbind/crossbind/discussions) 提出，但请勿在那里留下个人信息。',
+    'crossbind and crossbind cloud are run by the crossbind open-source project, on Cloudflare (hosting, the compiler and the runners, Turnstile, logs) with Apple, Google and GitHub for signing in; each handles what passes through it under its own privacy policy. For anything about your data, write to [privacy@crossbind.dev](mailto:privacy@crossbind.dev). General questions go to [GitHub Discussions](https://github.com/crossbind/crossbind/discussions), without personal details there.':
+        'crossbind 和 crossbind cloud 由 crossbind 开源项目运营，运行在 Cloudflare 上（托管、编译器和运行器、Turnstile、日志），并使用 Apple、Google 和 GitHub 提供登录；各方依照各自的隐私政策处理经过其服务的数据。凡与你的数据有关的事宜，请发邮件至 [privacy@crossbind.dev](mailto:privacy@crossbind.dev)。一般问题请到 [GitHub Discussions](https://github.com/crossbind/crossbind/discussions) 提出，但请勿在那里留下个人信息。',
 };

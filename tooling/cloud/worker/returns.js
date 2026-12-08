@@ -1,10 +1,10 @@
 // Where a sign-in returns, by the name its start keeps through the provider and back: `account`, the account's page,
-// `device`, the device page, or one of crossbind.dev's playgrounds: `playground`, the English one, and
-// `playground-<code>`, its translation under /<code>/ (landing/src/i18n/index.js lists the site's languages). Never an
-// address a request gives.
+// `device`, the device page, `app`, the crossbind app (worker/app-sign-in.js), or one of crossbind.dev's playgrounds:
+// `playground`, the English one, and `playground-<code>`, its translation under /<code>/ (landing/src/i18n/index.js
+// lists the site's languages). Never an address a request gives.
 export const PLAYGROUND_LANGUAGES = Object.freeze(['ar', 'de', 'es', 'fr', 'id', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW']);
 
-const RETURNS = new Set(['account', 'device', 'playground', ...PLAYGROUND_LANGUAGES.map((code) => `playground-${code}`)]);
+const RETURNS = new Set(['account', 'device', 'app', 'playground', ...PLAYGROUND_LANGUAGES.map((code) => `playground-${code}`)]);
 
 export const isReturn = (next) => RETURNS.has(next);
 

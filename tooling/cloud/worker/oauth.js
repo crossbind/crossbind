@@ -1,8 +1,10 @@
 import { nameOf, userKey } from './accounts.js';
 import { appleAuthorizeUrl, appleIdentity, isAppleConfigured } from './apple.js';
+import { backToTheApp } from './app-sign-in.js';
+import { googleAuthorizeUrl, googleIdentity, isGoogleConfigured } from './google.js';
 import { log } from './http.js';
 import {
-    signSession, sessionCookie, clearCookie, noticeCookie, pendingCookie, readCookie, readSignedIn, randomToken, toBase64Url, SESSION_COOKIE, SESSION_TTL_MS,
+    signSession, sessionCookie, clearCookie, noticeCookie, pendingCookie, readCookie, readPending, readSignedIn, randomToken, toBase64Url, SESSION_COOKIE, SESSION_TTL_MS,
 } from './session.js';
 import { isPlaygroundReturn, isReturn, playgroundPage } from './returns.js';
 import { numberOr } from './settings.js';
@@ -83,13 +85,18 @@ async function githubWebIdentity(env, {
     return githubIdentity(token.access_token, env, fetcher, now);
 }
 
-// The ways a browser signs in, each through its own callback, the address its provider lists for this origin.
+// The ways a browser signs in, each through its own callback, the address its provider lists for this origin, in the
+// order the pages offer them: Sign in with Apple first, as prominent as any other, as Apple asks of an app that offers
+// other sign-ins.
 const PROVIDERS = Object.freeze({
-    github: {
-        configured: isLoginConfigured, unset: 'Signing in with GitHub is not set up.', authorizeUrl: githubAuthorizeUrl, identity: githubWebIdentity,
-    },
     apple: {
         configured: isAppleConfigured, unset: 'Signing in with Apple is not set up.', authorizeUrl: appleAuthorizeUrl, identity: appleIdentity,
+    },
+    google: {
+        configured: isGoogleConfigured, unset: 'Signing in with Google is not set up.', authorizeUrl: googleAuthorizeUrl, identity: googleIdentity,
+    },
+    github: {
+        configured: isLoginConfigured, unset: 'Signing in with GitHub is not set up.', authorizeUrl: githubAuthorizeUrl, identity: githubWebIdentity,
     },
 });
 
@@ -97,14 +104,18 @@ export const signInProviders = (env) => Object.keys(PROVIDERS).filter((provider)
 
 const callbackUrl = (request, provider) => `${new URL(request.url).origin}/playground/callback/${provider}`;
 
-// Where a sign-in returns, by the name its start keeps (returns.js): signed in, to the account's page or the device page
-// on this origin, or to the configured playground page in the language the sign-in started from; with anything else, to
-// the account's page, which says what happened and keeps the name for the sign-ins it offers.
-export const signedInPage = (origin, next, env) => (isPlaygroundReturn(next) ? playgroundPage(next, env.PLAYGROUND_URL) : `${origin}${next === 'device' ? '/device' : '/login'}`);
+// Where a sign-in returns, by the name its start keeps (returns.js): signed in, to the account's page, the device page or
+// the crossbind app's page on this origin, or to the configured playground page in the language the sign-in started
+// from; with anything else, to the account's page, which says what happened and keeps the name for the sign-ins it offers.
+export function signedInPage(origin, next, env) {
+    if (isPlaygroundReturn(next)) return playgroundPage(next, env.PLAYGROUND_URL);
+    if (next === 'device') return `${origin}/device`;
+    return next === 'app' ? `${origin}/login?next=app` : `${origin}/login`;
+}
 export const returnPage = (origin, next) => (next === 'account' ? `${origin}/login` : `${origin}/login?next=${next}`);
 
-// The state cookie holds `<state>.<secret>.<next>.<provider>.<purpose>`: the secret is GitHub's PKCE verifier or the
-// source of Apple's nonce, `next` where a sign-in returns (returns.js), and the purpose `signin`, or `link:<account id>`
+// The state cookie holds `<state>.<secret>.<next>.<provider>.<purpose>`: the secret is GitHub's or Google's PKCE verifier
+// or the source of Apple's nonce, `next` where a sign-in returns (returns.js), and the purpose `signin`, or `link:<account id>`
 // for a link the account's page started. No script holds any of it. A cookie of a sign-in started before Apple, with
 // three parts or two, is GitHub's and signs in.
 export async function startLogin(request, env, { provider = 'github', next = 'playground', purpose = 'signin' } = {}) {
@@ -130,12 +141,13 @@ async function linkBack(request, env, {
     return said(outcome, { name, day: freeFrom });
 }
 
-// Signed in, the browser goes where the start chose: the account's page or the device page on this origin, or the
-// configured playground page, never an address the request names; a sign-in started before the account's page goes to
-// the playground. Anything else comes back to the account's page, which says what happened and offers to sign in again.
-// A first sign-in with an identity crossbind does not know makes no account: the page asks its person first.
+// Signed in, the browser goes where the start chose: the account's page or the device page on this origin, the configured
+// playground page, or back to the crossbind app, never an address the request names; a sign-in started before the
+// account's page goes to the playground. Anything else comes back to the account's page, which says what happened and
+// offers to sign in again. A first sign-in with an identity crossbind does not know makes no account: the page asks its
+// person first. A sign-in for the app goes to its page instead while such an identity waits there to be linked.
 export async function finishLogin(request, env, {
-    provider = 'github', fetcher = fetch, now = Date.now(), accounts,
+    provider = 'github', fetcher = fetch, now = Date.now(), accounts, appCodes,
 }) {
     const [expected, secret, kept, started = 'github', purpose = 'signin'] = readCookie(request, STATE_COOKIE)?.split('.') ?? [];
     const { origin } = new URL(request.url);
@@ -164,8 +176,12 @@ export async function finishLogin(request, env, {
             log({ event: 'blocked-sign-in', who: userKey(user.id) });
             return back('blocked');
         }
-        const session = await signSession({ id: user.id, name: nameOf(user) }, env.SESSION_SECRET, now);
-        return done(`${signedInPage(origin, next, env)}#login=ok`, [sessionCookie(SESSION_COOKIE, session, SESSION_TTL_MS / 1000)]);
+        const signedIn = sessionCookie(SESSION_COOKIE, await signSession({ id: user.id, name: nameOf(user) }, env.SESSION_SECRET, now), SESSION_TTL_MS / 1000);
+        if (next === 'app' && !(await readPending(request, env.SESSION_SECRET, now))) {
+            const back = await backToTheApp(request, appCodes, user.id);
+            if (back) return done(back.location, [signedIn, ...back.cookies]);
+        }
+        return done(`${signedInPage(origin, next, env)}#login=ok`, [signedIn]);
     } catch (error) {
         log({ event: 'login-failed', provider, message: error.message });
         return back('failed');

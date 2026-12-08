@@ -21,7 +21,7 @@ const env = {
     ALLOWED_ORIGINS: SITE,
     MIN_GITHUB_ACCOUNT_DAYS: '30',
 };
-const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
 const APP = {
     client: 'app', version: '1.0.0', platform: 'ios', os: '27.1',
 };
@@ -110,8 +110,9 @@ test('serves /device with the account\'s pages\' policy, and to a browser signed
         'cache-control': 'no-store',
     });
     assert.ok(html.includes('<title>Approve a device</title>') && html.includes('<p>Sign in to approve a device.</p>'));
-    assert.ok(html.includes('<a class="button" href="/account/login/github?next=device">Sign in with GitHub</a>') && !html.includes('device-code'));
-    assert.ok(both.includes('<a class="button" href="/account/login/github?next=device">Sign in with GitHub</a> <a class="button" href="/account/login/apple?next=device">Sign in with Apple</a>'));
+    assert.ok(html.includes('<a class="signin github" href="/account/login/github?next=device">') && !html.includes('device-code'));
+    const apple = both.indexOf('<a class="signin apple" href="/account/login/apple?next=device">');
+    assert.ok(apple > 0 && apple < both.indexOf('<a class="signin github" href="/account/login/github?next=device">'), 'Apple first, then GitHub');
     assert.ok(!html.includes('<script>') && !html.includes('<style') && !html.includes('style='), 'nothing inline, which the policy would block');
 });
 
@@ -174,7 +175,7 @@ test('brings a sign-in started on the device page back to it, and a first one, a
 
     assert.equal(first.headers.get('location'), `${API}/login?next=device`);
     assert.ok(question.includes('No crossbind account signs in with this GitHub account yet.'));
-    assert.ok(question.includes('<a class="button" href="/account/login/github?next=device">Sign in with GitHub</a>'));
+    assert.ok(question.includes('<a class="signin github" href="/account/login/github?next=device">'));
     assert.equal(made.headers.get('location'), `${API}/device#login=ok`);
     assert.equal(again.headers.get('location'), `${API}/device#login=ok`);
 });

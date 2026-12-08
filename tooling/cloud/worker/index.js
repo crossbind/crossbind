@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { createAccounts } from './accounts.js';
 import { handleRequest } from './api.js';
+import { createAppCodes } from './app-sign-in.js';
 import { createDeviceCodes } from './devices.js';
 import { createProjectSessions } from './project-sessions.js';
 import { createQuota } from './quota.js';
@@ -126,6 +127,7 @@ export default {
             },
             accounts: createAccounts(env.DB),
             devices: createDeviceCodes(env.DB),
+            appCodes: createAppCodes(env.DB),
             sessions: createProjectSessions(env.DB),
             snapshots: createSnapshots(env.DB, env.SNAPSHOTS),
             runner: (image, userId) => env[`RUNNER_${image.toUpperCase()}`].getByName(userId),
@@ -139,12 +141,14 @@ export default {
     },
 
     // Daily (`triggers` in wrangler.jsonc): what accounts keep only for a while goes (worker/accounts.js), the devices'
-    // sign-in codes past their ten minutes (worker/devices.js), the sessions past their life (worker/project-sessions.js),
-    // and the snapshots' files no live snapshot names (worker/snapshots.js).
+    // sign-in codes past their ten minutes (worker/devices.js), the app's past their two (worker/app-sign-in.js), the
+    // sessions past their life (worker/project-sessions.js), and the snapshots' files no live snapshot names
+    // (worker/snapshots.js).
     scheduled(controller, env, ctx) {
         ctx.waitUntil(Promise.all([
             createAccounts(env.DB).prune(),
             createDeviceCodes(env.DB).prune(),
+            createAppCodes(env.DB).prune(),
             createProjectSessions(env.DB).prune(),
             createSnapshots(env.DB, env.SNAPSHOTS).prune(),
         ]));

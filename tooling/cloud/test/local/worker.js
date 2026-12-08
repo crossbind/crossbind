@@ -1,10 +1,11 @@
 // The Worker for test/local/run.mjs, under `wrangler dev` with no container (wrangler.jsonc beside it): worker/api.js
 // on the run's local D1, with the quota in memory, workerd's own cache, a compiler that stands in for one by answering
-// every compile with the same small module, and stand-ins for GitHub and Apple that reach nothing outside. Three paths
-// of its own, for the run alone: what Apple's stand-in saw, build seconds for an account, and how many objects the
+// every compile with the same small module, and stand-ins for GitHub, Apple and Google that reach nothing outside. Three
+// paths of its own, for the run alone: what Apple's stand-in saw, build seconds for an account, and how many objects the
 // snapshots' local bucket holds under a prefix.
 import { createAccounts } from '../../worker/accounts.js';
 import { handleRequest } from '../../worker/api.js';
+import { createAppCodes } from '../../worker/app-sign-in.js';
 import { createDeviceCodes } from '../../worker/devices.js';
 import { createProjectSessions } from '../../worker/project-sessions.js';
 import { createQuota } from '../../worker/quota.js';
@@ -76,6 +77,25 @@ async function apple(url, init, env) {
     });
 }
 
+// Google as the Worker asks it, for the made-up Google account the vars name: an id_token for the verifier that made the
+// challenge its code holds (run.mjs), as Google's PKCE has it, and signed by no one, as the Worker takes one from the
+// token endpoint alone (worker/google.js).
+async function google(url, init, env) {
+    if (url !== 'https://oauth2.googleapis.com/token') throw new Error(`this run reaches nothing outside: ${url}`);
+    const body = new URLSearchParams(init.body);
+    const { challenge } = jsonOf(body.get('code') ?? '');
+    if (challenge !== await challengeOf(body.get('code_verifier') ?? '') || body.get('client_secret') !== env.GOOGLE_CLIENT_SECRET) {
+        return Response.json({ error: 'invalid_grant' }, { status: 400 });
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const claims = {
+        iss: 'https://accounts.google.com', azp: env.GOOGLE_CLIENT_ID, aud: env.GOOGLE_CLIENT_ID, sub: env.STANDIN_GOOGLE_SUB, iat: now, exp: now + 3600,
+    };
+    return Response.json({
+        access_token: 'made-up-google-access', token_type: 'Bearer', expires_in: 3599, scope: 'openid', id_token: `${base64Json({ alg: 'RS256', kid: 'made-up' })}.${base64Json(claims)}.made-up-signature`,
+    });
+}
+
 // A minute of build seconds this month for the account the stand-in's GitHub account or Apple ID signs in to.
 async function addSeconds(env, provider) {
     const subject = provider === 'apple' ? env.STANDIN_APPLE_SUB : env.STANDIN_GITHUB_ID;
@@ -103,12 +123,16 @@ export default {
             },
             accounts: createAccounts(env.DB),
             devices: createDeviceCodes(env.DB),
+            appCodes: createAppCodes(env.DB),
             sessions: createProjectSessions(env.DB),
             snapshots: createSnapshots(env.DB, env.SNAPSHOTS),
             quota,
             compiler: { fetch: async () => Response.json(STANDIN_MODULE) },
             cache: caches.default,
-            fetcher: (url, init) => (url.startsWith('https://appleid.apple.com/') ? apple(url, init, env) : github(url, init, env)),
+            fetcher: (url, init) => {
+                if (url.startsWith('https://appleid.apple.com/')) return apple(url, init, env);
+                return url.startsWith('https://oauth2.googleapis.com/') ? google(url, init, env) : github(url, init, env);
+            },
             waitUntil: (promise) => ctx.waitUntil(promise),
         });
     },

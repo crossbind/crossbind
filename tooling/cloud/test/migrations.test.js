@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createAccounts } from '../worker/accounts.js';
+import { createAppCodes } from '../worker/app-sign-in.js';
 import { sqliteD1 } from '../scripts/sqlite-d1.mjs';
 
 const MIGRATIONS = new URL('../migrations/', import.meta.url);
@@ -30,6 +31,8 @@ const accountOfToday = (db, { id, login }) => db.batch([
 const SECOND_MIGRATION_ONLY = { before: '0003' };
 const BEFORE_YOUNG_GITHUB = { before: '0004' };
 const YOUNG_GITHUB = '0004_identities_github_created_at.sql';
+const BEFORE_APP_CODES = { before: '0005' };
+const APP_CODES = '0005_app_codes.sql';
 
 // A database as 0001 leaves it, as every deployed one was before 0002.
 function databaseBefore() {
@@ -240,5 +243,23 @@ test('keeps with an identity the moment GitHub made a young GitHub account, none
         { subject: dev.id, github_created_at: '2026-11-18T09:30:00.000Z' },
     ]);
     assert.equal(standing.githubCreatedAt, '2026-11-18T09:30:00.000Z');
+    assert.deepEqual(await rows(db, SCHEMA), await rows(before, SCHEMA));
+});
+
+test('keeps the crossbind app\'s sign-in codes in a table of their own, which an account takes with its row, and only adds: the code before it deletes an account on it as before', async () => {
+    const db = sqliteD1(':memory:', BEFORE_APP_CODES);
+    const before = sqliteD1(':memory:', BEFORE_APP_CODES);
+    const accounts = createAccounts(db, () => NOW);
+    await rowAlone(db, dev).run();
+
+    await db.prepare(migration(APP_CODES)).run();
+    await createAppCodes(db, () => NOW).issue(dev.id, 'c'.repeat(43));
+    const kept = await rows(db, 'SELECT user_id, challenge FROM app_codes');
+    await accounts.deleteAccount(dev.id);
+    const left = await rows(db, 'SELECT user_id FROM app_codes');
+    await db.prepare('DROP TABLE app_codes').run();
+
+    assert.deepEqual(kept, [{ user_id: 8000000001, challenge: 'c'.repeat(43) }]);
+    assert.deepEqual(left, []);
     assert.deepEqual(await rows(db, SCHEMA), await rows(before, SCHEMA));
 });

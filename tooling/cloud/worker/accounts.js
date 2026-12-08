@@ -50,9 +50,9 @@ export const ACCOUNT_BLOCKED = 'This account may not use crossbind cloud.';
 // The key a signed-in user's daily playground compiles count under (worker/quota.js).
 export const userKey = (id) => `user:${id}`;
 
-// The name an account goes by: its GitHub name while a GitHub account is linked, else "Apple account …1643", the last
-// four digits of its id.
-export const nameOf = ({ id, login }) => login || `Apple account …${String(id).slice(-4)}`;
+// The name an account goes by: its GitHub name while a GitHub account is linked, else "crossbind account …1643", the
+// last four digits of its id.
+export const nameOf = ({ id, login }) => login || `crossbind account …${String(id).slice(-4)}`;
 
 export const isTokenShaped = (token) => typeof token === 'string' && TOKEN_PATTERN.test(token);
 
@@ -127,7 +127,7 @@ export function createAccounts(db, now = () => Date.now(), drawId = randomAccoun
                 const identity = await db.prepare('SELECT user_id, unlinked_at FROM identities WHERE provider = ? AND subject = ?').bind(provider, subject).first();
                 if (identity?.unlinked_at === null) {
                     // A blocked account's row stays as it is: the sign-in it refuses writes nothing to it. The GitHub name
-                    // comes from a GitHub sign-in alone: Apple's brings none.
+                    // comes from a GitHub sign-in alone: Apple's and Google's bring none.
                     const row = await db.prepare(`INSERT INTO users (id, login, created_at, last_login_at) VALUES (?1, ?2, ?3, ?3)
                         ON CONFLICT (id) DO UPDATE SET login = CASE WHEN ?4 = 'github' THEN excluded.login ELSE users.login END,
                         last_login_at = excluded.last_login_at WHERE users.blocked = 0

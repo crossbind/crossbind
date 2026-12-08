@@ -1,6 +1,6 @@
 // The Worker of test/local/run.mjs under `wrangler dev`: no container, a local D1 the run makes and the migrations of
-// this package, a local bucket for snapshots, served on 127.0.0.1 as the API is on localhost, and stand-ins for GitHub and
-// Apple (worker.js). Made-up values alone; never deployed. Apple's key and the public key its stand-in checks the client
+// this package, a local bucket for snapshots, served on 127.0.0.1 as the API is on localhost, and stand-ins for GitHub,
+// Apple and Google (worker.js). Made-up values alone; never deployed. Apple's key and the public key its stand-in checks the client
 // secret with are made for each run (`--var`).
 {
     "name": "crossbind-cloud-local",
@@ -44,6 +44,9 @@
         "APPLE_TEAM_ID": "MADEUPTEAM",
         "APPLE_KEY_ID": "MADEUPKEY1",
         "STANDIN_APPLE_SUB": "000123.made0up0apple0id0local0000.0101",
+        "GOOGLE_CLIENT_ID": "made-up.apps.googleusercontent.com",
+        "GOOGLE_CLIENT_SECRET": "made-up-google-secret",
+        "STANDIN_GOOGLE_SUB": "100000000000000000101",
         "SNAPSHOTS_ENABLED": "true",
         "SNAPSHOTS_HOST": "127.0.0.1",
         "SNAPSHOTS_TOTAL_GB": "1"

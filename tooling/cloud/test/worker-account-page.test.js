@@ -26,7 +26,7 @@ const env = {
 // Made-up GitHub accounts: ids of ten digits, and names with an underscore, which no GitHub login has.
 const dev = { provider: 'github', subject: '8000000001', login: 'made_up_dev' };
 const two = { provider: 'github', subject: '8000000002', login: 'made_up_two' };
-const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
+const POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self' https://github.com https://appleid.apple.com https://accounts.google.com https://crossbind.dev; frame-ancestors 'none'; base-uri 'none'";
 
 function setup({ environment = env } = {}) {
     let now = NOW;
@@ -77,7 +77,7 @@ test('serves the account\'s page with its policy, and to a browser signed out a 
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
     });
-    assert.ok(html.includes('<a class="button" href="/account/login/github">Sign in with GitHub</a>'));
+    assert.ok(html.includes('<a class="signin github" href="/account/login/github">') && html.includes('<span>Sign in with GitHub</span></a>'));
     assert.ok(!html.includes('Signed in as') && !html.includes('<form'));
     assert.ok(html.includes('<link rel="stylesheet" href="/account.css">') && html.includes('<script src="/account.js" defer></script>'));
     assert.ok(!html.includes('<script>') && !html.includes('<style') && !html.includes('style='), 'nothing inline, which the policy would block');

@@ -21,6 +21,8 @@ import {
 const MAX_BODY_BYTES = 1024;
 const MAX_DEVICE_CODE_LENGTH = 128;
 const DEVICE_CODE = /^[A-Za-z0-9_-]{43}$/;
+// A PKCE verifier: 43 to 128 of RFC 7636's unreserved characters.
+const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 // The key of everyone's starts at a Cloudflare location: one key, so that a flood reaches the quota's exact count at a
 // bounded rate from each location.
 const EVERYONE = 'everyone';
@@ -165,6 +167,27 @@ async function deviceTokenRoute({ request, deps }) {
     return jsonResponse(200, { access_token: token, token_type: 'Bearer', account: { id: found.userId, name: standing.name } });
 }
 
+// The crossbind app trades the code its sign-in came back with (worker/app-sign-in.js), drawn as a device code is, and
+// the verifier of the challenge it started with, for a token of its own, which its account's page lists by the label
+// its checked fields make.
+async function appTokenRoute({ request, deps }) {
+    const { code, code_verifier: verifier, ...device } = (await readJson(request)) ?? {};
+    const label = device.client === 'app' ? deviceLabel(device) : null;
+    if (typeof code !== 'string' || !DEVICE_CODE.test(code) || typeof verifier !== 'string' || !VERIFIER.test(verifier) || !label) {
+        return oauthError(400, 'invalid_request', 'Send {"code", "code_verifier", "client": "app", "version", "platform", "os"}.');
+    }
+    const userId = await deps.appCodes.redeem(code, verifier);
+    const standing = userId ? await deps.accounts.standing(userId) : null;
+    if (!standing?.exists) return oauthError(400, 'invalid_grant', 'This sign-in has ended; start it again in the app.');
+    if (standing.blocked) {
+        log({ event: 'blocked-sign-in', who: userKey(userId) });
+        return oauthError(400, 'access_denied', ACCOUNT_BLOCKED);
+    }
+    const token = await deps.accounts.issueToken(userId, { kind: 'app', label });
+    log({ event: 'app-signed-in', who: userKey(userId) });
+    return jsonResponse(200, { access_token: token, token_type: 'Bearer', account: { id: userId, name: standing.name } });
+}
+
 // A new account has no build minutes until `opensOn` (accounts.js buildsOpenOn), and the playground's day of a new one.
 async function usageRoute({ env, deps, settings }, user) {
     const at = now(deps);
@@ -235,6 +258,7 @@ const ROUTES = Object.freeze({
     'POST /v1/login/token': tokenRoute,
     'POST /v1/device/authorize': deviceAuthorizeRoute,
     'POST /v1/device/token': deviceTokenRoute,
+    'POST /v1/app/token': appTokenRoute,
     'GET /v1/usage': authenticated(usageRoute),
     'GET /v1/account': authenticated((context, user) => jsonResponse(200, { id: user.id, name: nameOf(user) }), { kinds: EVERY_KIND }),
     'GET /v1/sessions': authenticated(async ({ deps, settings }, user) => jsonResponse(200, { sessions: await deps.sessions.list(user.id, { snapshots: settings.snapshotsEnabled }) }), { kinds: APP_ONLY }),
