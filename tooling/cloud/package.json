@@ -14,7 +14,7 @@
         "deploy": "node scripts/deploy.mjs"
     },
     "devDependencies": {
-        "wrangler": "4.171.0"
+        "wrangler": "4.171.1"
     },
     "dependencies": {
         "@cloudflare/containers": "0.3.7"
