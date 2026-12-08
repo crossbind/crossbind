@@ -169,15 +169,16 @@ describe('the digest tables', () => {
     const core = read('../src/assets/toolchain-digests.json');
     const rust = read('../../../extensions/rust/src/toolchain-digests.json');
 
-    test("crossbind's names the platform images alone, and pins no toolchain", () => {
+    test("crossbind's names the platform images and the toolchains they hold", () => {
         expect(Object.keys(core.images)).toEqual(['base', 'web', 'android', 'android-app', 'linux', 'windows']);
-        expect(core.toolchains).toBeUndefined();
+        expect(Object.keys(core.toolchains)).toEqual(['emscripten', 'ndk', 'llvm', 'llvm-mingw']);
     });
 
     test("Rust's names its tool images and its exact toolchain, in the platform images' version", () => {
         expect(Object.keys(rust.images)).toEqual(['rust-sysroot', 'rust', 'rust-web', 'rust-android', 'rust-linux', 'rust-windows']);
         expect(rust.toolchains.rust).toMatch(/^\d+\.\d+\.\d+$/);
         expect([rust.version, rust.registry]).toEqual([core.version, core.registry]);
+        expect(rust.builtFor).toEqual({ emscripten: core.toolchains.emscripten });
     });
 });
 
