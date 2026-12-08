@@ -155,14 +155,14 @@ is an MSIX package, which downloads nothing: the `msix` installer makes one with
 ## android-app's build tools carry a Guava with CVE-2026-102554
 
 Guava's DoS while deserializing, fixed in Guava 33.7.2, ships inside three of the android-app image's build tools:
-Gradle 9.8.1's `lib/guava-33.4.6-jre.jar`, the Android Gradle plugin's `guava-33.4.0-jre` in the offline cache (AGP
-9.5.0 still takes 33.4.0) and Guava 33.3.1 inside the Kotlin Gradle plugin's jar. None has a release with the fix, and
-they deserialize the build's own data, not input from outside, so `.trivyignore` lets the image scans pass it until
-its date.
+Gradle 9.8.1's `lib/guava-33.4.6-jre.jar`, the Android Gradle plugin's `guava-33.4.0-jre` in the offline cache and
+Guava 33.3.1 inside the Kotlin Gradle plugin's jar. On 8 December Gradle 9.9.3 shipped 33.7.2, while AGP 9.5.3 still
+takes 33.4.0 and the Kotlin Gradle plugin 2.5.0 still carries 33.3.1. They deserialize the build's own data, not
+input from outside, so `.trivyignore` lets the image scans pass it until its date.
 
 - Seen: 2026-11-02
 - Check: `docker run --rm --entrypoint sh "ghcr.io/crossbind/android-app@$(node -p "require('./core/crossbind/src/assets/toolchain-digests.json').images['android-app'].index")" -c 'ls /opt/gradle/lib; find /opt/gradle-ro-cache -name "guava-*.jar"' | grep -E 'guava-33\.[0-6]\.'` prints a jar.
-- Remove when Gradle, AGP and the Kotlin Gradle plugin that the image pins all take Guava 33.7.2 or later; then delete the entry from `.trivyignore`. Before 2026-12-15, renew its date after a fresh review, or the scans fail.
+- Remove when Gradle, AGP and the Kotlin Gradle plugin that the image pins all take Guava 33.7.2 or later; then delete the entry from `.trivyignore`. Before 2026-12-22, renew its date after a fresh review, or the scans fail.
 
 ## Android's first Back takes down a keyboard that is not on the screen
 
