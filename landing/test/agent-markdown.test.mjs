@@ -196,10 +196,10 @@ test("a language's llms-full.txt holds its pages in the language and the API ref
 // An agent following a link out of an llms file lands on a file the build writes, not on a 404 nor on the HTML.
 test('every link of each llms file to a Markdown or text file of the site leads to one the build writes', () => {
     const written = new Set([...TWINS.keys(), ...LLMS.keys()]);
-    const site = SITE.replace(/[.]/g, '\\.');
     for (const [path, markdown] of LLMS) {
-        for (const [, target] of markdown.matchAll(new RegExp(`\\]\\(${site}(/[^)\\s#]+\\.(?:md|txt))(?:#[^)\\s]*)?\\)`, 'g'))) {
-            assert.ok(written.has(target), `${path} links ${target}`);
+        for (const [, url] of markdown.matchAll(/\]\(([^)\s]+)\)/g)) {
+            const target = url.startsWith(`${SITE}/`) ? url.slice(SITE.length).split('#')[0] : '';
+            if (/\.(?:md|txt)$/.test(target)) assert.ok(written.has(target), `${path} links ${target}`);
         }
     }
 });
