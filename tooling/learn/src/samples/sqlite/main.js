@@ -2,7 +2,7 @@ import {
     initNative, sqlite3_libversion, sqlite3_open, sqlite3_exec,
     sqlite3_prepare_v2, sqlite3_step, sqlite3_column_text,
     sqlite3_finalize, allocPointer, readPointerAt, readCString,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';
 import { catalogAsSql } from './catalog.js';
 
 await initNative();

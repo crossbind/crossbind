@@ -33,5 +33,5 @@ export {
     allocBuffer,
     readBytes,
     writeBytes,
-} from '@crossbind/port-zstd/zstd.h';
-export { ZDICT_getErrorName, ZDICT_isError, ZDICT_trainFromBuffer } from '@crossbind/port-zstd/zdict.h';
+} from '@crossbind/extension-zstd/zstd.h';
+export { ZDICT_getErrorName, ZDICT_isError, ZDICT_trainFromBuffer } from '@crossbind/extension-zstd/zdict.h';

@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-zstd/zstd.h': [
+    '@crossbind/extension-zstd/zstd.h': [
         'ZSTD_versionString',
         'ZSTD_compressBound',
         'ZSTD_compress',

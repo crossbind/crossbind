@@ -1,7 +1,7 @@
 export const imports = {
-    '@crossbind/port-gdal/gdal.h': ['GDALOpenEx', 'GDAL_OF_VECTOR', 'GDALClose', 'allocPointer', 'writePointerAt', 'cstring', 'readCString'],
-    '@crossbind/port-gdal/ogrsf_frmts.h': ['RegisterOGRGeoJSON', 'RegisterOGRGeoPackage', 'RegisterOGRShape'],
-    '@crossbind/port-gdal/gdal_utils.h': [
+    '@crossbind/extension-gdal/gdal.h': ['GDALOpenEx', 'GDAL_OF_VECTOR', 'GDALClose', 'allocPointer', 'writePointerAt', 'cstring', 'readCString'],
+    '@crossbind/extension-gdal/ogrsf_frmts.h': ['RegisterOGRGeoJSON', 'RegisterOGRGeoPackage', 'RegisterOGRShape'],
+    '@crossbind/extension-gdal/gdal_utils.h': [
         'GDALVectorTranslateOptionsNew',
         'GDALVectorTranslateOptionsFree',
         'GDALVectorTranslate',
@@ -9,8 +9,8 @@ export const imports = {
         'GDALVectorInfoOptionsFree',
         'GDALVectorInfo',
     ],
-    '@crossbind/port-gdal/cpl_vsi.h': ['VSIUnlink', 'VSIFree'],
-    '@crossbind/port-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
+    '@crossbind/extension-gdal/cpl_vsi.h': ['VSIUnlink', 'VSIFree'],
+    '@crossbind/extension-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
 };
 export const note = 'The same `GDALVectorTranslate` and `GDALVectorInfo` calls the C++ makes. Their arguments are NULL-terminated string lists, which JavaScript builds with `allocPointer` and `cstring`, and flag macros such as `GDAL_OF_VECTOR` are imported as numbers. Like the C++ version, it registers only the drivers it uses, each through its own function in `gdal_frmts.h` or `ogrsf_frmts.h`: `GDALAllRegister` would link every driver GDAL was built with.';
 export const expected = [

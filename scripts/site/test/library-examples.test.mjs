@@ -122,8 +122,8 @@ const directExample = (signature, body = ['    console.log(1);']) => [signature,
 
 test('a JavaScript-only example imports each name from the port header it is listed under', () => {
     const imports = {
-        '@crossbind/port-zstd/zstd.h': ['ZSTD_compress', 'allocBuffer'],
-        '@crossbind/port-zstd/zdict.h': ['ZDICT_isError'],
+        '@crossbind/extension-zstd/zstd.h': ['ZSTD_compress', 'allocBuffer'],
+        '@crossbind/extension-zstd/zdict.h': ['ZDICT_isError'],
     };
     const { usage, webOnly } = directSnippet(
         directExample('export default async function example({ ZSTD_compress, ZDICT_isError, allocBuffer }, console) {'),
@@ -133,8 +133,8 @@ test('a JavaScript-only example imports each name from the port header it is lis
     assert.equal(
         usage,
         [
-            "import { initNative, ZSTD_compress, allocBuffer } from '@crossbind/port-zstd/zstd.h';",
-            "import { ZDICT_isError } from '@crossbind/port-zstd/zdict.h';",
+            "import { initNative, ZSTD_compress, allocBuffer } from '@crossbind/extension-zstd/zstd.h';",
+            "import { ZDICT_isError } from '@crossbind/extension-zstd/zdict.h';",
             '',
             'await initNative();',
             'console.log(1);',
@@ -145,25 +145,27 @@ test('a JavaScript-only example imports each name from the port header it is lis
 test('a long import list is packed into indented lines', () => {
     const names = Array.from({ length: 12 }, (_, i) => `ZSTD_function_number_${i}`);
     const { usage } = directSnippet(directExample(`export default async function example({ ${names.join(', ')} }, console) {`), {
-        '@crossbind/port-zstd/zstd.h': names,
+        '@crossbind/extension-zstd/zstd.h': names,
     });
     const lines = usage.split('\n');
     assert.equal(lines[0], 'import {');
-    assert.ok(lines.slice(1, lines.indexOf("} from '@crossbind/port-zstd/zstd.h';")).every((line) => line.startsWith('    ') && line.length <= 100));
+    assert.ok(
+        lines.slice(1, lines.indexOf("} from '@crossbind/extension-zstd/zstd.h';")).every((line) => line.startsWith('    ') && line.length <= 100),
+    );
     assert.match(usage, /^ {4}initNative, ZSTD_function_number_0,/m);
 });
 
 test('a JavaScript-only example that takes the module imports the other headers for their bindings', () => {
     const { usage, webOnly } = directSnippet(directExample('export default async function example(m, console) {'), {
-        '@crossbind/port-tiff/tiffio.h': ['TIFFOpen'],
-        '@crossbind/port-tiff/tiff.h': [],
+        '@crossbind/extension-tiff/tiffio.h': ['TIFFOpen'],
+        '@crossbind/extension-tiff/tiff.h': [],
     });
     assert.equal(webOnly, true);
     assert.equal(
         usage,
         [
-            "import { initNative } from '@crossbind/port-tiff/tiffio.h';",
-            "import '@crossbind/port-tiff/tiff.h';",
+            "import { initNative } from '@crossbind/extension-tiff/tiffio.h';",
+            "import '@crossbind/extension-tiff/tiff.h';",
             '',
             'const m = await initNative();',
             'console.log(1);',
@@ -174,14 +176,14 @@ test('a JavaScript-only example that takes the module imports the other headers 
 test('a JavaScript-only example that needs the page thread shows the init option', () => {
     const { usage } = directSnippet(
         directExample('export default async function example({ XML_ParserCreate }, console) {'),
-        { '@crossbind/port-expat/expat.h': ['XML_ParserCreate'] },
+        { '@crossbind/extension-expat/expat.h': ['XML_ParserCreate'] },
         { init: { useWorker: false } },
     );
     assert.match(usage, /^await initNative\(\{ useWorker: false \}\);$/m);
 });
 
 test('the imports have to name exactly what the example destructures', () => {
-    const imports = { '@crossbind/port-zstd/zstd.h': ['ZSTD_compress'] };
+    const imports = { '@crossbind/extension-zstd/zstd.h': ['ZSTD_compress'] };
     assert.throws(
         () => directSnippet(directExample('export default async function example({ ZSTD_compress, ZSTD_decompress }, console) {'), imports),
         /ZSTD_decompress is not in `imports`/,
@@ -190,13 +192,13 @@ test('the imports have to name exactly what the example destructures', () => {
         () =>
             directSnippet(directExample('export default async function example({ ZSTD_decompress }, console) {'), {
                 ...imports,
-                '@crossbind/port-zstd/zdict.h': ['ZSTD_decompress'],
+                '@crossbind/extension-zstd/zdict.h': ['ZSTD_decompress'],
             }),
         /ZSTD_compress is imported but never used/,
     );
     assert.throws(
         () => directSnippet(directExample('export default async function example({ A }, console) {'), { 'zstd.h': ['A'] }),
-        /@crossbind\/port-/,
+        /@crossbind\/extension-/,
     );
 });
 
@@ -206,31 +208,31 @@ test('the re-exports of src/headers.js are read per header', () => {
         const file = path.join(directory, 'headers.js');
         fs.writeFileSync(
             file,
-            "// comment\nexport {\n    ZSTD_compress,\n    allocBuffer,\n} from '@crossbind/port-zstd/zstd.h';\nexport { ZDICT_isError } from '@crossbind/port-zstd/zdict.h';\n",
+            "// comment\nexport {\n    ZSTD_compress,\n    allocBuffer,\n} from '@crossbind/extension-zstd/zstd.h';\nexport { ZDICT_isError } from '@crossbind/extension-zstd/zdict.h';\n",
         );
         assert.deepEqual(
             [...headerExports(file)].map(([header, names]) => [header, [...names]]),
             [
-                ['@crossbind/port-zstd/zstd.h', ['ZSTD_compress', 'allocBuffer']],
-                ['@crossbind/port-zstd/zdict.h', ['ZDICT_isError']],
+                ['@crossbind/extension-zstd/zstd.h', ['ZSTD_compress', 'allocBuffer']],
+                ['@crossbind/extension-zstd/zdict.h', ['ZDICT_isError']],
             ],
         );
         // A helper every header exports is proven per header under an alias, since one module
         // cannot export the same name twice; what counts is the name taken from the header.
         fs.writeFileSync(
             file,
-            "export { allocBuffer } from '@crossbind/port-proj/proj.h';\nexport { allocBuffer as geodesicAllocBuffer, geod_init } from '@crossbind/port-proj/geodesic.h';\n",
+            "export { allocBuffer } from '@crossbind/extension-proj/proj.h';\nexport { allocBuffer as geodesicAllocBuffer, geod_init } from '@crossbind/extension-proj/geodesic.h';\n",
         );
         assert.deepEqual(
             [...headerExports(file)].map(([header, names]) => [header, [...names]]),
             [
-                ['@crossbind/port-proj/proj.h', ['allocBuffer']],
-                ['@crossbind/port-proj/geodesic.h', ['allocBuffer', 'geod_init']],
+                ['@crossbind/extension-proj/proj.h', ['allocBuffer']],
+                ['@crossbind/extension-proj/geodesic.h', ['allocBuffer', 'geod_init']],
             ],
         );
-        fs.writeFileSync(file, "export { default as zstd } from '@crossbind/port-zstd/zstd.h';\n");
+        fs.writeFileSync(file, "export { default as zstd } from '@crossbind/extension-zstd/zstd.h';\n");
         assert.throws(() => headerExports(file), /no default export/);
-        fs.writeFileSync(file, "export { ZSTD_compress as } from '@crossbind/port-zstd/zstd.h';\n");
+        fs.writeFileSync(file, "export { ZSTD_compress as } from '@crossbind/extension-zstd/zstd.h';\n");
         assert.throws(() => headerExports(file), /cannot read "ZSTD_compress as"/);
     } finally {
         fs.rmSync(directory, { recursive: true, force: true });
@@ -242,7 +244,7 @@ function writeLibrary(
     demos,
     {
         direct = {},
-        headers = "export { Demo_version } from '@crossbind/port-demo/demo.h';\n",
+        headers = "export { Demo_version } from '@crossbind/extension-demo/demo.h';\n",
         indexHtml = "initNative({ path: './dist' })",
         config = null,
     } = {},
@@ -270,7 +272,7 @@ function writeLibrary(
     }
     const files = {
         '01-version': [
-            "export const imports = { '@crossbind/port-demo/demo.h': ['Demo_version'] };",
+            "export const imports = { '@crossbind/extension-demo/demo.h': ['Demo_version'] };",
             "export const note = 'Calls the C function.';",
             "export const expected = ['1'];",
             '',
@@ -306,7 +308,7 @@ test('each C++ example carries its JavaScript-only version or the reason there i
         const [version, stream] = demo.examples;
         assert.equal(version.direct.note, 'Calls the C function.');
         assert.deepEqual(version.direct.expected, ['1']);
-        assert.match(version.direct.usage, /^import \{ initNative, Demo_version \} from '@crossbind\/port-demo\/demo\.h';$/m);
+        assert.match(version.direct.usage, /^import \{ initNative, Demo_version \} from '@crossbind\/extension-demo\/demo\.h';$/m);
         assert.deepEqual(stream.direct, { impossible: 'The stream struct has no fields in JavaScript.' });
     });
 });
@@ -315,7 +317,7 @@ test('expected output written as a function shows the native versions it is give
     const versionLine = 'export const expected = ({ demo }) => [`Demo ${demo}`];';
     const direct = {
         '01-version': [
-            "export const imports = { '@crossbind/port-demo/demo.h': ['Demo_version'] };",
+            "export const imports = { '@crossbind/extension-demo/demo.h': ['Demo_version'] };",
             "export const note = 'Calls the C function.';",
             versionLine,
             '',
@@ -361,7 +363,7 @@ test('JavaScript-only examples pair one to one with the C++ ones', async () => {
 
 test('a JavaScript-only example is either runnable with a note or impossible with a reason', async () => {
     const noNote =
-        "export const imports = { '@crossbind/port-demo/demo.h': ['Demo_version'] };\nexport const expected = ['1'];\n\nexport default async function example({ Demo_version }, console) {\n    console.log(await Demo_version());\n}\n";
+        "export const imports = { '@crossbind/extension-demo/demo.h': ['Demo_version'] };\nexport const expected = ['1'];\n\nexport default async function example({ Demo_version }, console) {\n    console.log(await Demo_version());\n}\n";
     await withLibrary({ direct: { '01-version': noNote } }, (demos) =>
         assert.rejects(buildLibraryExamples({ demosDir: demos }), /export a non-empty `note`/),
     );
@@ -370,7 +372,7 @@ test('a JavaScript-only example is either runnable with a note or impossible wit
 });
 
 test('src/headers.js must re-export exactly what the examples import', async () => {
-    await withLibrary({ headers: "export { Demo_version, Demo_extra } from '@crossbind/port-demo/demo.h';\n" }, (demos) =>
+    await withLibrary({ headers: "export { Demo_version, Demo_extra } from '@crossbind/extension-demo/demo.h';\n" }, (demos) =>
         assert.rejects(buildLibraryExamples({ demosDir: demos }), /Demo_extra.*no example imports/),
     );
     await withLibrary({ headers: '' }, (demos) => assert.rejects(buildLibraryExamples({ demosDir: demos }), /Demo_version.*not re-exported/));
@@ -379,14 +381,14 @@ test('src/headers.js must re-export exactly what the examples import', async () 
 // A dependency's header binds only the functions the app imports, so the page's own calls are imported here too.
 test('src/headers.js re-exports what the page calls through the module as well', async () => {
     const page = "const m = await initNative({ path: './dist' });\nshow(`demo ${await m.Demo_release()}`);";
-    const both = "export { Demo_version, Demo_release } from '@crossbind/port-demo/demo.h';\n";
+    const both = "export { Demo_version, Demo_release } from '@crossbind/extension-demo/demo.h';\n";
     await withLibrary({ indexHtml: page, headers: both }, (demos) => buildLibraryExamples({ demosDir: demos }));
     await withLibrary({ indexHtml: page }, (demos) => assert.rejects(buildLibraryExamples({ demosDir: demos }), /index\.html calls m\.Demo_release/));
 });
 
 test('an init option is shared by the module and booted the same way by its self-check', async () => {
     const needsPageThread =
-        "export const imports = { '@crossbind/port-demo/demo.h': ['Demo_version'] };\nexport const note = 'n';\nexport const expected = ['1'];\nexport const init = { useWorker: false };\n\nexport default async function example({ Demo_version }, console) {\n    console.log(await Demo_version());\n}\n";
+        "export const imports = { '@crossbind/extension-demo/demo.h': ['Demo_version'] };\nexport const note = 'n';\nexport const expected = ['1'];\nexport const init = { useWorker: false };\n\nexport default async function example({ Demo_version }, console) {\n    console.log(await Demo_version());\n}\n";
     await withLibrary({ direct: { '01-version': needsPageThread }, indexHtml: "initNative({ path: './dist', useWorker: false })" }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct, { demo: 'lib-demo-direct', init: { useWorker: false }, config: [] });
@@ -398,13 +400,13 @@ test('an init option is shared by the module and booted the same way by its self
 
 test('a JavaScript-only build that needs more than its library publishes its config for the page', async () => {
     const plain =
-        "import demo from '@crossbind/port-demo/crossbind.extension.js';\n\nexport default { general: { name: 'demodirect' }, extensions: [demo()], paths: { config: import.meta.url } };\n";
+        "import demo from '@crossbind/extension-demo/crossbind.extension.js';\n\nexport default { general: { name: 'demodirect' }, extensions: [demo()], paths: { config: import.meta.url } };\n";
     await withLibrary({ config: plain }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, []);
     });
     const workaround =
-        "import demoWasm from '@crossbind/port-demo-wasm/crossbind.config.js';\n\n// demo.h declares a function this build leaves out.\nexport default {\n    dependencies: [{ ...demoWasm, export: { ...demoWasm.export, ignoredDeclarations: ['demo_missing'] } }],\n};\n";
+        "import demoWasm from '@crossbind/extension-demo-wasm/crossbind.config.js';\n\n// demo.h declares a function this build leaves out.\nexport default {\n    dependencies: [{ ...demoWasm, export: { ...demoWasm.export, ignoredDeclarations: ['demo_missing'] } }],\n};\n";
     await withLibrary({ config: workaround }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, [{ file: 'crossbind.config.js', code: workaround.trimEnd() }]);
@@ -413,7 +415,7 @@ test('a JavaScript-only build that needs more than its library publishes its con
 
 test('a JavaScript-only build that leaves libraries out publishes its config for the page', async () => {
     const leaner =
-        "import demo from '@crossbind/port-demo/crossbind.extension.js';\n\nexport default {\n    extensions: [demo()],\n    // No example calls zlib.\n    without: ['zlib'],\n};\n";
+        "import demo from '@crossbind/extension-demo/crossbind.extension.js';\n\nexport default {\n    extensions: [demo()],\n    // No example calls zlib.\n    without: ['zlib'],\n};\n";
     await withLibrary({ config: leaner }, async (demos) => {
         const { demo } = await buildLibraryExamples({ demosDir: demos });
         assert.deepEqual(demo.direct.config, [{ file: 'crossbind.config.js', code: leaner.trimEnd() }]);
@@ -444,5 +446,5 @@ test('zstd shows all four examples from JavaScript only', async () => {
             ['04-dictionary', 'runs'],
         ],
     );
-    assert.match(zstd.examples[0].direct.usage, /from '@crossbind\/port-zstd\/zstd\.h';/);
+    assert.match(zstd.examples[0].direct.usage, /from '@crossbind\/extension-zstd\/zstd\.h';/);
 });

@@ -1,6 +1,6 @@
 export const imports = {
-    '@crossbind/port-zstd/zdict.h': ['ZDICT_trainFromBuffer', 'ZDICT_isError', 'ZDICT_getErrorName'],
-    '@crossbind/port-zstd/zstd.h': [
+    '@crossbind/extension-zstd/zdict.h': ['ZDICT_trainFromBuffer', 'ZDICT_isError', 'ZDICT_getErrorName'],
+    '@crossbind/extension-zstd/zstd.h': [
         'ZSTD_createCDict',
         'ZSTD_freeCDict',
         'ZSTD_createDDict',

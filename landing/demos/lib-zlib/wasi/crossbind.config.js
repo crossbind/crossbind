@@ -1,4 +1,4 @@
-import zlib from '@crossbind/port-zlib/crossbind.extension.js';
+import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
 
 export default {
     general: { name: 'zlib-tool' },

@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-openssl/openssl/evp.h': [
+    '@crossbind/extension-openssl/openssl/evp.h': [
         'EVP_Q_digest',
         'EVP_Q_mac',
         'EVP_MD_fetch',

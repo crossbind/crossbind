@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-tiff/tiffio.h': [
+    '@crossbind/extension-tiff/tiffio.h': [
         'TIFFClientOpen',
         'TIFFSetField',
         'TIFFGetField',
@@ -22,7 +22,7 @@ export const imports = {
         'readCString',
         'releaseCallback',
     ],
-    '@crossbind/port-tiff/tiff.h': [
+    '@crossbind/extension-tiff/tiff.h': [
         'TIFFTAG_SUBFILETYPE',
         'TIFFTAG_IMAGEWIDTH',
         'TIFFTAG_IMAGELENGTH',

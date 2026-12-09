@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-geotiff/geotiff.h': [
+    '@crossbind/extension-geotiff/geotiff.h': [
         'LIBGEOTIFF_STRING_VERSION',
         'GTIFNew',
         'GTIFKeySet',
@@ -17,12 +17,12 @@ export const imports = {
         'readCString',
         'releaseCallback',
     ],
-    '@crossbind/port-geotiff/geo_normalize.h': ['GTIFAllocDefn', 'GTIFGetDefn', 'GTIFProj4ToLatLong', 'GTIFGetPCSInfo', 'GTIFFreeMemory', 'GTIFFreeDefn'],
-    '@crossbind/port-geotiff/geokeys.h': ['geokey_t'],
-    '@crossbind/port-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
-    '@crossbind/port-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
-    '@crossbind/port-tiff/tiffio.h': ['TIFFSetField', 'TIFFGetField', 'TIFFWriteScanline'],
-    '@crossbind/port-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
+    '@crossbind/extension-geotiff/geo_normalize.h': ['GTIFAllocDefn', 'GTIFGetDefn', 'GTIFProj4ToLatLong', 'GTIFGetPCSInfo', 'GTIFFreeMemory', 'GTIFFreeDefn'],
+    '@crossbind/extension-geotiff/geokeys.h': ['geokey_t'],
+    '@crossbind/extension-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
+    '@crossbind/extension-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
+    '@crossbind/extension-tiff/tiffio.h': ['TIFFSetField', 'TIFFGetField', 'TIFFWriteScanline'],
+    '@crossbind/extension-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
 };
 export const note = 'The same calls as the C++ on a file kept in memory: `TIFFStreamOpen` takes a C++ stream, so `XTIFFClientOpen` reads, writes and seeks a `Uint8Array` through JavaScript callbacks, which keeps the module on the page\'s thread. The variadic `TIFFSetField` and `GTIFKeySet` bind when imported by name: the tiepoint and the pixel scale go in as a `Float64Array` copied into an `allocBuffer`, and each key and its type as members of `geokey_t` and `tagtype_t`, with a value from `modeltype_t` or `rastertype_t`, or a number for the EPSG code as in the C++. The EPSG code is the `PCS` field of `GTIFDefn`, and the version is the `LIBGEOTIFF_STRING_VERSION` macro, imported as a string.';
 export const expected = ({ geotiff }) => [

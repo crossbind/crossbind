@@ -13,7 +13,7 @@ export {
     curl_url_get,
     curl_url_set,
     curl_url_strerror,
-} from '@crossbind/port-curl/curl/urlapi.h';
+} from '@crossbind/extension-curl/curl/urlapi.h';
 export {
     CURLversion,
     allocPointer,
@@ -25,4 +25,4 @@ export {
     curl_version_info,
     readCString,
     readPointerAt,
-} from '@crossbind/port-curl/curl/curl.h';
+} from '@crossbind/extension-curl/curl/curl.h';

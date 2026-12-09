@@ -44,13 +44,13 @@ export {
     writeBytes,
     writeNumberAt,
     writePointerAt,
-} from '@crossbind/port-gdal/gdal.h';
+} from '@crossbind/extension-gdal/gdal.h';
 export {
     GDALRegister_COG,
     GDALRegister_GTiff,
     GDALRegister_MEM,
     GDALRegister_VRT,
-} from '@crossbind/port-gdal/gdal_frmts.h';
+} from '@crossbind/extension-gdal/gdal_frmts.h';
 export {
     GDALDEMProcessing,
     GDALDEMProcessingOptionsFree,
@@ -68,21 +68,21 @@ export {
     GDALWarp,
     GDALWarpAppOptionsFree,
     GDALWarpAppOptionsNew,
-} from '@crossbind/port-gdal/gdal_utils.h';
+} from '@crossbind/extension-gdal/gdal_utils.h';
 export {
     VSIFCloseL,
     VSIFileFromMemBuffer,
     VSIFree,
     VSIUnlink,
-} from '@crossbind/port-gdal/cpl_vsi.h';
+} from '@crossbind/extension-gdal/cpl_vsi.h';
 export {
     CPLErr,
     CPLGetLastErrorMsg,
-} from '@crossbind/port-gdal/cpl_error.h';
+} from '@crossbind/extension-gdal/cpl_error.h';
 export {
     GDALChecksumImage,
     GDALContourGenerateEx,
-} from '@crossbind/port-gdal/gdal_alg.h';
+} from '@crossbind/extension-gdal/gdal_alg.h';
 export {
     OGR_FD_GetFieldCount,
     OGR_FD_GetFieldDefn,
@@ -107,16 +107,16 @@ export {
     OGR_L_ResetReading,
     OGR_L_SetAttributeFilter,
     OGR_L_SetSpatialFilterRect,
-} from '@crossbind/port-gdal/ogr_api.h';
+} from '@crossbind/extension-gdal/ogr_api.h';
 export {
     OGRERR_NONE,
     OGRFieldType,
     OGRGeometryTypeToName,
     OGRwkbGeometryType,
-} from '@crossbind/port-gdal/ogr_core.h';
+} from '@crossbind/extension-gdal/ogr_core.h';
 export {
     RegisterOGRCSV,
     RegisterOGRGeoJSON,
     RegisterOGRGeoPackage,
     RegisterOGRShape,
-} from '@crossbind/port-gdal/ogrsf_frmts.h';
+} from '@crossbind/extension-gdal/ogrsf_frmts.h';

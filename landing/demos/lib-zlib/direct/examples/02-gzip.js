@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-zlib/zlib.h': [
+    '@crossbind/extension-zlib/zlib.h': [
         'z_stream',
         'gz_header',
         'deflateInit2',

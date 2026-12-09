@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-lerc": "beta",
-        "@crossbind/port-lerc-wasi": "beta"
+        "@crossbind/extension-lerc": "beta",
+        "@crossbind/extension-lerc-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

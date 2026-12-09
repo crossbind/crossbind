@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-openssl/openssl/evp.h': [
+    '@crossbind/extension-openssl/openssl/evp.h': [
         'EVP_CIPHER_fetch',
         'EVP_CIPHER_free',
         'EVP_CIPHER_CTX_new',
@@ -17,7 +17,7 @@ export const imports = {
         'writeBytes',
         'readBytes',
     ],
-    '@crossbind/port-openssl/openssl/crypto.h': ['OPENSSL_cleanse'],
+    '@crossbind/extension-openssl/openssl/crypto.h': ['OPENSSL_cleanse'],
 };
 export const note = 'The same `EVP_Cipher*` calls as the C++, with the `EVP_CTRL_AEAD_GET_TAG` and `EVP_CTRL_AEAD_SET_TAG` macros imported as numbers. There is no C++ exception to catch: JavaScript throws its own `Error` when `EVP_DecryptFinal_ex` refuses the tag, so the last line loses the `std::runtime_error: ` prefix the C++ version prints.';
 export const expected = [

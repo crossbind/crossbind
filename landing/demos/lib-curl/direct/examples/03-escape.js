@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-curl/curl/curl.h': ['curl_easy_escape', 'curl_easy_unescape', 'curl_free', 'readCString'],
+    '@crossbind/extension-curl/curl/curl.h': ['curl_easy_escape', 'curl_easy_unescape', 'curl_free', 'readCString'],
 };
 export const note = 'Both functions return a `char *` that JavaScript reads with `readCString` and frees with `curl_free`, and they take `null` for the handle as the C++ does. The length arguments count bytes, so they are 0 here and curl measures the UTF-8 text itself: `text.length` counts UTF-16 units and cuts `crème brûlée & tea (50%)` three bytes short. `readCString` stops at the first zero byte, so a decoded `%00` ends the text; to read past it, pass an `allocBuffer(4)` handle as the `int *` length and read that many bytes with `readBytes`, one character per byte.';
 export const expected = [

@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-jpegturbo/jpeglib.h': [
+    '@crossbind/extension-jpegturbo/jpeglib.h': [
         'jpeg_compress_struct',
         'jpeg_error_mgr',
         'jpeg_create_compress',
@@ -18,10 +18,10 @@ export const imports = {
         'readNumberAt',
         'readPointerAt',
     ],
-    '@crossbind/port-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
-    '@crossbind/port-jpegturbo/jconfig.h': ['LIBJPEG_TURBO_VERSION_NUMBER'],
-    '@crossbind/port-jpegturbo/jmorecfg.h': ['TRUE'],
-    '@crossbind/port-jpegturbo/turbojpeg.h': ['tj3Free'],
+    '@crossbind/extension-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
+    '@crossbind/extension-jpegturbo/jconfig.h': ['LIBJPEG_TURBO_VERSION_NUMBER'],
+    '@crossbind/extension-jpegturbo/jmorecfg.h': ['TRUE'],
+    '@crossbind/extension-jpegturbo/turbojpeg.h': ['tj3Free'],
 };
 export const note = 'The same calls on `jpeglib.h`; what the C++ class did for you is now yours. The structs come from `new`, `jpeg_create_compress` is libjpeg\'s macro, bound by name, and `jpeg_throwing_error` from the port\'s `jpeglib_crossbind.h` makes the error manager throw libjpeg\'s message instead of ending the program; `err` keeps only its address, so `jerr` stays in a variable until the struct is destroyed. `comp_info` reads as the first `jpeg_component_info`, the luma one. Rows go in through an `allocBuffer` that a one-entry `allocPointer` array points at, and `jpeg_mem_dest` hands the file back through an `unsigned char **` slot and a 4-byte `unsigned long`; `jpeglib.h` declares no `free`, so `tj3Free` from `turbojpeg.h` frees it. `LIBJPEG_TURBO_VERSION_NUMBER` and `TRUE` are macros, imported from `jconfig.h` and `jmorecfg.h`, the headers that define them, and read with `await` over the worker.';
 export const expected = ({ jpegturbo }) => [

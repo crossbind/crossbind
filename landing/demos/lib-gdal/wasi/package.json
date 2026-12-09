@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "beta",
-        "@crossbind/port-gdal-wasi": "beta"
+        "@crossbind/extension-gdal": "beta",
+        "@crossbind/extension-gdal-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

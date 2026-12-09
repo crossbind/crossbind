@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-gdal/gdal.h': [
+    '@crossbind/extension-gdal/gdal.h': [
         'GDALGetDriverByName',
         'GDALCreate',
         'GDALDataType',
@@ -24,10 +24,10 @@ export const imports = {
         'readNumberAt',
         'writeBytes',
     ],
-    '@crossbind/port-gdal/gdal_frmts.h': ['GDALRegister_GTiff', 'GDALRegister_MEM'],
-    '@crossbind/port-gdal/gdal_utils.h': ['GDALDEMProcessingOptionsNew', 'GDALDEMProcessingOptionsFree', 'GDALDEMProcessing'],
-    '@crossbind/port-gdal/gdal_alg.h': ['GDALChecksumImage', 'GDALContourGenerateEx'],
-    '@crossbind/port-gdal/ogr_api.h': [
+    '@crossbind/extension-gdal/gdal_frmts.h': ['GDALRegister_GTiff', 'GDALRegister_MEM'],
+    '@crossbind/extension-gdal/gdal_utils.h': ['GDALDEMProcessingOptionsNew', 'GDALDEMProcessingOptionsFree', 'GDALDEMProcessing'],
+    '@crossbind/extension-gdal/gdal_alg.h': ['GDALChecksumImage', 'GDALContourGenerateEx'],
+    '@crossbind/extension-gdal/ogr_api.h': [
         'OGR_Fld_Create',
         'OGR_Fld_Destroy',
         'OGR_L_CreateField',
@@ -38,8 +38,8 @@ export const imports = {
         'OGR_F_Destroy',
         'OGR_G_Length',
     ],
-    '@crossbind/port-gdal/ogr_core.h': ['OGRwkbGeometryType', 'OGRFieldType'],
-    '@crossbind/port-gdal/cpl_error.h': ['CPLErr', 'CPLGetLastErrorMsg'],
+    '@crossbind/extension-gdal/ogr_core.h': ['OGRwkbGeometryType', 'OGRFieldType'],
+    '@crossbind/extension-gdal/cpl_error.h': ['CPLErr', 'CPLGetLastErrorMsg'],
 };
 export const note = '`GDALDEMProcessing` and `GDALContourGenerateEx` are called as in C++. The options are string lists built with `allocPointer` and `cstring`, the statistics come back through four 8-byte out-parameters, and the `CPLErr` that `GDALContourGenerateEx` returns is compared with the member `CE_None`.';
 export const expected = [

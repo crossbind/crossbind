@@ -1,6 +1,6 @@
 export const imports = {
-    '@crossbind/port-curl/curl/urlapi.h': ['curl_url', 'curl_url_dup', 'curl_url_set', 'curl_url_get', 'curl_url_cleanup', 'curl_url_strerror', 'CURLUPart', 'CURLUcode', 'CURLU_URLENCODE', 'CURLU_APPENDQUERY'],
-    '@crossbind/port-curl/curl/curl.h': ['curl_free', 'allocPointer', 'readPointerAt', 'readCString'],
+    '@crossbind/extension-curl/curl/urlapi.h': ['curl_url', 'curl_url_dup', 'curl_url_set', 'curl_url_get', 'curl_url_cleanup', 'curl_url_strerror', 'CURLUPart', 'CURLUcode', 'CURLU_URLENCODE', 'CURLU_APPENDQUERY'],
+    '@crossbind/extension-curl/curl/curl.h': ['curl_free', 'allocPointer', 'readPointerAt', 'readCString'],
 };
 export const note = 'The same `curl_url_set` calls with the same flags, `CURLU_APPENDQUERY` and `CURLU_URLENCODE` imported by name and read once with `await`. One handle holds the URL and `curl_url_dup` copies it before the redirect is resolved; reading the result back is the `allocPointer`, `readPointerAt`, `readCString` and `curl_free` sequence of the previous example.';
 export const expected = [

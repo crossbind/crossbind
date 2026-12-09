@@ -1,6 +1,6 @@
 export const imports = {
-    '@crossbind/port-curl/curl/urlapi.h': ['curl_url', 'curl_url_set', 'curl_url_get', 'curl_url_cleanup', 'curl_url_strerror', 'CURLUPart', 'CURLUcode', 'CURLU_DEFAULT_PORT', 'CURLU_URLDECODE'],
-    '@crossbind/port-curl/curl/curl.h': ['curl_free', 'allocPointer', 'readPointerAt', 'readCString'],
+    '@crossbind/extension-curl/curl/urlapi.h': ['curl_url', 'curl_url_set', 'curl_url_get', 'curl_url_cleanup', 'curl_url_strerror', 'CURLUPart', 'CURLUcode', 'CURLU_DEFAULT_PORT', 'CURLU_URLDECODE'],
+    '@crossbind/extension-curl/curl/curl.h': ['curl_free', 'allocPointer', 'readPointerAt', 'readCString'],
 };
 export const note = 'The same `curl_url_set` and `curl_url_get` calls, imported from `curl/urlapi.h`: crossbind binds only what the imported header declares, so `curl/curl.h` does not bring the URL API. `curl_url_get` writes a `char *` into an `allocPointer(1)` slot, which JavaScript reads with `readPointerAt` and `readCString` and frees with `curl_free`; the `CURLU_*` flags are imported by name and read with `await`, like the enum members. A failure is the returned `CURLUcode`, turned into text by `curl_url_strerror`, so the last line has no `std::runtime_error:` prefix.';
 export const expected = [

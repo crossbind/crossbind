@@ -1,4 +1,4 @@
-import zstd from '@crossbind/port-zstd/crossbind.extension.js';
+import zstd from '@crossbind/extension-zstd/crossbind.extension.js';
 
 export default {
     general: { name: 'zstdapps' },

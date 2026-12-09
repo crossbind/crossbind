@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-lerc/Lerc_c_api.h': [
+    '@crossbind/extension-lerc/Lerc_c_api.h': [
         'lerc_computeCompressedSize',
         'lerc_encode',
         'lerc_getBlobInfo',

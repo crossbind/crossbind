@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-zstd": "beta",
-        "@crossbind/port-zstd-wasm": "beta"
+        "@crossbind/extension-zstd": "beta",
+        "@crossbind/extension-zstd-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

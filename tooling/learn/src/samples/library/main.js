@@ -1,6 +1,6 @@
 import {
     initNative, sqlite3_libversion, sqlite3_complete,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';
 
 await initNative();
 

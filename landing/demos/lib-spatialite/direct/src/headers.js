@@ -5,7 +5,7 @@ export {
     spatialite_cleanup_ex,
     spatialite_init_ex,
     spatialite_version,
-} from '@crossbind/port-spatialite/spatialite.h';
+} from '@crossbind/extension-spatialite/spatialite.h';
 export {
     SQLITE_DONE,
     SQLITE_NULL,
@@ -30,4 +30,4 @@ export {
     readCString,
     readPointerAt,
     writeNumberAt,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';

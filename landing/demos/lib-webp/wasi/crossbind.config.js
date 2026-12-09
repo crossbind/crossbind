@@ -1,4 +1,4 @@
-import webp from '@crossbind/port-webp/crossbind.extension.js';
+import webp from '@crossbind/extension-webp/crossbind.extension.js';
 
 export default {
     general: { name: 'webp-tool' },

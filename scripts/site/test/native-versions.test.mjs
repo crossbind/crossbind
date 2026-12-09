@@ -19,10 +19,14 @@ function writePackage(directory, manifest) {
 test('an installed project reports the native version of each port family it pulled in', (t) => {
     const project = tempDir(t);
     const scope = path.join(project, 'node_modules', '@crossbind');
-    writePackage(path.join(scope, 'port-expat'), { name: '@crossbind/port-expat', nativeVersion: '2.9.0', crossbind: { upstream: {} } });
-    writePackage(path.join(scope, 'port-expat-wasm'), { name: '@crossbind/port-expat-wasm', nativeVersion: '2.9.0' });
-    writePackage(path.join(scope, 'port-sqlite3'), { name: '@crossbind/port-sqlite3', nativeVersion: '3.54.0', crossbind: { upstream: {} } });
-    writePackage(path.join(scope, 'plugin-vite'), { name: '@crossbind/plugin-vite', version: '2.0.0-beta.63' });
+    writePackage(path.join(scope, 'extension-expat'), { name: '@crossbind/extension-expat', nativeVersion: '2.9.0', crossbind: { upstream: {} } });
+    writePackage(path.join(scope, 'extension-expat-wasm'), { name: '@crossbind/extension-expat-wasm', nativeVersion: '2.9.0' });
+    writePackage(path.join(scope, 'extension-sqlite3'), {
+        name: '@crossbind/extension-sqlite3',
+        nativeVersion: '3.54.0',
+        crossbind: { upstream: {} },
+    });
+    writePackage(path.join(scope, 'extension-vite'), { name: '@crossbind/extension-vite', version: '2.0.0-beta.88' });
 
     assert.deepEqual(readNativeVersions(project), { expat: '2.9.0', sqlite3: '3.54.0' });
 });

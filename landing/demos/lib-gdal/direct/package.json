@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-gdal": "beta",
-        "@crossbind/port-gdal-wasm": "beta"
+        "@crossbind/extension-gdal": "beta",
+        "@crossbind/extension-gdal-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

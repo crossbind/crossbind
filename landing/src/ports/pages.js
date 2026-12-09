@@ -26,7 +26,7 @@ const examplesOf = (port) => LIBRARY_EXAMPLES[port.family] ?? null;
 function headerImportOf(library) {
     for (const example of library?.examples ?? []) {
         if (!example.direct || example.direct.impossible) continue;
-        const match = example.direct.usage.match(/import\s*\{([^}]*)\}\s*from\s*'(@crossbind\/port-[^']+\.h)'/);
+        const match = example.direct.usage.match(/import\s*\{([^}]*)\}\s*from\s*'(@crossbind\/extension-[^']+\.h)'/);
         const name = match?.[1].split(',').map((part) => part.trim().split(/\s+/)[0]).find((part) => part && part !== 'initNative');
         if (name) return { header: match[2], name };
     }

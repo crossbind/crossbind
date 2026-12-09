@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-zlib": "beta",
-        "@crossbind/port-zlib-wasi": "beta"
+        "@crossbind/extension-zlib": "beta",
+        "@crossbind/extension-zlib-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-openssl": "beta",
-        "@crossbind/port-openssl-wasi": "beta"
+        "@crossbind/extension-openssl": "beta",
+        "@crossbind/extension-openssl-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

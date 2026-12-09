@@ -1,4 +1,4 @@
-import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 export default {
     general: { name: 'gdal-tool' },

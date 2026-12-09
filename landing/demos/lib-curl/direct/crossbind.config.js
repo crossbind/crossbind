@@ -1,4 +1,4 @@
-import curl from '@crossbind/port-curl/crossbind.extension.js';
+import curl from '@crossbind/extension-curl/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {

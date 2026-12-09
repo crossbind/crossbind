@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-iconv/iconv.h': [
+    '@crossbind/extension-iconv/iconv.h': [
         'iconv_open',
         'iconv',
         'iconv_close',

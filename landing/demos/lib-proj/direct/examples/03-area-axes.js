@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-proj/proj.h': [
+    '@crossbind/extension-proj/proj.h': [
         'proj_context_create',
         'proj_context_destroy',
         'proj_context_errno',

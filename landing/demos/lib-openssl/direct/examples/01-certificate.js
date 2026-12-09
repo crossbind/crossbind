@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-openssl/openssl/x509.h': [
+    '@crossbind/extension-openssl/openssl/x509.h': [
         'X509_get_subject_name',
         'X509_get_issuer_name',
         'X509_NAME_print_ex',
@@ -13,12 +13,12 @@ export const imports = {
         'X509_digest',
         'X509_free',
     ],
-    '@crossbind/port-openssl/openssl/obj_mac.h': ['NID_subject_alt_name'],
-    '@crossbind/port-openssl/openssl/x509v3.h': ['X509V3_EXT_print', 'X509_check_host'],
-    '@crossbind/port-openssl/openssl/pem.h': ['PEM_read_bio_X509'],
-    '@crossbind/port-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
-    '@crossbind/port-openssl/openssl/asn1.h': ['ASN1_TIME_print_ex', 'ASN1_DTFLGS_ISO8601'],
-    '@crossbind/port-openssl/openssl/evp.h': [
+    '@crossbind/extension-openssl/openssl/obj_mac.h': ['NID_subject_alt_name'],
+    '@crossbind/extension-openssl/openssl/x509v3.h': ['X509V3_EXT_print', 'X509_check_host'],
+    '@crossbind/extension-openssl/openssl/pem.h': ['PEM_read_bio_X509'],
+    '@crossbind/extension-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
+    '@crossbind/extension-openssl/openssl/asn1.h': ['ASN1_TIME_print_ex', 'ASN1_DTFLGS_ISO8601'],
+    '@crossbind/extension-openssl/openssl/evp.h': [
         'EVP_PKEY_get0_type_name',
         'EVP_PKEY_get_group_name',
         'EVP_PKEY_get_bits',

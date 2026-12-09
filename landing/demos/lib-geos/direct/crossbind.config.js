@@ -1,4 +1,4 @@
-import geos from '@crossbind/port-geos/crossbind.extension.js';
+import geos from '@crossbind/extension-geos/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {

@@ -1,4 +1,4 @@
-import geotiff from '@crossbind/port-geotiff/crossbind.extension.js';
+import geotiff from '@crossbind/extension-geotiff/crossbind.extension.js';
 
 export default {
     general: { name: 'geotiff-tool' },

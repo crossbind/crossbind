@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-zlib/zlib.h': ['crc32', 'adler32', 'crc32_combine', 'adler32_combine', 'allocBuffer', 'writeBytes'],
+    '@crossbind/extension-zlib/zlib.h': ['crc32', 'adler32', 'crc32_combine', 'adler32_combine', 'allocBuffer', 'writeBytes'],
 };
 export const note = 'The same four zlib functions. The C++ took strings; the C functions take a `const Bytef *` and a length, so each piece is copied into its own `allocBuffer` first. The length that `crc32_combine` and `adler32_combine` take is a 64-bit `z_off_t`, and a plain Number works for it.';
 export const expected = [

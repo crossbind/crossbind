@@ -132,11 +132,12 @@ export function packModules(target, { packages = PACKAGES, platforms = [] } = {}
     try {
         const tarballs = packages.flatMap(({ version, tarballs: own = [] }) => own.map((tarball) => ({ ...tarball, version })));
         tarballs.forEach((tarball) => packPinned(tarball, 'compiler/packages.js'));
-        // A port's config imports the configs of the ports it depends on.
+        // A port's config imports the configs of the ports it depends on; cpp, which every port depends on, is listed.
         const packed = new Set(tarballs.map(({ name }) => name));
+        const listed = new Set(LISTED_EXTENSIONS.map((name) => `@crossbind/extension-${name}`));
         const missing = [...packed]
             .flatMap((name) => Object.keys(JSON.parse(fs.readFileSync(path.join(target, name, 'package.json'), 'utf8')).dependencies ?? {}))
-            .filter((dependency) => dependency.startsWith('@crossbind/port-') && !packed.has(dependency));
+            .filter((dependency) => dependency.startsWith('@crossbind/extension-') && !packed.has(dependency) && !listed.has(dependency));
         if (missing.length) throw new Error(`compiler/packages.js lacks ${[...new Set(missing)].join(', ')}, which a port it lists depends on.`);
         LISTED_EXTENSIONS.forEach((name) => unpack(pack([], path.join(REPO_DIR, 'extensions', name)).filename, `@crossbind/extension-${name}`));
         lockedDependencies(fs.readFileSync(path.join(REPO_DIR, 'pnpm-lock.yaml'), 'utf8')).forEach((dependency) => {

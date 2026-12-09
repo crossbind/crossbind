@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-gdal/gdal.h': [
+    '@crossbind/extension-gdal/gdal.h': [
         'GDALGetDriverByName',
         'GDALCreate',
         'GDALDataType',
@@ -28,8 +28,8 @@ export const imports = {
         'readNumberAt',
         'writeBytes',
     ],
-    '@crossbind/port-gdal/gdal_frmts.h': ['GDALRegister_GTiff', 'GDALRegister_VRT', 'GDALRegister_COG'],
-    '@crossbind/port-gdal/gdal_utils.h': [
+    '@crossbind/extension-gdal/gdal_frmts.h': ['GDALRegister_GTiff', 'GDALRegister_VRT', 'GDALRegister_COG'],
+    '@crossbind/extension-gdal/gdal_utils.h': [
         'GDALWarpAppOptionsNew',
         'GDALWarpAppOptionsFree',
         'GDALWarp',
@@ -37,8 +37,8 @@ export const imports = {
         'GDALTranslateOptionsFree',
         'GDALTranslate',
     ],
-    '@crossbind/port-gdal/cpl_vsi.h': ['VSIUnlink'],
-    '@crossbind/port-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
+    '@crossbind/extension-gdal/cpl_vsi.h': ['VSIUnlink'],
+    '@crossbind/extension-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
 };
 export const note = '`GDALWarp` and `GDALTranslate` take their arguments as NULL-terminated string lists that JavaScript builds with `allocPointer` and `cstring`; the block size comes back through two 4-byte out-parameters. The COG driver calls zstd even when it writes Deflate, so zstd has to stay in the link (see the configuration above).';
 export const expected = [

@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasm -a wasm32 -r st -e browser -b release"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "beta",
-        "@crossbind/port-geotiff-wasm": "beta"
+        "@crossbind/extension-geotiff": "beta",
+        "@crossbind/extension-geotiff-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

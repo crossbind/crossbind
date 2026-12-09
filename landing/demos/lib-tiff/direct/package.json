@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "beta",
-        "@crossbind/port-tiff-wasm": "beta"
+        "@crossbind/extension-tiff": "beta",
+        "@crossbind/extension-tiff-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

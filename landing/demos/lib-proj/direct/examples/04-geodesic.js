@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-proj/geodesic.h': [
+    '@crossbind/extension-proj/geodesic.h': [
         'geod_geodesic',
         'geod_init',
         'geod_inverse',

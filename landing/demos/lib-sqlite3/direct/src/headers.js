@@ -32,4 +32,4 @@ export {
     readPointerAt,
     writeBytes,
     writeNumberAt,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';

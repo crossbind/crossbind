@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-gdal/gdal.h': [
+    '@crossbind/extension-gdal/gdal.h': [
         'GDALGetDriverByName',
         'GDALCreate',
         'GDALDataType',
@@ -30,10 +30,10 @@ export const imports = {
         'writeBytes',
         'readCString',
     ],
-    '@crossbind/port-gdal/gdal_frmts.h': ['GDALRegister_GTiff'],
-    '@crossbind/port-gdal/gdal_utils.h': ['GDALInfo'],
-    '@crossbind/port-gdal/cpl_vsi.h': ['VSIFree'],
-    '@crossbind/port-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
+    '@crossbind/extension-gdal/gdal_frmts.h': ['GDALRegister_GTiff'],
+    '@crossbind/extension-gdal/gdal_utils.h': ['GDALInfo'],
+    '@crossbind/extension-gdal/cpl_vsi.h': ['VSIFree'],
+    '@crossbind/extension-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
 };
 export const note = 'JavaScript writes the pixels and the six geotransform numbers into `allocBuffer` memory and reads the transform and the value range back the same way. `GDALSetProjection` takes `EPSG:32635` as text.';
 export const expected = [

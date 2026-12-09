@@ -19,4 +19,4 @@ export {
     writeBytes,
     writeNumberAt,
     writePointerAt,
-} from '@crossbind/port-iconv/iconv.h';
+} from '@crossbind/extension-iconv/iconv.h';

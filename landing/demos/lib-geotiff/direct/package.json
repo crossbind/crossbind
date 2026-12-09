@@ -6,9 +6,9 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-geotiff": "beta",
-        "@crossbind/port-geotiff-wasm": "beta",
-        "@crossbind/port-tiff-wasm": "beta"
+        "@crossbind/extension-geotiff": "beta",
+        "@crossbind/extension-geotiff-wasm": "beta",
+        "@crossbind/extension-tiff-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

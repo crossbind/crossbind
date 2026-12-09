@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-sqlite3/sqlite3.h': [
+    '@crossbind/extension-sqlite3/sqlite3.h': [
         'sqlite3_open',
         'sqlite3_close',
         'sqlite3_exec',

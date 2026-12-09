@@ -1,6 +1,6 @@
 export const imports = {
-    '@crossbind/port-spatialite/spatialite.h': ['spatialite_version', 'spatialite_alloc_connection', 'spatialite_init_ex', 'spatialite_cleanup_ex'],
-    '@crossbind/port-sqlite3/sqlite3.h': [
+    '@crossbind/extension-spatialite/spatialite.h': ['spatialite_version', 'spatialite_alloc_connection', 'spatialite_init_ex', 'spatialite_cleanup_ex'],
+    '@crossbind/extension-sqlite3/sqlite3.h': [
         'sqlite3_open',
         'sqlite3_exec',
         'sqlite3_errmsg',

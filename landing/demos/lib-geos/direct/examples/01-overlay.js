@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-geos/geos_c.h': [
+    '@crossbind/extension-geos/geos_c.h': [
         'GEOSversion',
         'GEOS_init_r',
         'GEOS_finish_r',
