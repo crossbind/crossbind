@@ -309,6 +309,57 @@ export default {
     '{channel} · prerelease': '{channel} · versión preliminar',
     'Published {date}': 'Publicado el {date}',
     'Not published yet': 'Aún no publicado',
+    'Category': 'Categoría',
+    'Published targets': 'Destinos publicados',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'Las compilaciones para navegador, Node.js y edge son WebAssembly con un cargador de JavaScript propio de cada destino; React Native ejecuta bibliotecas nativas de iOS y Android a través de JSI, y Expo necesita una development build.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI es un destino de comandos C/C++ aparte: sin host de JavaScript, sin `initNative()`, con un entorno de ejecución WASI como wasmtime 47+ y todavía sin Rust.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'Una biblioteca precompilada evita compilar el código de upstream; tu propio código, los bindings generados y el enlazado final siguen pasando por la cadena de herramientas de compilación, y `crossbind add` instala su variante de plataforma para cada destino que compilas.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` es configuración de compilación e `initNative(opts)` es configuración de ejecución; espera con await a `initNative()` y, con `useWorker: true`, a cada llamada.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "El multihilo en el navegador (`runtime: 'mt'`) necesita los encabezados COOP/COEP en producción; `useWorker` es una elección independiente que la integración de OPFS de crossbind requiere.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'Instantánea de la documentación del {date}: {brand} {version} (canal {channel}, dist-tag de npm `{tag}`), publicada el {published} ([registro de cambios]({url})); generador de proyectos create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'Instala cada paquete de {brand}, bibliotecas incluidas, con el sufijo `{suffix}`; la etiqueta predeterminada de npm es más antigua.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'Los paquetes se versionan por separado: fija versiones exactas y conserva el lockfile para una configuración reproducible.',
+    'live at {url}': 'en vivo en {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'Cada página de abajo también se sirve como Markdown en su propia dirección más `.md`, y en la dirección misma a un cliente que pide `text/markdown`. [llms-full.txt]({url}) las reúne todas en un archivo.',
+    'API reference': 'Referencia de la API',
+    'The API reference documents are in English.': 'Los documentos de la referencia de la API están en inglés.',
+    Agents: 'Agentes',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        'el punto de entrada de la skill: enrutamiento, encaje con el producto y reglas de seguridad.',
+    'Install the skill: {command}': 'Instala la skill: {command}',
+    'Setup instructions': 'Instrucciones de configuración',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'instala la skill, luego añade {brand} al proyecto del directorio actual y verifica una llamada.',
+    'Release notes for {version}': 'Notas de la versión {version}',
+    'This index in each language': 'Este índice en cada idioma',
+    Optional: 'Opcional',
+    'every page in this index as one Markdown file': 'cada página de este índice en un solo archivo Markdown',
+    Sitemap: 'Mapa del sitio',
+    'source, issues and releases': 'código fuente, issues y versiones',
+    Discussions: 'Discusiones',
+    'MIT license': 'Licencia MIT',
+    'cpp.js 1.x documentation': 'Documentación de cpp.js 1.x',
+    'the frozen documentation of the previous major': 'la documentación congelada de la versión mayor anterior',
+    'Guide: {title}': 'Guía: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'Biblioteca: {title}',
+    'Extension: {title}': 'Extensión: {title}',
+    'Release history': 'Historial de versiones',
+    'Package: {title}': 'Paquete: {title}',
+    '{brand}: complete documentation': '{brand}: documentación completa',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'Este archivo reúne cada página de {site} en orden de lectura: la guía, el tutorial, los documentos de la referencia de la API, las bibliotecas y extensiones, los ejemplos, la configuración con un agente, el historial de versiones y los paquetes. Cada sección empieza con una línea `Page:` que da su dirección, donde el mismo contenido se sirve como Markdown. Usa [llms.txt]({url}) para elegir primero una página; carga este archivo cuando una tarea necesite el panorama completo.',
+    'Essential distinctions': 'Distinciones esenciales',
+    Contents: 'Contenido',
     '{count} packages': '{count} paquetes',
     '{count} packages, {missing} not published yet': '{count} paquetes, {missing} aún sin publicar',
     '{name} on npm': '{name} en npm',

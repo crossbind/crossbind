@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { loadLanguages, translate } from '../src/i18n/index.js';
 import { fenceLanguage, renderBlocks, shiftHeadings } from '../src/llms/markdown.js';
+
+await loadLanguages();
 
 const absolute = (href) => (href.startsWith('/') ? `https://example.test${href}` : href);
 
@@ -147,7 +150,7 @@ test('renders release rows and skips unknown blocks', () => {
     ], absolute);
 
     assert.equal(markdown, [
-        'Beta · prerelease · published 9 September 2026 · [npm](https://npm.test/p) · [GitHub Release](https://gh.test/r)',
+        'Beta · prerelease · Published 9 September 2026 · [npm](https://npm.test/p) · [GitHub Release](https://gh.test/r)',
     ].join('\n'));
 });
 
@@ -176,4 +179,24 @@ test('renders a usage example and, where the page has one, its JavaScript-only v
         renderBlocks([{ type: 'example', example: blocked, direct }], absolute),
         [cpp, '#### JavaScript only', 'Not possible from JavaScript alone: The struct has no fields.'].join('\n\n'),
     );
+});
+
+// A twin in another language: the renderer's own words read as the page says them.
+test("renders a callout's default title, a default, a release and the JavaScript-only heading in the blocks' language", () => {
+    const tr = (text, values) => translate('tr', text, values);
+    assert.equal(renderBlocks([{ type: 'callout', text: 'Düz.' }], absolute, 'tr'), `> **${tr('Note')}:** Düz.`);
+    assert.equal(renderBlocks([{ type: 'callout', tone: 'warn', text: 'Dikkatli.' }], absolute, 'tr'), `> **${tr('Watch out')}:** Dikkatli.`);
+    assert.equal(
+        renderBlocks([{ type: 'entries', items: [{ name: '`x`', text: 'Bir.', default: '`1`' }] }], absolute, 'tr'),
+        `- \`x\`: Bir.\n  ${tr('Default')}: \`1\``,
+    );
+    const release = { channel: 'beta', prerelease: true, publishedAt: '2026-09-09T10:00:00.000Z', npmUrl: 'https://npm.test/p', githubReleaseUrl: 'https://gh.test/r' };
+    assert.equal(
+        renderBlocks([{ type: 'release', release }], absolute, 'tr'),
+        `${tr('{channel} · prerelease', { channel: tr('Beta') })} · ${tr('Published {date}', { date: '9 Eylül 2026' })} · [npm](https://npm.test/p) · [GitHub Release](https://gh.test/r)`,
+    );
+    const blocked = { title: 'X', summary: 'Y.', native: 'x.h', nativeSource: '', usage: '', expected: [], direct: { impossible: 'Alanı yok.' } };
+    const markdown = renderBlocks([{ type: 'example', example: blocked, direct: {} }], absolute, 'tr');
+    assert.ok(markdown.endsWith(`#### ${tr('JavaScript only')}\n\n${tr('Not possible from JavaScript alone')}: Alanı yok.`), markdown);
+    assert.notEqual(tr('Note'), 'Note');
 });

@@ -1,4 +1,5 @@
 import { CHANNEL_LABEL, formatPublishedAt } from '../changelog/format.js';
+import { DEFAULT_LANGUAGE, translate } from '../i18n/index.js';
 
 // The pages' inline syntax (`code`, **bold**, [label](href)) is already Markdown; only link targets
 // are rewritten, through the resolver the caller passes in.
@@ -46,10 +47,10 @@ function table({ head, rows }, resolveLink) {
     return [line(head), `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(line)].join('\n');
 }
 
-function entries({ items }, resolveLink) {
+function entries({ items }, resolveLink, lang) {
     return items.map(({ name, type, text, default: fallback }) => [
         `- ${links(name, resolveLink)}${type ? ` (\`${type}\`)` : ''}: ${links(text, resolveLink)}`,
-        ...(fallback ? [`  Default: ${links(fallback, resolveLink)}`] : []),
+        ...(fallback ? [`  ${translate(lang, 'Default')}: ${links(fallback, resolveLink)}`] : []),
     ].join('\n')).join('\n');
 }
 
@@ -57,31 +58,35 @@ const list = (items, ordered, resolveLink) => items
     .map((item, i) => `${ordered ? `${i + 1}.` : '-'} ${links(item, resolveLink)}`)
     .join('\n');
 
-function callout({ tone, title, text }, resolveLink) {
-    const label = title || (tone === 'warn' ? 'Watch out' : 'Note');
+function callout({ tone, title, text }, resolveLink, lang) {
+    const label = title || translate(lang, tone === 'warn' ? 'Watch out' : 'Note');
     return `> **${label}:** ${links(text, resolveLink)}`;
 }
 
-function release({ channel, prerelease, publishedAt, npmUrl, githubReleaseUrl }) {
-    const label = `${CHANNEL_LABEL[channel] ?? channel}${prerelease ? ' · prerelease' : ''}`;
-    return `${label} · published ${formatPublishedAt(publishedAt)} · [npm](${npmUrl}) · [GitHub Release](${githubReleaseUrl})`;
+// As the page's ReleaseMeta says it, in the twin's language.
+function release({ channel, prerelease, publishedAt, npmUrl, githubReleaseUrl }, lang) {
+    const name = CHANNEL_LABEL[channel] ? translate(lang, CHANNEL_LABEL[channel]) : channel;
+    const label = prerelease ? translate(lang, '{channel} · prerelease', { channel: name }) : name;
+    const published = translate(lang, 'Published {date}', { date: formatPublishedAt(publishedAt, lang) });
+    return `${label} · ${published} · [npm](${npmUrl}) · [GitHub Release](${githubReleaseUrl})`;
 }
 
 // The same example against the library's own headers with no C++, or why that cannot work.
-function directExample(item, resolveLink) {
-    if (item.direct.impossible) return ['#### JavaScript only', `Not possible from JavaScript alone: ${links(item.direct.impossible, resolveLink)}`];
-    return ['#### JavaScript only', links(item.direct.note, resolveLink), fence(item.direct.usage, 'main.js'), fence(item.direct.expected.join('\n'), 'output')];
+function directExample(item, resolveLink, lang) {
+    const heading = `#### ${translate(lang, 'JavaScript only')}`;
+    if (item.direct.impossible) return [heading, `${translate(lang, 'Not possible from JavaScript alone')}: ${links(item.direct.impossible, resolveLink)}`];
+    return [heading, links(item.direct.note, resolveLink), fence(item.direct.usage, 'main.js'), fence(item.direct.expected.join('\n'), 'output')];
 }
 
 // A usage example: what it shows, the header, the JavaScript and the lines it prints when it runs.
-function example({ example: item, direct }, resolveLink) {
+function example({ example: item, direct }, resolveLink, lang) {
     return [
         `### ${item.title}`,
         links(item.summary, resolveLink),
         fence(item.nativeSource, `src/native/${item.native}`),
         fence(item.usage, 'main.js'),
         fence(item.expected.join('\n'), 'output'),
-        ...(direct && item.direct ? directExample(item, resolveLink) : []),
+        ...(direct && item.direct ? directExample(item, resolveLink, lang) : []),
     ].join('\n\n');
 }
 
@@ -95,12 +100,12 @@ const RENDERERS = {
     callout,
     table,
     entries,
-    release: (block) => release(block.release),
+    release: (block, resolveLink, lang) => release(block.release, lang),
     example,
     // Markdown has no tabs: each panel becomes a heading of its own.
-    tabs: (block, resolveLink) => block.tabs.map((tab) => `#### ${tab.label}\n\n${renderBlocks(tab.blocks, resolveLink)}`).join('\n\n'),
+    tabs: (block, resolveLink, lang) => block.tabs.map((tab) => `#### ${tab.label}\n\n${renderBlocks(tab.blocks, resolveLink, lang)}`).join('\n\n'),
     // Nor anything folded: a closed section is written out under its heading.
-    details: (block, resolveLink) => `### ${block.summary}\n\n${renderBlocks(block.blocks, resolveLink)}`,
+    details: (block, resolveLink, lang) => `### ${block.summary}\n\n${renderBlocks(block.blocks, resolveLink, lang)}`,
 };
 
 // llms-full.txt is one document: a page's H1 becomes a prefixed H2 and every heading under it
@@ -119,9 +124,11 @@ export function shiftHeadings(markdown, title) {
     }).join('\n');
 }
 
-export function renderBlocks(blocks, resolveLink = (href) => href) {
+// `lang` is the language the blocks are in: the renderer's own words (a callout's default title, a release's line)
+// read in it.
+export function renderBlocks(blocks, resolveLink = (href) => href, lang = DEFAULT_LANGUAGE) {
     return blocks
-        .map((block) => RENDERERS[block.type]?.(block, resolveLink) ?? '')
+        .map((block) => RENDERERS[block.type]?.(block, resolveLink, lang) ?? '')
         .filter(Boolean)
         .join('\n\n');
 }

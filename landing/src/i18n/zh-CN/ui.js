@@ -296,6 +296,56 @@ export default {
     '{channel} · prerelease': '{channel} · 预发布版本',
     'Published {date}': '发布于 {date}',
     'Not published yet': '尚未发布',
+    'Category': '类别',
+    'Published targets': '已发布的目标',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        '浏览器、Node.js 和 edge 的构建是 WebAssembly，附带针对目标的 JavaScript 加载器；React Native 通过 JSI 运行 iOS 和 Android 原生库，Expo 需要 development build。',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI 是独立的 C/C++ 命令目标：没有 JavaScript 宿主，没有 `initNative()`，需要 wasmtime 47+ 等 WASI 运行环境，也还不支持 Rust。',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        '预编译库省去了编译上游代码的步骤；你自己的代码、生成的绑定和最终链接仍要经过构建工具链，并且 `crossbind add` 会为你构建的每个目标安装它的平台变体。',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` 是构建时配置，`initNative(opts)` 是运行时配置；用 await 等待 `initNative()`，开启 `useWorker: true` 时要 await 每次调用。',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "浏览器多线程（`runtime: 'mt'`）在生产环境需要 COOP/COEP 标头；`useWorker` 是独立的选择，crossbind 的 OPFS 集成需要它。",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        '文档快照日期 {date}：{brand} {version}（{channel} 渠道，npm dist-tag `{tag}`），发布于 {published}（[更新日志]({url})）；项目生成器 create-crossbind {scaffolder}。',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        '所有 {brand} 包（包括库）都要带 `{suffix}` 后缀安装；npm 的默认标签指向更旧的版本。',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        '各包独立发版：固定确切版本并保留 lockfile，以便安装可以复现。',
+    'live at {url}': '在线演示：{url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        '下面每个页面也以 Markdown 形式提供：地址加 `.md`，或者在原地址上提供给请求 `text/markdown` 的客户端。[llms-full.txt]({url}) 把它们合并成一个文件。',
+    'API reference': 'API 参考',
+    'The API reference documents are in English.': 'API 参考文档为英文。',
+    Agents: '智能体',
+    "the skill's entry point: routing, product-fit and safety rules.": 'skill 的入口：路由、产品适配与安全规则。',
+    'Install the skill: {command}': '安装 skill：{command}',
+    'Setup instructions': '设置说明',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        '安装 skill，然后把 {brand} 添加到当前目录中的项目，并验证一次调用。',
+    'Release notes for {version}': '{version} 发布说明',
+    'This index in each language': '此索引的各语言版本',
+    Optional: '可选',
+    'every page in this index as one Markdown file': '将此索引中的所有页面合并为一个 Markdown 文件',
+    Sitemap: '站点地图',
+    'source, issues and releases': '源代码、issue 和发布',
+    Discussions: '讨论',
+    'MIT license': 'MIT 许可证',
+    'cpp.js 1.x documentation': 'cpp.js 1.x 文档',
+    'the frozen documentation of the previous major': '上一个主版本的冻结文档',
+    'Guide: {title}': '指南：{title}',
+    'API: {title}': 'API：{title}',
+    'Library: {title}': '库：{title}',
+    'Extension: {title}': '扩展：{title}',
+    'Release history': '发布历史',
+    'Package: {title}': '包：{title}',
+    '{brand}: complete documentation': '{brand}：完整文档',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        '此文件按阅读顺序汇集 {site} 的所有页面：指南、教程、API 参考文档、库和扩展、示例、用智能体设置、发布历史和包。每一节都以一行 `Page:` 开头，给出它的地址，同样的内容在该地址以 Markdown 形式提供。先用 [llms.txt]({url}) 选择页面；当任务需要全貌时再加载此文件。',
+    'Essential distinctions': '关键区别',
+    Contents: '目录',
     '{count} packages': '{count} 个包',
     '{count} packages, {missing} not published yet': '{count} 个包，{missing} 个尚未发布',
     '{name} on npm': 'npm 上的 {name}',

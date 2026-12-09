@@ -16,7 +16,7 @@ import {
     DEFAULT_LANGUAGE, LANGUAGES, loadLanguages, translatedRoutes,
 } from './src/i18n/index.js';
 import { agentSkillFiles } from './src/agent-skills.js';
-import { markdownPages, renderLlmsFull, renderLlmsIndex } from './src/llms/index.js';
+import { llmsFiles, markdownPages } from './src/llms/index.js';
 import { RELEASE } from './src/release.js';
 import { renderSecurityTxt, SECURITY_TXT_PATH, signSecurityTxt } from './src/security-txt.js';
 import { SITE_ROUTES } from './src/site-pages.js';
@@ -110,23 +110,24 @@ function releaseSnapshot() {
     };
 }
 
-// /llms.txt, /llms-full.txt and a Markdown twin of every page (its path plus .md; the reference
-// documents under /api/) are real files next to the HTML, generated from the same snapshot,
-// catalog and page list, so an agent fetching them never gets the HTML fallback.
-function llmsFiles() {
+// /llms.txt, /llms-full.txt, each language's own (/tr/llms.txt) and a Markdown twin of every page in
+// each of its languages (its path plus .md; the reference documents under /api/) are real files next
+// to the HTML, generated from the same snapshot, catalog and page list, so an agent fetching them never
+// gets the HTML fallback. functions/_middleware.js serves a page's twin at the page's address to a
+// client asking for Markdown.
+function agentFiles() {
     return {
         name: 'llms-files',
         apply: 'build',
         applyToEnvironment: onClient,
-        closeBundle() {
+        async closeBundle() {
+            await loadLanguages();
             const dist = resolve(import.meta.dirname, 'dist');
-            for (const { path, markdown } of markdownPages()) {
+            for (const { path, markdown } of [...markdownPages(), ...llmsFiles()]) {
                 const file = resolve(dist, `.${path}`);
                 mkdirSync(dirname(file), { recursive: true });
                 writeFileSync(file, markdown);
             }
-            writeFileSync(resolve(dist, 'llms.txt'), renderLlmsIndex());
-            writeFileSync(resolve(dist, 'llms-full.txt'), renderLlmsFull());
         },
     };
 }
@@ -214,7 +215,7 @@ export default defineConfig(({ isPreview }) => {
         });
     }
     return {
-        plugins: [preact(), sitemap(), releaseSnapshot(), llmsFiles(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage()],
+        plugins: [preact(), sitemap(), releaseSnapshot(), agentFiles(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage()],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },
         build: { outDir: 'dist' },

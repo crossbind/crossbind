@@ -1,10 +1,14 @@
+import { formatPublishedAt } from '../changelog/format.js';
 import { CHANGELOG_PAGE } from '../changelog/page.js';
 import { changelogHref } from '../changelog/route.js';
 import {
-    AGENT_PROMPT, AGENT_PROMPT_PATH, BRAND, DISCUSSIONS_URL, REPO_URL, SITE, SKILL_COMMAND, V1_DOCS_URL,
+    AGENT_PROMPT, AGENT_PROMPT_PATH, BRAND, DISCUSSIONS_URL, REPO_URL, SITE, SITE_DESCRIPTION, SKILL_COMMAND, V1_DOCS_URL,
 } from '../data.js';
 import { DEMOS } from '../demos.js';
 import { GUIDE_SECTIONS } from '../guide/nav.js';
+import {
+    DEFAULT_LANGUAGE, isTranslated, LANGUAGES, localizePath, msg, pathIn, sectionLabel, translate,
+} from '../i18n/index.js';
 import AGENT_PAGE from '../pages/agent.js';
 import EXAMPLES_PAGE, { TEMPLATE_GROUPS } from '../pages/examples.js';
 import EXTENSIONS_PAGE, { EXTENSION_PAGES } from '../pages/extensions.js';
@@ -14,9 +18,19 @@ import { TUTORIAL_PAGES } from '../pages/tutorial.js';
 import { PORT_PAGES } from '../ports/pages.js';
 import { RELEASE } from '../release.js';
 import { API_DOCS_BASE, readApiDocs } from './apiDocs.js';
-import { overviewDocument, siteDocuments, twinPath, twinUrl } from './documents.js';
+import {
+    pageDocument, resolveLink, siteDocuments, translatedDocuments, twinPath, twinUrl,
+} from './documents.js';
 import { shiftHeadings } from './markdown.js';
-import { ESSENTIALS, releaseLine, SUMMARY } from './overview.js';
+
+// The facts an agent gets wrong most often, kept in front of both llms files.
+const ESSENTIALS = [
+    msg('Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.'),
+    msg('WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.'),
+    msg('A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.'),
+    msg('`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.'),
+    msg("Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires."),
+];
 
 const API_DOC_TITLES = {
     'init.md': 'Runtime initialization',
@@ -57,78 +71,111 @@ const REFERENCE_DOCUMENTS = [
 ];
 
 const SKILL_URL = `${REPO_URL}/blob/main/agents/skills/crossbind/SKILL.md`;
-const FULL_URL = `${SITE}/llms-full.txt`;
-
-const entry = (page) => `- [${page.title}](${twinUrl(page.path)}): ${page.description}`;
 const apiDocUrl = (file) => `${SITE}${API_DOCS_BASE}/${file}`;
+// A language's own copy of a site-wide file: /llms.txt, /tr/llms.txt.
+const filePath = (lang, file) => `${lang === DEFAULT_LANGUAGE ? '' : `/${lang}`}/${file}`;
+// The language a page is read in: the asked one where the page is translated into it, else English.
+const shownIn = (lang, page) => (isTranslated(lang, page.href) ? lang : DEFAULT_LANGUAGE);
 
-const exampleEntries = () => TEMPLATE_GROUPS.flatMap((group) => group.templates.map((template) => {
+function releaseLine(lang) {
+    const scaffolder = RELEASE.companions['create-crossbind'];
+    return [
+        translate(lang, 'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.', {
+            date: formatPublishedAt(RELEASE.resolvedAt, lang),
+            brand: BRAND,
+            version: RELEASE.version,
+            channel: RELEASE.channel,
+            tag: RELEASE.distTag,
+            published: formatPublishedAt(RELEASE.publishedAt, lang),
+            url: resolveLink(localizePath(lang, changelogHref(RELEASE.version))),
+            scaffolder: scaffolder.version,
+        }),
+        ...(RELEASE.distTagSuffix
+            ? [translate(lang, 'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.', { brand: BRAND, suffix: RELEASE.distTagSuffix })]
+            : []),
+        translate(lang, 'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.'),
+    ].join(' ');
+}
+
+// A page's line: its title and description in the language, linking its twin there.
+function entry(source, lang) {
+    const doc = pageDocument(source, shownIn(lang, source));
+    return `- [${doc.title}](${doc.url}): ${doc.description}`;
+}
+
+const exampleEntries = (lang) => TEMPLATE_GROUPS.flatMap((group) => group.templates.map((template) => {
     const demo = DEMOS.get(template.key);
-    return `- [${template.title}](${template.source}): \`${template.command}\`${demo ? `; live at ${SITE}${demo.href}` : ''}`;
+    const live = demo ? `; ${translate(lang, 'live at {url}', { url: `${SITE}${localizePath(lang, demo.href)}` })}` : '';
+    return `- [${translate(lang, template.title)}](${template.source}): \`${template.command}\`${live}`;
 }));
 
-// /llms.txt: the index. A title, a one-line summary, the facts an agent needs before it reads
-// anything else, then one link per page with the page's own description.
-export function renderLlmsIndex() {
+// /llms.txt, and /tr/llms.txt in each other language: the index. A title, the home page's summary, the facts an agent
+// needs before it reads anything else, then one link per page with the page's own description. A home page's Markdown
+// twin is its language's index.
+export function renderLlmsIndex(lang = DEFAULT_LANGUAGE) {
+    const t = (text, values) => translate(lang, text, values);
+    const fullUrl = `${SITE}${filePath(lang, 'llms-full.txt')}`;
+    const entries = (pages) => pages.map((page) => entry(page, lang));
     return [
         `# ${BRAND}`,
         '',
-        `> ${SUMMARY}`,
+        `> ${t(SITE_DESCRIPTION)}`,
         '',
-        releaseLine(),
+        releaseLine(lang),
         '',
-        `Every page below is also served as Markdown at its own path plus \`.md\`, and [llms-full.txt](${FULL_URL}) `
-            + `is all of them in one file. The home page is [index.md](${twinUrl('/')}).`,
+        t('Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.', { url: fullUrl }),
         '',
-        ...ESSENTIALS.map((item) => `- ${item}`),
+        ...ESSENTIALS.map((item) => `- ${t(item)}`),
         '',
-        '## Guide',
-        ...GUIDE_SECTIONS.flatMap((section) => ['', `### ${section.label}`, '', ...section.pages.map(entry)]),
+        `## ${t('Guide')}`,
+        ...GUIDE_SECTIONS.flatMap((section) => ['', `### ${sectionLabel(lang, section.label)}`, '', ...entries(section.pages)]),
         '',
-        '## Tutorial',
+        `## ${t('Tutorial')}`,
         '',
-        ...TUTORIAL_PAGES.map(entry),
+        ...entries(TUTORIAL_PAGES),
         '',
-        '## API reference',
+        `## ${t('API reference')}`,
         '',
+        ...(lang === DEFAULT_LANGUAGE ? [] : [t('The API reference documents are in English.'), '']),
         ...REFERENCE_DOCUMENTS.map(([file, summary]) => `- [${file}](${apiDocUrl(file)}): ${summary}`),
         '',
-        '## Extensions',
+        `## ${t('Extensions')}`,
         '',
-        entry(EXTENSIONS_PAGE),
-        ...PORT_PAGES.map(entry),
-        ...EXTENSION_PAGES.map(entry),
+        ...entries([EXTENSIONS_PAGE, ...PORT_PAGES, ...EXTENSION_PAGES]),
         '',
-        '## Examples',
+        `## ${t('Examples')}`,
         '',
-        entry(EXAMPLES_PAGE),
-        ...exampleEntries(),
+        ...entries([EXAMPLES_PAGE]),
+        ...exampleEntries(lang),
         '',
-        '## Agents',
+        `## ${t('Agents')}`,
         '',
-        entry(AGENT_PAGE),
-        `- [SKILL.md](${SKILL_URL}): the skill's entry point: routing, product-fit and safety rules.`,
-        `- Install the skill: \`${SKILL_COMMAND}\``,
-        `- [Setup instructions](${SITE}${AGENT_PROMPT_PATH}): install the skill, then add ${BRAND} to the project in the current directory and verify one call.`,
+        ...entries([AGENT_PAGE]),
+        `- [SKILL.md](${SKILL_URL}): ${t("the skill's entry point: routing, product-fit and safety rules.")}`,
+        `- ${t('Install the skill: {command}', { command: `\`${SKILL_COMMAND}\`` })}`,
+        `- [${t('Setup instructions')}](${SITE}${AGENT_PROMPT_PATH}): ${t('install the skill, then add {brand} to the project in the current directory and verify one call.', { brand: BRAND })}`,
         '',
-        '## Changelog',
+        `## ${t('Changelog')}`,
         '',
-        entry(CHANGELOG_PAGE),
-        `- [Release notes for ${RELEASE.version}](${SITE}${changelogHref(RELEASE.version)})`,
+        ...entries([CHANGELOG_PAGE]),
+        `- [${t('Release notes for {version}', { version: RELEASE.version })}](${resolveLink(localizePath(lang, changelogHref(RELEASE.version)))})`,
         '',
-        '## Packages',
+        `## ${t('Packages')}`,
         '',
-        entry(PACKAGES_PAGE),
-        ...PACKAGE_PAGES.map(entry),
+        ...entries([PACKAGES_PAGE, ...PACKAGE_PAGES]),
         '',
-        '## Optional',
+        `## ${t('This index in each language')}`,
         '',
-        `- [llms-full.txt](${FULL_URL}): every page in this index as one Markdown file`,
-        `- [Sitemap](${SITE}/sitemap.xml)`,
-        `- [GitHub](${REPO_URL}): source, issues and releases`,
-        `- [Discussions](${DISCUSSIONS_URL})`,
-        `- [MIT license](${twinUrl(LICENSE_PAGE.path)})`,
-        `- [cpp.js 1.x documentation](${V1_DOCS_URL}): the frozen documentation of the previous major`,
+        ...LANGUAGES.map(({ code, name }) => `- [${name}](${SITE}${filePath(code, 'llms.txt')})`),
+        '',
+        `## ${t('Optional')}`,
+        '',
+        `- [llms-full.txt](${fullUrl}): ${t('every page in this index as one Markdown file')}`,
+        `- [${t('Sitemap')}](${SITE}/sitemap.xml)`,
+        `- [GitHub](${REPO_URL}): ${t('source, issues and releases')}`,
+        `- [${t('Discussions')}](${DISCUSSIONS_URL})`,
+        `- [${t('MIT license')}](${twinUrl(pathIn(shownIn(lang, LICENSE_PAGE), LICENSE_PAGE.path))})`,
+        `- [${t('cpp.js 1.x documentation')}](${V1_DOCS_URL}): ${t('the frozen documentation of the previous major')}`,
         '',
     ].join('\n');
 }
@@ -142,46 +189,49 @@ function withPageLine({ url, markdown }) {
     return { url, markdown: `${heading}\n\nPage: ${url}\n${rest.join('\n')}` };
 }
 
-// /llms-full.txt: every document in reading order, separated by rules, with a table of contents.
-export function renderLlmsFull() {
-    const docs = new Map(siteDocuments().map((doc) => [doc.path, doc]));
+// /llms-full.txt, and /tr/llms-full.txt in each other language: every document in reading order, separated by rules,
+// with a table of contents. The reference documents are docs/api's, in English.
+export function renderLlmsFull(lang = DEFAULT_LANGUAGE) {
+    const t = (text, values) => translate(lang, text, values);
     const apiDocs = new Map(readApiDocs().map((doc) => [doc.file, doc]));
-    const page = (item, title) => section(docs.get(twinPath(item.path)), title);
+    const docOf = (item) => pageDocument(item, shownIn(lang, item));
+    const named = (item, title) => section(docOf(item), title);
+    const prefixed = (item, template) => {
+        const doc = docOf(item);
+        return section(doc, t(template, { title: doc.title }));
+    };
 
     const sections = [
-        section(overviewDocument(), 'Project overview'),
-        ...GUIDE_SECTIONS.flatMap((group) => group.pages).map((item) => page(item, `Guide: ${item.title}`)),
-        ...TUTORIAL_PAGES.map((item) => page(item, `Tutorial: ${item.title}`)),
+        ...GUIDE_SECTIONS.flatMap((group) => group.pages).map((item) => prefixed(item, msg('Guide: {title}'))),
+        ...TUTORIAL_PAGES.map((item) => prefixed(item, msg('Tutorial: {title}'))),
         ...REFERENCE_DOCUMENTS.flatMap(([file]) => (apiDocs.has(file)
-            ? [section(withPageLine(apiDocs.get(file)), `API: ${API_DOC_TITLES[file] ?? file}`)]
+            ? [section(withPageLine(apiDocs.get(file)), t('API: {title}', { title: API_DOC_TITLES[file] ?? file }))]
             : [])),
-        page(EXTENSIONS_PAGE, 'Extensions'),
-        ...PORT_PAGES.map((item) => page(item, `Library: ${item.title}`)),
-        ...EXTENSION_PAGES.map((item) => page(item, `Extension: ${item.title}`)),
-        page(EXAMPLES_PAGE, 'Examples'),
-        page(AGENT_PAGE, 'Coding agents'),
-        page(CHANGELOG_PAGE, 'Release history'),
-        page(PACKAGES_PAGE, 'Packages'),
-        ...PACKAGE_PAGES.map((item) => page(item, `Package: ${item.title}`)),
+        named(EXTENSIONS_PAGE, t('Extensions')),
+        ...PORT_PAGES.map((item) => prefixed(item, msg('Library: {title}'))),
+        ...EXTENSION_PAGES.map((item) => prefixed(item, msg('Extension: {title}'))),
+        named(EXAMPLES_PAGE, t('Examples')),
+        named(AGENT_PAGE, t('Coding agents')),
+        named(CHANGELOG_PAGE, t('Release history')),
+        named(PACKAGES_PAGE, t('Packages')),
+        ...PACKAGE_PAGES.map((item) => prefixed(item, msg('Package: {title}'))),
     ];
 
     const header = [
-        `# ${BRAND}: complete documentation`,
+        `# ${t('{brand}: complete documentation', { brand: BRAND })}`,
         '',
-        `> ${SUMMARY}`,
+        `> ${t(SITE_DESCRIPTION)}`,
         '',
-        releaseLine(),
+        releaseLine(lang),
         '',
-        `This file combines the ${sections.length} pages of ${SITE} in reading order: the overview, the guide, the API reference `
-            + 'documents, the library catalog, the integrations, the examples, agent setup and the release history. Each section '
-            + 'starts with a `Page:` line naming its canonical URL, where the same content is served as Markdown. Use '
-            + `[llms.txt](${SITE}/llms.txt) to pick a page first; load this file when a task needs the whole picture.`,
+        t('This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.', { site: SITE, url: `${SITE}${filePath(lang, 'llms.txt')}` }),
+        ...(lang === DEFAULT_LANGUAGE ? [] : ['', t('The API reference documents are in English.')]),
         '',
-        '## Essential distinctions',
+        `## ${t('Essential distinctions')}`,
         '',
-        ...ESSENTIALS.map((item) => `- ${item}`),
+        ...ESSENTIALS.map((item) => `- ${t(item)}`),
         '',
-        '## Contents',
+        `## ${t('Contents')}`,
         '',
         ...sections.map((doc) => `- [${doc.title}](${doc.url})`),
     ].join('\n');
@@ -189,11 +239,19 @@ export function renderLlmsFull() {
     return `${[header, ...sections.map((doc) => doc.markdown)].join('\n\n---\n\n')}\n`;
 }
 
-// Every Markdown file the build writes next to the HTML pages, as dist-relative paths.
+// The index and the whole documentation in one file, in every language. Awaits loadLanguages().
+export const llmsFiles = () => LANGUAGES.flatMap(({ code }) => [
+    { path: filePath(code, 'llms.txt'), markdown: renderLlmsIndex(code) },
+    { path: filePath(code, 'llms-full.txt'), markdown: renderLlmsFull(code) },
+]);
+
+// Every Markdown twin the build writes next to the HTML pages, as dist-relative paths, in every language, a home
+// page's its language's index: awaits loadLanguages().
 export function markdownPages() {
     return [
-        overviewDocument(),
+        ...LANGUAGES.map(({ code }) => ({ path: twinPath(pathIn(code, '/')), markdown: renderLlmsIndex(code) })),
         ...siteDocuments(),
+        ...translatedDocuments(),
         ...readApiDocs(),
         // What the home page's one line sends an agent to.
         { path: AGENT_PROMPT_PATH, markdown: AGENT_PROMPT },

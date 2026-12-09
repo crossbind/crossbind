@@ -310,6 +310,57 @@ export default {
     '{channel} · prerelease': '{channel} · إصدار تمهيدي',
     'Published {date}': 'نُشر في {date}',
     'Not published yet': 'لم يُنشر بعد',
+    'Category': 'الفئة',
+    'Published targets': 'الأهداف المنشورة',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'عمليات البناء للمتصفح و Node.js و edge هي WebAssembly مع أداة تحميل JavaScript خاصة بكل هدف؛ ويشغّل React Native مكتبات iOS و Android الأصلية عبر JSI، ويحتاج Expo إلى development build.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI هدف مستقل لأوامر C/C++: بلا مضيف JavaScript، وبلا `initNative()`، ويتطلب بيئة تشغيل WASI مثل wasmtime 47+، ولا يدعم Rust بعد.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'المكتبة المبنية مسبقًا تُغني عن تصريف شيفرة المشروع الأصلي؛ أما شيفرتك وطبقات الربط المولَّدة والربط النهائي فتمرّ كلها عبر سلسلة أدوات البناء، ويثبّت `crossbind add` نسخة المنصة الخاصة بها لكل هدف تبنيه.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` إعداد وقت البناء و `initNative(opts)` إعداد وقت التشغيل؛ انتظر `initNative()` باستخدام await، ومع `useWorker: true` انتظر كل استدعاء.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "تعدد سلاسل التنفيذ في المتصفح (`runtime: 'mt'`) يتطلب ترويسات COOP و COEP في بيئة الإنتاج؛ و `useWorker` خيار مستقل يتطلبه تكامل OPFS في crossbind.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'لقطة التوثيق بتاريخ {date}: {brand} {version} (قناة {channel}، وسم npm `{tag}`)، نُشر في {published} ([سجل التغييرات]({url}))؛ مولّد المشاريع create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'ثبّت كل حزمة من {brand}، ومنها المكتبات، باللاحقة `{suffix}`؛ فالوسم الافتراضي في npm أقدم.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'لكل حزمة إصداراتها المستقلة: ثبّت إصدارات محددة واحتفظ بملف القفل (lockfile) لإعداد يمكن إعادة إنتاجه.',
+    'live at {url}': 'تعمل مباشرة على {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'كل صفحة أدناه متاحة أيضًا بصيغة Markdown على عنوانها مضافًا إليه `.md`، وعلى العنوان نفسه للعميل الذي يطلب `text/markdown`. ويجمعها [llms-full.txt]({url}) كلها في ملف واحد.',
+    'API reference': 'مرجع API',
+    'The API reference documents are in English.': 'وثائق مرجع API باللغة الإنجليزية.',
+    Agents: 'الوكلاء',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        'نقطة دخول المهارة: التوجيه وملاءمة المنتج وقواعد الأمان.',
+    'Install the skill: {command}': 'ثبّت المهارة: {command}',
+    'Setup instructions': 'تعليمات الإعداد',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'ثبّت المهارة، ثم أضف {brand} إلى المشروع في المجلد الحالي وتحقق من استدعاء واحد.',
+    'Release notes for {version}': 'ملاحظات الإصدار {version}',
+    'This index in each language': 'هذا الفهرس بكل لغة',
+    Optional: 'اختياري',
+    'every page in this index as one Markdown file': 'كل صفحات هذا الفهرس في ملف Markdown واحد',
+    Sitemap: 'خريطة الموقع',
+    'source, issues and releases': 'الشيفرة المصدرية والمشكلات والإصدارات',
+    Discussions: 'النقاشات',
+    'MIT license': 'ترخيص MIT',
+    'cpp.js 1.x documentation': 'توثيق cpp.js 1.x',
+    'the frozen documentation of the previous major': 'التوثيق المجمَّد للإصدار الرئيسي السابق',
+    'Guide: {title}': 'الدليل: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'المكتبة: {title}',
+    'Extension: {title}': 'الملحق: {title}',
+    'Release history': 'سجل الإصدارات',
+    'Package: {title}': 'الحزمة: {title}',
+    '{brand}: complete documentation': '{brand}: التوثيق الكامل',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'يجمع هذا الملف كل صفحات {site} بترتيب القراءة: الدليل، والبرنامج التعليمي، ووثائق مرجع API، والمكتبات والملحقات، والأمثلة، وإعداد الوكيل، وسجل الإصدارات، والحزم. يبدأ كل قسم بسطر `Page:` يذكر عنوانه، حيث يُقدَّم المحتوى نفسه بصيغة Markdown. استخدم [llms.txt]({url}) لاختيار صفحة أولًا، وحمّل هذا الملف حين تحتاج مهمة إلى الصورة كاملة.',
+    'Essential distinctions': 'فروق أساسية',
+    Contents: 'المحتويات',
     '{count} packages': 'عدد الحزم: {count}',
     '{count} packages, {missing} not published yet': 'عدد الحزم: {count}، لم يُنشر منها {missing} بعد',
     '{name} on npm': '{name} على npm',

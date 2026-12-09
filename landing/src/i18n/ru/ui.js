@@ -313,6 +313,57 @@ export default {
     '{channel} · prerelease': '{channel} · предварительная версия',
     'Published {date}': 'Опубликовано {date}',
     'Not published yet': 'Ещё не опубликовано',
+    'Category': 'Категория',
+    'Published targets': 'Опубликованные цели',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'Сборки для браузера, Node.js и edge — это WebAssembly с загрузчиком JavaScript для конкретной цели; React Native запускает нативные библиотеки iOS и Android через JSI, а Expo требует development build.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI — отдельная цель для команд на C/C++: без хоста JavaScript, без `initNative()`, с обязательной средой выполнения WASI, например wasmtime 47+, и пока без Rust.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'Готовая библиотека избавляет от компиляции кода оригинального проекта; ваш собственный код, сгенерированные биндинги и финальная компоновка всё равно проходят через тулчейн сборки, а `crossbind add` устанавливает её вариант платформы для каждой цели, которую вы собираете.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` — конфигурация времени сборки, а `initNative(opts)` — конфигурация времени выполнения; дожидайтесь `initNative()` через await, а с `useWorker: true` — каждого вызова.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "Многопоточность в браузере (`runtime: 'mt'`) требует заголовков COOP/COEP в продакшене; `useWorker` — независимый выбор, которого требует интеграция OPFS в crossbind.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'Снимок документации на {date}: {brand} {version} (канал {channel}, dist-tag npm `{tag}`), опубликовано {published} ([список изменений]({url})); генератор проектов create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'Устанавливайте каждый пакет {brand}, включая библиотеки, с суффиксом `{suffix}`; тег npm по умолчанию указывает на более старую версию.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'Пакеты версионируются независимо: закрепляйте точные версии и сохраняйте lock-файл, чтобы установку можно было воспроизвести.',
+    'live at {url}': 'работает на {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'Каждая страница ниже также доступна в Markdown по своему адресу с добавлением `.md`, а по самому адресу — для клиента, который запрашивает `text/markdown`. [llms-full.txt]({url}) собирает их все в одном файле.',
+    'API reference': 'Справочник API',
+    'The API reference documents are in English.': 'Документы справочника API — на английском языке.',
+    Agents: 'Агенты',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        'точка входа навыка: маршрутизация, соответствие продукту и правила безопасности.',
+    'Install the skill: {command}': 'Установите навык: {command}',
+    'Setup instructions': 'Инструкции по настройке',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'установите навык, затем добавьте {brand} в проект в текущей папке и проверьте один вызов.',
+    'Release notes for {version}': 'Примечания к выпуску {version}',
+    'This index in each language': 'Этот указатель на каждом языке',
+    Optional: 'Дополнительно',
+    'every page in this index as one Markdown file': 'все страницы этого указателя в одном файле Markdown',
+    Sitemap: 'Карта сайта',
+    'source, issues and releases': 'исходный код, задачи и выпуски',
+    Discussions: 'Обсуждения',
+    'MIT license': 'Лицензия MIT',
+    'cpp.js 1.x documentation': 'Документация cpp.js 1.x',
+    'the frozen documentation of the previous major': 'замороженная документация предыдущей основной версии',
+    'Guide: {title}': 'Руководство: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'Библиотека: {title}',
+    'Extension: {title}': 'Расширение: {title}',
+    'Release history': 'История выпусков',
+    'Package: {title}': 'Пакет: {title}',
+    '{brand}: complete documentation': '{brand}: полная документация',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'Этот файл объединяет все страницы {site} в порядке чтения: руководство, учебник, документы справочника API, библиотеки и расширения, примеры, настройку агента, историю выпусков и пакеты. Каждый раздел начинается со строки `Page:` с его адресом, по которому то же содержимое доступно в Markdown. Сначала выберите страницу по [llms.txt]({url}); загружайте этот файл, когда задаче нужна полная картина.',
+    'Essential distinctions': 'Ключевые различия',
+    Contents: 'Содержание',
     '{count} packages': 'Пакетов: {count}',
     '{count} packages, {missing} not published yet': 'Пакетов: {count}, ещё не опубликовано: {missing}',
     '{name} on npm': '{name} в npm',
