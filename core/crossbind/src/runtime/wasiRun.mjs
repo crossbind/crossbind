@@ -1,26 +1,31 @@
 // Runtime behind the generated `<tool>-wasi` shims in -bin packages. Everything resolves
 // from crossbind's own sources of truth at call time: the target matrix (utils/targets.js)
-// and the package's crossbind.config.js graph (data/env targetSpecs) - no baked paths.
+// and the crossbind.config.js of the package and of the libraries it links (data/env
+// targetSpecs) - no baked paths.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TARGETS, targetPathOf, filterTargetSpecs } from '../utils/targets.js';
 import { configFileOf } from '../utils/configFile.js';
+import { linksOf } from '../utils/packageLinks.js';
 
 const DATA_ROOT = '/data';
 const FORWARDED_ENV = /^(GDAL_|PROJ_|CPL_|OGR_|VSI|CURL_|SSL_)/;
 
-function walkConfigGraph(config) {
+// The package's config and those of the libraries it links, as their package.json files name them, each library once:
+// from its package built for the target, as the build takes it, which another platform's package is not.
+async function configGraph(pkgDir, config, targetPath) {
     const nodes = [];
     const seen = new Set();
-    const visit = (node) => {
-        if (!node?.general?.name || seen.has(node.general.name)) return;
-        seen.add(node.general.name);
+    const visit = async (dir, node) => {
+        const name = node?.general?.name;
+        if (!name || seen.has(name) || !existsSync(prebuiltOf(node, targetPath))) return;
+        seen.add(name);
         nodes.push(node);
-        (node.dependencies ?? []).forEach(visit);
+        for (const link of linksOf(dir)) await visit(link, (await import(pathToFileURL(configFileOf(link)).href)).default);
     };
-    visit(config);
+    await visit(pkgDir, config);
     return nodes;
 }
 
@@ -38,6 +43,31 @@ export function mergeSpecs(targetSpecs, target) {
         data: Object.assign({}, ...matched.map((s) => s.data ?? {})),
         env: Object.assign({}, ...matched.map((s) => s.env ?? {})),
     };
+}
+
+// The data folders the guest mounts and the environment it gets, as the package's config graph declares them for the
+// target.
+export async function guestOf(pkgDir, config, target) {
+    const targetPath = targetPathOf(target);
+    const mounts = [];
+    const mounted = new Set();
+    const env = {};
+    for (const node of await configGraph(pkgDir, config, targetPath)) {
+        const prebuilt = prebuiltOf(node, targetPath);
+        const specs = mergeSpecs(node.targetSpecs, target);
+        for (const [source, name] of Object.entries(specs.data ?? {})) {
+            const hostDir = join(prebuilt, source);
+            if (mounted.has(name) || !existsSync(hostDir)) continue;
+            mounted.add(name);
+            mounts.push(`--dir=${hostDir}::${DATA_ROOT}/${name}`);
+        }
+        for (const [key, value] of Object.entries(specs.env ?? {})) {
+            // Function-valued env entries need CLI state (wasm loaders evaluate them); skip here.
+            if (typeof value === 'function' || key in process.env || key in env) continue;
+            env[key] = String(value).replaceAll('_CROSSBIND_DATA_PATH_', DATA_ROOT);
+        }
+    }
+    return { mounts, env };
 }
 
 export async function run(stubUrl, tool) {
@@ -86,24 +116,7 @@ export async function run(stubUrl, tool) {
     }
 
     // Declared data/env from the config graph - the same targetSpecs the build consumes.
-    const mounts = [];
-    const mounted = new Set();
-    const guestEnv = {};
-    for (const node of walkConfigGraph(config)) {
-        const prebuilt = prebuiltOf(node, targetPath);
-        const specs = mergeSpecs(node.targetSpecs, target);
-        for (const [source, name] of Object.entries(specs.data ?? {})) {
-            const hostDir = join(prebuilt, source);
-            if (mounted.has(name) || !existsSync(hostDir)) continue;
-            mounted.add(name);
-            mounts.push(`--dir=${hostDir}::${DATA_ROOT}/${name}`);
-        }
-        for (const [key, value] of Object.entries(specs.env ?? {})) {
-            // Function-valued env entries need CLI state (wasm loaders evaluate them); skip here.
-            if (typeof value === 'function' || key in process.env || key in guestEnv) continue;
-            guestEnv[key] = String(value).replaceAll('_CROSSBIND_DATA_PATH_', DATA_ROOT);
-        }
-    }
+    const { mounts, env: guestEnv } = await guestOf(pkgDir, config, target);
     for (const [key, value] of Object.entries(process.env)) {
         if (FORWARDED_ENV.test(key)) guestEnv[key] = value;
     }
