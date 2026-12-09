@@ -1,4 +1,4 @@
-import gdal from '@crossbind/port-gdal/crossbind.extension.js';
+import gdal from '@crossbind/extension-gdal/crossbind.extension.js';
 
 // Link-time redirects, defined in src/native/site_link.cpp. The first three keep drivers and the gdal
 // command-line framework nobody here calls out of the module; the last two run GDAL's thread-pool jobs

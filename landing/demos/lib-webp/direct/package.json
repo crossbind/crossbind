@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-webp": "beta",
-        "@crossbind/port-webp-wasm": "beta"
+        "@crossbind/extension-webp": "beta",
+        "@crossbind/extension-webp-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

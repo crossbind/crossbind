@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-curl/curl/curl.h': ['curl_getdate'],
+    '@crossbind/extension-curl/curl/curl.h': ['curl_getdate'],
 };
 export const note = '`curl_getdate` returns a `time_t`, 64 bits in this build, so the seconds arrive as a BigInt, and as `-1n` when curl cannot read the text as a date. JavaScript\'s `Date` writes the ISO form the C++ made with `gmtime_r` and `strftime`.';
 export const expected = [

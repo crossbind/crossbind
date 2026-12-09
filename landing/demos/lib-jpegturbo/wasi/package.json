@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-jpegturbo": "beta",
-        "@crossbind/port-jpegturbo-wasi": "beta"
+        "@crossbind/extension-jpegturbo": "beta",
+        "@crossbind/extension-jpegturbo-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

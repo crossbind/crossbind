@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-jpegturbo/jpeglib.h': [
+    '@crossbind/extension-jpegturbo/jpeglib.h': [
         'jpeg_compress_struct',
         'jpeg_decompress_struct',
         'jpeg_error_mgr',
@@ -29,9 +29,9 @@ export const imports = {
         'readBuffer',
         'writeBytes',
     ],
-    '@crossbind/port-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
-    '@crossbind/port-jpegturbo/jmorecfg.h': ['TRUE'],
-    '@crossbind/port-jpegturbo/turbojpeg.h': ['tj3Free'],
+    '@crossbind/extension-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
+    '@crossbind/extension-jpegturbo/jmorecfg.h': ['TRUE'],
+    '@crossbind/extension-jpegturbo/turbojpeg.h': ['tj3Free'],
 };
 export const note = 'The first example\'s encoder leaves the file in the module\'s memory, where `jpeg_mem_src` reads it, and one decompress struct answers the header questions and then decodes, where the C++ opens two. Each struct is paired with its error manager, as in the C++ `Decompressor`. `jpeg_color_space` reads as its `J_COLOR_SPACE` number, so the names come from a list in that order, and each decoded row comes out with `readBuffer`. The bad file fails in `jpeg_read_header`: the error manager from `jpeglib_crossbind.h` throws libjpeg\'s message as a `std::runtime_error`, so the line is the C++ one, and the struct is destroyed after it all the same.';
 export const expected = [

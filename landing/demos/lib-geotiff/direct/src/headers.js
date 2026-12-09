@@ -26,7 +26,7 @@ export {
     tagtype_t,
     writeBuffer,
     writeNumberAt,
-} from '@crossbind/port-geotiff/geotiff.h';
+} from '@crossbind/extension-geotiff/geotiff.h';
 export {
     GTIFAllocDefn,
     GTIFFreeDefn,
@@ -42,11 +42,11 @@ export {
     GTIFGetUOMLengthInfo,
     GTIFProj4FromLatLong,
     GTIFProj4ToLatLong,
-} from '@crossbind/port-geotiff/geo_normalize.h';
-export { geokey_t } from '@crossbind/port-geotiff/geokeys.h';
-export { geographic_t, geounits_t, modeltype_t, rastertype_t } from '@crossbind/port-geotiff/geovalues.h';
-export { TIFFTAG_GEOPIXELSCALE, TIFFTAG_GEOTIEPOINTS, XTIFFClientOpen, XTIFFClose } from '@crossbind/port-geotiff/xtiffio.h';
-export { TIFFGetField, TIFFSetField, TIFFWriteScanline } from '@crossbind/port-tiff/tiffio.h';
+} from '@crossbind/extension-geotiff/geo_normalize.h';
+export { geokey_t } from '@crossbind/extension-geotiff/geokeys.h';
+export { geographic_t, geounits_t, modeltype_t, rastertype_t } from '@crossbind/extension-geotiff/geovalues.h';
+export { TIFFTAG_GEOPIXELSCALE, TIFFTAG_GEOTIEPOINTS, XTIFFClientOpen, XTIFFClose } from '@crossbind/extension-geotiff/xtiffio.h';
+export { TIFFGetField, TIFFSetField, TIFFWriteScanline } from '@crossbind/extension-tiff/tiffio.h';
 export {
     COMPRESSION_ADOBE_DEFLATE,
     PHOTOMETRIC_MINISBLACK,
@@ -59,4 +59,4 @@ export {
     TIFFTAG_PREDICTOR,
     TIFFTAG_ROWSPERSTRIP,
     TIFFTAG_SAMPLESPERPIXEL,
-} from '@crossbind/port-tiff/tiff.h';
+} from '@crossbind/extension-tiff/tiff.h';

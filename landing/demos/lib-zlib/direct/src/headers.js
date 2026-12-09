@@ -40,4 +40,4 @@ export {
     Z_STREAM_END,
     zError,
     zlibVersion,
-} from '@crossbind/port-zlib/zlib.h';
+} from '@crossbind/extension-zlib/zlib.h';

@@ -97,7 +97,7 @@ export function accountProblems({
     check(compiled?.signedOut.notice === SIGN_IN_TO_COMPILE && compiled.signedOut.why === COMPILE_OFF.playground && compiled.signedOut.runOff, `a compile the cloud answered 401 left ${shown(compiled?.signedOut)}`);
 
     const packages = one('PACKAGES');
-    check(packages?.lines.sqlite3 === "import { sqlite3_libversion } from '@crossbind/port-sqlite3/sqlite3.h';" && packages.lines.zlib === '#include <zlib.h>', `the packages' lines read ${shown(packages?.lines)}`);
+    check(packages?.lines.sqlite3 === "import { sqlite3_libversion } from '@crossbind/extension-sqlite3/sqlite3.h';" && packages.lines.zlib === '#include <zlib.h>', `the packages' lines read ${shown(packages?.lines)}`);
     check(packages?.tabs.includes('crossbind.config.js') && packages.main === packages.lines.sqlite3 && packages.removed, `the packages added showed ${shown(packages)}`);
     check(packages?.full.hint === 'A project uses 8 packages at most.' && packages.full.addOff === true, `eight packages showed ${shown(packages?.full)}`);
 

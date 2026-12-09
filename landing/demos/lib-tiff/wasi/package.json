@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-tiff": "beta",
-        "@crossbind/port-tiff-wasi": "beta"
+        "@crossbind/extension-tiff": "beta",
+        "@crossbind/extension-tiff-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

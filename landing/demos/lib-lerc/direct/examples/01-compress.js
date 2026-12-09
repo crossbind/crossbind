@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-lerc/Lerc_c_api.h': [
+    '@crossbind/extension-lerc/Lerc_c_api.h': [
         'LERC_VERSION_MAJOR',
         'LERC_VERSION_MINOR',
         'LERC_VERSION_PATCH',

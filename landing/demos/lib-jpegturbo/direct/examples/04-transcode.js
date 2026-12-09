@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-jpegturbo/jpeglib.h': [
+    '@crossbind/extension-jpegturbo/jpeglib.h': [
         'jpeg_compress_struct',
         'jpeg_decompress_struct',
         'jpeg_error_mgr',
@@ -35,9 +35,9 @@ export const imports = {
         'writeBuffer',
         'readBytes',
     ],
-    '@crossbind/port-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
-    '@crossbind/port-jpegturbo/jmorecfg.h': ['TRUE'],
-    '@crossbind/port-jpegturbo/turbojpeg.h': ['tj3Free'],
+    '@crossbind/extension-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
+    '@crossbind/extension-jpegturbo/jmorecfg.h': ['TRUE'],
+    '@crossbind/extension-jpegturbo/turbojpeg.h': ['tj3Free'],
 };
 export const note = '`jpeg_read_coefficients` returns the coefficient arrays as a handle that goes straight to `jpeg_write_coefficients`. The saved segments are a linked list of `jpeg_marker_struct` instances, `marker_list` and then each `next` until `null`, and `data` is a handle that `jpeg_write_marker` takes as it is; only five bytes of each cross, to recognise a JFIF or Adobe segment. `optimize_coding` is a `boolean` field and takes the JavaScript boolean as it is, and `JPEG_APP0` and `JPEG_COM` are macros, bound when imported by name and read with `await` over the worker. The three decodes are compared as byte strings from `readBytes`.';
 export const expected = ['baseline 1932 B, optimized 1512 B, progressive 1773 B', 'true'];

@@ -1,4 +1,4 @@
-import spatialite from '@crossbind/port-spatialite/crossbind.extension.js';
+import spatialite from '@crossbind/extension-spatialite/crossbind.extension.js';
 
 export default {
     general: { name: 'spatialiteapps' },

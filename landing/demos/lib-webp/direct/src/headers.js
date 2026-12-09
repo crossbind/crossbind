@@ -22,6 +22,6 @@ export {
     readPointerAt,
     releaseCallback,
     writeBytes,
-} from '@crossbind/port-webp/webp/encode.h';
-export { VP8StatusCode, WebPBitstreamFeatures, WebPDecodeRGBA, WebPGetFeatures, WebPGetInfo } from '@crossbind/port-webp/webp/decode.h';
-export { WebPFree } from '@crossbind/port-webp/webp/types.h';
+} from '@crossbind/extension-webp/webp/encode.h';
+export { VP8StatusCode, WebPBitstreamFeatures, WebPDecodeRGBA, WebPGetFeatures, WebPGetInfo } from '@crossbind/extension-webp/webp/decode.h';
+export { WebPFree } from '@crossbind/extension-webp/webp/types.h';

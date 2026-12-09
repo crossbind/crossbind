@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-webp/webp/encode.h': [
+    '@crossbind/extension-webp/webp/encode.h': [
         'WebPConfig',
         'WebPConfigInit',
         'WebPValidateConfig',
@@ -13,8 +13,8 @@ export const imports = {
         'readBytes',
         'releaseCallback',
     ],
-    '@crossbind/port-webp/webp/decode.h': ['WebPDecodeRGBA'],
-    '@crossbind/port-webp/webp/types.h': ['WebPFree'],
+    '@crossbind/extension-webp/webp/decode.h': ['WebPDecodeRGBA'],
+    '@crossbind/extension-webp/webp/types.h': ['WebPFree'],
 };
 export const note = 'The same `WebPConfig` settings as the C++, `alpha_quality` for lossy and `lossless` with `exact`, set as fields and encoded by `WebPEncode` from a `WebPPicture` whose fields cross too. `WebPMemoryWrite` is not something JavaScript can hand to C, so the picture\'s `writer` is a JavaScript function that collects the bytes; a JavaScript function can stand in for a C callback only on the page\'s thread, so this example runs with `useWorker: false` and the writer reads each piece without `await`.';
 export const expected = [

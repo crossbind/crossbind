@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-jpegturbo/jpeglib.h': [
+    '@crossbind/extension-jpegturbo/jpeglib.h': [
         'jpeg_compress_struct',
         'jpeg_decompress_struct',
         'jpeg_error_mgr',
@@ -32,9 +32,9 @@ export const imports = {
         'writeBuffer',
         'readBuffer',
     ],
-    '@crossbind/port-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
-    '@crossbind/port-jpegturbo/jmorecfg.h': ['TRUE'],
-    '@crossbind/port-jpegturbo/turbojpeg.h': ['tj3Free'],
+    '@crossbind/extension-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
+    '@crossbind/extension-jpegturbo/jmorecfg.h': ['TRUE'],
+    '@crossbind/extension-jpegturbo/turbojpeg.h': ['tj3Free'],
 };
 export const note = 'The saved markers are walked as in the transcoding example, and each segment\'s bytes are copied out once with `readBuffer`: the labels, the EXIF orientation (read with a `DataView`) and the comment are worked out in JavaScript. New segments go the other way, a `Uint8Array` copied into an `allocBuffer` with `writeBuffer` and handed to `jpeg_write_marker`; `TextEncoder` and `TextDecoder` turn the comment into bytes and back.';
 export const expected = ['APP0 JFIF 14 B, APP1 Exif 32 B, COM 19 B', 'orientation 6, comment "made with crossbind", 59 B added'];

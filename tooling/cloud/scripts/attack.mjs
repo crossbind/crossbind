@@ -46,7 +46,7 @@ const HERO = {
         'main.js': [
             "import { greet } from './native/greet.h';",
             "import { fibonacci } from './native/math.rs';",
-            "import { sqlite3_libversion } from '@crossbind/port-sqlite3/sqlite3.h';",
+            "import { sqlite3_libversion } from '@crossbind/extension-sqlite3/sqlite3.h';",
             "import { Uuid } from 'cargo:uuid';",
             "import { zlibVersion } from 'conan:zlib/zlib.h';",
             '',

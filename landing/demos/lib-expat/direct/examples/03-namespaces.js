@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-expat/expat.h': [
+    '@crossbind/extension-expat/expat.h': [
         'XML_ParserCreateNS',
         'XML_SetElementHandler',
         'XML_SetCharacterDataHandler',

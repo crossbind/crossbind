@@ -39,8 +39,8 @@ export {
     writeBuffer,
     writeBytes,
     writePointerAt,
-} from '@crossbind/port-jpegturbo/jpeglib.h';
-export { LIBJPEG_TURBO_VERSION_NUMBER } from '@crossbind/port-jpegturbo/jconfig.h';
-export { TRUE } from '@crossbind/port-jpegturbo/jmorecfg.h';
-export { jpeg_throwing_error } from '@crossbind/port-jpegturbo/jpeglib_crossbind.h';
-export { tj3Free } from '@crossbind/port-jpegturbo/turbojpeg.h';
+} from '@crossbind/extension-jpegturbo/jpeglib.h';
+export { LIBJPEG_TURBO_VERSION_NUMBER } from '@crossbind/extension-jpegturbo/jconfig.h';
+export { TRUE } from '@crossbind/extension-jpegturbo/jmorecfg.h';
+export { jpeg_throwing_error } from '@crossbind/extension-jpegturbo/jpeglib_crossbind.h';
+export { tj3Free } from '@crossbind/extension-jpegturbo/turbojpeg.h';

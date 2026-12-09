@@ -35,7 +35,7 @@ export {
     releaseCallback,
     writeBuffer,
     writeBytes,
-} from '@crossbind/port-tiff/tiffio.h';
+} from '@crossbind/extension-tiff/tiffio.h';
 export {
     COMPRESSION_ADOBE_DEFLATE,
     COMPRESSION_CCITTFAX4,
@@ -64,5 +64,5 @@ export {
     TIFFTAG_SUBFILETYPE,
     TIFFTAG_TILELENGTH,
     TIFFTAG_TILEWIDTH,
-} from '@crossbind/port-tiff/tiff.h';
-export { TIFFLIB_VERSION_STR_MAJ_MIN_MIC } from '@crossbind/port-tiff/tiffvers.h';
+} from '@crossbind/extension-tiff/tiff.h';
+export { TIFFLIB_VERSION_STR_MAJ_MIN_MIC } from '@crossbind/extension-tiff/tiffvers.h';

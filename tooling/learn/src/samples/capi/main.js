@@ -1,7 +1,7 @@
 import {
     initNative, sqlite3_open, sqlite3_exec, sqlite3_changes,
     sqlite3_close, SQLITE_OK, allocPointer, readPointerAt,
-} from '@crossbind/port-sqlite3/sqlite3.h';
+} from '@crossbind/extension-sqlite3/sqlite3.h';
 
 await initNative();
 

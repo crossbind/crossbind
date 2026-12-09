@@ -1,4 +1,4 @@
-import jpegturbo from '@crossbind/port-jpegturbo/crossbind.extension.js';
+import jpegturbo from '@crossbind/extension-jpegturbo/crossbind.extension.js';
 
 export default {
     general: { name: 'jpeg-tool' },

@@ -1,4 +1,4 @@
-import geos from '@crossbind/port-geos/crossbind.extension.js';
+import geos from '@crossbind/extension-geos/crossbind.extension.js';
 
 export default {
     general: { name: 'geos-tool' },

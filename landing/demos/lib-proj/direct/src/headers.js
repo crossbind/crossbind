@@ -42,7 +42,7 @@ export {
     readNumberAt,
     readPointerAt,
     writeNumberAt,
-} from '@crossbind/port-proj/proj.h';
+} from '@crossbind/extension-proj/proj.h';
 export {
     allocBuffer as geodesicAllocBuffer,
     geod_direct,
@@ -52,4 +52,4 @@ export {
     geod_polygonarea,
     readNumberAt as geodesicReadNumberAt,
     writeNumberAt as geodesicWriteNumberAt,
-} from '@crossbind/port-proj/geodesic.h';
+} from '@crossbind/extension-proj/geodesic.h';

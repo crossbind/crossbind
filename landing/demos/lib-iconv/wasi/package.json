@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-iconv": "beta",
-        "@crossbind/port-iconv-wasi": "beta"
+        "@crossbind/extension-iconv": "beta",
+        "@crossbind/extension-iconv-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

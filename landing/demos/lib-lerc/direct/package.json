@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-lerc": "beta",
-        "@crossbind/port-lerc-wasm": "beta"
+        "@crossbind/extension-lerc": "beta",
+        "@crossbind/extension-lerc-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

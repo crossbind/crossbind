@@ -1,4 +1,4 @@
-import iconv from '@crossbind/port-iconv/crossbind.extension.js';
+import iconv from '@crossbind/extension-iconv/crossbind.extension.js';
 
 export default {
     general: { name: 'iconv-tool' },

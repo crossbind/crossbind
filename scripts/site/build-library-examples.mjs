@@ -72,7 +72,7 @@ export function usageSnippet(source, native, owners, file = 'example') {
 
 // A "JavaScript only" example calls the library through its own headers, imported from the port's
 // meta package the way an app would: `imports` maps each header to the names taken from it.
-const PORT_HEADER = /^@crossbind\/port-[a-z0-9-]+\/[\w./-]+\.(h|hpp)$/;
+const PORT_HEADER = /^@crossbind\/extension-[a-z0-9-]+\/[\w./-]+\.(h|hpp)$/;
 const IDENTIFIER = /^[A-Za-z_]\w*$/;
 const IMPORT_WIDTH = 100;
 
@@ -100,7 +100,7 @@ function checkImports(imports, file) {
     if (!headers.length) throw new Error(`${file}: \`imports\` must name at least one port header.`);
     for (const [specifier, names] of headers) {
         if (!PORT_HEADER.test(specifier))
-            throw new Error(`${file}: import from a port header such as '@crossbind/port-zstd/zstd.h', not '${specifier}'.`);
+            throw new Error(`${file}: import from a port header such as '@crossbind/extension-zstd/zstd.h', not '${specifier}'.`);
         if (!Array.isArray(names) || names.some((name) => !IDENTIFIER.test(name)))
             throw new Error(`${file}: \`imports['${specifier}']\` must list identifiers.`);
     }

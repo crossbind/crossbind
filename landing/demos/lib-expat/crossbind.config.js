@@ -1,4 +1,4 @@
-import expat from '@crossbind/port-expat/crossbind.extension.js';
+import expat from '@crossbind/extension-expat/crossbind.extension.js';
 
 export default {
     general: { name: 'expatapps' },

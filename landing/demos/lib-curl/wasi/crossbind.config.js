@@ -1,4 +1,4 @@
-import curl from '@crossbind/port-curl/crossbind.extension.js';
+import curl from '@crossbind/extension-curl/crossbind.extension.js';
 
 export default {
     general: { name: 'url-tool' },

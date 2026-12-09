@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-curl": "beta",
-        "@crossbind/port-curl-wasm": "beta"
+        "@crossbind/extension-curl": "beta",
+        "@crossbind/extension-curl-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

@@ -23,7 +23,7 @@ const FILES = {
 
 export default {
     general: { name: 'portlinks' },
-    extensions: [cpp(), { name: 'gdal', contract: 11, library: { platforms: { wasm: '@crossbind/port-gdal-wasm' } } }],
+    extensions: [cpp(), { name: 'gdal', contract: 11, library: { platforms: { wasm: '@crossbind/extension-gdal-wasm' } } }],
     paths: { config: import.meta.url, base: '../..', output: 'dist' },
 };
 `,
@@ -67,10 +67,10 @@ for (const [file, content] of Object.entries(FILES)) {
     fs.writeFileSync(path.join(PROJECT, file), content);
 }
 // xhr2 backs the node loader's fetch, as in the node fixtures.
-run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', `@crossbind/port-gdal-wasm@${TAG}`, 'xhr2@^0.2.1'], PROJECT);
+run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', `@crossbind/extension-gdal-wasm@${TAG}`, 'xhr2@^0.2.1'], PROJECT);
 for (const port of PORTS) {
-    const manifest = JSON.parse(fs.readFileSync(path.join(PROJECT, 'node_modules', '@crossbind', `port-${port}-wasm`, 'package.json'), 'utf8'));
-    console.log(`@crossbind/port-${port}-wasm ${manifest.version}`);
+    const manifest = JSON.parse(fs.readFileSync(path.join(PROJECT, 'node_modules', '@crossbind', `extension-${port}-wasm`, 'package.json'), 'utf8'));
+    console.log(`@crossbind/extension-${port}-wasm ${manifest.version}`);
 }
 run('node', [path.join(ROOT, 'core/crossbind/src/bin.js'), 'build', '-p', 'wasm', '-e', 'node', '-r', 'st'], PROJECT);
 run('node', ['src/check.mjs'], PROJECT);

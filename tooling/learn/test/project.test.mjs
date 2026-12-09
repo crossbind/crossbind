@@ -29,7 +29,7 @@ test('a new header starts with #pragma once and the files list main.js first', (
 
 test('adding a package main.js imports writes its import once; one the C++ includes leaves main.js alone', () => {
     const sqlite = addPackage(EMPTY, 'port:sqlite3');
-    assert.equal(sqlite.files['main.js'], "import { sqlite3_libversion } from '@crossbind/port-sqlite3/sqlite3.h';\n");
+    assert.equal(sqlite.files['main.js'], "import { sqlite3_libversion } from '@crossbind/extension-sqlite3/sqlite3.h';\n");
     assert.deepEqual(addPackage(sqlite, 'port:sqlite3'), sqlite);
     assert.equal(addPackage({ ...EMPTY, files: { 'main.js': "import { Uuid } from 'cargo:uuid';" } }, 'crate:uuid').files['main.js'], "import { Uuid } from 'cargo:uuid';");
     assert.deepEqual(addPackage(EMPTY, 'port:zlib'), { ...EMPTY, packages: ['port:zlib'] });
@@ -77,13 +77,13 @@ test('a prebuilt module serves edits below main.js\'s imports, not to its import
 const IMPORTS = {
     natives: [
         { file: 'src/native/greet.h', specifiers: [], names: ['greet', 'Counter'] },
-        { file: 'node_modules/@crossbind/port-sqlite3-wasm/dist/include/sqlite3.h', specifiers: ['@crossbind/port-sqlite3/sqlite3.h'], names: ['sqlite3_libversion'] },
+        { file: 'node_modules/@crossbind/extension-sqlite3-wasm/dist/include/sqlite3.h', specifiers: ['@crossbind/extension-sqlite3/sqlite3.h'], names: ['sqlite3_libversion'] },
         { file: '.crossbind/rust-crates/semver.rs', specifiers: ['cargo:semver'], names: [{ local: 'Version', wire: 'semver_Version' }] },
     ],
 };
 
 test('main.js\'s native imports point at the modules made from the import list, by file or by specifier', () => {
-    const code = "import { greet } from './native/greet.h';\nimport { sqlite3_libversion } from \"@crossbind/port-sqlite3/sqlite3.h\";\nimport { Version } from 'cargo:semver';";
+    const code = "import { greet } from './native/greet.h';\nimport { sqlite3_libversion } from \"@crossbind/extension-sqlite3/sqlite3.h\";\nimport { Version } from 'cargo:semver';";
     const modules = prepareModules({ code, imports: IMPORTS, token: TOKEN });
     const main = modules.at(-1);
     assert.equal(modules.length, 5);

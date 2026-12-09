@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-sqlite3": "beta",
-        "@crossbind/port-sqlite3-wasi": "beta"
+        "@crossbind/extension-sqlite3": "beta",
+        "@crossbind/extension-sqlite3-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

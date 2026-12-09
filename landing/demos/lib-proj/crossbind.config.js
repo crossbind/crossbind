@@ -1,4 +1,4 @@
-import proj from '@crossbind/port-proj/crossbind.extension.js';
+import proj from '@crossbind/extension-proj/crossbind.extension.js';
 
 export default {
     general: { name: 'projapps' },

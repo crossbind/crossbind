@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasm -a wasm32 -r st -e browser -b release"
     },
     "dependencies": {
-        "@crossbind/port-lerc": "beta",
-        "@crossbind/port-lerc-wasm": "beta"
+        "@crossbind/extension-lerc": "beta",
+        "@crossbind/extension-lerc-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

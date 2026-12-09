@@ -1,4 +1,4 @@
-import openssl from '@crossbind/port-openssl/crossbind.extension.js';
+import openssl from '@crossbind/extension-openssl/crossbind.extension.js';
 
 export default {
     general: { name: 'opensslapps' },

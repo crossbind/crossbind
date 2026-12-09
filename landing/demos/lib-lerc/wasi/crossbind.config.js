@@ -1,4 +1,4 @@
-import lerc from '@crossbind/port-lerc/crossbind.extension.js';
+import lerc from '@crossbind/extension-lerc/crossbind.extension.js';
 
 export default {
     general: { name: 'lerc-tool' },

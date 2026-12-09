@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-zstd/zstd.h': [
+    '@crossbind/extension-zstd/zstd.h': [
         'ZSTD_createCCtx',
         'ZSTD_freeCCtx',
         'ZSTD_CCtx_setParameter',

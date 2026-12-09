@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-webp/webp/encode.h': [
+    '@crossbind/extension-webp/webp/encode.h': [
         'WebPGetEncoderVersion',
         'WebPEncodeRGBA',
         'WebPEncodeLosslessRGBA',
@@ -10,8 +10,8 @@ export const imports = {
         'readBytes',
         'writeBytes',
     ],
-    '@crossbind/port-webp/webp/decode.h': ['WebPGetInfo', 'WebPDecodeRGBA'],
-    '@crossbind/port-webp/webp/types.h': ['WebPFree'],
+    '@crossbind/extension-webp/webp/decode.h': ['WebPGetInfo', 'WebPDecodeRGBA'],
+    '@crossbind/extension-webp/webp/types.h': ['WebPFree'],
 };
 export const note = 'The same four calls on the headers libwebp ships; what the C++ did for you is now yours. Pixels go in through `allocBuffer` and `writeBytes`, the encoders hand their bytes back through a `uint8_t **` (an `allocPointer(1)` slot read with `readPointerAt`), `WebPGetInfo` writes the size into two `allocBuffer(4)` ints, and everything libwebp allocated goes back through `WebPFree` from `types.h`. `WebPGetEncoderVersion` packs the version into one integer, 0xMMmmpp.';
 export const expected = ({ webp }) => [`${webp} 256x256`, 'RGBA 262144 B -> lossy q80 1966 B, lossless 87058 B', 'true'];

@@ -1,4 +1,4 @@
-import zlib from '@crossbind/port-zlib/crossbind.extension.js';
+import zlib from '@crossbind/extension-zlib/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {

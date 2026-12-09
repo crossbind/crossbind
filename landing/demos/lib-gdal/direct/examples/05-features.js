@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-gdal/gdal.h': [
+    '@crossbind/extension-gdal/gdal.h': [
         'GDALOpenEx',
         'GDAL_OF_VECTOR',
         'GDALDatasetGetLayer',
@@ -12,8 +12,8 @@ export const imports = {
         'cstring',
         'readCString',
     ],
-    '@crossbind/port-gdal/ogrsf_frmts.h': ['RegisterOGRCSV'],
-    '@crossbind/port-gdal/ogr_api.h': [
+    '@crossbind/extension-gdal/ogrsf_frmts.h': ['RegisterOGRCSV'],
+    '@crossbind/extension-gdal/ogr_api.h': [
         'OGR_L_GetLayerDefn',
         'OGR_L_GetName',
         'OGR_L_GetFeatureCount',
@@ -33,9 +33,9 @@ export const imports = {
         'OGR_G_ExportToWkt',
         'OGR_F_Destroy',
     ],
-    '@crossbind/port-gdal/ogr_core.h': ['OGRGeometryTypeToName', 'OGRERR_NONE'],
-    '@crossbind/port-gdal/cpl_vsi.h': ['VSIFileFromMemBuffer', 'VSIFCloseL', 'VSIUnlink', 'VSIFree'],
-    '@crossbind/port-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
+    '@crossbind/extension-gdal/ogr_core.h': ['OGRGeometryTypeToName', 'OGRERR_NONE'],
+    '@crossbind/extension-gdal/cpl_vsi.h': ['VSIFileFromMemBuffer', 'VSIFCloseL', 'VSIUnlink', 'VSIFree'],
+    '@crossbind/extension-gdal/cpl_error.h': ['CPLGetLastErrorMsg'],
 };
 export const note = 'The same OGR calls the C++ makes. The CSV goes into `/vsimem` with `VSIFileFromMemBuffer` over an `allocBuffer` block that JavaScript keeps until the file is unlinked, `OGR_L_GetFeatureCount` returns a `GIntBig` that arrives as a BigInt, and `OGR_G_ExportToWkt` writes its `char *` into an `allocPointer` slot, read with `readCString` and freed with `VSIFree`, which `CPLFree` names. The spatial filter builds a GEOS prepared geometry, so this module links GEOS (see the configuration above).';
 export const expected = [

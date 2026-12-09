@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-tiff/tiffio.h': [
+    '@crossbind/extension-tiff/tiffio.h': [
         'TIFFClientOpen',
         'TIFFSetField',
         'TIFFGetField',
@@ -19,7 +19,7 @@ export const imports = {
         'readCString',
         'releaseCallback',
     ],
-    '@crossbind/port-tiff/tiff.h': [
+    '@crossbind/extension-tiff/tiff.h': [
         'TIFFTAG_IMAGEWIDTH',
         'TIFFTAG_IMAGELENGTH',
         'TIFFTAG_SAMPLESPERPIXEL',
@@ -33,7 +33,7 @@ export const imports = {
         'COMPRESSION_LZW',
         'ORIENTATION_TOPLEFT',
     ],
-    '@crossbind/port-tiff/tiffvers.h': ['TIFFLIB_VERSION_STR_MAJ_MIN_MIC'],
+    '@crossbind/extension-tiff/tiffvers.h': ['TIFFLIB_VERSION_STR_MAJ_MIN_MIC'],
 };
 export const note = 'The same libtiff calls as the C++, `TIFFSetField` and `TIFFGetField` included: they are variadic, and an import by name binds them, each extra argument passed by its JavaScript type, a number as a C `long` and a handle as its pointer. `TIFFStreamOpen` takes a C++ stream, which JavaScript cannot make, so the file is a `Uint8Array` that `TIFFClientOpen` reads, writes and seeks through JavaScript callbacks, which only a module on the page\'s thread can hand to C. The tags, codes and version are `#define`s imported from `tiff.h` and `tiffvers.h`, and `TIFFFindCODEC` returns a `TIFFCodec` whose `name` reads as a handle for `readCString`.';
 export const expected = ({ tiff }) => [`libtiff ${tiff}: 76800 B of RGBA -> 27692 B, starts with II*`, '160x120, 3 x 8-bit samples, LZW, 1 page', 'true'];

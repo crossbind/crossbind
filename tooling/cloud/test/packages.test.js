@@ -36,7 +36,7 @@ test('looks packages up by id and refuses one the image does not carry', () => {
 test('the config declares the chosen packages: cpp for their headers, ports as the extensions their packages give, crates and Conan pinned in their sources\' calls', () => {
     assert.equal(configSource(['port:sqlite3', 'crate:uuid', 'crate:semver', 'conan:zlib']), [
         "import cpp from '@crossbind/extension-cpp/crossbind.extension.js';",
-        "import sqlite3 from '@crossbind/port-sqlite3/crossbind.extension.js';",
+        "import sqlite3 from '@crossbind/extension-sqlite3/crossbind.extension.js';",
         "import cargo from '@crossbind/extension-cargo/crossbind.extension.js';",
         "import conan from '@crossbind/extension-conan/crossbind.extension.js';",
         '',

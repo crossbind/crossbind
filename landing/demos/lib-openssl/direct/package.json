@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-openssl": "beta",
-        "@crossbind/port-openssl-wasm": "beta"
+        "@crossbind/extension-openssl": "beta",
+        "@crossbind/extension-openssl-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

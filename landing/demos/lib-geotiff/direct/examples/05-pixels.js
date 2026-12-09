@@ -1,11 +1,11 @@
 export const imports = {
-    '@crossbind/port-geotiff/geotiff.h': ['GTIFNew', 'GTIFKeySet', 'GTIFWriteKeys', 'GTIFImageToPCS', 'GTIFPCSToImage', 'GTIFFree', 'tagtype_t', 'allocBuffer', 'readBuffer', 'writeBuffer', 'readNumberAt', 'writeNumberAt', 'releaseCallback'],
-    '@crossbind/port-geotiff/geo_normalize.h': ['GTIFAllocDefn', 'GTIFGetDefn', 'GTIFProj4FromLatLong', 'GTIFProj4ToLatLong', 'GTIFFreeDefn'],
-    '@crossbind/port-geotiff/geokeys.h': ['geokey_t'],
-    '@crossbind/port-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
-    '@crossbind/port-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
-    '@crossbind/port-tiff/tiffio.h': ['TIFFSetField', 'TIFFWriteScanline'],
-    '@crossbind/port-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
+    '@crossbind/extension-geotiff/geotiff.h': ['GTIFNew', 'GTIFKeySet', 'GTIFWriteKeys', 'GTIFImageToPCS', 'GTIFPCSToImage', 'GTIFFree', 'tagtype_t', 'allocBuffer', 'readBuffer', 'writeBuffer', 'readNumberAt', 'writeNumberAt', 'releaseCallback'],
+    '@crossbind/extension-geotiff/geo_normalize.h': ['GTIFAllocDefn', 'GTIFGetDefn', 'GTIFProj4FromLatLong', 'GTIFProj4ToLatLong', 'GTIFFreeDefn'],
+    '@crossbind/extension-geotiff/geokeys.h': ['geokey_t'],
+    '@crossbind/extension-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
+    '@crossbind/extension-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
+    '@crossbind/extension-tiff/tiffio.h': ['TIFFSetField', 'TIFFWriteScanline'],
+    '@crossbind/extension-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
 };
 export const note = 'The same four conversions the C++ makes, on a definition `GTIFGetDefn` fills in C and JavaScript only passes on, each point converted in place in two 8-byte `allocBuffer`s. The file is written as in the first example and stays open between the two questions, as the C++ class keeps it.';
 export const expected = ['Galata Tower: 665970.23, 4543502.03 m, pixel 159.702, 164.980', 'centre of pixel 159, 164: 665950, 4543550 m, 28.973939, 41.026269'];

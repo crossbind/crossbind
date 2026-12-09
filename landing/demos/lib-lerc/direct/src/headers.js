@@ -12,4 +12,4 @@ export {
     readBytes,
     readNumberAt,
     writeBytes,
-} from '@crossbind/port-lerc/Lerc_c_api.h';
+} from '@crossbind/extension-lerc/Lerc_c_api.h';

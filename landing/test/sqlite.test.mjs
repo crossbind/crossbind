@@ -14,7 +14,7 @@ const section = () => readFileSync(new URL('../src/sections/Libraries.jsx', impo
 // The names main.js imports from the library's header: the prebuilt module binds those and no others. The sample builds
 // from npm, under the name the libraries were published as up to 2.0.0-beta.87.
 const sampleImports = () => {
-    const [, names] = sampleFile('main.js').match(/import \{([^}]*)\} from '@crossbind\/port-sqlite3\/sqlite3\.h';/);
+    const [, names] = sampleFile('main.js').match(/import \{([^}]*)\} from '@crossbind\/extension-sqlite3\/sqlite3\.h';/);
     return names.split(',').map((name) => name.trim()).filter(Boolean);
 };
 

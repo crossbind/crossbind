@@ -86,7 +86,7 @@ test('writes the project the build reads: its sources, main.js and a config for 
     assert.deepEqual(seen.native, ['greet.h', 'math.rs']);
     assert.equal(seen.main, "import { greet } from './native/greet.h';");
     assert.equal(seen.rust, 'pub fn f() {}');
-    assert.match(seen.config, /@crossbind\/port-sqlite3\/crossbind\.extension\.js/);
+    assert.match(seen.config, /@crossbind\/extension-sqlite3\/crossbind\.extension\.js/);
     assert.match(seen.config, /^ {8}cargo\(\{\n {12}uuid: \{ version: '/m);
     assert.ok(seen.argv.includes('--bind-imports'));
 });

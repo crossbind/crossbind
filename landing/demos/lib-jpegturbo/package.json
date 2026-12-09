@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasm -a wasm32 -r st -e browser -b release"
     },
     "dependencies": {
-        "@crossbind/port-jpegturbo": "beta",
-        "@crossbind/port-jpegturbo-wasm": "beta"
+        "@crossbind/extension-jpegturbo": "beta",
+        "@crossbind/extension-jpegturbo-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

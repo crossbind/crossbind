@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasm -a wasm32 -r st -e browser -b release"
     },
     "dependencies": {
-        "@crossbind/port-zstd": "beta",
-        "@crossbind/port-zstd-wasm": "beta"
+        "@crossbind/extension-zstd": "beta",
+        "@crossbind/extension-zstd-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

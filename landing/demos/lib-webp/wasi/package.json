@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-webp": "beta",
-        "@crossbind/port-webp-wasi": "beta"
+        "@crossbind/extension-webp": "beta",
+        "@crossbind/extension-webp-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

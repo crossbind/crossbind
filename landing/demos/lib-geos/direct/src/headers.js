@@ -42,4 +42,4 @@ export {
     GEOSWKTWriter_write_r,
     readCString,
     readNumberAt,
-} from '@crossbind/port-geos/geos_c.h';
+} from '@crossbind/extension-geos/geos_c.h';

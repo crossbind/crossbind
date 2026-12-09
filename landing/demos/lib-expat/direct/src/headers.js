@@ -25,4 +25,4 @@ export {
     readPointerAt,
     releaseCallback,
     writeBytes,
-} from '@crossbind/port-expat/expat.h';
+} from '@crossbind/extension-expat/expat.h';

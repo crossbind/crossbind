@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-geotiff/geotiff.h': [
+    '@crossbind/extension-geotiff/geotiff.h': [
         'GTIFNew',
         'GTIFKeySet',
         'GTIFWriteKeys',
@@ -21,11 +21,11 @@ export const imports = {
         'readCString',
         'releaseCallback',
     ],
-    '@crossbind/port-geotiff/geokeys.h': ['geokey_t'],
-    '@crossbind/port-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t', 'geographic_t', 'geounits_t'],
-    '@crossbind/port-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
-    '@crossbind/port-tiff/tiffio.h': ['TIFFSetField', 'TIFFGetField', 'TIFFWriteScanline'],
-    '@crossbind/port-tiff/tiff.h': [
+    '@crossbind/extension-geotiff/geokeys.h': ['geokey_t'],
+    '@crossbind/extension-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t', 'geographic_t', 'geounits_t'],
+    '@crossbind/extension-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
+    '@crossbind/extension-tiff/tiffio.h': ['TIFFSetField', 'TIFFGetField', 'TIFFWriteScanline'],
+    '@crossbind/extension-tiff/tiff.h': [
         'TIFFTAG_IMAGEWIDTH',
         'TIFFTAG_IMAGELENGTH',
         'TIFFTAG_BITSPERSAMPLE',

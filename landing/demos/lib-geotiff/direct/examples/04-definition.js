@@ -1,6 +1,6 @@
 export const imports = {
-    '@crossbind/port-geotiff/geotiff.h': ['GTIFNew', 'GTIFKeySet', 'GTIFWriteKeys', 'GTIFValueNameEx', 'GTIFFree', 'tagtype_t', 'allocBuffer', 'allocPointer', 'readBuffer', 'writeBuffer', 'readPointerAt', 'readCString', 'releaseCallback'],
-    '@crossbind/port-geotiff/geo_normalize.h': [
+    '@crossbind/extension-geotiff/geotiff.h': ['GTIFNew', 'GTIFKeySet', 'GTIFWriteKeys', 'GTIFValueNameEx', 'GTIFFree', 'tagtype_t', 'allocBuffer', 'allocPointer', 'readBuffer', 'writeBuffer', 'readPointerAt', 'readCString', 'releaseCallback'],
+    '@crossbind/extension-geotiff/geo_normalize.h': [
         'GTIFAllocDefn',
         'GTIFGetDefn',
         'GTIFGetPCSInfo',
@@ -14,11 +14,11 @@ export const imports = {
         'GTIFFreeMemory',
         'GTIFFreeDefn',
     ],
-    '@crossbind/port-geotiff/geokeys.h': ['geokey_t'],
-    '@crossbind/port-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
-    '@crossbind/port-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
-    '@crossbind/port-tiff/tiffio.h': ['TIFFSetField', 'TIFFWriteScanline'],
-    '@crossbind/port-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
+    '@crossbind/extension-geotiff/geokeys.h': ['geokey_t'],
+    '@crossbind/extension-geotiff/geovalues.h': ['modeltype_t', 'rastertype_t'],
+    '@crossbind/extension-geotiff/xtiffio.h': ['XTIFFClientOpen', 'XTIFFClose', 'TIFFTAG_GEOTIEPOINTS', 'TIFFTAG_GEOPIXELSCALE'],
+    '@crossbind/extension-tiff/tiffio.h': ['TIFFSetField', 'TIFFWriteScanline'],
+    '@crossbind/extension-tiff/tiff.h': ['TIFFTAG_IMAGEWIDTH', 'TIFFTAG_IMAGELENGTH', 'TIFFTAG_BITSPERSAMPLE', 'TIFFTAG_SAMPLESPERPIXEL', 'TIFFTAG_PHOTOMETRIC', 'TIFFTAG_ROWSPERSTRIP', 'PHOTOMETRIC_MINISBLACK'],
 };
 export const note = '`GTIFGetDefn` fills a `GTIFDefn` whose number fields JavaScript reads as the C++ does (`defn.PCS`, `defn.CTProjection`, `defn.SemiMajor`), and the same lookups name each code. The projection parameters are missing: they sit in the arrays `ProjParm` and `ProjParmId`, and crossbind binds no array field, so the five lines that name each parameter\'s GeoKey are left out. The file is written as in the first example.';
 export const expected = [

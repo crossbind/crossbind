@@ -6,8 +6,8 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@crossbind/port-iconv": "beta",
-        "@crossbind/port-iconv-wasm": "beta"
+        "@crossbind/extension-iconv": "beta",
+        "@crossbind/extension-iconv-wasm": "beta"
     },
     "devDependencies": {
         "crossbind": "beta",

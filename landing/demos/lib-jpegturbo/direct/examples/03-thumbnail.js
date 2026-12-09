@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-jpegturbo/jpeglib.h': [
+    '@crossbind/extension-jpegturbo/jpeglib.h': [
         'jpeg_compress_struct',
         'jpeg_decompress_struct',
         'jpeg_error_mgr',
@@ -28,9 +28,9 @@ export const imports = {
         'writeBuffer',
         'readBuffer',
     ],
-    '@crossbind/port-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
-    '@crossbind/port-jpegturbo/jmorecfg.h': ['TRUE'],
-    '@crossbind/port-jpegturbo/turbojpeg.h': ['tj3Free'],
+    '@crossbind/extension-jpegturbo/jpeglib_crossbind.h': ['jpeg_throwing_error'],
+    '@crossbind/extension-jpegturbo/jmorecfg.h': ['TRUE'],
+    '@crossbind/extension-jpegturbo/turbojpeg.h': ['tj3Free'],
 };
 export const note = '`scale_num` and `scale_denom` are fields like the others, set between `jpeg_read_header` and `jpeg_calc_output_dimensions`, which fills `output_width` and `output_height` without decoding anything. The 1/8 decode reads its 10 rows of 52 bytes with `readBuffer`, so the full-size image is not built in JavaScript either. The file comes from the first example\'s encoder and stays in the module\'s memory.';
 export const expected = ['1/1: 100x75', '1/2: 50x38', '1/4: 25x19', '1/8: 13x10', '520 B of RGBA instead of 30000 B'];

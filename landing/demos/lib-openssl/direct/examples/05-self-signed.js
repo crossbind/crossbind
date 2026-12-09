@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-openssl/openssl/x509.h': [
+    '@crossbind/extension-openssl/openssl/x509.h': [
         'X509_new',
         'X509_free',
         'X509_set_version',
@@ -26,11 +26,11 @@ export const imports = {
         'X509_get0_pubkey',
         'X509_self_signed',
     ],
-    '@crossbind/port-openssl/openssl/obj_mac.h': ['NID_subject_alt_name', 'NID_subject_key_identifier'],
-    '@crossbind/port-openssl/openssl/x509v3.h': ['v3_ext_ctx', 'X509V3_set_ctx', 'X509V3_EXT_conf_nid', 'X509V3_EXT_print', 'X509_check_host'],
-    '@crossbind/port-openssl/openssl/asn1.h': ['BN_to_ASN1_INTEGER', 'MBSTRING_UTF8', 'ASN1_TIME_set_string_X509', 'ASN1_TIME_print_ex', 'ASN1_DTFLGS_ISO8601'],
-    '@crossbind/port-openssl/openssl/bn.h': ['BN_new', 'BN_rand', 'BN_RAND_TOP_ANY', 'BN_RAND_BOTTOM_ANY', 'BN_free'],
-    '@crossbind/port-openssl/openssl/evp.h': [
+    '@crossbind/extension-openssl/openssl/obj_mac.h': ['NID_subject_alt_name', 'NID_subject_key_identifier'],
+    '@crossbind/extension-openssl/openssl/x509v3.h': ['v3_ext_ctx', 'X509V3_set_ctx', 'X509V3_EXT_conf_nid', 'X509V3_EXT_print', 'X509_check_host'],
+    '@crossbind/extension-openssl/openssl/asn1.h': ['BN_to_ASN1_INTEGER', 'MBSTRING_UTF8', 'ASN1_TIME_set_string_X509', 'ASN1_TIME_print_ex', 'ASN1_DTFLGS_ISO8601'],
+    '@crossbind/extension-openssl/openssl/bn.h': ['BN_new', 'BN_rand', 'BN_RAND_TOP_ANY', 'BN_RAND_BOTTOM_ANY', 'BN_free'],
+    '@crossbind/extension-openssl/openssl/evp.h': [
         'EVP_PKEY_Q_keygen',
         'EVP_PKEY_free',
         'EVP_PKEY_get0_type_name',
@@ -44,8 +44,8 @@ export const imports = {
         'readBytes',
         'readCString',
     ],
-    '@crossbind/port-openssl/openssl/pem.h': ['PEM_write_bio_X509', 'PEM_read_bio_X509'],
-    '@crossbind/port-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
+    '@crossbind/extension-openssl/openssl/pem.h': ['PEM_write_bio_X509', 'PEM_read_bio_X509'],
+    '@crossbind/extension-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
 };
 export const note = 'Every call the C++ makes is reachable. `X509V3_CTX` is a struct that crossbind binds as the class `v3_ext_ctx`: JavaScript creates one and `X509V3_set_ctx` fills it in C, which the subject key identifier needs (without it `X509V3_EXT_conf_nid` returns null). The key comes from `EVP_PKEY_Q_keygen` rather than in as PEM, and macros such as `X509_VERSION_3` and `MBSTRING_UTF8` are imported as numbers.';
 export const expected = [

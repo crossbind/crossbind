@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-openssl/openssl/evp.h': [
+    '@crossbind/extension-openssl/openssl/evp.h': [
         'EVP_PKEY_Q_keygen',
         'EVP_PKEY_get0_type_name',
         'EVP_PKEY_get_security_bits',
@@ -18,8 +18,8 @@ export const imports = {
         'writeBytes',
         'readBytes',
     ],
-    '@crossbind/port-openssl/openssl/pem.h': ['PEM_write_bio_PUBKEY', 'PEM_read_bio_PUBKEY'],
-    '@crossbind/port-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
+    '@crossbind/extension-openssl/openssl/pem.h': ['PEM_write_bio_PUBKEY', 'PEM_read_bio_PUBKEY'],
+    '@crossbind/extension-openssl/openssl/bio.h': ['BIO_new', 'BIO_s_mem', 'BIO_puts', 'BIO_get_mem_data', 'BIO_free'],
 };
 export const note = '`EVP_PKEY_Q_keygen` is variadic: the curve name that follows `\'EC\'` goes in as a `const char *`, as any extra string argument does. Signing and verifying are the same `EVP_DigestSign` and `EVP_DigestVerify` calls, with the signature length read back from its out-parameter, and the public key\'s PEM comes out of a memory BIO through `BIO_get_mem_data`, as in the certificate example.';
 export const expected = [

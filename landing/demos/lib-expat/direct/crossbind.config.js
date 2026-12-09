@@ -1,4 +1,4 @@
-import expat from '@crossbind/port-expat/crossbind.extension.js';
+import expat from '@crossbind/extension-expat/crossbind.extension.js';
 
 // No C++ in this project: every binding comes from the port headers the JavaScript imports.
 export default {

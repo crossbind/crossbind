@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-zlib/zlib.h': [
+    '@crossbind/extension-zlib/zlib.h': [
         'zlibVersion',
         'compressBound',
         'compress2',

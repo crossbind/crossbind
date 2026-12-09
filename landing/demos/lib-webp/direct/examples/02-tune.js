@@ -1,5 +1,5 @@
 export const imports = {
-    '@crossbind/port-webp/webp/encode.h': [
+    '@crossbind/extension-webp/webp/encode.h': [
         'WebPConfig',
         'WebPConfigPreset',
         'WebPPreset',
@@ -16,8 +16,8 @@ export const imports = {
         'readNumberAt',
         'releaseCallback',
     ],
-    '@crossbind/port-webp/webp/decode.h': ['WebPDecodeRGBA'],
-    '@crossbind/port-webp/webp/types.h': ['WebPFree'],
+    '@crossbind/extension-webp/webp/decode.h': ['WebPDecodeRGBA'],
+    '@crossbind/extension-webp/webp/types.h': ['WebPFree'],
 };
 export const note = 'The same advanced API: `WebPConfig` and `WebPPicture` cross with their fields, so the preset, `method`, `use_sharp_yuv`, `target_size` and the picture\'s size are set as in the C++. `WebPMemoryWrite` is not something JavaScript can hand to C, so the picture\'s `writer` is a JavaScript function that collects the bytes; a JavaScript function can stand in for a C callback only on the page\'s thread, so this example runs with `useWorker: false` and the writer reads each piece without `await`. A handle has no pointer arithmetic, so where the C++ passes `source + channel`, `WebPPlaneDistortion` gets a copy of the pixels that starts at that channel\'s byte.';
 export const expected = [

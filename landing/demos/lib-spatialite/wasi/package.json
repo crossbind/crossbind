@@ -6,8 +6,8 @@
         "build": "crossbind build -p wasi -e wasi -b release"
     },
     "dependencies": {
-        "@crossbind/port-spatialite": "beta",
-        "@crossbind/port-spatialite-wasi": "beta"
+        "@crossbind/extension-spatialite": "beta",
+        "@crossbind/extension-spatialite-wasi": "beta"
     },
     "devDependencies": {
         "crossbind": "beta"

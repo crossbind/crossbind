@@ -1,4 +1,4 @@
-import tiff from '@crossbind/port-tiff/crossbind.extension.js';
+import tiff from '@crossbind/extension-tiff/crossbind.extension.js';
 
 export default {
     general: { name: 'tiff-tool' },
