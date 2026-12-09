@@ -195,7 +195,7 @@
       "npm": "@crossbind/extension-lerc",
       "category": "image",
       "summary": "Limited-error raster compression",
-      "nativeVersion": "4.3.0",
+      "nativeVersion": "4.3.1",
       "license": "Apache-2.0",
       "homepage": "https://crossbind.dev/extensions/lerc/",
       "targets": [

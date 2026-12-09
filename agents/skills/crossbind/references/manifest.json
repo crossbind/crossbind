@@ -184,7 +184,7 @@
     {
       "source": "extensions/libraries.json + extensions/*/*/package.json",
       "output": "ports.json",
-      "sha256": "1bef7715c3c103e52fba1079e2a0951f251ae75a292e4283cb460badce751174"
+      "sha256": "7e5b288560a40d7e932e6ebf9af96c8aae0a8180d0044ea97fcda65fbc718d7c"
     }
   ]
 }
