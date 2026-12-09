@@ -26,6 +26,6 @@
         "@crossbind/extension-preview": "workspace:^",
         "@preact/preset-vite": "2.10.6",
         "crossbind": "workspace:^",
-        "vite": "8.4.1"
+        "vite": "8.4.2"
     }
 }
