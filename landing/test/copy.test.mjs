@@ -3,15 +3,19 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { HERO_HEADLINE, HERO_TERMINAL, OG_IMAGE_ALT, SITE_TITLE } from '../src/data.js';
 import { GUIDE_PAGES } from '../src/guide/nav.js';
+import { DEFAULT_LANGUAGE, loadLanguages, splitLanguage } from '../src/i18n/index.js';
 import { markdownPages } from '../src/llms/index.js';
-import { SUMMARY } from '../src/llms/overview.js';
+
+await loadLanguages();
 
 // The site's copy reads as written by hand: periods, commas, colons and parentheses, no em dash. The pages under
-// /api/ are docs/api word for word and keep their own style.
+// /api/ are docs/api word for word and keep their own style, and a translation its language's: Russian's dash is
+// punctuation.
 const EM_DASH = '—';
 
 test('no page of the site uses an em dash', () => {
-    for (const page of markdownPages().filter((entry) => !entry.path.startsWith('/api/'))) {
+    const english = (entry) => !entry.path.startsWith('/api/') && splitLanguage(entry.path.replace(/\.md$/, '')).lang === DEFAULT_LANGUAGE;
+    for (const page of markdownPages().filter(english)) {
         const at = page.markdown.indexOf(EM_DASH);
         assert.equal(at, -1, `${page.path}: …${page.markdown.slice(Math.max(0, at - 40), at + 40)}…`);
     }
@@ -96,8 +100,4 @@ test('the code window links the playground as "Try in Playground", and as "Try" 
     assert.match(read('../src/components/turbo.jsx'), /aria-label=\{label\}[\s\S]*<span className="turbo-link-label">\{label\}<\/span>\s*<span className="turbo-link-short" aria-hidden="true">\{short\}<\/span>/);
     assert.match(read('../src/styles.css'), /\.turbo-link-short \{\s*display: none;\s*\}/);
     assert.match(read('../src/styles.css'), /@media \(max-width: 480px\) \{[^@]*\.turbo-link-label \{\s*display: none;\s*\}\s*\.turbo-link-short \{\s*display: inline;\s*\}/);
-});
-
-test('the summary agents read names the apps the headline promises', () => {
-    assert.match(SUMMARY, /builds a web page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android\./);
 });

@@ -23,6 +23,22 @@ test('makes other site paths absolute and leaves external links alone', () => {
     assert.equal(resolve('https://github.com/o/r/discussions'), 'https://github.com/o/r/discussions');
 });
 
+test("points a translated page at its twin in the language, a language's home page included", () => {
+    const translated = createLinkResolver({
+        site: 'https://example.test',
+        repoUrl: 'https://github.com/o/r',
+        pagePaths: ['/guide', '/guide/quick-start'],
+        languages: ['tr', 'zh-CN'],
+    });
+    assert.equal(translated('/tr/guide/quick-start/#first-call'), 'https://example.test/tr/guide/quick-start.md#first-call');
+    assert.equal(translated('/zh-CN/guide/'), 'https://example.test/zh-CN/guide.md');
+    assert.equal(translated('/guide/quick-start/'), 'https://example.test/guide/quick-start.md');
+    assert.equal(translated('/'), 'https://example.test/index.md');
+    assert.equal(translated('/tr/'), 'https://example.test/tr.md');
+    assert.equal(translated('/tr/examples/web-react-vite/'), 'https://example.test/tr/examples/web-react-vite/');
+    assert.equal(translated('/trail/'), 'https://example.test/trail/');
+});
+
 test('maps repository API documents to their served copies', () => {
     assert.equal(resolve('https://github.com/o/r/blob/main/docs/api/init.md'), 'https://example.test/api/init.md');
 });

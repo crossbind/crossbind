@@ -299,6 +299,56 @@ export default {
     '{channel} · prerelease': '{channel} · 프리릴리스',
     'Published {date}': '{date} 게시',
     'Not published yet': '아직 게시되지 않음',
+    'Category': '카테고리',
+    'Published targets': '게시된 타깃',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        '브라우저, Node.js, edge 빌드는 타깃별 JavaScript 로더가 붙은 WebAssembly입니다. React Native는 JSI로 iOS와 Android 네이티브 라이브러리를 실행하며, Expo에는 development build가 필요합니다.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI는 별도의 C/C++ 명령 타깃입니다. JavaScript 호스트도 `initNative()`도 없고, wasmtime 47+ 같은 WASI 실행 환경이 필요하며, 아직 Rust는 지원하지 않습니다.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        '미리 빌드된 라이브러리는 업스트림 코드 컴파일을 건너뜁니다. 직접 작성한 코드, 생성된 바인딩, 최종 링크는 여전히 빌드 툴체인을 거치며, 빌드하는 타깃마다 `crossbind add`가 그 라이브러리의 플랫폼 변형을 설치합니다.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js`는 빌드 시점 설정이고 `initNative(opts)`는 런타임 설정입니다. `initNative()`를 await하고, `useWorker: true`에서는 모든 호출을 await하세요.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "브라우저 멀티스레드(`runtime: 'mt'`)는 프로덕션에서 COOP/COEP 헤더가 필요합니다. `useWorker`는 별개의 선택이며, crossbind의 OPFS 통합에 필요합니다.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        '{date} 기준 문서 스냅샷: {brand} {version}({channel} 채널, npm dist-tag `{tag}`), {published} 게시([변경 로그]({url})). 프로젝트 생성기 create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        '라이브러리를 포함한 모든 {brand} 패키지를 `{suffix}` 접미사로 설치하세요. npm의 기본 태그는 더 오래된 버전입니다.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        '패키지는 각자 버전이 매겨집니다. 재현 가능한 설정을 위해 정확한 버전을 고정하고 lockfile을 유지하세요.',
+    'live at {url}': '라이브 데모: {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        '아래 모든 페이지는 자체 주소에 `.md`를 붙인 주소에서도 Markdown으로 제공되며, `text/markdown`을 요청하는 클라이언트에게는 원래 주소에서도 제공됩니다. [llms-full.txt]({url})에 전부 한 파일로 모여 있습니다.',
+    'API reference': 'API 레퍼런스',
+    'The API reference documents are in English.': 'API 레퍼런스 문서는 영어로 되어 있습니다.',
+    Agents: '에이전트',
+    "the skill's entry point: routing, product-fit and safety rules.": '스킬의 진입점: 라우팅, 제품 적합성, 안전 규칙.',
+    'Install the skill: {command}': '스킬 설치: {command}',
+    'Setup instructions': '설정 안내',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        '스킬을 설치한 다음, 현재 디렉터리의 프로젝트에 {brand} 패키지를 추가하고 호출 하나를 확인합니다.',
+    'Release notes for {version}': '{version} 릴리스 노트',
+    'This index in each language': '이 색인의 언어별 버전',
+    Optional: '선택 사항',
+    'every page in this index as one Markdown file': '이 색인의 모든 페이지를 담은 Markdown 파일 하나',
+    Sitemap: '사이트맵',
+    'source, issues and releases': '소스, 이슈, 릴리스',
+    Discussions: '토론',
+    'MIT license': 'MIT 라이선스',
+    'cpp.js 1.x documentation': 'cpp.js 1.x 문서',
+    'the frozen documentation of the previous major': '이전 메이저 버전의 고정된 문서',
+    'Guide: {title}': '가이드: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': '라이브러리: {title}',
+    'Extension: {title}': '확장: {title}',
+    'Release history': '릴리스 기록',
+    'Package: {title}': '패키지: {title}',
+    '{brand}: complete documentation': '{brand}: 전체 문서',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        '이 파일은 {site}의 모든 페이지를 읽는 순서대로 모은 것입니다: 가이드, 자습서, API 레퍼런스 문서, 라이브러리와 확장, 예시, 에이전트 설정, 릴리스 기록, 패키지. 각 섹션은 주소를 알려 주는 `Page:` 줄로 시작하며, 그 주소에서 같은 내용을 Markdown으로 제공합니다. 먼저 [llms.txt]({url})로 페이지를 고르고, 작업에 전체 그림이 필요할 때 이 파일을 불러오세요.',
+    'Essential distinctions': '핵심 구분',
+    Contents: '목차',
     '{count} packages': '패키지 {count}개',
     '{count} packages, {missing} not published yet': '패키지 {count}개, {missing}개는 아직 게시되지 않음',
     '{name} on npm': 'npm의 {name}',

@@ -308,6 +308,57 @@ export default {
     '{channel} · prerelease': '{channel} · prarilis',
     'Published {date}': 'Diterbitkan {date}',
     'Not published yet': 'Belum diterbitkan',
+    'Category': 'Kategori',
+    'Published targets': 'Target yang diterbitkan',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'Build untuk browser, Node.js, dan edge adalah WebAssembly dengan pemuat JavaScript khusus untuk tiap target; React Native menjalankan pustaka native iOS dan Android melalui JSI, dan Expo memerlukan development build.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI adalah target perintah C/C++ tersendiri: tanpa host JavaScript, tanpa `initNative()`, memerlukan runtime WASI seperti wasmtime 47+, dan belum mendukung Rust.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'Pustaka siap pakai melewati kompilasi kode upstream; kode Anda sendiri, binding yang dihasilkan, dan penautan akhir tetap melalui toolchain build, dan `crossbind add` menginstal varian platformnya untuk tiap target yang Anda bangun.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` adalah konfigurasi saat build dan `initNative(opts)` adalah konfigurasi saat runtime; gunakan await untuk `initNative()`, dan dengan `useWorker: true` gunakan await untuk setiap panggilan.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "Multithread di browser (`runtime: 'mt'`) memerlukan header COOP/COEP di produksi; `useWorker` adalah pilihan terpisah yang diwajibkan oleh integrasi OPFS crossbind.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'Snapshot dokumentasi per {date}: {brand} {version} (kanal {channel}, dist-tag npm `{tag}`), diterbitkan {published} ([log perubahan]({url})); generator proyek create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'Instal setiap paket {brand}, termasuk pustaka, dengan sufiks `{suffix}`; tag bawaan npm lebih lama.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'Paket diberi versi secara terpisah: sematkan versi yang persis dan simpan lockfile agar penyiapan dapat direproduksi.',
+    'live at {url}': 'versi langsung di {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'Setiap halaman di bawah juga disajikan sebagai Markdown di alamatnya sendiri ditambah `.md`, dan di alamat itu sendiri bagi klien yang meminta `text/markdown`. [llms-full.txt]({url}) memuat semuanya dalam satu berkas.',
+    'API reference': 'Referensi API',
+    'The API reference documents are in English.': 'Dokumen referensi API berbahasa Inggris.',
+    Agents: 'Agen',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        'titik masuk skill: perutean, kecocokan produk, dan aturan keamanan.',
+    'Install the skill: {command}': 'Instal skill: {command}',
+    'Setup instructions': 'Petunjuk penyiapan',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'instal skill, lalu tambahkan {brand} ke proyek di direktori saat ini dan verifikasi satu panggilan.',
+    'Release notes for {version}': 'Catatan rilis {version}',
+    'This index in each language': 'Indeks ini dalam setiap bahasa',
+    Optional: 'Opsional',
+    'every page in this index as one Markdown file': 'setiap halaman dalam indeks ini sebagai satu berkas Markdown',
+    Sitemap: 'Peta situs',
+    'source, issues and releases': 'kode sumber, issue, dan rilis',
+    Discussions: 'Diskusi',
+    'MIT license': 'Lisensi MIT',
+    'cpp.js 1.x documentation': 'Dokumentasi cpp.js 1.x',
+    'the frozen documentation of the previous major': 'dokumentasi beku dari versi mayor sebelumnya',
+    'Guide: {title}': 'Panduan: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'Pustaka: {title}',
+    'Extension: {title}': 'Ekstensi: {title}',
+    'Release history': 'Riwayat rilis',
+    'Package: {title}': 'Paket: {title}',
+    '{brand}: complete documentation': '{brand}: dokumentasi lengkap',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'Berkas ini menggabungkan setiap halaman {site} sesuai urutan baca: panduan, tutorial, dokumen referensi API, pustaka dan ekstensi, contoh, penyiapan dengan agen, riwayat rilis, dan paket. Setiap bagian dimulai dengan baris `Page:` yang menyebut alamatnya, tempat konten yang sama disajikan sebagai Markdown. Gunakan [llms.txt]({url}) untuk memilih halaman terlebih dahulu; muat berkas ini bila suatu tugas memerlukan gambaran utuh.',
+    'Essential distinctions': 'Perbedaan penting',
+    Contents: 'Daftar isi',
     '{count} packages': '{count} paket',
     '{count} packages, {missing} not published yet': '{count} paket, {missing} belum diterbitkan',
     '{name} on npm': '{name} di npm',

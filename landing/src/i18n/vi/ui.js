@@ -309,6 +309,57 @@ export default {
     '{channel} · prerelease': '{channel} · bản prerelease',
     'Published {date}': 'Phát hành ngày {date}',
     'Not published yet': 'Chưa phát hành',
+    'Category': 'Danh mục',
+    'Published targets': 'Target đã phát hành',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'Bản build cho trình duyệt, Node.js và edge là WebAssembly kèm loader JavaScript riêng cho từng target; React Native chạy thư viện native iOS và Android qua JSI, và Expo cần một development build.',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI là một target lệnh C/C++ riêng: không có host JavaScript, không có `initNative()`, cần một runtime WASI như wasmtime 47+, và chưa hỗ trợ Rust.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'Thư viện build sẵn bỏ qua bước biên dịch code gốc; code của bạn, binding được tạo và bước liên kết cuối vẫn đi qua toolchain build, và `crossbind add` cài biến thể nền tảng của thư viện cho mỗi target bạn build.',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` là cấu hình lúc build còn `initNative(opts)` là cấu hình lúc chạy; hãy await `initNative()`, và với `useWorker: true` hãy await mọi lời gọi.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "Đa luồng trên trình duyệt (`runtime: 'mt'`) cần header COOP/COEP khi chạy production; `useWorker` là lựa chọn độc lập mà tích hợp OPFS của crossbind yêu cầu.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'Snapshot tài liệu ngày {date}: {brand} {version} (kênh {channel}, dist-tag npm `{tag}`), phát hành ngày {published} ([nhật ký thay đổi]({url})); trình tạo dự án create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'Cài mọi package {brand}, kể cả các thư viện, với hậu tố `{suffix}`; tag mặc định của npm cũ hơn.',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'Các package được đánh phiên bản độc lập: hãy ghim phiên bản chính xác và giữ lockfile để có thể tái tạo lần cài đặt.',
+    'live at {url}': 'bản chạy trực tiếp tại {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'Mỗi trang bên dưới cũng có bản Markdown tại địa chỉ của nó thêm `.md`, và tại chính địa chỉ đó cho client yêu cầu `text/markdown`. [llms-full.txt]({url}) gộp tất cả vào một tệp.',
+    'API reference': 'Tài liệu tham khảo API',
+    'The API reference documents are in English.': 'Tài liệu tham khảo API được viết bằng tiếng Anh.',
+    Agents: 'Agent',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        'điểm vào của skill: định tuyến, mức phù hợp với sản phẩm và quy tắc an toàn.',
+    'Install the skill: {command}': 'Cài skill: {command}',
+    'Setup instructions': 'Hướng dẫn cài đặt',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'cài skill, rồi thêm {brand} vào dự án trong thư mục hiện tại và kiểm tra một lời gọi.',
+    'Release notes for {version}': 'Ghi chú phát hành {version}',
+    'This index in each language': 'Chỉ mục này bằng mọi ngôn ngữ',
+    Optional: 'Tùy chọn',
+    'every page in this index as one Markdown file': 'mọi trang trong chỉ mục này gộp thành một tệp Markdown',
+    Sitemap: 'Sơ đồ trang web',
+    'source, issues and releases': 'mã nguồn, issue và bản phát hành',
+    Discussions: 'Thảo luận',
+    'MIT license': 'Giấy phép MIT',
+    'cpp.js 1.x documentation': 'Tài liệu cpp.js 1.x',
+    'the frozen documentation of the previous major': 'tài liệu đã đóng băng của phiên bản chính trước',
+    'Guide: {title}': 'Hướng dẫn: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'Thư viện: {title}',
+    'Extension: {title}': 'Extension: {title}',
+    'Release history': 'Lịch sử phát hành',
+    'Package: {title}': 'Package: {title}',
+    '{brand}: complete documentation': '{brand}: tài liệu đầy đủ',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'Tệp này gộp mọi trang của {site} theo thứ tự đọc: hướng dẫn, hướng dẫn tương tác, tài liệu tham khảo API, thư viện và extension, ví dụ, cài đặt bằng AI agent, lịch sử phát hành và các package. Mỗi phần bắt đầu bằng một dòng `Page:` nêu địa chỉ của nó, nơi cùng nội dung được cung cấp dưới dạng Markdown. Hãy dùng [llms.txt]({url}) để chọn trang trước; chỉ tải tệp này khi một tác vụ cần bức tranh toàn cảnh.',
+    'Essential distinctions': 'Những điểm phân biệt cốt yếu',
+    Contents: 'Mục lục',
     '{count} packages': '{count} package',
     '{count} packages, {missing} not published yet': '{count} package, {missing} chưa phát hành',
     '{name} on npm': '{name} trên npm',

@@ -352,6 +352,57 @@ export default {
     '{channel} · prerelease': '{channel} · ön sürüm',
     'Published {date}': '{date} tarihinde yayınlandı',
     'Not published yet': 'Henüz yayınlanmadı',
+    'Category': 'Kategori',
+    'Published targets': 'Yayımlanmış hedefler',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        "Tarayıcı, Node.js ve edge derlemeleri, hedefe özgü bir JavaScript yükleyicisiyle gelen WebAssembly'dir; React Native, iOS ve Android native kütüphanelerini JSI üzerinden çalıştırır ve Expo'da bir development build gerekir.",
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI ayrı bir C/C++ komut hedefidir: JavaScript ortamı yoktur, `initNative()` yoktur, wasmtime 47+ gibi bir WASI çalışma ortamı gerekir ve henüz Rust desteklenmez.',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        "Hazır bir kütüphane upstream kodun derlenmesini atlar; sizin kodunuz, üretilen binding'ler ve son bağlama yine derleme araç zincirinden geçer ve derlediğiniz her hedef için kütüphanenin platform varyantını `crossbind add` kurar.",
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` derleme zamanı yapılandırmasıdır, `initNative(opts)` ise çalışma zamanı yapılandırmasıdır; `initNative()` çağrısını await ile bekleyin, `useWorker: true` ile her çağrıyı await ile bekleyin.',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "Tarayıcıda çok iş parçacıklı çalışma (`runtime: 'mt'`) üretimde COOP/COEP başlıkları gerektirir; `useWorker` bundan bağımsız bir seçimdir ve crossbind'ın OPFS entegrasyonu onu gerektirir.",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        'Dokümantasyon {date} tarihinde şu sürüme göre üretildi: {brand} {version} ({channel} kanalı, npm dist-tag `{tag}`), yayın tarihi {published} ([sürüm notları]({url})); proje oluşturucu create-crossbind {scaffolder}.',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        "Kütüphaneler dahil her {brand} paketini `{suffix}` ekiyle kurun; npm'in varsayılan etiketi daha eskidir.",
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        "Paketlerin sürümleri birbirinden bağımsızdır: tekrarlanabilir bir kurulum için tam sürümleri sabitleyin ve lockfile'ı koruyun.",
+    'live at {url}': 'canlı hâli: {url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        'Aşağıdaki her sayfa, adresinin sonuna `.md` eklenmiş hâliyle ve `text/markdown` isteyen bir istemciye adresin kendisinde Markdown olarak da sunulur. [llms-full.txt]({url}) hepsini tek dosyada toplar.',
+    'API reference': 'API referansı',
+    'The API reference documents are in English.': 'API referans belgeleri İngilizcedir.',
+    Agents: 'Ajanlar',
+    "the skill's entry point: routing, product-fit and safety rules.":
+        "skill'in giriş noktası: yönlendirme, ürüne uygunluk ve güvenlik kuralları.",
+    'Install the skill: {command}': "Skill'i kurun: {command}",
+    'Setup instructions': 'Kurulum talimatları',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        "skill'i kurun, ardından {brand} paketini bulunduğunuz dizindeki projeye ekleyin ve bir çağrıyı doğrulayın.",
+    'Release notes for {version}': '{version} sürüm notları',
+    'This index in each language': 'Bu dizinin her dildeki hâli',
+    Optional: 'İsteğe bağlı',
+    'every page in this index as one Markdown file': 'bu dizindeki her sayfa, tek bir Markdown dosyasında',
+    Sitemap: 'Site haritası',
+    'source, issues and releases': "kaynak kod, issue'lar ve sürümler",
+    Discussions: 'Tartışmalar',
+    'MIT license': 'MIT lisansı',
+    'cpp.js 1.x documentation': 'cpp.js 1.x dokümantasyonu',
+    'the frozen documentation of the previous major': 'önceki ana sürümün dondurulmuş dokümantasyonu',
+    'Guide: {title}': 'Rehber: {title}',
+    'API: {title}': 'API: {title}',
+    'Library: {title}': 'Kütüphane: {title}',
+    'Extension: {title}': 'Uzantı: {title}',
+    'Release history': 'Sürüm geçmişi',
+    'Package: {title}': 'Paket: {title}',
+    '{brand}: complete documentation': '{brand}: dokümantasyonun tamamı',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'Bu dosya {site} sitesinin her sayfasını okuma sırasıyla bir araya getirir: rehber, öğretici, API referans belgeleri, kütüphaneler ve uzantılar, örnekler, ajanla kurulum, sürüm geçmişi ve paketler. Her bölüm, adresini veren bir `Page:` satırıyla başlar; aynı içerik o adreste Markdown olarak da sunulur. Önce [llms.txt]({url}) ile bir sayfa seçin; bu dosyayı bir iş resmin tamamını gerektirdiğinde yükleyin.',
+    'Essential distinctions': 'Temel ayrımlar',
+    Contents: 'İçindekiler',
     '{count} packages': '{count} paket',
     '{count} packages, {missing} not published yet': '{count} paket, {missing} tanesi henüz yayınlanmadı',
     '{name} on npm': "{name} npm'de",

@@ -299,6 +299,56 @@ export default {
     '{channel} · prerelease': '{channel} · プレリリース',
     'Published {date}': '{date} に公開',
     'Not published yet': '未公開',
+    'Category': 'カテゴリ',
+    'Published targets': '公開済みのターゲット',
+    'Browser, Node.js and edge builds are WebAssembly with a target-specific JavaScript loader; React Native runs native iOS and Android libraries through JSI, and Expo needs a development build.':
+        'ブラウザー、Node.js、edge 向けのビルドは、ターゲットごとの JavaScript ローダーが付いた WebAssembly です。React Native は JSI を通じて iOS と Android のネイティブライブラリを実行し、Expo には development build が必要です。',
+    'WASI is a separate C/C++ command target: no JavaScript host, no `initNative()`, a WASI runtime such as wasmtime 47+ required, and no Rust yet.':
+        'WASI は独立した C/C++ コマンドのターゲットです。JavaScript ホストも `initNative()` もなく、wasmtime 47+ などの WASI 実行環境が必要で、Rust はまだ使えません。',
+    'A prebuilt library skips compiling the upstream code; your own code, the generated bindings and the final link still go through the build toolchain, and `crossbind add` installs its platform variant for each target you build.':
+        'ビルド済みのライブラリを使うとアップストリームのコードをコンパイルせずに済みますが、自分のコード、生成されたバインディング、最後のリンクはビルドのツールチェーンを通ります。また、ビルドするターゲットごとに `crossbind add` がそのプラットフォームのバリアントをインストールします。',
+    '`crossbind.config.js` is build-time configuration and `initNative(opts)` is runtime configuration; await `initNative()`, and with `useWorker: true` await every call.':
+        '`crossbind.config.js` はビルド時の設定、`initNative(opts)` は実行時の設定です。`initNative()` は await で待ち、`useWorker: true` ではすべての呼び出しを await で待ちます。',
+    "Browser multithreading (`runtime: 'mt'`) needs COOP/COEP headers in production; `useWorker` is an independent choice that crossbind's OPFS integration requires.":
+        "ブラウザーでのマルチスレッド（`runtime: 'mt'`）には本番環境で COOP/COEP ヘッダーが必要です。`useWorker` はそれとは別の選択で、crossbind の OPFS 連携に必要です。",
+    'Documentation snapshot of {date}: {brand} {version} ({channel} channel, npm dist-tag `{tag}`), published {published} ([changelog]({url})); scaffolder create-crossbind {scaffolder}.':
+        '{date} 時点のドキュメント：{brand} {version}（{channel} チャンネル、npm の dist-tag `{tag}`）、{published} に公開（[変更履歴]({url})）。プロジェクト生成ツール create-crossbind {scaffolder}。',
+    'Install every {brand} package, libraries included, with the `{suffix}` suffix; the default npm tag is older.':
+        'ライブラリを含め、{brand} のパッケージはすべて `{suffix}` サフィックス付きでインストールしてください。npm の既定のタグは古いバージョンを指しています。',
+    'Packages are versioned independently: pin exact versions and keep the lockfile for a setup you can reproduce.':
+        'パッケージはそれぞれ独立してバージョン管理されます。再現できるセットアップのために正確なバージョンを固定し、lockfile を残してください。',
+    'live at {url}': 'ライブデモ：{url}',
+    'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
+        '以下の各ページは、アドレスの末尾に `.md` を付けたアドレスでも Markdown で提供され、`text/markdown` を求めるクライアントにはアドレスそのものでも提供されます。[llms-full.txt]({url}) にはすべてが 1 つのファイルにまとまっています。',
+    'API reference': 'API リファレンス',
+    'The API reference documents are in English.': 'API リファレンスのドキュメントは英語です。',
+    Agents: 'エージェント',
+    "the skill's entry point: routing, product-fit and safety rules.": 'スキルの入口：ルーティング、製品への適合、安全のルール。',
+    'Install the skill: {command}': 'スキルのインストール：{command}',
+    'Setup instructions': 'セットアップ手順',
+    'install the skill, then add {brand} to the project in the current directory and verify one call.':
+        'スキルをインストールし、現在のディレクトリのプロジェクトに {brand} を追加して、呼び出しを 1 つ確認します。',
+    'Release notes for {version}': '{version} のリリースノート',
+    'This index in each language': 'この索引の各言語版',
+    Optional: '任意',
+    'every page in this index as one Markdown file': 'この索引の全ページを 1 つにまとめた Markdown ファイル',
+    Sitemap: 'サイトマップ',
+    'source, issues and releases': 'ソースコード、Issue、リリース',
+    Discussions: 'ディスカッション',
+    'MIT license': 'MIT ライセンス',
+    'cpp.js 1.x documentation': 'cpp.js 1.x のドキュメント',
+    'the frozen documentation of the previous major': '前のメジャーバージョンの凍結されたドキュメント',
+    'Guide: {title}': 'ガイド：{title}',
+    'API: {title}': 'API：{title}',
+    'Library: {title}': 'ライブラリ：{title}',
+    'Extension: {title}': '拡張機能：{title}',
+    'Release history': 'リリース履歴',
+    'Package: {title}': 'パッケージ：{title}',
+    '{brand}: complete documentation': '{brand}：完全なドキュメント',
+    'This file combines every page of {site} in reading order: the guide, the tutorial, the API reference documents, the libraries and extensions, the examples, agent setup, the release history and the packages. Each section starts with a `Page:` line naming its address, where the same content is served as Markdown. Use [llms.txt]({url}) to pick a page first; load this file when a task needs the whole picture.':
+        'このファイルは {site} の全ページを読む順にまとめたものです：ガイド、チュートリアル、API リファレンスのドキュメント、ライブラリと拡張機能、サンプル、エージェントでの導入、リリース履歴、パッケージ。各セクションはそのアドレスを示す `Page:` 行で始まり、同じ内容がそのアドレスで Markdown として提供されます。まず [llms.txt]({url}) でページを選び、作業に全体像が必要なときにこのファイルを読み込んでください。',
+    'Essential distinctions': '押さえておくべき違い',
+    Contents: '目次',
     '{count} packages': '{count} 個のパッケージ',
     '{count} packages, {missing} not published yet': '{count} 個のパッケージ（うち {missing} 個は未公開）',
     '{name} on npm': 'npm の {name}',
