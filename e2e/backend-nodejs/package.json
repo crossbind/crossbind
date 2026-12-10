@@ -31,7 +31,7 @@
         "@crossbind/extension-tiff-wasm": "workspace:^",
         "@crossbind/extension-webp-wasm": "workspace:^",
         "@crossbind/extension-zlib-wasm": "workspace:^",
-        "ws": "8.23.1",
+        "ws": "8.23.2",
         "xhr2": "^0.2.1",
         "@crossbind/extension-curl": "workspace:^",
         "@crossbind/extension-expat": "workspace:^",
