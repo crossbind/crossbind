@@ -1,0 +1,39 @@
+// The reference's "Limits" page (src/reference/pages/app/limits.js) in Chinese (China), keyed by its English.
+export default {
+    Limits: '限制',
+    'What a crossbind app cannot do today.': 'crossbind 应用目前还做不到的事。',
+    'What an app cannot do today, on each system.': '应用目前在各个系统上还做不到的事。',
+    'macOS 11 or later, built on macOS.': 'macOS 11 或更高版本，在 macOS 上构建。',
+    "Linux: a glibc system with WebKitGTK 4.1, release 2.40 or later (`libwebkit2gtk-4.1-0` on Debian and Ubuntu). A Linux app builds in crossbind's linux image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac as well.":
+        'Linux：带有 WebKitGTK 4.1（2.40 或更高版本）的 glibc 系统（在 Debian 和 Ubuntu 上为 `libwebkit2gtk-4.1-0`）。Linux 应用在 crossbind 的 linux 镜像中构建，因此需要 Docker（`RUNNER=DOCKER_RUN` 或 `DOCKER_EXEC`），在 Mac 上也是如此。',
+    "Windows, x64 and arm64, with the WebView2 Runtime, which Windows 11 includes. A Windows app builds in crossbind's windows image, so it needs Docker (`RUNNER=DOCKER_RUN` or `DOCKER_EXEC`), on a Mac or a Linux machine as well.":
+        'Windows，x64 和 arm64，需要 WebView2 Runtime（Windows 11 已自带）。Windows 应用在 crossbind 的 windows 镜像中构建，因此需要 Docker（`RUNNER=DOCKER_RUN` 或 `DOCKER_EXEC`），在 Mac 或 Linux 机器上也是如此。',
+    'iOS 15.1 or later, arm64 only: devices, and the Simulator of an Apple silicon Mac. It builds on macOS with Xcode. During development an iOS app runs in the Simulator, or with `--device` on an iPhone or iPad on iOS 17 or later.':
+        'iOS 15.1 或更高版本，仅 arm64：真机，以及搭载 Apple 芯片的 Mac 上的 Simulator。在 macOS 上用 Xcode 构建。开发期间，iOS 应用在 Simulator 中运行，或者用 `--device` 在 iOS 17 或更高版本的 iPhone 或 iPad 上运行。',
+    "Android 13 (API 33) or later, the level crossbind's Android libraries build against, with Android System WebView 116 or later, the first that passes byte arrays as ArrayBuffer messages; an older WebView gets a message that names the version it needs. arm64-v8a and x86_64. An Android app builds on macOS and Linux. Its one activity shows the page under the system bars' insets.":
+        'Android 13（API 33）或更高版本（crossbind 的 Android 库针对这一级别构建），需要 Android System WebView 116 或更高版本（第一个能以 ArrayBuffer 消息传递字节数组的版本）；在更旧的 WebView 上会显示一条消息，指出所需的版本。支持 arm64-v8a 和 x86_64。Android 应用可以在 macOS 和 Linux 上构建。它唯一的 activity 会在系统栏边衬区（insets）以内显示页面。',
+    "Vite, Rsbuild, Rspack, webpack, Next's static export, Rollup, Rolldown, esbuild and Bun only.":
+        '仅限 Vite、Rsbuild、Rspack、webpack、Next 的静态导出、Rollup、Rolldown、esbuild 和 Bun。',
+    'Where the platforms differ:': '各平台的不同之处：',
+    "A desktop page's read of the clipboard without a gesture gets nothing on Windows, macOS and Linux.":
+        '在 Windows、macOS 和 Linux 上，桌面页面在没有用户手势的情况下读取剪贴板，得不到任何内容。',
+    'A Wayland compositor places windows itself, so `x`, `y` and `alwaysOnTop` are `ignored` there, as [`open()`](/reference/app/window/#windows) says. With WebKitGTK before 2.44 a window that opened full screen leaves it when an element does.':
+        'Wayland 合成器会自己放置窗口，因此 `x`、`y` 和 `alwaysOnTop` 在那里属于 `ignored`，如 [`open()`](/reference/app/window/#windows) 所述。在 2.44 之前的 WebKitGTK 中，以全屏打开的窗口会在某个元素退出全屏时也退出全屏。',
+    'Linux takes the location from GeoClue, which the system has to run. Before iOS 27, WebKit asks for the location through a selector Apple does not publish, which only an app that lists the location answers.':
+        'Linux 从 GeoClue 获取位置，系统必须运行 GeoClue。在 iOS 27 之前，WebKit 通过 Apple 未公开的选择器请求位置，只有列出了位置权限的应用才会响应。',
+    "A download the page starts saves where its user picks on macOS, iOS and Android when it is a `Blob` or a `data:` URL the page holds. On macOS and iOS an `<a download>` link to one of the app's own files saves nothing yet, so the page fetches the file and saves it as a `Blob`; Android saves it. Of several downloads a page starts at once WebKit keeps the last, as each replaces the one before; started one after another, each saves in turn. WebView2 and WebKitGTK handle downloads themselves on Windows and Linux.":
+        '在 macOS、iOS 和 Android 上，页面发起的下载如果是页面持有的 `Blob` 或 `data:` URL，就会保存到用户选择的位置。在 macOS 和 iOS 上，指向应用自身文件的 `<a download>` 链接目前还不会保存任何内容，因此页面要先获取该文件，再把它作为 `Blob` 保存；Android 则会直接保存。如果页面同时发起多个下载，WebKit 只保留最后一个，因为每个下载都会替换前一个；依次发起时，则会逐个保存。在 Windows 和 Linux 上，WebView2 和 WebKitGTK 会自己处理下载。',
+    "Android's WebView hands the app neither a download link's name nor its bytes. So the host keeps, in the page's top frame, the `Blob` behind each `blob:` URL and each download link's name as it is followed, which a page's CSP does not hinder, and holds the download in memory while its user picks where it goes. A download that is no link of the page's takes its name from its address. The save picker gets the type of the name's extension, or none Android knows, so `report.csv` stays `report.csv` rather than becoming `report.csv.txt` by the `text/plain` WebView guesses from its bytes. A name without an extension takes WebView's type.":
+        'Android 的 WebView 既不把下载链接的名称交给应用，也不交出它的字节。因此，宿主会在页面的顶层框架中记录每个 `blob:` URL 背后的 `Blob`，以及每个被点击的下载链接的名称（页面的 CSP 不会妨碍这一点），并在用户选择保存位置期间把下载内容保存在内存中。不是来自页面链接的下载会以其地址作为名称。保存选择器会得到文件扩展名对应的类型，遇到 Android 不认识的扩展名时则不指定类型，因此 `report.csv` 仍然是 `report.csv`，而不会因为 WebView 根据字节猜测出 `text/plain` 而变成 `report.csv.txt`。没有扩展名的名称使用 WebView 给出的类型。',
+    'Not checked yet, by hand or in CI:': '尚未经过手动或 CI 验证的内容：',
+    "macOS: signing with a real Developer ID and notarizing (the app runs in the hardened runtime, whose library validation a Developer ID passes when the app and its framework carry the same team); `shell.openExternal` opening an address and `shell.openPath` opening a file; a clipboard read on a click, which waits on WebKit's Paste menu; a position reaching the page; a download other than a `Blob`; the system's sleep; the tray icon clicked, a notification shown, and the system's question for notifications.":
+        'macOS：使用真实的 Developer ID 签名和公证（应用在强化运行时中运行，当应用及其框架属于同一团队时，Developer ID 能通过其库验证）；`shell.openExternal` 打开地址、`shell.openPath` 打开文件；点击时读取剪贴板（这需要等待 WebKit 的“Paste”菜单）；位置信息传到页面；`Blob` 以外的下载；系统睡眠；点击托盘图标、显示通知，以及系统对通知权限的询问。',
+    "Linux: the file dialogs, `shell.openExternal`, `shell.openPath`, `shell.revealInFolder` and `app.quit`; `device` and `titleBar: 'hidden'`; downloads; a clipboard read on a click, which waits on WebKitGTK's request; the system's sleep; the app's icon, and the tray icon and a notification in a real KDE or GNOME desktop.":
+        "Linux：文件对话框、`shell.openExternal`、`shell.openPath`、`shell.revealInFolder` 和 `app.quit`；`device` 和 `titleBar: 'hidden'`；下载；点击时读取剪贴板（这需要等待 WebKitGTK 的请求）；系统睡眠；应用图标，以及在真实 KDE 或 GNOME 桌面中的托盘图标和通知。",
+    "Windows: building or developing an app on a Windows machine; signing with a cloud's key service; the setup program installing the WebView2 Runtime on a system without it; an update by a setup program of the same signer; full screen and the window's place, limits and background beyond what the conformance runs check; devices; the file and message dialogs, `shell.openExternal`, `shell.openPath`, `shell.revealInFolder` and `app.quit`; `device` and `titleBar: 'hidden'`; downloads; a link the system opens; a minimized window coming back to the front for a second instance; the app's icon, and the tray icon and a notification in a real Windows desktop.":
+        "Windows：在 Windows 机器上构建或开发应用；使用云端密钥服务签名；安装包在没有 WebView2 Runtime 的系统上安装它；由同一签名者的安装包进行更新；一致性测试运行所检查范围之外的全屏以及窗口的位置、大小限制和背景；设备；文件和消息对话框、`shell.openExternal`、`shell.openPath`、`shell.revealInFolder` 和 `app.quit`；`device` 和 `titleBar: 'hidden'`；下载；系统打开的链接；最小化的窗口因第二个实例而回到前台；应用图标，以及在真实 Windows 桌面中的托盘图标和通知。",
+    'iOS: an iPad itself, beyond the iPad Simulator; the question iOS asks before a link opens the app; App Store review of an app that lists the location for iOS before 27.':
+        'iOS：iPad 真机（而不只是 iPad Simulator）；链接打开应用之前 iOS 的询问；为 iOS 27 之前的版本列出位置权限的应用的 App Store 审核。',
+    'Everywhere: the events of C++ beyond macOS, and moving a file to the trash on a drive or mount without one.':
+        '所有平台：macOS 以外的 C++ 事件，以及在没有回收站的驱动器或挂载点上把文件移到回收站。',
+};

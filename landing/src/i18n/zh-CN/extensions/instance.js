@@ -16,8 +16,8 @@ export default {
     'macOS, Linux and Windows. A phone keeps every app to one instance itself.':
         'macOS、Linux 和 Windows。手机本身就会让每个应用只运行一个实例。',
     'Replace or leave out': '替换或去掉',
-    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它承担 `instance` 角色。带有 `replaces: 'instance'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['instance']` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) has how a launch is handed over.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) 介绍了启动是如何移交的。',
+    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它承担 `instance` 角色。带有 `replaces: 'instance'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['instance']` 会去掉它。[指南](/guide/using-extensions/#replace)介绍了具体做法，[参考文档](/reference/extension-api/host/#the-host-s-own-extensions)说明了替代扩展需要响应什么。",
+    '[The reference](/reference/app/links/#one-instance) has how a launch is handed over.':
+        '[参考文档](/reference/app/links/#one-instance)介绍了启动是如何移交的。',
 };

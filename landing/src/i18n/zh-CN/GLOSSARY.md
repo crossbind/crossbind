@@ -14,7 +14,7 @@ base for terms where they overlap.
   config keys stay as they are, and so does the hero's terminal.
 - Chinese attaches no grammar to a name or an English term: it is written as is, with one half-width space between it
   and a Han character and none beside full-width punctuation: 使用 crossbind 构建, 在 worker 中运行, SQLite 数据库,
-  打包工具（bundler）. A link follows the same rule by its visible text: 参见[线程与 worker](/guide/threading/).
+  打包工具（bundler）. A link follows the same rule by its visible text: 参见[线程与 worker](/guide/threads/).
 - A placeholder that holds a number, a name or a version is spaced the same way, and a count takes its measure word
   after it, so no word depends on the value: 共 {count} 个库, {name} 的版本. A placeholder that holds Chinese (a
   translated phrase) takes no space.
@@ -42,7 +42,7 @@ base for terms where they overlap.
   image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Han characters have no case: a Latin word
   inside an upper-case label is upper-cased with it.
-- A link to a guide page names the page as its Chinese title does: [线程与 worker](/guide/threading/).
+- A link to a guide page names the page as its Chinese title does: [线程与 worker](/guide/threads/).
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
 - Privacy, Terms and License are translated for information: each says 本译文仅供参考，以英文原文为准。 (DocumentPage,
   from the page's `bindingInEnglish`), and its dates and periods are translated as written. The MIT License has no
@@ -59,6 +59,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 
 | English | Chinese (China) |
 |---|---|
+| accelerator (a menu item's) | 快捷键 |
 | addon (Node-API) | 插件：Node-API 插件 |
 | agent (coding) | 编程智能体；智能体 |
 | amplification (XML entities) | 放大：放大上限 |
@@ -95,19 +96,24 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | constructor | 构造函数 |
 | container | 容器 |
 | contour lines | 等高线 |
+| contract (an extension's) | 约定：“扩展约定” |
 | copyright notice, permission notice | 版权声明，许可声明 |
 | coverage (GEOS, polygons that share borders) | 覆盖；（coverage） on first use |
 | crate | crate |
 | data files (assets) | 数据文件 |
 | decompress | 解压：“压缩后再解压” |
+| deep copy | 深拷贝 |
+| descriptor (an extension's) | 描述符；never 描述文件, which is a provisioning profile |
 | destructor | 析构函数 |
 | dev server | 开发服务器 |
 | digest (a hash function's output) | 摘要；the function by its name: 摘要算法 |
 | dictionary (compression) | 字典 |
+| Dock (macOS) | 程序坞：“程序坞菜单” |
 | Docs | 文档 |
 | effect (React) | Effect |
 | element (XML) | 元素 |
 | encoding (text), code page | 编码，代码页 |
+| entitlement (Apple) | 权利（entitlement）at its first use on a page, then 权利 |
 | entity (XML) | 实体：外部实体，参数实体 |
 | enum | 枚举：“`GEOSBufCapStyles` 枚举” |
 | exception | 异常 |
@@ -115,6 +121,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | exit code | 退出代码（VS Code） |
 | extension | 扩展 |
 | feature (a GIS vector record) | 要素 |
+| Finder (macOS) | 访达 |
 | flag (compiler) | 选项：编译器选项 |
 | frame (zstd) | 帧 |
 | framework | 框架 |
@@ -128,13 +135,16 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | Guide | 指南 |
 | handle (a native object's) | 句柄 |
 | handler (a parser's callback) | 处理器：开始处理器 |
+| Handoff (Apple) | 接力（Handoff） |
 | handshake (TLS) | 握手 |
 | hash | 哈希 |
 | header (a file format's: JPEG, gzip, a blob's) | 头：“JPEG 文件头” |
 | header (C, C++) | 头文件 |
 | header (HTTP) | 标头 (MDN); a named one: COOP/COEP 标头 |
 | heap (memory) | 堆；the stack is 栈 |
+| held event (one the host keeps until a page asks) | 被保留的事件；hold: 保留 |
 | hillshade | 山体阴影 |
+| holder (of a role), owner (of a request) | 承担者；所有者 |
 | hook | 钩子；a React Hook stays Hook |
 | idempotent | 幂等 |
 | image (a container's) | 镜像：工具链镜像 |
@@ -144,6 +154,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | hot reload | 热重载 |
 | import (verb) | 导入 |
 | installer | 安装程序；a setup program: 安装包 |
+| integration (a tool's) | 集成 |
 | issue (GitHub) | issue：“提交一个 issue” |
 | keychain | 钥匙串 |
 | layer (GIS) | 图层 |
@@ -163,13 +174,16 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | native | 原生 |
 | notarize (Apple) | 公证 |
 | notices (the license texts an app carries) | 许可声明 |
+| notification center, silent push, push token | 通知中心、静默推送、推送令牌 |
 | optional (`std::optional`) | 可选值；in a sample's title, optional: “错误与 optional” |
+| origin (the web's), served origin | 源；被提供的源 |
 | out-parameter | 输出参数 |
 | output (a run's) | 输出 |
 | overlay (GEOS: intersection, union, difference) | 叠加 |
 | overload | 重载 |
 | overview (a raster's) | 概视图；（overview） on first use |
 | package | 包 |
+| package source (an extension that brings packages) | 包来源 |
 | page thread | 页面线程 |
 | parse, parser | 解析，解析器 |
 | plain Rust | 纯 Rust |
@@ -182,14 +196,17 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | prebuilt | 预编译 |
 | predictor (compression) | 预测器；（predictor） on first use |
 | prerelease | 预发布版本（prerelease） |
+| privacy manifest, required reason API (Apple) | 隐私清单；需要理由的 API |
 | private key, public key | 私钥，公钥 |
 | production | 生产环境 |
 | progressive, baseline (JPEG) | 渐进式，基线 |
 | projection, projected CRS | 投影，投影坐标系 |
 | promise | Promise |
 | prompt (the line a reader pastes into their agent) | the reader's own words to the agent, a request with no pronoun: “阅读并按照 {url} 上的说明，把 crossbind 添加到这个项目中。”; the page around it keeps 你; the word itself: 提示词 |
+| provisioning profile (Apple) | 描述文件；开发描述文件 |
 | publish (to an app store) | 上架：“上架应用商店”；发布 for the rest (npm, a release) |
 | public (a package's headers or API) | 公开：“公开头文件”；public and private stay as C++ keywords for members |
+| publisher (an extension's) | 发布器 |
 | recipe | 配方 |
 | registry (npm, crates.io, container images) | 注册表；a container image registry: 镜像仓库 |
 | release (a version) | 版本 |
@@ -198,22 +215,28 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | relief, shaded relief | 地形起伏，晕渲 |
 | repository | 仓库 |
 | reproject, reprojection | 重投影 |
+| role (an extension's) | 角色：“承担 `tray` 角色” |
 | rollout, staged rollout | 发布，分阶段发布 |
 | round trip (to the worker) | 往返 |
+| route (an extension's) | 路由 |
 | runner | 运行器 |
 | runtime (where code runs: a browser, Node.js) | 运行环境 |
 | runtime (the layer, run time) | 运行时 |
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | 示例; the Samples menu reads 示例 |
 | sandbox | 沙盒；App Sandbox as Apple names it |
+| save panel, export sheet, save picker | 存储面板 (macOS)、导出面板 (iOS)、保存选择器 (Android) |
 | SBOM | SBOM |
 | secret (CI) | secret |
 | second (a run's time) | 秒：“用时 1.2 秒” |
 | self-signed | 自签名 |
 | service account | 服务账号 |
+| share extension, widget (iOS app extensions) | 共享扩展；小组件 |
+| sheet (macOS) | 表单（sheet） |
 | ship | 发布；附带 for files a package carries |
 | sign in, sign out | 登录，退出登录 |
 | sign-in (a way to sign in: GitHub, Apple) | 登录方式 |
+| Simulator (Apple's), emulator (Android's) | Simulator, as Xcode names it: iOS Simulator；Android 模拟器 |
 | skill | skill |
 | slice (Rust) | 切片（slice） |
 | sliver (a thin gap or overlap) | 狭长碎片 |
@@ -244,6 +267,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | track (Google Play) | 轨道：测试轨道，正式版轨道 |
 | track (GPS, GPX) | 轨迹；a route is 路线, a waypoint 航点 |
 | transliterate | 转写 |
+| tray (the system's) | 托盘；系统托盘 |
 | Try it (the tutorial's) | 试一试 |
 | Tutorial | 教程 |
 | union (C) | 联合体：“`PJ_COORD` 联合体” |
@@ -260,6 +284,7 @@ page's description. A term React's or MDN's Chinese docs keep in English stays E
 | worker, worker mode | worker，worker 模式 |
 | workflow, job (GitHub Actions) | 工作流，作业 |
 | workspace (npm, pnpm) | 工作空间 |
+| wrapper | 包装器 |
 
 ## Release notes
 

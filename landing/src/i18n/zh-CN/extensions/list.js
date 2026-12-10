@@ -29,7 +29,7 @@ export default {
     '{summary}. Add it with `crossbind add`': '{summary}。用 `crossbind add` 添加它',
     'Tells a desktop page when the system sleeps and wakes': '在系统睡眠和唤醒时通知桌面页面',
     "Android's Back, which a page takes while it shows what Back closes": 'Android 的返回键，页面在显示可由返回键关闭的内容时接管它',
-    'Links and launches': '链接与启动',
+    'Links, files and shortcuts': '链接、文件与快捷方式',
     'URL schemes and, on a phone, the https links of your sites': 'URL scheme，以及手机上你的网站的 https 链接',
     'The files the system opens the app with': '系统用这个应用打开的文件',
     'Keeps a desktop app to one instance, handing later launches to the one running': '让桌面应用只运行一个实例，并把之后的启动交给正在运行的实例',
@@ -73,8 +73,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native 和 Expo 应用：它们的原生模块、构建，以及 Expo 配置中的 "plugins": ["crossbind"]',
     '[{name}]({href}): {shown}': '[{name}]({href})：{shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        '你可以替换其中任何一个、去掉某一个，或者编写自己的扩展：[指南](/guide/extensions/)介绍了具体做法。每个扩展都带有 npm 关键字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，这些扩展也不例外；crossbind 不会审核其他人发布的扩展。',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '你可以替换其中任何一个、去掉某一个，或者编写自己的扩展：[指南](/guide/using-extensions/)介绍了具体做法。每个扩展都带有 npm 关键字 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)，这些扩展也不例外；crossbind 不会审核其他人发布的扩展。',
     Shipping: '分发',
     Tools: '工具',
     Other: '其他',

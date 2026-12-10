@@ -12,6 +12,6 @@ export default {
         '`crossbind app store` 会列出只能在 Partner Center 中完成的事项：以“MSIX or PWA app”的形式保留应用名称，其标识要写入 `msix({ name, publisher, publisherDisplayName })`；其 API 所需的 Entra ID 应用，账号所有者需要先关联它的租户；以及应用的第一份提交在那里仍需完成的内容，首先是年龄分级。上传会构建 x64 和 arm64 两种 MSIX 包，并把它们连同 `store/microsoft-store` 中的商店详情页一起放进应用的一份提交中，但暂不提交认证；应用的第一份提交也以同样的方式上传，然后在 Partner Center 中完成。发布会把商店详情页再次放入这份提交，并在无需构建的情况下将其提交认证，`--rollout` 会先把这些包提供给一部分用户。`crossbind app store microsoft-store --send` 会在无需构建的情况下单独发送商店详情页，放进一份使用 Partner Center 现有包的提交中；如果遇到上传留下的提交，它会停止并提示改用发布命令。',
     Platforms: '平台',
     'A Windows app.': 'Windows 应用。',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) 介绍了它需要什么、商店详情页的文件，以及上传如何询问缺少的内容。',
+    "[The guide](/guide/winget-microsoft-store/#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
+        '[指南](/guide/winget-microsoft-store/#microsoft-store)介绍了它需要什么、商店详情页的文件，以及上传如何询问缺少的内容。',
 };

@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Chinese (China), keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Chinese (China), keyed by its English.
 export default {
     'Threads and workers': '线程与 worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.': 'st 与 mt、useWorker，以及生产环境所需的 COOP/COEP 标头。',
@@ -51,21 +51,31 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` 以及对应的 COEP 设置',
     'Express or your own server': 'Express 或你自己的服务器',
     'middleware that sets both on every response': '在每个响应上同时设置这两个标头的中间件',
+    '`serve`, for a static page': '`serve`，用于静态页面',
+    'a `serve.json` in the folder it starts in': '它启动时所在文件夹中的 `serve.json`',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': '响应标头策略',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there': '无：它不会发送你设置的标头，因此 `mt` 构建无法在那里运行',
     'require-corp blocks third-party assets': 'require-corp 会拦截第三方资源',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        '跨源的图片、字体和脚本将无法加载，除非它们发送 `Cross-Origin-Resource-Policy: cross-origin`。你可以改用 `Cross-Origin-Embedder-Policy: credentialless`，或者通过你自己的源代理这些资源。',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        '跨源的图片、字体和脚本将无法加载，除非它们发送 `Cross-Origin-Resource-Policy: cross-origin`。你可以带上 `crossorigin` 属性从支持 CORS 的服务器加载它们，改用 `Cross-Origin-Embedder-Policy: credentialless`，或者通过你自己的源代理这些资源。',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        '这些标头作用于整个页面，而且 `Cross-Origin-Opener-Policy: same-origin` 还会切断页面与它打开的其他源弹出窗口之间的联系，而弹出式登录正依赖这种联系。',
     'What changes with useWorker': 'useWorker 会改变什么',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        '模块在它自己的 Web Worker 中运行，页面通过代理与它通信：API 相同，但每次调用都会返回 Promise。它在所有浏览器中默认开启；传入 `useWorker: false` 可以让模块留在页面线程上。[Worker 模式](/guide/runtime-api/#worker)列出了所有变化。',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        '模块在它自己的 Web Worker 中运行，页面通过代理与它通信：API 相同，但每次调用都会返回 Promise。它在所有浏览器中默认开启；传入 `useWorker: false` 可以让模块留在页面线程上。[Worker 模式](/reference/js/init-native/#worker)列出了所有变化。',
     'Where it does not apply': '不适用的情况',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**边缘运行环境**（Cloudflare Workers、Deno Deploy、Vercel Edge）没有 Worker 构造函数，也没有 `SharedArrayBuffer`：只能用 `st`，`m.FS` 位于内存中。',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        '**React Native** 构建始终为 `mt`，使用设备自身的线程：不需要任何标头，`useWorker` 也不适用。',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        '**React Native** 构建始终为 `mt`，使用设备自身的线程：不需要任何标头，`useWorker` 也不适用。Expo 应用的 Web 构建是浏览器构建：在那里使用 `mt` 需要这些标头。',
     '**Node.js** runs `mt` without any host configuration.': '**Node.js** 无需任何服务器配置即可运行 `mt`。',
     Pitfalls: '常见陷阱',
     '**Works in dev, fails in production.** An `mt` build needs the headers the dev server sends and your host may not. Check `crossOriginIsolated`.':
         '**开发环境正常，生产环境失败。**`mt` 构建需要开发服务器会发送、而你的托管服务器可能不会发送的标头。请检查 `crossOriginIsolated`。',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**混用构建。**在一个 bundle 中混用 `mt` 和 `st` 构建会导致流式编译错误。切换之后，请清理并重新构建。',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**多线程启动卡住且没有报错。**首先怀疑存储后端被阻塞：存在 OPFS 并不代表它能工作，例如 Playwright 自带的 WebKit。运行时会在挂载前尝试它，失败时会记录一条错误并回退到 `/memfs/`。',
 };

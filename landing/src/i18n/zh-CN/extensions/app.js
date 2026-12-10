@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` 在工具的开发服务器上打开应用，`crossbind app build` 则为本机或 `-p` 指定的平台构建它：macOS、Linux 或 Windows 应用，iOS 的 Xcode 项目，或 Android APK。页面导入 `crossbind/app` 来使用应用自己的函数和事件。',
     Options: '选项',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` 接收应用的设置，每项都是可选的：名称、id、图标和窗口，打开它的链接和文件，它对设备说明的理由，它的安装程序和应用商店。[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) 介绍了每一项。',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` 接收应用的设置，每项都是可选的：名称、id、图标和窗口，打开它的链接和文件，它对设备说明的理由，它的安装程序和应用商店。[参考文档](/reference/app/window/)介绍了每一项。',
     Platforms: '平台',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS、Linux、Windows、iOS 和 Android。它自己的扩展，如 `links` 和 `files`，随它一起提供。',

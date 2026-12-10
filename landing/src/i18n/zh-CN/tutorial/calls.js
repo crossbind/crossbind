@@ -16,16 +16,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` 会创建一个你自己的项目。接下来：',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[快速开始](/guide/quick-start/)：在新项目或现有项目中使用 crossbind。',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[C++ 绑定](/guide/bindings/)：所有类型、指针和缓冲区、常量和内存。',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[C++ 绑定](/guide/cpp/)：所有类型、指针和缓冲区、常量和内存。',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) 和 [crates.io](/guide/crates-io/)：Rust 文件和 crate。',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[库](/extensions/#libraries)：现成的 C 和 C++ 库，从 SQLite 到 GDAL。',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[应用](/guide/apps/)：把同样的页面和原生代码做成桌面应用和手机应用。',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/)、[配置](/guide/configuration/)和 [CLI](/guide/cli/)：`initNative()`、`crossbind.config.js` 和命令行。',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/)、[配置](/reference/config/crossbind-config/)和 [CLI](/reference/cli/)：`initNative()`、`crossbind.config.js` 和命令行。',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[演练场](/playground/)：所有示例都可以随意修改，还有更多的包。',
     'Tutorial: {title}': '教程：{title}',

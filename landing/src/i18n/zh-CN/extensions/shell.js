@@ -15,8 +15,8 @@ export default {
     '`shell.openExternal` on macOS, Linux, Windows and iOS; the others on the desktop alone.':
         '`shell.openExternal` 适用于 macOS、Linux、Windows 和 iOS；其他函数仅适用于桌面。',
     'Replace or leave out': '替换或去掉',
-    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "它承担 `shell` 角色。带有 `replaces: 'shell'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['shell']` 会去掉它。[指南](/guide/extensions/#replace)介绍了具体做法，[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) 说明了替代扩展需要响应什么。",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has each function.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) 介绍了每个函数。',
+    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "它承担 `shell` 角色。带有 `replaces: 'shell'` 的扩展会接管这个角色；`crossbind.config.js` 中的 `without: ['shell']` 会去掉它。[指南](/guide/using-extensions/#replace)介绍了具体做法，[参考文档](/reference/extension-api/host/#the-host-s-own-extensions)说明了替代扩展需要响应什么。",
+    '[The reference](/reference/js/app/#the-app-s-functions) has each function.':
+        '[参考文档](/reference/js/app/#the-app-s-functions)介绍了每个函数。',
 };

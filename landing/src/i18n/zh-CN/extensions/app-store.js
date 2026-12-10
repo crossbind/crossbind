@@ -19,6 +19,6 @@ export default {
     Platforms: '平台',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'iOS 应用（在 Mac 上用 Xcode 构建），以及 macOS 应用（在 macOS 上构建并上传）。',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) 介绍了构建前需要准备什么，以及它如何询问缺少的内容；其中的 [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) 一节介绍了 App Sandbox 会带来哪些变化。',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        '[指南](/guide/app-store/#needs)介绍了构建前需要准备什么，以及它如何询问缺少的内容；其中的 [Mac App Store](/guide/app-store/#mac-app-store) 一节介绍了 App Sandbox 会带来哪些变化。',
 };
