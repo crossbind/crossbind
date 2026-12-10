@@ -11,7 +11,7 @@ export default {
     "`Circle` and `Square` derive from `Shape`, whose `area` is virtual. `largerArea` takes two `Shape` references; handed a `Circle` and a `Square`, each call to `area()` runs that class's own code, as it would in C++.":
         '`Circle` e `Square` derivam de `Shape`, cujo `area` é virtual. `largerArea` recebe duas referências a `Shape`; ao receber um `Circle` e um `Square`, cada chamada a `area()` executa o código da própria classe, como faria em C++.',
     'A class binds with one base; a second base class is left out. The hierarchy itself stays in C++: a JavaScript class cannot extend `Shape` to override its methods.':
-        'Uma classe ganha binding com uma única base; uma segunda classe base fica de fora. A própria hierarquia fica no C++: uma classe JavaScript não consegue estender `Shape` para sobrescrever os métodos dela.',
+        'Uma classe é exposta com uma única base; uma segunda classe base fica de fora. A própria hierarquia fica no C++: uma classe JavaScript não consegue estender `Shape` para sobrescrever os métodos dela.',
     'Try it': 'Experimente',
     'Find the radius at which the circle becomes the larger of the two.':
         'Encontre o raio em que o círculo passa a ser o maior dos dois.',

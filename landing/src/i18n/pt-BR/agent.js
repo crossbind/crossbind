@@ -1,6 +1,5 @@
 // The /agent/ page (src/pages/agent.js) in Brazilian Portuguese, keyed by its English. Its code blocks, the prompt and AGENTS.md included, stay as written.
 export default {
-    'Agent setup': 'Configuração com um agente',
     'Set up a coding agent with one line, or install the crossbind skill yourself and verify it, or use the zero-install rule when a client cannot install skills.':
         'Configure um agente de programação com uma linha, ou instale a skill do crossbind por conta própria e verifique-a, ou use a regra sem instalação quando um cliente não consegue instalar skills.',
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
@@ -8,8 +7,7 @@ export default {
     'Install the skill': 'Instale a skill',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         'Cole esta linha no agente: ela instala a skill, adiciona o crossbind ao projeto e verifica uma chamada a partir do JavaScript, seguindo [estas instruções](/agent/prompt.md).',
-    'Or install the skill yourself with the Skills CLI:':
-        'Ou instale a skill por conta própria com a Skills CLI:',
+    'Or install the skill yourself with the Skills CLI:': 'Ou instale a skill por conta própria com a Skills CLI:',
     'Drop `--global` to install it into the current project only:':
         'Remova `--global` para instalá-la apenas no projeto atual:',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
@@ -39,14 +37,24 @@ export default {
         'Ele só menciona os cabeçalhos COOP/COEP de produção se uma compilação multithread para navegador for relevante.',
     'No dependency, config or source file changes.':
         'Nenhuma dependência, configuração ou arquivo de código-fonte muda.',
-    'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
-        'A lista de verificação completa, incluindo perguntas de roteamento para casos de sistema de arquivos e só de Node, está em [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).',
+    'Three questions, each in a new session, show that it reaches the right reference:':
+        'Três perguntas, cada uma em uma nova sessão, mostram que a skill chega à referência certa:',
+    'You ask': 'Você pergunta',
+    'It reaches': 'A skill consulta',
+    'Add GDAL to my Vite application.': 'Adicione a GDAL ao meu app Vite.',
+    'The Vite integration and `@crossbind/extension-gdal`': 'A integração com o Vite e `@crossbind/extension-gdal`',
+    'How does OPFS persistence work?': 'Como funciona a persistência com OPFS?',
+    'The files reference and `useWorker: true`': 'A referência de arquivos e `useWorker: true`',
+    'I only need a Node native addon.': 'Só preciso de um addon nativo de Node.',
+    'crossbind weighed against a plain Node-API addon': 'O crossbind comparado a um addon de Node-API comum',
+    'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.':
+        'Se `npx skills list` não mostrar `crossbind`, instale-a de novo sem `--global`, para ter uma cópia no projeto, e reinicie o agente. Se faltarem as referências da skill, atualize-a: nunca as escreva à mão.',
     'Without skill installation': 'Sem instalar a skill',
     "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
         'Para clientes que não conseguem instalar skills portáteis, adicione esta regra ao `AGENTS.md`, ao `GEMINI.md`, às instruções do Copilot ou ao arquivo equivalente do projeto. Ela dá ao agente o reconhecimento e as restrições essenciais; a skill instalável também traz as referências offline, o catálogo de bibliotecas e o inspetor.',
     'What it runs': 'O que ela executa',
-    '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
-        '`crossbind build` e `crossbind licenses`: veja [CLI](/guide/cli/).',
+    '`crossbind build` and `crossbind licenses` - see [CLI](/reference/cli/).':
+        '`crossbind build` e `crossbind licenses`: veja [CLI](/reference/cli/).',
     '`{create}` for applications and standalone libraries.': '`{create}` para apps e bibliotecas independentes.',
     "The project's own install, build and test commands.":
         'Os próprios comandos de instalação, compilação e teste do projeto.',
@@ -63,4 +71,5 @@ export default {
         '[docs/agent-snippet.md](https://github.com/crossbind/crossbind/blob/main/docs/agent-snippet.md) - a regra sem instalação acima.',
     '[Quick start](/guide/quick-start/) - the same setup done by hand.':
         '[Início rápido](/guide/quick-start/) - a mesma configuração feita à mão.',
+    'Agent setup': 'Configuração com um agente',
 };

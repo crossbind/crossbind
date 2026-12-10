@@ -1,6 +1,5 @@
-// The guide's "Extensions" page (src/guide/pages/extensions.js) in Brazilian Portuguese, keyed by its English.
+// The guide's "Extensions" page (src/guide/pages/using-extensions.js) in Brazilian Portuguese, keyed by its English.
 export default {
-    Extensions: 'Extensões',
     'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
         'O que é uma extensão de um app crossbind, como adicionar, substituir, deixar de fora ou escrever uma, o que ela alcança e o que o contrato promete.',
     "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
@@ -20,6 +19,10 @@ export default {
     'Add one': 'Adicione uma',
     '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
         '`crossbind add` instala o pacote com o seu gerenciador de pacotes e o lista na sua configuração. A próxima compilação o inclui.',
+    "Only the extensions `extensions` lists are built in, with those they bring and the host's own; nothing loads at run time. An extension's options are its call's, as `shell({ openPath: ['logs'] })` gives the host's `shell` one.":
+        "Só as extensões que `extensions` lista entram na compilação, com as que elas trazem e as do próprio host; nada é carregado em tempo de execução. As opções de uma extensão são as da chamada dela, como `shell({ openPath: ['logs'] })` dá uma ao `shell` do host.",
+    "A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform's project. It sees only the project's `paths.base`: a package linked in from beside the project, as a workspace's, needs `paths.base` set above both.":
+        'Uma compilação verifica cada extensão quando a configuração carrega, antes de compilar qualquer coisa, e o que elas dão juntas, como as chaves de Info.plist e os manifestos Android delas, quando escreve o projeto de cada plataforma. Ela só enxerga o `paths.base` do projeto: um pacote vinculado de fora do projeto, como o de um workspace, precisa de `paths.base` definido acima dos dois.',
     'Replace one': 'Substitua uma',
     "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
         'Cada extensão padrão tem papéis. Assuma um papel com `replaces`, e a padrão abre mão só desse papel: aqui, `menu` mantém os menus e as notificações enquanto esta extensão responde a `tray.set` e `tray.remove`, e o código da página continua como está. As extensões `page-*` também são papéis: um app parecido com um navegador assume `page-navigation` para decidir para onde vão as páginas dele.',
@@ -29,11 +32,22 @@ export default {
     "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
         "O código nativo, os comandos, as lojas e os instaladores dela saem junto. Uma configuração que nada atenderia interrompe a compilação: `without: ['links']` ao lado de `app({ urlSchemes })` é um erro. Para rodar só alguns instaladores, liste-os em `app({ installers })`.",
     'Write one': 'Escreva uma',
-    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
-        'O modelo é a extensão acima, pronta para renomear; [o playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) a leva de um nome até a publicação. Publique-a com a palavra-chave `crossbind-extension` do npm para que outras pessoas possam [encontrá-la](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
+    'The template is the extension above, ready to rename; [Writing an extension](/guide/writing-an-extension/) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        'O modelo é a extensão acima, pronta para renomear; [Escrevendo uma extensão](/guide/writing-an-extension/) a leva de um nome até a publicação. Publique-a com a palavra-chave `crossbind-extension` do npm para que outras pessoas possam [encontrá-la](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
+    'On the Extensions page': 'Na página Extensões',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        'A [página Extensões](/extensions/) lista todo pacote que o npm encontra pela palavra-chave `crossbind-extension` e cuja versão mais recente usa `crossbind` como dependência peer, como o npm o serve quando o site é compilado: o nome, a descrição e o repositório, nada do README e nada do código. Marcá-lo como deprecated no npm o tira da página.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Informe no `package.json` dele, como `crossbind.category`, o título em que ele entra: `geo`, `image`, `database`, `crypto`, `network`, `text` ou `compression` para uma biblioteca, `system`, `links` ou `webview` para o que um app faz, `publishing` ou `installers` para como ele é distribuído, `integrations`, `languages` ou `sources` para uma ferramenta. Qualquer outro valor entra em Outros.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Comunidade** marca todo pacote que o crossbind não publicou, e que o crossbind não revisa.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Proveniência** marca um pacote para o qual o npm tem um atestado de proveniência: um workflow de CI o compilou a partir do repositório público dele. Publicar pela CI com `npm publish --provenance`, ou por um publicador confiável (trusted publisher), dá um a ele.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Desatualizado** marca um pacote cuja faixa de `crossbind` não aceita nem a versão do site nem a versão estável a que ela leva.',
     'What it reaches': 'O que ela alcança',
-    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
-        'Uma extensão alcança o que as padrão alcançam, pelas mesmas chamadas. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) descreve cada uma em detalhe.',
+    'An extension reaches what the defaults do, through the same calls. The [Extension API](/reference/extension-api/descriptor/) describes each in full.':
+        'Uma extensão alcança o que as padrão alcançam, pelas mesmas chamadas. A [API de extensões](/reference/extension-api/descriptor/) descreve cada uma em detalhe.',
     '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
         '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, cada uma com o que declara, como `app.urlSchemes`',
     '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
@@ -41,8 +55,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`, `publisher`, `commands`, cada um com uma `api` no lugar dos módulos do próprio crossbind',
     'The contract': 'O contrato',
-    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        'Uma extensão indica a versão do contrato para a qual foi escrita, `contract: 11`, e uma compilação para diante de uma versão que não aceita. O contrato é [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` e, no Android, `dev.crossbind.app.Extension` e `ExtensionHost`; nada mais do crossbind faz parte dele.',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take: [Versions](/reference/extension-api/descriptor/#versions) lists what each one added. The contract is the [Extension API](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        'Uma extensão indica a versão do contrato para a qual foi escrita, `contract: 11`, e uma compilação para diante de uma versão que não aceita: [Versões](/reference/extension-api/descriptor/#versions) lista o que cada uma adicionou. O contrato é a [API de extensões](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` e, no Android, `dev.crossbind.app.Extension` e `ExtensionHost`; nada mais do crossbind faz parte dele.',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         'Adições elevam a versão mais nova, e as extensões escritas para as mais antigas continuam compilando. Uma mudança incompatível também eleva a versão mais antiga: até o crossbind 2.0.0, ela pode vir em qualquer versão, marcada como incompatível nas notas; a partir da 2.0.0, só em uma versão major.',
     'Good to know': 'Bom saber',
@@ -58,15 +72,5 @@ export default {
         '**Deixe uma de fora pelo que o app expõe, não pelo tamanho:** as padrão acrescentam pouco ([medido](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Uma página TypeScript** lê os tipos das extensões padrão com `/// <reference types="@crossbind/extension-app/app" />`, como lê os do `vite/client`, porque um plugin de bundler monta o `crossbind/app`.',
-    'On the Extensions page': 'Na página Extensões',
-    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
-        'A [página Extensões](/extensions/) lista todo pacote que o npm encontra pela palavra-chave `crossbind-extension` e cuja versão mais recente usa `crossbind` como dependência peer, como o npm o serve quando o site é compilado: o nome, a descrição e o repositório, nada do README e nada do código. Marcá-lo como deprecated no npm o tira da página.',
-    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
-        'Informe no `package.json` dele, como `crossbind.category`, o título em que ele entra: `geo`, `image`, `database`, `crypto`, `network`, `text` ou `compression` para uma biblioteca, `system`, `links` ou `webview` para o que um app faz, `publishing` ou `installers` para como ele é distribuído, `integrations`, `languages` ou `sources` para uma ferramenta. Qualquer outro valor entra em Outros.',
-    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
-        '**Comunidade** marca todo pacote que o crossbind não publicou, e que o crossbind não revisa.',
-    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
-        '**Proveniência** marca um pacote para o qual o npm tem um atestado de proveniência: um workflow de CI o compilou a partir do repositório público dele. Publicar pela CI com `npm publish --provenance`, ou por um publicador confiável (trusted publisher), dá um a ele.',
-    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
-        '**Desatualizado** marca um pacote cuja faixa de `crossbind` não aceita nem a versão do site nem a versão estável a que ela leva.',
+    Extensions: 'Extensões',
 };

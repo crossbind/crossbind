@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'Ela traz a licença do NSIS 3.11 (zlib, e MIT para o plugin System dele), cujo stub e cujos plugins o programa de instalação contém, em `third_party/nsis/`; a procedência está no README dele.',
     'Replace or leave out': 'Substituir ou deixar de fora',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Uma extensão chamada `nsis` com um instalador ocupa o lugar dela, e `without: ['nsis']` no `crossbind.config.js` a deixa de fora. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) diz o que um instalador oferece.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) tem todos os instaladores, e `app({ installers })` indica os que uma compilação roda, como `['dmg']`.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Uma extensão chamada `nsis` com um instalador ocupa o lugar dela, e `without: ['nsis']` no `crossbind.config.js` a deixa de fora. [A referência](/reference/extension-api/publishers/#installers) diz o que um instalador oferece.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[A referência](/reference/app/installers/#installers) tem todos os instaladores, e `app({ installers })` indica os que uma compilação roda, como `['dmg']`.",
 };
