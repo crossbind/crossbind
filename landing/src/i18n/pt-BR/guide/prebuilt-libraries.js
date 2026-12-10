@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Brazilian Portuguese, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Brazilian Portuguese, keyed by its English.
 export default {
     'Prebuilt libraries': 'Bibliotecas pré-compiladas',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': 'Adicionar, importar',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instala a biblioteca com os pacotes dela para as plataformas que o projeto compila, web, Android e iOS a menos que `-p` nomeie outras, e a lista em `extensions`. Sua compilação compila só os bindings dos arquivos de cabeçalho que você importa e vincula a biblioteca pré-compilada.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        'O caminho depois de `@crossbind/extension-gdal/` é relativo à pasta de include da biblioteca: `@crossbind/extension-gdal/gdal.h` é o próprio `gdal.h` da GDAL. Só o que você importa é exposto; veja [o que o arquivo de cabeçalho de uma biblioteca expõe](/guide/bindings/#imports).',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        'O caminho depois de `@crossbind/extension-gdal/` é relativo à pasta de include da biblioteca: `@crossbind/extension-gdal/gdal.h` é o próprio `gdal.h` da GDAL. Só o que você importa é exposto; veja [o que o arquivo de cabeçalho de uma biblioteca expõe](/guide/cpp/#imports).',
     'Meta package and platform variants': 'Metapacote e variantes de plataforma',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         'Cada biblioteca é uma família. O metapacote, `@crossbind/extension-gdal`, contém a receita e os metadados de licença, dá o nome pelo qual você importa os arquivos de cabeçalho e é o que sua configuração lista; cada pacote de plataforma depende dele. Cada compilação vincula o pacote de plataforma do seu alvo: `-p` instala os de outras plataformas, e uma compilação para uma plataforma cujo pacote falta para, nomeando-o.',
@@ -30,10 +30,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'As ferramentas de linha de comando upstream, como comandos do npm que rodam no wasmtime.',
     Licenses: 'Licenças',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'O campo `license` de uma biblioteca no npm é a licença upstream dela, e cada pacote de plataforma inclui o texto da licença dela como `LICENSE` (o da GDAL, também os das bibliotecas que ela compila junto, em `dist/licenses/`). Os pacotes não trazem arquivo de avisos nem SBOM: gere-os para o que a sua compilação vincula com `crossbind licenses --notices --sbom`, que também sinaliza licenças copyleft como a LGPL do GEOS e da libiconv ([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        'A sua própria biblioteca pode ser publicada do mesmo jeito: veja [Publicação de pacotes](/guide/publishing/).',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'O campo `license` de uma biblioteca no npm é a licença upstream dela, e cada pacote de plataforma inclui o texto da licença dela como `LICENSE` (o da GDAL, também os das bibliotecas que ela compila junto, em `dist/licenses/`). Os pacotes não trazem arquivo de avisos nem SBOM: gere-os para o que a sua compilação vincula com `crossbind licenses --notices --sbom`, que também sinaliza licenças copyleft como a LGPL do GEOS e da libiconv ([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        'A sua própria biblioteca pode ser publicada do mesmo jeito: veja [Publicação de pacotes](/guide/publishing-a-library/).',
     'The catalog': 'O catálogo',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[O catálogo](/extensions/#libraries) lista todas as bibliotecas com a versão upstream e a licença de cada uma. A página de cada biblioteca tem os comandos de instalação para todas as plataformas e, quando existem, apps ao vivo que rodam no navegador, exemplos práticos e ferramentas de linha de comando.',

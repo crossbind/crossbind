@@ -12,6 +12,6 @@ export default {
         'Um envio compila o app de desktop e coloca os instaladores dele e, com `updater()`, a atualização e o manifesto da atualização na release em rascunho do GitHub da versão que o `package.json` indica. Uma publicação lança o rascunho, sem compilar.',
     Platforms: 'Plataformas',
     'macOS, Linux and Windows apps.': 'Apps de macOS, Linux e Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) traz o token que ela exige e o endereço para onde aponta a `url` do atualizador.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[O guia](/guide/github-releases/) traz o token que ela exige e o endereço para onde aponta a `url` do atualizador.',
 };

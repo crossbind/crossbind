@@ -53,6 +53,6 @@ export default {
     'What the build checks': 'O que a compilação verifica',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         'O `crossbind app build` para antes de compilar, a menos que `url` seja https (ou http no localhost) e indique um manifesto, a chave pública seja válida, a versão do `package.json` seja semver e a chave privada seja o par da chave pública.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'A extensão [updater](/extensions/updater/) faz tudo isso; um app de desktop só a tem onde a configuração dele a lista. Referência completa: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'A extensão [updater](/extensions/updater/) faz tudo isso; um app de desktop só a tem onde a configuração dele a lista. Referência completa: [Atualizações](/reference/app/updates/).',
 };

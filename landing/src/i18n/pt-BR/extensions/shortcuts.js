@@ -14,6 +14,6 @@ export default {
     'Its own quick actions alone': 'Só as próprias ações rápidas',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         'Ela declara as ações rápidas que sua chamada lista e recebe os toques nelas. Outra extensão que declara ações rápidas próprias recebe os seus, e duas que declaram o mesmo tipo interrompem a compilação.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) tem o que um item aceita.',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        '[A referência](/reference/app/links/#quick-actions) tem o que um item aceita.',
 };

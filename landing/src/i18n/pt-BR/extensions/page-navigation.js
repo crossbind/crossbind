@@ -16,8 +16,8 @@ export default {
     Platforms: 'Plataformas',
     'macOS, iOS, Linux, Windows and Android.': 'macOS, iOS, Linux, Windows e Android.',
     'Replace or leave out': 'Substituir ou deixar de fora',
-    "It holds the roles `page-authentication` and `page-navigation`. An extension with `replaces: 'page-authentication'` takes that role alone, and this one keeps the rest; `without: ['page-navigation']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ela tem os papéis `page-authentication` e `page-navigation`. Uma extensão com `replaces: 'page-authentication'` assume só esse papel, e esta fica com o resto; `without: ['page-navigation']` em `crossbind.config.js` a deixa de fora. [O guia](/guide/extensions/#replace) mostra como, e [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) a que uma substituta responde.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) tem os hooks que uma substituta responde.',
+    "It holds the roles `page-authentication` and `page-navigation`. An extension with `replaces: 'page-authentication'` takes that role alone, and this one keeps the rest; `without: ['page-navigation']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ela ocupa os papéis `page-authentication` e `page-navigation`. Uma extensão com `replaces: 'page-authentication'` assume só esse papel, e esta mantém os outros; `without: ['page-navigation']` no `crossbind.config.js` a deixa de fora. [O guia](/guide/using-extensions/#replace) mostra como, e [a referência](/reference/extension-api/host/#the-host-s-own-extensions), o que uma substituta responde.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[A referência](/reference/extension-api/page/#the-page-s-requests) tem os hooks que uma substituta responde.',
 };

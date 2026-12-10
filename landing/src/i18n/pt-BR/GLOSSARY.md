@@ -64,7 +64,7 @@ Portuguesa (VOLP) sets the spelling.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Portuguese capitals keep their
   accents: VERSÃO, PÁGINAS.
 - A link to a guide page names the page as its Brazilian Portuguese title does: "[Threads e
-  workers](/guide/threading/)".
+  workers](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
 - Privacy, Terms and License are translated for information: each says "Esta tradução é apenas informativa; o texto
   vinculante é o original em inglês." (DocumentPage, from the page's `bindingInEnglish`), and its dates and periods
@@ -82,10 +82,12 @@ log, string, wrapper.
 | English | Brazilian Portuguese |
 |---|---|
 | About panel (macOS) | painel Sobre |
+| accelerator (a menu item's) | atalho de teclado: "os atalhos de teclado dos itens de menu" |
 | addon (Node-API) | addon (m): "um addon de Node-API" |
 | agent (coding) | agente de programação; agente |
 | amplification (XML entities) | amplificação: limite de amplificação |
 | app | app (m), apps: "o app", "um app de desktop", as Apple and Google write it |
+| app extension (Apple: a widget, a share extension) | extensão de app: "uma extensão de app do iOS, como um widget"; crossbind's extensions for apps are extensões de apps |
 | App Review, TestFlight | as Apple names them: "depois do App Review", "pelo TestFlight" |
 | area of use (a CRS's) | área de uso |
 | array | array (m): "um array de JavaScript" |
@@ -93,6 +95,7 @@ log, string, wrapper.
 | attack names (billion laughs, quadratic blowup) | as written: "o ataque billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | atributo; (attribute) on first use for Rust |
 | Back (Android's) | botão Voltar, as Android names it: "o botão Voltar do Android"; a page takes it: "cuida do botão Voltar" |
+| balloon (a Windows tray icon's notification) | balão: "um balão do ícone da bandeja" |
 | band (a raster's) | banda |
 | bind, bound (a C++ or Rust name) | expor ao JavaScript: "Os membros public são expostos ao JavaScript" |
 | binding | binding (m): "os bindings gerados" |
@@ -103,10 +106,12 @@ log, string, wrapper.
 | buffer (memory) | buffer (m); in a title, memória: "Ponteiros e memória" |
 | build (verb) | compilar |
 | build (noun) | compilação |
+| built-in target | alvo predefinido |
 | bundle (a bundler's output), bundle id (Apple) | bundle (m), bundle ID: "a etapa de bundle" |
 | bundler | bundler (m), as pt-br.react.dev keeps it |
 | CA bundle | pacote de certificados de CA |
 | cache | cache (m): "o cache" |
+| cache miss | falha de cache |
 | callback | callback (m) |
 | Changelog | Notas de versão |
 | certificate, certificate signing request (CSR) | certificado, solicitação de assinatura de certificado (CSR) |
@@ -131,27 +136,41 @@ log, string, wrapper.
 | cross-origin isolation | isolamento entre origens |
 | data files (assets) | arquivos de dados |
 | dataset (GDAL) | conjunto de dados |
+| debug build | compilação de depuração |
 | decompress | descompactar |
+| descriptor (an extension's) | descritor |
 | destructor | destrutor |
 | dev server | servidor de desenvolvimento |
+| developer at the terminal (`api.config.write`, `openUrl`) | a pessoa, quem desenvolve; never o usuário, who is the app's user |
 | device | dispositivo |
+| dialog (a system's) | diálogo: "diálogos de abrir e de mensagem" |
 | digest (a container image's) | digest (m): "fixada por digest" |
 | digest (a hash function's output) | resumo; the function by its name: algoritmo de resumo |
 | dictionary (compression) | dicionário |
 | Docs | Documentação |
 | driver (GDAL) | driver (m), as GIS software in Brazil names it |
+| drop (files on a page) | soltar arquivos, as the heading; arquivos soltos: "recebe arquivos soltos" |
 | effect (React) | Effect (m), as pt-br.react.dev writes React's own concept: "um Effect" |
 | element (XML) | elemento |
 | encoding (text), code page | codificação, página de código |
+| endings (a language's file endings) | terminações: "os arquivos com as terminações dela" |
+| entitlements (Apple) | entitlements (m): "os entitlements do app" |
 | entity (XML) | entidade: entidade externa, entidade de parâmetro |
+| entry (an extension's native code) | ponto de entrada |
 | enum | enum (m): "o enum `GEOSBufCapStyles`" |
 | escape hatch | saída de emergência, as pt-br.react.dev titles Escape Hatches |
 | exception | exceção |
 | executable | executável |
 | exit code | código de saída (VS Code) |
+| export sheet (iOS), save panel (macOS), save picker | painel de exportação, painel de salvamento, seletor de salvamento |
 | extension | extensão |
+| facade (a typed wrapper) | fachada: "uma fachada tipada" |
 | feature (a GIS vector record) | feição, as QGIS names it in Brazil; never entidade, which is XML's |
+| feature (a library's optional part) | feature (f), as Cargo's: "as features de uma biblioteca" |
 | feature (Cargo) | feature (f): "as features do Cargo" |
+| file extension | extensão de arquivo |
+| file input (`<input type=file>`) | entrada de arquivo |
+| fingerprint (a build's, a certificate's) | impressão digital |
 | flag (compiler) | flag (f): "as flags do compilador" |
 | footprint (a raster's) | área de cobertura |
 | frame (HTML, a page's) | frame (m): "o frame superior da página" |
@@ -160,6 +179,7 @@ log, string, wrapper.
 | free (a license's: "free under the MIT license") | gratuito e livre, both, as the MIT license grants both: "você pode usá-lo de forma gratuita e livre sob a licença MIT"; beside "open source", gratuito alone: "gratuito e de código aberto" |
 | free (a price: a Free plan, a free Personal Team) | gratuito |
 | free (memory) | liberar |
+| free function (C++) | função livre |
 | garbage collector | coletor de lixo |
 | garbled text | texto corrompido |
 | geodesic, rhumb line | geodésica, loxodromia |
@@ -178,7 +198,10 @@ log, string, wrapper.
 | header (HTTP) | cabeçalho HTTP; a named one: os cabeçalhos COOP/COEP |
 | heading (a direction) | rumo |
 | heap (memory) | heap (m); the stack is pilha |
+| held event, hold (an event) | evento retido; reter: "o C++ retém com `holdEvent`" |
+| helpers (a module's) | funções auxiliares |
 | hillshade | sombreamento |
+| holder (of a role), hold (a role) | a extensão que ocupa o papel: "a extensão que ocupa o papel `page-navigation`"; to hold one is ocupar, to take one with `replaces` is assumir |
 | hook | hook (m) |
 | host (the machine a build runs on) | máquina: "uma compilação na máquina" |
 | idempotent | idempotente |
@@ -187,10 +210,13 @@ log, string, wrapper.
 | host (a server that serves the site) | servidor |
 | hot reload | hot reload (m) |
 | import (verb) | importar |
+| in front (an app, a window) | em primeiro plano, for an app; da frente, for a window: "a janela da frente" |
 | installer | instalador; setup program: programa de instalação |
 | issue (GitHub) | issue (f): "abra uma issue" |
+| issuer ID (App Store Connect) | ID do emissor (issuer ID) |
 | JavaScript-only (a demo's) | Só JavaScript |
 | keychain | chaveiro, as macOS names it in Brazil |
+| launch (an app's), launch screen | inicialização, tela de inicialização: "as inicializações seguintes" |
 | layer (GIS) | camada |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | lição, passo |
@@ -205,7 +231,9 @@ log, string, wrapper.
 | machine (a computer), VM | máquina: "esta máquina"; máquina virtual |
 | Machine settings (~/.crossbind/config.json) | configurações locais |
 | macro | macro (f) |
+| menu bar (macOS) | barra de menus |
 | metadata | metadados |
+| Module (the reference page) | Module, the API's own name, as the page's title and its links' text |
 | mount | montar |
 | multithreaded, single-threaded | multithread, de uma só thread |
 | namespace (XML) | namespace (m) |
@@ -214,6 +242,7 @@ log, string, wrapper.
 | northing | coordenada norte |
 | notarize (Apple) | notarizar |
 | notices (the license texts an app carries) | avisos: "os avisos de licença" |
+| notification center (Apple) | central de notificações |
 | optional (`std::optional`) | valor opcional; in a sample's title, optional: "Erros e optional" |
 | out-parameter | parâmetro de saída |
 | output (a run's) | saída |
@@ -224,8 +253,11 @@ log, string, wrapper.
 | Owner, Lens (EXIF) | Proprietário, Lente |
 | package | pacote |
 | page thread | thread da página |
+| parent (a window's) | pai: "com um pai, a torna uma folha (sheet) do pai" |
 | parse, parser | analisar, parser (m) |
+| peer dependency | dependência peer |
 | Personal Team (Apple) | Personal Team, as Apple names it |
+| picker (a system's) | seletor: "o seletor de documentos do sistema" |
 | pitfalls, Limits, Where to next (sections) | Armadilhas comuns, Limites, Próximos passos |
 | plain Rust | Rust puro |
 | playground | Playground (m), as TypeScript's and MDN's Portuguese pages keep it: the page's name, the navbar's label and a link to the page ("Experimente no Playground"); o playground, in lower case, in a running sentence; its address stays /pt-BR/playground/ |
@@ -238,7 +270,9 @@ log, string, wrapper.
 | predictor (compression) | preditor |
 | prerelease | versão prévia (prerelease) |
 | preview (a project's, in the crossbind app) | pré-visualização |
+| privacy manifest (Apple) | manifesto de privacidade |
 | private key, public key | chave privada, chave pública |
+| probe (an end-to-end stand-in) | sonda: "a loja da sonda" |
 | production | produção: "em produção" |
 | progressive, baseline (JPEG) | progressivo, sequencial (baseline) |
 | projection, projected CRS | projeção, CRS projetado |
@@ -247,8 +281,12 @@ log, string, wrapper.
 | publish (to an app store) | publicar: "Publicar em lojas de apps"; enviar right after a publicar, as on the hero |
 | public (a package's headers or API) | público; public and private stay as C++ keywords for members |
 | publisher (a store's extension) | publicador |
+| quick action (an app icon's) | ação rápida: "as ações rápidas do ícone de um app" |
+| quit (an app) | encerrar; encerramento |
+| raw pointer | ponteiro bruto |
 | recipe | receita |
 | registry (npm, crates.io, container images) | registro: o registro do npm, um registro de imagens |
+| registry (the host's, `registry.events()`) | registro |
 | release (a version) | versão |
 | release (putting one out), GitHub release | publicação; release (f) do GitHub |
 | release (to a store: `crossbind app release`) | lançar, lançamento: "lançar para todos" |
@@ -257,9 +295,12 @@ log, string, wrapper.
 | relief, shaded relief | relevo, relevo sombreado |
 | repository | repositório |
 | reproject, reprojection | reprojetar, reprojeção |
+| required reason API (Apple) | API de motivo obrigatório (required reason API) |
 | role (an extension's), replacement | papel; substituta: "uma substituta assume o papel `back`" |
+| rollout's share (a staged rollout's) | parcela: "na parcela de um lançamento gradual" |
 | rollout, staged rollout | lançamento, lançamento gradual |
 | round trip (to the worker) | ida e volta |
+| route handler (Next.js), server component (React) | manipulador de rota, componente de servidor |
 | runner | executor |
 | runtime (where code runs: a browser, Node.js) | ambiente de execução |
 | runtime (the layer, run time) | tempo de execução |
@@ -268,10 +309,12 @@ log, string, wrapper.
 | sandbox | sandbox (m); App Sandbox as Apple names it |
 | SBOM | SBOM (m): "um SBOM" |
 | scaffold, scaffolder | gerar, gerador |
+| scene (iOS) | cena |
 | secret (CI) | segredo, as GitHub's Portuguese docs write it |
 | second (a run's time) | s, the SI symbol: "Tempo 1,2 s" |
 | self-signed | autoassinado |
 | service account | conta de serviço |
+| share extension (Apple) | extensão de compartilhamento |
 | shell (a desktop's: open, reveal, trash) | shell (m): "as funções do shell" |
 | shell (a polygon's outer ring) | anel externo |
 | ship | publicar; incluir for files a package carries |
@@ -286,9 +329,11 @@ log, string, wrapper.
 | specifier (an import's) | especificador de módulo |
 | stack (memory) | pilha |
 | staging folder | pasta de preparação |
+| standalone package | pacote standalone |
 | staple (Apple's notarization ticket) | anexar o ticket |
 | static export (Next.js) | exportação estática |
 | static library (a .a archive) | biblioteca estática |
+| status tray (Linux) | bandeja de status |
 | stream (data) | stream (m): "por streams" |
 | streaming compile (wasm) | compilação em streaming (streaming compile) |
 | string | string (f): "uma string", as pt-br.react.dev keeps it |
@@ -311,6 +356,8 @@ log, string, wrapper.
 | tool (a project's: Vite, Rsbuild, webpack…) | ferramenta: "a ferramenta do projeto" |
 | tool image (Rust's) | imagem de ferramenta |
 | toolchain | toolchain (f): "a toolchain do Rust" |
+| tooltip | dica de ferramenta |
+| top frame | frame superior |
 | track (Google Play) | faixa, as Google Play names it: faixa de teste, faixa de produção |
 | track (GPS, GPX) | trajeto; a route is rota, a waypoint ponto de passagem |
 | transliterate | transliterar |
@@ -318,14 +365,18 @@ log, string, wrapper.
 | Try it (the tutorial's) | Experimente |
 | Tutorial | Tutorial |
 | umbrella package | pacote guarda-chuva |
+| uncaught (an error) | não capturado |
 | union (C) | union (f): "a union `PJ_COORD`" |
 | upload, upload key | enviar, envio; chave de upload, as Google Play names it |
 | updater | atualizador |
 | upstream | upstream |
+| usage description (Info.plist) | descrição de uso |
+| user activity (Apple) | atividade de usuário |
 | variadic | variádica: "uma função variádica" |
 | variant (a library's) | variante |
 | vendored copy (a library's) | cópia embutida: "as cópias que elas embutem" |
 | viewshed | área de visibilidade |
+| warm cache | cache quente |
 | warning; problem (what a check finds) | aviso; problema (VS Code) |
 | warranty | garantia |
 | webview | webview (f) |

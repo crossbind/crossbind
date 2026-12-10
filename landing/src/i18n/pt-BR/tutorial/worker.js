@@ -10,8 +10,8 @@ export default {
         'Um app de navegador roda o módulo em um Web Worker, a menos que peça o contrário. Isso decide o que uma chamada retorna e se a página espera.',
     "The playground runs the module on the page's own thread. While `slowSum` runs, nothing else on the page does: the timer in `main.js` never ticks. In a worker the same call returns a promise at once and the page stays free.":
         'O playground roda o módulo na própria thread da página. Enquanto `slowSum` roda, nada mais na página roda: o timer em `main.js` nunca dispara. Em um worker, a mesma chamada retorna uma promise na hora, e a página continua livre.',
-    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/guide/runtime-api/#worker).':
-        'É por isso que toda chamada neste tutorial tem um `await`. `initNative({ useWorker: false })` mantém o módulo na thread da página, onde as chamadas retornam valores e callbacks podem ser passados; veja [Modo worker](/guide/runtime-api/#worker).',
+    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/reference/js/init-native/#worker).':
+        'É por isso que toda chamada neste tutorial tem um `await`. `initNative({ useWorker: false })` mantém o módulo na thread da página, onde as chamadas retornam valores e callbacks podem ser passados; veja [Modo worker](/reference/js/init-native/#worker).',
     'Try it': 'Experimente',
     'Take the `await` off `slowSum` and print `sum`. Here it is still a number; in a worker it would be a promise.':
         'Tire o `await` de `slowSum` e imprima `sum`. Aqui ele ainda é um número; em um worker, seria uma promise.',

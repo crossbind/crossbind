@@ -27,40 +27,56 @@ export default {
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds durante a compilação',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "O próprio Emscripten ficou sem memória durante a vinculação. Aumente-a com `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    'configure: error: cannot find … (an autotools library)':
+        'configure: error: cannot find … (uma biblioteca com autotools)',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        'Uma compilação `configure` de um pacote não encontra o arquivo de cabeçalho ou a biblioteca de uma dependência. Liste a dependência e passe as pastas dela a partir de `getBuildParams`, como `--with-x=${depPaths.x.header}`. Verifique se a chave é o nome curto da dependência: com uma chave errada, o CMake e o configure voltam para os arquivos de cabeçalho do sistema sem dizer nada.',
+    'Code signing fails on a build utility (iOS)': 'A assinatura de código falha em um utilitário de compilação (iOS)',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        'Um projeto do upstream compila e assina uma ferramenta própria, e não há certificado de desenvolvedor. Para alvos iOS, retorne `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` e `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` do `getBuildParams` da receita, como faz a do libjpeg-turbo para a ferramenta de cobertura SIMD dele.',
     'Binding errors': 'Erros de binding',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        'A função ganha binding, mas a assinatura dela cita um tipo que a ponte não conhece, então a chamada lança um erro. As [regras de binding](/guide/bindings/#rules) têm os detalhes:',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        'A função é exposta, mas a assinatura dela cita um tipo que a ponte não conhece, então a chamada lança um erro. As [regras de binding](/guide/cpp/#rules) têm os detalhes:',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         'Uma instanciação de template como `Buffer<int>`: coloque uma classe simples sobre ela.',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` ou `std::variant`: retorne uma struct, ou um dos [vetores e mapas](/guide/bindings/#containers) que ganham binding.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` ou `std::variant`: retorne uma struct, ou um dos [vetores e mapas](/guide/cpp/#containers) que são expostos.',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         'Um vetor de uma classe por valor: retorne `std::vector<std::shared_ptr<MyClass>>`.',
     '… is not a function': '… is not a function',
     'The name is missing from the object or from the module:': 'O nome falta no objeto ou no módulo:',
     'A method of a second base class: a class binds with its first base only.':
-        'Um método de uma segunda classe base: uma classe ganha binding só com a primeira base.',
+        'Um método de uma segunda classe base: uma classe só é exposta com a primeira base.',
     'A template, or a method inherited from one.': 'Um template, ou um método herdado de um.',
     'A private member or an operator.': 'Um membro privado ou um operador.',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         'Uma função ou classe declarada só no `.cpp` ou em um namespace anônimo: a superfície pública tem de estar no arquivo de cabeçalho.',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        'Uma função do arquivo de cabeçalho de uma biblioteca que o app não importa pelo nome: veja [o que o arquivo de cabeçalho de uma biblioteca expõe](/guide/bindings/#imports).',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        'Uma função do arquivo de cabeçalho de uma biblioteca que o app não importa pelo nome: veja [o que o arquivo de cabeçalho de uma biblioteca expõe](/guide/cpp/#imports).',
     'An overload answers with an argument error': 'Uma sobrecarga responde com um erro de argumento',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
-        'As sobrecargas se distinguem pelo número de argumentos, então, de duas com o mesmo número, só a primeira declarada ganha binding, e uma chamada destinada à outra lança um `TypeError` como `int takes a number, got "…"`. A compilação cita cada sobrecarga que deixou de fora: dê outro nome a ela.',
+        'As sobrecargas se distinguem pelo número de argumentos, então, de duas com o mesmo número, só a primeira declarada é exposta, e uma chamada destinada à outra lança um `TypeError` como `int takes a number, got "…"`. A compilação cita cada sobrecarga que deixou de fora: dê outro nome a ela.',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        'Dois registros compartilham um nome no JavaScript. Todas as linguagens registram em um único namespace, então uma `class Counter` de C++ em um arquivo de cabeçalho e uma `pub struct Counter` de Rust em uma importação `.rs` colidem, e a página para ao iniciar. Renomeie um dos lados. O outro registro muitas vezes não está onde você espera: procure o nome da mensagem em todo arquivo de cabeçalho importado, todo arquivo `.rs` e todo crate `cargo:`.',
+    'SWIG fails to generate a binding': 'O SWIG não consegue gerar um binding',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        'Um erro de `%feature` ou `Unable to find …` significa que a interface gerada não se encaixa no arquivo de cabeçalho: escreva você mesmo o arquivo `.i`, como mostra [Bindings personalizados](/guide/custom-bindings/).',
     'Runtime errors': 'Erros em tempo de execução',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        'Uma compilação multithread em um servidor que não envia os cabeçalhos de isolamento. Adicione COOP/COEP; veja [Threads e workers](/guide/threading/#coop-coep).',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        'Uma compilação multithread em um servidor que não envia os cabeçalhos de isolamento. Adicione COOP/COEP; veja [Threads e workers](/guide/threads/#coop-coep).',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         'Montar `/opfs/...` na thread da página. Use `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'O OPFS está desativado: o padrão nas compilações `st`, ou `fs: { opfs: false }`. Ative-o com `fs: { opfs: true }`, ou escreva em `/memfs/...`.',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        'Eles foram escritos em `/memfs/`, que dura a sessão. Escreva-os em `/opfs/<app>/` para mantê-los, em um worker com o OPFS ativado; veja [Arquivos](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'O heap do wasm atingiu o teto. Aumente `-sINITIAL_MEMORY` ou `-sMAXIMUM_MEMORY`, ou processe a entrada por streams em vez de mantê-la toda na memória. A memória cresce por padrão, então isso geralmente significa que o projeto guarda coisa demais de uma vez.',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        'Uma [regra de binding](/guide/bindings/#rules) foi violada, ou a chamada veio antes de `initNative()` resolver. Verifique as regras primeiro, depois a ordem.',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'Uma [regra de binding](/guide/cpp/#rules) foi violada, ou a chamada veio antes de `initNative()` resolver. Verifique as regras primeiro, depois a ordem.',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "No modo worker, a construção retornou uma promise. Escreva `const c = await new X(...)` e defina `dts: 'promise'`.",
     'Calls hang forever with useWorker: true': 'As chamadas ficam travadas para sempre com useWorker: true',
