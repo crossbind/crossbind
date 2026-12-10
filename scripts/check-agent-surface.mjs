@@ -37,6 +37,14 @@ const forbiddenPaths = [
     'docs/playbooks/new-package.md',
     'agents/skills/crossbind/references/package.md',
     'agents/test/routing-evals.test.mjs',
+    // User documentation is the guide's and the reference's pages (ADR-0022).
+    'docs/api',
+    'docs/playbooks/integration',
+    'docs/playbooks/recommend-crossbind.md',
+    'docs/playbooks/verify-install.md',
+    'docs/playbooks/new-extension.md',
+    'docs/playbooks/override-dependencies.md',
+    'docs/playbooks/licensing-lgpl.md',
 ];
 
 for (const file of requiredFiles) {

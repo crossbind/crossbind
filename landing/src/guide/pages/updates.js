@@ -1,6 +1,4 @@
-import { EXTENSIONS_URL, REPO_URL } from '../../data.js';
-
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
+import { EXTENSIONS_URL } from '../../data.js';
 
 export default {
     slug: 'updates',
@@ -117,7 +115,7 @@ if (update && confirm(\`Install \${update.version}?\`)) await updater.install();
         },
         {
             type: 'p',
-            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](${REFERENCE}#updates).`,
+            text: `The [updater](${EXTENSIONS_URL}updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).`,
         },
     ],
 };

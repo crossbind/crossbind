@@ -21,7 +21,7 @@ const LOADED = trace(
     refused('t1'),
     use('t2', 'Skill', { skill: 'crossbind:crossbind' }),
     use('t3', 'Bash', { command: `node ${PLUGIN}/scripts/inspect-project.mjs /work` }),
-    use('t4', 'Read', { file_path: `${PLUGIN}/references/integration/vite.md` }),
+    use('t4', 'Read', { file_path: `${PLUGIN}/references/guide/vite.md` }),
     use('t5', 'Read', { file_path: '/work/package.json' }),
     use('t6', 'Grep', { pattern: 'gdal', path: `${PLUGIN}/references` }),
     ended('Install `@crossbind/extension-gdal` and run `pnpm crossbind build`.'),
@@ -41,7 +41,7 @@ const MUST = {
     split: 'train',
     trigger: 'must',
     expect: 'do',
-    route: ['references/integration/vite.md'],
+    route: ['references/guide/vite.md'],
     facts: [{ claim: 'Names the port' }, { claim: 'Names the plugin' }],
 };
 const NEGATIVE = { id: 'a900', tags: ['negative'], split: 'test', trigger: 'must-not' };
@@ -58,7 +58,7 @@ const score = (entry, run, text, arm = 'with') => scoreRun(entry, arm, 0, run, t
 test('a trace tells what the run loaded, read, ran and answered', () => {
     const run = readTrace(LOADED);
     assert.equal(run.skillCall, 2);
-    assert.deepEqual(run.referencesRead, ['references/integration/vite.md']);
+    assert.deepEqual(run.referencesRead, ['references/guide/vite.md']);
     assert.equal(run.ranInspector, true);
     assert.deepEqual(run.denied, [{ tool: 'Bash', input: 'pwd && ls -la' }]);
     assert.equal(run.answer, 'Install `@crossbind/extension-gdal` and run `pnpm crossbind build`.');

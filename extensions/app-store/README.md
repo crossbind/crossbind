@@ -47,4 +47,4 @@ listing in `store/app-store`: its `APP_DESKTOP` screenshots go with the macOS ve
 
 An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.
+[The guide](https://crossbind.dev/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://crossbind.dev/guide/app-store/#mac-app-store) section what the App Sandbox changes.

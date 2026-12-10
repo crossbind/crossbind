@@ -1,8 +1,8 @@
 # @crossbind/example-app-extension
 
 An app extension: a function of the app's native code, which its page calls on macOS, iOS, Android, Windows and Linux.
-[The contract](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) says what an extension is, and
-[the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) the order of the work
+[The contract](https://crossbind.dev/reference/extension-api/descriptor/) says what an extension is, and
+[Writing an extension](https://crossbind.dev/guide/writing-an-extension/) the order of the work
 of making this one your own.
 
 ## Use

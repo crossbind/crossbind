@@ -31,8 +31,8 @@ await initNative();
 zlibVersion(); // '1.3.2'
 ```
 
-A build installs the packages for each of its targets with crossbind's compilers and flags, and writes the versions it took to `conan.lock`. [conan.md](https://github.com/crossbind/crossbind/blob/main/docs/api/conan.md#declare-then-import) has the options a package takes, what a build does and the license rows.
+A build installs the packages for each of its targets with crossbind's compilers and flags, and writes the versions it took to `conan.lock`. [The reference](https://crossbind.dev/reference/extension-options/conan/) has the options a package takes, what a build does and the license rows.
 
 ## Platforms
 
-Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows. The toolchain images carry Conan; iOS and macOS packages build on your Mac, with the Conan on its `PATH`. [conan.md](https://github.com/crossbind/crossbind/blob/main/docs/api/conan.md#requirement) says which Conan that takes. No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.
+Web, Android and iOS builds, and Node.js addons for Linux, macOS and Windows. The toolchain images carry Conan; iOS and macOS packages build on your Mac, with the Conan on its `PATH`. [The reference](https://crossbind.dev/reference/extension-options/conan/#requirement) says which Conan that takes. No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.

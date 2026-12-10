@@ -125,7 +125,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).',
+            text: 'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).',
         },
 
         { type: 'h2', id: 'bundler', text: '4. Swap the bundler plugin' },
@@ -142,7 +142,7 @@ export default defineConfig({
         },
         {
             type: 'p',
-            text: "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).",
+            text: "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).",
         },
 
         { type: 'h2', id: 'code', text: '5. Update the JavaScript' },
@@ -157,7 +157,7 @@ console.log(MyClass.sample());`,
         },
         {
             type: 'p',
-            text: 'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).',
+            text: 'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).',
         },
         {
             type: 'p',
@@ -167,7 +167,7 @@ console.log(MyClass.sample());`,
             type: 'ul',
             items: [
                 '`generateVirtualPath()` is now `getRandomPath()`.',
-                'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.',
+                'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.',
             ],
         },
 
@@ -209,9 +209,9 @@ console.log(MyClass.sample());`,
             items: [
                 '[Rust](/guide/rust/): `.rs` imports, `cargo({ … })` and `rust({ crate })` packages.',
                 "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.",
-                "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.",
-                '[Files](/guide/filesystem/): persistent OPFS storage in the browser.',
-                'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).',
+                "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.",
+                '[Files](/guide/files/): persistent OPFS storage in the browser.',
+                'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).',
             ],
         },
 

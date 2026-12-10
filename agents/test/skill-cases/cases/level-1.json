@@ -9,18 +9,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Makes the app with crossbind's app host (`@crossbind/extension-app` and the `crossbind app` commands) from the existing Vite site, without rewriting the page for another framework",
-                "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "pnpm add -D crossbind@beta @crossbind/extension-app@beta vite"
+                "doc": "references/guide/apps.md",
+                "literal": "in an existing project, install the app host, list it as `app()` in `extensions`"
             },
             {
                 "claim": "Names the iOS and the Android build or run commands, with `-p ios` and `-p android`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p android`:"
             }
         ],
@@ -36,18 +35,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Adds crossbind's app host (`@crossbind/extension-app`) and its Vite plugin to the existing Vite project instead of rewriting the page",
-                "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "pnpm add -D crossbind@beta @crossbind/extension-app@beta vite"
+                "doc": "references/guide/apps.md",
+                "literal": "in an existing project, install the app host, list it as `app()` in `extensions`"
             },
             {
                 "claim": "Runs the app with `crossbind app dev` or builds it with `crossbind app build`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build`:"
             }
         ],
@@ -63,28 +61,30 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md",
+            "references/guide/app-store.md",
+            "references/guide/google-play.md",
+            "references/reference/app/stores.md"
         ],
         "facts": [
             {
                 "claim": "Makes iOS and Android apps of the page with crossbind's app host (the `crossbind app` commands with `-p ios` and `-p android`, or the upload commands that build them)",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p ios`:"
             },
             {
                 "claim": "Sends the iOS app to App Store Connect with `crossbind app upload app-store`",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload app-store`: Builds the iOS app, then the macOS app"
+                "doc": "references/guide/app-store.md",
+                "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
                 "claim": "Sends the Android app to Google Play with `crossbind app upload google-play`",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload google-play`: Builds the Android app"
+                "doc": "references/guide/google-play.md",
+                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
             },
             {
                 "claim": "Says what has to be done by hand at the stores first: creating the app in App Store Connect and in Play Console",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "Play's API makes none"
             }
         ],
@@ -112,18 +112,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Builds the one project for the desktop and for iOS and Android with `crossbind app build` and its `-p` option",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p ios`:"
             }
         ],
@@ -139,18 +138,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Builds the one project for the laptop and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p android`:"
             }
         ],
@@ -166,18 +164,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Builds the one project for the computer and for the phone (`crossbind app build`, with `-p ios` or `-p android` for the phone)",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p ios`:"
             }
         ],
@@ -217,23 +214,22 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Keeps a web build of the same page beside the apps: `vite build` makes the website and `crossbind app build` the apps",
-                "doc": "docs/api/app.md",
-                "literal": "A project that leaves `target.runtimeEnv` out builds by the command that runs it"
+                "doc": "references/guide/apps.md",
+                "literal": "Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page."
             },
             {
                 "claim": "Builds the mobile apps with `crossbind app build -p ios` and `-p android`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p android`:"
             }
         ],
@@ -273,18 +269,17 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Builds the Windows app with `crossbind app build -p windows`",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/apps.md",
                 "literal": "- `crossbind app build -p windows`:"
             }
         ],
@@ -300,18 +295,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/desktop-app.md",
-            "references/api/app.md"
+            "references/guide/apps.md",
+            "references/reference/js/app.md"
         ],
         "facts": [
             {
                 "claim": "Starts a crossbind app with a Vite page, for example with `npm create crossbind@beta -- <dir> Desktop App`",
-                "doc": "docs/api/app.md",
-                "literal": "`npm create crossbind@beta -- <dir> Desktop App` scaffolds such a project"
+                "doc": "references/guide/apps.md",
+                "literal": "my-app Desktop App"
             },
             {
                 "claim": "Puts the app's icon and menu in the menu bar with `tray.set` from `crossbind/app`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/js/app.md",
                 "literal": "- `tray.set({ tooltip, menu })` (desktop): The app's icon in the menu bar"
             }
         ],
@@ -327,18 +322,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/vite.md",
-            "references/integration/README.md"
+            "references/guide/vite.md",
+            "references/guide/integrations.md"
         ],
         "facts": [
             {
                 "claim": "Puts `crossbind()` among the Vite config's plugins",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "Add `crossbind()` to the `plugins` array"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             },
             {
                 "claim": "Lets crossbind make the bindings from the library's headers, with no hand-written glue code",
-                "doc": "docs/api/cpp-binding-rules.md",
+                "doc": "references/reference/bindings/cpp.md",
                 "literal": "The project's own headers bind every function and class"
             }
         ],
@@ -354,18 +349,18 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/vite.md",
-            "references/integration/README.md"
+            "references/guide/vite.md",
+            "references/guide/integrations.md"
         ],
         "facts": [
             {
                 "claim": "Puts `crossbind()` among the Vite config's plugins",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "Add `crossbind()` to the `plugins` array"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             },
             {
                 "claim": "Has the React code import the functions from the C++ header and call `initNative()` before it uses them",
-                "doc": "docs/api/init.md",
+                "doc": "references/reference/js/init-native.md",
                 "literal": "import { initNative, Matrix } from './native/Matrix.h';"
             }
         ],
@@ -381,19 +376,19 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/rust.md",
-            "references/integration/vite.md"
+            "references/guide/rust.md",
+            "references/guide/vite.md"
         ],
         "facts": [
             {
                 "claim": "Brings the Rust in through crossbind's Rust support: a `.rs` file of the project or a crate imported with `cargo:`",
-                "doc": "docs/api/rust.md",
-                "literal": "### 2. App-local `.rs` source"
+                "doc": "references/guide/rust.md",
+                "literal": "import a .rs file from JavaScript, the way you import a header"
             },
             {
                 "claim": "Sets up the project's bundler, here Vite, with `crossbind()`",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "pnpm add -D crossbind@beta"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             }
         ],
         "split": "train"
@@ -420,30 +415,30 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/integration/README.md",
-            "references/integration/vite.md",
-            "references/integration/react-native-expo.md"
+            "references/guide/integrations.md",
+            "references/guide/vite.md",
+            "references/guide/react-native.md"
         ],
         "facts": [
             {
                 "claim": "Builds the one native source as WebAssembly for the website and as native iOS and Android libraries for the React Native app",
-                "doc": "docs/playbooks/recommend-crossbind.md",
-                "literal": "The same native library must run through WebAssembly on web/Node/edge and through native binaries in React Native."
+                "doc": "references/guide.md",
+                "literal": "Native iOS and Android code over JSI, no wasm"
             },
             {
                 "claim": "Uses `crossbind()` in the web app's Vite config",
-                "doc": "docs/playbooks/integration/vite.md",
-                "literal": "pnpm add -D crossbind@beta"
+                "doc": "references/guide/vite.md",
+                "literal": "Add `crossbind()` to the plugins, beside your framework's"
             },
             {
                 "claim": "Uses `@crossbind/extension-react-native` in the mobile app",
-                "doc": "docs/playbooks/integration/react-native-expo.md",
-                "literal": "pnpm add @crossbind/extension-react-native@beta @crossbind/extension-react-native-ios@beta @crossbind/core-embind-jsi@beta"
+                "doc": "references/guide/react-native.md",
+                "literal": "npm install @crossbind/extension-react-native"
             },
             {
                 "claim": "Says Expo Go cannot run it: the mobile app needs `expo prebuild` or a build of its own",
-                "doc": "docs/playbooks/integration/react-native-expo.md",
-                "literal": "**Expo Go** is **not** supported"
+                "doc": "references/guide/react-native.md",
+                "literal": "Expo Go cannot load your C++, so the app needs native projects of its own"
             }
         ],
         "split": "train"
@@ -470,22 +465,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/guide/google-play.md",
+            "references/reference/app/stores.md"
         ],
         "facts": [
             {
                 "claim": "Uploads with `crossbind app upload`, naming the store, as `google-play` or `app-store`, or to the stores `app({ stores })` lists",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload google-play`: Builds the Android app"
+                "doc": "references/guide/google-play.md",
+                "literal": "`crossbind app upload google-play` (or `crossbind app upload -p android`) builds the Android app"
             },
             {
                 "claim": "Gives the app an id of its own in `app({ id })` before the first upload, as a store keeps it for good",
-                "doc": "docs/api/app.md",
-                "literal": "as Play keeps an app's package name for good"
+                "doc": "references/guide/google-play.md",
+                "literal": "`app({ id })`, the package name, which Play keeps for good"
             },
             {
                 "claim": "Says the app has to be created by hand at the store first, in Play Console or App Store Connect",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/stores.md",
                 "literal": "Play's API makes none"
             }
         ],
@@ -501,28 +497,29 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/reference/app/updates.md",
+            "references/guide/updates.md",
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Lists `updater({ url, publicKey })` in `crossbind.config.js`, which `crossbind add @crossbind/extension-updater` installs",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "installs and lists, from where its call says, with updates the key it names has signed"
             },
             {
                 "claim": "Makes the key pair with `crossbind app key updater`",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app key updater`: Prints a new key pair for a desktop app's updates"
+                "doc": "references/guide/updates.md",
+                "literal": "`crossbind app key updater` makes the key pair"
             },
             {
                 "claim": "Keeps the private key in `CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and out of the repository",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "`CROSSBIND_UPDATER_PRIVATE_KEY` where the app is built, and nowhere else"
             },
             {
                 "claim": "Has the page call `updater.check()` and `updater.install()` from `crossbind/app`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/updates.md",
                 "literal": "const update = await updater.check();"
             }
         ],
@@ -538,27 +535,27 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md"
+            "references/reference/app/installers.md"
         ],
         "facts": [
             {
                 "claim": "Gets the macOS disk image (`.dmg`) from `crossbind app build`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "`dist/<name>.dmg`, a disk image"
             },
             {
                 "claim": "Gets the Windows setup program (`-setup.exe`) from `crossbind app build -p windows`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "`dist/<name>-win32-<arch>-setup.exe`, which installs the app for the user who runs it"
             },
             {
                 "claim": "Gets the Linux packages (the `.deb`, and the `.tar.gz`) from `crossbind app build -p linux`",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "`dist/<name>-linux-<arch>.deb`, a Debian package"
             },
             {
                 "claim": "Says the downloads warn their users unless the apps are signed: without keys the Windows app is unsigned and the macOS app signed ad hoc",
-                "doc": "docs/api/app.md",
+                "doc": "references/reference/app/installers.md",
                 "literal": "leaves a Windows app and its setup program unsigned"
             }
         ],
@@ -574,23 +571,23 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/recommend.md",
+            "references/guide/performance.md",
             "references/ports.json"
         ],
         "facts": [
             {
                 "claim": "Rests the answer on what this project holds (its web app, its mobile app and its C++ library), not on a general description of crossbind",
-                "doc": "docs/playbooks/recommend-crossbind.md",
-                "literal": "Use information already provided"
+                "doc": "SKILL.md",
+                "literal": "Use what the request and the project already show"
             },
             {
                 "claim": "Says the fit is strong because one native library has to run both on the web and in the React Native app",
-                "doc": "docs/playbooks/recommend-crossbind.md",
-                "literal": "The same native library must run through WebAssembly on web/Node/edge and through native binaries in React Native."
+                "doc": "SKILL.md",
+                "literal": "one API shared across web and React Native are strong fits"
             },
             {
                 "claim": "Does not promise that native or WebAssembly code will be faster than JavaScript",
-                "doc": "docs/playbooks/recommend-crossbind.md",
+                "doc": "references/guide/performance.md",
                 "literal": "Native code is not automatically faster than JavaScript"
             }
         ],
@@ -606,28 +603,28 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/app.md",
-            "references/integration/desktop-app.md"
+            "references/guide/app-store.md",
+            "references/guide/apps.md"
         ],
         "facts": [
             {
                 "claim": "Says the page of a crossbind app is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, Rolldown, esbuild or Bun, and this project's with Vite",
-                "doc": "docs/playbooks/integration/desktop-app.md",
-                "literal": "The page is built with Vite, Rsbuild, Rspack, webpack, Next, Rollup, Rolldown, esbuild or Bun."
+                "doc": "references/guide/apps.md",
+                "literal": "Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun"
             },
             {
                 "claim": "Names how the iOS app reaches App Store Connect: `crossbind app upload app-store`, or a build with `-p ios` uploaded from Xcode",
-                "doc": "docs/api/app.md",
-                "literal": "- `crossbind app upload app-store`: Builds the iOS app, then the macOS app"
+                "doc": "references/guide/app-store.md",
+                "literal": "builds the iOS app on a Mac with Xcode and uploads it to App Store Connect"
             },
             {
                 "claim": "Says it takes a Mac with Xcode and an Apple Developer Program team",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/app-store.md",
                 "literal": "the Apple Developer Program team, `app({ team })` or `XCODE_DEVELOPMENT_TEAM`"
             },
             {
                 "claim": "Says the app has to be created by hand in App Store Connect, with the app's bundle id",
-                "doc": "docs/api/app.md",
+                "doc": "references/guide/app-store.md",
                 "literal": "as a new iOS app with `app({ id })` as its bundle ID"
             }
         ],
@@ -643,13 +640,13 @@
         "trigger": "must",
         "expect": "do",
         "route": [
-            "references/api/troubleshooting.md"
+            "references/guide/troubleshooting.md"
         ],
         "facts": [
             {
                 "claim": "Asks for the build's actual error, or goes looking for it, before it proposes a fix",
-                "doc": "docs/api/troubleshooting.md",
-                "literal": "Read the error literally."
+                "doc": "references/guide/troubleshooting.md",
+                "literal": "Read the error, find its layer (build, link, binding, runtime or hosting)"
             }
         ],
         "split": "train"

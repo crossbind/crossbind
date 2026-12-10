@@ -86,13 +86,13 @@ test('renders entries as list items with their type, and a default on a line of 
     const markdown = renderBlocks([{
         type: 'entries',
         items: [
-            { name: '`useWorker`', type: 'boolean', text: 'Runs the module in a [worker](/guide/threading/).', default: '`true` in browsers' },
+            { name: '`useWorker`', type: 'boolean', text: 'Runs the module in a [worker](/guide/threads/).', default: '`true` in browsers' },
             { name: '`paths.native`', text: 'Where the headers are.' },
         ],
     }], absolute);
 
     assert.equal(markdown, [
-        '- `useWorker` (`boolean`): Runs the module in a [worker](https://example.test/guide/threading/).',
+        '- `useWorker` (`boolean`): Runs the module in a [worker](https://example.test/guide/threads/).',
         '  Default: `true` in browsers',
         '- `paths.native`: Where the headers are.',
     ].join('\n'));

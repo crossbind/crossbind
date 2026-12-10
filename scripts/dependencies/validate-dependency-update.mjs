@@ -52,14 +52,8 @@ export function dependencyPathAllowed(proposal, file) {
         case 'wasi-sdk':
             return ['tooling/docker/web.Dockerfile', 'tooling/docker/licenses-README.md', '.github/workflows/build-linux.yml'].includes(file);
         case 'android-ndk':
-            return [
-                'tooling/docker/android.Dockerfile',
-                'docs/api/build-state.md',
-                'docs/api/performance.md',
-                'agents/skills/crossbind/references/api/build-state.md',
-                'agents/skills/crossbind/references/api/performance.md',
-                'agents/skills/crossbind/references/manifest.json',
-            ].includes(file);
+            // The site's pages read the NDK of the pinned images (core/crossbind/src/assets/toolchain-digests.json).
+            return file === 'tooling/docker/android.Dockerfile';
         default:
             throw new Error(`No changed-file policy for ${proposal.component}.`);
     }

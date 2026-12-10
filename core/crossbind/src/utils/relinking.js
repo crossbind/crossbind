@@ -1,7 +1,7 @@
 // What a package that links LGPL libraries statically tells its user: where the corresponding source is and how to
 // build the artifact again with a modified library. A Node-API addon's LICENSE, a wasm module's notices and a wasi
 // command's LICENSE and notices carry it.
-export const OVERRIDE_PLAYBOOK = 'https://github.com/crossbind/crossbind/blob/main/docs/playbooks/override-dependencies.md';
+export const OVERRIDE_GUIDE = 'https://crossbind.dev/guide/customizing-a-build/#dependencies';
 export const DEFAULT_SOURCE_TAG = '{name}@{version}';
 
 export function lgplRows(rows) {
@@ -46,7 +46,7 @@ export function relinkSection({ name, version, repository, projectPath, rows, so
         `   ${repo}/tree/${tag}`,
         '   The upstream sources are the tarballs the sections below list, with their SHA-256.',
         `2. In ${projectPath}, point the library at your modified source with overrides in crossbind.config.js`,
-        `   (${OVERRIDE_PLAYBOOK}).`,
+        `   (${OVERRIDE_GUIDE}).`,
         `3. Build the packages the ${noun} links first, as their dist/ folders are not in git, then the ${noun} with`,
         `   \`pnpm install\` and \`pnpm --dir ${projectPath} build\`. ${where}`,
         `4. ${result}`,

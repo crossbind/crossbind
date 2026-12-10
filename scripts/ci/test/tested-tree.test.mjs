@@ -11,7 +11,7 @@ function github({
     pulls,
     trees = { [MAIN]: TREE, [HEAD]: TREE },
     successfulRuns = 1,
-    files = ['core/crossbind/src/utils/logger.js', 'docs/api/overrides.md'],
+    files = ['core/crossbind/src/utils/logger.js', 'docs/known-issues.md'],
 }) {
     const asked = [];
     const api = async (endpoint) => {
@@ -124,7 +124,7 @@ test('a merge that changes what is compiled runs in full where the workflow writ
         'core/crossbind/src/utils/linuxToolchain.js',
     ];
     for (const file of compiled) {
-        const files = ['docs/api/overrides.md', file];
+        const files = ['docs/known-issues.md', file];
         const result = await check(github({ pulls: [merged], files }).api, true);
         assert.equal(result.tested, false, file);
         assert.match(result.reason, new RegExp(file.replaceAll('.', '\\.')));

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { configSource } from '../../../tooling/cloud/compiler/packages.js';
 import PrevNext from '../components/PrevNext.jsx';
 import { NavMenu } from '../components/menu.jsx';
+import SideSwitch from '../components/SideSwitch.jsx';
+import { DOCS_BOOKS } from '../docs/books.js';
 import {
     TURBO, TurboMenu, TurboMenuLink, TurboWindow, turboOutputTokens, turboTokens,
 } from '../components/turbo.jsx';
@@ -143,11 +145,15 @@ export default function TutorialPage({ tokens, page }) {
 
     return (
         <main id="content" className="tutorial-page" style={{ padding: '28px var(--content-x) 20px' }}>
-            <nav aria-label={t('Tutorial contents')} className="tutorial-rail">
-                <Contents tokens={tokens} sections={TUTORIAL_SECTIONS} path={page.path} />
-            </nav>
+            <div className="tutorial-rail">
+                <SideSwitch tokens={tokens} label={t('Docs')} items={DOCS_BOOKS} current="tutorial" placement="side" />
+                <nav aria-label={t('Tutorial contents')} style={{ display: 'flex', flexDirection: 'column' }}>
+                    <Contents tokens={tokens} sections={TUTORIAL_SECTIONS} path={page.path} />
+                </nav>
+            </div>
 
             <article className="tutorial-lesson">
+                <SideSwitch tokens={tokens} label={t('Docs')} items={DOCS_BOOKS} current="tutorial" placement="row" />
                 <NavMenu
                     tokens={tokens}
                     className="tutorial-menu"

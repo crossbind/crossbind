@@ -190,7 +190,7 @@ This is the main package; the binaries ship in one package per platform:
 - **Node.js, ready-made**, [`@crossbind/extension-iconv-standalone-napi`](https://www.npmjs.com/package/@crossbind/extension-iconv-standalone-napi): prebuilt addons for macOS, Linux (glibc and musl) and Windows, `arm64` and `x64`: nothing to build.
 
 ## License
-This project includes the precompiled GNU libiconv library, which is distributed under the [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) (LGPL-2.1-or-later). A closed-source app can use it by following the [LGPL playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/licensing-lgpl.md):
+This project includes the precompiled GNU libiconv library, which is distributed under the [GNU Lesser General Public License v2.1 or later](https://spdx.org/licenses/LGPL-2.1-or-later.html) (LGPL-2.1-or-later). A closed-source app can use it by following the [guide](https://crossbind.dev/guide/licenses/#lgpl):
 
 - keep the WebAssembly a separate, replaceable file;
 - keep your own native code in an openly published package;

@@ -52,7 +52,7 @@ Windows 10 1809 and later, x64 and arm64.
 ## Replace or leave out
 
 An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js`
-leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says
+leaves it out. [The reference](https://crossbind.dev/reference/extension-api/publishers/#installers) says
 what one gives.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.
+[The reference](https://crossbind.dev/reference/app/installers/#installers) has every installer.

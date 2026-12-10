@@ -24,6 +24,6 @@ It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub
 
 ## Replace or leave out
 
-An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.
+An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](https://crossbind.dev/reference/extension-api/publishers/#installers) says what one gives.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.
+[The reference](https://crossbind.dev/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.

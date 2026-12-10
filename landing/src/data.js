@@ -72,7 +72,7 @@ const createCommand = (manager) => `${manager} create crossbind${RELEASE.distTag
 export const CREATE_COMMAND = createCommand('npm');
 // Each one was run against the published beta; add a manager only after doing the same.
 export const CREATE_COMMANDS = ['npm', 'pnpm', 'yarn', 'bun'].map((manager) => ({ id: manager, label: manager, command: createCommand(manager) }));
-// The hero's terminal: one command for each kind of project, as typed in it. docs/api documents both.
+// The hero's terminal: one command for each kind of project, as typed in it. The guide and the reference document both.
 export const HERO_TERMINAL = Object.freeze([
     { comment: 'For library projects', command: 'npx crossbind build' },
     { comment: 'For app projects', command: 'npx crossbind app upload app-store' },
@@ -127,8 +127,8 @@ Tell the user what you installed and changed, the commands you ran and their res
 // The band under the hero: a drawing per kind of host (components/PlatformScene.jsx) with the
 // products named in text. Apple's and Microsoft's terms forbid their logos without a license but
 // allow their product names for stating compatibility. `detail` (the tooltip and the llms.txt line)
-// is what each target is built as, per docs/playbooks/integration/nodejs.md and the WASI and
-// architecture guides. `via`, a second line, names how an app ships there.
+// is what each target is built as, per the guide's Node.js, Executables and How it works
+// pages. `via`, a second line, names how an app ships there.
 export const RUNTIMES = [
     { id: 'browsers', scene: 'browser', title: msg('Browsers'), names: 'Chrome, Firefox, Safari', detail: 'WebAssembly' },
     {
@@ -161,7 +161,7 @@ export const PLATFORM_MAP = {
     sources: {
         label: msg('YOUR SOURCES'),
         rows: [
-            { chip: '.h', title: msg('Your C++'), note: msg('Headers in src/native'), guide: 'bindings' },
+            { chip: '.h', title: msg('Your C++'), note: msg('Headers in src/native'), guide: 'cpp' },
             { chip: '.rs', title: msg('Your Rust'), note: msg('Files beside your C++'), guide: 'rust' },
             { chip: '@crossbind', title: msg('crossbind libraries'), note: msg('{count} prebuilt libraries'), values: { count: PORTS.length }, href: LIBRARIES_URL },
             { chip: 'cargo:', title: 'crates.io', note: msg('Rust crates'), guide: 'crates-io' },
@@ -170,10 +170,10 @@ export const PLATFORM_MAP = {
     },
     core: {
         rows: [
-            { title: msg('Bindings and TypeScript types'), note: msg('Generated from your imports'), guide: 'architecture', anchor: 'pipeline' },
-            { title: msg('The dependency graph'), note: msg('Resolved, prebuilt first'), guide: 'configuration', anchor: 'identity' },
-            { title: msg('Every target'), note: msg('One crossbind build command'), guide: 'architecture', anchor: 'targets' },
-            { title: msg('Toolchains'), note: msg('Pinned Docker images; Xcode for Apple'), guide: 'architecture', anchor: 'toolchain' },
+            { title: msg('Bindings and TypeScript types'), note: msg('Generated from your imports'), guide: 'how-it-works', anchor: 'pipeline' },
+            { title: msg('The dependency graph'), note: msg('Resolved, prebuilt first'), reference: 'config/crossbind-config', anchor: 'identity' },
+            { title: msg('Every target'), note: msg('One crossbind build command'), guide: 'how-it-works', anchor: 'targets' },
+            { title: msg('Toolchains'), note: msg('Pinned Docker images; Xcode for Apple'), guide: 'how-it-works', anchor: 'toolchain' },
             { title: msg('Runners'), note: msg('Local, remote or crossbind cloud'), guide: 'remote-builds' },
         ],
     },
@@ -186,7 +186,7 @@ export const PLATFORM_MAP = {
             { scene: 'app', title: msg('Apps'), note: msg('Desktop and mobile'), guide: 'apps' },
             { scene: 'laptop', title: msg('Native executables'), note: 'macOS, Linux, Windows', guide: 'executables', anchor: 'native' },
             { scene: 'terminal', title: 'WASI', note: msg('Commands and libraries'), guide: 'executables', anchor: 'wasi' },
-            { scene: 'package', title: msg('npm packages'), note: msg('Prebuilt per platform'), guide: 'publishing' },
+            { scene: 'package', title: msg('npm packages'), note: msg('Prebuilt per platform'), guide: 'publishing-a-library' },
         ],
     },
 };

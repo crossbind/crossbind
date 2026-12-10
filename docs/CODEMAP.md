@@ -24,7 +24,7 @@ crossbind/
 │   ├── embind-napi/                  ← Node-API host for embind-jsi: native Node.js addons (ADR-0011)
 │   ├── store-kit/                    ← What crossbind's publishers share for app stores
 │   ├── app-host/                     ← App host for embind-jsi: the system webview + Hermes, desktop and mobile apps (ADR-0017)
-│   └── embind-rust/                  ← Rust producer crate + per-host adapters (see docs/api/rust.md)
+│   └── embind-rust/                  ← Rust producer crate + per-host adapters (see the guide's Rust page)
 ├── tooling/                          ← dev-time helpers, not part of a consumer build
 │   ├── create-app/                   ← create-crossbind scaffolder (templates built from examples/)
 │   ├── docker/                       ← pinned build image
@@ -52,40 +52,25 @@ crossbind/
 ├── e2e/                              ← internal test benches + conformance kit
 ├── agents/                           ← one portable skill, generated references, contributor context
 ├── app/                              ← the crossbind app (@crossbind/app, private): Learn and the Playground, and an account's previews
-├── landing/                          ← crossbind.dev site (guide, /api, /agent, /ports, /examples, /changelog)
+├── landing/                          ← crossbind.dev site (guide, reference, agent, extensions, examples, changelog)
 └── scripts/site/                     ← site build helpers: release+catalog+demos prepare step, ports catalog, live example demos, link/redirect check
 ```
 
-## "What options does the runtime / config accept?" → API reference
+## "What options does the runtime / config accept?" → the reference
 
-Every consumer-facing field, every default, every constraint lives in [`docs/api/`](./api/):
+Every consumer-facing field, every default, every constraint lives on a page of the [reference](https://crossbind.dev/reference/cli/), whose data is in [`landing/src/reference/pages/`](../landing/src/reference/pages/), one folder per group; how to do a task is a page of the [guide](https://crossbind.dev/guide/), in [`landing/src/guide/pages/`](../landing/src/guide/pages/). The site serves each page in every language and as Markdown at its address plus `.md`, and the skill carries that Markdown.
 
-- [`init.md`](./api/init.md) — `initNative(opts)` runtime API, Module helpers.
-- [`crossbind-config.md`](./api/crossbind-config.md) — `crossbind.config.js` field-by-field (build-time, every consumer).
-- [`crossbind-build.md`](./api/crossbind-build.md) — `crossbind.build.js` lifecycle hooks (package authors only).
-- [`filesystem.md`](./api/filesystem.md) — OPFS / memfs / node-fs / edge fs decision tree, including the `useWorker` requirement for OPFS.
-- [`threading.md`](./api/threading.md) — `runtime: 'st' | 'mt'`, `useWorker`, COOP/COEP, edge-runtime limits.
-- [`remote-runner.md`](./api/remote-runner.md) — `RUNNER=REMOTE` builds on remote runners at `REMOTE_URL_<IMAGE>` / `REMOTE_URL`; `crossbind runner start`, `runner init fly|cloudflare|cloudrun|azure`.
-- [`cpp-binding-rules.md`](./api/cpp-binding-rules.md) — what auto-binding handles + wrapper / SWIG escape patterns.
-- [`rust.md`](./api/rust.md) — Rust bindings: `cargo:` imports, app-local `.rs`, cargo-type packages, `crossbind.cargo.lock`.
-- [`conan.md`](./api/conan.md) — C/C++ packages from ConanCenter: `conan({ … })`, `conan:` imports, `conan.lock`.
-- [`native.md`](./api/native.md) — desktop platforms beyond Node.js addons: native executables and prebuilt archives in your own C/C++ build.
-- [`wasi.md`](./api/wasi.md) — `platform: 'wasi'` command builds, HTTP components (`-e http`) + `-standalone-wasi` npm tool packages.
-- [`swig-escape.md`](./api/swig-escape.md) — manual `.i` files for the rare cases auto-gen doesn't fit.
-- [`build-state.md`](./api/build-state.md) — `state` and `target` shapes + 32 built-in target inventory.
-- [`overrides.md`](./api/overrides.md) — 16 override points (least → most invasive).
-- [`troubleshooting.md`](./api/troubleshooting.md) — common errors mapped to fixes.
-- [`performance.md`](./api/performance.md) — default flag reference + safe-override guide.
-- [`lifecycle-and-types.md`](./api/lifecycle-and-types.md) — JS-side memory + TypeScript notes.
+- [CLI](https://crossbind.dev/reference/cli/) (`cli/`) — every command and its options.
+- [Config files](https://crossbind.dev/reference/config/crossbind-config/) (`config/`) — `crossbind.config.js`, `crossbind.build.js` hooks, build state and the built-in targets, the 16 override points, environment variables.
+- [Extension options](https://crossbind.dev/reference/extension-options/cpp/) (`extension-options/`) — `cpp()`, `rust()` and `cargo()`, `conan()`, `crossbind()` in each tool.
+- [App settings](https://crossbind.dev/reference/app/window/) (`app/`) — every `app({ … })` key, the installers, updates and stores.
+- [JavaScript API](https://crossbind.dev/reference/js/init-native/) (`js/`) — `initNative(opts)`, the Module, TypeScript, `crossbind/app`.
+- [Bindings](https://crossbind.dev/reference/bindings/cpp/) (`bindings/`) — what C++ and Rust types become, SWIG directives.
+- [Extension API](https://crossbind.dev/reference/extension-api/descriptor/) (`extension-api/`) — the contract of an extension.
 
-Index + decision tree: [`docs/api/README.md`](./api/README.md).
-
-Additional playbooks:
+Additional playbook:
 
 - [`playbooks/code-review.md`](./playbooks/code-review.md) — review checklist for package + fix/feature PRs.
-- [`playbooks/verify-install.md`](./playbooks/verify-install.md) — verify the portable crossbind skill and its bundled inspector.
-- [`playbooks/override-dependencies.md`](./playbooks/override-dependencies.md) — rebuild/override libraries from source via `overrides` and `without` in crossbind.config.js (all platforms), marker/stamp mechanics, `crossbind clean-deps`.
-- [`playbooks/licensing-lgpl.md`](./playbooks/licensing-lgpl.md) — shipping closed-source apps with LGPL native deps; `crossbind licenses` (SPDX table, `--notices`, `--check`).
 
 ## "Why was X decided this way?" → architecture decisions
 
@@ -393,7 +378,7 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 ### "Support a new bundler"
 
-1. Read `docs/api/extensions.md` "Integrations" and `extensions/vite/src/plugin.js` (most-evolved reference).
+1. Read [Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations) and `extensions/vite/src/plugin.js` (most-evolved reference).
 2. Write an extension that gives an `integration` (contract 11): `claims` and `plugin`, or `wraps` and `wrap`.
 3. Provide: dev/preview server middleware (COOP/COEP), watch-rebuild hook, transform for `.h` files, through the api (`api.serve`, `api.transform`, …).
 
@@ -418,4 +403,4 @@ All `check:*` and `clear:*` are exposed as `pnpm run` aliases — see `package.j
 
 ### "Integrate crossbind into my own project"
 
-→ `docs/playbooks/integration/README.md` (decision tree + per-framework playbooks).
+→ [Integrations](https://crossbind.dev/guide/integrations/) (a page for each tool and runtime).

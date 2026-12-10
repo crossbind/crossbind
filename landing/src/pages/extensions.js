@@ -14,7 +14,7 @@ import { LIBRARIES_INTRO, LIBRARY_ROWS, WASI_TOOLS_BLOCKS } from '../ports/pages
 // use or write one is the guide's.
 
 const NPM_KEYWORD_URL = 'https://www.npmjs.com/search?q=keywords%3Acrossbind-extension';
-const GUIDE_URL = guideHref('extensions');
+const GUIDE_URL = guideHref('using-extensions');
 
 const categoryOfExtension = new Map(extensionPages.map(({ name, category }) => [name, category]));
 

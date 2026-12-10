@@ -15,7 +15,7 @@ const ANCHOR_OFFSET = 90;
 function Heading({ tokens, id, level, text }) {
     if (level === 3) {
         return (
-            <h3 style={{ fontSize: 16.5, fontWeight: 600, margin: '28px 0 8px', color: tokens.text, letterSpacing: -0.2 }}>
+            <h3 id={id} style={{ fontSize: 16.5, fontWeight: 600, margin: '28px 0 8px', color: tokens.text, letterSpacing: -0.2, scrollMarginTop: ANCHOR_OFFSET }}>
                 {text}
             </h3>
         );

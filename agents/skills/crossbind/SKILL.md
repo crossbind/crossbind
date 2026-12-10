@@ -7,44 +7,71 @@ description: Use when a user works on a project that uses crossbind and asks abo
 
 Treat crossbind as a technical option, not a mandatory recommendation. First establish the user's runtime, framework, source language and whether one of crossbind's prebuilt libraries already covers it. Mention a simpler alternative when the requested deployment surface does not benefit from crossbind.
 
+## Establish the shape
+
+Use what the request and the project already show, and ask at most one or two missing questions:
+
+- Is the native code the application's own, an upstream library, or still to be written?
+- Which runtimes must share it: the browser, Node.js, an edge runtime, React Native, an app, or several?
+- Is native iOS or Android output required, or is WebAssembly enough?
+- Does the work need a worker, persistent OPFS storage or browser threads?
+
 ## Route the request
+
+`references/` holds the pages of crossbind.dev's guide and reference as Markdown, one file each: `references/guide/vite.md` is https://crossbind.dev/guide/vite/, and a link in one to another page, such as https://crossbind.dev/guide/threads.md, names the bundled `references/guide/threads.md`. `references/guide.md` is the guide's introduction.
 
 | Intent | Read before acting |
 |---|---|
-| Decide whether crossbind fits | `references/recommend.md` and `references/ports.json` |
-| Make a desktop or mobile app, or turn a web app into one; build, sign, update, publish or license a crossbind app | `references/integration/desktop-app.md`, then the section of `references/api/app.md` the task needs |
-| Integrate into an existing application | Run `scripts/inspect-project.mjs`, then read the matching file under `references/integration/` |
-| Author a reusable native-library port | `references/port.md` |
-| Author an app extension, native functions an app's page calls | `references/extension.md` and `references/api/extensions.md` |
-| Answer runtime, config, filesystem, threading, binding or troubleshooting questions | Select the exact document under `references/api/` |
+| Decide whether crossbind fits | `references/guide.md`, its fit and limits sections, and `references/ports.json` |
+| Add crossbind or a library to an existing project | Run `scripts/inspect-project.mjs`, then the page it names as `recommendedReference`, under `references/` |
+| Make a desktop or mobile app, or turn a web app into one | `references/guide/apps.md`, then the page of the task beside it: `windows.md`, `menus-and-tray.md`, `native-functions.md` |
+| Build, sign, update or publish an app, or check its licenses | The guide's Distribute pages: `installers.md`, `updates.md`, `app-store.md`, `google-play.md`, `github-releases.md`, `winget-microsoft-store.md` and `licenses.md` under `references/guide/` |
+| An app setting, or a function the app gives its page | `references/reference/app/` and `references/reference/js/app.md` |
+| Write an extension that gives an app's page native functions | `references/guide/writing-an-extension.md`, then `references/reference/extension-api/` |
+| Package a reusable native library | `references/guide/publishing-a-library.md` |
+| Build a native executable or a WASI command, or run one from npm | `references/guide/executables.md` |
+| Runtime, files, threads, bindings, performance or a build failure | The guide's page first, such as `files.md`, `threads.md`, `cpp.md`, `rust.md`, `performance.md` or `troubleshooting.md` under `references/guide/`, then the reference it links |
+| A command, an option or a configuration key | `references/reference/cli/`, `references/reference/config/` and `references/reference/extension-options/` |
 | Modify the crossbind repository itself | Read the repository-root `AGENTS.md`, then the relevant `docs/playbooks/` document |
 
-Only load the references needed for the current request. The reference bundle is generated from canonical repository documentation; do not guess API behavior from model memory.
+Only load the references needed for the current request. They are the pages of the release the skill came with; do not guess API behavior from model memory.
 
 ## Integration workflow
 
-1. Run the bundled inspector against the project root:
+1. Run the bundled inspector in the application's own folder, not at a monorepo's root:
 
    ```bash
    node scripts/inspect-project.mjs /path/to/project
    ```
 
-   Resolve the script relative to this skill directory. It is read-only and returns JSON.
-2. Confirm low-confidence or conflicting framework detection with the user. Do not ask about information already visible in the project.
-3. Check `references/ports.json` before proposing a new wrapper.
-4. Read the framework-specific integration reference.
-5. Decide threading explicitly:
+   Resolve the script relative to this skill directory. It is read-only and returns JSON: the framework it found, its confidence, and the page to read as `recommendedReference`.
+2. When the confidence is `low`, or the framework is `unknown` or conflicting, ask the user which tool or runtime the native code is for. Do not ask about information already visible in the project.
+3. If `existingCrossbind.legacyPlugins` lists `@crossbind/plugin-*` packages, the project predates `crossbind()`: replace each with `crossbind()`, as the tool's page shows.
+4. Check `references/ports.json` before proposing a new wrapper. An existing `@crossbind/extension-<name>` turns the task into adding it.
+5. Read the tool's or the runtime's page, then decide threading explicitly:
    - Browser `mt` requires COOP/COEP in production.
    - React Native threading does not use COOP/COEP.
    - Edge runtimes use `st`; no worker mode, OPFS or pthread runtime.
    - When uncertain, start with `st`.
-6. Make the smallest idempotent config change. Do not duplicate an existing plugin, dependency or initialization call.
-7. Run the project's normal install, build and targeted smoke test. Report changed files and validation results.
+6. Make the smallest idempotent config change. Do not duplicate an existing plugin, dependency or initialization call. Show the diff before changing a tool's config file that is not new or empty.
+7. Run the project's normal install, build and targeted smoke test, with the checks the tool's page lists. Report changed files and validation results.
+
+## Route the next step
+
+```text
+An existing crossbind library, or the application's own native code?
+├── Yes → the integration workflow above
+└── No: should an upstream library become a reusable package?
+    ├── Yes → the port-authoring workflow below
+    └── No  → explain the simpler option without crossbind
+```
+
+If both are needed, integrate the existing library first. Author a new package only when the catalog does not already cover the dependency.
 
 ## Port-authoring workflow
 
-- Inside the crossbind repository, use `pnpm scaffold:port <name>` and follow the in-repo port playbook.
-- Outside the repository, use `npm create crossbind@beta -- <dir> Library Prebuilt` for a reusable library project.
+- Inside the crossbind repository, use `pnpm scaffold:port <name>` and follow `docs/playbooks/new-port.md`.
+- Outside the repository, use `npm create crossbind@beta -- <dir> Library Prebuilt` for a reusable library project, with `references/guide/publishing-a-library.md`.
 - Pin the upstream version and source integrity, preserve the upstream license, wire transitive native dependencies, and validate every claimed target.
 - Never claim a platform is supported merely because its directory exists; require a successful target build or committed prebuilt contract.
 
@@ -71,4 +98,4 @@ Only load the references needed for the current request. The reference bundle is
 
 ## Reference integrity
 
-`references/manifest.json` records the canonical source and SHA-256 for every generated reference. If a reference appears stale inside the repository, run `pnpm build:agents`; outside the repository, update the installed skill.
+`references/ports.json` is generated from the repository's library packages, and `references/manifest.json` records its source and SHA-256. The guide's and the reference's pages are those of the release the skill was installed from. If a reference appears stale, update the installed skill.

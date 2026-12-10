@@ -9,7 +9,7 @@ import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 
 // C++ and Rust in a project that has its build tool already: one crossbind() in that tool's config, each as its
-// playbook in docs/playbooks/integration has it, and an import of a header or a .rs file. The C++ and the Rust are the
+// page of the guide has it, and an import of a header or a .rs file. The C++ and the Rust are the
 // playground's vectors and rustfile samples, cut down, in a React component as every home section's code is: the web
 // page's, or under Metro the React Native app's screen.
 const TOOLS = Object.freeze([
@@ -186,7 +186,7 @@ impl Celsius {
 }`;
 
 // The tool's own commands run crossbind: its dev server builds the native code again when a source is saved. A .rs file
-// takes the Rust extension, which crossbind add lists in crossbind.config.js (docs/api/rust.md, Requirement).
+// takes the Rust extension, which crossbind add lists in crossbind.config.js (the guide's Rust page, Setup).
 // A React Native app takes crossbind's React Native layer too, and pod install builds the iOS libraries.
 const INSTALL = { comment: 'crossbind, beside your build tool', commands: ['npm install -D crossbind@beta'] };
 const RUN = { comment: 'Your dev server and build, as before', commands: ['npm run dev', 'npm run build'] };

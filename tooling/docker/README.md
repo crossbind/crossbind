@@ -6,7 +6,7 @@ and Node and nothing else.
 <a href="https://github.com/crossbind/crossbind/pkgs/container/web">
     <img alt="Image registry" src="https://img.shields.io/badge/ghcr.io-crossbind-20B2AA?style=for-the-badge" />
 </a>
-<a href="https://crossbind.dev/docs/api/cli/run">
+<a href="https://crossbind.dev/reference/cli/docker/">
     <img alt="Docs - Run Docker Apps" src="https://img.shields.io/badge/Docs_-_Run_Docker_Apps-20B2AA?style=for-the-badge" />
 </a>
 

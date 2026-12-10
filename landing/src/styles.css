@@ -64,9 +64,9 @@ h1:lang(ar) {
     overflow-wrap: break-word;
 }
 
-/* The link row needs ~961px before it stops wrapping the header onto a second line, and a classic
-   scrollbar takes another 17px of that. Up to 1100px it folds into a menu the header button opens,
-   as a full-width column under the controls. */
+/* The header's row needs up to ~1200px, in German and Portuguese, before it stops wrapping onto a second line, and a
+   classic scrollbar takes another 17px of that. Up to 1219px it folds into a menu the header button opens, as a
+   full-width column under the controls. */
 .nav-menu-btn {
     display: none;
 }
@@ -778,7 +778,7 @@ li > .map-link:hover {
     }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1219px) {
     .nav-links {
         display: none !important;
     }
@@ -810,6 +810,8 @@ li > .map-link:hover {
     .nav-links .nav-dropdown-panel {
         position: static !important;
         min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
         padding: 0 0 0 14px !important;
         border: 0 !important;
         background: none !important;
@@ -1081,10 +1083,47 @@ button {
     }
 }
 
+/* The switch between a section's parts (SideSwitch.jsx): stacked at the top of the left column, and a row above the
+   page where that column folds away, under 900px here and under 1380px on a tutorial step. */
+.side-switch {
+    display: flex;
+    gap: 2px;
+}
+
+.side-switch-side {
+    flex-direction: column;
+    margin-block-end: 6px;
+    margin-inline-start: -10px;
+}
+
+.side-switch-row {
+    display: none;
+    flex-wrap: wrap;
+}
+
+.side-switch-bar {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 1379px) {
+    .tutorial-page .side-switch-row {
+        display: flex;
+        margin-block-end: 14px;
+    }
+}
+
 /* One column: the sidebar folds into a menu the button opens. */
 @media (max-width: 900px) {
     .doc-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side-switch-row {
+        display: flex;
+    }
+
+    .side-switch-side {
+        display: none;
     }
 
     .doc-side {

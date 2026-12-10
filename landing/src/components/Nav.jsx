@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { AGENT_URL, BRAND, EXTENSIONS_URL, PLAYGROUND_URL, REPO_URL } from '../data.js';
+import { AGENT_URL, BRAND, EXAMPLES_URL, PLAYGROUND_URL, REPO_URL } from '../data.js';
 import { useI18n } from '../i18n/context.jsx';
 import { msg } from '../i18n/index.js';
 import DocsMenu from './DocsMenu.jsx';
+import ExtensionsMenu from './ExtensionsMenu.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
 import Logo from './Logo.jsx';
 import { isUnder, navLinkStyle } from './menu.jsx';
 import VersionMenu from './VersionMenu.jsx';
 
-const DOCS_PREFIXES = ['/guide', '/tutorial', '/examples', '/agent'];
+const DOCS_PREFIXES = ['/guide', '/reference', '/tutorial', '/agent'];
 
-// The links after the Docs menu, in order. Why has no entry on purpose, it lives in the docs and README.
+// The links after the Docs menu, in order, one of them a menu of its own. Why has no entry on purpose, it lives in the
+// docs and README.
 const LINKS = [
-    { id: 'extensions', label: msg('Extensions'), href: EXTENSIONS_URL, prefix: '/extensions' },
+    { id: 'examples', label: msg('Examples'), href: EXAMPLES_URL, prefix: '/examples' },
+    { id: 'extensions', label: msg('Extensions'), prefix: '/extensions', Menu: ExtensionsMenu },
     { id: 'playground', label: msg('Playground'), href: PLAYGROUND_URL, prefix: '/playground' },
 ];
 
@@ -139,7 +142,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                 {BRAND}
             </a>
 
-            {/* Up to 1100px this row folds into the menu the button at its end opens, the version menu included. */}
+            {/* Up to 1219px this row folds into the menu the button at its end opens, the version menu included. */}
             <nav
                 id="site-nav"
                 className="nav-links"
@@ -150,6 +153,7 @@ export default function Nav({ tokens, path = '/', onToggleTheme, onOpenSearch })
                 <DocsMenu tokens={tokens} path={path} active={DOCS_PREFIXES.some((prefix) => isUnder(path, prefix))} />
                 {LINKS.map((link) => {
                     const active = isUnder(path, link.prefix);
+                    if (link.Menu) return <link.Menu key={link.id} tokens={tokens} label={t(link.label)} active={active} />;
                     return (
                         <a
                             key={link.id}

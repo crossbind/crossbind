@@ -5,6 +5,7 @@ import {
 } from '../data.js';
 import { guideHref } from '../guide/nav.js';
 import { fill } from '../i18n/index.js';
+import { referenceHref } from '../reference/nav.js';
 
 // /tutorial/: one page per lesson of @crossbind/learn's tutorial (tooling/learn/src/tutorial.js), each runnable in the
 // page and linking the site's own pages. TutorialPage.jsx is the interactive part; these blocks are what search and
@@ -12,7 +13,7 @@ import { fill } from '../i18n/index.js';
 
 const lesson = (sample) => `${TUTORIAL_URL}${sample}/`;
 const STEPS = tutorialSteps({
-    lesson, guide: guideHref, libraries: LIBRARIES_URL, playground: PLAYGROUND_URL, createCommand: CREATE_COMMAND, fill,
+    lesson, guide: guideHref, reference: referenceHref, libraries: LIBRARIES_URL, playground: PLAYGROUND_URL, createCommand: CREATE_COMMAND, fill,
 });
 
 // The first lesson is the tutorial's own address; the others sit under it by sample. A lesson's heading is its topic

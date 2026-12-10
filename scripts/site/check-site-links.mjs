@@ -16,7 +16,7 @@ export const REQUIRED_ROUTES = [
     '/extensions/',
     '/agent/',
     '/agent/prompt.md',
-    '/api/init.md',
+    '/reference/js/init-native.md',
     '/changelog/',
     '/llms.txt',
     '/sitemap.xml',

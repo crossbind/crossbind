@@ -21,11 +21,24 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  # The site's prepare step reads every release from the tags and the history between them.
+                  fetch-depth: 0
             - name: Install pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: Use Node.js
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
               with:
                   node-version-file: .nvmrc
+                  cache: 'pnpm'
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            # The skill's references are the site's pages, which load the modules this step writes, here from the
+            # offline release fixture.
+            - name: Prepare the site from the offline release fixture
+              working-directory: landing
+              env:
+                  CROSSBIND_SITE_RELEASE_FIXTURE: ${{ github.workspace }}/scripts/release/test/fixtures/site-release/beta.json
+              run: node ../scripts/site/prepare-site.mjs --config ./release.config.js --out-dir ./generated
             - name: Agent surface and generated bundle
               run: pnpm run check:agents

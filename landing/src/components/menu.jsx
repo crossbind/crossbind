@@ -65,8 +65,8 @@ function useMenu() {
 }
 
 // A mouse opens a floating menu by hovering it; a click, a tap and the keyboard still work the <details>. Under
-// 1100px the menus open in place in the folded column, where opening on hover would shift the links around.
-const HOVER_MENUS = '(hover: hover) and (pointer: fine) and (min-width: 1101px)';
+// 1220px the menus open in place in the folded column, where opening on hover would shift the links around.
+const HOVER_MENUS = '(hover: hover) and (pointer: fine) and (min-width: 1220px)';
 const HOVER_CLOSE_MS = 150;
 
 function useHoverOpen(root) {
@@ -113,6 +113,9 @@ const menuPanelStyle = (tokens) => ({
     zIndex: 6,
 });
 
+// A menu whose items carry a line under their label takes the width of its longest line, up to this.
+const NOTED_PANEL = { width: 'max-content', maxWidth: 320 };
+
 export const menuItemStyle = (tokens, current) => ({
     display: 'flex',
     alignItems: 'center',
@@ -128,10 +131,12 @@ export const menuItemStyle = (tokens, current) => ({
 
 // A <details> opens without JavaScript too, so the links stay one click away before the page hydrates and without it.
 // Whether it is open lives on the element alone, so no state can fall behind a click. `children` take the place of
-// the list of `items`, for a panel that is more than one list of links.
+// the list of `items`, for a panel that is more than one list of links. An item's `note` is a line under its label of
+// what it opens.
 export function NavMenu({ tokens, label, active, items, className = '', style, summaryStyle, panelStyle, children }) {
     const root = useMenu();
     const { trigger, ...hover } = useHoverOpen(root);
+    const isNoted = items?.some((item) => item.note);
 
     return (
         <details ref={root} {...hover} className={`nav-dropdown ${className}`.trim()} style={{ position: 'relative', ...style }}>
@@ -139,7 +144,7 @@ export function NavMenu({ tokens, label, active, items, className = '', style, s
                 {label}
                 <Chevron />
             </summary>
-            <div className="nav-dropdown-panel" style={{ ...menuPanelStyle(tokens), ...panelStyle }}>
+            <div className="nav-dropdown-panel" style={{ ...menuPanelStyle(tokens), ...(isNoted ? NOTED_PANEL : null), ...panelStyle }}>
                 {children ?? (
                     <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                         {items.map((item) => (
@@ -152,7 +157,12 @@ export function NavMenu({ tokens, label, active, items, className = '', style, s
                                     className="tap-target menu-item"
                                     style={menuItemStyle(tokens, item.current)}
                                 >
-                                    {item.label}
+                                    {item.note ? (
+                                        <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                            {item.label}
+                                            <span style={{ fontSize: 12.5, fontWeight: 400, color: tokens.textMuted }}>{item.note}</span>
+                                        </span>
+                                    ) : item.label}
                                     {item.external && <span className="flips" style={{ fontFamily: tokens.mono, fontSize: 11, color: tokens.textMuted }}>↗</span>}
                                 </a>
                             </li>

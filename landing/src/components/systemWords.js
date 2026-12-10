@@ -1,7 +1,7 @@
 // What the systems and stores the home page's mockups draw say themselves, in each language as they show it: macOS's
 // menu bar clock and dialog buttons, a phone's status bar clock, the App Store's and Google Play's listing words, and
 // the folder each store's listing takes in store/, named as App Store Connect and Google Play name the locale
-// (docs/api/app.md, Store metadata files). They are not the site's words, so they are not in its catalogs, where an
+// (the reference's Stores page, Store metadata files). They are not the site's words, so they are not in its catalogs, where an
 // English word can mean something else: "Install" heads a guide's section. A phone's clock is the menu bar's time.
 // Each word is the one Apple's or Google's own localized pages use: the iPhone and Mac user guides, Android's help, and a
 // listing on each store.

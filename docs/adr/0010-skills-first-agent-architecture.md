@@ -1,6 +1,6 @@
 # ADR-0010: Use one portable skill and normal project tools for agent support
 
-- **Status:** Accepted
+- **Status:** Accepted; where canonical prose lives and the skill's copies of it superseded by ADR-0022
 - **Date:** 2026-08-25
 - **Affects:** `agents/`, `docs/api/`, `docs/playbooks/`, `ports/catalog.json`, contributor instruction files
 

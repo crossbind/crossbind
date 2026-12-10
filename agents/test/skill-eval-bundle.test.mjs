@@ -12,10 +12,10 @@ const MUST = {
     trigger: 'must',
     expect: 'do',
     split: 'train',
-    route: ['references/api/app.md', 'references/ports.json'],
+    route: ['references/guide/apps.md', 'references/ports.json'],
     facts: [
-        { claim: 'Says one thing', doc: 'docs/api/app.md', literal: 'one' },
-        { claim: 'Says another', doc: 'docs/api/app.md', literal: 'another' },
+        { claim: 'Says one thing', doc: 'references/guide/apps.md', literal: 'one' },
+        { claim: 'Says another', doc: 'references/guide/apps.md', literal: 'another' },
     ],
 };
 const NEGATIVE = { id: 'a900', prompt: 'Add dark mode.', tags: ['negative'], fixture: 'empty', trigger: 'must-not', split: 'test' };
@@ -24,7 +24,7 @@ const EITHER = { id: 'p901', prompt: 'Make a to-do app.', tags: ['boundary'], fi
 test('a must case asks for the skill, its references and each claim', () => {
     const files = caseFiles(MUST);
     assert.match(files['graders/trigger.md'], /^---\ntype: tool_used\ntool: Skill\ninput_match: '"skill"\\s\*:\\s\*"\(\?:\[\\w-\]\+:\)\?crossbind"'\n---\n$/);
-    assert.match(files['graders/route.md'], /tool: Read\ninput_match: '\(\?:references\/api\/app\\\.md\|references\/ports\\\.json\)'\n/);
+    assert.match(files['graders/route.md'], /tool: Read\ninput_match: '\(\?:references\/guide\/apps\\\.md\|references\/ports\\\.json\)'\n/);
     assert.match(files['graders/fact-1.md'], /^---\ntype: llm\n---\n\nThe assistant worked in a read-only session, so its final answer is a plan\.\nPASS if the answer does this, tells the user to do it, or finds that the project already does it: Says one thing\.\n/);
     assert.match(files['graders/fact-1.md'], /\nThat nothing was run or changed is no reason to fail, and the answer may say it in its own words\.\n/);
     assert.match(files['graders/fact-2.md'], /already does it: Says another\.\n/);

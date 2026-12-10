@@ -33,4 +33,4 @@ the draft GitHub release of the version `package.json` gives. A release puts the
 
 macOS, Linux and Windows apps.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.
+[The guide](https://crossbind.dev/guide/github-releases/) has the token it takes and the address updater's `url` points at.

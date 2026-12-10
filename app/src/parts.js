@@ -23,6 +23,7 @@ export function stepsOf(crossbindVersion) {
     const steps = tutorialSteps({
         lesson: (sample) => `${SITE}/tutorial/${sample}/`,
         guide: (slug = '') => (slug ? `${SITE}/guide/${slug}/` : `${SITE}/guide/`),
+        reference: (slug) => `${SITE}/reference/${slug}/`,
         libraries: `${SITE}/ports/`,
         playground: `${SITE}/playground/`,
         createCommand: createCommandOf(crossbindVersion),

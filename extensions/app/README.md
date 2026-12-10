@@ -30,7 +30,7 @@ npx crossbind app build -p ios
 
 ## Options
 
-`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.
+`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](https://crossbind.dev/reference/app/window/) has each.
 
 ## Platforms
 

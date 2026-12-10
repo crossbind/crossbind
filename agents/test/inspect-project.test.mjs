@@ -47,12 +47,12 @@ test('detects Vite, pnpm, native sources and existing crossbind packages', (t) =
     assert.equal(result.constraints.coopCoepRequiredForMt, true);
 });
 
-test('detects Rsbuild before Rspack, and esbuild and Bun after Vite, each with its playbook', (t) => {
+test('detects Rsbuild before Rspack, and esbuild and Bun after Vite, each with its page', (t) => {
     const cases = [
-        [{ '@rsbuild/core': '^2.3.4', '@rspack/core': '^2.3.4' }, { 'rsbuild.config.mjs': 'export default {}\n' }, 'rsbuild', 'high', 'integration/rsbuild.md'],
-        [{ esbuild: '^0.28.2' }, {}, 'esbuild', 'medium', 'integration/esbuild-bun.md'],
-        [{ '@types/bun': '^1.4.5' }, { 'bun.lock': '' }, 'bun', 'high', 'integration/esbuild-bun.md'],
-        [{ vite: '^8.3.8', '@types/bun': '^1.4.5' }, { 'bun.lock': '', 'vite.config.js': 'export default {}\n' }, 'vite', 'high', 'integration/vite.md'],
+        [{ '@rsbuild/core': '^2.3.4', '@rspack/core': '^2.3.4' }, { 'rsbuild.config.mjs': 'export default {}\n' }, 'rsbuild', 'high', 'guide/rsbuild.md'],
+        [{ esbuild: '^0.28.2' }, {}, 'esbuild', 'medium', 'guide/esbuild-bun.md'],
+        [{ '@types/bun': '^1.4.5' }, { 'bun.lock': '' }, 'bun', 'high', 'guide/esbuild-bun.md'],
+        [{ vite: '^8.3.8', '@types/bun': '^1.4.5' }, { 'bun.lock': '', 'vite.config.js': 'export default {}\n' }, 'vite', 'high', 'guide/vite.md'],
     ];
     for (const [devDependencies, files, framework, confidence, reference] of cases) {
         const root = fixture({ pkg: { devDependencies }, files });
@@ -62,12 +62,12 @@ test('detects Rsbuild before Rspack, and esbuild and Bun after Vite, each with i
     }
 });
 
-test("detects Rolldown, whose playbook is Rollup's", (t) => {
+test("detects Rolldown, whose page is Rollup's", (t) => {
     const root = fixture({ pkg: { devDependencies: { rolldown: '^1.3.4' } }, files: { 'rolldown.config.mjs': 'export default {}\n' } });
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
     const result = inspectProject(root);
-    assert.deepEqual([result.framework, result.confidence, result.recommendedReference], ['rolldown', 'high', 'integration/rollup.md']);
+    assert.deepEqual([result.framework, result.confidence, result.recommendedReference], ['rolldown', 'high', 'guide/rollup.md']);
 });
 
 test('detects Expo before React Native CLI', (t) => {
@@ -125,7 +125,7 @@ test('detects a crossbind app before Vite', (t) => {
     assert.equal(result.confidence, 'high');
     assert.deepEqual(result.targets, ['app']);
     assert.equal(result.constraints.coopCoepRequiredForMt, false);
-    assert.equal(result.recommendedReference, 'integration/desktop-app.md');
+    assert.equal(result.recommendedReference, 'guide/apps.md');
 });
 
 test('applies edge runtime constraints', (t) => {
@@ -163,7 +163,7 @@ test('requires runtime selection for a Cloudflare Vite application', (t) => {
     assert.equal(result.confidence, 'low');
     assert.deepEqual(result.targets, ['browser', 'edge']);
     assert.deepEqual(result.conflicts, ['vite', 'cloudflare-worker']);
-    assert.equal(result.recommendedReference, 'integration/README.md');
+    assert.equal(result.recommendedReference, 'guide/integrations.md');
     assert.equal(result.constraints.requiresRuntimeSelection, true);
     assert.equal(result.constraints.threadingSupported, null);
     assert.equal(result.constraints.coopCoepRequiredForMt, null);
@@ -191,7 +191,7 @@ test('returns a usable unknown result', (t) => {
     const result = inspectProject(root);
     assert.equal(result.framework, 'unknown');
     assert.equal(result.confidence, 'low');
-    assert.equal(result.recommendedReference, 'integration/README.md');
+    assert.equal(result.recommendedReference, 'guide/integrations.md');
 });
 
 test('rejects a missing project directory', () => {

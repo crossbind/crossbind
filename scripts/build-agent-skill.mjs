@@ -9,7 +9,6 @@ import { listFamilies } from './lib/ports.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REFERENCE_ROOT = path.join(ROOT, 'agents', 'skills', 'crossbind', 'references');
 const CHECK = process.argv.includes('--check');
-const GENERATED_BANNER = (source) => `<!-- GENERATED from ${source} by scripts/build-agent-skill.mjs. Do not edit. -->\n\n`;
 
 function normalize(content) {
     return content.replaceAll('\r\n', '\n').replace(/\s+$/, '') + '\n';
@@ -21,24 +20,6 @@ function sha256(content) {
 
 function read(relativePath) {
     return normalize(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
-}
-
-function documentationSources() {
-    const entries = [
-        ['docs/playbooks/recommend-crossbind.md', 'recommend.md'],
-        ['docs/playbooks/new-port.md', 'port.md'],
-        ['docs/playbooks/new-extension.md', 'extension.md'],
-    ];
-    for (const [sourceDirectory, outputDirectory] of [
-        ['docs/api', 'api'],
-        ['docs/playbooks/integration', 'integration'],
-    ]) {
-        const directory = path.join(ROOT, sourceDirectory);
-        for (const name of fs.readdirSync(directory).filter((file) => file.endsWith('.md')).sort()) {
-            entries.push([`${sourceDirectory}/${name}`, `${outputDirectory}/${name}`]);
-        }
-    }
-    return entries;
 }
 
 function portCatalog() {
@@ -74,15 +55,10 @@ function portCatalog() {
     });
 }
 
+// The guide's and the reference's pages join these in the archive the site builds (landing/src/agent-skills.js).
 function desiredFiles() {
     const desired = new Map();
     const manifest = [];
-    for (const [source, output] of documentationSources()) {
-        const sourceContent = read(source);
-        const content = GENERATED_BANNER(source) + sourceContent;
-        desired.set(output, content);
-        manifest.push({ source, output, sha256: sha256(sourceContent) });
-    }
     const catalogContent = `${JSON.stringify({ ports: portCatalog() }, null, 2)}\n`;
     desired.set('ports.json', catalogContent);
     manifest.push({ source: 'extensions/libraries.json + extensions/*/*/package.json', output: 'ports.json', sha256: sha256(catalogContent) });

@@ -95,6 +95,6 @@ CI workflows: `.github/workflows/test-{android,ios}-sample.yml`.
 
 - Sibling iOS pod: `extensions/react-native-ios/`
 - Metro integration: `extensions/metro/`
-- Integration recipes: `docs/playbooks/integration/react-native-cli.md`, `docs/playbooks/integration/react-native-expo.md`
+- Setup: [React Native](https://crossbind.dev/guide/react-native/) and [Metro](https://crossbind.dev/guide/metro/)
 - Canonical examples and fixture: `examples/mobile-reactnative-cli`, `examples/mobile-reactnative-expo`, `e2e/mobile-reactnative-cli`
 - iOS CI workflow: `.github/workflows/test-ios-sample.yml`

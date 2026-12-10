@@ -39,4 +39,4 @@ iOS and macOS. Elsewhere `app.setUserActivity` rejects.
 It declares the types its call lists and gets their activities. Another extension that declares types of its own gets
 theirs, and two that declare one type stop the build.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.
+[The reference](https://crossbind.dev/reference/app/links/#user-activities) has the rules of a type.

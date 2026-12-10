@@ -32,8 +32,9 @@ See [`docs/CODEMAP.md`](./docs/CODEMAP.md) for the concept→file map and [`AGEN
 |---------|---------|
 | Add a new native-library port | [`docs/playbooks/new-port.md`](./docs/playbooks/new-port.md) |
 | Fix a bug | [`docs/playbooks/bug-fix.md`](./docs/playbooks/bug-fix.md) |
-| Understand the build pipeline | [`docs/api/build-state.md`](./docs/api/build-state.md), [`docs/api/overrides.md`](./docs/api/overrides.md) |
-| Author runtime API | [`docs/api/init.md`](./docs/api/init.md), [`docs/api/crossbind-config.md`](./docs/api/crossbind-config.md) |
+| Understand the build pipeline | [Build state and targets](https://crossbind.dev/reference/config/build-state/), [Override points](https://crossbind.dev/reference/config/overrides/) |
+| Author runtime API | [initNative](https://crossbind.dev/reference/js/init-native/), [crossbind.config.js](https://crossbind.dev/reference/config/crossbind-config/) |
+| Write user documentation | The page data of the guide and the reference, `landing/src/guide/pages/` and `landing/src/reference/pages/`: a fact lives on one page |
 | Understand a load-bearing decision | [`docs/adr/`](./docs/adr/) |
 
 ### Directory ↔ package name
@@ -68,7 +69,7 @@ The middle segment of the branch is the commit scope, verbatim. The branch spell
 | --- | --- |
 | `fix/create-crossbind/template-install-fails` | `fix(create-crossbind): template install fails` |
 | `feat/port-libsodium/add-prebuilt-package` | `feat(port-libsodium): add prebuilt package` |
-| `docs/api/document-target-specs` | `docs(api): document targetSpecs field-by-field` |
+| `docs/landing/document-target-specs` | `docs(landing): document targetSpecs field-by-field` |
 
 Drop the scope segment only when a change genuinely spans the repository:
 

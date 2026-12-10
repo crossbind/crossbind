@@ -1,5 +1,3 @@
-import { REPO_URL } from '../../data.js';
-
 export default {
     slug: 'performance',
     title: 'Performance and size',
@@ -13,7 +11,7 @@ export default {
         },
         {
             type: 'p',
-            text: "The bindings decide what is reachable. From a dependency's header only what you import binds ([C++](/guide/bindings/#imports)), and library code that nothing you import reaches stays out:",
+            text: "The bindings decide what is reachable. From a dependency's header only what you import binds ([C++](/guide/cpp/#imports)), and library code that nothing you import reaches stays out:",
         },
         {
             type: 'code',
@@ -32,7 +30,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Two more things add to what ships: the [data files](/guide/assets/) you declare, and `export.wholeArchive: true`, which links every archive whole (for libraries whose members register themselves from static initializers).',
+            text: 'Two more things add to what ships: the [data files](/guide/data-files/) you declare, and `export.wholeArchive: true`, which links every archive whole (for libraries whose members register themselves from static initializers).',
         },
         { type: 'h3', text: 'Apps' },
         {
@@ -64,9 +62,13 @@ export default {
             items: [
                 '**Benchmark the real workload** against the JavaScript you would otherwise ship, with representative inputs, on a production build.',
                 '**Keep loops on the native side.** One call that runs a whole pipeline crosses the boundary once; a call per element crosses it every time.',
-                "**Count the worker hop.** In a browser `useWorker` is on by default, so every call is also a message to the module's worker and back ([Runtime API](/guide/runtime-api/#worker)).",
+                "**Count the worker hop.** In a browser `useWorker` is on by default, so every call is also a message to the module's worker and back ([Runtime API](/reference/js/init-native/#worker)).",
                 "**Profile with the browser's tools:** the Performance tab for time spent in JavaScript and wasm, the Memory tab for the heap, and Lighthouse for the download, which counts toward the page's load metrics.",
             ],
+        },
+        {
+            type: 'p',
+            text: 'To see where the time goes, the browser\'s Performance tab splits a run between JavaScript and wasm, and its Memory tab shows how the heap allocates. Lighthouse counts the wasm\'s download in the page\'s first paints.',
         },
 
         { type: 'h2', id: 'defaults', text: 'The defaults' },
@@ -130,14 +132,14 @@ export default {
         },
         {
             type: 'p',
-            text: `A wasm32 heap cannot pass 4 GB. For more, build \`wasm64\`: \`crossbind build -a wasm64\` (a plain build skips it), or \`target: { arch: 'wasm64' }\` with a bundler plugin. Every flag crossbind sets is in [performance.md](${REPO_URL}/blob/main/docs/api/performance.md).`,
+            text: `A wasm32 heap cannot pass 4 GB. For more, build \`wasm64\`: \`crossbind build -a wasm64\` (a plain build skips it), or \`target: { arch: 'wasm64' }\` with a bundler plugin. Every flag crossbind sets is in [Override points](/reference/config/overrides/#defaults-reference).`,
         },
 
         { type: 'h2', id: 'leave-alone', text: 'What to leave alone' },
         {
             type: 'ul',
             items: [
-                '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it.',
+                '`-Os` or `-Oz` for a smaller file: an `-O` flag in `emccFlags` comes after the default `-O3` and replaces it, trading speed for size. Measure both on your own binary before keeping it: on the GDAL demo `-Oz` took 1.5% off the wasm and 0.1% off what brotli sends, since the libraries come compiled and the flag reaches only the link.',
                 'Turning off `ALLOW_MEMORY_GROWTH` for predictable allocation: the first allocation past the initial heap then fails with out of memory instead of growing.',
                 'A pool of 32 pthreads for parallelism: each pthread is a Web Worker with its own startup, runtime and stack (only the heap is shared), so raise the pool only as far as a measurement shows the work scales.',
                 'Flags that fight the defaults: the loader, `m.FS`, OPFS and data files depend on `MODULARIZE`, `WASMFS` and `FORCE_FILESYSTEM`; strict-CSP pages on `DYNAMIC_EXECUTION=0`; and C++ errors in JavaScript on `-fwasm-exceptions` (the standard library throws even when your own code does not).',

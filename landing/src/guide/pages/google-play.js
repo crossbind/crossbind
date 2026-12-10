@@ -1,6 +1,5 @@
-import { EXTENSIONS_URL, REPO_URL } from '../../data.js';
+import { EXTENSIONS_URL } from '../../data.js';
 
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
 const TOKEN_CREATOR = 'gcloud iam service-accounts add-iam-policy-binding <e-mail> --member="user:$(gcloud config get-value account)" --role=roles/iam.serviceAccountTokenCreator';
 
 const LISTING = `store/google-play/en-US/
@@ -180,7 +179,7 @@ export default {
         },
         {
             type: 'p',
-            text: `The [google-play](${EXTENSIONS_URL}google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](${REFERENCE}#google-play).`,
+            text: `The [google-play](${EXTENSIONS_URL}google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).`,
         },
     ],
 };

@@ -18,13 +18,6 @@ const sourcesUnder = (directory) => readdirSync(new URL(directory, ROOT), { with
     return /(\.m?js|\.cmake|CMakeLists\.txt)$/.test(entry.name) ? [file] : [];
 });
 
-test('every workflow and store listing on the Distribute pages is the one app.md gives', () => {
-    const fenced = [...read('docs/api/app.md').matchAll(/^```[a-z]*\n([\s\S]*?)\n```$/gm)].map(([, code]) => code);
-    const blocks = DISTRIBUTE.flatMap(({ blocks }) => blocks).filter(({ type, file }) => type === 'code' && /^(\.github\/workflows|store)\//.test(file));
-    assert.ok(blocks.length > 0);
-    for (const { file, code } of blocks) assert.ok(fenced.includes(code), `${file} is not the one app.md gives`);
-});
-
 test('every CROSSBIND_ name the Distribute pages use is one the code of crossbind or of an extension has', () => {
     const sources = [...sourcesUnder('core/crossbind/src/'), ...sourcesUnder('extensions/')].map(read).join('\n');
     const known = new Set(sources.match(VARIABLE));

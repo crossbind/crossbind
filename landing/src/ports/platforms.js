@@ -1,11 +1,12 @@
 import { guideHref } from '../guide/nav.js';
 import { fill, msg } from '../i18n/index.js';
+import { referenceHref } from '../reference/nav.js';
 import { RELEASE } from '../release.js';
 import { httpComponentName, httpHandlerCode, spinManifestCode } from '../wasiHttp.js';
 import { BIN_TARGET, NAPI_TARGET, publishedTarget } from './catalog.js';
 
 // How a library goes into each kind of project: a browser app, Node.js, an edge runtime, Electron,
-// React Native or an executable. Every statement is taken from docs/api and the integration playbooks, and
+// React Native or an executable. Every statement is taken from the guide's pages, and
 // only packages published on the release channel are named. Must stay importable from Node with no JSX. Which sentences
 // a page has is the release's, so each is marked, msg() or a fill() template, for its translation to hold in any.
 
@@ -102,7 +103,7 @@ function browserBlocks(port, { headerImport }) {
         { type: 'code', file: 'shell', code: add(port, [wasm]) },
         { type: 'code', file: 'crossbind.config.js', code: configCode(port) },
         ...(headerImport ? [{ type: 'code', file: 'main.js', code: headerCode(headerImport) }] : []),
-        { type: 'p', text: fill('crossbind itself comes with your bundler plugin; [Bundler plugins]({href}) has Vite, Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js.', { href: guideHref('bundler-plugins') }) },
+        { type: 'p', text: fill('crossbind itself comes with your bundler plugin; [Bundler plugins]({href}) has Vite, Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js.', { href: referenceHref('extension-options/tools') }) },
     ];
 }
 

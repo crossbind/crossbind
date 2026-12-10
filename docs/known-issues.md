@@ -23,7 +23,7 @@ OPFS and its sync handle; a development session's page comes from the dev server
   `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-windows-run (windows-latest, x64)") | .databaseId')/logs" | grep -m1 'PAGE GETS opfs "error: SecurityError'`
   prints a line.
 - Remove when WebView2 gives a custom scheme OPFS, or a Windows app's own page moves to an http or https origin of its
-  own; then drop the Windows sentence of `docs/api/extensions.md`'s Limits.
+  own; then drop the Windows sentence of the Extension API reference's Limits (`landing/src/reference/pages/extension-api/limits.js`).
 
 ## WebView2 does not hand the host two requests of a served origin's service worker
 
@@ -60,7 +60,7 @@ holds one; an app's own extension that serves an origin whose pages register a w
   registration's request prints and the update's does not, and the page's update fails in the words above.
 - Remove when the host is handed both on the runtimes it supports, as a mend of its own may make it (a host that refused
   a worker's script at every origin it serves, as the preview extension does, would see no update's check made; what
-  answers on the x64 runner's port 80 is not known), and with it the Windows clause of `docs/api/extensions.md`'s Limits
+  answers on the x64 runner's port 80 is not known), and with it the Windows clause of the Extension API reference's Limits (`landing/src/reference/pages/extension-api/limits.js`)
   on the host's `http://<label>.localhost/`.
 
 ## A Linux app's pages have no OPFS
@@ -78,7 +78,7 @@ crossbind's OPFS backend needs; so nothing is turned on (measured 18 Nov 2026).
   `gh api "repos/:owner/:repo/actions/jobs/$(gh run view "$(gh run list --workflow test-node-addon-conformance.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')" --json jobs --jq '.jobs[] | select(.name == "app-linux") | .databaseId')/logs" | grep -m1 'PAGE GETS opfs "error: TypeError'`
   prints a line.
 - Remove when a WebKitGTK the app runs on gives a Worker the sync access handle with the features on, and the host
-  turns them on; then drop the Linux sentence of `docs/api/extensions.md`'s Limits.
+  turns them on; then drop the Linux sentence of the Extension API reference's Limits (`landing/src/reference/pages/extension-api/limits.js`).
 
 ## A file input's picker outlives its page on iOS
 
@@ -144,13 +144,13 @@ The Store's policy 10.2.9 asks for "a standalone installer", "not a downloader s
 when run" (https://learn.microsoft.com/en-us/windows/apps/publish/store-policies). On a system without the WebView2
 Runtime, the `nsis` setup downloads Microsoft's bootstrapper, so the Store refuses it. The way out chosen on 2026-11-07
 is an MSIX package, which downloads nothing: the `msix` installer makes one with the Store's identity, as
-`docs/api/app.md`'s Microsoft Store section tells, which Windows installs and runs (the conformance workflow's
+the guide's winget and Microsoft Store page tells, which Windows installs and runs (the conformance workflow's
 `app-windows-msix`), but which the Store has not certified yet.
 
 - Seen: 2026-11-07
 - Check: `grep -c URLDownloadToFileW extensions/nsis/installer.nsi` prints 1 or more.
-- Remove when the Store certifies a crossbind app's MSIX package; then drop the setup program's sentence at the end of
-  `docs/api/app.md`'s Microsoft Store section and its copy in `landing/src/guide/pages/winget-microsoft-store.js`.
+- Remove when the Store certifies a crossbind app's MSIX package; then drop the setup program's sentence of the Microsoft Store
+  section in `landing/src/guide/pages/winget-microsoft-store.js`.
 
 ## android-app's build tools carry a Guava with CVE-2026-102554
 

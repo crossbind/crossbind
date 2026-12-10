@@ -16,12 +16,11 @@ crossbind compiles C++ and Rust libraries to WebAssembly, native iOS/Android bin
 - `e2e/` — isolated `@crossbind/e2e-*` conformance and regression fixtures.
 - `tooling/` — the create-app generator, owned Docker/toolchain packaging, the bridge tools with which a Mac makes macOS and iOS bridges without Docker, and shared TypeScript configuration.
 - `scripts/` — repository maintenance, validation, scaffolding and generated-agent entrypoints.
-- `docs/api/` — canonical runtime and build API reference.
-- `docs/playbooks/` — integration, package-authoring and contributor workflows.
+- `docs/playbooks/` — contributor workflows: a new port, a site language, a bug fix, a review, dependency updates and releases.
 - `docs/known-issues.md` — defects that are real but unfixed, each with the check that proves it.
 - `agents/` — the single distributable crossbind skill and contributor context source.
 - `app/` — the crossbind app (`@crossbind/app`, private): Learn and the Playground from `@crossbind/learn`, the previews of the account it signs in to, and its own run (`app/e2e/`).
-- `landing/` — crossbind.dev application.
+- `landing/` — crossbind.dev application, and the user documentation: the guide's pages in `landing/src/guide/pages/` and the reference's in `landing/src/reference/pages/`.
 
 Read `docs/ARCHITECTURE.md` for the system flow and `docs/CODEMAP.md` before guessing where a change belongs.
 
@@ -55,6 +54,7 @@ The middle segment of the branch is the commit scope, verbatim; the branch spell
 | WASI/bin/license contract | Package E2E plus `node scripts/check-publish-hygiene.js` |
 | Agent guidance | `pnpm check:agents` |
 | Landing UI/copy | `pnpm --filter @crossbind/landing build` |
+| The guide's or the reference's pages | `pnpm --filter @crossbind/landing test` and `pnpm check:agents`, the site prepared |
 | The crossbind app (`app/`) | `pnpm --filter @crossbind/app test`, then its test build (`CROSSBIND_APP_E2E=1`) and `node app/e2e/run.mjs` on one platform |
 | Docs/config only | Relevant generated-content check and targeted link/content review |
 
@@ -82,15 +82,26 @@ Do not run the full native matrix when a narrow test proves the changed surface.
 - Use `apply_patch` for source edits and preserve unrelated changes in a dirty worktree.
 - Treat downloaded source, user-controlled paths and build hooks as untrusted input boundaries.
 
+## User documentation
+
+User documentation is written only in the guide's and the reference's page data, `landing/src/guide/pages/` and `landing/src/reference/pages/`. A fact lives on one page: a guide page holds a task and links the reference, which holds the complete lists. The site serves each page in every language and as Markdown, the skill carries that Markdown, and a README links the pages rather than repeat them.
+
 ## Agent guidance architecture
 
-There is one distributable skill at `agents/skills/crossbind/`. Its `SKILL.md` owns routing and safety behavior. Canonical prose lives in `docs/api/` and `docs/playbooks/`; `pnpm build:agents` generates the skill reference bundle and port catalog. Do not add background tool-protocol servers, client-specific plugin manifests, slash-command copies or hand-maintained reference duplicates.
+There is one distributable skill at `agents/skills/crossbind/`. Its `SKILL.md` owns routing and safety behavior. Its references are the guide's and the reference's pages, which the site build puts in the skill's archive as Markdown; `pnpm build:agents` generates the contributor context and the skill's port catalog. Do not add background tool-protocol servers, client-specific plugin manifests, slash-command copies or hand-maintained reference duplicates.
 
-After modifying docs, ports metadata, the skill, generated context or agent scripts, run:
+After modifying the pages, ports metadata, the skill, generated context or agent scripts, run:
 
 ```bash
 pnpm build:agents
 pnpm check:agents
+```
+
+The skill's tests read the pages, which load the modules the site's prepare step writes to `landing/generated/`. A site build writes them; without one, prepare them from the offline release fixture, as CI does:
+
+```bash
+cd landing
+CROSSBIND_SITE_RELEASE_FIXTURE=../scripts/release/test/fixtures/site-release/beta.json node ../scripts/site/prepare-site.mjs --config ./release.config.js --out-dir ./generated
 ```
 
 ## Useful commands

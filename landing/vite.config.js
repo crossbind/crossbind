@@ -17,6 +17,7 @@ import {
 } from './src/i18n/index.js';
 import { agentSkillFiles } from './src/agent-skills.js';
 import { llmsFiles, markdownPages } from './src/llms/index.js';
+import { withMovedPages } from './src/moved-pages.js';
 import { RELEASE } from './src/release.js';
 import { renderSecurityTxt, SECURITY_TXT_PATH, signSecurityTxt } from './src/security-txt.js';
 import { SITE_ROUTES } from './src/site-pages.js';
@@ -111,7 +112,7 @@ function releaseSnapshot() {
 }
 
 // /llms.txt, /llms-full.txt, each language's own (/tr/llms.txt) and a Markdown twin of every page in
-// each of its languages (its path plus .md; the reference documents under /api/) are real files next
+// each of its languages (its path plus .md) are real files next
 // to the HTML, generated from the same snapshot, catalog and page list, so an agent fetching them never
 // gets the HTML fallback. functions/_middleware.js serves a page's twin at the page's address to a
 // client asking for Markdown.
@@ -128,6 +129,19 @@ function agentFiles() {
                 mkdirSync(dirname(file), { recursive: true });
                 writeFileSync(file, markdown);
             }
+        },
+    };
+}
+
+// The rules of the pages that moved (src/moved-pages.js), in every language, added to public/_redirects' copy.
+function movedPageRedirects() {
+    return {
+        name: 'moved-page-redirects',
+        apply: 'build',
+        applyToEnvironment: onClient,
+        closeBundle() {
+            const file = resolve(import.meta.dirname, 'dist/_redirects');
+            writeFileSync(file, withMovedPages(readFileSync(file, 'utf8')));
         },
     };
 }
@@ -150,8 +164,8 @@ function securityTxt() {
     };
 }
 
-// Written by the build from agents/skills/crossbind, so the skill `npx skills add crossbind.dev` installs is the one the
-// deployed commit holds.
+// Written by the build from agents/skills/crossbind and the guide's and the reference's pages, so the skill
+// `npx skills add crossbind.dev` installs is the one the deployed commit holds, its references the pages it serves.
 function agentSkills() {
     return {
         name: 'agent-skills',
@@ -215,7 +229,9 @@ export default defineConfig(({ isPreview }) => {
         });
     }
     return {
-        plugins: [preact(), sitemap(), releaseSnapshot(), agentFiles(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage()],
+        plugins: [
+            preact(), sitemap(), releaseSnapshot(), agentFiles(), movedPageRedirects(), securityTxt(), agentSkills(), demoDirectories(), sandboxPage(),
+        ],
         // @crossbind/learn's components (tooling/learn) import React's names too, which resolve to the site's Preact.
         resolve: { dedupe: ['preact'] },
         build: { outDir: 'dist' },

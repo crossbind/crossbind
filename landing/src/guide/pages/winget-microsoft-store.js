@@ -1,7 +1,3 @@
-import { REPO_URL } from '../../data.js';
-
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
-
 const WINGET = `name: Publish to winget
 on:
   release:
@@ -61,7 +57,7 @@ export default {
         { type: 'code', file: 'shell', code: 'npx crossbind app store microsoft-store\nnpx crossbind app upload microsoft-store\nnpx crossbind app release microsoft-store --rollout 10' },
         {
             type: 'p',
-            text: "`crossbind app upload microsoft-store` builds the MSIX packages and leaves them, with the listing in `store/microsoft-store`, in a submission of the app, not submitted yet. `crossbind app release microsoft-store` puts the listing into that submission again and commits it for certification, with no build, which takes up to three business days, and `--rollout` gives the packages to a share of the app's users first. `crossbind app store microsoft-store --send` sends the listing alone, with no build, in a submission of the packages Partner Center has; where an upload left a submission not submitted yet, it stops and names the release, which sends the listing with the upload's packages.",
+            text: "`crossbind app upload microsoft-store` builds the MSIX packages and leaves them, with the listing in `store/microsoft-store`, in a submission of the app, not submitted yet. `crossbind app release microsoft-store` puts the listing into that submission again and commits it for certification, with no build, which takes up to three business days, and `--rollout` gives the packages to a share of the app's users first. `crossbind app store microsoft-store --send` sends the listing alone, with no build, in a submission of the packages Partner Center has; where an upload left a submission not submitted yet, it stops and names the release, which sends the listing with the upload's packages. Partner Center takes a submission's files from the upload's zip, so a release whose images changed after the upload stops and names it. The version, `package.json`'s, has to be above the Store's last, and no prerelease, which the Store cannot tell from a release.",
         },
         {
             type: 'p',
@@ -71,6 +67,34 @@ export default {
             type: 'p',
             text: "The Store updates the apps it installs, and the app's own [updater](/guide/updates/) refuses there. A packaged app uses the WebView2 Runtime that Windows 11 includes and Windows 10 gets with Edge's updates. Submit the MSIX packages, not the setup program: the Store's policy 10.2.9 refuses an installer that downloads what the app needs, as the setup does for WebView2.",
         },
-        { type: 'p', text: `Full reference: [app.md](${REFERENCE}#winget).` },
+        { type: 'h2', id: 'listing', text: 'The listing' },
+        {
+            type: 'p',
+            text: 'A project\'s `store/microsoft-store` folder holds its Microsoft Store listing: a folder per language, named by its BCP 47 tag (`en-US`, `tr-TR`), with these files:',
+        },
+        {
+            type: 'code',
+            file: 'store/microsoft-store',
+            code: `store/microsoft-store/en-US/
+├── listing.json              title, shortDescription (1000), copyrightAndTrademarkInfo (200), devStudio,
+│                             features (20 entries of 200 characters), keywords (7 of 40, 21 words total)
+├── description.txt           at most 10000 characters
+├── release_notes.txt         what's new in the version, at most 1500
+├── license_terms.txt         additional license terms, at most 10000
+└── images/
+    ├── screenshots/          the desktop's: 01.png, 02.png, 10 at most, 1366 × 768 to 3840 × 2160,
+    │                         and 01.txt with 01.png's caption, at most 200 characters
+    ├── tile.png              the 1:1 app tile icon, 300 × 300
+    └── hero.png              the 16:9 super hero art, 1920 × 1080 or 3840 × 2160, with no text`,
+        },
+        {
+            type: 'p',
+            text: 'Every image is a PNG, as the Store takes no other. A language\'s images of a type go up anew where Partner Center shows others, and a type the folder has none of stays as it is; a language with no listing in Partner Center gets one, which takes a description. A release and `--send` stop before anything goes at a text longer than the Store takes and at every image of another size or kind, naming it.',
+        },
+        {
+            type: 'p',
+            text: '`store/microsoft-store/store.json` takes `category`, a Partner Center category id such as `UtilitiesAndTools`, which a release and `--send` send with `notes_for_certification.txt`, and `privacyUrl`, `websiteUrl` and `supportContact`, which Partner Center\'s API no longer takes: `crossbind app store microsoft-store` shows them, to enter on its Properties page.',
+        },
+        { type: 'p', text: `Full reference: [Stores](/reference/app/stores/).` },
     ],
 };

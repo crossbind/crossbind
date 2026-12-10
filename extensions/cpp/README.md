@@ -30,7 +30,7 @@ await initNative();
 const m = new Matrix(2, 2);
 ```
 
-The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [crossbind-config.md](https://github.com/crossbind/crossbind/blob/main/docs/api/crossbind-config.md#c-and-c-headers) lists every setting, and [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md) what binds.
+The project's own headers bind every function and class, a library's header what the app imports of it, and a SWIG module (`.i`) beside a header what it says. [The reference](https://crossbind.dev/reference/extension-options/cpp/) lists every setting, and [C++ types](https://crossbind.dev/reference/bindings/cpp/) what binds.
 
 ## Platforms
 

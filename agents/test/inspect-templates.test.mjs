@@ -4,6 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { skillFiles } from '../../landing/src/agent-skills.js';
 import { inspectProject } from '../skills/crossbind/scripts/inspect-project.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -11,24 +12,24 @@ const TEMPLATES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tooling', 'create-
 
 // The reference a project made from each create-crossbind template should be sent to.
 const EXPECTED_REFERENCE = {
-    'web-vanilla': 'integration/vanilla.md',
-    'web-react-rspack': 'integration/webpack-rspack.md',
-    'web-react-vite': 'integration/vite.md',
-    'web-vue-vite': 'integration/vite.md',
-    'web-svelte-vite': 'integration/vite.md',
-    'mobile-reactnative-cli': 'integration/react-native-cli.md',
-    'mobile-reactnative-expo': 'integration/react-native-expo.md',
-    'desktop-app': 'integration/desktop-app.md',
-    'desktop-electron': 'integration/nodejs.md',
-    'backend-nodejs-wasm': 'integration/nodejs.md',
-    'backend-nodejs-native': 'integration/nodejs.md',
-    'backend-nodejs-standalone': 'integration/nodejs.md',
-    'cloud-cloudflare-worker': 'integration/cloudflare-worker.md',
-    'native-executable': 'api/native.md',
-    'lib-prebuilt': 'port.md',
-    'lib-source': 'port.md',
-    'lib-cmake': 'port.md',
-    'app-extension': 'extension.md',
+    'web-vanilla': 'guide/browser.md',
+    'web-react-rspack': 'guide/webpack-rspack.md',
+    'web-react-vite': 'guide/vite.md',
+    'web-vue-vite': 'guide/vite.md',
+    'web-svelte-vite': 'guide/vite.md',
+    'mobile-reactnative-cli': 'guide/react-native.md',
+    'mobile-reactnative-expo': 'guide/react-native.md',
+    'desktop-app': 'guide/apps.md',
+    'desktop-electron': 'guide/node.md',
+    'backend-nodejs-wasm': 'guide/node.md',
+    'backend-nodejs-native': 'guide/node.md',
+    'backend-nodejs-standalone': 'guide/node.md',
+    'cloud-cloudflare-worker': 'guide/edge.md',
+    'native-executable': 'guide/executables.md',
+    'lib-prebuilt': 'guide/publishing-a-library.md',
+    'lib-source': 'guide/publishing-a-library.md',
+    'lib-cmake': 'guide/publishing-a-library.md',
+    'app-extension': 'guide/writing-an-extension.md',
 };
 
 // Templates the inspector sends elsewhere today. Each runs as a todo, so the gap shows without failing the run, and
@@ -43,8 +44,9 @@ function recommended(template) {
 
 test('every template has an expected reference, which the bundle carries', () => {
     assert.deepEqual(Object.keys(EXPECTED_REFERENCE).sort(), TEMPLATES.map((template) => template.key).sort());
+    const bundle = new Set(skillFiles().map((file) => file.path));
     for (const reference of new Set(Object.values(EXPECTED_REFERENCE))) {
-        assert.ok(fs.existsSync(path.join(ROOT, 'agents', 'skills', 'crossbind', 'references', reference)), `missing reference ${reference}`);
+        assert.ok(bundle.has(`references/${reference}`), `missing reference ${reference}`);
     }
 });
 

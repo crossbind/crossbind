@@ -57,7 +57,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         },
         {
             type: 'p',
-            text: 'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).',
+            text: 'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).',
         },
         {
             type: 'p',
@@ -102,6 +102,21 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             type: 'p',
             text: 'Both use the same `initNative()` and mix freely in one project.',
         },
+        { type: 'h2', id: 'build-and-run', text: 'Build time and run time' },
+        { type: 'p', text: 'Two files and one call set crossbind up, each read at its own time:' },
+        {
+            type: 'ul',
+            items: [
+                '`crossbind.config.js`, read when you build, by `crossbind build` and your bundler\'s plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).',
+                '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).',
+                '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).',
+            ],
+        },
+        {
+            type: 'p',
+            text: 'An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: \'mt\'` are separate choices: a worker without threads, or threads without a worker.',
+        },
+
 
         { type: 'h2', id: 'why', text: 'Why crossbind' },
         {
@@ -109,12 +124,24 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             text: 'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.',
         },
         { type: 'ul', items: WHY_POINTS.map(([title, text]) => `**${title}.** ${text.charAt(0).toUpperCase()}${text.slice(1)}`) },
+        { type: 'h2', id: 'not-needed', text: 'When you may not need it' },
+        { type: 'p', text: 'A narrower problem may have a simpler answer:' },
+        {
+            type: 'ul',
+            items: [
+                'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.',
+                'An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system\'s webview, with no Node.js in it.',
+                'A small C module for the browser alone may need only Emscripten.',
+                'A service your app calls may be simpler than shipping a large native library to every client.',
+            ],
+        },
+
 
         { type: 'h2', id: 'limits', text: 'Limits worth knowing' },
         { type: 'ul', items: LIMITS },
         {
             type: 'p',
-            text: 'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).',
+            text: 'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).',
         },
 
         { type: 'h2', id: 'next', text: 'Where to next' },
@@ -123,7 +150,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
             items: [
                 '[Quick start](/guide/quick-start/): from an empty folder to a running app.',
                 '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.',
-                '[C++](/guide/bindings/): the rules your headers follow, and the type table.',
+                '[C++](/guide/cpp/): the rules your headers follow, and the type table.',
                 '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.',
             ],
         },

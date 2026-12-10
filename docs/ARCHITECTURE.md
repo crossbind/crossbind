@@ -154,7 +154,7 @@ flowchart TD
     L5 --> Done
 ```
 
-Reach for the **highest** layer that solves the problem (least invasive). See [`docs/api/overrides.md`](./api/overrides.md) for the full catalog.
+Reach for the **highest** layer that solves the problem (least invasive). See [Override points](https://crossbind.dev/reference/config/overrides/) for the full catalog.
 
 ## `crossbind.build.js` lifecycle (package authors)
 
@@ -189,12 +189,12 @@ sequenceDiagram
     end
 ```
 
-See [`docs/api/crossbind-build.md`](./api/crossbind-build.md) for hook signatures.
+See [crossbind.build.js](https://crossbind.dev/reference/config/crossbind-build/) for hook signatures.
 
 ## Where to look next
 
 - "I want to add a feature to the build pipeline" → `core/crossbind/AGENTS.md`
-- "I want to support a new bundler" → write an integration extension (`docs/api/extensions.md`, "Integrations"); mirror `extensions/rollup`
+- "I want to support a new bundler" → write an integration extension ([Integrations](https://crossbind.dev/reference/extension-api/languages/#integrations)); mirror `extensions/rollup`
 - "I want to wrap a new C++ library" → `docs/playbooks/new-port.md`
-- "I want to integrate crossbind into my own app" → `docs/playbooks/integration/README.md`
+- "I want to integrate crossbind into my own app" → [Integrations](https://crossbind.dev/guide/integrations/)
 - "I want a concrete pointer to a specific concept" → `docs/CODEMAP.md`

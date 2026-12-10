@@ -186,6 +186,6 @@ This is the main package; the binaries ship in one package per platform:
 ## License
 This project includes the precompiled GDAL library, which is distributed under the [MIT License](https://github.com/OSGeo/gdal/blob/master/LICENSE.TXT).
 
-The platform packages link GDAL's dependencies statically, and some have other licences: GEOS and libiconv are LGPL-2.1-or-later, and SpatiaLite is MPL-1.1, GPL-2.0-or-later or LGPL-2.1-or-later. An app that ships them conveys them, a web app included: carry their licences and point to their sources. The [LGPL playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/licensing-lgpl.md) covers the rest, such as keeping the WebAssembly a separate, replaceable file.
+The platform packages link GDAL's dependencies statically, and some have other licences: GEOS and libiconv are LGPL-2.1-or-later, and SpatiaLite is MPL-1.1, GPL-2.0-or-later or LGPL-2.1-or-later. An app that ships them conveys them, a web app included: carry their licences and point to their sources. The [guide](https://crossbind.dev/guide/licenses/#lgpl) covers the rest, such as keeping the WebAssembly a separate, replaceable file.
 
 GDAL Homepage: [https://gdal.org/](https://gdal.org/)

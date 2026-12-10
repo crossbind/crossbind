@@ -15,7 +15,7 @@ import { catalogAsSql } from '../../../tooling/learn/src/samples/sqlite/catalog.
 
 // A library from each of the three places crossbind takes one: a crossbind port, prebuilt for each platform; a crate from
 // crates.io; a package from ConanCenter. Each is declared in crossbind.config.js as `crossbind add` writes it
-// (docs/api/crossbind-config.md, rust.md, conan.md). The code is the playground's SQLite, crate and conan samples, as a
+// (the reference's crossbind.config.js, rust() and conan() pages). The code is the playground's SQLite, crate and conan samples, as a
 // React component shows what they log to the playground's console: what the page says is the app's, in the reader's
 // language, and the component holds the same words. The port's result runs the SQLite sample's prebuilt module in
 // the visitor's browser against this site's catalog, only on a click, as it is over a megabyte.

@@ -36,6 +36,7 @@ test('the folded contents split into columns of about the same height, in readin
 const LINKS = Object.freeze({
     lesson: (sample) => `lesson:${sample}`,
     guide: (slug) => `guide:${slug}`,
+    reference: (slug) => `reference:${slug}`,
     libraries: 'libraries:',
     playground: 'playground:',
     createCommand: 'the-create-command',
@@ -46,6 +47,6 @@ test("a lesson's links go where its caller places them, so no address of the sit
     const steps = tutorialSteps(LINKS);
     const links = steps.flatMap((step) => [...textOf(step).matchAll(/\]\(([^)\s]+)\)/g)].map((match) => match[1]));
     assert.ok(links.length > 0);
-    for (const link of links) assert.match(link, /^(?:lesson|guide|libraries|playground):/, link);
+    for (const link of links) assert.match(link, /^(?:lesson|guide|reference|libraries|playground):/, link);
     assert.ok(steps.some((step) => textOf(step).includes(LINKS.createCommand)));
 });

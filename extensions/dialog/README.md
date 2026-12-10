@@ -29,6 +29,6 @@ otherwise. A phone saves the page's files as downloads: the export sheet on iOS,
 
 ## Replace or leave out
 
-It holds the role `dialog`. An extension with `replaces: 'dialog'` takes it; `without: ['dialog']` in `crossbind.config.js` leaves it out. [The guide](https://crossbind.dev/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.
+It holds the role `dialog`. An extension with `replaces: 'dialog'` takes it; `without: ['dialog']` in `crossbind.config.js` leaves it out. [The guide](https://crossbind.dev/guide/using-extensions/#replace) shows how, and [the reference](https://crossbind.dev/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has every option.
+[The reference](https://crossbind.dev/reference/js/app/#the-app-s-functions) has every option.

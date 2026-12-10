@@ -1,7 +1,3 @@
-import { REPO_URL } from '../../data.js';
-
-const REFERENCE = `${REPO_URL}/blob/main/docs/api/app.md`;
-
 const AZURE_SIGNING = `export CROSSBIND_WINDOWS_SIGNING_STORETYPE=TRUSTEDSIGNING
 export CROSSBIND_WINDOWS_SIGNING_KEYSTORE=weu.codesigning.azure.net
 export CROSSBIND_WINDOWS_SIGNING_ALIAS=<account>/<profile>
@@ -57,7 +53,7 @@ export default {
         },
         {
             type: 'p',
-            text: "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.",
+            text: "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.",
         },
 
         { type: 'h2', id: 'macos', text: 'Signing a macOS app' },
@@ -114,6 +110,6 @@ export default {
             type: 'p',
             text: 'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.',
         },
-        { type: 'p', text: `Full reference: [app.md](${REFERENCE}#installers).` },
+        { type: 'p', text: `Full reference: [Installers and signing](/reference/app/installers/).` },
     ],
 };

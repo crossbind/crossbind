@@ -23,8 +23,8 @@ What the caller gives, so that neither the site nor the app imports the other's:
   give, makes each run its own `{ call(name, options), end() }`: that run's frame then has `learn.call(name, options)`
   and `learn.camera()`, the call of the name `camera`, whose messages of the frame's own, in their shape, `call`
   answers, the run's 20 s stopping while one waits.
-- `tutorialSteps({ lesson, guide, libraries, playground, createCommand })`: where a lesson's links lead, and the command
-  that starts a project.
+- `tutorialSteps({ lesson, guide, reference, libraries, playground, createCommand })`: where a lesson's links lead, and
+  the command that starts a project.
 - `src/sandbox.html` at `/playground/sandbox.html` (`SANDBOX_URL`), under a policy that names its script's hash, which
   `sandboxPage()` from `vite.js` serves and builds there: the site (`landing/vite.config.js`, with the same policy in
   `landing/public/_headers`) and the app (`app/vite.config.js`).

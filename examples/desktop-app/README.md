@@ -44,7 +44,7 @@ pnpm build
 
 writes the app to `dist/crossbind-example-desktop-app.app`, signed ad hoc, so it opens on the Mac that built it, and
 its disk image beside it; a Developer ID and an App Store Connect API key in the environment sign it for every Mac
-(see `docs/api/app.md`). On Linux it writes `dist/crossbind-example-desktop-app-linux-<arch>/`, the same as a
+(see [Installers and signing](https://crossbind.dev/reference/app/installers/#signing-a-macos-app)). On Linux it writes `dist/crossbind-example-desktop-app-linux-<arch>/`, the same as a
 `.tar.gz`, which runs where WebKitGTK 4.1 is installed (`libwebkit2gtk-4.1-0` on Debian and Ubuntu), and a `.deb`
 that installs it with WebKitGTK.
 
@@ -61,7 +61,7 @@ pnpm build:windows
 writes the Windows app for x64 and arm64, on a Mac or Linux as well: `dist/crossbind-example-desktop-app-win32-<arch>/`,
 the same as a `.zip`, which runs where the WebView2 Runtime is installed, as on Windows 11, and a `-setup.exe` that
 installs it, with the runtime where Windows has none; a signing key in the environment signs both (see
-`docs/api/app.md`).
+[Installers and signing](https://crossbind.dev/reference/app/installers/#signing-a-windows-app)).
 
 ## iOS
 

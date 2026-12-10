@@ -1,5 +1,3 @@
-import { REPO_URL } from '../../data.js';
-
 export default {
     slug: 'rust',
     title: 'Rust',
@@ -94,7 +92,7 @@ export default {
         },
         {
             type: 'p',
-            text: `Slices, collections, serde types and \`std::io\` streams are in the [full table](${REPO_URL}/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for \`new\`), is left out.`,
+            text: `Slices, collections, serde types and \`std::io\` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for \`new\`), is left out.`,
         },
         {
             type: 'callout',
@@ -108,13 +106,13 @@ export default {
         },
         {
             type: 'p',
-            text: 'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).',
+            text: 'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).',
         },
 
         { type: 'h2', id: 'typescript', text: 'TypeScript' },
         {
             type: 'p',
-            text: 'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).',
+            text: 'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).',
         },
     ],
 };

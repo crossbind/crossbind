@@ -32,7 +32,7 @@ There is no crossbind-specific background server or tool protocol. The coding ag
 
 ## Sources of truth
 
-- `docs/api/` — runtime and build configuration
+- `landing/src/guide/pages/`, `landing/src/reference/pages/` — the user documentation, which the skill carries as Markdown
 - `docs/playbooks/` — integration and author workflows
 - `extensions/libraries.json` plus port manifests — catalog facts
 - `agents/skills/crossbind/SKILL.md` — routing and safety behavior

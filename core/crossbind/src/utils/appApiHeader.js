@@ -1,4 +1,4 @@
-// <crossbind/app.h>, which an app's own code includes for the host's functions (docs/api/app.md).
+// <crossbind/app.h>, which an app's own code includes for the host's functions (the reference's crossbind/app).
 
 import fs from 'node:fs';
 import state from '../state/index.js';

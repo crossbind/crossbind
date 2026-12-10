@@ -12,8 +12,6 @@ import { installTabs } from './platforms.js';
 // Node with no JSX.
 
 export const PORTS_BASE = '/extensions';
-// Where a library's page goes back to: the Libraries heading of /extensions/.
-export const PORTS_INDEX_HREF = `${PORTS_BASE}/#libraries`;
 export const portHref = libraryHref;
 
 // The id the checked command-line program keeps on the page; the ports' READMEs link to it.

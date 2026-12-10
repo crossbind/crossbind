@@ -43,5 +43,5 @@ release.
 
 A Windows app.
 
-[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) has what it needs, the
+[The guide](https://crossbind.dev/guide/winget-microsoft-store/#microsoft-store) has what it needs, the
 listing's files and how an upload asks for what is missing.
