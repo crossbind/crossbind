@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Italian, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Italian, keyed by its English.
 export default {
     'Prebuilt libraries': 'Librerie precompilate',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': 'Aggiungere, importare',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` installa la libreria con i suoi pacchetti per le piattaforme che il progetto compila, web, Android e iOS a meno che `-p` non ne nomini altre, e la elenca in `extensions`. La tua build compila solo i binding dei file di intestazione che importi e collega la libreria precompilata.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        'Il percorso dopo `@crossbind/extension-gdal/` è relativo alla cartella include della libreria: `@crossbind/extension-gdal/gdal.h` è il `gdal.h` di GDAL stesso. Viene esposto solo ciò che importi; vedi [cosa espone il file di intestazione di una libreria](/guide/bindings/#imports).',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        'Il percorso dopo `@crossbind/extension-gdal/` è relativo alla cartella include della libreria: `@crossbind/extension-gdal/gdal.h` è il `gdal.h` di GDAL stesso. Viene esposto solo ciò che importi; vedi [cosa espone il file di intestazione di una libreria](/guide/cpp/#imports).',
     'Meta package and platform variants': 'Meta-pacchetto e varianti per piattaforma',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         'Ogni libreria è una famiglia. Il metapacchetto, `@crossbind/extension-gdal`, contiene la ricetta e i metadati di licenza, fornisce il nome con cui importi i file di intestazione ed è ciò che la tua configurazione elenca; ogni pacchetto di piattaforma dipende da esso. Ogni build collega il pacchetto di piattaforma del suo target: `-p` installa quelli di altre piattaforme, e una build per una piattaforma il cui pacchetto manca si ferma, nominandolo.',
@@ -30,10 +30,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'Gli strumenti da riga di comando upstream, come comandi npm che girano su wasmtime.',
     Licenses: 'Licenze',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'Il campo npm `license` di una libreria è la sua licenza upstream, e ogni pacchetto di piattaforma include il testo della licenza come `LICENSE` (quello di GDAL anche i testi delle librerie che incorpora, in `dist/licenses/`). I pacchetti non contengono un file di avvisi né un SBOM: generali per ciò che la tua build collega con `crossbind licenses --notices --sbom`, che segnala anche le licenze copyleft come la LGPL di GEOS e libiconv ([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        'Anche una tua libreria può essere distribuita allo stesso modo: vedi [Pubblicazione dei pacchetti](/guide/publishing/).',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'Il campo npm `license` di una libreria è la sua licenza upstream, e ogni pacchetto di piattaforma include il testo della licenza come `LICENSE` (quello di GDAL anche i testi delle librerie che incorpora, in `dist/licenses/`). I pacchetti non contengono un file di avvisi né un SBOM: generali per ciò che la tua build collega con `crossbind licenses --notices --sbom`, che segnala anche le licenze copyleft come la LGPL di GEOS e libiconv ([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        'Anche una tua libreria può essere distribuita allo stesso modo: vedi [Pubblicazione dei pacchetti](/guide/publishing-a-library/).',
     'The catalog': 'Il catalogo',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[Il catalogo](/extensions/#libraries) elenca ogni libreria con la sua versione upstream e la licenza. La pagina di ogni libreria riporta i comandi di installazione per ogni piattaforma e, dove ci sono, app dal vivo che girano nel browser, esempi completi e strumenti da riga di comando.',

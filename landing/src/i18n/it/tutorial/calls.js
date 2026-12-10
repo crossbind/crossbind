@@ -19,16 +19,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` avvia un tuo progetto. Da lì:',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[Avvio rapido](/guide/quick-start/): crossbind in un progetto nuovo o esistente.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[Binding C++](/guide/bindings/): ogni tipo, puntatori e buffer, costanti e memoria.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[Binding C++](/guide/cpp/): ogni tipo, puntatori e buffer, costanti e memoria.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) e [crates.io](/guide/crates-io/): file Rust e crate.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[Librerie](/extensions/#libraries): librerie C e C++ pronte all’uso, da SQLite a GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[App](/guide/apps/): la stessa pagina e lo stesso codice nativo come app per desktop e telefono.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[API runtime](/guide/runtime-api/), [Configurazione](/guide/configuration/) e [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` e la riga di comando.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[API runtime](/reference/js/init-native/), [Configurazione](/reference/config/crossbind-config/) e [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` e la riga di comando.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[Playground](/playground/): ogni esempio, libero da modificare, con altri pacchetti.',
     'Tutorial: {title}': 'Tutorial: {title}',

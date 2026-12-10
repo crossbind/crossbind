@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Italian, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Italian, keyed by its English.
 export default {
-    Files: 'File',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         'Dove si trovano i file in ogni ambiente di esecuzione (OPFS, memoria, il disco della macchina) e come aprire i file scelti dall’utente.',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -44,8 +43,8 @@ export default {
         '`/opfs` lancia un errore; `/memfs` dura quanto la sessione della scheda.',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs` è persistente nelle build `mt`, altrimenti ripiega su `/memfs`; `/memfs` dura quanto la sessione della scheda.',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        '`m.FS` legge e scrive sul disco reale; `/memfs` è una cartella in memoria.',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS` legge e scrive sul disco reale; `/memfs` è una cartella in memoria. `fsync` su un file del disco ritorna quando il sistema ha i dati, senza forzarne la scrittura su disco.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         '`m.FS` sta in memoria e scompare con l’isolate; non c’è `/opfs`.',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.":
@@ -53,10 +52,11 @@ export default {
     Pitfalls: 'Insidie',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**Niente worker, niente OPFS.** Montare `/opfs` sul thread della pagina lancia un errore: tieni attivo il worker (l’impostazione predefinita del browser), oppure scrivi in `/memfs/`.',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS disattivato.** Anche un percorso `/opfs/...` lancia un errore mentre OPFS è disattivato: il valore predefinito nelle build `st`, o con `fs: { opfs: false }`.',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS disattivato.** Anche un percorso `/opfs/...` lancia un errore mentre OPFS è disattivato, il valore predefinito nelle build `st` o con `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**Un percorso fuori dalla cartella dell’app.** Le scritture in `/memfs/foo` funzionano ma restano fuori da `/memfs/<app>/`, che viene ripulita quando il modulo termina.',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**Aspettarsi che OPFS attraversi le origini.** Non lo fa: i file scritti da un’origine sono invisibili a un’altra.',
+    Files: 'File',
 };

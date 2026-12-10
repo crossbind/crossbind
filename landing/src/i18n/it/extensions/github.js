@@ -12,6 +12,6 @@ export default {
         'Un caricamento compila l’app desktop e mette i suoi installer, e con `updater()` il suo aggiornamento e il manifest dell’aggiornamento, nella bozza di release GitHub della versione indicata da `package.json`. Un rilascio pubblica la bozza, senza build.',
     Platforms: 'Piattaforme',
     'macOS, Linux and Windows apps.': 'App macOS, Linux e Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) riporta il token che richiede e l’indirizzo a cui punta l’`url` dell’updater.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[La guida](/guide/github-releases/) riporta il token che richiede e l’indirizzo a cui punta l’`url` dell’updater.',
 };

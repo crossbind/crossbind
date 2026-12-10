@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Italian, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Italian, keyed by its English.
 export default {
     'How it works': 'Come funziona',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'la macchina locale',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'L’immagine degli strumenti di Rust accanto a quella della piattaforma; l’host per iOS e macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker; su un Mac, la toolchain di cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker non vede nulla sopra la cartella del progetto; in un monorepo, imposta `paths.base` ([Configurazione](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker non vede nulla sopra la cartella del progetto; in un monorepo, imposta `paths.base` ([Configurazione](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'Cache e ricompilazioni',
     Path: 'Percorso',
     'What it holds': 'Cosa contiene',
@@ -72,6 +73,6 @@ export default {
         'Creazione di pacchetti: gli hook di `crossbind.build.js` (recupero dei sorgenti, patch, parametri di build, librerie aggiuntive).',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'Per l’intera macchina: `~/.crossbind/config.json` (runner, team Xcode, wasi-sdk locale).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'I livelli da uno a tre sono in [Configurazione](/guide/configuration/), il quarto in [Pubblicazione dei pacchetti](/guide/publishing/#build-hooks). Ogni livello per intero: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'I livelli da uno a tre sono in [Configurazione](/reference/config/crossbind-config/), il quarto in [Pubblicazione dei pacchetti](/guide/publishing-a-library/#build-hooks). Ogni livello per intero: [Punti di sostituzione](/reference/config/overrides/).',
 };

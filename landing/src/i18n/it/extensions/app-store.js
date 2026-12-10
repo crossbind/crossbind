@@ -19,6 +19,6 @@ export default {
     Platforms: 'Piattaforme',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Un’app iOS, compilata su un Mac con Xcode, e un’app macOS, compilata e caricata su macOS.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) riporta ciò che serve prima della build e come chiede ciò che manca, e la sua sezione [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) cosa cambia l’App Sandbox.',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        '[La guida](/guide/app-store/#needs) riporta ciò che serve prima della build e come chiede ciò che manca, e la sua sezione [Mac App Store](/guide/app-store/#mac-app-store) cosa cambia l’App Sandbox.',
 };

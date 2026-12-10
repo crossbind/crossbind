@@ -17,8 +17,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'Schemi URL su macOS, Linux, Windows, iOS e Android; link https su iOS e Android.',
     'Replace or leave out': 'Sostituire o escludere',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ha il ruolo `links`. Un’estensione con `replaces: 'links'` lo prende; `without: ['links']` in `crossbind.config.js` la esclude. Escluderla mentre è impostato `app({ urlSchemes })` o `app({ links })` ferma la build. [La guida](/guide/extensions/#replace) mostra come, e [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) a cosa risponde un’estensione sostitutiva.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) riporta le regole di ciascuno.',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ha il ruolo `links`. Un’estensione con `replaces: 'links'` lo prende; `without: ['links']` in `crossbind.config.js` la esclude. Escluderla mentre è impostato `app({ urlSchemes })` o `app({ links })` ferma la build. [La guida](/guide/using-extensions/#replace) mostra come, e [il riferimento](/reference/extension-api/host/#the-host-s-own-extensions) a cosa risponde un’estensione sostitutiva.",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        '[Il riferimento](/reference/app/links/#links) riporta le regole di ciascuno.',
 };

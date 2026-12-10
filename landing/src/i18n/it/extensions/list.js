@@ -40,7 +40,7 @@ export default {
         'Comunica a una pagina desktop quando il sistema va in sospensione e si riattiva',
     "Android's Back, which a page takes while it shows what Back closes":
         'Il pulsante Indietro di Android, che una pagina gestisce mentre mostra ciò che Indietro chiude',
-    'Links and launches': 'Link e avvii',
+    'Links, files and shortcuts': 'Link, file e scorciatoie',
     'URL schemes and, on a phone, the https links of your sites':
         'Schemi URL e, su un telefono, i link https dei tuoi siti',
     'The files the system opens the app with': 'I file con cui il sistema apre l’app',
@@ -66,7 +66,7 @@ export default {
         'Una pagina che si comporta come una vista propria dell’app, non come una pagina web',
     'Navigator.geolocation on macOS, which WKWebView leaves out':
         'Navigator.geolocation su macOS, che WKWebView non include',
-    'Package sources': 'Fonti dei pacchetti',
+    'Package sources': 'Sorgenti di pacchetti',
     'C and C++ packages from ConanCenter, each built with the toolchain of the target it links into':
         'Pacchetti C e C++ da ConanCenter, ciascuno compilato con la toolchain del target a cui viene collegato',
     "Crates from crates.io, which a project's Rust uses and imports with the cargo: prefix":
@@ -93,8 +93,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'App React Native ed Expo: il loro modulo nativo, le loro build e "plugins": ["crossbind"] nella configurazione di Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Puoi sostituirne una qualsiasi, escluderne una o scrivere le tue: [la guida](/guide/extensions/) spiega come. Ogni estensione ha la parola chiave npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), comprese queste; crossbind non esamina quelle pubblicate da altri.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Puoi sostituirne una qualsiasi, escluderne una o scrivere le tue: [la guida](/guide/using-extensions/) spiega come. Ogni estensione ha la parola chiave npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), comprese queste; crossbind non esamina quelle pubblicate da altri.',
     Shipping: 'Distribuzione',
     Tools: 'Strumenti',
     Other: 'Altro',

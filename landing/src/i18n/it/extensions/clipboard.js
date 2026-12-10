@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Questo la installa con il gestore di pacchetti dell’app e la elenca nel `crossbind.config.js` dell’app, il cui host ne incorpora il codice nativo:',
     Use: 'Utilizzo',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Una pagina del ruolo `project`, di un’origine servita da un’estensione, scrive negli appunti su ogni piattaforma, e li legge solo su iOS e Android, che avvisano chi li usa di ogni lettura: altrove l’host le rifiuta la lettura, come rifiuta a una pagina ogni funzione che non indica il ruolo della pagina (vedi [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Una pagina del ruolo `project`, di un’origine servita da un’estensione, scrive negli appunti su ogni piattaforma, e li legge solo su iOS e Android, che avvisano chi li usa di ogni lettura: altrove l’host le rifiuta la lettura, come rifiuta a una pagina ogni funzione che non indica il ruolo della pagina (vedi [Origini](/reference/extension-api/routes/#origins)).',
     Platforms: 'Piattaforme',
     'iOS asks its user before an app reads what another app copied.':
         'iOS chiede a chi lo usa prima che un’app legga ciò che un’altra app ha copiato.',
