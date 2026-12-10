@@ -12,8 +12,8 @@ export default {
     "macOS, Linux and Windows, from the time the app's first window opens.":
         'macOS, Linux и Windows, с момента открытия первого окна приложения.',
     'Replace or leave out': 'Заменить или исключить',
-    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Оно выполняет роль `power`. Расширение с `replaces: 'power'` забирает её; `without: ['power']` в `crossbind.config.js` исключает его. Как это сделать, показывает [руководство](/guide/extensions/#replace), а что отвечает замена\u00a0— [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions).",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks) has the app's other events.":
-        'Остальные события приложения описаны в [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks).',
+    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Оно выполняет роль `power`. Расширение с `replaces: 'power'` забирает её; `without: ['power']` в `crossbind.config.js` исключает его. Как это сделать, показывает [руководство](/guide/using-extensions/#replace), а что отвечает замена\u00a0— [справочник](/reference/extension-api/host/#the-host-s-own-extensions).",
+    "[The reference](/reference/js/app/#events-and-callbacks) has the app's other events.":
+        'Остальные события приложения описаны в [справочнике](/reference/js/app/#events-and-callbacks).',
 };

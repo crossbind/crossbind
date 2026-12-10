@@ -3,13 +3,13 @@
 // Russian from the start; test/i18n.test.mjs holds them to the packages.
 export default {
     'Handoff on iOS and macOS, for the user activities the page sets and continues.':
-        'Handoff на iOS и macOS для пользовательских действий (user activities), которые страница задаёт и продолжает.',
+        'Handoff на iOS и macOS для пользовательских активностей, которые страница задаёт и продолжает.',
     'Uploads an iOS or a macOS app to App Store Connect, for TestFlight and App Review.':
         'Загружает приложение для iOS или macOS в App Store Connect для TestFlight и App Review.',
     "The system clipboard's text, read and written whenever the system lets an app.":
         'Текст системного буфера обмена: чтение и запись, когда система разрешает это приложению.',
     "Puts a desktop app's installers and update on a GitHub release.":
-        'Выкладывает установщики и обновление десктопного приложения в релиз GitHub.',
+        'Выкладывает установщики и обновление десктопного приложения в релиз на GitHub.',
     'Sends an Android bundle to a Google Play track, as a draft or a staged rollout.':
         'Отправляет Android-бандл в трек Google Play как черновик или поэтапное развёртывание.',
     "Sends a Windows app's MSIX packages and listing to the Microsoft Store through Partner Center's submission API.":

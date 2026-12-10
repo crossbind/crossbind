@@ -92,7 +92,7 @@ export default {
     'an Excel workbook': 'книга Excel',
     'a PowerPoint deck': 'презентация PowerPoint',
     'an EPUB book': 'книга EPUB',
-    'an Android app': 'приложение Android',
+    'an Android app': 'приложение для Android',
     'an OpenDocument file': 'файл OpenDocument',
     'a Java archive': 'архив Java',
     'a ZIP archive': 'архив ZIP',

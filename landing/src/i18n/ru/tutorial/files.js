@@ -9,8 +9,8 @@ export default {
         'C++ читает и пишет файлы своей собственной библиотекой. В вебе они лежат в файловой системе модуля, до которой дотягивается и JavaScript.',
     '`m.FS` is that file system. `main.js` writes a file under `/memfs`, the folder kept in memory, and C++ then opens the same path with `std::ifstream` and `std::ofstream`, as it would on a disk.':
         '`m.FS`\u00a0— это та самая файловая система. `main.js` записывает файл в `/memfs`, папку, которая хранится в памяти, а затем C++ открывает тот же путь через `std::ifstream` и `std::ofstream`, как на диске.',
-    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/filesystem/) has the details.':
-        'Файл в `/memfs` живёт, пока живёт страница. Браузерное приложение, которому он нужен после перезагрузки, пишет в `/opfs`, а для этого нужен Web Worker. В Node.js тот же C++ открывает настоящие пути. Подробности\u00a0— в разделе [Файлы](/guide/filesystem/).',
+    'A file under `/memfs` lasts as long as the page. A browser app that needs it after a reload writes under `/opfs`, which needs the Web Worker. On Node.js the same C++ opens real paths. [Files](/guide/files/) has the details.':
+        'Файл в `/memfs` живёт, пока живёт страница. Браузерное приложение, которому он нужен после перезагрузки, пишет в `/opfs`, а для этого нужен Web Worker. В Node.js тот же C++ открывает настоящие пути. Подробности\u00a0— в разделе [Файлы](/guide/files/).',
     'Try it': 'Попробуйте',
     'Append two more lines from JavaScript and count again.':
         'Допишите ещё две строки из JavaScript и посчитайте снова.',

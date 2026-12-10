@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Эта команда устанавливает его менеджером пакетов приложения и перечисляет в `crossbind.config.js` приложения, хост которого встраивает его нативный код:',
     Use: 'Использование',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Страница с ролью `project` из источника, который обслуживает расширение, записывает в буфер обмена на всех платформах, а читает его только на iOS и Android, которые сообщают пользователю о каждом чтении: на остальных хост отказывает ей в чтении, как отказывает странице в любой функции, которая не называет её роль (см. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Страница с ролью `project` из источника, который обслуживает расширение, записывает в буфер обмена на всех платформах, а читает его только на iOS и Android, которые сообщают пользователю о каждом чтении: на остальных хост отказывает ей в чтении, как отказывает странице в любой функции, которая не называет её роль (см. [Источники](/reference/extension-api/routes/#origins)).',
     Platforms: 'Платформы',
     'iOS asks its user before an app reads what another app copied.':
         'iOS спрашивает пользователя, прежде чем приложение прочитает то, что скопировало другое приложение.',

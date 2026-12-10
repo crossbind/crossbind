@@ -16,8 +16,8 @@ export default {
     Platforms: 'Платформы',
     'macOS alone.': 'Только macOS.',
     'Replace or leave out': 'Заменить или исключить',
-    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions: { location } })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Оно выполняет роль `page-location`. Расширение с `replaces: 'page-location'` забирает её; `without: ['page-location']` в `crossbind.config.js` исключает его. Если исключить его при заданном `app({ permissions: { location } })`, сборка остановится. Как это сделать, показывает [руководство](/guide/extensions/#replace), а что отвечает замена\u00a0— [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions).",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        'Хуки, на которые отвечает замена, описаны в [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests).',
+    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions: { location } })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Оно выполняет роль `page-location`. Расширение с `replaces: 'page-location'` забирает её; `without: ['page-location']` в `crossbind.config.js` исключает его. Если исключить его при заданном `app({ permissions: { location } })`, сборка остановится. Как это сделать, показывает [руководство](/guide/using-extensions/#replace), а что отвечает замена\u00a0— [справочник](/reference/extension-api/host/#the-host-s-own-extensions).",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        'Хуки, на которые отвечает замена, описаны в [справочнике](/reference/extension-api/page/#the-page-s-requests).',
 };

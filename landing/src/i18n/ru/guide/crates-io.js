@@ -10,7 +10,7 @@ export default {
         'То же, что для [Rust](/guide/rust/#setup): с раннером Docker по умолчанию Rust на вашей машине нужен только для сборок iOS и macOS. Первой сборке крейта нужна сеть, чтобы обратиться к crates.io.',
     'Declare the crate': 'Объявите крейт',
     '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
-        '`crossbind add @crossbind/extension-cargo` устанавливает cargo, которое приносит Rust, и добавляет его в список. Объявляйте крейты в его вызове: ключ — имя крейта; значение — требование к версии в том виде, в каком его пишет `Cargo.toml`, или `{ version, features, defaultFeatures }`.',
+        '`crossbind add @crossbind/extension-cargo` устанавливает cargo, которое приносит Rust, и добавляет его в список. Объявляйте крейты в его вызове: ключ\u00a0— имя крейта; значение\u00a0— требование к версии в том виде, в каком его пишет `Cargo.toml`, или `{ version, features, defaultFeatures }`.',
     'Import it': 'Импортируйте его',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'Префикс отделяет крейт от npm-пакета с тем же именем, как это делает `node:`. Один `initNative()` связывает все модули. Импорт крейта, который не объявлен в `cargo({ … })`, ломает сборку.',
@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'Объявленный крейт также является зависимостью ваших файлов `.rs` в `src/native`. Напишите над ним небольшой слой на Rust, чтобы добраться до API, который не становится доступным как есть, например обобщённого. См. [Rust](/guide/rust/#local-rs).',
     'What binds': 'Что становится доступным',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind читает собственные исходники крейта с включёнными вами features. Элемент за выключенной feature недоступен, а элемент, который компилируют только некоторые цели (`target_arch`, `target_os`), пропускается везде, чтобы один мост собирался на любой платформе.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind читает собственные исходники крейта, следуя его деревьям `mod`, реэкспортам `pub use` и модулям, объявленным внутри макросов, с включёнными вами features. Элемент за выключенной feature недоступен, а элемент, который компилируют только некоторые цели (`target_arch`, `target_os`), пропускается везде, чтобы один мост собирался на любой платформе.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         'Типы сопоставляются так же, как на странице [Rust](/guide/rust/#mapping). У крейта с обобщённым API или крейта, который только реэкспортирует другие крейты, может не оказаться ничего доступного; тогда сборка выводит предупреждение.',
     'Where it builds': 'Где он собирается',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "Каждый импорт `cargo:` типизируется окружающим модулем `declare module 'cargo:uuid'` в `.crossbind/rust-crates/types/`, который включает `@crossbind/typescript-config`. tsconfig, задающий собственный `include`, заменяет этот список, а не дополняет его, поэтому сохраните эту папку в своём:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "Для режима worker задайте `dts: 'promise'`; см. [Runtime API](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "Для режима worker задайте `dts: 'promise'`; см. [Runtime API](/reference/js/init-native/#types).",
     Limits: 'Ограничения',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Нет сборок WASI: целевой платформы Rust `wasm32-wasip3` пока нет.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'В React Native Metro узнаёт об импортах `cargo:<crate>/<module>`, сканируя ваши исходники при запуске, поэтому путь импорта, собранный во время выполнения, не находится.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'В React Native Metro узнаёт об импортах `cargo:<crate>/<module>`, сканируя ваши исходники при запуске, поэтому путь импорта, собранный во время выполнения или записанный в пакете вне приложения, сначала не находится и находится только со следующего запуска Metro.',
 };

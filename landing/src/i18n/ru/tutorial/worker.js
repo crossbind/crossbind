@@ -9,8 +9,8 @@ export default {
         'Браузерное приложение запускает модуль в Web Worker, если не попросит иначе. От этого зависит, что возвращает вызов и ждёт ли страница.',
     "The playground runs the module on the page's own thread. While `slowSum` runs, nothing else on the page does: the timer in `main.js` never ticks. In a worker the same call returns a promise at once and the page stays free.":
         'Песочница запускает модуль в собственном потоке страницы. Пока выполняется `slowSum`, на странице не выполняется больше ничего: таймер в `main.js` так и не тикает. В worker тот же вызов сразу возвращает промис, и страница остаётся свободной.',
-    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/guide/runtime-api/#worker).':
-        'Вот почему у каждого вызова в этом учебнике есть `await`. `initNative({ useWorker: false })` оставляет модуль в потоке страницы, где вызовы возвращают значения и можно передавать колбэки; см. [Режим worker](/guide/runtime-api/#worker).',
+    'That is why every call in this tutorial has an `await`. `initNative({ useWorker: false })` keeps the module on the page thread, where calls return values and callbacks can be passed; see [Worker mode](/reference/js/init-native/#worker).':
+        'Вот почему у каждого вызова в этом учебнике есть `await`. `initNative({ useWorker: false })` оставляет модуль в потоке страницы, где вызовы возвращают значения и можно передавать колбэки; см. [Режим worker](/reference/js/init-native/#worker).',
     'Try it': 'Попробуйте',
     'Take the `await` off `slowSum` and print `sum`. Here it is still a number; in a worker it would be a promise.':
         'Уберите `await` у `slowSum` и выведите `sum`. Здесь это по-прежнему число; в worker это был бы промис.',

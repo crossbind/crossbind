@@ -90,20 +90,29 @@ Every term Turkish decided, and the ones the Russian pages added.
 
 | English | Russian |
 |---|---|
+| accelerator (a menu item's) | сочетание клавиш |
+| accessor (a binding's) | метод доступа: "методы доступа" |
+| activity (Android) | activity (ж.), as Android names it; a trampoline activity: промежуточная activity |
 | addon (Node-API) | аддон: "нативный аддон Node-API" |
 | agent (coding) | агент; ИИ-агент where agent alone could read as a person |
+| ambient module (TypeScript) | окружающий модуль |
 | amplification (XML entities) | усиление: "предел усиления" |
 | app | приложение |
+| app (a platform's: "an iOS app") | приложение для iOS, приложение для Android, never "приложение iOS": "расширения приложений для iOS" |
 | App Review, TestFlight | as Apple names them: "после App Review", "через TestFlight" |
+| Apple Account | Аккаунт Apple, as Apple names it in Russian |
 | area of use (a CRS's) | область применения |
 | as is (a license's) | «как есть» |
+| asset catalog (Xcode) | каталог ресурсов |
 | attack names (billion laughs, quadratic blowup) | as written: "атака billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | атрибут |
 | Back (Android's) | «Назад», as Android labels it in Russian |
+| balloon (a Windows tray icon's) | всплывающая подсказка: "всплывающая подсказка значка в трее" |
 | band (a raster's) | канал: "канал растра" |
 | bind, bound (a C++ or Rust name) | сделать доступным в JavaScript; доступный в JavaScript. привязать stays for link and mount |
 | binding | биндинг (м.), биндинги: "сгенерированные биндинги"; Microsoft's привязка names the act of linking |
 | blob | Blob, as MDN writes it |
+| bootstrapper (Windows) | начальный загрузчик |
 | bridge (generated) | мост: "сгенерированный мост" |
 | budget (an error budget) | допустимая погрешность |
 | buffer (memory) | буфер |
@@ -122,6 +131,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | compile (noun), compiler | компиляция, компилятор |
 | config (a tool's) | конфигурация; its file is файл конфигурации |
 | conformal, equal-area (projections) | равноугольная, равновеликая |
+| conformance suite | набор проверки соответствия |
 | console | консоль |
 | constructor | конструктор |
 | container | контейнер |
@@ -130,28 +140,40 @@ Every term Turkish decided, and the ones the Russian pages added.
 | coverage (GEOS, polygons that share borders) | покрытие |
 | crate | крейт (м.), крейты |
 | data files (assets) | файлы данных |
+| declarer (of a package, a crate) | объявивший: "каждый, кто её объявил" |
 | decompress | распаковывать |
+| descriptor (an extension's) | дескриптор |
+| desktop file (Linux's .desktop) | файл .desktop |
 | destructor | деструктор |
 | dev server | dev-сервер |
 | digest (a hash function's output) | дайджест |
 | dictionary (compression) | словарь |
+| direct mode | прямой режим |
 | Docs | Документация |
+| edge runtime | edge-среда |
 | effect (React) | эффект (ru.react.dev) |
 | element (XML) | элемент |
 | encoding (text), code page | кодировка, кодовая страница |
+| entitlements (Apple) | entitlements, as Apple names them |
 | entity (XML) | сущность |
+| entry (a package's) | точка входа |
 | enum | перечисление (enum) |
 | exception | исключение |
 | executable | исполняемый файл |
 | exit code | код выхода (VS Code) |
 | extension | расширение |
 | feature (a GIS vector record) | объект |
+| feature (Cargo's; a library's) | Cargo's stay in Latin with no ending, as Cargo.toml writes them: "со всеми features", "за выключенной feature"; a library's (crossbind's) is фича: "фича `jpeg2000` у `gdal`" |
+| fingerprint (a key's, a certificate's) | отпечаток |
 | flag (compiler) | флаг |
+| flat ABI (the bindings') | плоский ABI биндингов |
 | frame (zstd) | фрейм |
 | framework | фреймворк (ru.react.dev) |
 | free (a license's: "free under the MIT license") | бесплатно и свободно: "можно бесплатно и свободно использовать по лицензии MIT"; beside open source, бесплатный alone |
 | free (a price: a Free plan, a free Personal Team) | бесплатный |
 | free (memory) | освобождать |
+| free function | свободная функция |
+| function-like macro | функциональный макрос |
 | garbage collector | сборщик мусора |
 | geodesic, rhumb line | ортодромия (геодезическая линия), локсодромия |
 | glue code | связующий код |
@@ -165,17 +187,25 @@ Every term Turkish decided, and the ones the Russian pages added.
 | header (C, C++) | заголовочный файл, always with файл |
 | header (HTTP) | HTTP-заголовок; named ones: заголовки COOP/COEP |
 | heap (memory) | куча |
+| held (an event the host holds) | удерживаемое событие; to hold: удерживать |
+| helper (a binding's) | вспомогательная функция |
 | hillshade | отмывка рельефа |
+| holder (a role's) | держатель; тот, кто держит роль |
 | hook | хук (ru.react.dev) |
 | idempotent | идемпотентный |
+| identifier (Apple's) | идентификатор; the portal's label stays: «Identifiers» |
+| identity (an app's, an MSIX package's) | удостоверение, as Microsoft writes it: "удостоверение пакета" |
 | image (a container's) | образ |
 | host (the app's native side) | хост: "нативный хост" |
 | host (a server that serves the site) | сервер, хостинг |
 | hot reload | горячая перезагрузка (hot reload) |
 | import (verb) | импортировать |
 | installer | установщик |
+| instantiation (a C++ template's) | инстанциация |
+| intent filter (Android) | intent filter, as Android names it |
 | issue (GitHub) | issue (ср.), as GitHub names it: "откройте issue" |
 | keychain | связка ключей, as macOS names it in Russian |
+| launch (an app's) | запуск |
 | layer (GIS) | слой |
 | legacy provider (OpenSSL) | провайдер legacy |
 | lesson, step (the tutorial's) | урок, шаг |
@@ -186,46 +216,63 @@ Every term Turkish decided, and the ones the Russian pages added.
 | loader (JavaScript) | загрузчик |
 | log (what a program writes) | лог |
 | macro | макрос |
+| menu bar (macOS) | строка меню |
 | metadata | метаданные |
+| mixed content | смешанное содержимое |
 | mount | монтировать, монтирование (ru.react.dev) |
 | multithreaded, single-threaded | многопоточный, однопоточный |
 | namespace (XML) | пространство имён |
 | native | нативный (ru.react.dev) |
 | notarize (Apple) | нотаризация, пройти нотаризацию |
 | notices (the license texts an app carries) | уведомления о лицензиях |
+| notification area (Windows) | область уведомлений |
+| notification service (iOS) | служба уведомлений |
 | optional (`std::optional`) | `std::optional`, as written |
+| origin (a page's) | источник: "источник, который обслуживает расширение" |
 | out-parameter | выходной параметр |
 | output (a run's) | вывод |
 | overlay (GEOS: intersection, union, difference) | наложение (overlay) |
 | overload | перегрузка |
+| override (`overrides`) | переопределение: "не требуют переопределения" |
 | overview (a raster's) | обзорный уровень |
 | package | пакет |
 | page thread | поток страницы |
+| panic (Rust) | паника |
 | parse, parser | разбирать, разбор; парсер |
+| passcode (iOS) | код-пароль, as iOS names it in Russian |
 | plain Rust | обычный Rust |
+| platform tags (a function's) | (все платформы), (десктоп) |
 | playground | песочница, chosen by the maintainer on 4 Dec 2026 (ru.react.dev's онлайн-песочница): the page's name and the navbar's label «Песочница», "в песочнице" in a sentence; its address stays /ru/playground/. The sandbox is изолированная среда |
 | playbook (docs/playbooks) | плейбук |
 | plugin | плагин |
 | pointer | указатель |
 | port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): библиотека, библиотеки; «библиотеки crossbind» where it must be told from another's. The guide page "Prebuilt libraries" is «Готовые библиотеки». |
 | post-quantum | постквантовый |
-| prebuilt | готовый: "готовые библиотеки"; предсобранный where the build is the point |
+| prebuilt | готовый: "готовые библиотеки"; предсобранный where the build is the point; a library's prebuilt, as a noun: готовая сборка |
 | predictor (compression) | предиктор |
 | prerelease | предварительная версия |
+| privacy manifest (Apple) | манифест конфиденциальности |
 | private key, public key | закрытый ключ, открытый ключ |
+| probe extension | расширение-проба |
 | production | продакшен (ru.react.dev): "сборка для продакшена" |
 | progressive, baseline (JPEG) | прогрессивный, базовый (baseline) |
 | projection, projected CRS | проекция, система координат в проекции |
 | promise | промис |
 | prompt (the line a reader pastes into their agent) | промпт; the prompt itself speaks to the agent with ты, as a reader writes to their agent |
+| provenance (npm) | происхождение: "аттестация происхождения" |
 | publish (to an app store) | публиковать, опубликовать |
 | public (a package's headers or API) | публичный |
+| publisher | публикатор for crossbind's (an extension that publishes); издатель for a certificate's issuer, Windows's publisher and npm's trusted publisher (доверенный издатель) |
+| quick action (iOS) | быстрое действие |
 | recipe | рецепт |
 | registry (npm, crates.io, container images) | реестр: "реестр npm" |
 | release (a version) | релиз |
 | release (putting one out), GitHub release | выпуск, выпустить; релиз на GitHub |
+| release notes (a store's) | заметки о выпуске |
 | release train | релизный поезд |
 | relief, shaded relief | рельеф, отмывка рельефа |
+| relink kit | комплект для перелинковки |
+| renderer process (Android's WebView) | процесс отрисовки |
 | repository | репозиторий |
 | reproject, reprojection | перепроецировать, перепроецирование |
 | rollout, staged rollout | развёртывание, поэтапное развёртывание, as Google Play Console writes it |
@@ -235,15 +282,20 @@ Every term Turkish decided, and the ones the Russian pages added.
 | runtime (the layer, run time) | рантайм; время выполнения |
 | Runtime API (the page) | Runtime API |
 | sample (the playground's) | пример |
-| sandbox | изолированная среда (sandbox), as the playground takes песочница; App Sandbox as Apple names it |
+| sandbox | изолированная среда (sandbox), as the playground takes песочница; App Sandbox as Apple names it; APNs' sandbox: тестовая среда APNs (sandbox) |
 | SBOM | SBOM (м.), не склоняется |
+| screenshot | снимок экрана, never скриншот |
 | secret (CI) | секрет |
 | second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
+| security advisory | бюллетень безопасности |
 | self-signed | самоподписанный |
 | service account | сервисный аккаунт |
+| share extension, share sheet (Apple) | расширение «Поделиться», меню «Поделиться» |
+| sheet (Apple's) | лист |
 | ship | выпускать; for files a package carries, включать |
 | sign in, sign out | войти, выйти |
 | sign-in (a way to sign in: GitHub, Apple) | вход: "вход через GitHub" |
+| Simulator (Apple's) | iOS Simulator, as Apple names the app: "в iOS Simulator", "iPad в Simulator"; a simulated device: симулятор |
 | skill | навык: "навык crossbind" |
 | slice (Rust) | срез |
 | sliver (a thin gap or overlap) | тонкий зазор или нахлёст (sliver) |
@@ -252,13 +304,15 @@ Every term Turkish decided, and the ones the Russian pages added.
 | spatial index, spatial filter | пространственный индекс, пространственный фильтр |
 | specifier (an import's) | путь импорта |
 | stack (memory) | стек |
+| standalone | автономный |
 | static export (Next.js) | статический экспорт |
 | stream (data) | поток данных; to stream: обрабатывать потоком, потоковый. A thread is поток alone |
 | streaming compile (wasm) | потоковая компиляция (streaming compile) |
 | string | строка |
 | struct (C, C++) | структура |
 | sublicense | сублицензировать |
-| submission (a store's) | отправка на проверку |
+| submission (a store's), certification | отправка, as Partner Center and App Store Connect name it: "первая отправка приложения", "в App Review нет другой отправки"; to submit one is подать: "подаёт её на сертификацию"; the act alone: отправка на проверку. Certification (Microsoft Store): сертификация |
+| system tray, status tray | системный трей |
 | tarball | tarball |
 | target | цель; a platform: целевая платформа |
 | template (C++) | шаблон |
@@ -271,15 +325,19 @@ Every term Turkish decided, and the ones the Russian pages added.
 | token | токен |
 | tool (a project's: Vite, Rsbuild, webpack…) | инструмент: "инструмент проекта" |
 | toolchain | тулчейн |
+| tooltip | подсказка |
 | track (Google Play) | трек, as Google Play Console writes it: трек тестирования, рабочий трек |
 | track (GPS, GPX) | трек; a route is маршрут, a waypoint путевая точка |
 | transliterate | транслитерировать |
+| tray | трей: "значок в трее" |
 | Try it (the tutorial's) | Попробовать |
 | Tutorial | Учебник |
 | union (C) | объединение (union) |
 | upload, upload key | загружать, ключ загрузки |
 | updater | модуль обновления |
 | upstream | оригинальный проект (upstream); "оригинальная библиотека" |
+| URL scheme | схема URL, never URL-схема |
+| user activity (Handoff) | пользовательская активность |
 | variadic | с переменным числом аргументов |
 | variant (a library's) | вариант |
 | viewshed | зона видимости |
@@ -288,7 +346,7 @@ Every term Turkish decided, and the ones the Russian pages added.
 | webview (the system's) | webview (м.): "системный webview" |
 | well-formed (XML) | правильно сформированный |
 | worker, worker mode | worker (м.), in Latin and with no ending, as MDN's Web Workers guide writes it: "в потоке worker", "режим worker" |
-| workflow, job (GitHub Actions) | рабочий процесс, задание, as GitHub Docs write them in Russian |
+| workflow, job, action (GitHub Actions) | рабочий процесс, задание, действие, as GitHub Docs write them in Russian; a CI workflow: рабочий процесс CI |
 | workspace (npm, pnpm) | рабочее пространство |
 
 ## Release notes
