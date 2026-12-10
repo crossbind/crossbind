@@ -25,7 +25,6 @@ export default {
     '`bugra9/cpp.js` Docker image': 'obraz Docker `bugra9/cpp.js`',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` i `ghcr.io/crossbind/android`, przypięte skrótem wewnątrz CLI',
-    Versions: 'Wersje',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'Wersja cpp.js 1.0.4 ze stycznia 2025 była ostatnim wydaniem 1.x. Aktualna jest wersja crossbind {release}, z tagiem npm `{tag}`; [lista zmian](/changelog/) obejmuje obie linie.',
     'Coming from a cpp.js 2.0 beta?': 'Przechodzisz z wersji beta cpp.js 2.0?',
@@ -46,19 +45,19 @@ export default {
         '**Biblioteki stają się rozszerzeniami.** `dependencies: [proj]` staje się `extensions: [proj()]`, importowanym z `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` instaluje je z pakietami dla budowanych platform.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Ustawienia dla poszczególnych platform zmieniają miejsce.** `platform` staje się `targetSpecs`: jego klucze z 1.x `Emscripten-x86_64`, `Android-arm64-v8a` i `iOS-iphoneos` stają się filtrami (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, z opcjonalnymi `arch`, `runtime`, `buildType` i `runtimeEnv`), a `data`, `env` i `ignoreLibName` przechodzą do `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        'Wszystko inne w pliku jest nowe i opcjonalne; zobacz stronę [Konfiguracja](/guide/configuration/).',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        'Wszystko inne w pliku jest nowe i opcjonalne; zobacz stronę [Konfiguracja](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Zamień wtyczkę bundlera',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup, Webpack i Rspack przyjmują tę samą funkcję `crossbind()` w miejscu wtyczki cpp.js; z konfiguracji Webpack i Rspack znikają też wiersze `getRule()` i `getDevServerConfig()` wtyczki, ponieważ `crossbind()` dodaje oba. Konfiguracja Metro trafia do `crossbind(...)`, a aplikacja React Native instaluje `@crossbind/extension-react-native` i `@crossbind/extension-react-native-ios` zamiast `@cpp.js/plugin-react-native`. Zobacz [Wtyczki bundlerów](/guide/bundler-plugins/) i [React Native](/guide/react-native/#metro).',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack i Rspack przyjmują tę samą funkcję `crossbind()` w miejscu wtyczki cpp.js; z konfiguracji Webpack i Rspack znikają też wiersze `getRule()` i `getDevServerConfig()` wtyczki, ponieważ `crossbind()` dodaje oba. Konfiguracja Metro trafia do `crossbind(...)`, a aplikacja React Native instaluje `@crossbind/extension-react-native` i `@crossbind/extension-react-native-ios` zamiast `@cpp.js/plugin-react-native`. Zobacz [Wtyczki bundlerów](/reference/extension-options/tools/) i [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Zaktualizuj kod JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Importy plików nagłówkowych zachowują swoje ścieżki, z nowymi nazwami pakietów bibliotek, takimi jak `@crossbind/extension-gdal/gdal.h`. `initNative()` przyjmuje opcje, których nie przyjmowała funkcja `initCppJs()`: tryb worker, trwała pamięć, zmienne środowiskowe ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        'Importy plików nagłówkowych zachowują swoje ścieżki, z nowymi nazwami pakietów bibliotek, takimi jak `@crossbind/extension-gdal/gdal.h`. `initNative()` przyjmuje opcje, których nie przyjmowała funkcja `initCppJs()`: tryb worker, trwała pamięć, zmienne środowiskowe ([Runtime API](/reference/js/init-native/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Funkcje pomocnicze zwracanego modułu zachowują nazwy: `toArray`, `toVector`, `getFileBytes`, `getFileList` i `autoMountFiles`. Zmieniły się dwie rzeczy:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` to teraz `getRandomPath()`.',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        'Pliki przeglądarki nie są już w `/virtual/`. Są montowane w `/memfs/<app>/` albo, z trwałą pamięcią, w `/opfs/<app>/` ([Pliki](/guide/filesystem/)). `autoMountFiles` zwraca nowe ścieżki, więc kod, który używa tylko tego, co zwraca ta funkcja, nadal działa; zapisane na sztywno ścieżki `/virtual/...` nie działają.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'Pliki przeglądarki nie są już w `/virtual/`. Są montowane w `/memfs/<app>/` albo, z trwałą pamięcią, w `/opfs/<app>/` ([Pliki](/guide/files/)). `autoMountFiles` zwraca nowe ścieżki, więc kod, który używa tylko tego, co zwraca ta funkcja, nadal działa; zapisane na sztywno ścieżki `/virtual/...` nie działają.',
     '6. CLI and output names': '6. CLI i nazwy wynikowe',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi` z `-a` (architektura), `-r` (runtime: `st`, `mt`), `-e` (środowisko uruchomieniowe: `browser`, `node`, `edge`, `wasi`, czyli plik binarny do utworzenia) i `-b` (typ kompilacji).',
@@ -79,12 +78,12 @@ export default {
         '[Rust](/guide/rust/): importy `.rs`, `cargo({ … })` i pakiety `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Programy](/guide/executables/): budowanie `platform: 'wasi'` i narzędzia wiersza poleceń `-standalone-wasi`.",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[Wątki i workery](/guide/threading/): `target.runtime: 'mt'` i tryb worker.",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[Pliki](/guide/filesystem/): trwała pamięć OPFS w przeglądarce.',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        'Wygenerowane typy TypeScript przez `dts`, zobacz stronę [Konfiguracja](/guide/configuration/).',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[Wątki i workery](/guide/threads/): `target.runtime: 'mt'` i tryb worker.",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.':
+        '[Pliki](/guide/files/): trwała pamięć OPFS w przeglądarce.',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        'Wygenerowane typy TypeScript przez `dts`, zobacz stronę [Konfiguracja](/reference/config/crossbind-config/).',
     Checklist: 'Lista kontrolna',
     'Node.js 24.20 or newer.': 'Node.js 24.20 lub nowszy.',
     'Packages swapped; one library variant per platform.': 'Pakiety zastąpione; jeden wariant biblioteki na platformę.',
@@ -97,6 +96,7 @@ export default {
         'Skrypty budowania używają nowych flag CLI i nazw wynikowych.',
     'Mobile: pods reinstalled, both apps rebuilt.':
         'Platformy mobilne: pody zainstalowane ponownie, obie aplikacje zbudowane ponownie.',
+    Versions: 'Wersje',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'Wersja cpp.js 1.0.4 ze stycznia 2025 była ostatnim wydaniem 1.x. Aktualna jest wersja crossbind {release}; [lista zmian](/changelog/) obejmuje obie linie.',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

@@ -40,17 +40,17 @@ export default {
     'shared ownership across several JS handles': 'współdzielona własność między kilkoma uchwytami JS',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': 'żywe wartości JS według tożsamości i funkcje zwrotne do JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Wycinki, kolekcje, typy serde i strumienie `std::io` są w [pełnej tabeli](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Funkcja, której most nie potrafi przenieść, na przykład taka z więcej niż sześcioma parametrami (siedmioma dla `new`), jest pomijana.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Wycinki, kolekcje, typy serde i strumienie `std::io` są w [pełnej tabeli](/reference/bindings/rust/). Funkcja, której most nie potrafi przenieść, na przykład taka z więcej niż sześcioma parametrami (siedmioma dla `new`), jest pomijana.',
     'JsValue and JsFunction need a synchronous runtime':
         'JsValue i JsFunction wymagają synchronicznego środowiska uruchomieniowego',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Działają we frameworku React Native, w addonie Node.js i w wasm `st` w wątku strony (`useWorker: false` w przeglądarce). Za workerem, czyli domyślnie w przeglądarce, użyj `serde_json::Value`: funkcje nie mogą przejść, a tożsamość jest tracona.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Panika trafia do kodu JavaScript jako `Error` z komunikatem paniki. Traktuj ją jak awarię: w wasm instancja jest potem bezużyteczna, więc uruchom nowy moduł. Kompilacja wasm, która linkuje kod Rust, dostaje stos 1 MiB zamiast domyślnych 64 KiB narzędzia Emscripten; aby uzyskać więcej, ustaw `-sSTACK_SIZE` w `targetSpecs` `binary.emccFlags`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Aby udostępnić kod Rust innym projektom do instalacji, opublikuj crate jako pakiet: zobacz [Publikowanie pakietów](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Aby udostępnić kod Rust innym projektom do instalacji, opublikuj crate jako pakiet: zobacz [Publikowanie pakietów](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Import `.rs` jest typowany jak plik nagłówkowy, przez `@crossbind/typescript-config`; skonfiguruj go jak na stronie [Runtime API](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Import `.rs` jest typowany jak plik nagłówkowy, przez `@crossbind/typescript-config`; skonfiguruj go jak na stronie [Runtime API](/reference/js/init-native/#types).',
 };

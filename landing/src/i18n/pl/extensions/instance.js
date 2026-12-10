@@ -17,8 +17,8 @@ export default {
     'macOS, Linux and Windows. A phone keeps every app to one instance itself.':
         'macOS, Linux i Windows. Telefon sam utrzymuje każdą aplikację w jednej instancji.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Pełni rolę `instance`. Rozszerzenie z `replaces: 'instance'` ją przejmuje; `without: ['instance']` w `crossbind.config.js` je pomija. [Przewodnik](/guide/extensions/#replace) pokazuje, jak to zrobić, a [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) has how a launch is handed over.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) opisuje, jak przekazywane jest uruchomienie.',
+    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Pełni rolę `instance`. Rozszerzenie z `replaces: 'instance'` ją przejmuje; `without: ['instance']` w `crossbind.config.js` je pomija. [Przewodnik](/guide/using-extensions/#replace) pokazuje, jak to zrobić, a [dokumentacja referencyjna](/reference/extension-api/host/#the-host-s-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
+    '[The reference](/reference/app/links/#one-instance) has how a launch is handed over.':
+        '[Dokumentacja referencyjna](/reference/app/links/#one-instance) opisuje, jak przekazywane jest uruchomienie.',
 };

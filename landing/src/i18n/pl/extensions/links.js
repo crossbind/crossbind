@@ -17,8 +17,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'Schematy URL w systemach macOS, Linux, Windows, iOS i Android; linki https w systemach iOS i Android.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Pełni rolę `links`. Rozszerzenie z `replaces: 'links'` ją przejmuje; `without: ['links']` w `crossbind.config.js` je pomija. Pominięcie go przy ustawionym `app({ urlSchemes })` lub `app({ links })` zatrzymuje budowanie. [Przewodnik](/guide/extensions/#replace) pokazuje, jak to zrobić, a [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) opisuje reguły dla każdego z nich.',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Pełni rolę `links`. Rozszerzenie z `replaces: 'links'` ją przejmuje; `without: ['links']` w `crossbind.config.js` je pomija. Pominięcie go przy ustawionym `app({ urlSchemes })` lub `app({ links })` zatrzymuje budowanie. [Przewodnik](/guide/using-extensions/#replace) pokazuje, jak to zrobić, a [dokumentacja referencyjna](/reference/extension-api/host/#the-host-s-own-extensions) – na co musi odpowiadać zastępujące rozszerzenie.",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        '[Dokumentacja referencyjna](/reference/app/links/#links) opisuje reguły dla każdego z nich.',
 };

@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Polish, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Polish, keyed by its English.
 export default {
     'How it works': 'Jak to działa',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'system hosta',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'Obraz narzędzi Rust obok obrazu platformy; host dla iOS i macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker; na komputerze Mac łańcuch narzędzi cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker nie widzi niczego powyżej folderu projektu; w monorepo ustaw `paths.base` ([Konfiguracja](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker nie widzi niczego powyżej folderu projektu; w monorepo ustaw `paths.base` ([Konfiguracja](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'Pamięć podręczna i ponowne budowanie',
     Path: 'Ścieżka',
     'What it holds': 'Co zawiera',
@@ -72,6 +73,6 @@ export default {
         'Tworzenie pakietów: hooki `crossbind.build.js` – pobieranie źródeł, poprawki, parametry budowania, dodatkowe biblioteki.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'Dla całej maszyny: `~/.crossbind/config.json` (runner, zespół Xcode, lokalny wasi-sdk).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'Warstwy od pierwszej do trzeciej są opisane na stronie [Konfiguracja](/guide/configuration/), czwarta na stronie [Publikowanie pakietów](/guide/publishing/#build-hooks). Wszystkie warstwy w całości: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'Warstwy od pierwszej do trzeciej są opisane na stronie [Konfiguracja](/reference/config/crossbind-config/), czwarta na stronie [Publikowanie pakietów](/guide/publishing-a-library/#build-hooks). Wszystkie warstwy w całości: [Punkty nadpisania](/reference/config/overrides/).',
 };

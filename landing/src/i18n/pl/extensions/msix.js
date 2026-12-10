@@ -23,8 +23,8 @@ export default {
     Platforms: 'Platformy',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 i nowsze, x64 i arm64.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Rozszerzenie o nazwie `msix` z instalatorem zajmuje jego miejsce, a `without: ['msix']` w `crossbind.config.js` je pomija. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) opisuje, co takie rozszerzenie dostarcza.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) opisuje wszystkie instalatory.',
+    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Rozszerzenie o nazwie `msix` z instalatorem zajmuje jego miejsce, a `without: ['msix']` w `crossbind.config.js` je pomija. [Dokumentacja referencyjna](/reference/extension-api/publishers/#installers) opisuje, co takie rozszerzenie dostarcza.",
+    '[The reference](/reference/app/installers/#installers) has every installer.':
+        '[Dokumentacja referencyjna](/reference/app/installers/#installers) opisuje wszystkie instalatory.',
 };

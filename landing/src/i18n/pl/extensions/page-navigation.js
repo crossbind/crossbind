@@ -16,8 +16,8 @@ export default {
     Platforms: 'Platformy',
     'macOS, iOS, Linux, Windows and Android.': 'macOS, iOS, Linux, Windows i Android.',
     'Replace or leave out': 'Zastąpienie lub pominięcie',
-    "It holds the roles `page-authentication` and `page-navigation`. An extension with `replaces: 'page-authentication'` takes that role alone, and this one keeps the rest; `without: ['page-navigation']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Pełni role `page-authentication` i `page-navigation`. Rozszerzenie z `replaces: 'page-authentication'` przejmuje tylko tę rolę, a to zachowuje resztę; `without: ['page-navigation']` w `crossbind.config.js` je pomija. [Przewodnik](/guide/extensions/#replace) pokazuje, jak to zrobić, a [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) – na co musi odpowiadać zamiennik.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) opisuje hooki, na które odpowiada zastępujące rozszerzenie.',
+    "It holds the roles `page-authentication` and `page-navigation`. An extension with `replaces: 'page-authentication'` takes that role alone, and this one keeps the rest; `without: ['page-navigation']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Pełni role `page-authentication` i `page-navigation`. Rozszerzenie z `replaces: 'page-authentication'` przejmuje tylko tę rolę, a to zachowuje resztę; `without: ['page-navigation']` w `crossbind.config.js` je pomija. [Przewodnik](/guide/using-extensions/#replace) pokazuje, jak to zrobić, a [dokumentacja referencyjna](/reference/extension-api/host/#the-host-s-own-extensions) – na co musi odpowiadać zamiennik.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Dokumentacja referencyjna](/reference/extension-api/page/#the-page-s-requests) opisuje hooki, na które odpowiada zastępujące rozszerzenie.',
 };

@@ -5,7 +5,6 @@ export default {
         'Natywne pliki wykonywalne, polecenia WASI, gotowe narzędzia wiersza poleceń i archiwa bibliotek we własnej kompilacji.',
     "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
         'W przypadku programów bez hosta JavaScript crossbind linkuje Twoją funkcję `main()` i używane przez nią biblioteki do natywnego pliku wykonywalnego dla systemów macOS, Linux i Windows albo do polecenia WASI dla środowiska wasmtime. Możesz też uruchamiać narzędzia wiersza poleceń bibliotek prosto z rejestru npm (liczba takich bibliotek: {count}) albo linkować archiwa bibliotek we własnej kompilacji.',
-    'Native executables': 'Programy natywne',
     '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
         '`-e native` linkuje `main(int, char**)` z katalogu `src/native` do pliku wykonywalnego. Biblioteka dołącza przez swoje pakiety desktopowe, które `crossbind add -p` instaluje dla budowanych platform:',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
@@ -31,6 +30,8 @@ export default {
         '`-p wasi -e wasi` buduje ten sam rodzaj programu jako polecenie `wasm32-wasip3`, bez JavaScriptu. Działa w środowisku uruchomieniowym WASI 0.3 z wyjątkami Wasm 3.0, na przykład wasmtime 47 lub nowszym. Biblioteki są linkowane z pakietów `-wasi`, które instaluje `crossbind add -p wasi`; pakiety `-wasm` nie są tu linkowane.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         'Polecenie i folder `data/` jego zależności trafiają do `paths.output`. Program widzi tylko foldery otwarte z wyprzedzeniem przez `--dir` i zmienne przekazane przez `--env`; gniazda sieciowe działają po przyznaniu dostępu przez `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [Strona biblioteki PROJ](/extensions/proj/#wasi-program) zawiera cały program, a każda strona biblioteki kończy się podobnym.',
+    "curl's `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL's and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL's package ships one, `ssl/certs/cacert.pem`.":
+        'Pakiet `-wasi` biblioteki curl obsługuje przez `wasi:sockets` te same protokoły co na pozostałych platformach, z TLS z pakietu biblioteki OpenSSL i bez wbudowanej ścieżki do certyfikatów CA: przekaż `CURLOPT_CAINFO`. Pakiet biblioteki OpenSSL zawiera taki plik, `ssl/certs/cacert.pem`.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
         'Budowanie działa w obrazie Docker `web`, który zawiera wasi-sdk. Aby zamiast tego budować na hoście, wskaż platformie crossbind wasi-sdk w wersji 34 lub nowszej z sysrootem `wasm32-wasip3`:',
     'Single-threaded: the WASI threads ABI is still in flux.': 'Jednowątkowo: ABI wątków WASI wciąż się zmienia.',
@@ -44,16 +45,25 @@ export default {
     "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
         'Każde narzędzie instaluje się jako `<tool>-wasi`, więc nigdy nie przesłania natywnego. Widzi tylko bieżący folder, więc ścieżki muszą być w jego obrębie. Dane potrzebne pakietowi (takie jak dane bibliotek GDAL i PROJ oraz pakiet certyfikatów CA biblioteki OpenSSL) i dostęp do sieci są już skonfigurowane. Aby uruchomić narzędzie bez instalowania: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
     Library: 'Biblioteka',
-    Package: 'Pakiet',
     Commands: 'Polecenia',
-    '[{name}]({href})': '[{name}]({href})',
-    '{count} commands': 'Polecenia: {count}',
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         'Pole npm `license` pakietu obejmuje wszystko, co jest w nim zlinkowane, a pakiet zawiera teksty licencji, SBOM i zapis pochodzenia (provenance) swojego budowania.',
+    'Your own command on npm': 'Własne polecenie w rejestrze npm',
+    "A `main()` of your own becomes an npm command as the libraries' tools do: name it in the config's `bin` map and give the package an output of its own.":
+        'Własna funkcja `main()` staje się poleceniem npm tak jak narzędzia bibliotek: wpisz ją w mapie `bin` konfiguracji i daj pakietowi własny folder wyjściowy.',
+    'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:':
+        'Zainstaluj crossbind jako zależność, obok bibliotek importowanych przez konfigurację, bo polecenie działa razem z nimi. `crossbind build -p wasi -e wasi -b release` zapisuje wtedy także `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` z jego `crossbind-bin.json` oraz `bin/wordfreq-wasi.mjs`, który uruchamia polecenie przez `crossbind/wasi-run` tak jak pakiety `-standalone-wasi`: montuje folder roboczy i dane bibliotek, od których zależy konfiguracja. Każdy, kto instaluje pakiet, potrzebuje wasmtime 47 lub nowszego w `PATH`:',
+    "The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`.":
+        "Mapa wskazuje jedno polecenie typu `kind: 'binary'`, które staje się `<tool>-wasi`.",
+    "Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`'s `license` stay yours.":
+        'Obok polecenia budowanie zapisuje `sbom.cdx.json` i `THIRD-PARTY-LICENSES.md` tego, co linkuje, czyli bibliotek i warstwy uruchomieniowej wasi-sdk. Twój plik `LICENSE` i pole `license` w `package.json` pozostają Twoje.',
+    "The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`'s `bin` lacks the command; it never edits `package.json`.":
+        'Budowanie zatrzymuje się i podaje wiersz do dodania, gdy `paths.output` to folder budowania albo gdy w polu `bin` pliku `package.json` brakuje polecenia; nigdy nie edytuje `package.json`.',
+    "`files` names `dist/prebuilt/*/bin/*`: the folder's own pattern, `dist/prebuilt/*/bin/`, packs none of its files.":
+        '`files` wskazuje `dist/prebuilt/*/bin/*`: wzorzec samego folderu, `dist/prebuilt/*/bin/`, nie pakuje żadnego z jego plików.',
     'Prebuilt archives in your own build': 'Gotowe archiwa we własnej kompilacji',
     'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
         'Każdy pakiet desktopowy, `@crossbind/extension-<name>-<platform>` dla `darwin`, `linux`, `linuxmusl` i `win32`, zawiera po jednym drzewie instalacji na architekturę, które może zlinkować Twoje własne budowanie C lub C++:',
-    Platform: 'Platforma',
     'Built with': 'Łańcuch narzędzi',
     'Runs on': 'Wymagania',
     'clang 19 and a static libc++ 19, against Debian 10 packages':
@@ -75,4 +85,9 @@ export default {
         '**Lokalizację danych trzeba wskazać.** Ustaw `GDAL_DATA` i `PROJ_DATA` na katalogi `share/gdal` i `share/proj` ich pakietów; ścieżka wkompilowana w archiwa należy do maszyny, która je zbudowała.',
     '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
         '[examples/native-executable]({repo}/tree/main/examples/native-executable) to kompletny program, funkcja `main()` z biblioteką zlinkowaną dla każdej platformy desktopowej, a `{create} -- my-tool Native Executable` tworzy jego szkielet.',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': 'Polecenia: {count}',
+    'Native executables': 'Programy natywne',
+    Package: 'Pakiet',
+    Platform: 'Platforma',
 };

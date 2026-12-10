@@ -41,13 +41,13 @@ export default {
         'Informuje stronę na komputerze, kiedy system przechodzi w stan uśpienia i się wybudza',
     "Android's Back, which a page takes while it shows what Back closes":
         'Przycisk Wstecz systemu Android, który strona przejmuje, gdy pokazuje coś, co Wstecz zamyka',
-    'Links and launches': 'Linki i uruchamianie',
+    'Links, files and shortcuts': 'Linki, pliki i skróty',
     'URL schemes and, on a phone, the https links of your sites':
         'Schematy URL oraz, na telefonie, linki https Twoich witryn',
     'The files the system opens the app with': 'Pliki, z którymi system otwiera aplikację',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Utrzymuje jedną instancję aplikacji desktopowej i przekazuje kolejne uruchomienia do działającej',
-    "The quick actions of a phone app's icon": 'Szybkie akcje ikony aplikacji na telefonie',
+    "The quick actions of a phone app's icon": 'Szybkie czynności ikony aplikacji na telefonie',
     'Handoff on iOS and macOS, for the user activities the page sets and continues':
         'Handoff w systemach iOS i macOS, dla aktywności użytkownika, które strona ustawia i kontynuuje',
     'Page behavior': 'Zachowanie strony',
@@ -95,8 +95,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'Aplikacje React Native i Expo: ich moduł natywny, ich kompilacje i "plugins": ["crossbind"] w konfiguracji Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Możesz zastąpić dowolne z nich, pominąć któreś lub napisać własne: [przewodnik](/guide/extensions/) pokazuje, jak to zrobić. Każde rozszerzenie, również te wymienione tutaj, ma słowo kluczowe npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension); rozszerzenia publikowane przez innych nie są weryfikowane przez projekt crossbind.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Możesz zastąpić dowolne z nich, pominąć któreś lub napisać własne: [przewodnik](/guide/using-extensions/) pokazuje, jak to zrobić. Każde rozszerzenie, również te wymienione tutaj, ma słowo kluczowe npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension); rozszerzenia publikowane przez innych nie są weryfikowane przez projekt crossbind.',
     Shipping: 'Dystrybucja',
     Tools: 'Narzędzia',
     Other: 'Inne',

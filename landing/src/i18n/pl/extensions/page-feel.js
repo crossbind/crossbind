@@ -28,10 +28,10 @@ export default {
     'Its `:hover` styles show as pressed, while the finger is down':
         'Jego style `:hover` działają jak stan wciśnięcia, dopóki palec dotyka ekranu',
     "Windows' status bar, autofill, swipe navigation and browser keys":
-        'Pasek stanu, autouzupełnianie, nawigacja gestem przesunięcia i skróty klawiszowe przeglądarki w systemie Windows',
+        'Pasek stanu, autouzupełnianie, nawigacja gestem przesunięcia i skróty klawiaturowe przeglądarki w systemie Windows',
     'Off in a build for its users': 'Wyłączone w kompilacji dla użytkowników',
     "A build for development keeps the right-click menu, for Inspect Element, and on Windows the browser's keys.":
-        'Kompilacja deweloperska zachowuje menu prawego przycisku myszy, z poleceniem „Zbadaj element”, a w systemie Windows także skróty klawiszowe przeglądarki.',
+        'Kompilacja deweloperska zachowuje menu prawego przycisku myszy, z poleceniem „Zbadaj element”, a w systemie Windows także skróty klawiaturowe przeglądarki.',
     "Every style it adds loses to any rule of the app's, so the app can undo it where it wants:":
         'Każdy styl dodawany przez rozszerzenie ma niższy priorytet niż dowolna reguła aplikacji, więc aplikacja może go wycofać tam, gdzie chce:',
     'An app that names `maximum-scale` or `user-scalable` in its own viewport keeps its zoom.':

@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Polish, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Polish, keyed by its English.
 export default {
     'Prebuilt libraries': 'Gotowe biblioteki',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': 'Dodaj, importuj',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instaluje bibliotekę z jej pakietami dla platform, które buduje projekt, czyli web, Android i iOS, chyba że `-p` wymienia inne, i wpisuje ją na listę w `extensions`. Budowanie kompiluje tylko bindingi dla importowanych plików nagłówkowych i linkuje gotową bibliotekę.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        'Ścieżka po `@crossbind/extension-gdal/` jest względna wobec folderu include biblioteki: `@crossbind/extension-gdal/gdal.h` to własny plik `gdal.h` biblioteki GDAL. Udostępniane jest tylko to, co importujesz; zobacz [co udostępnia plik nagłówkowy biblioteki](/guide/bindings/#imports).',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        'Ścieżka po `@crossbind/extension-gdal/` jest względna wobec folderu include biblioteki: `@crossbind/extension-gdal/gdal.h` to własny plik `gdal.h` biblioteki GDAL. Udostępniane jest tylko to, co importujesz; zobacz [co udostępnia plik nagłówkowy biblioteki](/guide/cpp/#imports).',
     'Meta package and platform variants': 'Metapakiet i warianty platform',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         'Każda biblioteka jest rodziną. Metapakiet, `@crossbind/extension-gdal`, zawiera przepis i metadane licencji, daje nazwę, pod którą importujesz pliki nagłówkowe, i to jego ma na liście Twoja konfiguracja; każdy pakiet platformy od niego zależy. Każde budowanie linkuje pakiet platformy swojego celu: `-p` instaluje pakiety innych platform, a budowanie dla platformy, której pakietu brakuje, zatrzymuje się i podaje jego nazwę.',
@@ -29,10 +29,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'Narzędzia wiersza poleceń projektu źródłowego jako polecenia npm uruchamiane w środowisku wasmtime.',
     Licenses: 'Licencje',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'Pole npm `license` biblioteki to jej licencja z projektu źródłowego, a każdy pakiet platformy zawiera jej tekst jako `LICENSE` (pakiet GDAL także licencje bibliotek, które wkompilowuje, w `dist/licenses/`). Pakiety nie zawierają pliku z informacjami o licencjach ani SBOM: zapisz je dla tego, co linkuje Twoje budowanie, poleceniem `crossbind licenses --notices --sbom`, które oznacza też licencje copyleft, takie jak LGPL bibliotek GEOS i libiconv ([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        'Twoja własna biblioteka może być dostarczana tak samo: zobacz [Publikowanie pakietów](/guide/publishing/).',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'Pole npm `license` biblioteki to jej licencja z projektu źródłowego, a każdy pakiet platformy zawiera jej tekst jako `LICENSE` (pakiet GDAL także licencje bibliotek, które wkompilowuje, w `dist/licenses/`). Pakiety nie zawierają pliku z informacjami o licencjach ani SBOM: zapisz je dla tego, co linkuje Twoje budowanie, poleceniem `crossbind licenses --notices --sbom`, które oznacza też licencje copyleft, takie jak LGPL bibliotek GEOS i libiconv ([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        'Twoja własna biblioteka może być dostarczana tak samo: zobacz [Publikowanie pakietów](/guide/publishing-a-library/).',
     'The catalog': 'Katalog',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[Katalog](/extensions/#libraries) wymienia każdą bibliotekę z jej wersją z projektu źródłowego i licencją. Strona każdej biblioteki zawiera polecenia instalacji dla każdej platformy oraz, jeśli istnieją, działające w przeglądarce aplikacje, opracowane przykłady i narzędzia wiersza poleceń.',
