@@ -1,7 +1,7 @@
 // The gdal demo apps (src/apps/gdal.jsx, src/apps/gdal/shared.jsx, src/apps/gdal/converter.jsx, src/apps/gdal/terrain.jsx, src/apps/gdal/polygons.jsx) in Korean, keyed by the English.
 export default {
     'GDAL is MIT; this module also links GEOS and libiconv, which are LGPL:':
-        'GDAL은 MIT이며, 이 모듈은 LGPL인 GEOS와 libiconv도 링크합니다:',
+        'GDAL은 MIT이며, 이 모듈은 LGPL인 GEOS와 libiconv도 링크합니다.',
     'GEOS source': 'GEOS 소스',
     'libiconv source': 'libiconv 소스',
     'Keep the source CRS': '원본 CRS 유지',

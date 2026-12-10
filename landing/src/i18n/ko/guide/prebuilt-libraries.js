@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Korean, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Korean, keyed by its English.
 export default {
     'Prebuilt libraries': '미리 빌드된 라이브러리',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': '추가와 가져오기',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add`는 프로젝트가 빌드하는 플랫폼(`-p`로 다른 플랫폼을 지정하지 않으면 웹, Android, iOS)용 패키지와 함께 라이브러리를 설치하고 `extensions`에 나열합니다. 빌드는 가져온 헤더 파일의 바인딩만 컴파일하고 미리 빌드된 라이브러리를 링크합니다.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        '`@crossbind/extension-gdal/` 뒤의 경로는 라이브러리의 include 폴더를 기준으로 합니다. `@crossbind/extension-gdal/gdal.h`는 GDAL 자체의 `gdal.h`입니다. 가져오는 것만 바인딩됩니다. [라이브러리 헤더 파일이 바인딩하는 것](/guide/bindings/#imports)을 참고하세요.',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        '`@crossbind/extension-gdal/` 뒤의 경로는 라이브러리의 include 폴더를 기준으로 합니다. `@crossbind/extension-gdal/gdal.h`는 GDAL 자체의 `gdal.h`입니다. 가져오는 것만 바인딩됩니다. [라이브러리 헤더 파일이 바인딩하는 것](/guide/cpp/#imports)을 참고하세요.',
     'Meta package and platform variants': '메타 패키지와 플랫폼 변형',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         '각 라이브러리는 하나의 패밀리입니다. 메타 패키지 `@crossbind/extension-gdal`은 레시피와 라이선스 메타데이터를 담고, 헤더 파일을 가져올 때 쓰는 이름을 제공하며, 설정에 나열하는 것도 이 패키지입니다. 각 플랫폼 패키지는 이 패키지에 의존합니다. 각 빌드는 타깃의 플랫폼 패키지를 링크합니다. `-p`는 다른 플랫폼의 패키지를 설치하고, 패키지가 없는 플랫폼의 빌드는 그 이름을 알리며 멈춥니다.',
@@ -28,10 +28,10 @@ export default {
     'Prebuilt Node-API addons: Node.js with nothing to build.': '미리 빌드된 Node-API 애드온: 빌드할 것 없는 Node.js.',
     'The upstream command-line tools, as npm commands that run on wasmtime.': 'wasmtime에서 실행되는 npm 명령 형태의 업스트림 명령줄 도구.',
     Licenses: '라이선스',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        '라이브러리의 npm `license` 필드는 그 업스트림 라이선스이며, 각 플랫폼 패키지는 그 라이선스 텍스트를 `LICENSE`로 포함합니다(GDAL은 함께 컴파일되는 라이브러리의 라이선스도 `dist/licenses/`에 포함합니다). 패키지에는 고지 파일이나 SBOM이 없습니다. 빌드가 링크하는 것에 대해서는 `crossbind licenses --notices --sbom`으로 작성하세요. 이 명령은 GEOS와 libiconv의 LGPL 같은 카피레프트 라이선스도 표시합니다([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        '내 라이브러리도 같은 방식으로 배포할 수 있습니다. [패키지 게시](/guide/publishing/)를 참고하세요.',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        '라이브러리의 npm `license` 필드는 그 업스트림 라이선스이며, 각 플랫폼 패키지는 그 라이선스 텍스트를 `LICENSE`로 포함합니다(GDAL은 함께 컴파일되는 라이브러리의 라이선스도 `dist/licenses/`에 포함합니다). 패키지에는 고지 파일이나 SBOM이 없습니다. 빌드가 링크하는 것에 대해서는 `crossbind licenses --notices --sbom`으로 작성하세요. 이 명령은 GEOS와 libiconv의 LGPL 같은 카피레프트 라이선스도 표시합니다([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        '내 라이브러리도 같은 방식으로 배포할 수 있습니다. [패키지 게시](/guide/publishing-a-library/)를 참고하세요.',
     'The catalog': '카탈로그',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[카탈로그](/extensions/#libraries)에는 모든 라이브러리가 업스트림 버전 및 라이선스와 함께 나와 있습니다. 각 라이브러리 페이지에는 모든 플랫폼용 설치 명령이 있고, 해당하는 경우 브라우저에서 실행되는 라이브 앱, 실습 예시, 명령줄 도구가 있습니다.',

@@ -15,8 +15,8 @@ export default {
     '`shell.openExternal` on macOS, Linux, Windows and iOS; the others on the desktop alone.':
         '`shell.openExternal`은 macOS, Linux, Windows, iOS에서, 나머지는 데스크톱에서만 쓸 수 있습니다.',
     'Replace or leave out': '대체하거나 빼기',
-    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "`shell` 역할을 맡습니다. `replaces: 'shell'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['shell']` 설정으로 이 확장을 뺄 수 있습니다. 방법은 [가이드](/guide/extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions)에 있습니다.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has each function.':
-        '각 함수는 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)에 있습니다.',
+    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "`shell` 역할을 맡습니다. `replaces: 'shell'` 선언이 있는 확장이 이 역할을 가져가고, `crossbind.config.js`의 `without: ['shell']` 설정으로 이 확장을 뺄 수 있습니다. 방법은 [가이드](/guide/using-extensions/#replace)에, 대체 확장이 응답해야 하는 것은 [레퍼런스](/reference/extension-api/host/#the-host-s-own-extensions)에 있습니다.",
+    '[The reference](/reference/js/app/#the-app-s-functions) has each function.':
+        '각 함수는 [레퍼런스](/reference/js/app/#the-app-s-functions)에 있습니다.',
 };

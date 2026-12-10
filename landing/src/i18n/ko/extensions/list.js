@@ -31,7 +31,7 @@ export default {
     'Tells a desktop page when the system sleeps and wakes': '시스템이 잠자기 상태가 되거나 깨어날 때 데스크톱 페이지에 알립니다',
     "Android's Back, which a page takes while it shows what Back closes":
         'Android의 뒤로 버튼. 페이지는 뒤로 버튼이 닫을 것을 보여 주는 동안 이 버튼을 가져갑니다',
-    'Links and launches': '링크와 실행',
+    'Links, files and shortcuts': '링크, 파일, 바로 가기',
     'URL schemes and, on a phone, the https links of your sites': 'URL 스킴, 그리고 휴대폰에서는 내 사이트의 https 링크',
     'The files the system opens the app with': '시스템이 앱을 열 때 넘기는 파일',
     'Keeps a desktop app to one instance, handing later launches to the one running':
@@ -58,7 +58,7 @@ export default {
         'crates.io의 크레이트로, 프로젝트의 Rust 코드가 사용하며 cargo: 접두사로 가져옵니다',
     Languages: '언어',
     'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
-        'crossbind가 SWIG로 JavaScript에 노출하는 C와 C++ 헤더 파일과, 라이브러리가 자기 헤더 파일에 주는 설정',
+        'crossbind가 SWIG로 JavaScript에 바인딩하는 C와 C++ 헤더 파일과, 라이브러리가 자기 헤더 파일에 주는 설정',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
         'crossbind가 JavaScript에 바인딩하는 Rust: .rs 파일, cargo가 선언하는 크레이트, cargo: 가져오기, cargo 패키지',
     Integrations: '통합',
@@ -78,8 +78,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'React Native 앱과 Expo 앱을 위한 것. 네이티브 모듈, 빌드, 그리고 Expo 설정의 "plugins": ["crossbind"]',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        '이 중 무엇이든 대체하거나, 빼거나, 직접 작성할 수 있습니다. 방법은 [가이드](/guide/extensions/)에 있습니다. 여기 있는 것을 포함해 모든 확장에는 npm 키워드 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)이 붙어 있으며, crossbind는 다른 사람이 게시한 확장을 검토하지 않습니다.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        '이 중 무엇이든 대체하거나, 빼거나, 직접 작성할 수 있습니다. 방법은 [가이드](/guide/using-extensions/)에 있습니다. 여기 있는 것을 포함해 모든 확장에는 npm 키워드 [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension)이 붙어 있으며, crossbind는 다른 사람이 게시한 확장을 검토하지 않습니다.',
     Shipping: '배포',
     Tools: '도구',
     Other: '기타',

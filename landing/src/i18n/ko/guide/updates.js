@@ -52,6 +52,6 @@ export default {
     'What the build checks': '빌드가 확인하는 것',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`url`이 https(localhost에서는 http)이고 매니페스트를 가리키며, 공개 키가 유효하고, `package.json`의 버전이 semver이며, 개인 키가 공개 키의 짝이어야 `crossbind app build`가 컴파일을 시작합니다.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        '이 모든 일은 [updater](/extensions/updater/) 확장이 합니다. 데스크톱 앱은 설정이 이 확장을 나열한 경우에만 이 확장을 갖습니다. 전체 레퍼런스: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        '이 모든 일은 [updater](/extensions/updater/) 확장이 합니다. 데스크톱 앱은 설정이 이 확장을 나열한 경우에만 이 확장을 갖습니다. 전체 레퍼런스: [업데이트](/reference/app/updates/).',
 };

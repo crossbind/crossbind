@@ -5,7 +5,6 @@ export default {
         '네이티브 실행 파일, WASI 명령, 미리 빌드된 명령줄 도구, 그리고 내 빌드에서 쓰는 라이브러리 아카이브.',
     "For programs with no JavaScript host, crossbind links your `main()` and the libraries it uses into a native executable for macOS, Linux and Windows, or a WASI command for wasmtime. You can also run the command-line tools of {count} libraries straight from npm, or link the libraries' archives into a build of your own.":
         'JavaScript 호스트가 없는 프로그램을 위해 crossbind는 `main()`과 그것이 쓰는 라이브러리를 macOS, Linux, Windows용 네이티브 실행 파일이나 wasmtime용 WASI 명령으로 링크합니다. 라이브러리 {count}개의 명령줄 도구를 npm에서 바로 실행하거나, 라이브러리의 아카이브를 내 빌드에 링크할 수도 있습니다.',
-    'Native executables': '네이티브 실행 파일',
     '`-e native` links the `main(int, char**)` in `src/native` into an executable. A library joins through its desktop packages, which `crossbind add -p` installs for the platforms you build:':
         '`-e native`는 `src/native`의 `main(int, char**)`을 실행 파일로 링크합니다. 라이브러리는 데스크톱 패키지를 통해 들어오며, 이 패키지는 `crossbind add -p`가 빌드하는 플랫폼용으로 설치합니다.',
     'Writes `dist/<name>.linux-<arch>`. Runs on glibc 2.28 or later and needs only libc, libm, libdl, libpthread and libgcc_s.':
@@ -31,6 +30,8 @@ export default {
         '`-p wasi -e wasi`는 같은 종류의 프로그램을 JavaScript 없는 `wasm32-wasip3` 명령으로 빌드합니다. wasmtime 47 이상처럼 Wasm 3.0 예외를 지원하는 WASI 0.3 런타임에서 실행됩니다. 라이브러리는 `-wasi` 패키지에서 링크되며, 이 패키지는 `crossbind add -p wasi`가 설치합니다. `-wasm` 패키지는 여기서 링크되지 않습니다.',
     "The command and its dependencies' `data/` folder land in `paths.output`. The program sees only the folders you preopen with `--dir` and the variables you pass with `--env`; sockets work once granted with `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`. [PROJ's page](/extensions/proj/#wasi-program) has the whole program, and every library page ends with one like it.":
         '명령과 의존성의 `data/` 폴더는 `paths.output`에 들어갑니다. 프로그램은 `--dir`로 미리 연 폴더와 `--env`로 넘긴 변수만 볼 수 있습니다. 소켓은 `-S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y`로 허용하면 동작합니다. 전체 프로그램은 [PROJ 페이지](/extensions/proj/#wasi-program)에 있고, 모든 라이브러리 페이지 끝에 비슷한 프로그램이 있습니다.',
+    "curl's `-wasi` package speaks the protocols of the other platforms over `wasi:sockets`, with TLS from OpenSSL's and no CA path built in: pass `CURLOPT_CAINFO`. OpenSSL's package ships one, `ssl/certs/cacert.pem`.":
+        'curl의 `-wasi` 패키지는 `wasi:sockets`를 통해 다른 플랫폼과 같은 프로토콜을 사용하며, TLS는 OpenSSL 패키지의 것을 쓰고 기본 CA 경로는 없습니다. `CURLOPT_CAINFO`를 넘기세요. OpenSSL 패키지에 `ssl/certs/cacert.pem`이 포함되어 있습니다.',
     'The build runs in the `web` Docker image, which ships the wasi-sdk. To build on the host instead, point crossbind at a wasi-sdk 34 or newer with the `wasm32-wasip3` sysroot:':
         '빌드는 wasi-sdk가 들어 있는 `web` Docker 이미지에서 실행됩니다. 대신 호스트에서 빌드하려면 crossbind가 `wasm32-wasip3` sysroot가 있는 wasi-sdk 34 이상을 가리키게 하세요.',
     'Single-threaded: the WASI threads ABI is still in flux.': '싱글 스레드만 지원: WASI 스레드 ABI가 아직 확정되지 않았습니다.',
@@ -43,16 +44,25 @@ export default {
     "Each tool installs as `<tool>-wasi`, so it never shadows a native one. It sees only the current folder, so paths must be inside it. The data a package needs (such as GDAL's and PROJ's data and OpenSSL's CA bundle) and network access come set up. To run a tool without installing it: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.":
         '각 도구는 `<tool>-wasi`로 설치되므로 네이티브 도구를 가리지 않습니다. 도구는 현재 폴더만 볼 수 있으므로 경로가 그 안에 있어야 합니다. 패키지에 필요한 데이터(GDAL과 PROJ의 데이터, OpenSSL의 CA 번들 등)와 네트워크 접근은 미리 설정되어 있습니다. 설치하지 않고 도구를 실행하려면: `npx -p @crossbind/extension-gdal-standalone-wasi{suffix} gdal-wasi --version`.',
     Library: '라이브러리',
-    Package: '패키지',
     Commands: '명령',
-    '[{name}]({href})': '[{name}]({href})',
-    '{count} commands': '명령 {count}개',
     "A package's npm `license` field covers everything linked into it, and the package ships the license texts, an SBOM and a provenance record of its build.":
         '패키지의 npm `license` 필드는 패키지에 링크된 모든 것을 다루며, 패키지에는 라이선스 텍스트, SBOM, 빌드의 출처 증명 기록이 들어 있습니다.',
+    'Your own command on npm': 'npm에 올리는 내 명령',
+    "A `main()` of your own becomes an npm command as the libraries' tools do: name it in the config's `bin` map and give the package an output of its own.":
+        '라이브러리의 도구처럼 직접 작성한 `main()`도 npm 명령이 됩니다. 설정의 `bin` 맵에 이름을 지정하고 패키지에 별도의 출력 위치를 지정하세요.',
+    'Install crossbind as a dependency, beside the libraries the config imports, since the command runs with them. `crossbind build -p wasi -e wasi -b release` then also writes `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` with its `crossbind-bin.json`, and `bin/wordfreq-wasi.mjs`, which runs the command through `crossbind/wasi-run` as the `-standalone-wasi` packages do: it mounts the working folder and the data of the libraries the config depends on. Whoever installs the package needs wasmtime 47 or newer on `PATH`:':
+        '명령이 설정에서 가져오는 라이브러리와 함께 실행되므로, crossbind를 그 라이브러리와 함께 의존성으로 설치하세요. 그러면 `crossbind build -p wasi -e wasi -b release`가 `dist/prebuilt/wasi-wasm32-st-release/bin/wordfreq` 파일과 그 `crossbind-bin.json`, 그리고 `bin/wordfreq-wasi.mjs`도 작성합니다. 이 파일은 `-standalone-wasi` 패키지처럼 `crossbind/wasi-run`을 통해 명령을 실행하며, 작업 폴더와 설정이 의존하는 라이브러리의 데이터를 마운트합니다. 패키지를 설치하는 사람은 `PATH`에 wasmtime 47 이상이 있어야 합니다.',
+    "The map names one command, of `kind: 'binary'`, and it becomes `<tool>-wasi`.":
+        "맵은 `kind: 'binary'`인 명령 하나를 지정하며, 그 명령은 `<tool>-wasi`가 됩니다.",
+    "Beside the command the build writes the `sbom.cdx.json` and `THIRD-PARTY-LICENSES.md` of what it links, the libraries and the wasi-sdk runtime. Your `LICENSE` and `package.json`'s `license` stay yours.":
+        '빌드는 명령 옆에 링크한 것, 즉 라이브러리와 wasi-sdk 런타임의 `sbom.cdx.json`과 `THIRD-PARTY-LICENSES.md`를 작성합니다. 내 `LICENSE`와 `package.json`의 `license`는 그대로 내 것입니다.',
+    "The build stops, naming the line to add, when `paths.output` is the build folder or when `package.json`'s `bin` lacks the command; it never edits `package.json`.":
+        '`paths.output`이 빌드 폴더이거나 `package.json`의 `bin`에 명령이 없으면, 빌드는 추가할 줄을 알려 주며 멈춥니다. 빌드는 `package.json`을 절대 수정하지 않습니다.',
+    "`files` names `dist/prebuilt/*/bin/*`: the folder's own pattern, `dist/prebuilt/*/bin/`, packs none of its files.":
+        '`files`에는 `dist/prebuilt/*/bin/*` 패턴을 지정하세요. 폴더 자체의 패턴인 `dist/prebuilt/*/bin/` 패턴으로는 그 안의 파일이 하나도 패키징되지 않습니다.',
     'Prebuilt archives in your own build': '내 빌드에서 쓰는 미리 빌드된 아카이브',
     'Each desktop package, `@crossbind/extension-<name>-<platform>` for `darwin`, `linux`, `linuxmusl` and `win32`, ships one install tree per architecture that a C or C++ build of your own can link:':
         '`darwin`, `linux`, `linuxmusl`, `win32`용 각 데스크톱 패키지 `@crossbind/extension-<name>-<platform>`에는 내 C 또는 C++ 빌드가 링크할 수 있는 설치 트리가 아키텍처마다 하나씩 들어 있습니다.',
-    Platform: '플랫폼',
     'Built with': '빌드 도구',
     'Runs on': '실행 환경',
     'clang 19 and a static libc++ 19, against Debian 10 packages': 'clang 19와 정적 libc++ 19, Debian 10 패키지 기준',
@@ -71,4 +81,9 @@ export default {
         '**데이터 위치를 지정해야 합니다.** `GDAL_DATA`와 `PROJ_DATA`를 각 패키지의 `share/gdal`과 `share/proj` 디렉터리로 설정하세요. 아카이브에 컴파일된 경로는 아카이브를 빌드한 컴퓨터의 경로입니다.',
     '[examples/native-executable]({repo}/tree/main/examples/native-executable) is a complete program, a `main()` with a library linked in for every desktop platform, and `{create} -- my-tool Native Executable` scaffolds it.':
         '[examples/native-executable]({repo}/tree/main/examples/native-executable)은 모든 데스크톱 플랫폼용으로 라이브러리를 링크한 `main()`을 담은 완성된 프로그램이며, `{create} -- my-tool Native Executable`로 스캐폴딩할 수 있습니다.',
+    '[{name}]({href})': '[{name}]({href})',
+    '{count} commands': '명령 {count}개',
+    'Native executables': '네이티브 실행 파일',
+    Package: '패키지',
+    Platform: '플랫폼',
 };

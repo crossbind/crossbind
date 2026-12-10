@@ -16,8 +16,8 @@ export default {
         'macOS, Linux, Windows. Linux 앱은 `tar-gz`가 만든 것으로, Windows 앱은 `nsis`가 만든 것으로 스스로 업데이트합니다. iOS나 Android 앱은 스토어를 통해, MSIX 패키지로 설치한 Windows 앱은 Windows를 통해 업데이트되므로 그곳에서는 `updater.check()`가 거부됩니다.',
     "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
         'Microsoft Store와 Mac App Store처럼 빌드가 앱 자체 업데이트를 받지 않는 스토어는 게시하는 빌드에서 업데이터를 뺍니다. GitHub Releases는 업데이터의 url을 읽어, 앱이 최신 릴리스에서 업데이트되지 않을 경우 경고합니다.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
-        '매니페스트와 그 위치는 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates)에 있습니다.',
+    '[The reference](/reference/app/updates/) has the manifest and where to put it.':
+        '매니페스트와 그 위치는 [레퍼런스](/reference/app/updates/)에 있습니다.',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
         '업데이트를 확인하는 Ed25519와 SHA-512를 제공하는 Monocypher 4.0.3(BSD-2-Clause 또는 CC0-1.0)을 `native/monocypher/`에 담고 있습니다. 출처는 그 README에 있습니다.',
 };

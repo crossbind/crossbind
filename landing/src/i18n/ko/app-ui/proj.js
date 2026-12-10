@@ -3,7 +3,7 @@ export default {
     'one every {step}': '{step}마다 하나',
     'every {lat} of latitude and {lon} of longitude': '위도 {lat}, 경도 {lon} 간격',
     '{scale} everywhere': '모든 곳에서 {scale}',
-    'Runs PROJ {version}, which is MIT-licensed:': 'MIT 라이선스인 PROJ {version} 버전을 실행합니다:',
+    'Runs PROJ {version}, which is MIT-licensed:': 'MIT 라이선스인 PROJ {version} 버전을 실행합니다.',
     'Goode homolosine, interrupted': '구드 호몰로사인, 단열',
     'Web Mercator, the web map default': 'Web Mercator, 웹 지도의 기본값',
     'Orthographic, a globe': '정사 도법, 지구본',

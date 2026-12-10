@@ -1,4 +1,4 @@
-// The guide's "Data files" page (src/guide/pages/assets.js) in Korean, keyed by its English.
+// The guide's "Data files" page (src/guide/pages/data-files.js) in Korean, keyed by its English.
 export default {
     'Data files': '데이터 파일',
     'Ship the data files a native library needs, and point it at them on every platform.':
@@ -6,8 +6,8 @@ export default {
     'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `targetSpecs`, and they are copied to the right place on every platform, with matching environment variables.':
         '많은 C++ 라이브러리에는 데이터 파일이 필요합니다. PROJ에는 좌표 데이터베이스, GDAL에는 형식 테이블, OpenSSL에는 CA 번들이 필요합니다. `targetSpecs`에 한 번 선언하면 모든 플랫폼에서 알맞은 곳에 복사되고, 그에 맞는 환경 변수도 설정됩니다.',
     'The shape': '형태',
-    'In a `targetSpecs` entry ([how entries match](/guide/configuration/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
-        '`targetSpecs` 항목([항목이 일치하는 방법](/guide/configuration/#target-specs))에서 `specs.data`는 파일을 복사하고, `specs.env`는 실행 중인 모듈에 환경 변수를 설정합니다.',
+    'In a `targetSpecs` entry ([how entries match](/reference/config/crossbind-config/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
+        '`targetSpecs` 항목([항목이 일치하는 방법](/reference/config/crossbind-config/#target-specs))에서 `specs.data`는 파일을 복사하고, `specs.env`는 실행 중인 모듈에 환경 변수를 설정합니다.',
     'How data paths resolve': '데이터 경로가 해석되는 방법',
     'In `data`, the **key** is where the files are in the build (`share/proj`), and the **value** is where they land on the target platform.':
         '`data`에서 **키**는 빌드에서 파일이 있는 곳(`share/proj`)이고, **값**은 대상 플랫폼에서 파일이 놓이는 곳입니다.',
@@ -20,8 +20,8 @@ export default {
     'Environment variables': '환경 변수',
     '`specs.env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder. A value can also be a function of `(state, target)` that returns a string, for a path known only at build time.':
         '`specs.env` 값은 `_CROSSBIND_DATA_PATH_`가 데이터 폴더로 바뀐 채 실행 중인 모듈에 전달됩니다. 빌드 시점에만 알 수 있는 경로라면 값을 문자열을 반환하는 `(state, target)` 함수로 지정할 수도 있습니다.',
-    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
-        '빌드 시점에 알 수 없는 값을 위해 `initNative()`도 `env`를 받습니다([Runtime API](/guide/runtime-api/#logging)).',
+    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/reference/js/init-native/#logging)).':
+        '빌드 시점에 알 수 없는 값을 위해 `initNative()`도 `env`를 받습니다([Runtime API](/reference/js/init-native/#logging)).',
     'Assets that come with a package': '패키지와 함께 오는 에셋',
     "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
         '미리 빌드된 패키지는 자체 데이터를 선언하므로, `@crossbind/extension-proj`를 설치하면 좌표 데이터베이스와 `PROJ_LIB` 설정이 함께 옵니다. `targetSpecs`는 내 데이터가 있거나 의존성의 데이터가 놓이는 곳을 바꿀 때만 작성하세요.',
@@ -38,6 +38,6 @@ export default {
     'environment variables for the build and the running module': '빌드와 실행 중인 모듈에 쓰는 환경 변수',
     'data files to ship, as described above': '위에서 설명한, 함께 배포할 데이터 파일',
     'drop a specific `.a` from the link line': '링크 줄에서 특정 `.a`를 빼기',
-    'More in [Configuration](/guide/configuration/#target-specs).':
-        '자세한 내용은 [설정](/guide/configuration/#target-specs)에 있습니다.',
+    'More in [Configuration](/reference/config/crossbind-config/#target-specs).':
+        '자세한 내용은 [설정](/reference/config/crossbind-config/#target-specs)에 있습니다.',
 };

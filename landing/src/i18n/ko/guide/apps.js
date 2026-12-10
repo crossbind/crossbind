@@ -1,6 +1,6 @@
 // The guide's "Apps" page (src/guide/pages/apps.js) in Korean, keyed by its English.
 export default {
-    Apps: '앱',
+    Overview: '개요',
     'Build a page and the C++ or Rust it imports into an app for macOS, Linux, Windows, iOS and Android, with no Node.js and no browser engine inside.':
         '페이지와 그 페이지가 가져오는 C++ 또는 Rust를 macOS, Linux, Windows, iOS, Android용 앱으로 빌드하세요. Node.js도 브라우저 엔진도 들어가지 않습니다.',
     "crossbind builds a page and the native code it imports into an app for macOS, Linux, Windows, iOS and Android. The page runs in the system webview; the C++ and Rust run natively in the app's own process, with no Node.js and no browser engine of its own.":
@@ -9,30 +9,33 @@ export default {
     'Start from the template:': '템플릿에서 시작하세요.',
     'Or, in an existing project, install the app host, list it as `app()` in `extensions` and set the runtime environment to `app`:':
         '또는 기존 프로젝트에 앱 호스트를 설치하고 `extensions`에 `app()`으로 나열한 뒤 실행 환경을 `app`으로 설정하세요.',
-    "The tool's config has [`crossbind()`](/guide/bundler-plugins/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
-        '도구의 설정에는 브라우저에서처럼 [`crossbind()`](/guide/bundler-plugins/)가 있고, `crossbind app`이 그 도구를 실행합니다. Vite, Rsbuild, Rspack, webpack, Next.js(정적 내보내기), Rollup, Rolldown입니다. 설정 파일에 나타나지 않는 esbuild나 Bun 스크립트는 `crossbind.config.js`의 `app({ build })`가 지정하는 대로 실행됩니다. C++ 코드는 `src/native`에 두고, 페이지는 웹 페이지처럼 그 헤더 파일을 가져옵니다.',
-    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threading/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
-        '브라우저 [워커](/guide/threading/)에서처럼 모든 호출, `new`, 프로퍼티 읽기가 Promise를 반환합니다. 객체는 페이지가 그 핸들을 가지고 있는 동안 앱의 프로세스에 살아 있으며, 오류는 `code` 같은 자체 필드를 유지합니다.',
+    "The tool's config has [`crossbind()`](/reference/extension-options/tools/), as for the browser, and `crossbind app` runs that tool: Vite, Rsbuild, Rspack, webpack, Next.js (its static export), Rollup or Rolldown. An esbuild or Bun script, which no config file shows, runs as `app({ build })` in `crossbind.config.js` names it. C++ goes in `src/native`, and the page imports its headers as a web page does:":
+        '도구의 설정에는 브라우저에서처럼 [`crossbind()`](/reference/extension-options/tools/)가 있고, `crossbind app`이 그 도구를 실행합니다. Vite, Rsbuild, Rspack, webpack, Next.js(정적 내보내기), Rollup, Rolldown입니다. 설정 파일에 나타나지 않는 esbuild나 Bun 스크립트는 `crossbind.config.js`의 `app({ build })`가 지정하는 대로 실행됩니다. C++ 코드는 `src/native`에 두고, 페이지는 웹 페이지처럼 그 헤더 파일을 가져옵니다.',
+    "Every call, `new` and property read returns a promise, as in a browser [worker](/guide/threads/). An object lives in the app's process while the page holds its handle, and an error keeps its own fields, such as `code`.":
+        '브라우저 [워커](/guide/threads/)에서처럼 모든 호출, `new`, 프로퍼티 읽기가 Promise를 반환합니다. 객체는 페이지가 그 핸들을 가지고 있는 동안 앱의 프로세스에 살아 있으며, 오류는 `code` 같은 자체 필드를 유지합니다.',
     'Develop and build': '개발과 빌드',
     "Opens this machine's app on the tool's dev server, or on crossbind's own for Rollup, Rolldown and an `app({ build })` command, which have none. Editing the page reloads it; editing native code rebuilds the app and opens it again. The page's console shows in the terminal.":
         '이 컴퓨터용 앱을 도구의 개발 서버에서, 또는 개발 서버가 없는 Rollup, Rolldown, `app({ build })` 명령이라면 crossbind 자체 개발 서버에서 엽니다. 페이지를 편집하면 새로 고치고, 네이티브 코드를 편집하면 앱을 다시 빌드하고 다시 엽니다. 페이지의 콘솔은 터미널에 표시됩니다.',
-    'Writes the app and what installs it: `dist/<name>.app` and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
-        '앱과 그 설치 파일을 작성합니다. macOS에서는 `dist/<name>.app`과 그 `.dmg`, Linux에서는 폴더와 그 `.tar.gz` 및 `.deb`입니다.',
+    'Writes the app and what installs it: `dist/<name>.app`, signed ad hoc or with a [Developer ID](/reference/app/installers/#signing-a-macos-app), and its `.dmg` on macOS; a folder, its `.tar.gz` and its `.deb` on Linux.':
+        '앱과 그 설치 파일을 작성합니다. macOS에서는 애드혹으로 또는 [Developer ID](/reference/app/installers/#signing-a-macos-app)로 서명한 `dist/<name>.app`과 그 `.dmg`, Linux에서는 폴더와 그 `.tar.gz`, `.deb`입니다.',
     'The Linux app for x64 and arm64, from a Mac too.': 'x64와 arm64용 Linux 앱. Mac에서도 빌드할 수 있습니다.',
     'The Windows app for x64 and arm64, each with its `.zip` and `-setup.exe`, from a Mac or Linux too.':
         'x64와 arm64용 Windows 앱. 각각 `.zip`과 `-setup.exe`가 있으며, Mac이나 Linux에서도 빌드할 수 있습니다.',
-    'Opens the app in the iOS Simulator on the dev server.': '개발 서버에 연결해 iOS 시뮬레이터에서 앱을 엽니다.',
-    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). The phone reaches the dev server through its cable.":
-        '앱의 팀으로 Xcode가 서명해 연결된 iPhone이나 iPad에서 앱을 엽니다(무료 Personal Team도 됩니다). 휴대폰은 케이블을 통해 개발 서버에 연결됩니다.',
+    'Opens the app in the iOS Simulator on the dev server: the one booted, else an iPhone of the newest iOS.':
+        '앱을 개발 서버에 연결해 iOS 시뮬레이터에서 엽니다. 부팅된 시뮬레이터가 있으면 그것을, 없으면 최신 iOS의 iPhone을 씁니다.',
+    "Opens the app on the connected iPhone or iPad, signed by Xcode for the app's team (a free Personal Team works). With several connected, `--device <name>` picks one by its name or UDID. The phone reaches the dev server through its cable, or over the local network when it is paired that way.":
+        '앱의 팀으로 Xcode가 서명해 연결된 iPhone이나 iPad에서 앱을 엽니다(무료 Personal Team도 됩니다). 여러 대가 연결되어 있으면 `--device <name>` 옵션으로 이름이나 UDID로 하나를 고릅니다. 기기는 케이블로, 또는 로컬 네트워크로 페어링되어 있으면 네트워크를 통해 개발 서버에 연결됩니다.',
     "Writes the app's Xcode project, `dist/<name>-ios/`.": '앱의 Xcode 프로젝트 `dist/<name>-ios/`를 작성합니다.',
-    'Installs the app on the attached Android device or emulator and opens it on the dev server.':
-        '연결된 Android 기기나 에뮬레이터에 앱을 설치하고 개발 서버에 연결해 엽니다.',
-    "Writes the app's Gradle project and its release `.apk`, and an `.aab` with an upload key.":
-        '앱의 Gradle 프로젝트와 릴리스 `.apk`를 작성하고, 업로드 키가 있으면 `.aab`도 작성합니다.',
+    'Installs the app on the attached Android device or emulator and opens it on the dev server. crossbind starts no emulator: start one, or connect a phone with USB debugging on; with several attached, set `ANDROID_SERIAL`. On an Apple silicon Mac its amd64 build image runs emulated, so the app takes a while to reopen after an edit to native code.':
+        '연결된 Android 기기나 에뮬레이터에 앱을 설치하고 개발 서버로 엽니다. crossbind는 에뮬레이터를 시작하지 않습니다. 에뮬레이터를 시작하거나 USB 디버깅을 켠 휴대폰을 연결하세요. 여러 대가 연결되어 있으면 `ANDROID_SERIAL`을 설정하세요. Apple 실리콘 Mac에서는 amd64 빌드 이미지가 에뮬레이션으로 실행되므로, 네이티브 코드를 수정한 뒤 앱이 다시 열리기까지 시간이 걸립니다.',
+    "Writes the app's Gradle project and its release `.apk`, for arm64-v8a and x86_64, and an `.aab` with an upload key.":
+        'arm64-v8a와 x86_64용으로 앱의 Gradle 프로젝트와 릴리스 `.apk`를 작성하고, 업로드 키가 있으면 `.aab`도 작성합니다.',
     "The template has an npm script for each: `npm run dev`, `npm run build:windows`, `npm run dev:android` and so on. macOS apps build with Xcode's command line tools, iOS apps with Xcode. Linux, Windows and Android apps build in crossbind's Docker images on this machine, under the default runner or `RUNNER=DOCKER_EXEC`; a [remote](/guide/remote-builds/) or local runner cannot build them.":
         '템플릿에는 각각을 위한 npm 스크립트가 있습니다: `npm run dev`, `npm run build:windows`, `npm run dev:android` 등. macOS 앱은 Xcode 명령줄 도구로, iOS 앱은 Xcode로 빌드합니다. Linux, Windows, Android 앱은 기본 러너나 `RUNNER=DOCKER_EXEC`에서 이 컴퓨터의 crossbind Docker 이미지로 빌드합니다. [원격](/guide/remote-builds/) 러너나 로컬 러너로는 빌드할 수 없습니다.',
-    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code.":
-        '한 프로젝트가 웹 페이지가 될 수도 있습니다. `crossbind.config.js`에서 `target.runtimeEnv`를 빼고 각 의존성의 WebAssembly 빌드를 나열하세요. 그러면 `crossbind app build`는 앱을, `vite build` 같은 도구 자체의 빌드는 웹 페이지를 만듭니다. `process.env.CROSSBIND_APP_PLATFORM`으로 둘을 구분합니다. 웹에서는 정의되지 않으므로 웹 빌드에는 앱의 코드가 빠집니다.',
+    "An Android app reaches the device through this machine's `adb`, which crossbind does not install: `brew install --cask android-platform-tools` on macOS, `sudo apt install adb` on Debian and Ubuntu, or Android Studio's. An app the device already has under another key, such as the one Google Play installed, cannot be updated: crossbind names the `adb uninstall` that removes it, with its data, and leaves running it to you.":
+        'Android 앱은 이 컴퓨터의 `adb`를 통해 기기에 닿습니다. crossbind는 이를 설치하지 않으므로 macOS에서는 `brew install --cask android-platform-tools`, Debian과 Ubuntu에서는 `sudo apt install adb`로 설치하거나 Android Studio의 것을 쓰세요. Google Play가 설치한 앱처럼 기기에 이미 다른 키로 설치된 앱은 업데이트할 수 없습니다. crossbind는 그 앱을 데이터와 함께 제거하는 `adb uninstall` 명령을 알려 주고, 실행은 사용자에게 맡깁니다.',
+    "One project can also be a web page. Leave `target.runtimeEnv` out of `crossbind.config.js` and list a WebAssembly build of each dependency: `crossbind app build` then makes the app and the tool's own build, as `vite build`, the web page. `process.env.CROSSBIND_APP_PLATFORM` tells them apart: it is undefined on the web, so the web build leaves out the apps' code. `crossbind/app` still resolves there, so code the two share bundles, but its calls reject and `device` throws. The native code compiles without `CROSSBIND_APP`, and cannot include `<crossbind/app.h>`.":
+        '한 프로젝트가 웹 페이지가 될 수도 있습니다. `crossbind.config.js`에서 `target.runtimeEnv`를 빼고 각 의존성의 WebAssembly 빌드를 나열하세요. 그러면 `crossbind app build`는 앱을, `vite build` 같은 도구 자체의 빌드는 웹 페이지를 만듭니다. `process.env.CROSSBIND_APP_PLATFORM`으로 둘을 구분합니다. 웹에서는 정의되지 않으므로 웹 빌드에는 앱의 코드가 빠집니다. 웹에서도 `crossbind/app`은 해석되므로 둘이 공유하는 코드는 번들되지만, 그 호출은 거부되고 `device`는 예외를 던집니다. 네이티브 코드는 `CROSSBIND_APP` 없이 컴파일되며 `<crossbind/app.h>`를 포함할 수 없습니다.',
     'What the app does for the page': '앱이 페이지를 위해 하는 일',
     "The page imports the app's own functions from `crossbind/app`, and the app's C++ reaches them by name with `invoke()` from `<crossbind/extension.h>`:":
         '페이지는 `crossbind/app`에서 앱 자체의 함수를 가져오고, 앱의 C++는 `<crossbind/extension.h>`의 `invoke()`로 이름을 통해 그 함수에 닿습니다.',
@@ -47,16 +50,13 @@ export default {
     '**Links and one instance:** `app({ urlSchemes })` opens the app from its own links, and `instance({ single: true })` hands a second launch to the app that runs.':
         '**링크와 단일 인스턴스:** `app({ urlSchemes })`는 앱 자체의 링크로 앱을 열고, `instance({ single: true })`는 두 번째 실행을 이미 실행 중인 앱에 넘깁니다.',
     "**Devices:** the camera, the microphone and the location reach the page through the web's own APIs, once `app({ permissions })` gives the reason for each.":
-        '**기기:** `app({ permissions })`가 각각의 사유를 밝히면 카메라, 마이크, 위치가 웹 자체의 API를 통해 페이지에 전달됩니다.',
-    'The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) lists which platform has which.':
-        '어느 플랫폼에 무엇이 있는지는 [레퍼런스](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions)에 나와 있습니다.',
-    Extensions: '확장',
+        '**장치:** `app({ permissions })`가 각각의 사유를 밝히면 카메라, 마이크, 위치가 웹 자체의 API를 통해 페이지에 전달됩니다.',
+    'The [reference](/reference/js/app/#the-app-s-functions) lists which platform has which.':
+        '어느 플랫폼에 무엇이 있는지는 [레퍼런스](/reference/js/app/#the-app-s-functions)에 나와 있습니다.',
     "An extension is a package that gives the page more of the app's functions. `crossbind add <package>` installs one and lists it in `crossbind.config.js`; the app's host builds its native code in.":
         '확장은 페이지에 앱의 함수를 더 제공하는 패키지입니다. `crossbind add <package>`가 확장을 설치하고 `crossbind.config.js`에 나열하며, 앱의 호스트가 그 네이티브 코드를 함께 빌드합니다.',
-    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
-        '[{name}](https://www.npmjs.com/package/{name}): {summary}',
-    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
-        '모든 확장에는 crossbind 자체 확장을 포함해 npm 키워드 [crossbind-extension]({search})이 붙어 있으며, 다른 사람이 게시한 확장은 crossbind가 검토하지 않았습니다. `{create} -- my-extension Extension`으로 직접 확장을 시작할 수 있습니다. 확장을 쓰고 작성하는 방법은 [확장](/guide/extensions/)에, crossbind 자체 확장은 [카탈로그]({catalog})에 나와 있습니다.',
+    "Every extension carries the npm keyword [crossbind-extension]({search}), crossbind's own as well, and crossbind has not reviewed the ones others publish. `{create} -- my-extension Extension` starts one of your own. [Extensions](/guide/using-extensions/) shows how to use and write one, and [the catalog]({catalog}) lists crossbind's own.":
+        '모든 확장에는 crossbind 자체 확장을 포함해 npm 키워드 [crossbind-extension]({search})이 붙어 있으며, 다른 사람이 게시한 확장은 crossbind가 검토하지 않았습니다. `{create} -- my-extension Extension`으로 직접 확장을 시작할 수 있습니다. 확장을 쓰고 작성하는 방법은 [확장](/guide/using-extensions/)에, crossbind 자체 확장은 [카탈로그]({catalog})에 나와 있습니다.',
     Configuration: '설정',
     'The options of `app()` in `crossbind.config.js` describe the app. Every one is optional:':
         '`crossbind.config.js`의 `app()` 옵션이 앱을 기술합니다. 모든 옵션은 선택 사항입니다.',
@@ -71,9 +71,9 @@ export default {
         'macOS와 Linux 메뉴가 앱을 나열하는 카테고리와 About 패널에 표시되는 줄.',
     'The schemes whose links open the app.': '링크가 앱을 여는 스킴.',
     'The reason the app gives for the camera, the microphone and the location.': '앱이 카메라, 마이크, 위치에 대해 밝히는 사유.',
+    'The Apple team that signs an iOS app.': 'iOS 앱에 서명하는 Apple 팀.',
     "An extension's options go in its call in `extensions`: `instance({ single: true })` keeps a desktop app to one instance, `shell({ openPath: ['data', 'picked'] })` says where the page's `shell.openPath` may open files, and `updater({ url, publicKey })` where a desktop app finds its updates.":
         "확장의 옵션은 `extensions` 안의 호출에 씁니다. `instance({ single: true })`는 데스크톱 앱을 인스턴스 하나로 유지하고, `shell({ openPath: ['data', 'picked'] })`는 페이지의 `shell.openPath`가 파일을 열 수 있는 곳을, `updater({ url, publicKey })`는 데스크톱 앱이 업데이트를 찾는 곳을 지정합니다.",
-    'The Apple team that signs an iOS app.': 'iOS 앱에 서명하는 Apple 팀.',
     Distribute: '배포',
     "`crossbind app build` writes what installs a desktop app beside it, and `crossbind app upload <store>` builds the app and sends it to a store's testers: `app-store` to App Store Connect and TestFlight, `google-play` to a Google Play testing track, and `github` a desktop app's installers and update to a draft GitHub release; `crossbind app release <store>` then puts it out to everyone. `crossbind add @crossbind/extension-<store>` adds a store to the app. Each has its page:":
         '`crossbind app build`는 데스크톱 앱을 설치하는 파일을 앱 옆에 쓰고, `crossbind app upload <store>`는 앱을 빌드해 스토어의 테스터에게 보냅니다. `app-store`는 App Store Connect와 TestFlight로, `google-play`는 Google Play 테스트 트랙으로, `github`는 데스크톱 앱의 설치 프로그램과 업데이트를 GitHub Release 초안으로 보냅니다. 그다음 `crossbind app release <store>`가 모두에게 출시합니다. `crossbind add @crossbind/extension-<store>`로 앱에 스토어를 추가합니다. 각 스토어에는 페이지가 있습니다.',
@@ -85,19 +85,24 @@ export default {
         '[App Store](/guide/app-store/), [Google Play](/guide/google-play/), [GitHub Releases](/guide/github-releases/): 컴퓨터나 CI에서 각각 명령 하나.',
     '[winget and Microsoft Store](/guide/winget-microsoft-store/): both take the Windows setup from a GitHub release.':
         '[winget과 Microsoft Store](/guide/winget-microsoft-store/): 둘 다 GitHub 릴리스에서 Windows 설치 프로그램을 가져갑니다.',
-    "Each store is a publisher that an [extension](/guide/extensions/) adds; an extension of yours with the same name replaces crossbind's.":
-        '각 스토어는 [확장](/guide/extensions/)이 추가하는 게시자이며, 같은 이름의 내 확장이 crossbind의 것을 대체합니다.',
+    "Each store is a publisher that an [extension](/guide/using-extensions/) adds; an extension of yours with the same name replaces crossbind's.":
+        '각 스토어는 [확장](/guide/using-extensions/)이 추가하는 게시자이며, 같은 이름의 내 확장이 crossbind의 것을 대체합니다.',
     Size: '크기',
     "No browser engine ships inside, so an app stays small: see [the sample app's sizes](/guide/performance/#size).":
         '브라우저 엔진이 들어가지 않으므로 앱은 작게 유지됩니다. [샘플 앱의 크기](/guide/performance/#size)를 참고하세요.',
     Limits: '제한',
-    '**Vite** for the page.': '페이지에는 **Vite**.',
+    "**A page from a build tool:** Vite, Rsbuild, Rspack, webpack, Next.js's static export, Rollup, Rolldown, esbuild or Bun. The app carries its page and runs no server, so a page rendered at each request, as Next.js's dynamic routes, cannot be it: make it client-rendered, with its data from an API. To show a deployed site as it is, add `@crossbind/extension-page-navigation`, list the site's origin in `pageNavigation({ load })` and open it with `location.href`; it reaches none of the app's functions, and a store may turn down an app that only shows a website ([Security](/reference/app/security/)).":
+        '**빌드 도구로 만든 페이지:** Vite, Rsbuild, Rspack, webpack, Next.js의 정적 내보내기, Rollup, Rolldown, esbuild, Bun. 앱은 페이지를 포함하고 서버를 실행하지 않으므로, Next.js의 동적 라우트처럼 요청마다 렌더링되는 페이지는 쓸 수 없습니다. 데이터를 API에서 가져오는 클라이언트 렌더링 페이지로 만드세요. 배포된 사이트를 그대로 보여 주려면 `@crossbind/extension-page-navigation`을 추가하고, `pageNavigation({ load })`에 사이트의 출처를 나열한 뒤 `location.href`로 여세요. 그 사이트는 앱의 함수에 전혀 닿지 않으며, 웹사이트만 보여 주는 앱은 스토어에서 거절될 수 있습니다([보안](/reference/app/security/)).',
     '**macOS 11, iOS 15.1 and Android 13** or later: iOS on arm64 alone, Android on arm64-v8a and x86_64 with Android System WebView 116 or later.':
         '**macOS 11, iOS 15.1, Android 13** 이상. iOS는 arm64만, Android는 arm64-v8a와 x86_64에서 Android System WebView 116 이상이 필요합니다.',
     '**Linux** needs a glibc system with WebKitGTK 4.1, release 2.40 or later. **Windows** needs the WebView2 Runtime, which Windows 11 includes.':
         '**Linux**에는 WebKitGTK 4.1(릴리스 2.40 이상)이 있는 glibc 시스템이 필요합니다. **Windows**에는 WebView2 Runtime이 필요하며, Windows 11에는 포함되어 있습니다.',
-    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits) lists what is still unchecked on each platform.':
-        '**아직 모든 곳에서 확인된 것은 아닙니다:** 실제 Developer ID로 서명하고 공증하기, 클라우드 키 서비스로 Windows 서명하기, Windows 컴퓨터에서 빌드하기, 그리고 Linux와 Windows의 여러 데스크톱 기능. 플랫폼별로 아직 확인되지 않은 것은 [레퍼런스](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#limits)에 나와 있습니다.',
-    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).':
-        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app)이 템플릿입니다. 페이지, C++, 미리 빌드된 라이브러리와 모든 플랫폼용 스크립트가 있습니다. 전체 레퍼런스: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md).',
+    '**Not everything is checked everywhere yet:** signing with a real Developer ID and notarizing, Windows signing with a cloud key service, building on a Windows machine, and several desktop functions on Linux and Windows. The [reference](/reference/app/limits/) lists what is still unchecked on each platform.':
+        '**아직 모든 곳에서 확인된 것은 아닙니다:** 실제 Developer ID로 서명하고 공증하기, 클라우드 키 서비스로 Windows 서명하기, Windows 컴퓨터에서 빌드하기, 그리고 Linux와 Windows의 여러 데스크톱 기능. 플랫폼별로 아직 확인되지 않은 것은 [레퍼런스](/reference/app/limits/)에 나와 있습니다.',
+    '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app) is the template: a page, C++ and a prebuilt library, with a script for every platform. Full reference: [Identity and window](/reference/app/window/) and the pages after it.':
+        '[examples/desktop-app](https://github.com/crossbind/crossbind/tree/main/examples/desktop-app)이 템플릿입니다. 페이지, C++, 미리 빌드된 라이브러리와 모든 플랫폼용 스크립트가 있습니다. 전체 레퍼런스: [식별 정보와 창](/reference/app/window/)과 그 뒤의 페이지.',
+    Apps: '앱',
+    Extensions: '확장',
+    '[{name}](https://www.npmjs.com/package/{name}): {summary}':
+        '[{name}](https://www.npmjs.com/package/{name}): {summary}',
 };

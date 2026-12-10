@@ -80,7 +80,7 @@ developer terms, and Microsoft's terminology (Microsoft Terminology Collection, 
 - An extension's or a package's one-line summary stays a noun phrase, as its English is.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`). Hangul has no case: an English label in
   capitals is plain Korean, and a Latin word inside it is upper-cased with it.
-- A link to a guide page names the page as its Korean title does: [스레드와 워커](/guide/threading/).
+- A link to a guide page names the page as its Korean title does: [스레드와 워커](/guide/threads/).
 - Place names in sample data are the Korean names, as the National Institute of Korean Language writes them: 베이징,
   도쿄, 뭄바이, 이스탄불.
 - Privacy, Terms and License are translated for information: each says 이 번역은 참고용이며 법적 효력은 영어 원문에
@@ -100,45 +100,65 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 
 | English | Korean |
 |---|---|
+| About panel (macOS) | About 패널 |
+| accelerator (a menu item's) | 바로 가기 키 |
+| activity (Android's) | 액티비티 |
 | addon (Node-API) | 애드온: Node-API 애드온 |
+| advisory (a security one) | 보안 권고 |
 | agent (coding) | 코딩 에이전트, 에이전트 |
 | amplification (XML entities) | 증폭: 증폭 한도 |
 | app | 앱; app platform: 앱 플랫폼; app store: 앱 스토어 |
+| app delegate | 앱 델리게이트 |
+| App Review, App Review Information | 앱 심사, 앱 심사 정보 |
 | App Review, Data safety, required reason API (the stores' own names) | as written: 「Data safety」 CSV |
 | Apple's user identifier (Sign in with Apple) | Apple이 발급한 사용자 식별자 |
 | area of use (a CRS's) | 사용 영역 |
+| artifact (a build's) | 결과물 |
 | as is (a license's) | 「있는 그대로」: 「본 소프트웨어는 '있는 그대로' 제공되며」 |
 | asset (a page's, a bundle's) | 에셋 (ko.vite.dev); a GitHub release's assets are 자산, as GitHub writes them |
+| asset catalog | 에셋 카탈로그 |
+| associated function (Rust's) | 연관 함수 |
 | attack names (billion laughs, quadratic blowup) | as written: 「billion laughs 공격」 |
 | attribute (Rust; a GIS feature's; XML) | 속성; 속성(attribute) on first use for Rust |
 | Back (Android's) | 뒤로 버튼: 「Android의 뒤로 버튼」; a page takes it: 가로채다, and lets it go: 놓아주다 |
+| balloon (a Windows notification) | 풍선 |
 | band (a raster's) | 밴드 |
+| base class | 기반 클래스 |
 | bind, bound (a C++ or Rust name) | JavaScript에 바인딩하다: 「public 멤버는 JavaScript에 바인딩됩니다」 |
 | binding | 바인딩: 「생성된 바인딩」 |
 | blob | 블롭 |
+| bound (a trait bound) | 바운드 |
+| breaking change | 호환성이 깨지는 변경 |
 | bridge (generated) | 브리지: 생성된 브리지 |
 | budget (an error budget) | 허용 오차 |
 | buffer (memory) | 버퍼; in a title, 메모리: 「포인터와 메모리」 |
 | build (verb) | 빌드하다 |
 | build (noun) | 빌드; what it writes: 빌드 결과물 |
+| build dependency, development dependency | 빌드 의존성, 개발 의존성 |
 | build minutes (crossbind cloud's) | 빌드 시간 |
 | bundle (a bundler's output), bundle id (Apple) | 번들, 번들 ID |
 | bundler | 번들러 (ko.react.dev) |
 | cache | 캐시 |
 | callback | 콜백 |
+| caret (a version requirement) | 캐럿 |
 | Changelog | 변경 로그 |
 | certificate, certificate signing request (CSR) | 인증서, 인증서 서명 요청(CSR) |
 | check (one `crossbind doctor` runs); it passes | 검사; 통과: 「통과하면」 (VS Code, GitHub Docs) |
 | checksum | 체크섬 |
 | chroma subsampling | 크로마 서브샘플링 |
+| cleartext (http) | 암호화되지 않은 http |
 | client component (React) | 클라이언트 컴포넌트 |
+| common name (a certificate's) | 일반 이름 |
 | compile (noun), compiler | 컴파일, 컴파일러 |
 | component | 컴포넌트 (ko.react.dev) |
+| composition | 컴포지션 |
 | config (a tool's) | 설정: 「도구의 설정」 |
 | conformal, equal-area (projections) | 정각, 정적: 정각 도법, 정적 도법 |
+| conformance | 적합성 |
 | console | 콘솔 |
 | constructor | 생성자 |
 | container | 컨테이너 |
+| context menu | 상황에 맞는 메뉴 |
 | contour lines | 등고선 |
 | contract (an extension's) | 계약: 「확장 계약은 7입니다」 |
 | copyright notice, permission notice | 저작권 표시, 허가 표시 |
@@ -146,9 +166,11 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | crash, crash report | 충돌, 충돌 보고서, as Apple and Microsoft write them |
 | crate | 크레이트 |
 | data files (assets) | 데이터 파일 |
+| Data safety (Google Play's) | 데이터 보안 |
 | datum, ellipsoid (a CRS's) | 측지 기준계, 타원체 |
 | debug build, release build, dev build | 디버그 빌드, 릴리스 빌드, 개발 빌드 |
 | debug symbols; stripped | 디버그 기호 (Play Console: 네이티브 디버그 기호); 기호를 제거한 |
+| declarer (of a package or crate) | 선언자 |
 | decompress | 압축을 풀다: 「압축하고 압축을 풉니다」 |
 | dependency | 의존성 (ko.react.dev) |
 | designated requirement (code signing) | 지정 요구 사항; (designated requirement) on first use |
@@ -156,14 +178,20 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | dev server | 개발 서버 |
 | Developer Mode (iOS) | 개발자 모드, as Apple writes it |
 | device page (crossbind cloud's) | 기기 페이지 |
+| devices (camera, microphone, location) | 장치; the phone or computer itself: 기기 |
+| diamond (inheritance) | 다이아몬드 상속 |
 | digest (a hash function's output) | 다이제스트; the function by its name: 다이제스트 알고리즘 |
 | dictionary (compression) | 사전 |
+| discriminant | 판별값 |
 | Docs | 문서 |
+| draft release | 릴리스 초안 |
 | edge (where code runs) | 에지: 「서버와 에지」 |
 | effect (React) | Effect, as ko.react.dev writes it |
 | element (XML) | 요소 |
 | encoding (text), code page | 인코딩, 코드 페이지 |
+| entitlement | 인타이틀먼트 |
 | entity (XML) | 엔티티: 외부 엔티티, 매개변수 엔티티 |
+| entry (an extension's) | 진입점 |
 | enum | 열거형: 「`GEOSBufCapStyles` 열거형」 |
 | escape hatch | 탈출구 (ko.react.dev): 「SWIG의 탈출구 페이지」 |
 | Example, Examples (the page) | 예시 (ko.react.dev; never 예제) |
@@ -173,44 +201,61 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | exit code | 종료 코드 (VS Code) |
 | export compliance (App Store Connect) | 수출 규정 준수 |
 | extension | 확장, as VS Code and Microsoft's terminology name them (ko.react.dev's 확장 프로그램 is a browser's add-on) |
+| extension point (Apple's) | 확장 지점 |
+| extras (an intent's) | 엑스트라 |
+| facade | 퍼사드 |
 | fail closed | 실패하면 차단하다 |
 | feature (a GIS vector record) | 피처 |
+| fingerprint | 핑거프린트 |
 | flag (compiler) | 플래그: 컴파일러 플래그 |
+| flat binding ABI | 평면 바인딩 ABI |
 | fluent (a method that returns `*this`) | 메서드 체이닝: 「메서드 체이닝용 `*this`」 |
 | frame (zstd) | 프레임 |
 | framework | 프레임워크 |
 | free (a license's: "free under the MIT license") | 무료이자 자유로운, both, as the MIT license grants both: 「MIT 라이선스에 따라 무료로 자유롭게 사용할 수 있습니다」; beside "open source", 무료 alone: 「무료 오픈 소스」 |
 | free (a price: a Free plan, a free Personal Team) | 무료 |
 | free (memory) | 해제하다 |
+| free function | 자유 함수 |
 | full trust (a Windows app's) | 완전 신뢰: 「완전 신뢰 앱」 |
 | function | 함수 |
+| function-like macro | 함수형 매크로 |
 | garbage collector | 가비지 컬렉터 |
 | geodesic, rhumb line | 측지선, 항정선 |
 | geospatial | 지리 공간, spaced as a compound term is: 「지리 공간 데이터」 |
+| glue (code) | 글루 코드 |
 | glue code | 글루 코드 |
 | graticule | 경위선망 |
 | ground control point (GeoTIFF) | 지상 기준점 |
 | Guide | 가이드 |
 | handle (a native object's) | 핸들 |
 | handler (a parser's callback) | 핸들러: 시작 핸들러 |
+| Handoff, Restart Manager | stay in English |
 | handshake (TLS) | 핸드셰이크 |
 | hash | 해시 |
 | header (a file format's: JPEG, gzip, a blob's) | 헤더: 「JPEG 헤더」 |
 | header (C, C++) | 헤더 파일 |
 | header (HTTP) | 헤더: COOP/COEP 헤더 |
 | heap (memory) | 힙; the stack is 스택 |
+| helpers (a module's) | 도우미 함수 |
 | hillshade | 음영 기복 |
+| holder (of a role) | 맡은 확장: 「`page-downloads`를 맡은 확장」 |
 | hook | 훅; a React Hook stays Hook, as ko.react.dev writes it |
 | idempotent | 멱등 |
+| identity (an app's) | 식별 정보 |
 | image (a container's) | 이미지: 툴체인 이미지 |
 | host (the app's native side) | 호스트 |
 | host (a server that serves the site) | 서버 |
 | host (a URL's part) | 호스트 |
 | hot reload | 핫 리로드 |
 | import (verb) | 가져오다; the statement is `import` |
+| inspect element | 요소 검사 |
 | installer | 설치 프로그램 |
 | issue (GitHub) | 이슈: 「이슈를 생성합니다」 |
+| job (a CI workflow's) | 작업 |
 | keychain | 키체인 |
+| keystore | 키 저장소 |
+| known issues | 알려진 문제 |
+| launch screen | 실행 화면 |
 | layer (GIS) | 레이어 |
 | legacy provider (OpenSSL) | legacy 프로바이더, as OpenSSL names it |
 | lesson (the tutorial's) | 단계: 「crossbind 자습서 {number}단계」 |
@@ -219,9 +264,13 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | link (native code), linker | 링크, 링커 |
 | listing (a store's) | 스토어 등록정보, as Google Play Console names it |
 | loader (JavaScript) | 로더: JavaScript 로더 |
+| lock file | 잠금 파일 |
 | log (what a program writes) | 로그; a log callback: 로그 콜백 |
 | machine (where a developer works) | 컴퓨터: 「Docker가 있는 모든 컴퓨터」 |
 | macro | 매크로 |
+| menu bar | 메뉴 막대 |
+| menus of macOS: App, Edit, View, Window | 앱, 편집, 보기, 윈도우 |
+| message box | 메시지 상자 |
 | metadata | 메타데이터 |
 | mount | 마운트 (ko.react.dev) |
 | multithreaded, single-threaded | 멀티스레드, 싱글 스레드 |
@@ -236,30 +285,39 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | output (a run's) | 출력 |
 | overlay (GEOS: intersection, union, difference) | 오버레이 |
 | overload | 오버로드 |
+| override layer | 계층: 「계층 1」 |
+| override point | 재정의 지점 |
 | overview (a raster's) | 오버뷰 |
 | package | 패키지 |
 | page thread | 페이지 스레드 |
 | parameter | 매개변수 (ko.react.dev) |
 | parse, parser | 파싱하다, 파서 |
+| peer dependency | 피어 의존성 |
 | plain Rust | 일반 Rust |
 | playground | 플레이그라운드, the page's name too, as Microsoft's terminology and TypeScript's Korean site name one; its address stays /ko/playground/ |
 | playbook (docs/playbooks) | playbook |
 | plugin | 플러그인 (ko.react.dev) |
 | pointer | 포인터; a Git LFS pointer file: Git LFS 포인터 파일 |
 | port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): 라이브러리, "crossbind 라이브러리" where it must be told from another's. The guide page "Prebuilt libraries" is 미리 빌드된 라이브러리. |
+| port (a library's port to another language) | 포트: 「zlib의 JavaScript 포트인 pako」 |
 | post-quantum | 양자 내성 |
-| prebuilt | 미리 빌드된; as a label: 미리 빌드됨 |
+| prebuilt | 미리 빌드된; a package's prebuilt, a noun: 미리 빌드된 버전; as a label: 미리 빌드됨 |
+| predicate | 조건식 |
 | predictor (compression) | 예측기; (predictor) on first use |
 | prerelease | 프리릴리스 |
 | preview (an app's, crossbind cloud's) | 미리 보기 |
+| principal class | 주 클래스 |
 | private key, public key | 개인 키, 공개 키 |
+| procedural macro | 절차적 매크로 |
 | production | 프로덕션: 프로덕션 환경 |
+| production track, testing track | 프로덕션 트랙, 테스트 트랙 |
 | progressive, baseline (JPEG) | 프로그레시브, 베이스라인 |
 | projection, projected CRS | 투영, 투영 좌표계 |
 | promise | Promise |
 | prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in 해 줘: 「{url}의 안내를 읽고 이 프로젝트에 crossbind를 추가해 줘.」; the word itself: 프롬프트 |
 | property | 프로퍼티 (ko.react.dev) |
 | provenance (npm) | 출처 증명 |
+| provider (an identity's) | 공급자 |
 | publish (to an app store) | 게시하다: 「앱 스토어에 게시합니다」; npm too |
 | public (a package's headers or API) | 공개: 「공개 헤더」; public and private stay as C++ keywords for members |
 | quick actions (an app's) | 빠른 동작 |
@@ -270,12 +328,18 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | release notes | 릴리스 노트 |
 | release train | 릴리스 트레인 |
 | relief, shaded relief | 기복, 음영 기복 |
+| remote (Conan's) | 원격 저장소 |
 | render | 렌더링하다 (ko.react.dev) |
 | repository | 저장소 |
 | reproject, reprojection | 재투영 |
+| resolver | 리졸버 |
+| revision (a recipe's) | 리비전 |
+| revocation | 폐기 |
+| right click | 마우스 오른쪽 버튼 클릭; short: 오른쪽 클릭 |
 | roaming folder (Windows) | 로밍 폴더 |
 | rollout, staged rollout | 출시, 단계적 출시, as Google Play Console names them |
 | round trip (to the worker) | 왕복 |
+| route (an extension's) | 라우트 |
 | runner | 러너 |
 | runtime (where code runs: a browser, Node.js) | 실행 환경 |
 | runtime (the layer, run time) | 런타임 |
@@ -283,13 +347,19 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | sample (the playground's) | 샘플; the Samples menu reads 샘플 |
 | sandbox | 샌드박스; App Sandbox as Apple names it |
 | SBOM | SBOM |
+| scene (UIKit's) | 씬 |
+| scope (a token's) | 범위 |
 | secret (CI) | 시크릿 |
 | second (a run's time) | 초: 「1.2초」 |
+| secure context | 보안 컨텍스트 |
 | self-signed | 자체 서명 |
+| served origin | 제공되는 출처 |
 | service account | 서비스 계정 |
-| ship | 출시하다; files a package carries: 포함하다 |
+| ship | 배포하다; files a package carries: 포함하다 |
 | sign in, sign out | 로그인, 로그아웃 |
 | sign-in (a way to sign in: GitHub, Apple) | 로그인 방법 |
+| signing identity | 서명 ID |
+| silent push | 사일런트 푸시 |
 | skill | 스킬 |
 | slice (Rust) | 슬라이스 |
 | sliver (a thin gap or overlap) | 슬리버; (가늘고 긴 틈이나 겹침) on first use |
@@ -298,13 +368,19 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | spatial index, spatial filter | 공간 인덱스, 공간 필터 |
 | specifier (an import's) | 모듈 지정자 (MDN) |
 | stack (memory) | 스택 |
+| staged rollout | 단계적 출시 |
 | static export (Next.js) | 정적 내보내기 |
+| status tray (Linux) | 시스템 트레이 |
+| store (Conan's package store) | 패키지 저장소 |
+| store listing | 스토어 등록정보 |
 | stream (data) | 스트림 |
 | streaming compile (wasm) | 스트리밍 컴파일 |
 | string | 문자열 |
 | struct (C, C++) | 구조체: 「C 구조체」; a class is 클래스 |
+| structured cloning | 구조화된 복제 |
 | sublicense | 재라이선스 |
-| submission (a store's) | 심사 제출 |
+| submission (a store's) | 제출 |
+| suspend (JSPI) | 일시 중단 |
 | symbol (a linker's) | 심벌 |
 | tarball | tarball |
 | target | 타깃 |
@@ -324,13 +400,16 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | Try it (the tutorial's) | 해 보기: 「플레이그라운드에서 해 보기」 |
 | Turkish (the language) | 튀르키예어, as the National Institute of Korean Language writes Türkiye |
 | Tutorial | 자습서 (ko.react.dev, Microsoft) |
+| typed array | 형식화 배열 |
 | umbrella package | 엄브렐라 패키지 |
 | union (C) | 공용체: 「`PJ_COORD` 공용체」 |
 | upload, upload key | 업로드, 업로드 키 |
 | updater | 업데이터 |
 | upstream | 업스트림 |
 | user | 사용자 (ko.react.dev; never 유저) |
+| user activity (Apple's) | 사용자 활동 |
 | variadic | 가변 인자 |
+| variadic function | 가변 인자 함수 |
 | variant (a library's) | 변형 |
 | viewshed | 가시권 |
 | warning; problem (what a check finds) | 경고; 문제 (VS Code) |
@@ -338,9 +417,12 @@ term ko.react.dev keeps in English stays English: Hook, Effect, props, Promise.
 | watch (files, a dev server's) | 감시하다 |
 | webview (the system's) | 웹뷰: 「시스템 웹뷰」 |
 | well-formed (XML) | 올바른 형식: 올바른 형식의 XML |
+| worker runtime, direct runtime | 워커 런타임, 직접 실행 런타임 |
 | worker, worker mode | 워커, 워커 모드; `useWorker` and Web Worker as written |
+| workflow (CI's) | 워크플로 |
 | workflow, job (GitHub Actions) | 워크플로, 작업 |
 | workspace (npm, pnpm) | 워크스페이스 |
+| zoom (a page's) | 확대/축소 |
 
 ## Release notes
 

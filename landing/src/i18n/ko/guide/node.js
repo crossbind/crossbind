@@ -8,14 +8,12 @@ export default {
     'Which one': '어느 쪽을 쓸까',
     WebAssembly: 'WebAssembly',
     'Node-API addon': 'Node-API 애드온',
-    Output: '출력',
     'one `.wasm` and a loader, for every OS and CPU': '모든 OS와 CPU용 `.wasm` 하나와 로더',
     'a `.node` file per platform, and a loader that picks one': '플랫폼별 `.node` 파일과 그중 하나를 고르는 로더',
     'Built on': '빌드 환경',
     'any machine with Docker': 'Docker가 있는 모든 컴퓨터',
     'Linux and Windows addons in Docker on any host, macOS addons on a Mac':
         'Linux와 Windows 애드온은 어떤 호스트에서든 Docker로, macOS 애드온은 Mac에서',
-    Files: '파일',
     '`m.FS` reads and writes the host disk': '`m.FS`가 호스트 디스크를 읽고 씁니다',
     'C++ uses the OS directly; there is no `m.FS`': 'C++가 OS를 직접 사용하며, `m.FS`는 없습니다',
     Threads: '스레드',
@@ -38,9 +36,23 @@ export default {
         '`crossbind build -e node`는 소스에서 이 import를 찾아 바인딩하고, 이를 제공하는 훅 `dist/node/wasm.register.mjs`를 작성합니다. 배포된 앱은 이 훅으로 시작하며 crossbind가 필요 없습니다.',
     'An import the build did not see, such as a specifier computed at run time, fails until you build again. `require()` of a header works too; read its names after `initNative()` resolves.':
         '실행 시점에 계산되는 모듈 지정자처럼 빌드가 보지 못한 import는 다시 빌드할 때까지 실패합니다. 헤더 파일을 `require()`해도 동작하며, `initNative()`가 이행된 후에 이름을 읽으세요.',
+    'The build reads `import`, `export … from`, `import()` and `require()` with a string literal, in your own `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` files, outside `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods` and dot folders. From there:':
+        '빌드는 `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods`, 점으로 시작하는 폴더를 제외한 직접 작성한 `.js`, `.mjs`, `.cjs`, `.ts`, `.mts`, `.cts` 파일에서 문자열 리터럴을 쓴 `import`, `export … from`, `import()`, `require()`를 읽습니다. 그 결과는 다음과 같습니다.',
+    'A name first imported since the last build, a constant or a function of a dependency, stops Node at the import with `does not provide an export named` until you build again.':
+        '마지막 빌드 이후 처음 가져온 이름(의존성의 상수나 함수)은 다시 빌드할 때까지 import에서 `does not provide an export named` 오류로 Node를 멈춥니다.',
+    'A `cargo:` or `conan:` import that the config does not declare fails the build.':
+        '설정에 선언되지 않은 `cargo:` 또는 `conan:` import는 빌드를 실패시킵니다.',
+    'A relative import needs its file on disk when the app runs, since Node checks that it exists; a package, `conan:` or `cargo:` import does not.':
+        '상대 경로 import는 Node가 파일이 있는지 확인하므로 앱이 실행될 때 디스크에 파일이 있어야 합니다. 패키지, `conan:`, `cargo:` import는 그렇지 않습니다.',
+    '`require()` takes the whole module, so the header binds every constant and function it has.':
+        '`require()`는 모듈 전체를 가져오므로, 헤더 파일의 모든 상수와 함수가 바인딩됩니다.',
+    'A build whose sources import nothing native writes no hooks, and removes those an earlier build wrote.':
+        '소스에서 네이티브를 하나도 가져오지 않는 빌드는 훅을 작성하지 않으며, 이전 빌드가 작성한 훅을 제거합니다.',
+    '`crossbind/node/dev` writes the build\'s output to stderr, and a build that fails stops the app with its error; a start with nothing changed costs a few tens of milliseconds. A running process cannot swap the binary it loaded: a native import added while the app runs takes a restart, which `--watch` does, and a dependency rebuilt in place takes a `crossbind build`. A command that starts Node itself takes the hooks as `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.':
+        '`crossbind/node/dev`는 빌드 출력을 stderr에 쓰며, 빌드가 실패하면 그 오류와 함께 앱을 멈춥니다. 바뀐 것이 없으면 시작에 수십 밀리초가 걸립니다. 실행 중인 프로세스는 불러온 바이너리를 바꿀 수 없습니다. 앱 실행 중에 추가한 네이티브 import는 다시 시작해야 하며(`--watch`가 해 줍니다), 그 자리에서 다시 빌드한 의존성은 `crossbind build`가 필요합니다. Node를 직접 시작하는 명령은 `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`로 훅을 받습니다.',
     'Files and threads': '파일과 스레드',
-    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup; `dist/node/wasm.mjs` covers the single-threaded build only.':
-        '`m.FS`는 호스트 파일 시스템입니다. C++는 `process.cwd()`를 기준으로 실제 경로를 열고, `/memfs/`는 메모리에 있습니다. 라이브러리가 읽는 데이터 파일은 `dist/data`에 들어가므로 로더와 함께 배포하세요. 멀티스레드 모듈은 `-r mt`로 빌드하면 Node가 설정 없이 실행합니다. `dist/node/wasm.mjs`는 싱글 스레드 빌드만 다룹니다.',
+    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.':
+        '`m.FS`는 호스트 파일 시스템입니다. C++는 `process.cwd()`를 기준으로 실제 경로를 열고, `/memfs/`는 메모리에 있습니다. 라이브러리가 읽는 데이터 파일은 `dist/data`에 들어가므로 로더와 함께 배포하세요. 멀티스레드 모듈은 `-r mt`로 빌드하면 Node가 설정 없이 실행하지만, 워커 스레드가 시작되는 동안 첫 `initNative()`가 더 오래 걸립니다. `dist/node/wasm.mjs`는 싱글 스레드 빌드만 다룹니다.',
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         '애드온은 Node 프로세스 안의 네이티브 코드입니다. 플랫폼과 아키텍처마다 `.node` 파일이 있고, CommonJS 로더가 알맞은 것을 고릅니다(Linux에서는 C 라이브러리로도 고릅니다).',
     Prebuilt: '미리 빌드된 애드온',
@@ -49,11 +61,10 @@ export default {
     'Your own addon': '내 애드온',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "앱에 자체 C++ 코드가 있으면 직접 빌드하세요. `crossbind` 옆에 Node-API 호스트를 설치하고, 설정에 `output: 'dist'`를 유지한 채 `-p host`로 이 컴퓨터의 플랫폼용으로 빌드하세요.",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
-        '이 명령은 아키텍처마다 애드온(`dist/my-app.darwin-arm64.node` 등), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름이 담긴 `dist/node/napi.mjs`, `dist/data`의 라이브러리 데이터 파일을 씁니다. 라이브러리에는 `@crossbind/extension-zlib-linux` 같은 데스크톱 패키지가 필요하며, 이는 `crossbind add -p`가 설치합니다. [미리 빌드된 라이브러리](/guide/libraries/)를 참고하세요.',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`; a debug build (`-b debug`) writes `my-app.native.debug.cjs` and `.debug.node` addons. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/prebuilt-libraries/).':
+        '이 명령은 아키텍처마다 애드온(`dist/my-app.darwin-arm64.node` 등), 로더 `dist/my-app.native.cjs`, 바인딩된 모든 이름이 담긴 `dist/node/napi.mjs`, `dist/data`의 라이브러리 데이터 파일을 씁니다. 디버그 빌드(`-b debug`)는 `my-app.native.debug.cjs`와 `.debug.node` 애드온을 씁니다. 라이브러리에는 `@crossbind/extension-zlib-linux` 같은 데스크톱 패키지가 필요하며, 이는 `crossbind add -p`가 설치합니다. [미리 빌드된 라이브러리](/guide/prebuilt-libraries/)를 참고하세요.',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'import 훅도 같은 방식으로 동작합니다. `@crossbind/core-embind-napi`가 설치되어 있으면 `crossbind/node/dev`가 wasm 대신 애드온을 빌드하고, 배포된 앱은 `--import ./dist/node/napi.register.mjs`로 시작합니다.',
-    Platform: '플랫폼',
     'Runs on': '실행 환경',
     "a Mac with Xcode's command line tools": 'Xcode 명령줄 도구가 있는 Mac',
     'macOS 11 or later': 'macOS 11 이상',
@@ -61,15 +72,31 @@ export default {
     'glibc 2.28 or later': 'glibc 2.28 이상',
     'musl 1.2.5 or later (Alpine 3.21 and newer)': 'musl 1.2.5 이상(Alpine 3.21 이상)',
     'Windows 10 or later': 'Windows 10 이상',
-    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker. To publish addons so npm installs only the one a machine needs, see [Publishing packages](/guide/publishing/#package-types).":
-        '`-p host`는 이 컴퓨터의 플랫폼을 고릅니다(Linux에서는 C 라이브러리에 따라 `linux` 또는 `linuxmusl`). `-p darwin,linux,linuxmusl,win32`는 네 플랫폼을 모두 arm64와 x64용으로 빌드합니다. Mac은 Docker 없이 자체 애드온을 빌드합니다. npm이 각 컴퓨터에 필요한 애드온만 설치하도록 게시하려면 [패키지 게시](/guide/publishing/#package-types)를 참고하세요.',
+    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.":
+        '`-p host`는 이 컴퓨터의 플랫폼을 고릅니다(Linux에서는 C 라이브러리에 따라 `linux` 또는 `linuxmusl`). `-p darwin,linux,linuxmusl,win32`는 네 플랫폼을 모두 arm64와 x64용으로 빌드합니다. Mac은 Docker 없이 자체 애드온을 빌드합니다.',
+    "A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system's. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform win32 --notices` lists them.":
+        'Linux나 Windows 애드온은 자체 C++ 런타임을 포함하고, macOS 애드온은 시스템의 런타임을 씁니다. Windows 애드온은 mingw-w64 런타임과 winpthreads의 일부도 포함하며, 이들의 라이선스는 배포할 때 라이선스 고지를 요구합니다. `crossbind licenses --platform win32 --notices`가 이를 나열합니다.',
+    "Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine's Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.":
+        '`.rs` 파일이나 `cargo:` 크레이트 같은 Rust는 Linux와 Windows용으로 Docker에서 빌드됩니다. macOS 애드온은 이 컴퓨터의 Rust와 아키텍처별 cargo 타깃으로 빌드합니다. arm64 Mac이라면 `rustup target add x86_64-apple-darwin`처럼 추가합니다.',
+    'Publish addons as packages': '애드온을 패키지로 게시하기',
+    'To publish a library so that npm installs only the addon a machine needs, split it as the `@crossbind/extension-<name>-standalone-napi` packages are:':
+        'npm이 각 컴퓨터에 필요한 애드온만 설치하도록 라이브러리를 게시하려면, `@crossbind/extension-<name>-standalone-napi` 패키지처럼 나누세요.',
+    'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config.js` binds what the package users install binds.':
+        '게시하는 플랫폼마다 `my-lib-linux-x64`처럼 `<package>-<platform>-<arch>` 이름의 패키지 하나를 둡니다. 이 패키지는 `os`, `cpu`, 그리고 Linux에서는 `libc`를 설정하고, `main`이 `dist`의 애드온을 가리키게 하며, `crossbind build -p linux -a x64 -e node -b release`로 직접 빌드합니다. 그 `crossbind.config.js`는 사용자가 설치하는 패키지가 바인딩하는 것을 바인딩합니다.',
+    'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.':
+        '사용자가 설치하는 패키지는 이 패키지들을 `optionalDependencies`에 나열합니다. 그 빌드(`crossbind build -p <platforms> -e node -b release`)는 애드온을 링크하지 않고, 로더, 타입이 포함된 `dist/node/napi.mjs`, 데이터를 작성합니다.',
+    "List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -e node --package`, with `--platform <platform>` for one platform, writes each package's `LICENSE`, `sbom.cdx.json` and `license` field.":
+        '게시하는 만큼 플랫폼을 나열하세요. 어느 플랫폼에도 해당하지 않는 컴퓨터에서는 `initNative()`가 패키지에 애드온이 있는 플랫폼을 알려 주며 거부됩니다. `crossbind licenses -e node --package`(플랫폼 하나는 `--platform <platform>` 추가)는 각 패키지의 `LICENSE`, `sbom.cdx.json`, `license` 필드를 작성합니다.',
     Limits: '제한',
     '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.':
         '**프로세스당 Node 환경 하나.** 애드온은 `worker_threads` 워커에서 다시 불러올 수 없으며, 그곳에서 `initNative()`는 오류와 함께 거부됩니다.',
-    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them.':
-        '**Linux 애드온은 빌드할 때 쓴 C 라이브러리에서만 불러올 수 있습니다.** 앱이 Alpine에서 실행될 수 있다면 `linux`와 `linuxmusl`을 모두 배포하세요. 로더가 둘 중에서 고릅니다.',
+    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them, while a glibc addon loaded by hand under musl crashes the process.':
+        '**Linux 애드온은 빌드할 때 쓴 C 라이브러리에서만 불러올 수 있습니다.** 앱이 Alpine에서 실행될 수 있다면 `linux`와 `linuxmusl`을 모두 배포하세요. 로더가 둘 중에서 고르며, musl에서 glibc 애드온을 직접 불러오면 프로세스가 충돌합니다.',
     '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.':
         '**브라우저 빌드는 Node에서 실행되지 않습니다.** `-e browser` 로더는 웹 전용으로 빌드되므로 `-e node`로 빌드하세요.',
     'Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.':
         '완성된 앱: {wasm}, {native}, {standalone}. 각각 템플릿으로도 쓸 수 있습니다. `{create} my-app Backend Node.js WebAssembly`에서 마지막 단어를 `Node-API`나 `Standalone`으로 바꾸세요.',
+    Output: '출력',
+    Files: '파일',
+    Platform: '플랫폼',
 };

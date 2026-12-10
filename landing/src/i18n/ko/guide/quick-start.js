@@ -32,15 +32,15 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         '그런 다음 설치하고 개발 서버를 시작한 뒤 [첫 호출](#first-call)로 건너뛰세요.',
     'An existing project': '기존 프로젝트',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        'crossbind를 설치하고 번들러 플러그인에 `crossbind()`를 추가하세요. 여기서는 Vite를 예로 듭니다. Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun, Next.js는 [번들러 플러그인](/guide/bundler-plugins/)에, Metro는 [React Native](/guide/react-native/#metro)에 있습니다.',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        'crossbind를 설치하고 번들러 플러그인에 `crossbind()`를 추가하세요. 여기서는 Vite를 예로 듭니다. Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun, Next.js는 [번들러 플러그인](/reference/extension-options/tools/)에, Metro는 [React Native](/guide/react-native/#metro)에 있습니다.',
     'Versions on this page': '이 페이지의 버전',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         '여기 나오는 설치 명령은 npm `{tag}` 태그를 따릅니다. 이 페이지를 빌드한 시점에는 `{brand}@{release}`([변경 로그]({changelog}))와 `create-crossbind@{creator}`였습니다. 나중에 같은 버전으로 설정하려면 버전을 고정하세요.',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()`는 프로젝트 루트에서 `crossbind.config.js`를 읽습니다. 최소 설정은 `paths.config`를 지정하며, 다른 모든 경로는 이 경로를 기준으로 해석됩니다.',
-    'Everything else it takes: [Configuration](/guide/configuration/).':
-        '그 밖에 지정할 수 있는 모든 것: [설정](/guide/configuration/).',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        '그 밖에 지정할 수 있는 모든 것: [설정](/reference/config/crossbind-config/).',
     'Your first call': '첫 호출',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'C++ 코드는 `src/native`에 둡니다. 클래스를 헤더 파일에 선언하세요. 바인더는 헤더 파일만 읽습니다.',
@@ -55,12 +55,12 @@ export default {
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         '다른 플랫폼용으로 빌드하나요? 플랫폼마다 페이지가 있습니다. [Node.js](/guide/node/), [에지](/guide/edge/), [Electron](/guide/electron/), [앱](/guide/apps/), [React Native](/guide/react-native/), [실행 파일](/guide/executables/).',
     'Where to next': '다음 단계',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/): 바인딩되는 것과 C++ 및 JavaScript 타입.',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[미리 빌드된 라이브러리](/guide/libraries/): 직접 컴파일하는 대신 미리 빌드된 라이브러리 사용하기.',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[파일](/guide/filesystem/): 브라우저, Node.js, 에지에서 파일이 있는 곳.',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/): 바인딩되는 것과 C++ 및 JavaScript 타입.',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[미리 빌드된 라이브러리](/guide/prebuilt-libraries/): 직접 컴파일하는 대신 미리 빌드된 라이브러리 사용하기.',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[파일](/guide/files/): 브라우저, Node.js, 에지에서 파일이 있는 곳.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[문제 해결](/guide/troubleshooting/): 첫 빌드가 실패할 때.',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

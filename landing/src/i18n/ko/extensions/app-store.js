@@ -19,6 +19,6 @@ export default {
     Platforms: '플랫폼',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Xcode가 있는 Mac에서 빌드하는 iOS 앱, 그리고 macOS에서 빌드하고 업로드하는 macOS 앱.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        '빌드 전에 필요한 것과 빠진 것을 묻는 방식은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect)에, App Sandbox가 바꾸는 것은 그 문서의 [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) 섹션에 있습니다.',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        '빌드 전에 필요한 것과 빠진 것을 묻는 방식은 [가이드](/guide/app-store/#needs)에, App Sandbox가 바꾸는 것은 그 문서의 [Mac App Store](/guide/app-store/#mac-app-store) 섹션에 있습니다.',
 };

@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Korean, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Korean, keyed by its English.
 export default {
     'How it works': '작동 방식',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,10 +37,11 @@ export default {
     iOS: 'iOS',
     'the host': '호스트',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS": '플랫폼 이미지 옆의 Rust 도구 이미지, iOS와 macOS에서는 호스트',
     'Docker; on a Mac, the cargo toolchain': 'Docker, Mac에서는 cargo 툴체인',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker는 프로젝트 폴더 위쪽을 보지 못합니다. 모노레포에서는 `paths.base`를 설정하세요([설정](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker는 프로젝트 폴더 위쪽을 보지 못합니다. 모노레포에서는 `paths.base`를 설정하세요([설정](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': '캐시와 재빌드',
     Path: '경로',
     'What it holds': '담고 있는 것',
@@ -69,6 +70,6 @@ export default {
         '패키지 작성: `crossbind.build.js` 훅. 소스 가져오기, 패치, 빌드 매개변수, 추가 라이브러리.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         '컴퓨터 전체: `~/.crossbind/config.json`(러너, Xcode 팀, 로컬 wasi-sdk).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        '첫 번째부터 세 번째 계층은 [설정](/guide/configuration/)에, 네 번째는 [패키지 게시](/guide/publishing/#build-hooks)에 있습니다. 모든 계층의 전체 내용: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        '첫 번째부터 세 번째 계층은 [설정](/reference/config/crossbind-config/)에, 네 번째는 [패키지 게시](/guide/publishing-a-library/#build-hooks)에 있습니다. 모든 계층의 전체 내용: [재정의 지점](/reference/config/overrides/).',
 };

@@ -1,6 +1,5 @@
 // The /agent/ page (src/pages/agent.js) in Korean, keyed by its English. Its code blocks, the prompt and AGENTS.md included, stay as written.
 export default {
-    'Agent setup': '에이전트 설정',
     'Set up a coding agent with one line, or install the crossbind skill yourself and verify it, or use the zero-install rule when a client cannot install skills.':
         '한 줄로 코딩 에이전트를 설정하거나, crossbind 스킬을 직접 설치하고 확인하거나, 스킬을 설치할 수 없는 클라이언트에서는 설치 없이 쓰는 규칙을 사용하세요.',
     "crossbind ships one portable skill for coding agents. It teaches the agent to check whether crossbind fits, inspect the project, pick the right integration or API reference, package native libraries and validate the build - using the agent's normal filesystem and terminal access.":
@@ -8,8 +7,7 @@ export default {
     'Install the skill': '스킬 설치',
     'Paste this line into the agent: it installs the skill, adds crossbind to the project and checks one call from JavaScript, following [these instructions](/agent/prompt.md).':
         '이 한 줄을 에이전트에 붙여 넣으세요. 스킬을 설치하고 프로젝트에 crossbind를 추가한 다음, [이 안내](/agent/prompt.md)에 따라 JavaScript에서 호출 하나를 확인합니다.',
-    'Or install the skill yourself with the Skills CLI:':
-        '또는 Skills CLI로 스킬을 직접 설치하세요.',
+    'Or install the skill yourself with the Skills CLI:': '또는 Skills CLI로 스킬을 직접 설치하세요.',
     'Drop `--global` to install it into the current project only:': '현재 프로젝트에만 설치하려면 `--global`을 빼세요.',
     'The installation contains no background server, client-specific plugin, slash-command layer or tool protocol. The agent reads files, edits the project and runs ordinary package-manager and `crossbind` commands within its existing permissions.':
         '설치에는 백그라운드 서버, 클라이언트 전용 플러그인, 슬래시 명령 계층, 도구 프로토콜이 없습니다. 에이전트는 기존 권한 안에서 파일을 읽고, 프로젝트를 편집하고, 일반적인 패키지 관리자 명령과 `crossbind` 명령을 실행합니다.',
@@ -36,14 +34,24 @@ export default {
     'It mentions production COOP/COEP headers only if a browser multithread build is relevant.':
         '프로덕션의 COOP/COEP 헤더는 브라우저 멀티스레드 빌드와 관련이 있을 때만 언급합니다.',
     'No dependency, config or source file changes.': '의존성, 설정, 소스 파일은 바뀌지 않습니다.',
-    'The complete checklist, including routing questions for filesystem and Node-only cases, is in [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md).':
-        '파일 시스템과 Node 전용 사례를 위한 질문을 포함한 전체 체크리스트는 [verify-install.md](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/verify-install.md)에 있습니다.',
+    'Three questions, each in a new session, show that it reaches the right reference:':
+        '새 세션에서 하나씩 묻는 세 가지 질문으로 에이전트가 올바른 레퍼런스를 찾아가는지 확인할 수 있습니다.',
+    'You ask': '질문',
+    'It reaches': '찾아가는 곳',
+    'Add GDAL to my Vite application.': '내 Vite 앱에 GDAL을 추가해 줘.',
+    'The Vite integration and `@crossbind/extension-gdal`': 'Vite 통합과 `@crossbind/extension-gdal`',
+    'How does OPFS persistence work?': 'OPFS 영속성은 어떻게 동작해?',
+    'The files reference and `useWorker: true`': '파일 레퍼런스와 `useWorker: true`',
+    'I only need a Node native addon.': 'Node 네이티브 애드온만 있으면 돼.',
+    'crossbind weighed against a plain Node-API addon': '일반 Node-API 애드온과 비교한 crossbind',
+    'If `npx skills list` does not show `crossbind`, install it again without `--global`, for a copy in the project, and restart the agent. If the skill lacks its references, update it: never write them by hand.':
+        '`npx skills list`에 `crossbind`가 보이지 않으면 `--global` 없이 다시 설치해 프로젝트 안에 사본을 두고 에이전트를 다시 시작하세요. 스킬에 레퍼런스가 없으면 업데이트하세요. 레퍼런스를 직접 작성하지 마세요.',
     'Without skill installation': '스킬을 설치하지 않고 쓰기',
     "For clients that cannot install portable skills, add this rule to the project's `AGENTS.md`, `GEMINI.md`, Copilot instructions or equivalent file. It gives recognition and the essential constraints; the installable skill additionally carries the offline references, the library catalog and the inspector.":
         '이식 가능한 스킬을 설치할 수 없는 클라이언트에서는 프로젝트의 `AGENTS.md`, `GEMINI.md`, Copilot 지침 또는 그에 해당하는 파일에 이 규칙을 추가하세요. 에이전트가 crossbind를 알아보고 핵심 제약을 지키게 합니다. 설치형 스킬은 여기에 더해 오프라인 레퍼런스, 라이브러리 카탈로그, 검사기를 함께 제공합니다.',
     'What it runs': '실행하는 명령',
-    '`crossbind build` and `crossbind licenses` - see [CLI](/guide/cli/).':
-        '`crossbind build`와 `crossbind licenses`. [CLI](/guide/cli/)를 참고하세요.',
+    '`crossbind build` and `crossbind licenses` - see [CLI](/reference/cli/).':
+        '`crossbind build`와 `crossbind licenses`. [CLI](/reference/cli/)를 참고하세요.',
     '`{create}` for applications and standalone libraries.': '앱과 독립 실행형 라이브러리를 만드는 `{create}`.',
     "The project's own install, build and test commands.": '프로젝트 자체의 설치, 빌드, 테스트 명령.',
     'Inside the crossbind repository, `pnpm scaffold:port`, `pnpm doctor` and `pnpm check:native`.':
@@ -59,4 +67,5 @@ export default {
         '[docs/agent-snippet.md](https://github.com/crossbind/crossbind/blob/main/docs/agent-snippet.md): 위의 설치 없이 쓰는 규칙.',
     '[Quick start](/guide/quick-start/) - the same setup done by hand.':
         '[빠른 시작](/guide/quick-start/): 같은 설정을 직접 하는 방법.',
+    'Agent setup': '에이전트 설정',
 };

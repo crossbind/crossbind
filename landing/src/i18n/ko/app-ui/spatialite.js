@@ -1,7 +1,7 @@
 // The spatialite demo apps (src/apps/spatialite.jsx, src/apps/spatialite/shared.jsx, src/apps/spatialite/playground.jsx, src/apps/spatialite/routing.jsx, src/apps/spatialite/geopackage.jsx) in Korean, keyed by the English.
 export default {
     'Runs SpatiaLite, licensed MPL-1.1, GPL-2.0+ or LGPL-2.1+ at your choice, with GEOS and GNU libiconv under the LGPL:':
-        'MPL-1.1, GPL-2.0+, LGPL-2.1+ 중 하나를 고를 수 있는 SpatiaLite를, LGPL을 따르는 GEOS 및 GNU libiconv와 함께 실행합니다:',
+        'MPL-1.1, GPL-2.0+, LGPL-2.1+ 중 하나를 고를 수 있는 SpatiaLite를, LGPL을 따르는 GEOS 및 GNU libiconv와 함께 실행합니다.',
     'Points per hexagon': '육각형별 점 수',
     'Five nearest to Ankara': '앙카라에서 가장 가까운 5곳',
     'Within 25 km of Istanbul': '이스탄불 25 km 이내',

@@ -1,7 +1,6 @@
 // The guide's "Introduction" page (src/guide/pages/introduction.js) in Korean, keyed by its English.
 export default {
     Introduction: '소개',
-    Guide: '가이드',
     'What crossbind does, what one import buys you, and where the output runs.':
         'crossbind가 하는 일, import 하나로 얻는 것, 그리고 결과물이 실행되는 곳.',
     'crossbind compiles C++ and Rust into WebAssembly, Node-API addons and native iOS and Android libraries, and hands them to JavaScript as an ordinary module. You import a header; the bindings are generated from it. The same sources also build into apps around a page of yours, and into executables that need no JavaScript.':
@@ -16,12 +15,11 @@ export default {
     'Libraries you do not have to build': '직접 빌드하지 않아도 되는 라이브러리',
     '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         'C 및 C++ 라이브러리 16개가 `@crossbind/extension-<name>`로 미리 빌드되어 제공됩니다. GDAL, OpenSSL, SQLite, GEOS, PROJ 등을 고정된 버전의 업스트림 소스에서 빌드한 것입니다. 플랫폼에 맞는 변형을 설치하고 헤더 파일을 가져오세요. 컴파일되는 것은 내 코드, 바인딩, 최종 링크뿐입니다.',
-    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [미리 빌드된 라이브러리](/guide/libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        '`initNative()` 하나가 가져오는 모든 헤더 파일을 처리합니다. 자세한 내용은 [미리 빌드된 라이브러리](/guide/prebuilt-libraries/)에 있고, 모든 라이브러리는 [라이브러리](/extensions/#libraries)에 나와 있습니다.',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         '같은 import로 두 레지스트리에도 닿습니다. `cargo:`로 [crates.io](/guide/crates-io/)의 Rust 크레이트를, `conan:`으로 [ConanCenter](/guide/conan/)의 C 또는 C++ 패키지를 가져옵니다.',
     'Where the output runs': '결과물이 실행되는 곳',
-    Platform: '플랫폼',
     'What is produced': '만들어지는 것',
     '[Browser](/guide/browser/)': '[브라우저](/guide/browser/)',
     'WebAssembly and a JavaScript loader, through your bundler': '번들러를 통한 WebAssembly와 JavaScript 로더',
@@ -51,6 +49,17 @@ export default {
         '**JavaScript에서 미리 빌드된 라이브러리 호출하기.** 패키지의 헤더 파일을 가져와 호출합니다. 가장 빠르게 시작하는 방법입니다.',
     'Both use the same `initNative()` and mix freely in one project.':
         '두 방법 모두 같은 `initNative()`를 사용하며, 한 프로젝트에서 자유롭게 섞어 쓸 수 있습니다.',
+    'Build time and run time': '빌드 시점과 실행 시점',
+    'Two files and one call set crossbind up, each read at its own time:':
+        '파일 두 개와 호출 하나로 crossbind를 설정하며, 각각 정해진 시점에 읽힙니다.',
+    "`crossbind.config.js`, read when you build, by `crossbind build` and your bundler's plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).":
+        '`crossbind.config.js`: 빌드할 때 `crossbind build`와 번들러 플러그인이 읽습니다. 무엇을, 어떤 플랫폼용으로, 어떤 확장으로 빌드할지 정합니다. 모든 프로젝트에 하나씩 있습니다([crossbind.config.js](/reference/config/crossbind-config/)).',
+    '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
+        '`initNative(opts)`: 앱이 실행될 때 호출합니다. 모듈이 시작할 때의 워커, 파일, 환경을 정합니다. 모든 앱이 호출합니다([initNative()](/reference/js/init-native/)).',
+    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
+        '`crossbind.build.js`: 빌드할 때 읽으며, C나 C++ 라이브러리를 감싸는 패키지에만 있습니다([crossbind.build.js](/reference/config/crossbind-build/)).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "옵션은 그것을 읽는 곳에 둡니다. `useWorker: true`는 `initNative()`의 옵션이므로 `crossbind.config.js`에 두면 아무 효과도 없습니다. 또한 `useWorker`와 `runtime: 'mt'`는 별개의 선택입니다. 스레드 없는 워커도, 워커 없는 스레드도 가능합니다.",
     'Why crossbind': '왜 crossbind인가',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         '헤더 파일 import 아래에서 crossbind는 JavaScript 실행 환경용 네이티브 라이브러리를 배포합니다. 버전이 붙은 패키지, 타깃별 바이너리, 그 의존성, 빌드 레시피, 런타임 어댑터입니다.',
@@ -66,6 +75,15 @@ export default {
         '**C++와 Rust.** 내 소스, `cargo:` 크레이트, 네이티브 패키지를 모두 같은 방식으로 가져옵니다.',
     '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
         '**공식 통합과 라이브러리.** 번들러 플러그인은 바뀐 것만 다시 빌드하고, 미리 빌드된 라이브러리는 GDAL, SQLite, OpenSSL, GEOS, PROJ 등을 제공합니다.',
+    'When you may not need it': 'crossbind가 필요 없을 수도 있는 경우',
+    'A narrower problem may have a simpler answer:': '더 좁은 문제에는 더 간단한 답이 있을 수 있습니다.',
+    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+        'Node-API 패키지가 이미 필요한 일을 하는 Node.js 프로젝트는 그대로 써도 됩니다. crossbind용으로 이식된 라이브러리가 있다는 것만으로는 바꿀 이유가 되지 않습니다.',
+    "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
+        'Electron 앱은 Electron을 그대로 쓰면서 crossbind를 통해 C++를 메인 프로세스의 Node-API 애드온으로 가져올 수 있습니다([Electron](/guide/electron/)). crossbind 앱은 Node.js 없이 시스템 웹뷰에서 페이지를 실행합니다.',
+    'A small C module for the browser alone may need only Emscripten.': '브라우저 전용의 작은 C 모듈이라면 Emscripten만으로 충분할 수 있습니다.',
+    'A service your app calls may be simpler than shipping a large native library to every client.':
+        '큰 네이티브 라이브러리를 모든 클라이언트에 배포하는 것보다 앱이 호출하는 서비스가 더 간단할 수 있습니다.',
     'Limits worth knowing': '알아 두어야 할 제한',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         '브라우저 OPFS에는 `useWorker: true`가 필요합니다. 브라우저는 동기 파일 접근을 워커에서만 허용하기 때문입니다.',
@@ -81,15 +99,17 @@ export default {
         '성능을 장담하지 않습니다. JIT JavaScript로 직접 작성한 루프가 같은 알고리즘의 Wasm과 맞먹을 수 있습니다. 가치는 그렇지 않았다면 다시 작성해야 했을 라이브러리에 있습니다.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0은 베타입니다. 첫 안정 버전이 나올 때까지 프리릴리스는 호환성을 보장하지 않습니다.',
-    'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).':
-        '모든 옵션과 기본값은 [설정](/guide/configuration/), [Runtime API](/guide/runtime-api/), [CLI](/guide/cli/)에 있습니다.',
+    'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':
+        '모든 옵션과 기본값은 [설정](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/), [CLI](/reference/cli/)에 있습니다.',
     'Where to next': '다음 단계',
     '[Quick start](/guide/quick-start/): from an empty folder to a running app.':
         '[빠른 시작](/guide/quick-start/): 빈 폴더에서 실행되는 앱까지.',
     '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.':
         '[자습서](/tutorial/): 설치할 것 없이 브라우저에서 실행되는 짧은 단계.',
-    '[C++](/guide/bindings/): the rules your headers follow, and the type table.':
-        '[C++](/guide/bindings/): 헤더 파일이 따르는 규칙과 타입 표.',
+    '[C++](/guide/cpp/): the rules your headers follow, and the type table.':
+        '[C++](/guide/cpp/): 헤더 파일이 따르는 규칙과 타입 표.',
     '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.':
         '[문제 해결](/guide/troubleshooting/): 가장 흔한 오류와 해결 방법.',
+    Guide: '가이드',
+    Platform: '플랫폼',
 };

@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev`는 도구의 개발 서버에서 앱을 열고, `crossbind app build`는 이 컴퓨터나 `-p`가 지정한 플랫폼용으로 빌드합니다. macOS, Linux, Windows 앱, iOS용 Xcode 프로젝트, Android APK입니다. 페이지는 앱 고유의 함수와 이벤트를 위해 `crossbind/app`을 가져옵니다.',
     Options: '옵션',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })`은 앱의 설정을 받으며 모두 선택 사항입니다. 이름, ID, 아이콘, 창, 앱을 여는 링크와 파일, 기기 사용에 대해 밝히는 이유, 설치 프로그램과 스토어입니다. 각각은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md)에 있습니다.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })`은 앱의 설정을 받으며 모두 선택 사항입니다. 이름, ID, 아이콘, 창, 앱을 여는 링크와 파일, 기기 사용에 대해 밝히는 이유, 설치 프로그램과 스토어입니다. 각각은 [레퍼런스](/reference/app/window/)에 있습니다.',
     Platforms: '플랫폼',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS, Android. `links`, `files` 같은 자체 확장이 함께 들어 있습니다.',

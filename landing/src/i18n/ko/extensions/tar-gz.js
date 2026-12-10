@@ -12,8 +12,8 @@ export default {
     Platforms: '플랫폼',
     'Linux, x64 and arm64.': 'Linux, x64와 arm64.',
     'Replace or leave out': '대체하거나 빼기',
-    "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "설치 프로그램을 가진, 이름이 `tar-gz`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `without: ['tar-gz']` 설정으로 이 확장을 뺄 수 있습니다. 설치 프로그램이 제공해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers)에 있습니다.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "모든 설치 프로그램은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)에 있으며, `app({ installers })`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
+    "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "설치 프로그램을 가진, 이름이 `tar-gz`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `without: ['tar-gz']` 설정으로 이 확장을 뺄 수 있습니다. 설치 프로그램이 제공해야 하는 것은 [레퍼런스](/reference/extension-api/publishers/#installers)에 있습니다.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "모든 설치 프로그램은 [레퍼런스](/reference/app/installers/#installers)에 있으며, `app({ installers })`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
 };

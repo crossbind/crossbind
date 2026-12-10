@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Korean, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Korean, keyed by its English.
 export default {
     'C++': 'C++',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -23,12 +23,14 @@ export default {
     'Fields are properties': '필드는 프로퍼티입니다',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         '클래스나 C 구조체에 있는 숫자, `bool`, `std::string` 타입의 public 필드는 프로퍼티로 읽고 쓸 수 있습니다. 벡터, `shared_ptr`, 클래스 타입의 필드에는 접근자 메서드가 필요하고, 배열은 바인딩되지 않습니다.',
+    'Three static names are taken': '이미 쓰이는 정적 이름 세 가지',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'JavaScript 클래스는 함수이며, 함수에는 이미 `length`, `name`, `prototype`이 있습니다. 이 이름 중 하나를 가진 정적 메서드는 건너뛰며, 빌드가 이를 알립니다. `Static method length cannot become a property of a JavaScript class, skipped.` 래퍼에서 다른 이름을 붙이세요.',
     'unique_ptr parameters': 'unique_ptr 매개변수',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         '함수는 `std::unique_ptr`를 반환할 수 있으며, JavaScript가 그 객체를 받아 소유합니다. 이를 매개변수로 받는 함수, 메서드, 생성자는 제외되고 빌드가 그에 대한 줄을 출력합니다. 호출하면 JavaScript 핸들이 아직 가지고 있는 객체가 파괴되기 때문입니다. 참조를 받거나, C++가 객체를 보관한다면 `std::shared_ptr`를 받으세요.',
     'Primitive types': '기본 타입',
     JavaScript: 'JavaScript',
-    Note: '참고',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char`, `short`, `int`와 부호 없는 형태',
     'a `char` parameter also takes a one-character string': '`char` 매개변수는 한 글자 문자열도 받습니다',
@@ -79,11 +81,11 @@ export default {
     'Constants and macros': '상수와 매크로',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         '숫자, 문자, 문자열, 불리언 값을 가진 `#define`과 그런 타입의 `const` 또는 `constexpr` 전역 변수는 모듈 상수로 바인딩됩니다. 가져오는 이름만 바인딩되므로, 매크로가 수천 개 있어도 하나를 쓰기 전까지는 비용이 들지 않습니다.',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        '바인딩된 함수 하나를 호출하는 함수형 매크로, 함수 하나의 이름을 바꾸는 매크로, 가변 인자 함수, 변경 가능한 전역 변수도 바인딩되지만, `import { ... }`에서 이름을 지정할 때만 바인딩됩니다. `import * as`로는 어느 것에도 닿지 않습니다. 자세한 내용: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        '바인딩된 함수 하나를 호출하는 함수형 매크로, 함수 하나의 이름을 바꾸는 매크로, 가변 인자 함수, 변경 가능한 전역 변수도 바인딩되지만, `import { ... }`에서 이름을 지정할 때만 바인딩됩니다. `import * as`로는 어느 것에도 닿지 않습니다. 자세한 내용: [C++ 타입](/reference/bindings/cpp/).',
     'What a library header binds': '라이브러리 헤더 파일이 바인딩하는 것',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        '내 헤더 파일은 모든 함수와 클래스를 바인딩합니다. 의존성의 헤더 파일(crossbind [라이브러리](/guide/libraries/) 또는 [ConanCenter](/guide/conan/) 패키지)은 열거형, 가져오는 함수, 그 함수가 닿는 클래스를 기반 클래스와 함께 바인딩합니다. 가져오는 것 중 어느 것도 닿지 않는 것은 제외되고, 그것만 쓰는 라이브러리 코드도 제외됩니다.',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        '내 헤더 파일은 모든 함수와 클래스를 바인딩합니다. 의존성의 헤더 파일(crossbind [라이브러리](/guide/prebuilt-libraries/) 또는 [ConanCenter](/guide/conan/) 패키지)은 열거형, 가져오는 함수, 그 함수가 닿는 클래스를 기반 클래스와 함께 바인딩합니다. 가져오는 것 중 어느 것도 닿지 않는 것은 제외되고, 그것만 쓰는 라이브러리 코드도 제외됩니다.',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "`import * as`, `import()`, `require`, 단순한 `import 'x.h'`, 그리고 `initNative`만 가져오는 import는 헤더 파일 전체를 바인딩합니다. 그렇지 않으면 모듈 객체를 통해 호출하는 함수(`m.GDALVersionInfo()`)에도 이름 있는 import가 필요하며, 없으면 호출이 `m.GDALVersionInfo is not a function`으로 실패합니다. 개발 서버는 파일을 저장할 때 새로 가져온 함수를 바인딩합니다.",
     Exceptions: '예외',
@@ -92,19 +94,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'wasm에서 메시지는 `"<type>: <what()>"`이며, 두 부분은 `e.cppType`과 `e.cppMessage`로도 읽을 수 있습니다. React Native(JSI)와 Node-API 애드온에서는 `what()` 텍스트 그대로입니다.',
     Memory: '메모리',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        '핸들은 crossbind가 그 핸들을 위해 할당한 것만 해제합니다. 객체가 해제되는 시점과 `.delete()`를 호출할 때: [객체 수명](/guide/runtime-api/#lifecycle).',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        '핸들은 crossbind가 그 핸들을 위해 할당한 것만 해제합니다. 객체가 해제되는 시점과 `.delete()`를 호출할 때: [객체 수명](/guide/object-lifetime/).',
     'Wrapping what does not fit': '맞지 않는 것 감싸기',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         '템플릿, 다중 상속, 포인터가 많은 호출로 가득한 라이브러리에는 그 앞에 깔끔한 클래스를 두세요. 래퍼는 바인딩되고, 업스트림 타입은 그 안에 머뭅니다.',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         '앱은 래퍼를 `src/native`에 둡니다. 게시된 패키지는 자체 래퍼를 포함하므로, 설치하는 모든 사람이 이를 받습니다.',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "모든 헤더 파일과 Rust import의 타입은 `.crossbind/` 아래에 생성됩니다. 설정 방법과 워커 모드용 `dts: 'promise'`: [Runtime API](/guide/runtime-api/#types).",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "모든 헤더 파일과 Rust import의 타입은 `.crossbind/` 아래에 생성됩니다. 설정 방법과 워커 모드용 `dts: 'promise'`: [Runtime API](/reference/js/init-native/#types).",
     'The escape hatch': '탈출구',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        '규칙도 래퍼도 맞지 않을 때는 헤더 파일 옆에 SWIG 인터페이스 파일을 직접 작성하고 JavaScript에서 가져오세요. 템플릿 인스턴스화를 이름을 붙여 바인딩하거나, 생성기가 다루지 않는 컨테이너를 등록하는 방법이기도 합니다.',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        '그러면 `initNative()`가 반환하는 모듈에 `BoxInt`와 `MapStringDouble`이 생기고, `Box<int>`를 받거나 반환하는 함수를 호출할 수 있습니다.',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        '규칙도 래퍼도 맞지 않을 때는 헤더 파일 옆에 SWIG 인터페이스 파일을 직접 작성하세요. 이 파일로 템플릿 인스턴스를 이름을 붙여 바인딩하거나, 생성기가 다루지 않는 컨테이너를 등록하거나, 클래스에 없는 메서드를 추가합니다. [사용자 지정 바인딩](/guide/custom-bindings/)을 참고하세요.',
+    Note: '참고',
 };

@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Korean, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Korean, keyed by its English.
 export default {
-    Files: '파일',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         '실행 환경별로 파일이 있는 곳(OPFS, 메모리, 호스트 디스크)과 사용자가 고른 파일을 여는 방법.',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -37,18 +36,19 @@ export default {
     "`/opfs` throws; `/memfs` lasts for the tab's session.": '`/opfs`는 예외를 던지고, `/memfs`는 탭의 세션 동안 유지됩니다.',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs`는 `mt` 빌드에서 영구 보관되거나 `/memfs`로 대체되고, `/memfs`는 탭의 세션 동안 유지됩니다.',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        '`m.FS`는 실제 디스크를 읽고 쓰며, `/memfs`는 메모리 안의 폴더입니다.',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS`는 실제 디스크를 읽고 쓰며, `/memfs`는 메모리 안의 폴더입니다. 디스크의 파일에 대한 `fsync`는 데이터를 디스크에 강제로 쓰지 않고 시스템이 데이터를 받으면 반환됩니다.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         '`m.FS`는 메모리에 있으며 isolate와 함께 사라집니다. `/opfs`는 없습니다.',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.": 'C++는 앱의 샌드박스에서 실제 파일을 엽니다. `m.FS`는 없습니다.',
     Pitfalls: '함정',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**워커가 없으면 OPFS도 없습니다.** 페이지 스레드에서 `/opfs`를 마운트하면 예외가 발생합니다. 워커를 켜 두거나(브라우저 기본값) `/memfs/` 아래에 쓰세요.',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS가 꺼져 있을 때.** OPFS가 꺼져 있는 동안에도 `/opfs/...` 경로는 예외를 던집니다. `st` 빌드의 기본값이거나 `fs: { opfs: false }`를 설정한 경우입니다.',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS가 꺼져 있을 때.** OPFS가 꺼져 있는 동안(`st` 빌드의 기본값이거나 `fs: { opfs: false }`를 설정한 경우)에는 `/opfs/...` 경로도 `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.` 예외를 던집니다.',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**앱 폴더 밖의 경로.** `/memfs/foo`에 쓰는 것은 동작하지만, 종료할 때 정리되는 `/memfs/<app>/` 밖에 남습니다.',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**OPFS가 출처를 넘나들 것이라는 기대.** 그렇지 않습니다. 한 출처가 쓴 파일은 다른 출처에서 보이지 않습니다.',
+    Files: '파일',
 };

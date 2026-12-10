@@ -14,8 +14,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'NSIS 3.11의 라이선스(zlib, System 플러그인은 MIT)를 `third_party/nsis/`에 담고 있습니다. 설치 프로그램에 NSIS의 스텁과 플러그인이 들어 있기 때문입니다. 출처는 그 README에 있습니다.',
     'Replace or leave out': '대체하거나 빼기',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "설치 프로그램을 가진, 이름이 `nsis`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `without: ['nsis']` 설정으로 이 확장을 뺄 수 있습니다. 설치 프로그램이 제공해야 하는 것은 [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers)에 있습니다.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "모든 설치 프로그램은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers)에 있으며, `app({ installers })`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "설치 프로그램을 가진, 이름이 `nsis`인 확장이 이 자리를 차지하며, `crossbind.config.js`의 `without: ['nsis']` 설정으로 이 확장을 뺄 수 있습니다. 설치 프로그램이 제공해야 하는 것은 [레퍼런스](/reference/extension-api/publishers/#installers)에 있습니다.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "모든 설치 프로그램은 [레퍼런스](/reference/app/installers/#installers)에 있으며, `app({ installers })`는 `['dmg']`처럼 빌드가 실행할 것을 지정합니다.",
 };

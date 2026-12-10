@@ -18,16 +18,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` 명령으로 내 프로젝트를 시작하세요. 그다음에는 다음을 참고하세요.',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[빠른 시작](/guide/quick-start/): 새 프로젝트나 기존 프로젝트에 crossbind 추가하기.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[C++ 바인딩](/guide/bindings/): 모든 타입, 포인터와 버퍼, 상수와 메모리.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[C++ 바인딩](/guide/cpp/): 모든 타입, 포인터와 버퍼, 상수와 메모리.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/)와 [crates.io](/guide/crates-io/): Rust 파일과 크레이트.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[라이브러리](/extensions/#libraries): SQLite부터 GDAL까지, 바로 쓸 수 있는 C와 C++ 라이브러리.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[앱](/guide/apps/): 같은 페이지와 네이티브 코드로 만드는 데스크톱 앱과 모바일 앱.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/), [설정](/guide/configuration/), [CLI](/guide/cli/): `initNative()`, `crossbind.config.js`, 명령줄.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/), [설정](/reference/config/crossbind-config/), [CLI](/reference/cli/): `initNative()`, `crossbind.config.js`, 명령줄.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[플레이그라운드](/playground/): 마음껏 바꿀 수 있는 모든 샘플과 더 많은 패키지.',
     'Tutorial: {title}': '자습서: {title}',

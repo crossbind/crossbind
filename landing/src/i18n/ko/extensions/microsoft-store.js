@@ -12,6 +12,6 @@ export default {
         '`crossbind app store`는 Partner Center에서만 할 수 있는 일을 나열합니다. 앱 이름을 "MSIX or PWA app"으로 예약하는 일(그 ID는 `msix({ name, publisher, publisherDisplayName })`에 들어갑니다), API가 받는 Entra ID 애플리케이션(계정 소유자가 먼저 그 테넌트를 연결합니다), 그리고 앱의 첫 제출에 아직 필요한 것(먼저 연령 등급)입니다. 업로드는 x64와 arm64용 MSIX 패키지를 빌드하고, `store/microsoft-store`의 스토어 등록정보와 함께 아직 제출하지 않은 앱의 제출에 남겨 둡니다. 앱의 첫 제출도 같은 방식으로 올라가며 Partner Center에서 마무리합니다. release는 그 제출에 스토어 등록정보를 다시 넣고 빌드 없이 인증을 위해 커밋하며, `--rollout`은 패키지를 앱 사용자의 일부에게 먼저 제공합니다. `crossbind app store microsoft-store --send`는 Partner Center에 있는 패키지의 제출에 스토어 등록정보만 빌드 없이 보내며, 업로드가 남긴 제출이 있으면 멈추고 release를 알려 줍니다.',
     Platforms: '플랫폼',
     'A Windows app.': 'Windows 앱.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
-        '필요한 것, 스토어 등록정보 파일, 업로드가 빠진 것을 묻는 방식은 [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#microsoft-store)에 있습니다.',
+    "[The guide](/guide/winget-microsoft-store/#microsoft-store) has what it needs, the listing's files and how an upload asks for what is missing.":
+        '필요한 것, 스토어 등록정보 파일, 업로드가 빠진 것을 묻는 방식은 [가이드](/guide/winget-microsoft-store/#microsoft-store)에 있습니다.',
 };
