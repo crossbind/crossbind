@@ -74,7 +74,7 @@ export default {
         '**官方集成与库。**打包工具插件只重新构建发生变化的部分，预编译的库带来 GDAL、SQLite、OpenSSL、GEOS、PROJ 等库。',
     'When you may not need it': '何时可能不需要它',
     'A narrower problem may have a simpler answer:': '更具体的问题可能有更简单的解决办法：',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         '如果 Node.js 项目的 Node-API 包已经能满足需要，就可以继续使用它们：仅仅因为 crossbind 有对应的库，并不是替换它们的理由。',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Electron 应用可以继续使用 Electron，并通过 crossbind 在主进程中以 Node-API 插件的形式使用 C++（[Electron](/guide/electron/)）。crossbind 应用在系统的 webview 中运行页面，其中没有 Node.js。',

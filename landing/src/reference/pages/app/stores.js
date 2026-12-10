@@ -42,7 +42,7 @@ export default {
         {
             type: 'ul',
             items: [
-                'Google Play puts the newest release its testing tracks have out to testers on the production track, with its name and release notes.',
+                'Google Play puts on the production track the newest release its testing tracks have out to testers, with its name and release notes.',
                 'App Store Connect hands App Review the version of `package.json`\'s number, with the newest build of it TestFlight\'s testers have; App Review puts it out once approved. A build still processing, or none, stops the release.',
                 'The Microsoft Store submits the submission an upload left for certification, after which Partner Center signs the packages and puts them out.',
                 'GitHub puts the version\'s draft release out, which GitHub makes the latest unless it has a newer version out.',
@@ -100,7 +100,7 @@ Google Play has now:
         { type: 'h2', id: 'store-metadata-files', text: 'Store metadata files' },
         {
             type: 'p',
-            text: 'Put settings in `store/<store>/store.json` and localized short fields in `store/<store>/<locale>/listing.json`. Keep long descriptions, release notes, screenshots and artwork in the files listed in each store\'s section below. Both JSON files are optional. Each field has one source. To migrate a field, move its value into JSON and remove its old file in the same change. Crossbind rejects the old per-field metadata files, including when the JSON file is absent. For example, move Google Play’s `en-US/title.txt` to the `title` property in `en-US/listing.json`. Crossbind reports unknown keys, wrong types, duplicate sources and store limits before sending the affected listing. An omitted field preserves the store\'s value. An explicit `false` updates a boolean.',
+            text: 'Put settings in `store/<store>/store.json` and localized short fields in `store/<store>/<locale>/listing.json`. Keep long descriptions, release notes, screenshots and artwork in the files listed in each store\'s section below. Both JSON files are optional. Each field has one source. To migrate a field, move its value into JSON and remove its old file in the same change. crossbind rejects the old per-field metadata files, including when the JSON file is absent. For example, move Google Play’s `en-US/title.txt` to the `title` property in `en-US/listing.json`. crossbind reports unknown keys, wrong types, duplicate sources and store limits before sending the affected listing. An omitted field preserves the store\'s value. An explicit `false` updates a boolean.',
         },
         {
             type: 'table',
@@ -168,7 +168,7 @@ Google Play has now:
         },
         {
             type: 'p',
-            text: 'An Apple locale can use `"creativeAssets": { "header": { "assetId": "<image UUID>" } }` in `listing.json` to reuse a library image. Supported roles are `header`, `searchResults` and `universal`. Crossbind discovers local artwork by filename in `creative-assets/`.',
+            text: 'An Apple locale can use `"creativeAssets": { "header": { "assetId": "<image UUID>" } }` in `listing.json` to reuse a library image. Supported roles are `header`, `searchResults` and `universal`. crossbind discovers local artwork by filename in `creative-assets/`.',
         },
         {
             type: 'p',

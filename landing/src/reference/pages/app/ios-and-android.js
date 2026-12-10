@@ -34,7 +34,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Open `dist/<name>-ios/<name>.xcodeproj` in Xcode to run the app on a device or to archive it for TestFlight and the App Store, or let `crossbind app upload -p ios` archive and upload it (see [Publishing](/reference/app/stores/)); Xcode signs it for the team. The version is the project\'s `package.json` version without its prerelease part, as Apple takes numbers alone, and so is the build number, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number, as CI does. A build for the Simulator needs no team: `xcodebuild -project dist/<name>-ios/<name>.xcodeproj -sdk iphonesimulator build`. The host and the project\'s own code keep their debug information, from which an archive\'s dSYM gives crash reports their files and lines; the app ships without it.',
+            text: 'Open `dist/<name>-ios/<name>.xcodeproj` in Xcode to run the app on a device or to archive it for TestFlight and the App Store, or let `crossbind app upload -p ios` archive and upload it (see [Stores](/reference/app/stores/)); Xcode signs it for the team. The version is the project\'s `package.json` version without its prerelease part, as Apple takes numbers alone, and so is the build number, unless `CROSSBIND_APP_BUILD_NUMBER` gives one, a whole number, as CI does. A build for the Simulator needs no team: `xcodebuild -project dist/<name>-ios/<name>.xcodeproj -sdk iphonesimulator build`. The host and the project\'s own code keep their debug information, from which an archive\'s dSYM gives crash reports their files and lines; the app ships without it.',
         },
         {
             type: 'p',

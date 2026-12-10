@@ -138,7 +138,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'The sizes are the page\'s, in whole pixels up to 16384, whatever frame the window adds around it; a display too small for the window holds it to its own size. The window opens at 1024 × 768 in the middle of the screen and resizes without app({ window }), unless `resizable` is false, and shrinks and grows to any size without `minWidth`, `minHeight`, `maxWidth` and `maxHeight`, which need a window that resizes. `fullscreen: true` opens it full screen, which macOS\'s View menu leaves; on Windows and Linux the app gives no way out of it. An option the build cannot honour stops it, naming the option.',
+            text: 'The sizes are the page\'s, in whole pixels up to 16384, whatever frame the window adds around it; a display too small for the window holds it to its own size. The window opens in the middle of the screen, at 1024 × 768 without `width` and `height`, resizes unless `resizable` is false, and shrinks and grows to any size without `minWidth`, `minHeight`, `maxWidth` and `maxHeight`, which need a window that resizes. `fullscreen: true` opens it full screen, which macOS\'s View menu leaves; on Windows and Linux the app gives no way out of it. An option the build cannot honour stops it, naming the option.',
         },
         {
             type: 'p',
@@ -303,7 +303,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'A Linux app links Hermes into its executable and runs on the system\'s WebKitGTK; a Windows app links it in too and runs on the system\'s WebView2. An Android release APK carries the libraries of both ABIs, of which Google Play delivers one, and a Java side that R8, off by default, would shrink. What a sample app weighs on each platform is on [Performance](/guide/performance/#size).',
+            text: 'A Linux app links Hermes into its executable and runs on the system\'s WebKitGTK; a Windows app links it in too and runs on the system\'s WebView2. An Android release APK carries the libraries of both ABIs, of which Google Play delivers one, and a Java side that R8, off by default, would shrink. What a sample app weighs on each platform is on [Performance and size](/guide/performance/#size).',
         },
     ],
 };

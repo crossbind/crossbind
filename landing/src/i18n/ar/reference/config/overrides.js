@@ -156,7 +156,7 @@ export default {
         '🔒 **`-Wl,--wrap=__wasi_fd_sync` و `-Wl,--wrap=__syscall_fdatasync`**، في node: ينجح `fsync` و `fdatasync` على ملف في المضيف بدلًا من الاعتراض (trap) في واجهة Node الخلفية في WasmFS.',
     "🔒 **`-sEXPORT_NAME=Module2`**, always: the JavaScript namespace crossbind's bundling depends on.":
         '🔒 **`-sEXPORT_NAME=Module2`**، دائمًا: مساحة أسماء JavaScript التي يعتمد عليها التجميع في crossbind.',
-    'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. Crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.':
+    'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.':
         'يفعّل Emscripten 6.0.13 تكامل BigInt في WebAssembly لكل محرك مدعوم. لذلك يعتمد crossbind على هذا الإعداد الافتراضي في سلسلة الأدوات بدلًا من تمرير الإعداد المهمل `WASM_BIGINT`؛ ولا تزال قيم `i64` تعبر حدود JavaScript كقيم `bigint`.',
     'Per-runtimeEnv flags': 'العلامات بحسب runtimeEnv',
     runtimeEnv: 'runtimeEnv',

@@ -26,13 +26,13 @@ export default {
         '`dialog`: `dialog.open`, `dialog.save` i `dialog.message` z opcjami strony; `dialog.message` także dla stron z rolą `project`, jak opisuje sekcja [Źródła](/reference/extension-api/routes/#origins).',
     '`shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with `{ path }`, in the places `shell({ openPath })` names.':
         '`shell`: `shell.openExternal` z `{ url }`; `shell.openPath`, `shell.revealInFolder` i `shell.trash` z `{ path }`, w miejscach wskazanych przez `shell({ openPath })`.',
-    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page The events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
+    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page the events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
         '`menu`, pełniące role `menu`, `tray` i `notification`: `menu.set` z `{ menus }`, `menu.popup` z `{ items, x, y }`, które odpowiada identyfikatorem klikniętego elementu lub null, `menu.setDock` z `{ items }`, `tray.set` z opcjami strony, `tray.remove` bez opcji i `notification.show` z opcjami strony; wysyła stronie zdarzenia z sekcji [Menu](/reference/js/app/#menus) i [Zasobnik systemowy i powiadomienia](/reference/js/app/#tray-and-notifications).',
-    '`power`: ; it sends the page The events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
+    '`power`: it sends the page the events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
         '`power`: wysyła stronie zdarzenia `suspend` i `resume` z sekcji [Zdarzenia i funkcje zwrotne](/reference/js/app/#events-and-callbacks).',
-    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page The held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
+    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page the held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
         '`links`: `onOpenUrl` dla linków z `app({ urlSchemes })` i, na telefonie, z `app({ links })`; wysyła stronie zatrzymane zdarzenie `open-url`, `{ url }`, jak opisuje sekcja [Linki](/reference/app/links/#links).',
-    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page The held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
+    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page the held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
         '`files`: `onOpenFiles` dla plików z `app({ fileTypes })` i plików typu, którego nie ma żadne rozszerzenie; wysyła stronie zatrzymane zdarzenie `open-files`, `{ paths }`, jak opisuje sekcja [Pliki](/reference/app/links/#files).',
     '`instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.':
         '`instance`: `onLaunch` i `onQuit` z `launchedAgain()` oraz pojedyncza instancja, o którą prosi `instance({ single })`.',
@@ -42,7 +42,7 @@ export default {
         '`page-navigation`, pełniące role `page-navigation` i `page-authentication`: hooki z sekcji [Nawigacja](/reference/extension-api/page/#navigation), z `pageNavigation({ load })` jako opcjami.',
     '`page-downloads`: The hook of [Downloads](/reference/extension-api/page/#downloads).':
         '`page-downloads`: hook z sekcji [Pobrania](/reference/extension-api/page/#downloads).',
-    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page The event `drop`, `{ paths, x, y }`.':
+    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page the event `drop`, `{ paths, x, y }`.':
         '`page-drops`: hook z sekcji [Upuszczanie](/reference/extension-api/page/#drops); wysyła stronie zdarzenie `drop`, `{ paths, x, y }`.',
     '`page-feel`: `onWindow`, or on Android `onCreate`, where it has the page behave as [How the page behaves](/reference/app/page/#how-the-page-behaves) tells.':
         '`page-feel`: `onWindow`, a w systemie Android `onCreate`, gdzie sprawia, że strona zachowuje się tak, jak opisuje sekcja [Jak zachowuje się strona](/reference/app/page/#how-the-page-behaves).',
@@ -50,9 +50,9 @@ export default {
         '`page-location`: `onWindow`, gdzie daje stronie w systemie macOS jej `navigator.geolocation`, oraz `askPagePermission()`.',
     "crossbind's `activities`, `shortcuts` and `updater` are no host's: an app that uses one adds its package, as `crossbind add @crossbind/extension-updater`, and lists it with its options.":
         '`activities`, `shortcuts` i `updater` z crossbind nie należą do hosta: aplikacja, która używa jednego z nich, dodaje jego pakiet, na przykład `crossbind add @crossbind/extension-updater`, i wpisuje go na listę z jego opcjami.',
-    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page The held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
+    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page the held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
         '`activities.set` z `{ type, userInfo, webpageUrl }` albo `{}`, gdy nie ma żadnej, z `activities({ types })` jako opcjami, oraz `onUserActivity` dla aktywności użytkownika tych typów; wysyła stronie zatrzymane zdarzenie `user-activity`, `{ type, userInfo, webpageUrl }`, jak opisuje sekcja [Aktywności użytkownika](/reference/app/links/#user-activities).',
-    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page The held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
+    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`onShortcutItem` dla dotknięć szybkich czynności z `shortcuts({ items })`; wysyła stronie zatrzymane zdarzenie `shortcut-item`, `{ type }`, jak opisuje sekcja [Szybkie czynności](/reference/app/links/#quick-actions).',
     '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
         '`updater.check` i `updater.install` bez opcji, z manifestu z `updater({ url, publicKey })`.',

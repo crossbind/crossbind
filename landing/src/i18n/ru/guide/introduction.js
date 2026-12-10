@@ -81,7 +81,7 @@ export default {
         '**Собственные интеграции и библиотеки.** Плагины бандлеров пересобирают только изменённое, а готовые библиотеки приносят GDAL, SQLite, OpenSSL, GEOS, PROJ и другие.',
     'When you may not need it': 'Когда он может быть не нужен',
     'A narrower problem may have a simpler answer:': 'У более узкой задачи может быть более простое решение:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Проект на Node.js, чьи пакеты Node-API уже делают то, что нужно, может их оставить: наличие библиотеки crossbind само по себе не повод их заменять.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Приложение на Electron может остаться на Electron и получать свой C++ через crossbind как аддон Node-API в основном процессе ([Electron](/guide/electron/)). Приложение crossbind запускает свою страницу в системном webview, без Node.js.',

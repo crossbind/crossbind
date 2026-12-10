@@ -151,7 +151,7 @@ export default {
         '🔒 **`-Wl,--wrap=__wasi_fd_sync`、`-Wl,--wrap=__syscall_fdatasync`**，node：對宿主檔案的 `fsync` 和 `fdatasync` 會成功，而不會在 WasmFS 的 Node 後端中觸發 trap。',
     "🔒 **`-sEXPORT_NAME=Module2`**, always: the JavaScript namespace crossbind's bundling depends on.":
         '🔒 **`-sEXPORT_NAME=Module2`**，一律：crossbind 的打包所依賴的 JavaScript 命名空間。',
-    'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. Crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.':
+    'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.':
         'Emscripten 6.0.13 為每個支援的引擎啟用 WebAssembly BigInt 整合。因此，crossbind 依賴這個工具鏈預設值，而不再傳遞已淘汰的 `WASM_BIGINT` 設定；`i64` 值仍然以 `bigint` 跨越 JavaScript 邊界。',
     'Per-runtimeEnv flags': '依 runtimeEnv 的選項',
     runtimeEnv: 'runtimeEnv',

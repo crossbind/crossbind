@@ -74,7 +74,7 @@ export default {
         '**官方整合與函式庫。**打包工具外掛只重新建置有變更的部分，預編譯的函式庫則帶來 GDAL、SQLite、OpenSSL、GEOS、PROJ 等函式庫。',
     'When you may not need it': '何時可能不需要它',
     'A narrower problem may have a simpler answer:': '範圍較小的問題可能有更簡單的解法：',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         '如果 Node.js 專案的 Node-API 套件已經能滿足需要，就可以繼續使用它們：僅僅因為 crossbind 有對應的函式庫，並不構成替換它們的理由。',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Electron 應用程式可以繼續使用 Electron，並透過 crossbind 在主行程中以 Node-API 附加元件的形式使用 C++（[Electron](/guide/electron/)）。crossbind 應用程式在系統的 webview 中執行頁面，其中沒有 Node.js。',

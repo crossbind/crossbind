@@ -62,7 +62,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'An identity the keychain does not hold or a name two of its identities share, as after a renewal, stops `crossbind app build` before anything compiles, and so does a key beside the identity that lacks one of its three variables or comes with an identity other than a Developer ID Application one. Without an identity the key signs nothing here, as it serves iOS uploads too (see [Publishing](/reference/app/stores/)), and the app is signed ad hoc. Apple takes a few minutes to check the app, two hours at most before the build gives up, and a rejection stops the build with Apple\'s log. A signed app that is not notarized opens on another Mac only once its user allows it in System Settings, and the build says so.',
+            text: 'An identity the keychain does not hold or a name two of its identities share, as after a renewal, stops `crossbind app build` before anything compiles, and so does a key beside the identity that lacks one of its three variables or comes with an identity other than a Developer ID Application one. Without an identity the key signs nothing here, as it serves iOS uploads too (see [Stores](/reference/app/stores/)), and the app is signed ad hoc. Apple takes a few minutes to check the app, two hours at most before the build gives up, and a rejection stops the build with Apple\'s log. A signed app that is not notarized opens on another Mac only once its user allows it in System Settings, and the build says so.',
         },
         { type: 'h3', id: 'the-app-sandbox', text: 'The App Sandbox' },
         {

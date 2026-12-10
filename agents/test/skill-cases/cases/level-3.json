@@ -1089,7 +1089,7 @@
             {
                 "claim": "Says a project that runs in Node.js alone may be better off with the Node-API packages it has, and does not advise replacing them merely because a port exists",
                 "doc": "references/guide.md",
-                "literal": "a port is no reason by itself to replace them"
+                "literal": "one of crossbind's libraries is no reason by itself to replace them"
             }
         ],
         "split": "test"

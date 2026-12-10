@@ -81,7 +81,7 @@ export default {
         '**Integration và thư viện chính chủ.** Plugin bundler chỉ build lại những gì đã thay đổi, và các thư viện build sẵn mang đến GDAL, SQLite, OpenSSL, GEOS, PROJ và nhiều thư viện khác.',
     'When you may not need it': 'Khi bạn có thể không cần nó',
     'A narrower problem may have a simpler answer:': 'Một bài toán hẹp hơn có thể có lời giải đơn giản hơn:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Một dự án Node.js có các package Node-API đã làm được những gì nó cần có thể giữ nguyên chúng: bản thân việc crossbind có sẵn thư viện đó không phải là lý do để thay chúng.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Một ứng dụng Electron có thể tiếp tục dùng Electron và đưa C++ vào qua crossbind dưới dạng addon Node-API trong process chính của nó ([Electron](/guide/electron/)). Một ứng dụng crossbind chạy trang của nó trong webview của hệ thống, không có Node.js bên trong.',

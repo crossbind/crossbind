@@ -129,7 +129,7 @@ console.log(await GDALVersionInfo('RELEASE_NAME'));`,
         {
             type: 'ul',
             items: [
-                'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.',
+                'A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind\'s libraries is no reason by itself to replace them.',
                 'An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system\'s webview, with no Node.js in it.',
                 'A small C module for the browser alone may need only Emscripten.',
                 'A service your app calls may be simpler than shipping a large native library to every client.',

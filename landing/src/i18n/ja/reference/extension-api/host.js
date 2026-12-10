@@ -26,13 +26,13 @@ export default {
         '`dialog`：ページのオプションを受け取る `dialog.open`、`dialog.save`、`dialog.message`。[オリジン](/reference/extension-api/routes/#origins)にあるとおり、`dialog.message` は役割 `project` のページにも使えます。',
     '`shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with `{ path }`, in the places `shell({ openPath })` names.':
         '`shell`：`{ url }` を受け取る `shell.openExternal`。`shell({ openPath })` が指定する場所での、`{ path }` を受け取る `shell.openPath`、`shell.revealInFolder`、`shell.trash`。',
-    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page The events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
+    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page the events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
         '`menu`（`menu`、`tray`、`notification` を担う）：`{ menus }` を受け取る `menu.set`、`{ items, x, y }` を受け取り、クリックされた ID か null を返す `menu.popup`、`{ items }` を受け取る `menu.setDock`、ページのオプションを受け取る `tray.set`、引数なしの `tray.remove`、ページのオプションを受け取る `notification.show`。[メニュー](/reference/js/app/#menus)と[トレイと通知](/reference/js/app/#tray-and-notifications)のイベントをページに送ります。',
-    '`power`: ; it sends the page The events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
+    '`power`: it sends the page the events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
         '`power`：[イベントとコールバック](/reference/js/app/#events-and-callbacks)の `suspend` と `resume` のイベントをページに送ります。',
-    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page The held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
+    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page the held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
         '`links`：`app({ urlSchemes })` のリンクとスマートフォンの `app({ links })` のための `onOpenUrl`。[リンク](/reference/app/links/#links)にあるとおり、保留されたイベント `open-url`（`{ url }`）をページに送ります。',
-    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page The held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
+    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page the held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
         '`files`：`app({ fileTypes })` のファイルと、どの拡張機能も所有しない種類のファイルのための `onOpenFiles`。[ファイル](/reference/app/links/#files)にあるとおり、保留されたイベント `open-files`（`{ paths }`）をページに送ります。',
     '`instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.':
         '`instance`：`launchedAgain()` を伴う `onLaunch` と `onQuit`、そして `instance({ single })` が求める単一インスタンス。',
@@ -42,7 +42,7 @@ export default {
         '`page-navigation`（`page-navigation` と `page-authentication` を担う）：`pageNavigation({ load })` をオプションとする、[ナビゲーション](/reference/extension-api/page/#navigation)のフック。',
     '`page-downloads`: The hook of [Downloads](/reference/extension-api/page/#downloads).':
         '`page-downloads`：[ダウンロード](/reference/extension-api/page/#downloads)のフック。',
-    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page The event `drop`, `{ paths, x, y }`.':
+    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page the event `drop`, `{ paths, x, y }`.':
         '`page-drops`：[ドロップ](/reference/extension-api/page/#drops)のフック。イベント `drop`（`{ paths, x, y }`）をページに送ります。',
     '`page-feel`: `onWindow`, or on Android `onCreate`, where it has the page behave as [How the page behaves](/reference/app/page/#how-the-page-behaves) tells.':
         '`page-feel`：`onWindow`（Android では `onCreate`）。ここで、[ページの振る舞い](/reference/app/page/#how-the-page-behaves)にあるとおりにページを振る舞わせます。',
@@ -50,9 +50,9 @@ export default {
         '`page-location`：macOS のページに `navigator.geolocation` を提供する `onWindow` と、`askPagePermission()`。',
     "crossbind's `activities`, `shortcuts` and `updater` are no host's: an app that uses one adds its package, as `crossbind add @crossbind/extension-updater`, and lists it with its options.":
         'crossbind の `activities`、`shortcuts`、`updater` はホストのものではありません：使うアプリは、`crossbind add @crossbind/extension-updater` のようにそのパッケージを追加し、オプション付きで設定に並べます。',
-    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page The held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
+    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page the held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
         '`activities({ types })` をオプションとする、`{ type, userInfo, webpageUrl }`（なしにするには `{}`）を受け取る `activities.set` と、それらのタイプのユーザーアクティビティのための `onUserActivity`。[ユーザーアクティビティ](/reference/app/links/#user-activities)にあるとおり、保留されたイベント `user-activity`（`{ type, userInfo, webpageUrl }`）をページに送ります。',
-    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page The held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
+    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`shortcuts({ items })` のクイックアクションのタップのための `onShortcutItem`。[クイックアクション](/reference/app/links/#quick-actions)にあるとおり、保留されたイベント `shortcut-item`（`{ type }`）をページに送ります。',
     '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
         '`updater({ url, publicKey })` のマニフェストを使う、引数なしの `updater.check` と `updater.install`。',

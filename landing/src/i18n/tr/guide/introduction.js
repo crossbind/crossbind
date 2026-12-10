@@ -81,7 +81,7 @@ export default {
         '**Birinci taraf entegrasyonlar ve kütüphaneler.** Paketleyici eklentileri yalnızca değişeni yeniden derler; hazır kütüphaneler GDAL, SQLite, OpenSSL, GEOS, PROJ ve daha fazlasını getirir.',
     'When you may not need it': 'Gerekmeyebileceği durumlar',
     'A narrower problem may have a simpler answer:': 'Daha dar bir sorunun daha basit bir cevabı olabilir:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         "Node-API paketleri ihtiyacını zaten karşılayan bir Node.js projesi onları koruyabilir: crossbind'da bir kütüphanenin bulunması, tek başına onları değiştirmek için bir neden değildir.",
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         "Bir Electron uygulaması Electron'da kalabilir ve C++ kodunu crossbind üzerinden, ana sürecinde bir Node-API eklentisi olarak alabilir ([Electron](/guide/electron/)). Bir crossbind uygulaması ise sayfasını, içinde Node.js olmayan, sistemin webview'ında çalıştırır.",
