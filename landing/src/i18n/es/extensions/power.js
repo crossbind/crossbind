@@ -12,8 +12,8 @@ export default {
     "macOS, Linux and Windows, from the time the app's first window opens.":
         'macOS, Linux y Windows, desde que se abre la primera ventana de la app.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Tiene el rol `power`. Una extensión con `replaces: 'power'` lo asume; `without: ['power']` en `crossbind.config.js` la omite. [La guía](/guide/extensions/#replace) muestra cómo, y [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), qué responde un reemplazo.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks) has the app's other events.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#events-and-callbacks) tiene los demás eventos de la app.',
+    "It holds the role `power`. An extension with `replaces: 'power'` takes it; `without: ['power']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Tiene el rol `power`. Una extensión con `replaces: 'power'` lo asume; `without: ['power']` en `crossbind.config.js` la omite. [La guía](/guide/using-extensions/#replace) muestra cómo, y [la referencia](/reference/extension-api/host/#the-host-s-own-extensions), qué responde un reemplazo.",
+    "[The reference](/reference/js/app/#events-and-callbacks) has the app's other events.":
+        '[La referencia](/reference/js/app/#events-and-callbacks) tiene los demás eventos de la app.',
 };

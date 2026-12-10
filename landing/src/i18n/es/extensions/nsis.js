@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'Lleva la licencia de NSIS 3.11 (zlib, y MIT para su plugin System), cuyo stub y cuyos plugins contiene el programa de instalación, en `third_party/nsis/`; la procedencia, en su README.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Una extensión llamada `nsis` con un instalador ocupa su lugar, y `without: ['nsis']` en `crossbind.config.js` la omite. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) explica qué debe aportar.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) tiene todos los instaladores, y `app({ installers })` nombra los que ejecuta una compilación, como `['dmg']`.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Una extensión llamada `nsis` con un instalador ocupa su lugar, y `without: ['nsis']` en `crossbind.config.js` la omite. [La referencia](/reference/extension-api/publishers/#installers) explica qué debe aportar.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[La referencia](/reference/app/installers/#installers) tiene todos los instaladores, y `app({ installers })` nombra los que ejecuta una compilación, como `['dmg']`.",
 };

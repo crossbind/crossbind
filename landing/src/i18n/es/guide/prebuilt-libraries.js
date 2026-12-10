@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Spanish, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Spanish, keyed by its English.
 export default {
     'Prebuilt libraries': 'Bibliotecas precompiladas',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': 'Añadir, importar',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` instala la biblioteca con sus paquetes para las plataformas que compila el proyecto, web, Android e iOS salvo que `-p` nombre otras, y la incluye en `extensions`. Tu compilación solo compila los bindings de los archivos de encabezado que importas y enlaza la biblioteca precompilada.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        'La ruta después de `@crossbind/extension-gdal/` es relativa a la carpeta de includes de la biblioteca: `@crossbind/extension-gdal/gdal.h` es el propio `gdal.h` de GDAL. Solo se expone lo que importas; consulta [qué expone el archivo de encabezado de una biblioteca](/guide/bindings/#imports).',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        'La ruta después de `@crossbind/extension-gdal/` es relativa a la carpeta de includes de la biblioteca: `@crossbind/extension-gdal/gdal.h` es el propio `gdal.h` de GDAL. Solo se expone lo que importas; consulta [qué expone el archivo de encabezado de una biblioteca](/guide/cpp/#imports).',
     'Meta package and platform variants': 'Metapaquete y variantes de plataforma',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         'Cada biblioteca es una familia. El metapaquete, `@crossbind/extension-gdal`, contiene la receta y los metadatos de licencia, da el nombre con el que importas los archivos de encabezado y es lo que incluye tu configuración; cada paquete de plataforma depende de él. Cada compilación enlaza el paquete de plataforma de su destino: `-p` instala los de otras plataformas, y una compilación para una plataforma cuyo paquete falta se detiene y lo nombra.',
@@ -30,10 +30,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'Las herramientas de línea de comandos upstream, como comandos de npm que se ejecutan en wasmtime.',
     Licenses: 'Licencias',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'El campo `license` de npm de una biblioteca es su licencia upstream, y cada paquete de plataforma incluye el texto de su licencia como `LICENSE` (el de GDAL, también los de las bibliotecas que incorpora, en `dist/licenses/`). Los paquetes no traen archivo de avisos ni SBOM: genéralos para lo que enlaza tu compilación con `crossbind licenses --notices --sbom`, que también señala las licencias copyleft, como la LGPL de GEOS y libiconv ([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        'Tu propia biblioteca se puede publicar de la misma forma: consulta [Publicar paquetes](/guide/publishing/).',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'El campo `license` de npm de una biblioteca es su licencia upstream, y cada paquete de plataforma incluye el texto de su licencia como `LICENSE` (el de GDAL, también los de las bibliotecas que incorpora, en `dist/licenses/`). Los paquetes no traen archivo de avisos ni SBOM: genéralos para lo que enlaza tu compilación con `crossbind licenses --notices --sbom`, que también señala las licencias copyleft, como la LGPL de GEOS y libiconv ([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        'Tu propia biblioteca se puede publicar de la misma forma: consulta [Publicar paquetes](/guide/publishing-a-library/).',
     'The catalog': 'El catálogo',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[El catálogo](/extensions/#libraries) enumera cada biblioteca con su versión upstream y su licencia. La página de cada biblioteca tiene los comandos de instalación para cada plataforma y, donde las hay, apps en vivo que se ejecutan en el navegador, ejemplos resueltos y herramientas de línea de comandos.',

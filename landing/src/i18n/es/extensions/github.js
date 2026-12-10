@@ -12,6 +12,6 @@ export default {
         'Una subida compila la app de escritorio y pone sus instaladores y, con `updater()`, su actualización y el manifiesto de la actualización, en la release de GitHub en borrador de la versión que indica `package.json`. Una publicación publica el borrador, sin compilar.',
     Platforms: 'Plataformas',
     'macOS, Linux and Windows apps.': 'Apps de macOS, Linux y Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) indica el token que necesita y la dirección a la que apunta la `url` del actualizador.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        '[La guía](/guide/github-releases/) indica el token que necesita y la dirección a la que apunta la `url` del actualizador.',
 };

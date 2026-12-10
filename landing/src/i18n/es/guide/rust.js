@@ -40,17 +40,17 @@ export default {
     'shared ownership across several JS handles': 'propiedad compartida entre varios handles de JS',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': 'valores de JS vivos por identidad, y callbacks hacia JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Los slices, las colecciones, los tipos de serde y los flujos de `std::io` están en la [tabla completa](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Una función que el puente no puede transportar, como una con más de seis parámetros (siete para `new`), se omite.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Los slices, las colecciones, los tipos de serde y los flujos de `std::io` están en la [tabla completa](/reference/bindings/rust/). Una función que el puente no puede transportar, como una con más de seis parámetros (siete para `new`), se omite.',
     'JsValue and JsFunction need a synchronous runtime':
         'JsValue y JsFunction necesitan un tiempo de ejecución síncrono',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Funcionan en React Native, en un complemento de Node.js y en wasm `st` en el hilo de la página (`useWorker: false` en un navegador). Detrás de un worker, el predeterminado del navegador, usa `serde_json::Value`: las funciones no pueden pasar y se pierde la identidad.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Un panic llega a JavaScript como un `Error` con el mensaje del panic. Trátalo como un fallo grave: en wasm la instancia queda inutilizable después, así que inicia un módulo nuevo. Una compilación wasm que enlaza Rust recibe una pila de 1 MiB en lugar de los 64 KiB de Emscripten; para más, define `-sSTACK_SIZE` en `binary.emccFlags` de `targetSpecs`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Para publicar Rust que otros proyectos puedan instalar, publica el crate como paquete: consulta [Publicar paquetes](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Para publicar Rust que otros proyectos puedan instalar, publica el crate como paquete: consulta [Publicar paquetes](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Una importación `.rs` tiene tipos como un archivo de encabezado, a través de `@crossbind/typescript-config`; configúralo como en [Runtime API](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Una importación `.rs` tiene tipos como un archivo de encabezado, a través de `@crossbind/typescript-config`; configúralo como en [Runtime API](/reference/js/init-native/#types).',
 };

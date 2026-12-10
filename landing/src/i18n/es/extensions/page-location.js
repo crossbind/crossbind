@@ -16,8 +16,8 @@ export default {
     Platforms: 'Plataformas',
     'macOS alone.': 'Solo macOS.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions: { location } })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Tiene el rol `page-location`. Una extensión con `replaces: 'page-location'` lo asume; `without: ['page-location']` en `crossbind.config.js` la omite. Omitirla mientras `app({ permissions: { location } })` está definido detiene la compilación. [La guía](/guide/extensions/#replace) muestra cómo, y [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), qué responde un reemplazo.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) tiene los hooks que responde un reemplazo.',
+    "It holds the role `page-location`. An extension with `replaces: 'page-location'` takes it; `without: ['page-location']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions: { location } })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Tiene el rol `page-location`. Una extensión con `replaces: 'page-location'` lo asume; `without: ['page-location']` en `crossbind.config.js` la omite. Omitirla mientras `app({ permissions: { location } })` está definido detiene la compilación. [La guía](/guide/using-extensions/#replace) muestra cómo, y [la referencia](/reference/extension-api/host/#the-host-s-own-extensions), qué responde un reemplazo.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[La referencia](/reference/extension-api/page/#the-page-s-requests) tiene los hooks que responde un reemplazo.',
 };

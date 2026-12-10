@@ -13,8 +13,8 @@ export default {
     Platforms: 'Plataformas',
     'macOS, Linux, Windows, iOS and Android.': 'macOS, Linux, Windows, iOS y Android.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Tiene el rol `files`. Una extensión con `replaces: 'files'` lo asume; `without: ['files']` en `crossbind.config.js` la omite. Omitirla mientras `app({ fileTypes })` está definido detiene la compilación. [La guía](/guide/extensions/#replace) muestra cómo, y [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), qué responde un reemplazo.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) has each platform's rules.":
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#files) tiene las reglas de cada plataforma.',
+    "It holds the role `files`. An extension with `replaces: 'files'` takes it; `without: ['files']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ fileTypes })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Tiene el rol `files`. Una extensión con `replaces: 'files'` lo asume; `without: ['files']` en `crossbind.config.js` la omite. Omitirla mientras `app({ fileTypes })` está definido detiene la compilación. [La guía](/guide/using-extensions/#replace) muestra cómo, y [la referencia](/reference/extension-api/host/#the-host-s-own-extensions), qué responde un reemplazo.",
+    "[The reference](/reference/app/links/#files) has each platform's rules.":
+        '[La referencia](/reference/app/links/#files) tiene las reglas de cada plataforma.',
 };

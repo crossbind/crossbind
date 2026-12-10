@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Spanish, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Spanish, keyed by its English.
 export default {
     'C++': 'C++',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -24,12 +24,14 @@ export default {
     'Fields are properties': 'Los campos son propiedades',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         'Los campos públicos de números, `bool` y `std::string`, en una clase o en un struct de C, se leen y se escriben como propiedades. Los campos de tipo vector, `shared_ptr` o clase necesitan métodos de acceso, y los arrays no se exponen.',
+    'Three static names are taken': 'Tres nombres estáticos están ocupados',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'Una clase de JavaScript es una función, que ya tiene `length`, `name` y `prototype`. Un método estático con uno de esos nombres se omite, y la compilación lo indica: `Static method length cannot become a property of a JavaScript class, skipped.` Dale otro nombre en un wrapper.',
     'unique_ptr parameters': 'Parámetros unique_ptr',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         'Una función puede devolver un `std::unique_ptr`: JavaScript recibe el objeto y pasa a ser su dueño. Una función, un método o un constructor que recibe uno se omite, y la compilación imprime una línea por ello: la llamada destruiría el objeto que el handle de JavaScript todavía tiene. Recibe una referencia, o un `std::shared_ptr` cuando C++ conserva el objeto.',
     'Primitive types': 'Tipos primitivos',
     JavaScript: 'JavaScript',
-    Note: 'Nota',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char`, `short`, `int` y sus formas sin signo',
     'a `char` parameter also takes a one-character string':
@@ -84,11 +86,11 @@ export default {
     'Constants and macros': 'Constantes y macros',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         'Un `#define` con un valor numérico, de carácter, string o booleano, y una variable global `const` o `constexpr` de esos tipos, se exponen como constantes del módulo. Solo se exponen los nombres que importas, así que miles de macros no cuestan nada hasta que usas una:',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        'Una macro tipo función que llama a una función expuesta, una macro que renombra una, una función variádica y una variable global mutable también se exponen, pero solo cuando las nombras en un `import { ... }`; `import * as` no llega a ninguna de ellas. Detalles: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        'Una macro tipo función que llama a una función expuesta, una macro que renombra una, una función variádica y una variable global mutable también se exponen, pero solo cuando las nombras en un `import { ... }`; `import * as` no llega a ninguna de ellas. Detalles: [Tipos de C++](/reference/bindings/cpp/).',
     'What a library header binds': 'Qué expone el archivo de encabezado de una biblioteca',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        'Tus propios archivos de encabezado exponen todas las funciones y clases. El archivo de encabezado de una dependencia (una de las [bibliotecas](/guide/libraries/) de crossbind o un paquete de [ConanCenter](/guide/conan/)) expone sus enums, las funciones que importas y las clases a las que llegan, con sus bases. Lo que no alcanza nada de lo que importas se omite, y también el código de la biblioteca que solo eso usa.',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        'Tus propios archivos de encabezado exponen todas las funciones y clases. El archivo de encabezado de una dependencia (una de las [bibliotecas](/guide/prebuilt-libraries/) de crossbind o un paquete de [ConanCenter](/guide/conan/)) expone sus enums, las funciones que importas y las clases a las que llegan, con sus bases. Lo que no alcanza nada de lo que importas se omite, y también el código de la biblioteca que solo eso usa.',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "`import * as`, `import()`, `require`, un `import 'x.h'` sin más y una importación de `initNative` sola exponen todo el archivo de encabezado. Si no, una función que llamas a través del objeto del módulo (`m.GDALVersionInfo()`) sigue necesitando una importación con nombre; sin ella la llamada falla con `m.GDALVersionInfo is not a function`. Los servidores de desarrollo exponen una función recién importada cuando guardas el archivo.",
     Exceptions: 'Excepciones',
@@ -97,19 +99,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'En wasm el mensaje es `"<type>: <what()>"`, con las dos mitades también disponibles como `e.cppType` y `e.cppMessage`. En React Native (JSI) y en un complemento de Node-API es el texto de `what()` sin más.',
     Memory: 'Memoria',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        'Un handle libera solo lo que crossbind reservó para él. Cuándo se liberan los objetos y cuándo llamar a `.delete()`: [Ciclo de vida de los objetos](/guide/runtime-api/#lifecycle).',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        'Un handle libera solo lo que crossbind reservó para él. Cuándo se liberan los objetos y cuándo llamar a `.delete()`: [Ciclo de vida de los objetos](/guide/object-lifetime/).',
     'Wrapping what does not fit': 'Envolver lo que no encaja',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         'Para una biblioteca llena de plantillas, herencia múltiple o llamadas con muchos punteros, pon una clase limpia delante. El wrapper se expone; el tipo upstream queda dentro de él.',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         'Una app guarda sus wrappers en `src/native`. Un paquete publicado trae los suyos, así que quien lo instala los recibe.',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "Los tipos de cada archivo de encabezado y de cada importación de Rust se generan en `.crossbind/`. Cómo configurarlos, y `dts: 'promise'` para el modo worker: [Runtime API](/guide/runtime-api/#types).",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "Los tipos de cada archivo de encabezado y de cada importación de Rust se generan en `.crossbind/`. Cómo configurarlos, y `dts: 'promise'` para el modo worker: [Runtime API](/reference/js/init-native/#types).",
     'The escape hatch': 'La vía de escape',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        'Cuando ni las reglas ni un wrapper encajan, escribe a mano un archivo de interfaz SWIG junto al archivo de encabezado e impórtalo desde JavaScript. También es la forma de exponer una instanciación de plantilla con un nombre, o de registrar un contenedor que el generador no cubre:',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        'El módulo con el que se resuelve `initNative()` tiene entonces `BoxInt` y `MapStringDouble`, y se puede llamar a una función que recibe o devuelve un `Box<int>`.',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        'Cuando ni las reglas ni un wrapper encajan, escribe a mano un archivo de interfaz SWIG junto al archivo de encabezado. Expone una instancia de plantilla con un nombre, registra un contenedor que el generador no cubre o añade un método que le falta a una clase: consulta [Bindings personalizados](/guide/custom-bindings/).',
+    Note: 'Nota',
 };

@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Eso la instala con el gestor de paquetes de la app y la enumera en el `crossbind.config.js` de la app, cuyo host incorpora su código nativo al compilar:',
     Use: 'Uso',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Una página del rol `project`, de un origen que sirve una extensión, escribe en el portapapeles en todas las plataformas, y solo lo lee en iOS y Android, que avisan a su usuario de cada lectura: en los demás sistemas, el host le niega la lectura, igual que niega a una página toda función que no nombre el rol de la página (consulta [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Una página del rol `project`, de un origen que sirve una extensión, escribe en el portapapeles en todas las plataformas, y solo lo lee en iOS y Android, que avisan a quien usa la app de cada lectura: en los demás sistemas, el host le niega la lectura, igual que niega a una página toda función que no nombre el rol de la página (consulta [Orígenes](/reference/extension-api/routes/#origins)).',
     Platforms: 'Plataformas',
     'iOS asks its user before an app reads what another app copied.':
         'iOS pregunta a su usuario antes de que una app lea lo que copió otra app.',
