@@ -12,10 +12,10 @@
 #include <string>
 #include <vector>
 
-// The WASI build of SQLite leaves extension loading out, but SpatiaLite calls
-// sqlite3_enable_load_extension when it opens a connection of its own, so the link needs a
-// definition. Nothing can be loaded here, and SpatiaLite ignores the answer.
-extern "C" int sqlite3_enable_load_extension(sqlite3*, int) { return SQLITE_ERROR; }
+// SpatiaLite calls sqlite3_enable_load_extension when it opens a connection of its own. Older WASI
+// builds of SQLite leave extension loading out, so this weak definition stands in for them; a build
+// that keeps it brings its own, which wins. Nothing can be loaded here either way.
+extern "C" __attribute__((weak)) int sqlite3_enable_load_extension(sqlite3*, int) { return SQLITE_ERROR; }
 
 namespace {
 

@@ -29,8 +29,9 @@ const platformExtraLibs = {
     // The bundled tools (geotifcp/listgeo) link C++ archives (proj) through
     // the C driver; wasi-clang needs the C++/EH runtime spelled out, and
     // -fwasm-exceptions at link selects the eh/ sysroot variant that has
-    // libunwind (emcc does all of this implicitly on wasm).
-    'wasi': ['-fwasm-exceptions', '-lc++', '-lc++abi', '-lunwind'],
+    // libunwind and libsetjmp, which libtiff's JPEG codec needs (emcc does
+    // all of this implicitly on wasm).
+    'wasi': ['-fwasm-exceptions', '-lc++', '-lc++abi', '-lunwind', '-lsetjmp'],
 };
 
 const ifDep = (dep, params) => (dep ? params(dep) : []);

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <sqlite3.h>
 
 static int got = 0;
@@ -21,7 +22,17 @@ int main(void)
     }
     if (sqlite3_exec(db, "SELECT SUM(a) FROM t;", cb, 0, &err) != SQLITE_OK) return 3;
     if (got != 42) return 4;
-    printf("sqlite3 %s: PASS (file db on wasi fs, sum=42)\n", sqlite3_libversion());
+    /* As on wasm: thread-safe, and the extension API is in; nothing can be loaded. */
+    if (sqlite3_threadsafe() != 1 || sqlite3_compileoption_used("OMIT_LOAD_EXTENSION")) return 5;
+    if (sqlite3_exec(db, "SELECT load_extension('/work/none');", 0, 0, &err) == SQLITE_OK
+        || !err || strcmp(err, "not authorized") != 0) return 6;
+    sqlite3_free(err);
+    err = 0;
+    if (sqlite3_enable_load_extension(db, 1) != SQLITE_OK
+        || sqlite3_load_extension(db, "/work/none", 0, &err) != SQLITE_ERROR || !err) return 7;
+    printf("sqlite3 %s: PASS (file db on wasi fs, sum=42; THREADSAFE=1; load_extension fails: %s)\n",
+           sqlite3_libversion(), err);
+    sqlite3_free(err);
     sqlite3_close(db);
     return 0;
 }

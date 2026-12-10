@@ -9,12 +9,8 @@ const platformCmake = {
         '-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY',
         '-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY',
         '-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY',
-        // Codec deps have no wasi prebuilts; use GDAL's internal copies.
-        '-DGDAL_USE_PNG_INTERNAL=ON', '-DGDAL_USE_JPEG_INTERNAL=ON',
-        '-DGDAL_USE_JPEG12_INTERNAL=ON', '-DGDAL_USE_GIF_INTERNAL=ON',
         // GPKG needs the explicit SQLITE pair or it stays silently disabled.
         '-DOGR_ENABLE_DRIVER_SQLITE=ON', '-DOGR_ENABLE_DRIVER_GPKG=ON',
-        '-DGDAL_USE_ICONV=OFF',
     ],
     'android': withoutPythonBindings,
     // GDAL's top-level project probes a host Python interpreter even though this port removes the
@@ -34,14 +30,13 @@ const ifDep = (dep, params) => (dep ? params(dep) : []);
 // declared per platform so notices/SBOM track exactly what each artifact embeds.
 const internalPng = { name: 'libpng', version: '1.6.43', license: 'libpng-2.0', files: ['frmts/png/libpng/LICENSE'], notes: 'GDAL internal copy (GDAL_USE_PNG_INTERNAL)' };
 const internalGif = { name: 'giflib', version: '5.2.2', license: 'MIT', files: ['frmts/gif/giflib/COPYING'], notes: 'GDAL internal copy (GDAL_USE_GIF_INTERNAL)' };
-const internalJpeg = { name: 'libjpeg', version: '6b', license: 'IJG', files: ['frmts/jpeg/libjpeg/README'], notes: 'GDAL internal copy, 8- and 12-bit variants (GDAL_USE_JPEG_INTERNAL, GDAL_USE_JPEG12_INTERNAL)' };
 
 export default {
     sha256: '5e0c388d83da2d686cc00a40272882432cdb54edff43d4af173e532844a0a0ea', // gdal-3.13.3.tar.gz
     getURL: (version) => `https://github.com/OSGeo/gdal/releases/download/v${version}/gdal-${version}.tar.gz`,
     copyToSource: { 'assets/gdal_empty_file.cpp': 'gcore/gdal_empty_file.cpp' },
     bundled: {
-        wasi: [internalPng, internalJpeg, internalGif],
+        wasi: [internalPng, internalGif],
         wasm: [internalPng, internalGif],
         android: [internalPng, internalGif],
         ios: [internalPng, internalGif],

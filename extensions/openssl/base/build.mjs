@@ -8,12 +8,13 @@ const CONFIGURE_TARGETS = {
     win32: { arm64: 'mingwarm64', x64: 'mingw64' },
 };
 
-// wasi: static single-threaded via the wasi-p3 target injected below; QUIC and, since 4.1.0, DTLS need socketpair
-// (ssl/rio/rio_notifier.c) and wasi-libc's sockaddr_un has no sun_path.
+// wasi: static single-threaded via the wasi-p3 target injected below. QUIC's and DTLS's notifier
+// (ssl/rio/rio_notifier.c) takes a socketpair on Unix, which wasi-libc lacks: method 1 is the TCP loopback pair
+// Windows uses. wasi-libc's sockaddr_un has no sun_path, and ui-console needs termios, which it lacks too.
 const WASI_CONFIGURE_FLAGS = [
     'wasi-p3', 'no-asm', 'no-shared', 'no-threads', 'no-dso', 'no-ui-console',
-    'no-tests', 'no-apps', 'no-docs', 'no-afalgeng', 'no-quic', 'no-dtls',
-    '-DOPENSSL_NO_UNIX_SOCK',
+    'no-tests', 'no-apps', 'no-docs', 'no-afalgeng',
+    '-DOPENSSL_NO_UNIX_SOCK', '-DRIO_NOTIFIER_METHOD=1',
 ];
 
 export default {

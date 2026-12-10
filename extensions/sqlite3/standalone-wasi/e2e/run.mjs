@@ -63,7 +63,11 @@ const ppm = (w, h) => {
 try {
     const out = toolIn('sqlite3', [':memory:'], 'select 40+2;\n');
     expect(out.trim().endsWith('42'), 'sqlite3 select 40+2', out);
-    console.log('sqlite3-standalone-wasi: PASS (in-memory select = 42)');
+    const options = toolIn('sqlite3', [':memory:'], "select sqlite_compileoption_used('OMIT_LOAD_EXTENSION'), sqlite_compileoption_used('THREADSAFE=1');\n");
+    expect(options.trim().endsWith('0|1'), 'sqlite3 keeps extension loading and thread safety, as the library does', options);
+    const load = toolAny('sqlite3', [':memory:', '.load /work/none']);
+    expect(/dlopen not implemented/.test(load), 'sqlite3 .load fails at dlopen', load);
+    console.log('sqlite3-standalone-wasi: PASS (in-memory select = 42; THREADSAFE=1; .load fails at dlopen)');
     } finally {
     rmSync(work, { recursive: true, force: true });
 }

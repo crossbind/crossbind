@@ -6,7 +6,7 @@
     "homepage": "https://crossbind.dev/extensions/gdal/",
     "repository": "https://github.com/crossbind/crossbind.git",
     "type": "module",
-    "license": "(Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception) AND Apache-2.0 AND blessing AND curl AND IJG AND libpng-2.0 AND libtiff AND MIT AND Zlib",
+    "license": "(Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception) AND (BSD-3-Clause OR GPL-2.0-only) AND (IJG AND BSD-3-Clause AND Zlib) AND (MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later) AND Apache-2.0 AND blessing AND BSD-3-Clause AND curl AND LGPL-2.1-only AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib",
     "keywords": [
         "gdal",
         "gdal-cli",
@@ -35,6 +35,14 @@
         "@crossbind/extension-zlib-wasi": "workspace:^",
         "@crossbind/extension-curl-wasi": "workspace:^",
         "@crossbind/extension-openssl-wasi": "workspace:^",
+        "@crossbind/extension-expat-wasi": "workspace:^",
+        "@crossbind/extension-geos-wasi": "workspace:^",
+        "@crossbind/extension-iconv-wasi": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasi": "workspace:^",
+        "@crossbind/extension-zstd-wasi": "workspace:^",
+        "@crossbind/extension-lerc-wasi": "workspace:^",
+        "@crossbind/extension-spatialite-wasi": "workspace:^",
+        "@crossbind/extension-webp-wasi": "workspace:^",
         "crossbind": "workspace:^"
     },
     "bin": {
@@ -72,7 +80,7 @@
         "provenance": {
             "recipe": {
                 "name": "@crossbind/extension-gdal",
-                "version": "2.0.0-beta.53",
+                "version": "2.0.0-beta.88",
                 "nativeVersion": "3.13.3"
             },
             "source": {
@@ -80,18 +88,8 @@
                 "sha256": "5e0c388d83da2d686cc00a40272882432cdb54edff43d4af173e532844a0a0ea"
             },
             "environment": {
-                "builder": "host",
-                "dockerImage": "ghcr.io/crossbind/web@sha256:c1d1d81a4775871cd90c8ac980e0a5f87cb7890822117f77be1c8345f51b1f47",
-                "hostPlatform": "darwin-arm64",
-                "toolchain": {
-                    "name": "wasi-sdk",
-                    "version": "34.0-rc.3+m",
-                    "wasi-libc": "2e6fb9d8ee0c",
-                    "llvm": "7196f931f212",
-                    "llvm-version": "23.1.0",
-                    "config": "f992bcc08219",
-                    "clangSha256": "82a4a3fa013d14978f98452bb76213a3212ee4f5d7937e493ab40724061be570"
-                }
+                "builder": "docker",
+                "dockerImage": "ghcr.io/crossbind/web@sha256:a6e874b23aa0d2097285544d4d0b611c1ce3185aabecde73414de8df9e010d38"
             },
             "sbom": "dist/prebuilt/wasi-wasm32-st-release/sbom.cdx.json"
         }

@@ -45,9 +45,8 @@ export default {
         ...base.getBuildParams(target, depPaths, ext, buildPath)
             .filter((param) => param !== '-DBUILD_APPS=OFF'),
         '-DBUILD_APPS=ON',
-        // Static libcurl carries no dep metadata: append OpenSSL (+ emulation tail) at the end of C++ links; CURL_LIBRARY must stay one file for FindCURL.
-        ...(depPaths.ssl && depPaths.crypto
-            ? [`-DCMAKE_CXX_STANDARD_LIBRARIES=${depPaths.ssl.lib} ${depPaths.crypto.lib} -lwasi-emulated-signal -lwasi-emulated-process-clocks -lwasi-emulated-mman -lwasi-emulated-getpid`]
-            : []),
+        // Static archives carry no dep metadata (libcurl needs OpenSSL, libgeos_c libgeos, libwebp libsharpyuv): append every
+        // dependency archive (+ emulation tail) at the end of C++ links; each *_LIBRARY must stay one file for its find module.
+        `-DCMAKE_CXX_STANDARD_LIBRARIES=${Object.values(depPaths).map((dep) => dep.lib).join(' ')} -lwasi-emulated-signal -lwasi-emulated-process-clocks -lwasi-emulated-mman -lwasi-emulated-getpid`,
     ],
 };

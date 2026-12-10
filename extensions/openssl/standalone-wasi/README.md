@@ -24,7 +24,7 @@ npm i @crossbind/extension-openssl-standalone-wasi@beta
 
 M=node_modules/@crossbind/port
 T=wasi-wasm32-st-release
-alias opensslw='wasmtime run --dir=.::/work $M-openssl-standalone-wasi/dist/prebuilt/$T/bin/openssl'
+alias opensslw='wasmtime run -S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y --dir=.::/work $M-openssl-standalone-wasi/dist/prebuilt/$T/bin/openssl'
 
 opensslw version
 opensslw dgst -sha256 /work/file.bin
@@ -32,7 +32,7 @@ opensslw dgst -sha256 /work/file.bin
 
 ## What's inside
 
-`bin/openssl` as OpenSSL's build produces it for a WASI target: sockets (`no-sock`) and secure memory (`no-secure-memory`) are configured out, so network subcommands (`s_client`, `s_server`) are absent, and `speed` is dropped (it needs fork/alarm). The offline command set - digests, encoding, key/cert handling - is what ships; `version` and `dgst -sha256` are exercised in this package's e2e. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
+`bin/openssl` as OpenSSL's build produces it for a WASI target: secure memory (`no-secure-memory`) is configured out, and `speed` is dropped (it needs fork/alarm). The network subcommands (`s_client`, `s_server`) run over `wasi:sockets`, which the `openssl-wasi` command grants; `version`, `dgst -sha256`, `s_server` answering an HTTPS request and `s_client` reading from a TLS server are exercised in this package's e2e. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows) ride along in every executable link.
 
 The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 

@@ -81,6 +81,38 @@ try {
         process.exit(1);
     }
 
+    // The libraries every platform links, each by what it adds to GDAL.
+    const gdal = (...args) => execFileSync('wasmtime', gdalArgs(work, ...args), { encoding: 'utf8', timeout: 120000 });
+    const offers = [
+        ['webp', ['gdalinfo', '--formats'], 'WEBP -raster-'],
+        ['expat', ['ogrinfo', '--formats'], 'GPX -vector-'],
+        ['zstd', ['gdalinfo', '--format', 'GTiff'], '<Value>ZSTD</Value>'],
+        ['lerc', ['gdalinfo', '--format', 'GTiff'], '<Value>LERC</Value>'],
+        ['spatialite', ['ogrinfo', '--format', 'SQLite'], '<Option name="SPATIALITE"'],
+        ['geos', ['gdalinfo', '--build'], 'GEOS_ENABLED=YES'],
+    ];
+    for (const [library, args, sign] of offers) {
+        if (!gdal(...args).includes(sign)) {
+            console.error(`FAIL: no ${library}: ${args.join(' ')} shows no ${sign}`);
+            process.exit(1);
+        }
+    }
+    // iconv: a shapefile written in CP1251 reads back as the same text.
+    writeFileSync(join(work, 'cyrillic.geojson'), JSON.stringify({
+        ...geojson, features: [{ ...geojson.features[0], properties: { name: 'Анкара' } }],
+    }));
+    gdal('ogr2ogr', '-lco', 'ENCODING=CP1251', '/work/cp1251.shp', '/work/cyrillic.geojson');
+    if (!gdal('ogrinfo', '-al', '-q', '/work/cp1251.shp').includes('name (String) = Анкара')) {
+        console.error('FAIL: no iconv: a CP1251 shapefile does not read back');
+        process.exit(1);
+    }
+    // The SQLite dialect runs SQL on any layer through SQLite's virtual tables; printf is SQLite's alone.
+    const dialect = gdal('ogrinfo', '-q', '/work/in.geojson', '-dialect', 'SQLite', '-sql', 'SELECT printf(\'%s-%d\', name, 42) AS tag FROM "in"');
+    if (!dialect.includes('tag (String) = ankara-42')) {
+        console.error('FAIL: the SQLite dialect does not run:', dialect);
+        process.exit(1);
+    }
+
     // Command stub: the generated shim resolves target, mounts and env from the config graph.
     const stub = execFileSync('node', [join(pkgDir, 'bin/gdalinfo-wasi.mjs'), '--version'], {
         cwd: work, encoding: 'utf8', timeout: 60000,
@@ -89,7 +121,7 @@ try {
         console.error('FAIL: gdalinfo-wasi command stub mismatch');
         process.exit(1);
     }
-    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; command stub)`);
+    console.log(`gdal-standalone-wasi: PASS (upstream-built CLI, GeoJSON -> GPKG, ${gpkg.length} B sqlite db; webp, expat, zstd, lerc, spatialite, geos, iconv; SQLite dialect; command stub)`);
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

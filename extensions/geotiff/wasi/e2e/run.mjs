@@ -49,6 +49,9 @@ const archives = [
     // GTIFNew/GTIFFree hold a proj context, so proj and its sqlite rider are on the link even for a pure geokey roundtrip.
     join(depDist('@crossbind/extension-proj-wasi'), 'lib', 'libproj.a'),
     join(depDist('@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-jpegturbo-wasi'), 'lib', 'libjpeg.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-zstd-wasi'), 'lib', 'libzstd.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-lerc-wasi'), 'lib', 'libLerc.a'),
     join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
     join(depDist('@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
 ];

@@ -31,7 +31,15 @@
         "@crossbind/extension-tiff-wasi": "workspace:^",
         "@crossbind/extension-sqlite3-wasi": "workspace:^",
         "@crossbind/extension-zlib-wasi": "workspace:^",
-        "@crossbind/extension-curl-wasi": "workspace:^"
+        "@crossbind/extension-curl-wasi": "workspace:^",
+        "@crossbind/extension-expat-wasi": "workspace:^",
+        "@crossbind/extension-geos-wasi": "workspace:^",
+        "@crossbind/extension-iconv-wasi": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasi": "workspace:^",
+        "@crossbind/extension-zstd-wasi": "workspace:^",
+        "@crossbind/extension-lerc-wasi": "workspace:^",
+        "@crossbind/extension-spatialite-wasi": "workspace:^",
+        "@crossbind/extension-webp-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

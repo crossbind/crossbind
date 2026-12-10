@@ -146,7 +146,6 @@ Setup for every platform: [crossbind.dev/extensions/spatialite](https://crossbin
 - File functions only with `SPATIALITE_SECURITY=relaxed`: SpatiaLite registers `ExportGeoJSON2`, `ImportGeoJSON`, `BlobFromFile` and the other functions that touch files only when that variable is set as a connection initialises, and they read "no such function" otherwise. In the browser, `initNative({ env: { SPATIALITE_SECURITY: 'relaxed' } })` sets it; `ExportGeoJSON2` and `ImportGeoJSON` then write and read files in the module's file system.
 - Spatial indexes (`CreateSpatialIndex`, the `SpatialIndex` and `KNN2` virtual tables), routing (`CreateRouting` and `VirtualRouting`), GEOS operations such as `ST_Union`, `ST_Buffer` and `VoronojDiagram`, and GeoPackage functions. `KNN2` ranks the rows inside a square of plus or minus `radius` CRS units around the point, so a radius too small for the nearest rows returns the wrong ones rather than none. `gpkgCreateBaseTables()` writes GeoPackage 1.0 (application id `GP10`), and GDAL's `validate_gpkg.py` rejects two details of its tables; the builder in `landing/demos/lib-spatialite` corrects them.
 - The module behind the examples and apps is about 14 MB of WebAssembly, plus about 10.7 MB of PROJ data: about 25 MB in all, or 6 MB with gzip.
-- On WASI, SQLite is built without extension loading, which SpatiaLite still refers to: a program defines `sqlite3_enable_load_extension` itself, as the WASI example on crossbind.dev does.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:

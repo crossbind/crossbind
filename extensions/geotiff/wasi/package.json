@@ -27,7 +27,8 @@
         "@crossbind/extension-geotiff": "workspace:^",
         "@crossbind/extension-proj-wasi": "workspace:^",
         "@crossbind/extension-tiff-wasi": "workspace:^",
-        "@crossbind/extension-zlib-wasi": "workspace:^"
+        "@crossbind/extension-zlib-wasi": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"
