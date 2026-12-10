@@ -75,7 +75,7 @@ const freePort = () => new Promise((done, fail) => {
 });
 const httpsGet = (port) => new Promise((done) => {
     let text = '';
-    const socket = tlsConnect({ host: '127.0.0.1', port, servername: 'localhost', rejectUnauthorized: false },
+    const socket = tlsConnect({ host: '127.0.0.1', port, servername: 'localhost', ca: readFileSync(join(work, 'cert.pem')) },
         () => socket.write('GET / HTTP/1.0\r\n\r\n'));
     socket.setEncoding('utf8');
     socket.on('data', (data) => { text += data; }).on('error', () => done(text)).on('close', () => done(text));
@@ -118,7 +118,8 @@ try {
     writeFileSync(join(work, 'req.cnf'), '[req]\ndistinguished_name = dn\n[dn]\n');
     tool('openssl', [
         'req', '-config', '/work/req.cnf', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes',
-        '-subj', '/CN=localhost', '-days', '1', '-keyout', '/work/key.pem', '-out', '/work/cert.pem',
+        '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-days', '1',
+        '-keyout', '/work/key.pem', '-out', '/work/cert.pem',
     ]);
 
     // s_server answers one HTTPS request from Node's TLS client, then exits.
