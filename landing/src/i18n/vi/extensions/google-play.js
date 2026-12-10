@@ -12,6 +12,6 @@ export default {
         'Một lần tải lên build ứng dụng Android với versionCode tiếp theo mà Google Play nhận và đưa bundle của nó tới người kiểm thử của một kênh thử nghiệm: `internal`, trừ khi `--track` nêu kênh khác. `crossbind app upload -p android` không kèm tên cửa hàng sẽ dùng extension này. Một lần phát hành đưa bản phát hành mới nhất mà các kênh thử nghiệm có lên production, không kèm bản build, và `--rollout` trao nó cho một tỉ lệ phần trăm người dùng trước. Trang ứng dụng trong `store/google-play`, gồm văn bản, hình ảnh và thiết lập, đi kèm một lần phát hành, hoặc được gửi riêng bằng `crossbind app store google-play --send`; một lần tải lên gửi ghi chú của bản phát hành.',
     Platforms: 'Nền tảng',
     'An Android app.': 'Ứng dụng Android.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) có những gì nó cần trước khi build, và cách nó hỏi những gì còn thiếu.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[Hướng dẫn](/guide/google-play/) có những gì nó cần trước khi build, và cách nó hỏi những gì còn thiếu.',
 };

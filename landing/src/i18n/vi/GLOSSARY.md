@@ -77,7 +77,7 @@ of finished translations).
   and "Mọi cửa hàng ứng dụng": one line with a dot between each two where they fit, and a claim that does not fit starts
   the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase('vi')`), which keeps every tone mark: "NGUỒN CỦA BẠN".
-- A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threading/)".
+- A link to a guide page names the page as its Vietnamese title does: "[Thread và worker](/guide/threads/)".
 - The prompt a reader pastes into their agent is the reader's own words to it: a polite request that starts with its
   verb, as Microsoft's guide (5.3) asks of Copilot prompts, with no pronoun: "Đọc và làm theo hướng dẫn tại {url} để
   thêm crossbind vào dự án này."
@@ -97,17 +97,20 @@ as it is, in Vietnamese word order.
 | agent (coding) | AI agent; agent alone where the page already said AI agent, or where the English names a kind: "coding agent" |
 | amplification (XML entities) | khuếch đại: "giới hạn khuếch đại" |
 | app | ứng dụng (Microsoft, Vue) |
+| App Group (Apple) | App Group, as Apple names it: "thư mục App Group" |
 | App Review, TestFlight | as Apple names them: "sau App Review", "qua TestFlight" |
 | app store | cửa hàng ứng dụng; a store by its name: App Store, Google Play, Microsoft Store |
+| Apple Account | Tài khoản Apple, as Apple names it in Vietnamese |
 | area of use (a CRS's) | phạm vi sử dụng |
 | as is (a license's) | “nguyên trạng”: "ĐƯỢC CUNG CẤP “NGUYÊN TRẠNG”" |
 | attack names (billion laughs, quadratic blowup) | as written: "tấn công billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | thuộc tính (Microsoft); Rust's `#[…]`: attribute |
 | Back (Android's) | nút Quay lại, as Android labels it in Vietnamese |
 | band (a raster's) | band, as Vietnamese remote sensing writes it: "band 1" |
-| bind, bound (a C++ or Rust name) | dùng được trong JavaScript; to make it so: đưa sang JavaScript: "Các thành viên public dùng được trong JavaScript" |
+| bind, bound (a C++ or Rust name) | dùng được trong JavaScript; to make it so: đưa sang JavaScript: "Các thành viên public dùng được trong JavaScript". The reference, which names what binds, says có binding, and of what makes it tạo binding cho: "các class và hàm có binding", "`cpp()` tạo binding cho file header C và C++" |
 | binding | binding: "binding và kiểu TypeScript được tạo tự động". Microsoft's liên kết and ràng buộc name the act of linking |
 | blob | Blob |
+| breaking (a change), major (a version) | không tương thích: "thay đổi không tương thích"; phiên bản major |
 | bridge (generated) | cầu nối: "cầu nối được tạo tự động" |
 | browser | trình duyệt (Microsoft, Vue) |
 | budget (an error budget) | sai số cho phép |
@@ -129,10 +132,12 @@ as it is, in Vietnamese word order.
 | compile (noun), compiler | biên dịch, quá trình biên dịch; trình biên dịch (Microsoft) |
 | config (a tool's) | cấu hình; its file is file cấu hình |
 | conformal, equal-area (projections) | đồng góc, đồng diện tích |
+| conformance kit, conformance app | bộ kiểm tra tuân thủ; ứng dụng kiểm thử conformance |
 | console | console |
 | constructor | constructor |
 | container | container |
 | contour lines | đường đồng mức |
+| contract (an extension's, a role's) | hợp đồng |
 | copyright notice, permission notice | thông báo bản quyền, thông báo cấp phép |
 | coverage (GEOS, polygons that share borders) | coverage: "coverage, tập đa giác có chung ranh giới" on first use |
 | crate | crate |
@@ -140,18 +145,26 @@ as it is, in Vietnamese word order.
 | decompress | giải nén |
 | dependency | dependency (Vue) |
 | deploy | triển khai (Microsoft, Vue) |
+| descriptor (a package's `crossbind.extension.js`) | descriptor |
+| desktop entry (Linux) | desktop entry |
 | destructor | destructor |
 | desktop | desktop: "ứng dụng desktop" |
 | dev server | dev server (Vue) |
+| Developer Mode (iOS) | Chế độ nhà phát triển, as iOS names it in Vietnamese |
 | digest (a hash function's output) | digest |
 | dictionary (compression) | từ điển |
+| disk image (macOS) | ảnh đĩa: "một ảnh đĩa chứa ứng dụng" |
 | Docs | Tài liệu (Vue) |
 | download | tải về (Microsoft's modern word) |
 | effect (React) | effect |
 | element (XML) | phần tử |
+| emulator (Android) | trình mô phỏng; Apple's iOS Simulator keeps its name |
 | encoding (text), code page | bảng mã, code page: "bảng mã UTF-8" |
+| entitlement (Apple) | entitlement |
 | entity (XML) | thực thể (entity) |
+| entry (an extension's C++ entry function) | hàm entry |
 | enum | enum |
+| Env: (a CLI option's environment variable) | Biến môi trường: |
 | error | lỗi |
 | example | ví dụ (Vue) |
 | exception | ngoại lệ (Microsoft) |
@@ -161,6 +174,7 @@ as it is, in Vietnamese word order.
 | feature (a GIS vector record) | đối tượng (feature) |
 | file | file (Vue) |
 | flag (compiler) | flag |
+| flat binding ABI | ABI binding phẳng |
 | frame (zstd) | frame |
 | framework | framework (Vue) |
 | free (a license's: "free under the MIT license") | miễn phí và tự do: "dùng miễn phí và tự do theo giấy phép MIT" |
@@ -169,7 +183,8 @@ as it is, in Vietnamese word order.
 | function | hàm |
 | garbage collector | bộ thu gom rác (garbage collector) |
 | geodesic, rhumb line | đường trắc địa, đường tà hành |
-| glue code | glue code |
+| glue code; glue (the reference's word for it) | glue code; the reference's glue alone: phần code kết nối |
+| graph (a build's dependencies) | đồ thị: "mọi nơi mà đồ thị link nó" |
 | graticule | lưới kinh vĩ tuyến |
 | Guide | Hướng dẫn (Vue) |
 | handle (a native object's) | handle |
@@ -180,18 +195,25 @@ as it is, in Vietnamese word order.
 | header (C, C++) | file header: "file header C++" |
 | header (HTTP) | header HTTP; named ones: header COOP/COEP |
 | heap (memory) | heap |
+| held event | sự kiện được giữ lại |
 | hillshade | bóng địa hình (hillshade) |
+| Home Screen (iOS) | Màn hình chính, as iOS names it in Vietnamese |
 | hook | hook |
 | idempotent | idempotent |
+| identity (an app's in a store, a signing identity) | danh tính |
 | image (a container's) | image: "image container" |
 | host (the app's native side) | host: "host native" |
 | host (a server that serves the site) | máy chủ, hosting |
 | hot reload | hot reload |
 | import (verb) | import |
 | installer | trình cài đặt |
+| intent filter (Android) | intent filter |
 | issue (GitHub) | issue, as GitHub names it: "mở issue" |
+| key (an object's, a config file's, JSON's) | key: "các key trong `store.json`"; a cryptographic key is khóa |
 | keychain | chuỗi khóa, as macOS names it in Vietnamese; the app is Truy cập Chuỗi khóa |
+| known issues | vấn đề đã biết: "các vấn đề đã biết" |
 | layer (GIS) | lớp |
+| layer (the override hierarchy's) | tầng: "tầng cao nhất" |
 | legacy provider (OpenSSL) | legacy provider |
 | lesson, step (the tutorial's) | bài, bước |
 | liability, liable | trách nhiệm pháp lý, chịu trách nhiệm |
@@ -202,6 +224,7 @@ as it is, in Vietnamese word order.
 | log (what a program writes) | log |
 | macro | macro |
 | memory | bộ nhớ |
+| menu bar (macOS) | thanh menu |
 | metadata | metadata |
 | method | phương thức |
 | mobile | di động: "ứng dụng di động" |
@@ -212,16 +235,20 @@ as it is, in Vietnamese word order.
 | native | native (Vue): "thư viện native", "code native" |
 | notarize (Apple) | notarize: "notarize ứng dụng" |
 | notices (the license texts an app carries) | thông báo giấy phép |
+| notification service, share extension, widget (Apple app extensions) | as Apple names them; an Apple app extension is app extension, a crossbind one extension của ứng dụng |
 | open source | mã nguồn mở |
 | optional (`std::optional`) | `std::optional`, as written |
+| origin (web) | origin: "origin của ứng dụng" |
 | out-parameter | tham số đầu ra (out-parameter) |
 | output (a run's) | đầu ra |
 | overlay (GEOS: intersection, union, difference) | phép chồng lớp (overlay) |
 | overload | overload |
+| override (crossbind's) | override: "một override `functions.isEnabled`"; to override a value: ghi đè |
 | overview (a raster's) | overview |
 | package | package (Vue): "package npm" |
 | page thread | thread của trang |
 | parse, parser | phân tích (parse), parser |
+| passcode (iOS) | mật mã, as iOS names it in Vietnamese |
 | performance | hiệu năng |
 | plain Rust | Rust thuần |
 | playground | Playground, chosen by the maintainer on 4 Dec 2026, as Vue's Vietnamese docs name theirs: the page's name, the navbar's label and a link to it ("Thử trong Playground"); its address stays /vi/playground/ |
@@ -230,10 +257,10 @@ as it is, in Vietnamese word order.
 | pointer | con trỏ (Microsoft) |
 | port (a crossbind port) | Not used since ADR-0021 (8 Dec 2026): thư viện, "thư viện của crossbind" where it must be told from another's. The guide page "Prebuilt libraries" is "Thư viện build sẵn". |
 | post-quantum | hậu lượng tử |
-| prebuilt | build sẵn: "thư viện build sẵn" |
+| prebuilt | build sẵn: "thư viện build sẵn"; the noun, a package's prebuilt: bản build sẵn |
 | predictor (compression) | predictor |
 | prerelease | bản prerelease |
-| preview | bản xem trước (Microsoft); to preview: xem trước |
+| preview | bản xem trước (Microsoft); to preview: xem trước; a preview's gate: chốt kiểm soát |
 | private key, public key | khóa riêng tư, khóa công khai |
 | production | production (Vue): "bản build cho production" |
 | progressive, baseline (JPEG) | progressive, baseline |
@@ -243,14 +270,20 @@ as it is, in Vietnamese word order.
 | prompt (the line a reader pastes into their agent) | prompt; the prompt itself is a request to the agent that starts with its verb; the word itself: prompt |
 | publish (to an app store) | phát hành: "phát hành lên App Store" |
 | public (a package's headers or API) | public: "header public", "API public" |
+| publisher (a store's extension) | publisher |
+| quick action (iOS) | thao tác nhanh |
+| Quit (macOS's command) | lệnh Thoát |
 | recipe | recipe |
 | registry (npm, crates.io, container images) | registry: "registry npm" |
 | release (a version) | bản phát hành (Microsoft) |
 | release (putting one out), GitHub release | phát hành; bản phát hành trên GitHub |
 | release train | đợt phát hành (release train) |
 | relief, shaded relief | địa hình, bóng địa hình |
+| relink kit (LGPL) | bộ relink |
 | repository | repository (Vue's repo); Microsoft's kho lưu trữ reads as storage |
 | reproject, reprojection | chiếu lại, phép chiếu lại |
+| resolve, reject (a promise) | resolve: "resolve với", "resolve thành"; bị reject |
+| role, holder, owner, declarer (an extension's) | vai trò, bên giữ, bên sở hữu, bên khai báo; to take a role: đảm nhận vai trò |
 | rollout, staged rollout | phát hành, phát hành theo giai đoạn, as Google Play Console writes it in Vietnamese |
 | round trip (to the worker) | một lượt đi và về (round trip) |
 | runner | runner (CI) |
@@ -260,12 +293,15 @@ as it is, in Vietnamese word order.
 | sample (the playground's) | ví dụ |
 | sandbox | sandbox; App Sandbox as Apple names it |
 | SBOM | SBOM: "một SBOM" |
+| scene (iOS) | scene |
 | secret (CI) | secret |
 | second (a run's time) | s, the SI symbol the demos print: "1,2 s" |
+| secure context (web) | ngữ cảnh bảo mật (secure context) |
 | self-signed | tự ký |
 | server | máy chủ (Microsoft); English in a name: dev server, server component |
 | service account | tài khoản dịch vụ, as Google Cloud writes it in Vietnamese |
 | settings | cài đặt (Microsoft) |
+| sheet (macOS: a dialog on a window) | sheet; iOS's export sheet: bảng xuất |
 | ship | phát hành; for files a package carries, đi kèm |
 | sign in, sign out | đăng nhập, đăng xuất (Microsoft) |
 | sign-in (a way to sign in: GitHub, Apple) | đăng nhập: "đăng nhập bằng GitHub" |
@@ -278,6 +314,7 @@ as it is, in Vietnamese word order.
 | specifier (an import's) | đường dẫn import (specifier) |
 | stack (memory) | stack |
 | static export (Next.js) | static export |
+| store (Conan's package store) | kho: "kho package" |
 | stream (data) | stream; to stream: xử lý dạng stream |
 | streaming compile (wasm) | biên dịch streaming (streaming compile) |
 | string | chuỗi (string) |
@@ -286,20 +323,23 @@ as it is, in Vietnamese word order.
 | submission (a store's) | bản gửi xét duyệt; to submit: gửi xét duyệt |
 | tarball | tarball |
 | target | target; a platform: nền tảng đích |
+| taskbar (Windows) | thanh tác vụ, as Windows names it in Vietnamese |
 | template (C++) | template |
 | template (create-crossbind) | template |
 | test | kiểm thử; a test file or suite: test |
 | tester | người kiểm thử |
 | third-party | bên thứ ba |
-| thread, main thread | thread, main thread |
+| thread, main thread, UI thread (Android) | thread, main thread, UI thread |
 | tiepoint (GeoTIFF) | điểm nối (tiepoint) |
 | tile (an image's, a map's) | tile |
 | token | token |
 | tool (a project's: Vite, Rsbuild, webpack…) | công cụ: "công cụ của dự án" |
 | toolchain | toolchain |
+| tooltip | tooltip |
 | track (Google Play) | kênh, as Google Play Console writes it in Vietnamese: kênh thử nghiệm, kênh phát hành công khai |
 | track (GPS, GPX) | track; a route is tuyến đường, a waypoint điểm tham chiếu (waypoint) |
 | transliterate | chuyển tự |
+| tray (the system's), status tray, notification area | khay hệ thống; Linux's status tray: khay trạng thái; Windows's notification area: vùng thông báo |
 | Try it (the tutorial's) | Thử |
 | Tutorial | Hướng dẫn tương tác, as Vue's Vietnamese docs name theirs |
 | type | kiểu |
@@ -307,6 +347,7 @@ as it is, in Vietnamese word order.
 | upload, upload key | tải lên, khóa tải lên (upload key) |
 | updater | trình cập nhật |
 | upstream | dự án gốc (upstream): "thư viện gốc" |
+| user activity (Apple) | user activity |
 | variadic | variadic |
 | variant (a library's) | biến thể |
 | version | phiên bản |

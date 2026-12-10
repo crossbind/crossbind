@@ -14,6 +14,6 @@ export default {
     'Its own quick actions alone': 'Chỉ các thao tác nhanh của riêng nó',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         'Nó khai báo các thao tác nhanh mà lời gọi của nó liệt kê và nhận các lần chạm vào chúng. Một extension khác khai báo thao tác nhanh của riêng mình sẽ nhận các lần chạm của mình, còn hai extension khai báo cùng một loại sẽ làm bản build dừng lại.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) có những gì một mục nhận.',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        '[Tài liệu tham khảo](/reference/app/links/#quick-actions) có những gì một mục nhận.',
 };

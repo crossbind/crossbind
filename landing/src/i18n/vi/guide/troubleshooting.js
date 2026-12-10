@@ -27,14 +27,20 @@ export default {
     'RuntimeError: index out of bounds during the build': 'RuntimeError: index out of bounds trong lúc build',
     "Emscripten itself ran out of memory while linking. Raise it with `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.":
         "Chính Emscripten đã hết bộ nhớ trong lúc link. Hãy tăng nó bằng `targetSpecs[].specs.binary.emccFlags: ['-sINITIAL_MEMORY=512MB']`.",
+    'configure: error: cannot find … (an autotools library)': 'configure: error: cannot find … (thư viện autotools)',
+    "A `configure` build of a package cannot find a dependency's header or library. List the dependency, and pass its folders from `getBuildParams`, as `--with-x=${depPaths.x.header}`. Check that the key is the dependency's short name: with a wrong one CMake and configure fall back to the system's headers without a word.":
+        'Bản build `configure` của một package không tìm thấy file header hoặc thư viện của một dependency. Hãy khai báo dependency, và truyền các thư mục của nó từ `getBuildParams`, như `--with-x=${depPaths.x.header}`. Hãy kiểm tra khóa là tên ngắn của dependency: với một khóa sai, CMake và configure sẽ lặng lẽ quay về dùng file header của hệ thống.',
+    'Code signing fails on a build utility (iOS)': 'Ký code thất bại ở một công cụ build (iOS)',
+    "An upstream project builds and signs a tool of its own, and there is no developer certificate. For iOS targets, return `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` and `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` from the recipe's `getBuildParams`, as libjpeg-turbo's does for its SIMD coverage tool.":
+        'Một dự án gốc build và ký một công cụ của riêng nó, trong khi không có chứng chỉ nhà phát triển. Với các target iOS, hãy trả về `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO` và `-DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO` từ `getBuildParams` của recipe, như recipe của libjpeg-turbo làm cho công cụ đo độ phủ SIMD của nó.',
     'Binding errors': 'Lỗi binding',
     'Cannot call … due to unbound types': 'Cannot call … due to unbound types',
-    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/bindings/#rules) have the details:':
-        'Hàm có binding, nhưng chữ ký của nó nêu một kiểu mà cầu nối không biết, nên lời gọi throw lỗi. [Các quy tắc binding](/guide/bindings/#rules) có chi tiết:',
+    'The function binds, but its signature names a type the bridge does not know, so the call throws. The [binding rules](/guide/cpp/#rules) have the details:':
+        'Hàm có binding, nhưng chữ ký của nó nêu một kiểu mà cầu nối không biết, nên lời gọi throw lỗi. [Các quy tắc binding](/guide/cpp/#rules) có chi tiết:',
     'A template instantiation such as `Buffer<int>`: put a plain class over it.':
         'Một template instantiation như `Buffer<int>`: hãy đặt một class thường bọc nó.',
-    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/bindings/#containers) that bind.':
-        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` hoặc `std::variant`: hãy trả về một struct, hoặc một trong các [vector và map](/guide/bindings/#containers) có binding.',
+    '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` or `std::variant`: return a struct, or one of the [vectors and maps](/guide/cpp/#containers) that bind.':
+        '`std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` hoặc `std::variant`: hãy trả về một struct, hoặc một trong các [vector và map](/guide/cpp/#containers) có binding.',
     'A vector of a class by value: return `std::vector<std::shared_ptr<MyClass>>`.':
         'Một vector chứa class theo giá trị: hãy trả về `std::vector<std::shared_ptr<MyClass>>`.',
     '… is not a function': '… is not a function',
@@ -45,22 +51,31 @@ export default {
     'A private member or an operator.': 'Một thành viên private hoặc một toán tử.',
     'A function or class declared only in the `.cpp` or in an anonymous namespace: the public surface has to be in the header.':
         'Một hàm hoặc class chỉ được khai báo trong file `.cpp` hoặc trong một anonymous namespace: phần công khai phải nằm trong file header.',
-    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/bindings/#imports).':
-        'Một hàm của file header thư viện mà ứng dụng không import theo tên: xem [file header của thư viện tạo binding cho những gì](/guide/bindings/#imports).',
+    'A function of a library header that the app does not import by name: see [what a library header binds](/guide/cpp/#imports).':
+        'Một hàm của file header thư viện mà ứng dụng không import theo tên: xem [file header của thư viện tạo binding cho những gì](/guide/cpp/#imports).',
     'An overload answers with an argument error': 'Một overload trả lời bằng lỗi đối số',
     'Overloads are told apart by their number of arguments, so of two with the same number only the first one declared binds, and a call meant for the other throws a `TypeError` such as `int takes a number, got "…"`. The build names each overload it left out: give it another name.':
         'Các overload được phân biệt theo số lượng đối số, nên trong hai overload có cùng số đối số chỉ overload được khai báo trước có binding, và một lời gọi dành cho overload kia sẽ throw một `TypeError` như `int takes a number, got "…"`. Bản build nêu tên từng overload mà nó đã bỏ qua: hãy đặt cho nó tên khác.',
+    "BindingError: Cannot register public name '<Name>' twice":
+        "BindingError: Cannot register public name '<Name>' twice",
+    'Two registrations share one name in JavaScript. Every language registers into one namespace, so a C++ `class Counter` in one header and a Rust `pub struct Counter` in a `.rs` import collide, and the page stops as it starts. Rename one side. The other registration is often not where you expect: search every imported header, `.rs` file and `cargo:` crate for the name in the message.':
+        'Hai lần đăng ký dùng chung một tên trong JavaScript. Mọi ngôn ngữ đều đăng ký vào cùng một namespace, nên một `class Counter` C++ trong một file header và một `pub struct Counter` Rust trong một import `.rs` sẽ xung đột, và trang dừng ngay khi khởi động. Hãy đổi tên một bên. Lần đăng ký còn lại thường không nằm ở nơi bạn nghĩ: hãy tìm tên trong thông báo ở mọi file header, file `.rs` và crate `cargo:` được import.',
+    'SWIG fails to generate a binding': 'SWIG không tạo được binding',
+    'A `%feature` error or `Unable to find …` means the generated interface does not fit the header: write the `.i` file yourself, as [Custom bindings](/guide/custom-bindings/) shows.':
+        'Lỗi `%feature` hoặc `Unable to find …` có nghĩa là interface được tạo không khớp với file header: hãy tự viết file `.i`, như [Binding tùy chỉnh](/guide/custom-bindings/) hướng dẫn.',
     'Runtime errors': 'Lỗi runtime',
-    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threading/#coop-coep).':
-        'Một bản build đa luồng trên một host không gửi các header cô lập. Hãy thêm COOP/COEP; xem [Thread và worker](/guide/threading/#coop-coep).',
+    'A multithreaded build on a host that does not send the isolation headers. Add COOP/COEP; see [Threads and workers](/guide/threads/#coop-coep).':
+        'Một bản build đa luồng trên một host không gửi các header cô lập. Hãy thêm COOP/COEP; xem [Thread và worker](/guide/threads/#coop-coep).',
     'Mounting `/opfs/...` on the page thread. Use `initNative({ useWorker: true })`.':
         'Mount `/opfs/...` trên thread của trang. Hãy dùng `initNative({ useWorker: true })`.',
     'OPFS is off: the default in `st` builds, or `fs: { opfs: false }`. Turn it on with `fs: { opfs: true }`, or write under `/memfs/...`.':
         'OPFS bị tắt: mặc định trong bản build `st`, hoặc `fs: { opfs: false }`. Bật nó bằng `fs: { opfs: true }`, hoặc ghi dưới `/memfs/...`.',
+    'They were written under `/memfs/`, which lasts for the session. Write them under `/opfs/<app>/` to keep them, in a worker with OPFS on; see [Files](/guide/files/).':
+        'Chúng được ghi dưới `/memfs/`, thư mục chỉ tồn tại trong một phiên. Hãy ghi chúng dưới `/opfs/<app>/` để giữ lại, trong một worker có bật OPFS; xem [File](/guide/files/).',
     'The wasm heap hit its ceiling. Raise `-sINITIAL_MEMORY` or `-sMAXIMUM_MEMORY`, or stream the input instead of holding it all. Memory grows by default, so this usually means the design holds too much at once.':
         'Heap wasm đã chạm trần. Hãy tăng `-sINITIAL_MEMORY` hoặc `-sMAXIMUM_MEMORY`, hoặc stream đầu vào thay vì giữ toàn bộ. Theo mặc định bộ nhớ có thể tăng, nên lỗi này thường có nghĩa là thiết kế giữ quá nhiều thứ cùng lúc.',
-    'A [binding rule](/guide/bindings/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
-        'Một [quy tắc binding](/guide/bindings/#rules) bị vi phạm, hoặc lời gọi xảy ra trước khi `initNative()` resolve. Hãy kiểm tra các quy tắc trước, rồi đến thứ tự.',
+    'A [binding rule](/guide/cpp/#rules) is broken, or the call came before `initNative()` resolved. Check the rules first, then the order.':
+        'Một [quy tắc binding](/guide/cpp/#rules) bị vi phạm, hoặc lời gọi xảy ra trước khi `initNative()` resolve. Hãy kiểm tra các quy tắc trước, rồi đến thứ tự.',
     "In worker mode, construction returned a promise. Write `const c = await new X(...)`, and set `dts: 'promise'`.":
         "Ở chế độ worker, việc khởi tạo đã trả về một promise. Hãy viết `const c = await new X(...)`, và đặt `dts: 'promise'`.",
     'Calls hang forever with useWorker: true': 'Các lời gọi treo mãi với useWorker: true',
@@ -70,7 +85,7 @@ export default {
     '**The streaming compile fails.** `wasm streaming compile failed` means either the host serves `.wasm` as `application/octet-stream` instead of `application/wasm`, or `mt` and `st` builds got mixed: clean and rebuild after switching.':
         '**Biên dịch streaming thất bại.** `wasm streaming compile failed` có nghĩa là host phục vụ `.wasm` dưới dạng `application/octet-stream` thay vì `application/wasm`, hoặc bản build `mt` và `st` bị trộn lẫn: hãy dọn sạch và build lại sau khi chuyển đổi.',
     '**The build succeeds but produces nothing.** Look for `Skipping target: ...` in the log: a `functions.isEnabled` override or a `target.platform` filter is excluding everything.':
-        '**Bản build thành công nhưng không tạo ra gì.** Hãy tìm `Skipping target: ...` trong log: một ghi đè `functions.isEnabled` hoặc một bộ lọc `target.platform` đang loại trừ mọi thứ.',
+        '**Bản build thành công nhưng không tạo ra gì.** Hãy tìm `Skipping target: ...` trong log: một override `functions.isEnabled` hoặc một bộ lọc `target.platform` đang loại trừ mọi thứ.',
     '**Hot reload ignores a C++ change.** Restart the dev server, then check where `paths.native` points: the plugins watch exactly those files.':
         '**Hot reload bỏ qua một thay đổi C++.** Hãy khởi động lại dev server, rồi kiểm tra `paths.native` trỏ tới đâu: các plugin theo dõi đúng những file đó.',
     'When nothing above matches': 'Khi không có gì ở trên khớp',

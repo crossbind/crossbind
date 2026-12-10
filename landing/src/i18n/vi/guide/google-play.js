@@ -10,7 +10,8 @@ export default {
         'Trước khi build, việc mất vài phút, lần tải lên kiểm tra rằng nó có:',
     "the store's extension, which `crossbind add @crossbind/extension-google-play` installs and lists;":
         'extension của cửa hàng, được `crossbind add @crossbind/extension-google-play` cài và khai báo;',
-    '`app({ id })`, the package name, which Play keeps for good;': '`app({ id })`, tên package, thứ Play giữ vĩnh viễn;',
+    '`app({ id })`, the package name, which Play keeps for good;':
+        '`app({ id })`, tên package, thứ Play giữ vĩnh viễn;',
     'an [upload key](#upload-key);': 'một [khóa tải lên](#upload-key);',
     'credentials Play takes uploads with, from a [sign-in](#sign-in);':
         'thông tin xác thực mà Play dùng để nhận bản tải lên, từ một lần [đăng nhập](#sign-in);',
@@ -74,6 +75,6 @@ export default {
         "Workload Identity Federation cho phép các job của repository hành động như tài khoản dịch vụ, không có khóa ở bất cứ đâu; [google-github-actions/auth](https://github.com/google-github-actions/auth) chỉ cách thiết lập, với `roles/iam.workloadIdentityUser` trên tài khoản dịch vụ cho pool. Provider của pool tin tưởng các token mà GitHub cấp cho job của mọi repository, nên hãy đặt cho nó một điều kiện thuộc tính chỉ chấp nhận repository của bạn, như `assertion.repository_id == '<id>'` với id mà `gh api repos/<owner>/<repo> --jq .id` in ra.",
     "The token lasts an hour, so the upload's own job makes it, with the androidpublisher scope: the action's default, cloud-platform, does not cover Google Play. With a JSON key instead, pass its text from a secret in `CROSSBIND_GOOGLE_PLAY_KEY`. Keys go in as secret text, the upload key's as base64, so no step writes them to a file; where a tool takes a file, crossbind writes one only the job's user can read and removes it when the upload ends.":
         'Token có hiệu lực một giờ, nên chính job tải lên tạo nó, với scope androidpublisher: scope mặc định của action, cloud-platform, không bao gồm Google Play. Nếu dùng khóa JSON, hãy truyền nội dung của nó từ một secret vào `CROSSBIND_GOOGLE_PLAY_KEY`. Các khóa được đưa vào dưới dạng nội dung secret, khóa tải lên dưới dạng base64, nên không bước nào ghi chúng ra file; ở nơi một công cụ cần file, crossbind ghi một file chỉ người dùng của job đọc được và xóa nó khi lần tải lên kết thúc.',
-    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/extensions/#replace)). Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).':
-        'Extension [google-play](/extensions/google-play/) là publisher này; một extension của bạn mang tên đó sẽ thay thế nó ([Extension](/guide/extensions/#replace)). Tài liệu tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play).',
+    'The [google-play](/extensions/google-play/) extension is this publisher; an extension of yours with that name replaces it ([Extensions](/guide/using-extensions/#replace)). Full reference: [Stores](/reference/app/stores/).':
+        'Extension [google-play](/extensions/google-play/) là publisher này; một extension của bạn mang tên đó sẽ thay thế nó ([Extension](/guide/using-extensions/#replace)). Tài liệu tham khảo đầy đủ: [Cửa hàng](/reference/app/stores/).',
 };

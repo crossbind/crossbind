@@ -1,6 +1,5 @@
-// The guide's "Extensions" page (src/guide/pages/extensions.js) in Vietnamese, keyed by its English.
+// The guide's "Extensions" page (src/guide/pages/using-extensions.js) in Vietnamese, keyed by its English.
 export default {
-    Extensions: 'Extension',
     'What an extension of a crossbind app is, how to add, replace, leave out or write one, what it reaches and what the contract promises.':
         'Extension của một ứng dụng crossbind là gì, cách thêm, thay thế, bỏ đi hoặc viết một extension, những gì nó chạm tới được và những gì hợp đồng cam kết.',
     "Almost everything a crossbind app does beyond running your page and native code comes from npm packages: the dialogs, the menus, the updater, the installers, the store uploads. Yours use the same contract, so you can add to an app, replace a part or take one out. [The catalog](/extensions/) lists crossbind's own.":
@@ -20,6 +19,10 @@ export default {
     'Add one': 'Thêm một extension',
     '`crossbind add` installs the package with your package manager and lists it in your config. The next build compiles it in.':
         '`crossbind add` cài package bằng trình quản lý package của bạn và khai báo nó trong cấu hình của bạn. Lần build tiếp theo sẽ biên dịch nó vào.',
+    "Only the extensions `extensions` lists are built in, with those they bring and the host's own; nothing loads at run time. An extension's options are its call's, as `shell({ openPath: ['logs'] })` gives the host's `shell` one.":
+        "Chỉ các extension mà `extensions` khai báo được build vào, cùng những extension chúng kéo theo và các extension riêng của host; không có gì được tải lúc chạy. Tùy chọn của một extension là tùy chọn của lời gọi nó, như `shell({ openPath: ['logs'] })` trao một tùy chọn cho `shell` của host.",
+    "A build checks each extension as the config loads, before anything compiles, and what they give together, as their Info.plist keys and Android manifests, as it writes each platform's project. It sees only the project's `paths.base`: a package linked in from beside the project, as a workspace's, needs `paths.base` set above both.":
+        'Bản build kiểm tra từng extension khi cấu hình được nạp, trước khi biên dịch bất cứ thứ gì, và kiểm tra những gì chúng cùng cung cấp, như các khóa Info.plist và manifest Android, khi ghi dự án của từng nền tảng. Nó chỉ thấy `paths.base` của dự án: một package được link vào từ bên cạnh dự án, như package của một workspace, cần `paths.base` được đặt ở thư mục cao hơn cả hai.',
     'Replace one': 'Thay thế một extension',
     "Each default holds roles. Take a role with `replaces` and the default gives up that role alone: here `menu` keeps the menus and notifications while this extension answers `tray.set` and `tray.remove`, and the page's code stays as it is. The `page-*` extensions are roles too: a browser-like app takes `page-navigation` to decide where its pages go.":
         'Mỗi extension mặc định giữ các vai trò. Nhận một vai trò bằng `replaces` thì extension mặc định chỉ nhường đúng vai trò đó: ở đây `menu` giữ các menu và thông báo trong khi extension này trả lời `tray.set` và `tray.remove`, và code của trang vẫn giữ nguyên. Các extension `page-*` cũng là vai trò: một ứng dụng kiểu trình duyệt nhận `page-navigation` để quyết định các trang của nó đi đâu.',
@@ -29,11 +32,22 @@ export default {
     "Its native code, commands, stores and installers go with it. A setting that nothing would honor stops the build: `without: ['links']` beside `app({ urlSchemes })` is an error. To run only some installers, list them in `app({ installers })`.":
         "Code native, lệnh, cửa hàng và trình cài đặt của nó cũng bị bỏ theo. Một thiết lập mà không gì đáp ứng sẽ làm bản build dừng lại: `without: ['links']` bên cạnh `app({ urlSchemes })` là một lỗi. Để chỉ chạy một số trình cài đặt, hãy liệt kê chúng trong `app({ installers })`.",
     'Write one': 'Viết một extension',
-    'The template is the extension above, ready to rename; [the playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
-        'Template là extension ở trên, sẵn sàng để đổi tên; [playbook](https://github.com/crossbind/crossbind/blob/main/docs/playbooks/new-extension.md) dẫn nó từ một cái tên đến lúc phát hành. Hãy phát hành nó với từ khóa npm `crossbind-extension` để người khác có thể [tìm thấy nó](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
+    'The template is the extension above, ready to rename; [Writing an extension](/guide/writing-an-extension/) takes it from a name to a publish. Publish it with the npm keyword `crossbind-extension` so others can [find it](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).':
+        'Template là extension ở trên, sẵn sàng để đổi tên; [Viết extension](/guide/writing-an-extension/) dẫn nó từ một cái tên đến lúc phát hành. Hãy phát hành nó với từ khóa npm `crossbind-extension` để người khác có thể [tìm thấy nó](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension).',
+    'On the Extensions page': 'Trên trang Extension',
+    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
+        '[Trang Extension](/extensions/) liệt kê mọi package mà npm tìm thấy theo từ khóa `crossbind-extension` và có phiên bản mới nhất nhận `crossbind` làm peer dependency, đúng như npm trả về khi site được build: tên, mô tả và repository của nó, không có gì từ README và không có gì từ code của nó. Đánh dấu deprecated trên npm sẽ gỡ nó khỏi trang.',
+    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
+        'Ghi tiêu đề mà nó thuộc về trong `package.json` của nó, ở `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` hoặc `compression` cho một thư viện, `system`, `links` hoặc `webview` cho việc ứng dụng làm, `publishing` hoặc `installers` cho cách ứng dụng được phân phối, `integrations`, `languages` hoặc `sources` cho một công cụ. Mọi giá trị khác nằm dưới Khác.',
+    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
+        '**Cộng đồng** đánh dấu mọi package không do crossbind phát hành, mà crossbind không xét duyệt.',
+    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
+        '**Nguồn gốc** đánh dấu package mà npm giữ chứng thực nguồn gốc (provenance): một workflow CI đã build nó từ repository công khai của nó. Phát hành từ CI bằng `npm publish --provenance`, hoặc qua một trusted publisher, sẽ cho nó chứng thực này.',
+    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
+        '**Lỗi thời** đánh dấu package có khoảng `crossbind` không nhận phiên bản của site lẫn bản phát hành ổn định mà phiên bản đó hướng tới.',
     'What it reaches': 'Những gì nó chạm tới được',
-    'An extension reaches what the defaults do, through the same calls. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) describes each in full.':
-        'Một extension chạm tới được những gì các extension mặc định chạm tới, qua cùng các lời gọi. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md) mô tả đầy đủ từng lời gọi.',
+    'An extension reaches what the defaults do, through the same calls. The [Extension API](/reference/extension-api/descriptor/) describes each in full.':
+        'Một extension chạm tới được những gì các extension mặc định chạm tới, qua cùng các lời gọi. [API của extension](/reference/extension-api/descriptor/) mô tả đầy đủ từng lời gọi.',
     '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, each with what it declares, as `app.urlSchemes`':
         '`onOpenUrl`, `onOpenFiles`, `onUserActivity`, `onShortcutItem`, mỗi cái với những gì nó khai báo, như `app.urlSchemes`',
     '`onNavigation`, `onHttpAuthentication`, `onDownload`, `onDrop`, `onPageDialog`, `onPagePermission`, `onFileInput`, each with `replaces`':
@@ -41,8 +55,8 @@ export default {
     "`installer`, `publisher`, `commands`, each with an `api` in place of crossbind's own modules":
         '`installer`, `publisher`, `commands`, mỗi cái với một `api` thay cho các module riêng của crossbind',
     'The contract': 'Hợp đồng',
-    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take. The contract is [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
-        'Một extension nêu phiên bản hợp đồng mà nó được viết cho, `contract: 11`, và bản build dừng lại nếu gặp phiên bản mà nó không nhận. Hợp đồng gồm [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md), `<crossbind/extension.h>`, `<crossbind/app.h>` và `dev.crossbind.app.Extension` cùng `ExtensionHost` của Android; không có gì khác của crossbind thuộc về nó.',
+    "An extension names the contract version it is written for, `contract: 11`, and a build stops on one it does not take: [Versions](/reference/extension-api/descriptor/#versions) lists what each one added. The contract is the [Extension API](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` and Android's `dev.crossbind.app.Extension` and `ExtensionHost`; nothing else of crossbind's is part of it.":
+        'Một extension nêu phiên bản hợp đồng mà nó được viết cho, `contract: 11`, và bản build dừng lại nếu gặp phiên bản mà nó không nhận: [Phiên bản](/reference/extension-api/descriptor/#versions) liệt kê những gì mỗi phiên bản thêm vào. Hợp đồng gồm [API của extension](/reference/extension-api/descriptor/), `<crossbind/extension.h>`, `<crossbind/app.h>` và `dev.crossbind.app.Extension` cùng `ExtensionHost` của Android; không có gì khác của crossbind thuộc về nó.',
     'Additions raise the newest version, and extensions written for older ones keep building. A breaking change raises the oldest version too: until crossbind 2.0.0 it may come in any release, marked as breaking in the notes; from 2.0.0 only in a major version.':
         'Các bổ sung nâng phiên bản mới nhất, và các extension viết cho phiên bản cũ hơn vẫn tiếp tục build được. Một thay đổi không tương thích cũng nâng phiên bản cũ nhất: cho đến crossbind 2.0.0, nó có thể xuất hiện trong bất kỳ bản phát hành nào, được đánh dấu là không tương thích trong ghi chú; từ 2.0.0 chỉ trong một phiên bản major.',
     'Good to know': 'Điều nên biết',
@@ -58,15 +72,5 @@ export default {
         '**Hãy bỏ extension vì những gì ứng dụng để lộ ra, không phải vì kích thước:** các extension mặc định thêm rất ít ([đã đo](/guide/performance/#size)).',
     '**A TypeScript page** reads the defaults\' types with `/// <reference types="@crossbind/extension-app/app" />`, as it reads `vite/client`\'s, because a bundler plugin puts `crossbind/app` together.':
         '**Một trang TypeScript** đọc kiểu của các extension mặc định bằng `/// <reference types="@crossbind/extension-app/app" />`, như cách nó đọc kiểu của `vite/client`, vì một plugin bundler ghép `crossbind/app` lại.',
-    'On the Extensions page': 'Trên trang Extension',
-    'The [Extensions page](/extensions/) lists every package npm finds by the keyword `crossbind-extension` whose latest version takes `crossbind` as a peer dependency, as npm serves it when the site is built: its name, its description and its repository, none of its README and none of its code. Deprecating it on npm takes it off the page.':
-        '[Trang Extension](/extensions/) liệt kê mọi package mà npm tìm thấy theo từ khóa `crossbind-extension` và có phiên bản mới nhất nhận `crossbind` làm peer dependency, đúng như npm trả về khi site được build: tên, mô tả và repository của nó, không có gì từ README và không có gì từ code của nó. Đánh dấu deprecated trên npm sẽ gỡ nó khỏi trang.',
-    'Name the heading it goes under in its `package.json`, as `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` or `compression` for a library, `system`, `links` or `webview` for what an app does, `publishing` or `installers` for how it ships, `integrations`, `languages` or `sources` for a tool. Any other goes under Other.':
-        'Ghi tiêu đề mà nó thuộc về trong `package.json` của nó, ở `crossbind.category`: `geo`, `image`, `database`, `crypto`, `network`, `text` hoặc `compression` cho một thư viện, `system`, `links` hoặc `webview` cho việc ứng dụng làm, `publishing` hoặc `installers` cho cách ứng dụng được phân phối, `integrations`, `languages` hoặc `sources` cho một công cụ. Mọi giá trị khác nằm dưới Khác.',
-    '**Community** marks every package crossbind did not publish, which crossbind does not review.':
-        '**Cộng đồng** đánh dấu mọi package không do crossbind phát hành, mà crossbind không xét duyệt.',
-    '**Provenance** marks one npm holds a provenance attestation for: a CI workflow built it from its public repository. Publishing from CI with `npm publish --provenance`, or through a trusted publisher, gives it one.':
-        '**Nguồn gốc** đánh dấu package mà npm giữ chứng thực nguồn gốc (provenance): một workflow CI đã build nó từ repository công khai của nó. Phát hành từ CI bằng `npm publish --provenance`, hoặc qua một trusted publisher, sẽ cho nó chứng thực này.',
-    "**Outdated** marks one whose `crossbind` range takes neither the site's version nor the stable release it leads to.":
-        '**Lỗi thời** đánh dấu package có khoảng `crossbind` không nhận phiên bản của site lẫn bản phát hành ổn định mà phiên bản đó hướng tới.',
+    Extensions: 'Extension',
 };

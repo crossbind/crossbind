@@ -23,8 +23,8 @@ export default {
     Platforms: 'Nền tảng',
     'Windows 10 1809 and later, x64 and arm64.': 'Windows 10 1809 trở lên, x64 và arm64.',
     'Replace or leave out': 'Thay thế hoặc bỏ đi',
-    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Một extension tên `msix` có trình cài đặt sẽ thế chỗ nó, và `without: ['msix']` trong `crossbind.config.js` bỏ nó đi. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) nêu những gì một trình cài đặt cung cấp.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) có mọi trình cài đặt.',
+    "An extension named `msix` with an installer takes its place, and `without: ['msix']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Một extension tên `msix` có trình cài đặt sẽ thế chỗ nó, và `without: ['msix']` trong `crossbind.config.js` bỏ nó đi. [Tài liệu tham khảo](/reference/extension-api/publishers/#installers) nêu những gì một trình cài đặt cung cấp.",
+    '[The reference](/reference/app/installers/#installers) has every installer.':
+        '[Tài liệu tham khảo](/reference/app/installers/#installers) có mọi trình cài đặt.',
 };

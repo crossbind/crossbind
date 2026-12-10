@@ -1,7 +1,6 @@
 // The guide's "Introduction" page (src/guide/pages/introduction.js) in Vietnamese, keyed by its English.
 export default {
     Introduction: 'Giới thiệu',
-    Guide: 'Hướng dẫn',
     'What crossbind does, what one import buys you, and where the output runs.':
         'crossbind làm gì, một lần import mang lại cho bạn những gì, và đầu ra chạy ở đâu.',
     'crossbind compiles C++ and Rust into WebAssembly, Node-API addons and native iOS and Android libraries, and hands them to JavaScript as an ordinary module. You import a header; the bindings are generated from it. The same sources also build into apps around a page of yours, and into executables that need no JavaScript.':
@@ -16,12 +15,11 @@ export default {
     'Libraries you do not have to build': 'Thư viện bạn không phải tự build',
     '16 C and C++ libraries ship prebuilt as `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ and more, built from upstream sources at pinned versions. Install the variant for your platform and import its header; only your own code, the bindings and the final link are compiled.':
         '16 thư viện C và C++ được phát hành dưới dạng build sẵn là `@crossbind/extension-<name>`: GDAL, OpenSSL, SQLite, GEOS, PROJ và nhiều thư viện khác, build từ mã nguồn gốc ở các phiên bản được ghim. Cài biến thể cho nền tảng của bạn và import file header của nó; chỉ code của bạn, binding và bước link cuối cùng được biên dịch.',
-    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/libraries/); every library is listed under [Libraries](/extensions/#libraries).':
-        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Thư viện build sẵn](/guide/libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/extensions/#libraries).',
+    'One `initNative()` covers every header you import. More in [Prebuilt libraries](/guide/prebuilt-libraries/); every library is listed under [Libraries](/extensions/#libraries).':
+        'Một lời gọi `initNative()` bao trùm mọi file header bạn import. Xem thêm ở [Thư viện build sẵn](/guide/prebuilt-libraries/); mọi thư viện đều được liệt kê trong [Thư viện](/extensions/#libraries).',
     'The same import reaches two registries: a Rust crate from [crates.io](/guide/crates-io/) with `cargo:`, and a C or C++ package from [ConanCenter](/guide/conan/) with `conan:`.':
         'Cùng cách import đó đến được hai registry: một crate Rust từ [crates.io](/guide/crates-io/) với `cargo:`, và một package C hoặc C++ từ [ConanCenter](/guide/conan/) với `conan:`.',
     'Where the output runs': 'Đầu ra chạy ở đâu',
-    Platform: 'Nền tảng',
     'What is produced': 'Những gì được tạo ra',
     '[Browser](/guide/browser/)': '[Trình duyệt](/guide/browser/)',
     'WebAssembly and a JavaScript loader, through your bundler':
@@ -55,6 +53,17 @@ export default {
         '**Gọi một thư viện build sẵn từ JavaScript.** Import file header của package và gọi nó. Cách bắt đầu nhanh nhất.',
     'Both use the same `initNative()` and mix freely in one project.':
         'Cả hai đều dùng cùng `initNative()` và kết hợp tự do trong một dự án.',
+    'Build time and run time': 'Lúc build và lúc chạy',
+    'Two files and one call set crossbind up, each read at its own time:':
+        'Hai file và một lời gọi thiết lập crossbind, mỗi thứ được đọc vào thời điểm riêng:',
+    "`crossbind.config.js`, read when you build, by `crossbind build` and your bundler's plugin: what to build, for which platforms, with which extensions. Every project has one: [crossbind.config.js](/reference/config/crossbind-config/).":
+        '`crossbind.config.js`, được đọc khi bạn build, bởi `crossbind build` và plugin của bundler: build cái gì, cho nền tảng nào, với extension nào. Mọi dự án đều có file này: [crossbind.config.js](/reference/config/crossbind-config/).',
+    '`initNative(opts)`, called when your app runs: the worker, the files and the environment the module starts with. Every app calls it: [initNative()](/reference/js/init-native/).':
+        '`initNative(opts)`, được gọi khi ứng dụng của bạn chạy: worker, các file và môi trường mà module khởi động cùng. Mọi ứng dụng đều gọi hàm này: [initNative()](/reference/js/init-native/).',
+    '`crossbind.build.js`, read when you build, only in a package that wraps a C or C++ library: [crossbind.build.js](/reference/config/crossbind-build/).':
+        '`crossbind.build.js`, được đọc khi bạn build, chỉ có trong một package bọc thư viện C hoặc C++: [crossbind.build.js](/reference/config/crossbind-build/).',
+    "An option goes where it is read: `useWorker: true` in `crossbind.config.js` does nothing, as it is an option of `initNative()`. And `useWorker` and `runtime: 'mt'` are separate choices: a worker without threads, or threads without a worker.":
+        "Một tùy chọn được đặt ở nơi nó được đọc: `useWorker: true` trong `crossbind.config.js` không có tác dụng gì, vì đó là tùy chọn của `initNative()`. Ngoài ra, `useWorker` và `runtime: 'mt'` là hai lựa chọn riêng biệt: một worker không có thread, hoặc thread không có worker.",
     'Why crossbind': 'Vì sao chọn crossbind',
     'Beneath the header import, crossbind distributes native libraries for JavaScript runtimes: versioned packages, binaries per target, their dependencies, build recipes and runtime adapters.':
         'Bên dưới việc import file header, crossbind phân phối thư viện native cho các runtime JavaScript: package có phiên bản, binary cho từng target, các dependency của chúng, công thức build và adapter runtime.',
@@ -70,6 +79,16 @@ export default {
         '**C++ và Rust.** Import mã nguồn của bạn, một crate `cargo:` hoặc một package native theo cùng một cách.',
     '**First-party integrations and libraries.** Bundler plugins rebuild only what changed, and prebuilt libraries bring GDAL, SQLite, OpenSSL, GEOS, PROJ and more.':
         '**Integration và thư viện chính chủ.** Plugin bundler chỉ build lại những gì đã thay đổi, và các thư viện build sẵn mang đến GDAL, SQLite, OpenSSL, GEOS, PROJ và nhiều thư viện khác.',
+    'When you may not need it': 'Khi bạn có thể không cần nó',
+    'A narrower problem may have a simpler answer:': 'Một bài toán hẹp hơn có thể có lời giải đơn giản hơn:',
+    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+        'Một dự án Node.js có các package Node-API đã làm được những gì nó cần có thể giữ nguyên chúng: bản thân việc crossbind có sẵn thư viện đó không phải là lý do để thay chúng.',
+    "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
+        'Một ứng dụng Electron có thể tiếp tục dùng Electron và đưa C++ vào qua crossbind dưới dạng addon Node-API trong process chính của nó ([Electron](/guide/electron/)). Một ứng dụng crossbind chạy trang của nó trong webview của hệ thống, không có Node.js bên trong.',
+    'A small C module for the browser alone may need only Emscripten.':
+        'Một module C nhỏ chỉ dành cho trình duyệt có thể chỉ cần Emscripten.',
+    'A service your app calls may be simpler than shipping a large native library to every client.':
+        'Một dịch vụ mà ứng dụng của bạn gọi tới có thể đơn giản hơn việc phát hành một thư viện native lớn đến mọi client.',
     'Limits worth knowing': 'Những giới hạn cần biết',
     'Browser OPFS needs `useWorker: true`: browsers give synchronous file access only in workers.':
         'OPFS trên trình duyệt cần `useWorker: true`: trình duyệt chỉ cho truy cập file đồng bộ trong worker.',
@@ -85,15 +104,17 @@ export default {
         'Không có cam kết nào về hiệu năng: một vòng lặp viết tay trong JavaScript có JIT có thể ngang bằng cùng thuật toán đó trong Wasm. Giá trị nằm ở các thư viện mà nếu không bạn sẽ phải viết lại.',
     'crossbind 2.0 is in beta: prereleases carry no compatibility guarantee until the first stable release.':
         'crossbind 2.0 đang ở giai đoạn beta: các bản prerelease không có cam kết tương thích cho đến bản ổn định đầu tiên.',
-    'Every option and default is in [Configuration](/guide/configuration/), [Runtime API](/guide/runtime-api/) and [CLI](/guide/cli/).':
-        'Mọi tùy chọn và giá trị mặc định đều có trong [Cấu hình](/guide/configuration/), [Runtime API](/guide/runtime-api/) và [CLI](/guide/cli/).',
+    'Every option and default is in [Configuration](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) and [CLI](/reference/cli/).':
+        'Mọi tùy chọn và giá trị mặc định đều có trong [Cấu hình](/reference/config/crossbind-config/), [Runtime API](/reference/js/init-native/) và [CLI](/reference/cli/).',
     'Where to next': 'Tiếp theo',
     '[Quick start](/guide/quick-start/): from an empty folder to a running app.':
         '[Bắt đầu nhanh](/guide/quick-start/): từ một thư mục trống đến một ứng dụng đang chạy.',
     '[Tutorial](/tutorial/): short steps that run in your browser, with nothing to install.':
         '[Hướng dẫn tương tác](/tutorial/): các bước ngắn chạy trong trình duyệt của bạn, không cần cài gì.',
-    '[C++](/guide/bindings/): the rules your headers follow, and the type table.':
-        '[C++](/guide/bindings/): các quy tắc mà file header của bạn tuân theo, và bảng kiểu dữ liệu.',
+    '[C++](/guide/cpp/): the rules your headers follow, and the type table.':
+        '[C++](/guide/cpp/): các quy tắc mà file header của bạn tuân theo, và bảng kiểu dữ liệu.',
     '[Troubleshooting](/guide/troubleshooting/): the most common errors and their fixes.':
         '[Khắc phục sự cố](/guide/troubleshooting/): các lỗi thường gặp nhất và cách sửa.',
+    Guide: 'Hướng dẫn',
+    Platform: 'Nền tảng',
 };

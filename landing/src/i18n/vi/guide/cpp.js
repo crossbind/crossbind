@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Vietnamese, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Vietnamese, keyed by its English.
 export default {
     'C++': 'C++',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -23,12 +23,14 @@ export default {
     'Fields are properties': 'Trường là property',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         'Các trường public kiểu số, `bool` và `std::string`, trong một class hoặc một struct C, được đọc và ghi như property. Trường kiểu vector, `shared_ptr` hoặc class cần phương thức truy cập, và mảng thì không có binding.',
+    'Three static names are taken': 'Ba tên static đã bị chiếm',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'Một class JavaScript là một hàm, vốn đã có `length`, `name` và `prototype`. Một phương thức static mang một trong các tên đó sẽ bị bỏ qua, và bản build báo điều đó: `Static method length cannot become a property of a JavaScript class, skipped.` Hãy đặt cho nó một tên khác trong một wrapper.',
     'unique_ptr parameters': 'Tham số unique_ptr',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         'Một hàm có thể trả về `std::unique_ptr`: JavaScript nhận object và sở hữu nó. Một hàm, phương thức hoặc constructor nhận nó làm tham số sẽ bị bỏ qua, và bản build in một dòng cho nó: lời gọi sẽ hủy object mà handle JavaScript vẫn đang giữ. Hãy nhận một tham chiếu, hoặc một `std::shared_ptr` khi C++ giữ object.',
     'Primitive types': 'Kiểu nguyên thủy',
     JavaScript: 'JavaScript',
-    Note: 'Ghi chú',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char`, `short`, `int` và các dạng unsigned',
     'a `char` parameter also takes a one-character string': 'tham số `char` cũng nhận một chuỗi một ký tự',
@@ -82,11 +84,11 @@ export default {
     'Constants and macros': 'Hằng số và macro',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         'Một `#define` có giá trị là số, ký tự, chuỗi hoặc boolean, và một biến toàn cục `const` hoặc `constexpr` thuộc các kiểu đó, có binding dưới dạng hằng số của module. Chỉ những tên bạn import mới có binding, nên hàng nghìn macro không tốn gì cho đến khi bạn dùng một cái:',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        'Một macro dạng hàm gọi một hàm có binding, một macro đổi tên một hàm, một hàm variadic và một biến toàn cục có thể thay đổi cũng có binding, nhưng chỉ khi bạn nêu tên chúng trong một `import { ... }`; `import * as` không đến được cái nào trong số đó. Chi tiết: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        'Một macro dạng hàm gọi một hàm dùng được trong JavaScript, một macro đổi tên một hàm như thế, một hàm variadic và một biến toàn cục có thể thay đổi cũng dùng được trong JavaScript, nhưng chỉ khi bạn nêu tên chúng trong một `import { ... }`; `import * as` không đến được cái nào trong số đó. Chi tiết: [Kiểu C++](/reference/bindings/cpp/).',
     'What a library header binds': 'File header của thư viện tạo binding cho những gì',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        'File header của bạn tạo binding cho mọi hàm và class. File header của một dependency (một trong các [thư viện của crossbind](/guide/libraries/) hoặc một package [ConanCenter](/guide/conan/)) tạo binding cho các enum của nó, các hàm bạn import và các class mà chúng chạm tới, cùng class cơ sở của chúng. Những gì không thứ nào bạn import chạm tới sẽ bị bỏ qua, cùng với phần code thư viện chỉ chúng dùng.',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        'File header của bạn tạo binding cho mọi hàm và class. File header của một dependency (một trong các [thư viện của crossbind](/guide/prebuilt-libraries/) hoặc một package [ConanCenter](/guide/conan/)) tạo binding cho các enum của nó, các hàm bạn import và các class mà chúng chạm tới, cùng class cơ sở của chúng. Những gì không thứ nào bạn import chạm tới sẽ bị bỏ qua, cùng với phần code thư viện chỉ chúng dùng.',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "`import * as`, `import()`, `require`, một `import 'x.h'` trơn và một import chỉ có `initNative` sẽ tạo binding cho toàn bộ file header. Ngoài các trường hợp đó, một hàm bạn gọi qua object module (`m.GDALVersionInfo()`) vẫn cần một import theo tên; nếu không, lời gọi lỗi với `m.GDALVersionInfo is not a function`. Dev server tạo binding cho một hàm mới được import khi bạn lưu file.",
     Exceptions: 'Exception',
@@ -95,19 +97,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'Trên wasm, thông báo là `"<type>: <what()>"`, với hai nửa cũng có sẵn dưới dạng `e.cppType` và `e.cppMessage`. Trên React Native (JSI) và trong addon Node-API, đó là văn bản `what()` thuần.',
     Memory: 'Bộ nhớ',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        'Một handle chỉ giải phóng những gì crossbind đã cấp phát cho nó. Khi nào object được giải phóng, và khi nào nên gọi `.delete()`: [Vòng đời object](/guide/runtime-api/#lifecycle).',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        'Một handle chỉ giải phóng những gì crossbind đã cấp phát cho nó. Khi nào object được giải phóng, và khi nào cần gọi `.delete()`: [Vòng đời object](/guide/object-lifetime/).',
     'Wrapping what does not fit': 'Bọc những gì không phù hợp',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         'Với một thư viện đầy template, đa kế thừa hoặc các lời gọi dùng nhiều con trỏ, hãy đặt một class gọn gàng phía trước nó. Wrapper có binding; kiểu gốc nằm bên trong nó.',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         'Một ứng dụng giữ các wrapper của nó trong `src/native`. Một package đã phát hành mang theo wrapper riêng, nên ai cài nó cũng có chúng.',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "Kiểu dữ liệu cho mọi file header và import Rust được tạo dưới `.crossbind/`. Cách thiết lập chúng, và `dts: 'promise'` cho chế độ worker: [Runtime API](/guide/runtime-api/#types).",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "Kiểu dữ liệu cho mọi file header và import Rust được tạo dưới `.crossbind/`. Cách thiết lập chúng, và `dts: 'promise'` cho chế độ worker: [Runtime API](/reference/js/init-native/#types).",
     'The escape hatch': 'Lối thoát',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        'Khi cả quy tắc lẫn wrapper đều không phù hợp, hãy tự viết một file interface SWIG bên cạnh file header và import nó từ JavaScript. Đó cũng là cách tạo binding cho một template instantiation dưới một cái tên, hoặc đăng ký một container mà trình tạo binding không hỗ trợ:',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        'Khi đó module mà `initNative()` resolve thành có `BoxInt` và `MapStringDouble`, và một hàm nhận hoặc trả về `Box<int>` sẽ gọi được.',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        'Khi cả quy tắc lẫn wrapper đều không phù hợp, hãy tự viết một file interface SWIG bên cạnh file header. File đó đưa một instance của template sang JavaScript dưới một cái tên, đăng ký một container mà trình tạo không hỗ trợ, hoặc thêm một phương thức mà class còn thiếu: xem [Binding tùy chỉnh](/guide/custom-bindings/).',
+    Note: 'Ghi chú',
 };

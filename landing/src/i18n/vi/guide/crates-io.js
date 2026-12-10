@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'Một crate đã khai báo cũng là dependency của các file `.rs` của bạn trong `src/native`. Hãy viết một lớp Rust nhỏ bao quanh nó để dùng một API không có binding nguyên như vậy, như một API generic. Xem [Rust](/guide/rust/#local-rs).',
     'What binds': 'Những gì có binding',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'crossbind đọc chính mã nguồn của crate với các feature bạn đã bật. Một mục nằm sau một feature bị tắt sẽ không có binding, và một mục chỉ một số target biên dịch (`target_arch`, `target_os`) sẽ bị bỏ qua ở mọi nơi, để một cầu nối build được trên mọi nền tảng.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'crossbind đọc chính mã nguồn của crate, theo các cây `mod`, các re-export `pub use` và các module được khai báo bên trong macro, với các feature bạn đã bật. Một mục nằm sau một feature bị tắt sẽ không dùng được trong JavaScript, và một mục chỉ một số target biên dịch (`target_arch`, `target_os`) sẽ bị bỏ qua ở mọi nơi, để một cầu nối build được trên mọi nền tảng.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         'Các kiểu được ánh xạ như trên trang [Rust](/guide/rust/#mapping). Một crate có API generic, hoặc chỉ re-export các crate khác, có thể không có gì để tạo binding; khi đó bản build sẽ cảnh báo.',
     'Where it builds': 'Nơi nó được build',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "Mỗi import `cargo:` có kiểu dữ liệu nhờ một ambient module, `declare module 'cargo:uuid'`, dưới `.crossbind/rust-crates/types/`, thư mục mà `@crossbind/typescript-config` bao gồm. Một tsconfig tự định nghĩa `include` sẽ thay thế danh sách đó thay vì bổ sung vào, nên hãy giữ thư mục này trong tsconfig của bạn:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "Với chế độ worker, hãy đặt `dts: 'promise'`; xem [Runtime API](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "Với chế độ worker, hãy đặt `dts: 'promise'`; xem [Runtime API](/reference/js/init-native/#types).",
     Limits: 'Giới hạn',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'Không có bản build WASI: chưa có target Rust `wasm32-wasip3`.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'Trong React Native, Metro biết các import `cargo:<crate>/<module>` bằng cách quét mã nguồn của bạn khi nó khởi động, nên một specifier được ghép lúc chạy sẽ không được tìm thấy.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'Trong React Native, Metro biết các import `cargo:<crate>/<module>` bằng cách quét mã nguồn của bạn khi nó khởi động, nên một đường dẫn import được ghép lúc chạy, hoặc được viết trong một package nằm ngoài ứng dụng, sẽ lỗi lần đầu và được tìm thấy từ lần khởi động Metro tiếp theo.',
 };

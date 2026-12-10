@@ -19,16 +19,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` tạo một dự án của riêng bạn. Từ đó:',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[Bắt đầu nhanh](/guide/quick-start/): crossbind trong một dự án mới hoặc có sẵn.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[Binding C++](/guide/bindings/): mọi kiểu dữ liệu, con trỏ và buffer, hằng số và bộ nhớ.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[Binding C++](/guide/cpp/): mọi kiểu dữ liệu, con trỏ và buffer, hằng số và bộ nhớ.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) và [crates.io](/guide/crates-io/): file Rust và crate.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[Thư viện](/extensions/#libraries): các thư viện C và C++ dựng sẵn, từ SQLite đến GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Ứng dụng](/guide/apps/): cùng trang và code native đó dưới dạng ứng dụng desktop và điện thoại.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/), [Cấu hình](/guide/configuration/) và [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` và dòng lệnh.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/), [Cấu hình](/reference/config/crossbind-config/) và [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` và dòng lệnh.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[Playground](/playground/): mọi ví dụ, tự do thay đổi, với nhiều package hơn.',
     'Tutorial: {title}': 'Hướng dẫn tương tác: {title}',

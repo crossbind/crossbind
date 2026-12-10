@@ -8,7 +8,6 @@ export default {
     'Which one': 'Chọn cách nào',
     WebAssembly: 'WebAssembly',
     'Node-API addon': 'Addon Node-API',
-    Output: 'Đầu ra',
     'one `.wasm` and a loader, for every OS and CPU': 'một file `.wasm` và một trình tải, cho mọi hệ điều hành và CPU',
     'a `.node` file per platform, and a loader that picks one':
         'một file `.node` cho mỗi nền tảng, và một trình tải chọn file phù hợp',
@@ -16,7 +15,6 @@ export default {
     'any machine with Docker': 'bất kỳ máy nào có Docker',
     'Linux and Windows addons in Docker on any host, macOS addons on a Mac':
         'addon Linux và Windows trong Docker trên mọi host, addon macOS trên máy Mac',
-    Files: 'File',
     '`m.FS` reads and writes the host disk': '`m.FS` đọc và ghi ổ đĩa của host',
     'C++ uses the OS directly; there is no `m.FS`': 'C++ dùng trực tiếp hệ điều hành; không có `m.FS`',
     Threads: 'Thread',
@@ -40,9 +38,23 @@ export default {
         '`crossbind build -e node` tìm các import này trong mã nguồn của bạn, tạo binding cho chúng và ghi các hook phục vụ chúng, `dist/node/wasm.register.mjs`. Một ứng dụng đã triển khai khởi động cùng các hook đó và không cần crossbind:',
     'An import the build did not see, such as a specifier computed at run time, fails until you build again. `require()` of a header works too; read its names after `initNative()` resolves.':
         'Một import mà bản build không thấy, như một specifier được tính lúc chạy, sẽ lỗi cho đến khi bạn build lại. `require()` một file header cũng hoạt động; hãy đọc các tên của nó sau khi `initNative()` resolve.',
+    'The build reads `import`, `export … from`, `import()` and `require()` with a string literal, in your own `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` files, outside `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods` and dot folders. From there:':
+        'Bản build đọc `import`, `export … from`, `import()` và `require()` với một string literal, trong các file `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` và `.cts` của bạn, bên ngoài `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods` và các thư mục bắt đầu bằng dấu chấm. Từ đó:',
+    'A name first imported since the last build, a constant or a function of a dependency, stops Node at the import with `does not provide an export named` until you build again.':
+        'Một tên được import lần đầu kể từ lần build trước, một hằng số hoặc một hàm của dependency, sẽ làm Node dừng ở import với `does not provide an export named` cho đến khi bạn build lại.',
+    'A `cargo:` or `conan:` import that the config does not declare fails the build.':
+        'Một import `cargo:` hoặc `conan:` mà cấu hình không khai báo sẽ làm bản build thất bại.',
+    'A relative import needs its file on disk when the app runs, since Node checks that it exists; a package, `conan:` or `cargo:` import does not.':
+        'Một import tương đối cần file của nó có trên đĩa khi ứng dụng chạy, vì Node kiểm tra file đó có tồn tại; import package, `conan:` hoặc `cargo:` thì không cần.',
+    '`require()` takes the whole module, so the header binds every constant and function it has.':
+        '`require()` lấy toàn bộ module, nên mọi hằng số và hàm trong file header đều dùng được trong JavaScript.',
+    'A build whose sources import nothing native writes no hooks, and removes those an earlier build wrote.':
+        'Một bản build có mã nguồn không import gì native sẽ không ghi hook nào, và xóa các hook mà một bản build trước đã ghi.',
+    '`crossbind/node/dev` writes the build\'s output to stderr, and a build that fails stops the app with its error; a start with nothing changed costs a few tens of milliseconds. A running process cannot swap the binary it loaded: a native import added while the app runs takes a restart, which `--watch` does, and a dependency rebuilt in place takes a `crossbind build`. A command that starts Node itself takes the hooks as `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.':
+        '`crossbind/node/dev` ghi đầu ra của bản build vào stderr, và một bản build thất bại sẽ dừng ứng dụng cùng lỗi của nó; một lần khởi động không có gì thay đổi chỉ tốn vài chục mili giây. Một process đang chạy không thể thay binary nó đã tải: một import native được thêm khi ứng dụng đang chạy cần khởi động lại, việc mà `--watch` làm, và một dependency được build lại tại chỗ cần một lần `crossbind build`. Một lệnh tự khởi động Node nhận các hook qua `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.',
     'Files and threads': 'File và thread',
-    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup; `dist/node/wasm.mjs` covers the single-threaded build only.':
-        '`m.FS` là hệ thống file của host: C++ mở các đường dẫn thật, tương đối so với `process.cwd()`, còn `/memfs/` nằm trong bộ nhớ. Các file dữ liệu mà một thư viện đọc được đặt trong `dist/data`; hãy phát hành chúng cùng trình tải. Build với `-r mt` để có module đa luồng, mà Node chạy không cần thiết lập; `dist/node/wasm.mjs` chỉ dành cho bản build đơn luồng.',
+    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.':
+        '`m.FS` là hệ thống file của host: C++ mở các đường dẫn thật, tương đối so với `process.cwd()`, còn `/memfs/` nằm trong bộ nhớ. Các file dữ liệu mà một thư viện đọc được đặt trong `dist/data`; hãy phát hành chúng cùng loader. Build với `-r mt` để có module đa luồng, mà Node chạy không cần thiết lập, dù lần `initNative()` đầu tiên lâu hơn trong khi các worker thread khởi động; `dist/node/wasm.mjs` chỉ dành cho bản build đơn luồng.',
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'Addon là code native bên trong process Node: một file `.node` cho mỗi nền tảng và kiến trúc, và một trình tải CommonJS chọn đúng file (trên Linux, còn theo thư viện C).',
     Prebuilt: 'Build sẵn',
@@ -51,11 +63,10 @@ export default {
     'Your own addon': 'Addon của riêng bạn',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "Hãy build một addon khi ứng dụng có code C++ riêng. Cài host Node-API bên cạnh `crossbind`, giữ `output: 'dist'` trong cấu hình, và build cho nền tảng của máy này với `-p host`:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
-        'Lệnh đó ghi một addon cho mỗi kiến trúc (như `dist/my-app.darwin-arm64.node`), loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` với mọi tên dùng được, và các file dữ liệu của thư viện trong `dist/data`. Một thư viện cần các package desktop của nó, như `@crossbind/extension-zlib-linux`, được `crossbind add -p` cài; xem [Thư viện build sẵn](/guide/libraries/).',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`; a debug build (`-b debug`) writes `my-app.native.debug.cjs` and `.debug.node` addons. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/prebuilt-libraries/).':
+        'Lệnh đó ghi một addon cho mỗi kiến trúc (như `dist/my-app.darwin-arm64.node`), loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` với mọi tên dùng được trong JavaScript, và các file dữ liệu của thư viện trong `dist/data`; một bản build debug (`-b debug`) ghi `my-app.native.debug.cjs` và các addon `.debug.node`. Một thư viện cần các package desktop của nó, như `@crossbind/extension-zlib-linux`, được `crossbind add -p` cài; xem [Thư viện build sẵn](/guide/prebuilt-libraries/).',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'Các hook import hoạt động theo cùng cách: khi đã cài `@crossbind/core-embind-napi`, `crossbind/node/dev` build addon thay vì wasm, và một ứng dụng đã triển khai khởi động với `--import ./dist/node/napi.register.mjs`.',
-    Platform: 'Nền tảng',
     'Runs on': 'Chạy trên',
     "a Mac with Xcode's command line tools": 'máy Mac có công cụ dòng lệnh của Xcode',
     'macOS 11 or later': 'macOS 11 trở lên',
@@ -63,15 +74,31 @@ export default {
     'glibc 2.28 or later': 'glibc 2.28 trở lên',
     'musl 1.2.5 or later (Alpine 3.21 and newer)': 'musl 1.2.5 trở lên (Alpine 3.21 trở lên)',
     'Windows 10 or later': 'Windows 10 trở lên',
-    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker. To publish addons so npm installs only the one a machine needs, see [Publishing packages](/guide/publishing/#package-types).":
-        '`-p host` chọn nền tảng của máy này (trên Linux, `linux` hoặc `linuxmusl` theo thư viện C của nó); `-p darwin,linux,linuxmusl,win32` build cả bốn, mỗi nền tảng cho arm64 và x64. Máy Mac build addon của chính nó mà không cần Docker. Để phát hành addon sao cho npm chỉ cài cái mà máy cần, xem [Phát hành package](/guide/publishing/#package-types).',
+    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.":
+        '`-p host` chọn nền tảng của máy này (trên Linux, `linux` hoặc `linuxmusl` theo thư viện C của nó); `-p darwin,linux,linuxmusl,win32` build cả bốn, mỗi nền tảng cho arm64 và x64. Máy Mac build addon của chính nó mà không cần Docker.',
+    "A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system's. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform win32 --notices` lists them.":
+        'Một addon Linux hoặc Windows mang theo runtime C++ của nó; một addon macOS dùng runtime của hệ thống. Một addon Windows còn mang theo một phần runtime mingw-w64 và winpthreads, có giấy phép yêu cầu kèm thông báo khi bạn phân phối nó: `crossbind licenses --platform win32 --notices` liệt kê chúng.',
+    "Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine's Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.":
+        'Rust, một file `.rs` hoặc một crate `cargo:`, được build trong Docker cho Linux và Windows. Một addon macOS build nó bằng Rust của máy này và target cargo của từng kiến trúc, như `rustup target add x86_64-apple-darwin` trên một máy Mac arm64.',
+    'Publish addons as packages': 'Phát hành addon dưới dạng package',
+    'To publish a library so that npm installs only the addon a machine needs, split it as the `@crossbind/extension-<name>-standalone-napi` packages are:':
+        'Để phát hành một thư viện sao cho npm chỉ cài addon mà một máy cần, hãy tách nó như các package `@crossbind/extension-<name>-standalone-napi`:',
+    'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config.js` binds what the package users install binds.':
+        'Một package cho mỗi nền tảng bạn phát hành, đặt tên `<package>-<platform>-<arch>`, như `my-lib-linux-x64`. Nó đặt `os`, `cpu` và, trên Linux, `libc`, trỏ `main` đến addon của nó trong `dist`, và tự build addon đó: `crossbind build -p linux -a x64 -e node -b release`. `crossbind.config.js` của nó đưa sang JavaScript đúng những gì package mà người dùng cài đưa sang.',
+    'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.':
+        'Package mà người dùng cài liệt kê các package đó trong `optionalDependencies`. Bản build của nó, `crossbind build -p <platforms> -e node -b release`, không link addon nào: nó ghi loader, `dist/node/napi.mjs` cùng các kiểu của nó, và dữ liệu.',
+    "List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -e node --package`, with `--platform <platform>` for one platform, writes each package's `LICENSE`, `sbom.cdx.json` and `license` field.":
+        'Liệt kê đủ mọi nền tảng bạn phát hành. Trên một máy không nền tảng nào bao phủ, `initNative()` bị reject và nêu các nền tảng mà package có addon. `crossbind licenses -e node --package`, với `--platform <platform>` cho một nền tảng, ghi `LICENSE`, `sbom.cdx.json` và trường `license` của mỗi package.',
     Limits: 'Giới hạn',
     '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.':
         '**Một môi trường Node cho mỗi process.** Addon không tải lại được trong một worker `worker_threads`; `initNative()` ở đó sẽ reject kèm một lỗi.',
-    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them.':
-        '**Addon Linux chỉ tải được trên thư viện C mà nó được build cho.** Hãy phát hành cả `linux` lẫn `linuxmusl` khi ứng dụng có thể chạy trên Alpine; trình tải sẽ chọn giữa hai cái.',
+    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them, while a glibc addon loaded by hand under musl crashes the process.':
+        '**Addon Linux chỉ tải được trên thư viện C mà nó được build cho.** Hãy phát hành cả `linux` lẫn `linuxmusl` khi ứng dụng có thể chạy trên Alpine; loader sẽ chọn giữa hai bản, còn một addon glibc được tải bằng tay dưới musl sẽ làm process bị crash.',
     '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.':
         '**Bản build cho trình duyệt không chạy trong Node.** Trình tải `-e browser` chỉ được build cho web; hãy build với `-e node`.',
     'Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.':
         'Các ứng dụng hoàn chỉnh: {wasm}, {native} và {standalone}. Mỗi ứng dụng cũng là một template: `{create} my-app Backend Node.js WebAssembly`, với `Node-API` hoặc `Standalone` làm từ cuối.',
+    Output: 'Đầu ra',
+    Files: 'File',
+    Platform: 'Nền tảng',
 };

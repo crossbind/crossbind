@@ -33,15 +33,15 @@ export default {
     'Then install, start the dev server, and skip to [your first call](#first-call).':
         'Sau đó cài đặt, khởi động dev server và chuyển đến [lời gọi đầu tiên](#first-call).',
     'An existing project': 'Một dự án có sẵn',
-    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/guide/bundler-plugins/), Metro on [React Native](/guide/react-native/#metro).":
-        'Cài crossbind và thêm `crossbind()` vào danh sách plugin của bundler. Ở đây minh họa bằng Vite; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun và Next.js có trong [Plugin bundler](/guide/bundler-plugins/), Metro có trong [React Native](/guide/react-native/#metro).',
+    "Install crossbind and add `crossbind()` to your bundler's plugins. Vite is shown here; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun and Next.js are on [Bundler plugins](/reference/extension-options/tools/), Metro on [React Native](/guide/react-native/#metro).":
+        'Cài crossbind và thêm `crossbind()` vào danh sách plugin của bundler. Ở đây minh họa bằng Vite; Webpack, Rspack, Rsbuild, Rollup, esbuild, Bun và Next.js có trong [Plugin bundler](/reference/extension-options/tools/), Metro có trong [React Native](/guide/react-native/#metro).',
     'Versions on this page': 'Các phiên bản trên trang này',
     'Install commands here follow the npm `{tag}` tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':
         'Các lệnh cài đặt ở đây theo tag npm `{tag}`. Khi trang này được build, điều đó có nghĩa là `{brand}@{release}` ([nhật ký thay đổi]({changelog})) và `create-crossbind@{creator}`. Để thiết lập đúng các phiên bản này về sau, hãy ghim chúng:',
     '`crossbind()` reads `crossbind.config.js` from your project root. The minimal one sets `paths.config`, which every other path resolves from:':
         '`crossbind()` đọc `crossbind.config.js` từ thư mục gốc của dự án. File tối giản đặt `paths.config`, nơi mọi đường dẫn khác được resolve từ đó:',
-    'Everything else it takes: [Configuration](/guide/configuration/).':
-        'Mọi thứ khác mà nó nhận: [Cấu hình](/guide/configuration/).',
+    'Everything else it takes: [Configuration](/reference/config/crossbind-config/).':
+        'Mọi thứ khác mà nó nhận: [Cấu hình](/reference/config/crossbind-config/).',
     'Your first call': 'Lời gọi đầu tiên',
     'C++ lives in `src/native`. Declare the class in a header: the binder reads only headers.':
         'Code C++ nằm trong `src/native`. Khai báo class trong một file header: trình tạo binding chỉ đọc file header.',
@@ -56,12 +56,12 @@ export default {
     'Building for another platform? Each one has its own page: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Apps](/guide/apps/), [React Native](/guide/react-native/) and [Executables](/guide/executables/).':
         'Build cho nền tảng khác? Mỗi nền tảng có trang riêng: [Node.js](/guide/node/), [Edge](/guide/edge/), [Electron](/guide/electron/), [Ứng dụng](/guide/apps/), [React Native](/guide/react-native/) và [File thực thi](/guide/executables/).',
     'Where to next': 'Tiếp theo',
-    '[C++](/guide/bindings/): what binds, and the C++ and JavaScript types.':
-        '[C++](/guide/bindings/): những gì có binding, và các kiểu C++ và JavaScript.',
-    '[Prebuilt libraries](/guide/libraries/): use a prebuilt library instead of compiling one.':
-        '[Thư viện build sẵn](/guide/libraries/): dùng một thư viện build sẵn thay vì tự biên dịch.',
-    '[Files](/guide/filesystem/): where files live in the browser, in Node.js and on the edge.':
-        '[File](/guide/filesystem/): nơi file nằm trong trình duyệt, trong Node.js và trên edge.',
+    '[C++](/guide/cpp/): what binds, and the C++ and JavaScript types.':
+        '[C++](/guide/cpp/): những gì có binding, và các kiểu C++ và JavaScript.',
+    '[Prebuilt libraries](/guide/prebuilt-libraries/): use a prebuilt library instead of compiling one.':
+        '[Thư viện build sẵn](/guide/prebuilt-libraries/): dùng một thư viện build sẵn thay vì tự biên dịch.',
+    '[Files](/guide/files/): where files live in the browser, in Node.js and on the edge.':
+        '[File](/guide/files/): nơi file nằm trong trình duyệt, trong Node.js và trên edge.',
     '[Troubleshooting](/guide/troubleshooting/): when the first build fails.':
         '[Khắc phục sự cố](/guide/troubleshooting/): khi lần build đầu tiên thất bại.',
     'Install commands here follow the default npm tag. When this page was built, that meant `{brand}@{release}` ([changelog]({changelog})) and `create-crossbind@{creator}`. To set up the same versions later, pin them:':

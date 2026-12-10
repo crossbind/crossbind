@@ -13,8 +13,8 @@ export default {
     Platforms: 'Nền tảng',
     'Linux, x64 and arm64.': 'Linux, x64 và arm64.',
     'Replace or leave out': 'Thay thế hoặc bỏ đi',
-    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Một extension tên `deb` có trình cài đặt sẽ thế chỗ nó, và `without: ['deb']` trong `crossbind.config.js` bỏ nó đi. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) nêu những gì một trình cài đặt cung cấp.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) có mọi trình cài đặt, và `app({ installers })` nêu những trình cài đặt mà một bản build chạy, như `['dmg']`.",
+    "An extension named `deb` with an installer takes its place, and `without: ['deb']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Một extension tên `deb` có trình cài đặt sẽ thế chỗ nó, và `without: ['deb']` trong `crossbind.config.js` bỏ nó đi. [Tài liệu tham khảo](/reference/extension-api/publishers/#installers) nêu những gì một trình cài đặt cung cấp.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[Tài liệu tham khảo](/reference/app/installers/#installers) có mọi trình cài đặt, và `app({ installers })` nêu những trình cài đặt mà một bản build chạy, như `['dmg']`.",
 };
