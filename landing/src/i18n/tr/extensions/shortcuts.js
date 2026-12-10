@@ -15,6 +15,6 @@ export default {
         'Yalnızca kendi hızlı işlemleri',
     'It declares the quick actions its call lists and gets their taps. Another extension that declares quick actions of its own gets theirs, and two that declare one type stop the build.':
         'Çağrısının listelediği hızlı işlemleri bildirir ve onlara yapılan dokunuşları alır. Kendi hızlı işlemlerini bildiren başka bir uzantı da kendininkileri alır; aynı türü bildiren iki uzantı ise derlemeyi durdurur.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) has what an item takes.':
-        'Bir öğenin aldıkları [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#quick-actions) içinde.',
+    '[The reference](/reference/app/links/#quick-actions) has what an item takes.':
+        'Bir öğenin aldıkları [referansta](/reference/app/links/#quick-actions).',
 };

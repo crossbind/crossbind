@@ -15,6 +15,6 @@ export default {
         'Yalnızca kendi türleri',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         'Çağrısının listelediği türleri bildirir ve onların etkinliklerini alır. Kendi türlerini bildiren başka bir uzantı da kendininkileri alır; aynı türü bildiren iki uzantı ise derlemeyi durdurur.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        'Bir türün kuralları [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) içinde.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        'Bir türün kuralları [referansta](/reference/app/links/#user-activities).',
 };

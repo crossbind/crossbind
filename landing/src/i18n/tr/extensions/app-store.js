@@ -19,6 +19,6 @@ export default {
     Platforms: 'Platformlar',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         "Bir Mac'te Xcode ile derlenen bir iOS uygulaması ve macOS'ta derlenip yüklenen bir macOS uygulaması.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        "Derlemeden önce neye ihtiyaç duyduğu ve eksik olanı nasıl sorduğu [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) içinde; App Sandbox'ın neyi değiştirdiği de oradaki [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) bölümünde.",
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        "Derlemeden önce neye ihtiyaç duyduğu ve eksik olanı nasıl sorduğu [rehberde](/guide/app-store/#needs); App Sandbox'ın neyi değiştirdiği de oradaki [Mac App Store](/guide/app-store/#mac-app-store) bölümünde.",
 };

@@ -15,8 +15,8 @@ export default {
     '`shell.openExternal` on macOS, Linux, Windows and iOS; the others on the desktop alone.':
         "`shell.openExternal` macOS, Linux, Windows ve iOS'ta; diğerleri yalnızca masaüstünde.",
     'Replace or leave out': 'Değiştirmek ya da dışarıda bırakmak',
-    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "`shell` rolünü üstlenir. `replaces: 'shell'` taşıyan bir uzantı bu rolü alır; `crossbind.config.js` içindeki `without: ['shell']` onu dışarıda bırakır. Nasıl yapılacağını [rehber](/guide/extensions/#replace), bir yerine geçenin neye yanıt verdiğini de [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) gösterir.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has each function.':
-        'Her fonksiyon [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) içinde.',
+    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "`shell` rolünü üstlenir. `replaces: 'shell'` taşıyan bir uzantı bu rolü alır; `crossbind.config.js` içindeki `without: ['shell']` onu dışarıda bırakır. Nasıl yapılacağını [rehber](/guide/using-extensions/#replace), bir yerine geçenin neye yanıt verdiğini de [referans](/reference/extension-api/host/#the-host-s-own-extensions) gösterir.",
+    '[The reference](/reference/js/app/#the-app-s-functions) has each function.':
+        'Her fonksiyon [referansta](/reference/js/app/#the-app-s-functions).',
 };

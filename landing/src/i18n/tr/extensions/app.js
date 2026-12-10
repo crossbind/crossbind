@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         "`crossbind app dev` uygulamayı aracın geliştirme sunucusunda açar; `crossbind app build` ise onu bu makine ya da `-p` ile adı verilen platform için derler: bir macOS, Linux ya da Windows uygulaması, iOS için bir Xcode projesi ya da bir Android APK'sı. Sayfa, uygulamanın kendi fonksiyonları ve olayları için `crossbind/app` modülünü içe aktarır.",
     Options: 'Seçenekler',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` uygulamanın ayarlarını alır, hepsi isteğe bağlıdır: adı, kimliği, simgesi ve penceresi, onu açan bağlantılar ve dosyalar, cihazlar için verdiği gerekçeler, yükleyicileri ve mağazaları. Her birini [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) anlatır.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` uygulamanın ayarlarını alır, hepsi isteğe bağlıdır: adı, kimliği, simgesi ve penceresi, onu açan bağlantılar ve dosyalar, cihazlar için verdiği gerekçeler, yükleyicileri ve mağazaları. Her birini [referans](/reference/app/window/) anlatır.',
     Platforms: 'Platformlar',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS ve Android. `links` ve `files` gibi kendi uzantıları onunla birlikte gelir.',

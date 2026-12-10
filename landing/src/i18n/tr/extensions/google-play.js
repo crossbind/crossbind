@@ -12,6 +12,6 @@ export default {
         "Bir yükleme, Android uygulamasını Google Play'in kabul ettiği bir sonraki versionCode ile derler ve bundle'ını bir test kanalının test kullanıcılarına verir: `--track` başka birini adlandırmadıkça `internal`. Mağaza adı verilmeyen `crossbind app upload -p android` de onu kullanır. Bir yayın, derleme yapmadan test kanallarındaki en yeni sürümü üretim kanalına çıkarır; `--rollout` onu önce kullanıcıların bir yüzdesine verir. `store/google-play` içindeki mağaza sayfası, yani metinleri, görselleri ve ayarları, bir yayınla ya da `crossbind app store google-play --send` ile tek başına gider; bir yükleme sürümün notlarını gönderir.",
     Platforms: 'Platformlar',
     'An Android app.': 'Bir Android uygulaması.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        'Derlemeden önce neye ihtiyaç duyduğu ve eksik olanı nasıl sorduğu [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) içinde.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        'Derlemeden önce neye ihtiyaç duyduğu ve eksik olanı nasıl sorduğu [rehberde](/guide/google-play/).',
 };
