@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Russian, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Russian, keyed by its English.
 export default {
-    Files: 'Файлы',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         'Где лежат файлы в каждой среде выполнения (OPFS, память, диск хоста) и как открывать файлы, выбранные пользователем.',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -43,8 +42,8 @@ export default {
         '`/opfs` выбрасывает ошибку; `/memfs` живёт до конца сессии вкладки.',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         '`/opfs` сохраняется в сборках `mt` или переходит на `/memfs`; `/memfs` живёт до конца сессии вкладки.',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        '`m.FS` читает и пишет настоящий диск; `/memfs`\u00a0— папка в памяти.',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        '`m.FS` читает и пишет настоящий диск; `/memfs`\u00a0— папка в памяти. `fsync` для файла на диске возвращается, как только данные получила система, не записывая их на диск принудительно.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         '`m.FS` находится в памяти и исчезает вместе с изолятом; `/opfs` нет.',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.":
@@ -52,10 +51,11 @@ export default {
     Pitfalls: 'Подводные камни',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**Нет worker\u00a0— нет OPFS.** Монтирование `/opfs` в потоке страницы выбрасывает ошибку: оставьте worker включённым (по умолчанию в браузере) или пишите в `/memfs/`.',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS выключена.** Путь `/opfs/...` тоже выбрасывает ошибку, пока OPFS выключена: по умолчанию в сборках `st` или с `fs: { opfs: false }`.',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS выключена.** Путь `/opfs/...` тоже выбрасывает ошибку, пока OPFS выключена (по умолчанию в сборках `st` или с `fs: { opfs: false }`): `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**Путь вне папки приложения.** Запись в `/memfs/foo` работает, но оказывается вне `/memfs/<app>/`, которая очищается при завершении.',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**Ожидание, что OPFS работает между источниками.** Не работает: файлы, записанные одним источником, невидимы для другого.',
+    Files: 'Файлы',
 };

@@ -9,7 +9,7 @@ export default {
     'With the default Docker runner, builds for the web, Android, Linux and Windows need no Rust on your machine: cargo runs in the toolchain image. iOS and macOS builds run cargo on your Mac, as every build does under `RUNNER=LOCAL`, so those need `cargo` and the platform targets. Unchanged code does not rebuild.':
         'С раннером Docker по умолчанию сборкам для веба, Android, Linux и Windows не нужен Rust на вашей машине: cargo работает в образе тулчейна. Сборки для iOS и macOS запускают cargo на вашем Mac, как и любая сборка при `RUNNER=LOCAL`, поэтому им нужны `cargo` и целевые платформы. Неизменённый код не пересобирается.',
     "Rust's extension is one package, which `crossbind add` installs and lists in your config:":
-        'Расширение Rust — это один пакет, который `crossbind add` устанавливает и добавляет в список в вашей конфигурации:',
+        'Расширение Rust\u00a0— это один пакет, который `crossbind add` устанавливает и добавляет в список в вашей конфигурации:',
     'Two limits': 'Два ограничения',
     "`platform: 'wasi'` skips Rust: there is no `wasm32-wasip3` Rust target yet. And under `RUNNER=LOCAL`, the wasm `mt` runtime needs a std built with atomics: with the pinned `rustc`, crossbind downloads one; with any other, it rebuilds std on nightly, which needs `rustup toolchain install nightly --component rust-src` once.":
         "`platform: 'wasi'` пропускает Rust: целевой платформы Rust `wasm32-wasip3` пока нет. А при `RUNNER=LOCAL` wasm-рантайму `mt` нужна std, собранная с atomics: с закреплённым `rustc` crossbind скачивает готовую; с любым другим он пересобирает std на nightly, для чего один раз нужен `rustup toolchain install nightly --component rust-src`.",
@@ -40,16 +40,16 @@ export default {
     'shared ownership across several JS handles': 'совместное владение через несколько дескрипторов JS',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': 'живые значения JS по идентичности и колбэки в JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Срезы, коллекции, типы serde и потоки `std::io` описаны в [полной таблице](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Функция, которую мост не может передать, например с более чем шестью параметрами (семью для `new`), пропускается.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Срезы, коллекции, типы serde и потоки `std::io` описаны в [полной таблице](/reference/bindings/rust/). Функция, которую мост не может передать, например с более чем шестью параметрами (семью для `new`), пропускается.',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue и JsFunction требуют синхронной среды выполнения',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Они работают в React Native, в аддоне Node.js и в wasm `st` в потоке страницы (`useWorker: false` в браузере). За worker, как по умолчанию в браузере, используйте `serde_json::Value`: функции не проходят, а идентичность теряется.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Паника приходит в JavaScript как `Error` с сообщением паники. Считайте её аварией: на wasm экземпляр после этого непригоден, поэтому запускайте новый модуль. Wasm-сборка, которая линкует Rust, получает стек 1 MiB вместо 64 KiB у Emscripten; чтобы получить больше, задайте `-sSTACK_SIZE` в `binary.emccFlags` в `targetSpecs`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Чтобы поставлять Rust для установки в других проектах, опубликуйте крейт как пакет: см. [Публикация пакетов](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Чтобы поставлять Rust для установки в других проектах, опубликуйте крейт как пакет: см. [Публикация пакетов](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Импорт `.rs` типизируется так же, как заголовочный файл, через `@crossbind/typescript-config`; настройте его, как описано в разделе [Runtime API](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Импорт `.rs` типизируется так же, как заголовочный файл, через `@crossbind/typescript-config`; настройте его, как описано в разделе [Runtime API](/reference/js/init-native/#types).',
 };

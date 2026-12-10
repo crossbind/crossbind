@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Russian, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Russian, keyed by its English.
 export default {
     'How it works': 'Как это работает',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'хост',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'Образ инструментов Rust рядом с образом платформы; хост для iOS и macOS',
-    'Docker; on a Mac, the cargo toolchain': 'Docker; на Mac — тулчейн cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker не видит ничего выше папки проекта; в монорепозитории задайте `paths.base` ([Конфигурация](/guide/configuration/#paths)).',
+    'Docker; on a Mac, the cargo toolchain': 'Docker; на Mac\u00a0— тулчейн cargo',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker не видит ничего выше папки проекта; в монорепозитории задайте `paths.base` ([Конфигурация](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'Кеш и пересборка',
     Path: 'Путь',
     'What it holds': 'Что хранит',
@@ -72,6 +73,6 @@ export default {
         'Создание пакетов: хуки `crossbind.build.js`\u00a0— загрузка исходников, патчи, параметры сборки, дополнительные библиотеки.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'На всю машину: `~/.crossbind/config.json` (раннер, команда Xcode, локальный wasi-sdk).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'Уровни с первого по третий описаны в разделе [Конфигурация](/guide/configuration/), четвёртый\u00a0— в разделе [Публикация пакетов](/guide/publishing/#build-hooks). Все уровни полностью: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'Уровни с первого по третий описаны в разделе [Конфигурация](/reference/config/crossbind-config/), четвёртый\u00a0— в разделе [Публикация пакетов](/guide/publishing-a-library/#build-hooks). Все уровни полностью: [Точки переопределения](/reference/config/overrides/).',
 };

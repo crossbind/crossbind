@@ -25,7 +25,6 @@ export default {
     '`bugra9/cpp.js` Docker image': 'Docker-образ `bugra9/cpp.js`',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` и `ghcr.io/crossbind/android`, закреплённые по дайджесту внутри CLI',
-    Versions: 'Версии',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4 от января 2025 года был последним релизом 1.x. Текущая версия\u00a0— crossbind {release} с тегом npm `{tag}`; [список изменений](/changelog/) охватывает обе линейки.',
     'Coming from a cpp.js 2.0 beta?': 'Переходите с беты cpp.js 2.0?',
@@ -46,19 +45,19 @@ export default {
         '**Библиотеки становятся расширениями.** `dependencies: [proj]` становится `extensions: [proj()]` с импортом из `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` устанавливает его с пакетами для собираемых платформ.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Настройки для платформ переезжают.** `platform` становится `targetSpecs`: его ключи 1.x `Emscripten-x86_64`, `Android-arm64-v8a` и `iOS-iphoneos` становятся фильтрами (`platform: 'wasm' | 'android' | 'ios' | 'wasi'` с необязательными `arch`, `runtime`, `buildType` и `runtimeEnv`), а `data`, `env` и `ignoreLibName` переезжают в `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        'Всё остальное в файле новое и необязательное; см. [Конфигурация](/guide/configuration/).',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        'Всё остальное в файле новое и необязательное; см. [Конфигурация](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Замените плагин бандлера',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup, Webpack и Rspack принимают тот же `crossbind()` там, где был плагин cpp.js; в Webpack и Rspack также удалите строки `getRule()` и `getDevServerConfig()` плагина, поскольку `crossbind()` добавляет и то и другое. Конфигурация Metro помещается внутрь `crossbind(...)`, а приложение React Native устанавливает `@crossbind/extension-react-native` и `@crossbind/extension-react-native-ios` вместо `@cpp.js/plugin-react-native`. См. [Плагины бандлеров](/guide/bundler-plugins/) и [React Native](/guide/react-native/#metro).',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack и Rspack принимают тот же `crossbind()` там, где был плагин cpp.js; в Webpack и Rspack также удалите строки `getRule()` и `getDevServerConfig()` плагина, поскольку `crossbind()` добавляет и то и другое. Конфигурация Metro помещается внутрь `crossbind(...)`, а приложение React Native устанавливает `@crossbind/extension-react-native` и `@crossbind/extension-react-native-ios` вместо `@cpp.js/plugin-react-native`. См. [Плагины бандлеров](/reference/extension-options/tools/) и [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Обновите JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Импорты заголовочных файлов сохраняют свои пути, с новыми именами пакетов для библиотек, например `@crossbind/extension-gdal/gdal.h`. `initNative()` принимает параметры, чего не делал `initCppJs()`: режим worker, постоянное хранилище, переменные окружения ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        'Импорты заголовочных файлов сохраняют свои пути, с новыми именами пакетов для библиотек, например `@crossbind/extension-gdal/gdal.h`. `initNative()` принимает параметры, чего не делал `initCppJs()`: режим worker, постоянное хранилище, переменные окружения ([Runtime API](/reference/js/init-native/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Функции возвращаемого модуля сохраняют свои имена: `toArray`, `toVector`, `getFileBytes`, `getFileList` и `autoMountFiles`. Изменились две вещи:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` теперь называется `getRandomPath()`.',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        'Файлы в браузере больше не лежат в `/virtual/`. Они монтируются в `/memfs/<app>/` или, с постоянным хранилищем, в `/opfs/<app>/` ([Файлы](/guide/filesystem/)). `autoMountFiles` возвращает новые пути, поэтому код, который использует только то, что она возвращает, продолжает работать; жёстко прописанные пути `/virtual/...`\u00a0— нет.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'Файлы в браузере больше не лежат в `/virtual/`. Они монтируются в `/memfs/<app>/` или, с постоянным хранилищем, в `/opfs/<app>/` ([Файлы](/guide/files/)). `autoMountFiles` возвращает новые пути, поэтому код, который использует только то, что она возвращает, продолжает работать; жёстко прописанные пути `/virtual/...`\u00a0— нет.',
     '6. CLI and output names': '6. CLI и имена результатов',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`, с `-a`\u00a0— архитектура, `-r`\u00a0— рантайм (`st`, `mt`), `-e`\u00a0— среда выполнения (`browser`, `node`, `edge`, `wasi`: какой бинарник создавать) и `-b`\u00a0— тип сборки.',
@@ -79,12 +78,12 @@ export default {
         '[Rust](/guide/rust/): импорты `.rs`, `cargo({ … })` и пакеты `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[Исполняемые файлы](/guide/executables/): сборки `platform: 'wasi'` и командные инструменты `-standalone-wasi`.",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[Потоки и worker](/guide/threading/): `target.runtime: 'mt'` и режим worker.",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[Файлы](/guide/filesystem/): постоянное хранилище OPFS в браузере.',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        'Сгенерированные типы TypeScript через `dts`, см. [Конфигурация](/guide/configuration/).',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[Потоки и worker](/guide/threads/): `target.runtime: 'mt'` и режим worker.",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.':
+        '[Файлы](/guide/files/): постоянное хранилище OPFS в браузере.',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        'Сгенерированные типы TypeScript через `dts`, см. [Конфигурация](/reference/config/crossbind-config/).',
     Checklist: 'Чек-лист',
     'Node.js 24.20 or newer.': 'Node.js 24.20 или новее.',
     'Packages swapped; one library variant per platform.':
@@ -98,6 +97,7 @@ export default {
         'Скрипты сборки используют новые флаги CLI и имена результатов.',
     'Mobile: pods reinstalled, both apps rebuilt.':
         'Мобильные платформы: поды переустановлены, оба приложения пересобраны.',
+    Versions: 'Версии',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4 от января 2025 года был последним релизом 1.x. Текущая версия\u00a0— crossbind {release}; [список изменений](/changelog/) охватывает обе линейки.',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

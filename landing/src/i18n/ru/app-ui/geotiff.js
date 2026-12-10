@@ -78,7 +78,8 @@ export default {
     'The world': 'Мир',
     'JPEG, quality 85': 'JPEG, качество 85',
     'west, south, east and north must be numbers': 'запад, юг, восток и север должны быть числами',
-    'west must be less than east, and south less than north': 'запад должен быть меньше востока, а юг\u00a0— меньше севера',
+    'west must be less than east, and south less than north':
+        'запад должен быть меньше востока, а юг\u00a0— меньше севера',
     'the box must lie within -180 to 180 and -90 to 90 degrees':
         'прямоугольник должен лежать в пределах от -180 до 180 и от -90 до 90 градусов',
     'the EPSG code must be a whole number': 'код EPSG должен быть целым числом',
@@ -86,7 +87,7 @@ export default {
         'угол должен быть числами, а размер пикселя\u00a0— больше нуля',
     'The browser could not decode {name}: {error}': 'Браузер не смог декодировать {name}: {error}',
     "Give a scanned map, a screenshot or a render its place on Earth: a longitude and latitude box, or a corner and a pixel size in any projected EPSG system. The module writes it as a GeoTIFF in five compressions that GDAL places where you said, and reads it back with libgeotiff to show it. geotiff.js's writer stores pixels uncompressed.":
-        'Дайте отсканированной карте, скриншоту или рендеру место на Земле: прямоугольник в долготе и широте или угол и размер пикселя в любой проецированной системе EPSG. Модуль записывает его как GeoTIFF в пяти вариантах сжатия, которые GDAL размещает там, где вы указали, и читает обратно через libgeotiff, чтобы показать. Запись в geotiff.js хранит пиксели без сжатия.',
+        'Дайте отсканированной карте, снимку экрана или рендеру место на Земле: прямоугольник в долготе и широте или угол и размер пикселя в любой проецированной системе EPSG. Модуль записывает его как GeoTIFF в пяти вариантах сжатия, которые GDAL размещает там, где вы указали, и читает обратно через libgeotiff, чтобы показать. Запись в geotiff.js хранит пиксели без сжатия.',
     PICTURE: 'КАРТИНКА',
     'The sample, 384 × 256': 'Образец, 384 × 256',
     'Choose a picture': 'Выбрать картинку',

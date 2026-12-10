@@ -18,16 +18,16 @@ export default {
     '`{create}` starts a project of your own. From there:': '`{create}` создаёт ваш собственный проект. Дальше:',
     '[Quick start](/guide/quick-start/): crossbind in a new or an existing project.':
         '[Быстрый старт](/guide/quick-start/): crossbind в новом или существующем проекте.',
-    '[C++ bindings](/guide/bindings/): every type, pointers and buffers, constants and memory.':
-        '[C++](/guide/bindings/): все типы, указатели и буферы, константы и память.',
+    '[C++ bindings](/guide/cpp/): every type, pointers and buffers, constants and memory.':
+        '[C++](/guide/cpp/): все типы, указатели и буферы, константы и память.',
     '[Rust](/guide/rust/) and [crates.io](/guide/crates-io/): Rust files and crates.':
         '[Rust](/guide/rust/) и [crates.io](/guide/crates-io/): файлы Rust и крейты.',
     '[Libraries](/extensions/#libraries): ready-made C and C++ libraries, from SQLite to GDAL.':
         '[Библиотеки](/extensions/#libraries): готовые библиотеки C и C++, от SQLite до GDAL.',
     '[Apps](/guide/apps/): the same page and native code as a desktop and phone app.':
         '[Приложения](/guide/apps/): та же страница и нативный код как приложение для десктопа и телефона.',
-    '[Runtime API](/guide/runtime-api/), [Configuration](/guide/configuration/) and [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` and the command line.':
-        '[Runtime API](/guide/runtime-api/), [Конфигурация](/guide/configuration/) и [CLI](/guide/cli/): `initNative()`, `crossbind.config.js` и командная строка.',
+    '[Runtime API](/reference/js/init-native/), [Configuration](/reference/config/crossbind-config/) and [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` and the command line.':
+        '[Runtime API](/reference/js/init-native/), [Конфигурация](/reference/config/crossbind-config/) и [CLI](/reference/cli/): `initNative()`, `crossbind.config.js` и командная строка.',
     '[Playground](/playground/): every sample, free to change, with more packages.':
         '[Песочница](/playground/): все примеры, которые можно свободно менять, и больше пакетов.',
     'Tutorial: {title}': 'Учебник: {title}',

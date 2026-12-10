@@ -14,8 +14,8 @@ export default {
     'macOS, iOS, Android and Linux; on Windows, WebView2 shows its own downloads.':
         'macOS, iOS, Android и Linux; на Windows WebView2 показывает собственные загрузки.',
     'Replace or leave out': 'Заменить или исключить',
-    "It holds the role `page-downloads`. An extension with `replaces: 'page-downloads'` takes it; `without: ['page-downloads']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Оно выполняет роль `page-downloads`. Расширение с `replaces: 'page-downloads'` забирает её; `without: ['page-downloads']` в `crossbind.config.js` исключает его. Как это сделать, показывает [руководство](/guide/extensions/#replace), а что отвечает замена\u00a0— [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions).",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        'Хуки, на которые отвечает замена, описаны в [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests).',
+    "It holds the role `page-downloads`. An extension with `replaces: 'page-downloads'` takes it; `without: ['page-downloads']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Оно выполняет роль `page-downloads`. Расширение с `replaces: 'page-downloads'` забирает её; `without: ['page-downloads']` в `crossbind.config.js` исключает его. Как это сделать, показывает [руководство](/guide/using-extensions/#replace), а что отвечает замена\u00a0— [справочник](/reference/extension-api/host/#the-host-s-own-extensions).",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        'Хуки, на которые отвечает замена, описаны в [справочнике](/reference/extension-api/page/#the-page-s-requests).',
 };

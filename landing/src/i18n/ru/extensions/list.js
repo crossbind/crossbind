@@ -40,14 +40,14 @@ export default {
         'Сообщает десктопной странице, когда система засыпает и просыпается',
     "Android's Back, which a page takes while it shows what Back closes":
         'Кнопка «Назад» в Android, которую страница перехватывает, пока показывает то, что «Назад» закрывает',
-    'Links and launches': 'Ссылки и запуск',
-    'URL schemes and, on a phone, the https links of your sites': 'URL-схемы и, на телефоне, https-ссылки ваших сайтов',
+    'Links, files and shortcuts': 'Ссылки, файлы и ярлыки',
+    'URL schemes and, on a phone, the https links of your sites': 'схемы URL и, на телефоне, https-ссылки ваших сайтов',
     'The files the system opens the app with': 'Файлы, с которыми система открывает приложение',
     'Keeps a desktop app to one instance, handing later launches to the one running':
         'Оставляет десктопное приложение в одном экземпляре и передаёт последующие запуски уже работающему',
     "The quick actions of a phone app's icon": 'Быстрые действия значка приложения на телефоне',
     'Handoff on iOS and macOS, for the user activities the page sets and continues':
-        'Handoff в iOS и macOS для пользовательских действий, которые страница задаёт и продолжает',
+        'Handoff в iOS и macOS для пользовательских активностей, которые страница задаёт и продолжает',
     'Page behavior': 'Поведение страницы',
     "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
         'Загружает страницы приложения и указанные в нём источники и открывает в браузере другие ссылки, по которым переходит пользователь',
@@ -92,8 +92,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'Приложения React Native и Expo: их нативный модуль, их сборки и "plugins": ["crossbind"] в конфигурации Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Вы можете заменить любое из них, обойтись без какого-то или написать своё: [руководство](/guide/extensions/) показывает как. Каждое расширение, включая эти, несёт ключевое слово npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension); crossbind не проверяет расширения, которые публикуют другие.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Вы можете заменить любое из них, обойтись без какого-то или написать своё: [руководство](/guide/using-extensions/) показывает как. Каждое расширение, включая эти, несёт ключевое слово npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension); crossbind не проверяет расширения, которые публикуют другие.',
     Shipping: 'Распространение',
     Tools: 'Инструменты',
     Other: 'Другое',
@@ -108,7 +108,7 @@ export default {
         'Опубликован не crossbind; crossbind его не проверяет',
     Provenance: 'Происхождение',
     'npm holds a provenance attestation: a CI workflow built it from its public repository':
-        'У npm есть аттестация происхождения: пакет собран CI-процессом из публичного репозитория',
+        'У npm есть аттестация происхождения: пакет собран рабочим процессом CI из публичного репозитория',
     Outdated: 'Устарел',
     'Its crossbind range, {range}, takes neither this version of crossbind nor the stable release it leads to':
         'Его диапазон crossbind, {range}, не включает ни эту версию crossbind, ни стабильный релиз, к которому она ведёт',

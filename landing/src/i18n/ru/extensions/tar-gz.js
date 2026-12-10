@@ -13,8 +13,8 @@ export default {
     Platforms: 'Платформы',
     'Linux, x64 and arm64.': 'Linux, x64 и arm64.',
     'Replace or leave out': 'Заменить или исключить',
-    "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Его место занимает расширение с именем `tar-gz` со своим установщиком, а `without: ['tar-gz']` в `crossbind.config.js` исключает его. Что такое расширение даёт, сказано в [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers).",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "Все установщики описаны в [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers), а `app({ installers })` называет те, которые запускает сборка, например `['dmg']`.",
+    "An extension named `tar-gz` with an installer takes its place, and `without: ['tar-gz']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Его место занимает расширение с именем `tar-gz` со своим установщиком, а `without: ['tar-gz']` в `crossbind.config.js` исключает его. Что такое расширение даёт, сказано в [справочнике](/reference/extension-api/publishers/#installers).",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "Все установщики описаны в [справочнике](/reference/app/installers/#installers), а `app({ installers })` называет те, которые запускает сборка, например `['dmg']`.",
 };

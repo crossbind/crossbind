@@ -2,7 +2,8 @@
 export default {
     lossy: 'с потерями',
     mixed: 'смешанный',
-    '{name} is not an image this browser can open.': '{name}\u00a0— не изображение, которое может открыть этот браузер.',
+    '{name} is not an image this browser can open.':
+        '{name}\u00a0— не изображение, которое может открыть этот браузер.',
     'The decoded WebP': 'Декодированный WebP',
     'The original': 'Оригинал',
     ORIGINAL: 'ОРИГИНАЛ',

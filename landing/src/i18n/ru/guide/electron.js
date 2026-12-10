@@ -15,7 +15,7 @@ export default {
     'Load the addon in the main process and answer the window over IPC:':
         'Загрузите аддон в главном процессе и отвечайте окну через IPC:',
     "The page calls `await window.native.sample()` and keeps Electron's sandbox. A prebuilt library works the same way: install its `-standalone-napi` package and import it in the main process, as on [Node.js](/guide/node/#addon).":
-        'Страница вызывает `await window.native.sample()` и сохраняет песочницу Electron. Готовая библиотека работает так же: установите её пакет `-standalone-napi` и импортируйте его в главном процессе, как в [Node.js](/guide/node/#addon).',
+        'Страница вызывает `await window.native.sample()` и сохраняет изолированную среду (sandbox) Electron. Готовая библиотека работает так же: установите её пакет `-standalone-napi` и импортируйте его в главном процессе, как в [Node.js](/guide/node/#addon).',
     'Nothing is rebuilt per Electron version: Node-API is ABI-stable, so the same addon loads in Node.js and in Electron, on Windows too, and `electron-rebuild` is not needed.':
         'Ничего не пересобирается под каждую версию Electron: Node-API стабилен на уровне ABI, поэтому один и тот же аддон загружается в Node.js и в Electron, в том числе в Windows, и `electron-rebuild` не нужен.',
     Packaging: 'Упаковка',

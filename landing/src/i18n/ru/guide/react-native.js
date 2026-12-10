@@ -15,15 +15,15 @@ export default {
     'To start from a template instead: `{create} -- my-app Mobile "React Native" "Native CLI"`, or `Expo` as the last argument.':
         'Чтобы начать с шаблона: `{create} -- my-app Mobile "React Native" "Native CLI"` или `Expo` последним аргументом.',
     Metro: 'Metro',
-    '`crossbind()` turns header, `.i` and `.rs` imports into JavaScript modules and writes the C++ bridge for each header while Metro bundles. Metro has no plugin list, so it wraps the config, as the outermost wrapper:':
-        '`crossbind()` превращает импорты заголовочных файлов, `.i` и `.rs` в модули JavaScript и пишет мост C++ для каждого заголовочного файла, пока Metro собирает бандл. У Metro нет списка плагинов, поэтому он оборачивает конфигурацию как самая внешняя обёртка:',
-    'A config of your own merges inside it: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. In a monorepo, also add the workspace root to `watchFolders`, or Metro cannot resolve the workspace packages.':
-        'Ваша собственная конфигурация объединяется внутри него: `crossbind(mergeConfig(getDefaultConfig(__dirname), config))`. В монорепозитории также добавьте корень рабочего пространства в `watchFolders`, иначе Metro не сможет разрешить пакеты рабочего пространства.',
+    "`crossbind()` wraps Metro's config, as the outermost wrapper; [Metro](/guide/metro/) has a config of your own, other wrappers and workspaces:":
+        '`crossbind()` оборачивает конфигурацию Metro как самая внешняя обёртка; о собственной конфигурации, других обёртках и рабочих пространствах\u00a0— в разделе [Metro](/guide/metro/):',
     iOS: 'iOS',
     'iOS libraries build on the Mac itself, with the Xcode at `/Applications/Xcode.app`, for iOS 15.1 and later. Install the pods, then run the app:':
         'Библиотеки для iOS собираются на самом Mac, с Xcode из `/Applications/Xcode.app`, для iOS 15.1 и новее. Установите поды, затем запустите приложение:',
     '`pod install` compiles your C++ into the `react-native-crossbind` pod, and a `crossbind` build phase rebuilds what changed before every Xcode build. Run `pod install` again when `conan({ … })` changes.':
         '`pod install` компилирует ваш C++ в под `react-native-crossbind`, а этап сборки `crossbind` перед каждой сборкой Xcode пересобирает то, что изменилось. Запустите `pod install` снова, когда изменится `conan({ … })`.',
+    'A hosted macOS runner in CI needs no Docker either: on a Mac, crossbind makes the iOS bridges with `@crossbind/bridge-tools`, which npm installs with crossbind there.':
+        'Размещённому раннеру macOS в CI Docker тоже не нужен: на Mac crossbind создаёт мосты для iOS с помощью `@crossbind/bridge-tools`, который npm устанавливает там вместе с crossbind.',
     'Xcode cannot find Node.js': 'Xcode не находит Node.js',
     "The `crossbind` build phase runs `node` by name, from Xcode's environment rather than your shell's. If it is not found there, link it once: `ln -s $(which node) /usr/local/bin/node`.":
         'Этап сборки `crossbind` запускает `node` по имени, из окружения Xcode, а не вашей оболочки. Если там его нет, один раз создайте ссылку: `ln -s $(which node) /usr/local/bin/node`.',
@@ -34,6 +34,8 @@ export default {
         'ABI: `arm64-v8a` и `x86_64`, сужаемые до `reactNativeArchitectures` приложения.',
     "CMake 3.28 or newer, which the extension's CMake script requires.":
         'CMake 3.28 или новее, которого требует CMake-скрипт расширения.',
+    "The app's `ndkVersion` is the NDK crossbind's images build with, or a newer one: crossbind's Android libraries link that NDK's `libc++_shared.so`. On an older one, or with none set, the build stops and names the version to set in `android/build.gradle`; an Expo app's prebuild sets it.":
+        '`ndkVersion` приложения\u00a0— это NDK, с которым собирают образы crossbind, или более новый: библиотеки crossbind для Android линкуют `libc++_shared.so` этого NDK. С более старым или когда он не задан, сборка останавливается и называет версию, которую нужно указать в `android/build.gradle`; в приложении Expo её задаёт prebuild.',
     "Your C++ compiles with the app's NDK at its `minSdkVersion`, 24 when the app sets none. The prebuilt libraries come from crossbind's Android image, built against API level 33.":
         'Ваш C++ компилируется с NDK приложения при его `minSdkVersion`\u00a0— 24, если приложение его не задаёт. Готовые библиотеки поставляются из Android-образа crossbind, собранными под API level 33.',
     Expo: 'Expo',
@@ -41,8 +43,8 @@ export default {
         'Expo Go не может загрузить ваш C++, поэтому приложению нужны собственные нативные проекты, которые генерирует `expo prebuild`. Установите те же пакеты, что выше, добавьте `crossbind` в плагины `app.json` и перечислите расширение React Native в `crossbind.config.mjs` до prebuild; `crossbind add @crossbind/extension-react-native` устанавливает и перечисляет его за один шаг.',
     "During prebuild the extension sets up the iOS project for crossbind: arm64 simulators only, iOS 15.1 at least, and the UIScene lifecycle iOS 27 requires. Wrap Expo's own Metro config the same way:":
         'Во время prebuild расширение настраивает проект iOS для crossbind: только симуляторы arm64, iOS не ниже 15.1 и жизненный цикл UIScene, которого требует iOS 27. Оберните собственную конфигурацию Metro в Expo так же:',
-    "Expo's web build compiles the same imports to WebAssembly, single-threaded unless `target.runtime` is `'mt'`, which needs COOP/COEP headers from the host. With `react-native-web` installed, Expo's own commands do it all: `crossbind()` stages the web dependencies as Metro starts, and Expo's export carries the compiled module.":
-        "Веб-сборка Expo компилирует те же импорты в WebAssembly, однопоточно, если `target.runtime` не равен `'mt'`,\u00a0— а это требует заголовков COOP/COEP от хостинга. С установленным `react-native-web` всё делают собственные команды Expo: `crossbind()` готовит веб-зависимости при запуске Metro, а экспорт Expo несёт скомпилированный модуль.",
+    "Expo's web build compiles the same imports to WebAssembly with Expo's own commands, once `react-native-web` is installed: [Expo's web build](/guide/metro/#web) has what each does.":
+        'Веб-сборка Expo компилирует те же импорты в WebAssembly собственными командами Expo, когда установлен `react-native-web`: что делает каждая из них, описано в разделе [Веб-сборка Expo](/guide/metro/#web).',
     'Threads and files': 'Потоки и файлы',
     "Android and iOS builds are always multithreaded with the device's own threads: no headers are needed, and `useWorker` does not apply. `target.runtime` changes only the Expo web build.":
         'Сборки для Android и iOS всегда многопоточные, с собственными потоками устройства: заголовки не нужны, а `useWorker` не действует. `target.runtime` меняет только веб-сборку Expo.',
@@ -52,7 +54,8 @@ export default {
     "The C++ compiles inside the app's own build, so a release build needs no extra step:":
         'C++ компилируется внутри собственной сборки приложения, поэтому релизной сборке не нужен дополнительный шаг:',
     Limits: 'Ограничения',
-    'React Native 0.81 or newer.': 'React Native 0.81 или новее.',
+    'React Native 0.81 or newer: on an older one the generated bridges stop compiling, with errors about `facebook::jsi::UUID` or `getRuntimeData`.':
+        'React Native 0.81 или новее: на более старой версии сгенерированные мосты перестают компилироваться с ошибками о `facebook::jsi::UUID` или `getRuntimeData`.',
     'iOS simulator builds are arm64 only, so they need an Apple silicon Mac.':
         'Сборки для симулятора iOS только arm64, поэтому им нужен Mac на Apple silicon.',
     "A function newly imported from a library's header works only after the next native build; until then the call fails with `... is not bound in the native module`.":

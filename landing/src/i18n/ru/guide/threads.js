@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Russian, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Russian, keyed by its English.
 export default {
     'Threads and workers': 'Потоки и worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -9,12 +9,12 @@ export default {
     "runtime: 'st'": "runtime: 'st'",
     "runtime: 'mt'": "runtime: 'mt'",
     '`useWorker: true`, the browser default': '`useWorker: true`, по умолчанию в браузере',
-    'wasm in one Web Worker, main thread stays free': 'wasm в одном Web Worker, главный поток остаётся свободным',
+    'wasm in one Web Worker, main thread stays free': 'wasm в одном Web Worker, основной поток остаётся свободным',
     'wasm in a worker, pthreads started from there: needs COOP/COEP; OPFS on by default':
         'wasm в worker, pthreads запускаются оттуда: нужны COOP/COEP; OPFS включена по умолчанию',
-    'wasm on the main thread, synchronous calls': 'wasm в главном потоке, синхронные вызовы',
+    'wasm on the main thread, synchronous calls': 'wasm в основном потоке, синхронные вызовы',
     'pthreads through `SharedArrayBuffer` on the main thread: needs COOP/COEP':
-        'pthreads через `SharedArrayBuffer` в главном потоке: нужны COOP/COEP',
+        'pthreads через `SharedArrayBuffer` в основном потоке: нужны COOP/COEP',
     'You want': 'Вам нужно',
     Pick: 'Выбирайте',
     'The quickest path to C++ in the browser': 'Самый быстрый путь к C++ в браузере',
@@ -53,17 +53,26 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` и такой же для COEP',
     'Express or your own server': 'Express или ваш собственный сервер',
     'middleware that sets both on every response': 'middleware, которое задаёт оба заголовка в каждом ответе',
+    '`serve`, for a static page': '`serve` для статической страницы',
+    'a `serve.json` in the folder it starts in': '`serve.json` в папке, где он запускается',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'политика заголовков ответа (response headers policy)',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there':
+        'никак: он не отправляет ваши заголовки, поэтому сборка `mt` там работать не может',
     'require-corp blocks third-party assets': 'require-corp блокирует сторонние ресурсы',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'Изображения, шрифты и скрипты с других источников перестают загружаться, если они не отправляют `Cross-Origin-Resource-Policy: cross-origin`. Либо перейдите на `Cross-Origin-Embedder-Policy: credentialless`, либо проксируйте эти ресурсы через собственный источник.',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'Изображения, шрифты и скрипты с других источников перестают загружаться, если они не отправляют `Cross-Origin-Resource-Policy: cross-origin`. Загружайте их с атрибутом `crossorigin` с сервера, который поддерживает CORS, перейдите на `Cross-Origin-Embedder-Policy: credentialless` или проксируйте их через собственный источник.',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'Заголовки действуют на всю страницу, а `Cross-Origin-Opener-Policy: same-origin` также разрывает связь между ней и открытым ею всплывающим окном другого источника, которую использует вход через всплывающее окно.',
     'What changes with useWorker': 'Что меняет useWorker',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'Модуль работает в собственном Web Worker, а страница общается с ним через прокси: тот же API, но каждый вызов возвращает промис. Это включено по умолчанию в любом браузере; передайте `useWorker: false`, чтобы оставить модуль в потоке страницы. Всё, что меняется, перечислено в разделе [Режим worker](/guide/runtime-api/#worker).',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'Модуль работает в собственном Web Worker, а страница общается с ним через прокси: тот же API, но каждый вызов возвращает промис. Это включено по умолчанию в любом браузере; передайте `useWorker: false`, чтобы оставить модуль в потоке страницы. Всё, что меняется, перечислено в разделе [Режим worker](/reference/js/init-native/#worker).',
     'Where it does not apply': 'Где это не действует',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**Среды edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) не имеют конструктора Worker и `SharedArrayBuffer`: только `st`, а `m.FS`\u00a0— в памяти.',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        'Сборки **React Native** всегда `mt`, с собственными потоками устройства: заголовки не нужны, а `useWorker` не действует.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        'Сборки **React Native** всегда `mt`, с собственными потоками устройства: заголовки не нужны, а `useWorker` не действует. Веб-сборка приложения Expo\u00a0— это браузерная сборка: для `mt` там нужны заголовки.',
     '**Node.js** runs `mt` without any host configuration.':
         '**Node.js** запускает `mt` без какой-либо настройки хостинга.',
     Pitfalls: 'Подводные камни',
@@ -71,4 +80,6 @@ export default {
         '**Работает при разработке, ломается в продакшене.** Сборке `mt` нужны заголовки, которые отправляет dev-сервер, а ваш хостинг может не отправлять. Проверьте `crossOriginIsolated`.',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**Смешанные сборки.** Смешение сборок `mt` и `st` в одном бандле приводит к ошибке потоковой компиляции. После переключения пересоберите с нуля.',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**Многопоточный запуск зависает без ошибки.** Сначала заподозрите заблокированное хранилище: OPFS может присутствовать, но не работать, как в WebKit, который поставляется с Playwright. Рантайм проверяет её перед монтированием и при сбое переходит на `/memfs/`, записав ошибку в лог.',
 };
