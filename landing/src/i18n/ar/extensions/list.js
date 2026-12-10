@@ -12,7 +12,7 @@ export default {
         'يضع مثبِّتات تطبيق سطح المكتب وتحديثه في إصدار GitHub',
     'Installers and updates': 'المثبِّتات والتحديثات',
     'The app host, which makes a project an app on macOS, Linux, Windows, iOS and Android':
-        'مضيف التطبيق، الذي يجعل المشروع تطبيقًا على macOS وLinux وWindows وiOS وAndroid',
+        'مضيف التطبيق، الذي يجعل المشروع تطبيقًا على macOS و Linux و Windows و iOS و Android',
     'A macOS disk image, which is also what Apple notarizes': 'صورة قرص لنظام macOS، وهي أيضًا ما تصدّق عليه Apple',
     'A Windows setup program, which a Windows app updates itself from':
         'برنامج إعداد لنظام Windows، يحدّث تطبيق Windows نفسه منه',
@@ -38,7 +38,7 @@ export default {
         'يُعلم صفحة سطح المكتب حين يدخل النظام في وضع السكون وحين يستيقظ',
     "Android's Back, which a page takes while it shows what Back closes":
         'زر «رجوع» في Android، تتولاه الصفحة ما دامت تعرض ما يغلقه زر الرجوع',
-    'Links and launches': 'الروابط وبدء التشغيل',
+    'Links, files and shortcuts': 'الروابط والملفات والاختصارات',
     'URL schemes and, on a phone, the https links of your sites': 'مخططات URL، وعلى الهاتف روابط https لمواقعك',
     'The files the system opens the app with': 'الملفات التي يفتح النظام التطبيق بها',
     'Keeps a desktop app to one instance, handing later launches to the one running':
@@ -68,9 +68,9 @@ export default {
         'حزم crate من crates.io، يستخدمها كود Rust في المشروع ويستوردها بالبادئة cargo:',
     Languages: 'اللغات',
     'C and C++ headers, as crossbind binds them through SWIG, with the settings a library gives its own':
-        'ملفات رأس C و C++ كما يتيحها crossbind لـ JavaScript عبر SWIG، مع الإعدادات التي تعطيها مكتبة لملفاتها',
+        'ملفات رأس C و C++\u200e كما يتيحها crossbind لكود JavaScript عبر SWIG، مع الإعدادات التي تعطيها مكتبة لملفاتها',
     'Rust, as crossbind binds it: .rs files, the crates cargo declares, cargo: imports and cargo packages':
-        'لغة Rust كما يتيحها crossbind في JavaScript: ملفات .rs، وحزم crate التي يعلنها cargo، واستيرادات cargo:، وحزم cargo',
+        'لغة Rust كما يتيحها crossbind في JavaScript: ملفات \u200e.rs، وحزم crate التي يعلنها cargo، واستيرادات cargo:، وحزم cargo',
     Integrations: 'التكاملات',
     "crossbind() in Vite's plugin list, for a web build, an app's and a preview":
         'crossbind()\u200e في قائمة المكوّنات الإضافية في Vite، لبناء الويب، ولبناء التطبيق وللمعاينة',
@@ -89,8 +89,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'تطبيقات React Native و Expo: وحدتها الأصلية، وبناؤها، و \u200e"plugins": ["crossbind"]\u200e في إعدادات Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'يمكنك استبدال أي منها، أو استبعاد أحدها، أو كتابة ملحقك الخاص: ويوضح [الدليل](/guide/extensions/) الطريقة. ويحمل كل ملحق الكلمة المفتاحية [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) على npm، ومنها هذه الملحقات؛ ولا يراجع crossbind الملحقات التي ينشرها الآخرون.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'يمكنك استبدال أي منها، أو استبعاد أحدها، أو كتابة ملحقك الخاص: ويوضح [الدليل](/guide/using-extensions/) الطريقة. ويحمل كل ملحق الكلمة المفتاحية [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension) على npm، ومنها هذه الملحقات؛ ولا يراجع crossbind الملحقات التي ينشرها الآخرون.',
     Shipping: 'التوزيع',
     Tools: 'الأدوات',
     Other: 'أخرى',

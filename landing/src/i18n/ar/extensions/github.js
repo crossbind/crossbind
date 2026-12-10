@@ -12,6 +12,6 @@ export default {
         'يبني الرفع تطبيق سطح المكتب ويضع مثبِّتاته، ومع `updater()` تحديثه وبيان التحديث (manifest)، في مسودة إصدار GitHub للنسخة التي يحددها `package.json`. أما طرح الإصدار فينشر المسودة، دون بناء.',
     Platforms: 'المنصات',
     'macOS, Linux and Windows apps.': 'تطبيقات macOS و Linux و Windows.',
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) has the token it takes and the address updater's `url` points at.":
-        'يوضح [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#github-releases) الرمز المميز الذي يحتاجه والعنوان الذي يشير إليه `url` الخاص بأداة التحديث.',
+    "[The guide](/guide/github-releases/) has the token it takes and the address updater's `url` points at.":
+        'يوضح [الدليل](/guide/github-releases/) الرمز المميز الذي يحتاجه والعنوان الذي يشير إليه `url` الخاص بأداة التحديث.',
 };

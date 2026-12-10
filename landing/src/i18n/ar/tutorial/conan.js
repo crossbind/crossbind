@@ -11,7 +11,7 @@ export default {
     "`crossbind.config.js` names the package and its version, and crossbind has Conan build it for the platform. `main.js` imports from the header with `conan:` before the package's name, and the functions it names are bound.":
         'يذكر `crossbind.config.js` الحزمة وإصدارها، ويكلّف crossbind أداة Conan ببنائها للمنصة. ويستورد `main.js` من ملف الرأس مع `conan:` قبل اسم الحزمة، وتُربط الدوال التي يذكرها.',
     'That suits a package with a C API. A C++ library that is all templates binds nothing by itself: include it from your own C++, as [A library in your C++](/tutorial/zstd/) does. [ConanCenter](/guide/conan/) covers both.':
-        'يناسب ذلك حزمة ذات واجهة برمجية بلغة C. أما مكتبة C++\u200e المكوّنة كلها من قوالب (templates) فلا تربط شيئًا بنفسها: إذ تُضمَّن في كود C++\u200e الخاص بك، كما يفعل درس [مكتبة في كود C++\u200e الخاص بك](/tutorial/zstd/). ويغطي [ConanCenter](/guide/conan/) الحالتين.',
+        'يناسب ذلك حزمة ذات واجهة برمجية بلغة C. أما مكتبة C++\u200e المكوّنة كلها من قوالب (templates) فلا تربط شيئًا بنفسها: إذ تُضمَّن في كود C++\u200e الخاص بك، كما يفعل درس [مكتبة في C++\u200e لديك](/tutorial/zstd/). ويغطي [ConanCenter](/guide/conan/) الحالتين.',
     'Try it': 'تمرين',
     'Ask `compressBound` about 10 bytes and about a million, and see how little the overhead grows.':
         'سؤال `compressBound` عن 10 بايت وعن مليون، وملاحظة ضآلة نمو الحمل الإضافي.',

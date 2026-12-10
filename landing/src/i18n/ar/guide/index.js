@@ -1,36 +1,47 @@
 import introduction from './introduction.js';
 import quickStart from './quick-start.js';
-import bindings from './bindings.js';
+import howItWorks from './how-it-works.js';
+import usingExtensions from './using-extensions.js';
+import integrations from './integrations.js';
+import cpp from './cpp.js';
 import rust from './rust.js';
-import libraries from './libraries.js';
+import prebuiltLibraries from './prebuilt-libraries.js';
 import cratesIo from './crates-io.js';
 import conan from './conan.js';
+import objectLifetime from './object-lifetime.js';
+import customBindings from './custom-bindings.js';
 import browser from './browser.js';
 import node from './node.js';
 import edge from './edge.js';
 import electron from './electron.js';
 import reactNative from './react-native.js';
 import executables from './executables.js';
+import vite from './vite.js';
+import webpackRspack from './webpack-rspack.js';
+import rollup from './rollup.js';
+import rsbuild from './rsbuild.js';
+import esbuildBun from './esbuild-bun.js';
+import nextjs from './nextjs.js';
+import metro from './metro.js';
+import files from './files.js';
+import dataFiles from './data-files.js';
+import threads from './threads.js';
+import performance from './performance.js';
+import customizingABuild from './customizing-a-build.js';
+import remoteBuilds from './remote-builds.js';
 import apps from './apps.js';
-import extensions from './extensions.js';
+import windows from './windows.js';
+import menusAndTray from './menus-and-tray.js';
+import nativeFunctions from './native-functions.js';
 import installers from './installers.js';
-import integrations from './integrations.js';
 import updates from './updates.js';
 import appStore from './app-store.js';
 import googlePlay from './google-play.js';
 import githubReleases from './github-releases.js';
 import wingetMicrosoftStore from './winget-microsoft-store.js';
-import publishing from './publishing.js';
-import filesystem from './filesystem.js';
-import assets from './assets.js';
-import threading from './threading.js';
-import architecture from './architecture.js';
-import bundlerPlugins from './bundler-plugins.js';
-import performance from './performance.js';
-import remoteBuilds from './remote-builds.js';
-import configuration from './configuration.js';
-import runtimeApi from './runtime-api.js';
-import cli from './cli.js';
+import licenses from './licenses.js';
+import writingAnExtension from './writing-an-extension.js';
+import publishingALibrary from './publishing-a-library.js';
 import troubleshooting from './troubleshooting.js';
 import migration from './migration.js';
 
@@ -41,37 +52,48 @@ export { default as sections } from './sections.js';
 export default {
     '/guide/': introduction,
     '/guide/quick-start/': quickStart,
+    '/guide/how-it-works/': howItWorks,
+    '/guide/using-extensions/': usingExtensions,
     '/guide/integrations/': integrations,
-    '/guide/bindings/': bindings,
+    '/guide/cpp/': cpp,
     '/guide/rust/': rust,
-    '/guide/libraries/': libraries,
+    '/guide/prebuilt-libraries/': prebuiltLibraries,
     '/guide/crates-io/': cratesIo,
     '/guide/conan/': conan,
+    '/guide/object-lifetime/': objectLifetime,
+    '/guide/custom-bindings/': customBindings,
     '/guide/browser/': browser,
     '/guide/node/': node,
     '/guide/edge/': edge,
     '/guide/electron/': electron,
     '/guide/react-native/': reactNative,
     '/guide/executables/': executables,
+    '/guide/vite/': vite,
+    '/guide/webpack-rspack/': webpackRspack,
+    '/guide/rollup/': rollup,
+    '/guide/rsbuild/': rsbuild,
+    '/guide/esbuild-bun/': esbuildBun,
+    '/guide/nextjs/': nextjs,
+    '/guide/metro/': metro,
+    '/guide/files/': files,
+    '/guide/data-files/': dataFiles,
+    '/guide/threads/': threads,
+    '/guide/performance/': performance,
+    '/guide/customizing-a-build/': customizingABuild,
+    '/guide/remote-builds/': remoteBuilds,
     '/guide/apps/': apps,
-    '/guide/extensions/': extensions,
+    '/guide/windows/': windows,
+    '/guide/menus-and-tray/': menusAndTray,
+    '/guide/native-functions/': nativeFunctions,
     '/guide/installers/': installers,
     '/guide/updates/': updates,
     '/guide/app-store/': appStore,
     '/guide/google-play/': googlePlay,
     '/guide/github-releases/': githubReleases,
     '/guide/winget-microsoft-store/': wingetMicrosoftStore,
-    '/guide/publishing/': publishing,
-    '/guide/filesystem/': filesystem,
-    '/guide/assets/': assets,
-    '/guide/threading/': threading,
-    '/guide/architecture/': architecture,
-    '/guide/bundler-plugins/': bundlerPlugins,
-    '/guide/performance/': performance,
-    '/guide/remote-builds/': remoteBuilds,
-    '/guide/configuration/': configuration,
-    '/guide/runtime-api/': runtimeApi,
-    '/guide/cli/': cli,
+    '/guide/licenses/': licenses,
+    '/guide/writing-an-extension/': writingAnExtension,
+    '/guide/publishing-a-library/': publishingALibrary,
     '/guide/troubleshooting/': troubleshooting,
     '/guide/migration/': migration,
 };

@@ -1,6 +1,5 @@
-// The guide's "Files" page (src/guide/pages/filesystem.js) in Arabic, keyed by its English.
+// The guide's "Files" page (src/guide/pages/files.js) in Arabic, keyed by its English.
 export default {
-    Files: 'الملفات',
     'Where files live per runtime (OPFS, memory, the host disk) and how to open the files a user picks.':
         'أين توجد الملفات في كل وقت تشغيل (OPFS، والذاكرة، وقرص المضيف)، وكيف تُفتح الملفات التي يختارها المستخدم.',
     "C++ wants paths. What a path means depends on where the module runs: the real disk in Node.js, an origin-private store or memory in the browser, and the isolate's memory on the edge.":
@@ -40,8 +39,8 @@ export default {
         'يرمي `/opfs` خطأً؛ ويدوم `/memfs` طوال جلسة علامة التبويب.',
     "`/opfs` persists in `mt` builds, or falls back to `/memfs`; `/memfs` lasts for the tab's session.":
         'يبقى `/opfs` في عمليات بناء `mt`، أو يعود إلى `/memfs`؛ ويدوم `/memfs` طوال جلسة علامة التبويب.',
-    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory.':
-        'يقرأ `m.FS` من القرص الحقيقي ويكتب عليه؛ و `/memfs` مجلد في الذاكرة.',
+    '`m.FS` reads and writes the real disk; `/memfs` is a folder in memory. `fsync` on a file of the disk returns once the system has the data, without forcing it to disk.':
+        'يقرأ `m.FS` من القرص الحقيقي ويكتب عليه؛ و `/memfs` مجلد في الذاكرة. ويعود `fsync` على ملف من القرص بمجرد أن يتسلم النظام البيانات، دون إجبارها على الكتابة إلى القرص.',
     '`m.FS` lives in memory and is gone with the isolate; there is no `/opfs`.':
         'يعيش `m.FS` في الذاكرة ويزول بزوال البيئة المعزولة؛ ولا يوجد `/opfs`.',
     "C++ opens real files in the app's sandbox; there is no `m.FS`.":
@@ -49,10 +48,11 @@ export default {
     Pitfalls: 'المزالق',
     '**No worker, no OPFS.** Mounting `/opfs` on the page thread throws: keep the worker on (the browser default), or write under `/memfs/`.':
         '**لا OPFS دون عامل.** تركيب `/opfs` على سلسلة تنفيذ الصفحة يرمي خطأً: يُبقى العامل مفعّلًا (الافتراضي في المتصفح)، أو تُكتب الملفات تحت `/memfs/`.',
-    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off: the default in `st` builds, or with `fs: { opfs: false }`.':
-        '**OPFS معطّل.** يرمي المسار `/opfs/...` خطأً أيضًا ما دام OPFS معطّلًا: وهو الافتراضي في عمليات بناء `st`، أو مع `fs: { opfs: false }`.',
+    '**OPFS off.** An `/opfs/...` path throws too while OPFS is off, the default in `st` builds or with `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`':
+        '**OPFS معطّل.** يرمي المسار `/opfs/...` خطأً أيضًا ما دام OPFS معطّلًا، وهو الافتراضي في عمليات بناء `st` أو مع `fs: { opfs: false }`: `OPFS is disabled. Enable fs.opfs in config to mount under /opfs/.`',
     '**A path outside the app folder.** Writes to `/memfs/foo` work but sit outside `/memfs/<app>/`, which is cleaned up on terminate.':
         '**مسار خارج مجلد التطبيق.** تعمل الكتابة في `/memfs/foo` لكنها تقع خارج `/memfs/<app>/`، الذي يُنظَّف عند الإنهاء.',
     '**Expecting OPFS to cross origins.** It does not: files written by one origin are invisible to another.':
         '**توقّع أن يعبر OPFS بين الأصول.** وهو لا يفعل: فالملفات التي يكتبها أصل ما غير مرئية لأصل آخر.',
+    Files: 'الملفات',
 };

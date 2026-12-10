@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'يثبّته ذلك بمدير حزم التطبيق ويدرجه في `crossbind.config.js` الخاص بالتطبيق، ويبني مضيف التطبيق كوده الأصلي ضمنه:',
     Use: 'الاستخدام',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'الصفحة ذات الدور `project`، من أصل (origin) يخدمه ملحق، تكتب في الحافظة على كل المنصات، ولا تقرأ منها إلا على iOS و Android، اللذين يُعلمان مستخدمهما بكل قراءة: وفي غيرهما يرفض المضيف القراءة، كما يرفض للصفحة كل دالة لا تذكر دور الصفحة (التفاصيل في [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'الصفحة ذات الدور `project`، من أصل (origin) يخدمه ملحق، تكتب في الحافظة على كل المنصات، ولا تقرأ منها إلا على iOS و Android، اللذين يُعلمان مستخدمهما بكل قراءة: وفي غيرهما يرفض المضيف القراءة، كما يرفض للصفحة كل دالة لا تذكر دور الصفحة (التفاصيل في [أصول المواقع](/reference/extension-api/routes/#origins)).',
     Platforms: 'المنصات',
     'iOS asks its user before an app reads what another app copied.':
         'يسأل iOS مستخدمه قبل أن يقرأ تطبيق ما نسخه تطبيق آخر.',

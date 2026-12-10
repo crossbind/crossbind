@@ -1,0 +1,25 @@
+// The reference's "TypeScript" page (src/reference/pages/js/typescript.js) in Arabic, keyed by its English.
+export default {
+    TypeScript: 'TypeScript',
+    'The .d.ts files crossbind writes for the headers and crates you import, and what they leave as any.':
+        'ملفات \u200e.d.ts التي يكتبها crossbind لملفات الرأس وحزم crate المستوردة، وما تتركه بالنوع any.',
+    'crossbind writes a `.d.ts` for each header and crate you import, so an editor knows every bound function and class.':
+        'يكتب crossbind ملف `.d.ts` لكل ملف رأس وحزمة crate مستوردة، لذا يعرف محرر الكود كل دالة وفئة مربوطة.',
+    'Declarations of every native import, C++ headers, app-local `.rs` files, `cargo:` crates and `conan:` headers, go under `.crossbind/types/`, `.crossbind/rust-crates/types/` and `.crossbind/conan/types/`, never next to your sources. Install the shared config and extend it once (TypeScript 5.5 or later):':
+        'تذهب تصريحات كل استيراد أصلي، أي ملفات رأس C++\u200e، وملفات `.rs` المحلية في التطبيق، وحزم crate المستوردة عبر `cargo:`، وملفات الرأس المستوردة عبر `conan:`، إلى `.crossbind/types/` و `.crossbind/rust-crates/types/` و `.crossbind/conan/types/`، ولا تُوضع أبدًا بجوار مصادرك. وتُثبَّت الإعدادات المشتركة ويُوسَّع منها مرة واحدة (TypeScript 5.5 أو أحدث):',
+    'It overlays `.crossbind/types/` on the project with `rootDirs`, so `./native/x.h` and `./native/x.rs` find their declarations, and includes those of `cargo:` and `conan:`. A tsconfig with an `include` of its own replaces that list: keep `.crossbind/rust-crates/types/**/*.d.ts` and `.crossbind/conan/types/**/*.d.ts` in yours. With another `paths.cache`, write both settings with that folder in place of `.crossbind`; when you extend another config too, give `extends` both, as an array.':
+        'وهي تضع `.crossbind/types/` فوق المشروع عبر `rootDirs`، لذا يجد `./native/x.h` و `./native/x.rs` تصريحاتهما، وتتضمن تصريحات `cargo:` و `conan:`. وملف tsconfig الذي له `include` خاص به يستبدل تلك القائمة: لذا يُبقى `.crossbind/rust-crates/types/**/*.d.ts` و `.crossbind/conan/types/**/*.d.ts` في قائمتك. ومع `paths.cache` آخر، يُكتب كلا الإعدادين مع ذلك المجلد مكان `.crossbind`؛ وحين يُوسَّع من إعدادات أخرى أيضًا، يُعطى `extends` كليهما، كمصفوفة.',
+    'What an import gets': 'ما يحصل عليه الاستيراد',
+    "From a C++ header, classes get typed constructors, fields and methods, for what the bindings take: primitives, `std::string` and `shared_ptr<Class>`. A Rust import's types follow [Rust types](/reference/bindings/rust/). `initNative` returns `Promise<unknown>`.":
+        'من ملف رأس C++\u200e، تحصل الفئات على دوال إنشائية وحقول ودوال أعضاء محددة الأنواع، لما تأخذه طبقات الربط: الأنواع الأولية، و `std::string`، و `shared_ptr<Class>`. وتتبع أنواع استيراد Rust صفحة [أنواع Rust](/reference/bindings/rust/). ويعيد `initNative` النوع `Promise<unknown>`.',
+    'What the parser does not understand is left out with a log line, and its name typed `any`, as vector classes are: the list of names always comes from the bridge, so none is missing. Wrap one in a typed facade where it matters.':
+        'ما لا يفهمه المحلل يُستبعد مع سطر في السجل، ويُعطى اسمه النوع `any`، كما تُعطاه فئات المتجهات: فقائمة الأسماء تأتي دائمًا من الجسر، لذا لا ينقص أي اسم. وحيث يهم ذلك، يُغلَّف أحدها بواجهة محددة الأنواع (facade).',
+    'Worker mode': 'وضع العامل',
+    "The declarations describe the module as it is called on the page thread. In worker mode every call returns a promise: set `dts: 'promise'` in `crossbind.config.js` so every generated return type is a `Promise` too.":
+        "تصف التصريحات الوحدة كما تُستدعى على سلسلة تنفيذ الصفحة. وفي وضع العامل يعيد كل استدعاء وعدًا: لذا يُعيَّن `dts: 'promise'` في `crossbind.config.js` كي يكون كل نوع إرجاع مولَّد من النوع `Promise` أيضًا.",
+    'Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X(...)` anyway, which does nothing on a sync runtime and is needed under a worker.':
+        'وتبقى أنواع الدوال الإنشائية متزامنة، إذ ليس في TypeScript دالة إنشائية غير متزامنة: لذا يُكتب `await new X(...)` على أي حال، وهو لا يفعل شيئًا في بيئة تشغيل متزامنة ولازم مع العامل.',
+    "A package's types": 'أنواع الحزمة',
+    "An app does not type the headers of the packages it uses: each package publishes its own. `cpp({ types: true })` in the package's `crossbind.config.js` writes one declaration over every public header, in `dist/types/index.d.ts`, and sets `types` and `typesVersions` in its `package.json`; a package meant for worker mode adds `dts: 'promise'`. Only the module's own helpers, as `FS`, still need typings by hand.":
+        "لا يكتب التطبيق أنواع ملفات رأس الحزم التي يستخدمها: إذ تنشر كل حزمة أنواعها. ويكتب `cpp({ types: true })` في `crossbind.config.js` الخاص بالحزمة تصريحًا واحدًا يغطي كل ملف رأس عام، في `dist/types/index.d.ts`، ويعيّن `types` و `typesVersions` في `package.json` الخاص بها؛ والحزمة المعدّة لوضع العامل تضيف `dts: 'promise'`. ولا تحتاج إلى كتابة الأنواع يدويًا إلا الدوال المساعدة الخاصة بالوحدة، مثل `FS`.",
+};

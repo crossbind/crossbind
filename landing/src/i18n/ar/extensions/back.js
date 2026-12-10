@@ -16,8 +16,8 @@ export default {
     "Android, for pages of the role `app`: a page of another role, as a project's in the crossbind app, is refused in the host's words for a role. macOS, iOS, Linux and Windows have no Back: there `back.take` resolves with a function that does nothing, asks the app for nothing, and never calls `listener`.":
         'Android، لصفحات الدور `app`: والصفحة ذات الدور الآخر، كصفحة مشروع في تطبيق crossbind، تُرفض بعبارة المضيف الخاصة بالدور. وليس في macOS و iOS و Linux و Windows زر رجوع: فهناك يعيد `back.take` دالة لا تفعل شيئًا، ولا تطلب من التطبيق شيئًا، ولا تستدعي `listener` أبدًا.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `back`. ويأخذه ملحق فيه `replaces: 'back'`؛ ويستبعده `without: ['back']` في `crossbind.config.js`. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has the app's other functions.":
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) دوال التطبيق الأخرى.',
+    "It holds the role `back`. An extension with `replaces: 'back'` takes it; `without: ['back']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "يشغل الدور `back`. ويأخذه ملحق فيه `replaces: 'back'`؛ ويستبعده `without: ['back']` في `crossbind.config.js`. ويوضح [الدليل](/guide/using-extensions/#replace) الطريقة، و [المرجع](/reference/extension-api/host/#the-host-s-own-extensions) ما يجيب عنه البديل.",
+    "[The reference](/reference/js/app/#the-app-s-functions) has the app's other functions.":
+        'يضم [المرجع](/reference/js/app/#the-app-s-functions) دوال التطبيق الأخرى.',
 };

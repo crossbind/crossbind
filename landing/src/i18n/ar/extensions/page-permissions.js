@@ -15,8 +15,8 @@ export default {
     Platforms: 'المنصات',
     'macOS, iOS, Linux, Windows and Android.': 'macOS و iOS و Linux و Windows و Android.',
     'Replace or leave out': 'الاستبدال أو الاستبعاد',
-    "It holds the role `page-permissions`. An extension with `replaces: 'page-permissions'` takes it; `without: ['page-permissions']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "يشغل الدور `page-permissions`. ويأخذه ملحق فيه `replaces: 'page-permissions'`؛ ويستبعده `without: ['page-permissions']` في `crossbind.config.js`. واستبعاده مع تعيين `app({ permissions })` يوقف البناء. ويوضح [الدليل](/guide/extensions/#replace) الطريقة، و [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) ما يجيب عنه البديل.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        'يضم [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) الخطافات (hooks) التي يجيب عنها البديل.',
+    "It holds the role `page-permissions`. An extension with `replaces: 'page-permissions'` takes it; `without: ['page-permissions']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ permissions })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "يشغل الدور `page-permissions`. ويأخذه ملحق فيه `replaces: 'page-permissions'`؛ ويستبعده `without: ['page-permissions']` في `crossbind.config.js`. واستبعاده مع تعيين `app({ permissions })` يوقف البناء. ويوضح [الدليل](/guide/using-extensions/#replace) الطريقة، و [المرجع](/reference/extension-api/host/#the-host-s-own-extensions) ما يجيب عنه البديل.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        'يضم [المرجع](/reference/extension-api/page/#the-page-s-requests) الخطافات (hooks) التي يجيب عنها البديل.',
 };

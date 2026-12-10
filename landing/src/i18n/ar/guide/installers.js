@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'اختيار المثبِّتات',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'يشغّل البناء كل مثبِّتات منصته، ما لم يسمِّ `app({ installers })` المثبِّتات التي تُشغَّل:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'لا يشحن ذلك إلا صورة قرص وحزمة Debian. ومع إدراج أداة التحديث، أبقِ `tar-gz` لـ Linux و `nsis` لـ Windows: فهما تحملان [تحديثات](/guide/updates/) التطبيق. وكل مثبِّت هو [ملحق](/guide/extensions/)، لذا يمكن لملحق من صنعك أن يضيف تنسيقًا مثل AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'لا يشحن ذلك إلا صورة قرص وحزمة Debian. ومع إدراج أداة التحديث، يُبقى `tar-gz` لنظام Linux و `nsis` لنظام Windows: فهما تحملان [تحديثات](/guide/updates/) التطبيق. وكل مثبِّت هو [ملحق](/guide/using-extensions/)، لذا يمكن لملحق من صنعك أن يضيف تنسيقًا مثل AppImage.',
     'Signing a macOS app': 'توقيع تطبيق macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'دون مفتاح، يوقّع البناء تطبيق macOS توقيعًا مخصصًا (ad hoc)، فلا يُفتح إلا على جهاز Mac الذي بناه. ومع هوية Developer ID، يوقّع البناء التطبيق بها، مع بيئة التشغيل المحصّنة (hardened runtime). ومع مفتاح API من App Store Connect أيضًا، تصدّق Apple على التطبيق (notarization) ويُلصق البناء التذكرة (staple) قبل صنع صورة القرص، فيُفتح التطبيق على أي جهاز Mac، حتى دون اتصال بالإنترنت. أما صورة القرص نفسها فتبقى غير موقّعة.',
@@ -65,6 +65,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'مع Azure Artifact Signing، على سبيل المثال:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'لا يمكن لرمز مادي (hardware token) أن يوقّع: إذ لا تصل إليه الحاوية. ويثق SmartScreen بالشهادة كلما بنت تنزيلاتها سمعة، لذا قد تنبّه التنزيلات الأولى لشهادة جديدة رغم ذلك.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'المرجع الكامل: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'المرجع الكامل: [المثبِّتات والتوقيع](/reference/app/installers/).',
 };

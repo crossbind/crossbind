@@ -1,0 +1,18 @@
+// The reference's "login, logout, usage and account" page (src/reference/pages/cli/account.js) in Arabic, keyed by its English.
+export default {
+    'login, logout, usage and account': 'login و logout و usage و account',
+    account: 'account',
+    'The commands of your crossbind cloud account.': 'أوامر حسابك في crossbind cloud.',
+    'Sign in to crossbind cloud, see what you used, sign out, and delete the account.':
+        'تسجيل الدخول إلى crossbind cloud، والاطلاع على ما استُخدم، وتسجيل الخروج، وحذف الحساب.',
+    'Signs in to crossbind cloud: enter the printed code on crossbind.dev/device, signed in there with Apple, Google or GitHub, then type the number the page shows, so it needs a terminal. The token is kept in `~/.crossbind/credentials.json`.':
+        'يسجّل الدخول إلى crossbind cloud: يُدخل الرمز المطبوع في crossbind.dev/device، بعد تسجيل الدخول هناك عبر Apple أو Google أو GitHub، ثم يُكتب الرقم الذي تعرضه الصفحة، لذا يحتاج إلى طرفية. ويُحفظ الرمز المميز في `~/.crossbind/credentials.json`.',
+    "Forgets and revokes this machine's token. `--all` revokes the tokens of every machine signed in to the account.":
+        'ينسى الرمز المميز لهذا الجهاز ويلغيه. ويلغي `--all` الرموز المميزة لكل جهاز مسجّل الدخول إلى الحساب.',
+    "This month's cloud build time by image and what is left, and today's playground compiles left.":
+        'وقت البناء السحابي لهذا الشهر حسب الصورة وما تبقى منه، وعدد عمليات التحويل البرمجي المتبقية اليوم في حقل التجارب.',
+    'Deletes the account and signs out every machine. Without `--yes` it deletes nothing.':
+        'يحذف الحساب ويسجّل خروج كل جهاز. ودون `--yes` لا يحذف شيئًا.',
+    'They talk to `CLOUD_URL`: `https://api.crossbind.dev` unless `~/.crossbind/config.json` or `CROSSBIND_CLOUD_URL` names another. Limits, and what the cloud keeps: [Remote builds](/guide/remote-builds/#cloud).':
+        'تتصل هذه الأوامر بعنوان `CLOUD_URL`: وهو `https://api.crossbind.dev` ما لم يحدد `~/.crossbind/config.json` أو `CROSSBIND_CLOUD_URL` عنوانًا آخر. والحدود، وما تحتفظ به السحابة: [عمليات البناء البعيدة](/guide/remote-builds/#cloud).',
+};

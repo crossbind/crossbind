@@ -13,6 +13,6 @@ export default {
     'Its own types alone': 'أنواعه الخاصة وحدها',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         'يعلن الأنواع التي يدرجها استدعاؤه ويتلقى أنشطتها. ويتلقى ملحق آخر يعلن أنواعًا خاصة به أنشطته، ويوقف ملحقان يعلنان النوع نفسه البناء.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) قواعد كل نوع.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        'يضم [المرجع](/reference/app/links/#user-activities) قواعد كل نوع.',
 };

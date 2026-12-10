@@ -8,14 +8,12 @@ export default {
     'Which one': 'أيهما',
     WebAssembly: 'WebAssembly',
     'Node-API addon': 'إضافة Node-API',
-    Output: 'الناتج',
     'one `.wasm` and a loader, for every OS and CPU': 'ملف `.wasm` واحد وأداة تحميل، لكل نظام تشغيل ومعالج',
     'a `.node` file per platform, and a loader that picks one': 'ملف `.node` لكل منصة، وأداة تحميل تختار واحدًا منها',
     'Built on': 'يُبنى على',
     'any machine with Docker': 'أي جهاز عليه Docker',
     'Linux and Windows addons in Docker on any host, macOS addons on a Mac':
         'إضافات Linux و Windows داخل Docker على أي مضيف، وإضافات macOS على جهاز Mac',
-    Files: 'الملفات',
     '`m.FS` reads and writes the host disk': 'يقرأ `m.FS` من قرص المضيف ويكتب عليه',
     'C++ uses the OS directly; there is no `m.FS`': 'يستخدم C++\u200e نظام التشغيل مباشرةً؛ ولا يوجد `m.FS`',
     Threads: 'سلاسل التنفيذ',
@@ -39,9 +37,23 @@ export default {
         'يجد `crossbind build -e node` عمليات الاستيراد هذه في مصادرك، ويتيحها في JavaScript، ويكتب الخطافات (hooks) التي تخدمها، `dist/node/wasm.register.mjs`. ويبدأ التطبيق المنشور بها ولا يحتاج إلى crossbind:',
     'An import the build did not see, such as a specifier computed at run time, fails until you build again. `require()` of a header works too; read its names after `initNative()` resolves.':
         'أما الاستيراد الذي لم يره البناء، كالمحدِّد (specifier) المحسوب وقت التشغيل، فيفشل حتى يُعاد البناء. ويعمل `require()` لملف رأس أيضًا؛ وتُقرأ أسماؤه بعد اكتمال `initNative()`.',
+    'The build reads `import`, `export … from`, `import()` and `require()` with a string literal, in your own `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` files, outside `node_modules`, `dist`, `build`, `target`, `ios`, `android`, `Pods` and dot folders. From there:':
+        'يقرأ البناء `import` و `export … from` و `import()` و `require()` مع سلسلة نصية حرفية، في ملفات `.js` و `.mjs` و `.cjs` و `.ts` و `.mts` و `.cts` الخاصة بك، خارج `node_modules` و `dist` و `build` و `target` و `ios` و `android` و `Pods` والمجلدات التي تبدأ أسماؤها بنقطة. ومن هناك:',
+    'A name first imported since the last build, a constant or a function of a dependency, stops Node at the import with `does not provide an export named` until you build again.':
+        'الاسم المستورد لأول مرة منذ آخر بناء، سواء كان ثابتًا أو دالة من تبعية، يوقف Node عند الاستيراد مع `does not provide an export named` حتى يُعاد البناء.',
+    'A `cargo:` or `conan:` import that the config does not declare fails the build.':
+        'استيراد `cargo:` أو `conan:` الذي لا تعلنه الإعدادات يُفشل البناء.',
+    'A relative import needs its file on disk when the app runs, since Node checks that it exists; a package, `conan:` or `cargo:` import does not.':
+        'يحتاج الاستيراد النسبي إلى وجود ملفه على القرص عند تشغيل التطبيق، لأن Node يتحقق من وجوده؛ أما استيراد حزمة أو `conan:` أو `cargo:` فلا يحتاج إلى ذلك.',
+    '`require()` takes the whole module, so the header binds every constant and function it has.':
+        'يأخذ `require()` الوحدة كاملة، لذا تُتاح في JavaScript كل الثوابت والدوال في ملف الرأس.',
+    'A build whose sources import nothing native writes no hooks, and removes those an earlier build wrote.':
+        'البناء الذي لا تستورد مصادره شيئًا أصليًا لا يكتب أي خطافات، ويزيل الخطافات التي كتبها بناء سابق.',
+    '`crossbind/node/dev` writes the build\'s output to stderr, and a build that fails stops the app with its error; a start with nothing changed costs a few tens of milliseconds. A running process cannot swap the binary it loaded: a native import added while the app runs takes a restart, which `--watch` does, and a dependency rebuilt in place takes a `crossbind build`. A command that starts Node itself takes the hooks as `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.':
+        'يكتب `crossbind/node/dev` ناتج البناء في stderr، والبناء الذي يفشل يوقف التطبيق مع خطئه؛ والبدء دون أي تغيير يستغرق بضع عشرات من الملّي ثانية. ولا تستطيع العملية قيد التشغيل استبدال الملف الثنائي الذي حمّلته: فالاستيراد الأصلي المضاف أثناء تشغيل التطبيق يتطلب إعادة التشغيل، وهو ما يفعله `--watch`، والتبعية المعاد بناؤها في مكانها تتطلب `crossbind build`. أما الأمر الذي يبدأ Node بنفسه فيأخذ الخطافات عبر `NODE_OPTIONS="--import=./dist/node/wasm.register.mjs"`.',
     'Files and threads': 'الملفات وسلاسل التنفيذ',
-    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup; `dist/node/wasm.mjs` covers the single-threaded build only.':
-        'يمثّل `m.FS` نظام ملفات المضيف: يفتح C++\u200e مسارات حقيقية، نسبةً إلى `process.cwd()`، أما `/memfs/` ففي الذاكرة. وتوضع ملفات البيانات التي تقرؤها المكتبة في `dist/data`؛ وتُضمَّن مع أداة التحميل. وللحصول على وحدة متعددة سلاسل التنفيذ، يُبنى باستخدام `-r mt`، ويشغّلها Node دون إعداد؛ ولا يغطي `dist/node/wasm.mjs` إلا البناء أحادي سلسلة التنفيذ.',
+    '`m.FS` is the host filesystem: C++ opens real paths, relative to `process.cwd()`, and `/memfs/` is in memory. Data files a library reads land in `dist/data`; ship them with the loader. Build with `-r mt` for a multithreaded module, which Node runs with no setup, though its first `initNative()` takes longer while the worker threads start; `dist/node/wasm.mjs` covers the single-threaded build only.':
+        'يمثّل `m.FS` نظام ملفات المضيف: يفتح C++\u200e مسارات حقيقية، نسبةً إلى `process.cwd()`، أما `/memfs/` ففي الذاكرة. وتوضع ملفات البيانات التي تقرؤها المكتبة في `dist/data`؛ وتُضمَّن مع أداة التحميل. وللحصول على وحدة متعددة سلاسل التنفيذ، يُبنى باستخدام `-r mt`، ويشغّلها Node دون إعداد، وإن كان أول `initNative()` فيها يستغرق وقتًا أطول ريثما تبدأ سلاسل تنفيذ العامل؛ ولا يغطي `dist/node/wasm.mjs` إلا البناء أحادي سلسلة التنفيذ.',
     'An addon is native code inside the Node process: a `.node` file per platform and architecture, and a CommonJS loader that picks the right one (on Linux, also by C library).':
         'الإضافة كود أصلي داخل عملية Node: ملف `.node` لكل منصة ومعمارية، وأداة تحميل CommonJS تختار الملف المناسب (وعلى Linux، حسب مكتبة C أيضًا).',
     Prebuilt: 'مبنية مسبقًا',
@@ -50,11 +62,10 @@ export default {
     'Your own addon': 'إضافتك الخاصة',
     "Build one when the app has C++ of its own. Install the Node-API host next to `crossbind`, keep `output: 'dist'` in the config, and build this machine's platform with `-p host`:":
         "تُبنى الإضافة حين يكون للتطبيق كود C++\u200e خاص به. ويُثبَّت مضيف Node-API بجوار `crossbind`، ويُبقى `output: 'dist'` في الإعدادات، ثم تُبنى منصة هذا الجهاز باستخدام `-p host`:",
-    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/libraries/).':
-        'يكتب ذلك إضافة لكل معمارية (مثل `dist/my-app.darwin-arm64.node`)، والمحمِّل `dist/my-app.native.cjs`، و `dist/node/napi.mjs` مع كل اسم متاح، وملفات بيانات المكتبات في `dist/data`. وتحتاج المكتبة إلى حزم سطح المكتب الخاصة بها، مثل `@crossbind/extension-zlib-linux`، التي يثبّتها `crossbind add -p`؛ انظر [المكتبات المبنية مسبقًا](/guide/libraries/).',
+    'That writes an addon per architecture (such as `dist/my-app.darwin-arm64.node`), the loader `dist/my-app.native.cjs`, `dist/node/napi.mjs` with every bound name, and library data files in `dist/data`; a debug build (`-b debug`) writes `my-app.native.debug.cjs` and `.debug.node` addons. A library needs its desktop packages, such as `@crossbind/extension-zlib-linux`, which `crossbind add -p` installs; see [Prebuilt libraries](/guide/prebuilt-libraries/).':
+        'يكتب ذلك إضافة لكل معمارية (مثل `dist/my-app.darwin-arm64.node`)، وأداة التحميل `dist/my-app.native.cjs`، و `dist/node/napi.mjs` مع كل اسم متاح، وملفات بيانات المكتبات في `dist/data`؛ ويكتب بناء التصحيح (`-b debug`) الملف `my-app.native.debug.cjs` وإضافات `.debug.node`. وتحتاج المكتبة إلى حزم سطح المكتب الخاصة بها، مثل `@crossbind/extension-zlib-linux`، التي يثبّتها `crossbind add -p`؛ والتفاصيل في [المكتبات المبنية مسبقًا](/guide/prebuilt-libraries/).',
     'The import hooks work the same way: with `@crossbind/core-embind-napi` installed, `crossbind/node/dev` builds the addon instead of the wasm, and a deployed app starts with `--import ./dist/node/napi.register.mjs`.':
         'وتعمل خطافات الاستيراد بالطريقة نفسها: فمع تثبيت `@crossbind/core-embind-napi`، يبني `crossbind/node/dev` الإضافة بدلًا من wasm، ويبدأ التطبيق المنشور باستخدام `--import ./dist/node/napi.register.mjs`.',
-    Platform: 'المنصة',
     'Runs on': 'يعمل على',
     "a Mac with Xcode's command line tools": 'جهاز Mac عليه أدوات سطر الأوامر في Xcode',
     'macOS 11 or later': 'macOS 11 أو أحدث',
@@ -62,15 +73,31 @@ export default {
     'glibc 2.28 or later': 'glibc 2.28 أو أحدث',
     'musl 1.2.5 or later (Alpine 3.21 and newer)': 'musl 1.2.5 أو أحدث (Alpine 3.21 وما بعده)',
     'Windows 10 or later': 'Windows 10 أو أحدث',
-    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker. To publish addons so npm installs only the one a machine needs, see [Publishing packages](/guide/publishing/#package-types).":
-        'يختار `-p host` منصة هذا الجهاز (على Linux، `linux` أو `linuxmusl` حسب مكتبة C فيه)؛ ويبني `-p darwin,linux,linuxmusl,win32` المنصات الأربع، كلًّا منها لمعماريتي arm64 و x64. ويبني جهاز Mac إضافاته دون Docker. ولنشر الإضافات بحيث لا يثبّت npm إلا الإضافة التي يحتاج إليها الجهاز: [نشر الحزم](/guide/publishing/#package-types).',
+    "`-p host` picks this machine's platform (on Linux, `linux` or `linuxmusl` by its C library); `-p darwin,linux,linuxmusl,win32` builds all four, each for arm64 and x64. A Mac builds its own addons without Docker.":
+        'يختار `-p host` منصة هذا الجهاز (على Linux، `linux` أو `linuxmusl` حسب مكتبة C فيه)؛ ويبني `-p darwin,linux,linuxmusl,win32` المنصات الأربع، كلًّا منها لمعماريتي arm64 و x64. ويبني جهاز Mac إضافاته دون Docker.',
+    "A Linux or Windows addon carries its C++ runtime; a macOS addon uses the system's. A Windows addon also carries parts of the mingw-w64 runtime and winpthreads, whose licenses ask for their notices when you distribute it: `crossbind licenses --platform win32 --notices` lists them.":
+        'تحمل إضافة Linux أو Windows وقت تشغيل C++\u200e الخاص بها؛ أما إضافة macOS فتستخدم وقت تشغيل النظام. وتحمل إضافة Windows أيضًا أجزاءً من وقت تشغيل mingw-w64 و winpthreads، اللذين تطلب تراخيصهما إشعاراتهما عند توزيعها: ويسردها `crossbind licenses --platform win32 --notices`.',
+    "Rust, a `.rs` file or a `cargo:` crate, builds in Docker for Linux and Windows. A macOS addon builds it with this machine's Rust and the cargo target of each architecture, as `rustup target add x86_64-apple-darwin` on an arm64 Mac.":
+        'يُبنى Rust، سواء كان ملف `.rs` أو حزمة crate عبر `cargo:`، في Docker لنظامي Linux و Windows. أما إضافة macOS فتبنيه باستخدام Rust المثبّت على هذا الجهاز وهدف cargo لكل معمارية، مثل `rustup target add x86_64-apple-darwin` على جهاز Mac بمعالج arm64.',
+    'Publish addons as packages': 'نشر الإضافات كحزم',
+    'To publish a library so that npm installs only the addon a machine needs, split it as the `@crossbind/extension-<name>-standalone-napi` packages are:':
+        'لنشر مكتبة بحيث لا يثبّت npm إلا الإضافة التي يحتاجها الجهاز، تُقسَّم كما قُسّمت حزم `@crossbind/extension-<name>-standalone-napi`:',
+    'One package per platform you publish for, named `<package>-<platform>-<arch>`, as `my-lib-linux-x64`. It sets `os`, `cpu` and, on Linux, `libc`, points `main` at its addon in `dist`, and builds it itself: `crossbind build -p linux -a x64 -e node -b release`. Its `crossbind.config.js` binds what the package users install binds.':
+        'حزمة لكل منصة يجري النشر لها، باسم `<package>-<platform>-<arch>`، مثل `my-lib-linux-x64`. وهي تعيّن `os` و `cpu`، و `libc` على Linux، وتوجّه `main` إلى إضافتها في `dist`، وتبنيها بنفسها: `crossbind build -p linux -a x64 -e node -b release`. ويتيح `crossbind.config.js` الخاص بها في JavaScript ما تتيحه الحزمة التي يثبّتها المستخدمون.',
+    'The package users install lists those in `optionalDependencies`. Its build, `crossbind build -p <platforms> -e node -b release`, links no addon: it writes the loader, `dist/node/napi.mjs` with its types, and the data.':
+        'وتُدرج الحزمة التي يثبّتها المستخدمون تلك الحزم في `optionalDependencies`. ولا يربط بناؤها، `crossbind build -p <platforms> -e node -b release`، أي إضافة: بل يكتب أداة التحميل، و `dist/node/napi.mjs` مع أنواعه، والبيانات.',
+    "List as many platforms as you publish for. On a machine none of them covers, `initNative()` rejects, naming the platforms the package has addons for. `crossbind licenses -e node --package`, with `--platform <platform>` for one platform, writes each package's `LICENSE`, `sbom.cdx.json` and `license` field.":
+        'تُدرج كل المنصات التي يجري النشر لها. وعلى جهاز لا تغطيه أي منها، يُرفض `initNative()`، ذاكرًا المنصات التي تملك الحزمة إضافات لها. ويكتب `crossbind licenses -e node --package`، مع `--platform <platform>` لمنصة واحدة، الملف `LICENSE` و `sbom.cdx.json` والحقل `license` لكل حزمة.',
     Limits: 'القيود',
     '**One Node environment per process.** The addon cannot load again in a `worker_threads` worker; `initNative()` there rejects with an error.':
         '**بيئة Node واحدة لكل عملية.** لا يمكن تحميل الإضافة مرة أخرى في عامل `worker_threads`؛ إذ يُرفض الوعد الذي يعيده `initNative()` هناك بخطأ.',
-    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them.':
-        '**لا تُحمَّل إضافة Linux إلا على مكتبة C التي بُنيت لها.** ويُضمَّن كل من `linux` و `linuxmusl` حين يمكن أن يعمل التطبيق على Alpine؛ وتختار أداة التحميل بينهما.',
+    '**A Linux addon loads only on the C library it was built for.** Ship both `linux` and `linuxmusl` when the app may run on Alpine; the loader picks between them, while a glibc addon loaded by hand under musl crashes the process.':
+        '**لا تُحمَّل إضافة Linux إلا على مكتبة C التي بُنيت لها.** ويُضمَّن كل من `linux` و `linuxmusl` حين يمكن أن يعمل التطبيق على Alpine؛ وتختار أداة التحميل بينهما، بينما تتسبب إضافة glibc المحمَّلة يدويًا مع musl في انهيار العملية.',
     '**The browser build does not run in Node.** A `-e browser` loader is built for the web only; build with `-e node`.':
         '**لا يعمل بناء المتصفح في Node.** فأداة التحميل من `-e browser` مبنية للويب فقط؛ ويُبنى باستخدام `-e node`.',
     'Complete apps: {wasm}, {native} and {standalone}. Each is also a template: `{create} my-app Backend Node.js WebAssembly`, with `Node-API` or `Standalone` as the last word.':
         'تطبيقات كاملة: {wasm} و {native} و {standalone}. وكل منها قالب أيضًا: `{create} my-app Backend Node.js WebAssembly`، مع `Node-API` أو `Standalone` ككلمة أخيرة.',
+    Output: 'الناتج',
+    Files: 'الملفات',
+    Platform: 'المنصة',
 };

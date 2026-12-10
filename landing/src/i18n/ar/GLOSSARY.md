@@ -333,22 +333,33 @@ Collection's entry; where the site writes otherwise, the row says why.
 | access point (a zran index's) | نقطة وصول (Microsoft: نقطة الوصول, a network's) |
 | age rating (a store's) | الفئة العمرية (Microsoft) |
 | alpha (a pixel's) | قناة ألفا (alpha) عند أول ذكر |
+| APNs sandbox | بيئة APNs التجريبية (sandbox) عند أول ذكر |
+| app delegate | مفوَّض التطبيق (app delegate) عند أول ذكر |
+| app extension (Apple's) | ملحق تطبيق (app extension) عند أول ذكر: «ملحقات تطبيقات iOS» |
 | App Review (Apple's) | App Review كما تسميه Apple |
 | array | مصفوفة، كما يكتبها ar.react.dev («تصيير البيانات من مصفوفات»)؛ Microsoft's «صفيف» |
+| asset catalog | كتالوج الأصول (asset catalog) عند أول ذكر |
+| authorities (an Android provider's) | الصلاحيات (authorities) عند أول ذكر |
 | backoff (retries) | تراجع (backoff) عند أول ذكر (Microsoft) |
+| banner (a notification's) | لافتة |
 | base class, derived class | فئة أساسية، فئة مشتقة (Microsoft) |
 | bind (an SQL parameter) | ربط (Microsoft): «المُعامِلات المربوطة» |
 | bootstrap (generated code) | كود بدء التشغيل |
 | bootstrapper (WebView2's) | برنامج WebView2 التمهيدي (bootstrapper) عند أول ذكر (Microsoft: أداة تحميل bootstrap) |
 | bounding box | مربع إحاطة (Microsoft) |
 | bucket (S3's) | حاوية (bucket) عند أول ذكر |
+| build dependency, dev dependency (Cargo's) | تبعية البناء، تبعية التطوير |
 | build number | رقم البناء (Microsoft) |
+| build script (Cargo's) | نص البناء البرمجي (build script) عند أول ذكر |
+| bundle identifier | معرّف الحزمة (bundle identifier) عند أول ذكر |
 | byte string | سلسلة بايتات |
 | cache hit | الوصول إلى ذاكرة التخزين المؤقت (Microsoft) |
+| caret (a Cargo requirement's) | نطاق الإقحام (caret) عند أول ذكر |
 | caret range (npm's) | نطاق caret، والجمع نطاقات caret |
 | cast (a type's) | تحويل النوع (cast) عند أول ذكر (Microsoft: تحويل) |
 | certificate authority | هيئة الشهادات (CA) |
 | chunk (a PNG's) | مقطع (chunk) عند أول ذكر؛ Microsoft's «مجموعة» reads as a group |
+| class | فئة، والجمع فئات: «الفئة الرئيسية (principal class)»؛ و«صنف» للنوع العام (kind) |
 | clipboard | الحافظة (Microsoft) |
 | closure | إغلاق (closure) عند أول ذكر، والجمع الإغلاقات |
 | codec | برنامج الترميز (codec) عند أول ذكر؛ باسمه: «ترميز CCITT Group 4». Microsoft's «برنامج ضغط الوسائط وفكها» names a media player's |
@@ -357,36 +368,52 @@ Collection's entry; where the site writes otherwise, the row says why.
 | compaction (SQLite's VACUUM) | نسخة مضغوطة |
 | compass letters (N, S, E, W) | ش، ج، ق، غ |
 | compression level, window, context (zstd, PROJ) | مستوى الضغط، النافذة، السياق (Microsoft) |
+| conformance kit | حزمة اختبارات المطابقة (conformance kit) عند أول ذكر |
 | connection (a database's) | اتصال (Microsoft) |
 | const reference (C++) | مرجع ثابت (const reference) عند أول ذكر |
 | consumer (a package's) | مستخدم الحزمة، والجمع مستخدمو الحزم |
 | content-addressed | معنون بمحتواه (content-addressed) عند أول ذكر |
 | convex hull, concave hull | الغلاف المحدب، الغلاف المقعر |
+| cookies | ملفات تعريف الارتباط (cookies) عند أول ذكر |
+| credentials | بيانات الاعتماد |
 | custom domain | مجال مخصص (Microsoft) |
 | daemon (Gradle's) | عملية خلفية (daemon) عند أول ذكر |
 | datum, ellipsoid | المرجع (datum) عند أول ذكر، الإهليلج |
 | debug host (an app's) | مضيف التصحيح (debug host) عند أول ذكر |
 | debug symbols | رموز تصحيح الأخطاء (Microsoft: debugging, تصحيح الأخطاء) |
+| declaration (code's) | تصريح، والجمع تصريحات؛ والفعل declare: يعلن، والمصدر لحزمة: إعلان |
 | deep copy | نسخة شاملة (Microsoft) |
+| define (a preprocessor's) | التعريف (define) عند أول ذكر |
 | deploy, redeploy | النشر، إعادة النشر (Microsoft's «يوزع» is a DAC package's) |
 | dereference | عدم مرجعية (Microsoft)، with the English after it: «عدم مرجعية مؤشر غير صالح (invalid pointer dereference)» |
+| descriptor (an extension's) | الواصف |
 | designated requirement (Apple's) | المتطلب المعيَّن (designated requirement) عند أول ذكر |
+| development profile | ملف تعريف تطوير (development profile) عند أول ذكر |
 | device flow (OAuth's) | مسار تفويض الجهاز (device flow) عند أول ذكر |
 | dialect (SQL's) | لهجة: «لهجة SQLite» |
 | directory (a TIFF page's) | دليل (directory) عند أول ذكر (Microsoft: دليل) |
 | double free | تحرير مزدوج للذاكرة (double free) عند أول ذكر |
 | draft (a release's) | مسودة (Microsoft): «مسودة إصدار GitHub» |
 | driver (GDAL's) | برنامج التشغيل (driver) عند أول ذكر، والجمع برامج التشغيل (Microsoft: برنامج تشغيل الجهاز) |
+| editor (a code editor) | محرر الكود |
 | encoder, decoder | أداة الترميز (Microsoft)، أداة فك الترميز |
 | entitlements (Apple's) | الاستحقاقات (entitlements) عند أول ذكر (Microsoft: الاستحقاق) |
 | entry, offset (an archive's) | إدخال، إزاحة (Microsoft) |
 | escape (a character) | حرف إلغاء (escape) عند أول ذكر (Microsoft) |
+| escape (text for markup) | تهريب المحارف الخاصة |
 | export compliance (App Store Connect's) | الامتثال لقيود التصدير |
+| facade (a typed wrapper) | واجهة محددة الأنواع (facade) عند أول ذكر |
+| file input (a page's) | حقل إدخال الملفات |
+| filter (a dialog's) | المرشّح |
 | fingerprint (a certificate's) | بصمة: «بصمة SHA-256» |
+| flag (a CLI's) | علامة (flag) عند أول ذكر، كما في flag (compiler) |
+| flat binding ABI | واجهة ABI المسطّحة للربط (flat binding ABI) عند أول ذكر |
 | floating point | فاصلة عائمة |
 | fork (a project's own line, as crossbind's SWIG) | النسخة المشتقة (fork) عند أول ذكر |
 | fork (a repository's) | نسخة مستودع (fork) عند أول ذكر (Microsoft: نسخة المستودع) |
+| frame, top frame (a page's) | إطار (frame)، الإطار العلوي (top frame) عند أول ذكر |
 | free function (C++) | دالة حرة (free function) عند أول ذكر |
+| full screen | ملء الشاشة |
 | full-text index | فهرس نص كامل (Microsoft: فهرس النص الكامل) |
 | function-like macro, mutable global | الماكرو الشبيه بالدالة، المتغير العام القابل للتغيير (Microsoft: global variable, متغيّر عمومي) |
 | generic (Rust's) | عامة (generic) عند أول ذكر: «الدوال العامة» (Microsoft: generics, عام) |
@@ -394,10 +421,13 @@ Collection's entry; where the site writes otherwise, the row says why.
 | gesture (a user's) | إيماءة (Microsoft) |
 | grayscale, palette | تدرج الرمادي، لوح الألوان (Microsoft) |
 | ground control point, tiepoint, pixel scale | نقطة تحكم أرضية، نقطة الربط (tiepoint) عند أول ذكر، مقياس البكسل |
+| guest (WASI's) | الضيف (guest) عند أول ذكر |
 | heap buffer overflow | تجاوز سعة المخزن المؤقت في الكومة (heap buffer overflow) عند أول ذكر |
+| held event | الحدث المحتفَظ به |
 | inheritance | الوراثة؛ Microsoft's «توريث» and «اكتساب خصائص» name an access-control entry's and a process's |
 | instance (a module's, a class's, a template's) | مثيل (Microsoft) |
 | integrity, schema, read-only | التكامل (Microsoft: تكامل البيانات)، مخطط (Microsoft)، للقراءة فقط (Microsoft) |
+| intent (Android's) | كائن intent |
 | interlaced | متداخل |
 | iterator | المكرِّر (iterator) عند أول ذكر (Microsoft: المكرر) |
 | journal (SQLite's) | journal كما يُكتب: «وضع journal»؛ Microsoft's «دفتر اليومية» is a diary's and an account book's |
@@ -405,66 +435,105 @@ Collection's entry; where the site writes otherwise, the row says why.
 | keystore | مخزن المفاتيح (keystore) عند أول ذكر (Microsoft) |
 | latency, percentile | زمن الانتقال، القيمة المئوية (Microsoft) |
 | layer (a container image's) | طبقة (Microsoft) |
+| license notice | الإشعار؛ notices: إشعارات التراخيص |
 | lifetime (an object's) | مدة البقاء (Microsoft): «مدة بقاء الكائن» |
 | literal | قيمة حرفية (Microsoft) |
 | locale (C's) | الإعدادات المحلية (locale) عند أول ذكر (Microsoft: إعدادات محلية) |
 | lockfile | ملف القفل (lockfile) عند أول ذكر |
+| loopback | عنوان الاسترجاع (loopback) عند أول ذكر |
 | lossy, lossless | مع فقدان، دون فقدان: «الضغط دون فقدان» (Microsoft: ضغط مع فقدان البيانات، ضغط بدون فقدان بيانات) |
+| manifest (Android's, Cargo's) | ملف البيان (manifest) عند أول ذكر |
 | map (a collection) | خريطة (map) عند أول ذكر (Microsoft) |
 | marker, segment (JPEG) | علامة (marker) عند أول ذكر، مقطع (Microsoft) |
+| markup | لغة الترميز (markup) عند أول ذكر |
 | memory leak | تسرّب ذاكرة (memory leak) عند أول ذكر (Microsoft: تسرب للذاكرة) |
 | menu bar (macOS's) | شريط القوائم (Microsoft) |
 | method | دالة، كما يكتبها ar.react.dev («الدالتين الآتيتين: filter() و map()»)؛ beside «function»: الدالة العضو («الدالة أو الدالة العضو أو الدالة الإنشائية»). Microsoft's «أسلوب» |
 | middlebox | جهاز وسيط |
+| middleware | برمجية وسيطة |
 | mirror (an image's, a download's) | يُنسخ إلى: «يُنسخ إلى Docker Hub»؛ getMirrors: «عناوين أخرى تقدّم أرشيف المصدر نفسه» (Microsoft: mirror site, موقع النسخة المطابقة) |
+| mirror store | متجر مرآة |
+| mixed content | محتوى مختلط (mixed content) عند أول ذكر |
+| modal (a dialog), modal loop | مشروط (modal)، الحلقة المشروطة (modal loop) عند أول ذكر |
 | name lookup (DNS) | تحليل الاسم |
 | near-lossless | شبه خالٍ من الفقدان |
+| network security config | إعدادات أمان الشبكة (network security config) عند أول ذكر |
 | nightly (Rust's) | nightly كما يُكتب: «إصدار nightly من Rust» |
 | no-data, NoData (a raster's) | NoData كما يكتبه GDAL |
 | non-blocking | غير حاجب (non-blocking) عند أول ذكر: «في الوضع غير الحاجب» |
+| notarization | التصديق لدى Apple (notarization) عند أول ذكر |
 | notice (a license's, a module's) | إشعار، والجمع إشعارات |
 | notification (the system's), notification area (Windows') | إشعار (Microsoft)، منطقة الإعلام (Microsoft) |
+| notification center | مركز الإشعارات |
+| open panel, save panel | لوحة الفتح (open panel)، لوحة الحفظ (save panel) عند أول ذكر |
 | override (crossbind.overrides.js, npm's) | التجاوز (override) عند أول ذكر: «تسلسل التجاوز»، «تجاوزات npm (overrides)» |
 | padding | حشو (padding) عند أول ذكر (Microsoft: ترك مساحة) |
 | parameter (a function's) | مُعامِل، والجمع مُعامِلات، بالتشكيل كما في «مُعامِل الإخراج»، فلا يُقرأ «معاملة» (transaction) ولا «معامَل» (coefficient). Microsoft writes معلمة |
 | patch (a fix to a source) | تصحيح، والجمع تصحيحات (Microsoft: يصحح) |
+| peer dependency | تبعية نظيرة (peer) عند أول ذكر |
+| picker | منتقٍ: «منتقي المستندات» |
 | pinned, installed (a version, an image, an app) | مثبَّت، بالفتحة التي تميّزه من المثبِّت (installer) |
 | pipe (a process's output) | الأنبوب (pipe) عند أول ذكر؛ Microsoft's «شريط عمودي» is the vertical bar |
 | plaintext, friendly name | نص غير مشفّر، الاسم المألوف (Microsoft: نص غير مشفر، اسم مألوف) |
 | polygon, geometry | مضلع، هندسة (Microsoft) |
+| preopen (WASI's) | تُفتح مسبقًا |
 | prepared statement, statement (SQL) | عبارة مُعدّة مسبقًا، عبارة (Microsoft) |
+| principal class | الفئة الرئيسية (principal class) عند أول ذكر |
 | privacy manifest (Apple's) | بيان الخصوصية (privacy manifest) عند أول ذكر (Microsoft: manifest, بيان) |
+| procedural macro | الماكرو الإجرائي |
 | process (an operating system's) | عملية (Microsoft) |
 | profile (WebView2's; a provisioning profile) | ملف تعريف (Microsoft) |
+| proxy | وكيل (proxy) عند أول ذكر |
+| publisher (an extension's role) | الناشر |
 | pull request | طلب سحب (pull request) عند أول ذكر (Microsoft) |
 | purl | معرّف purl، والجمع معرّفات purl |
+| push (a notification) | إشعار فوري (push) عند أول ذكر؛ silent push: الإشعار الفوري الصامت |
 | race condition | حالة تسابق (race condition) عند أول ذكر |
 | React Native (in the platform map's note) | React Native, its two words held together with a no-break space, as the Turkish, Spanish and Portuguese notes do, and the dot before it too: «تطبيقات crossbind · React Native» takes 195 px of its 190 px box at 13 px and wraps, and no wording measured fits (with «،» 192.7 px, «و» 199.4 px), so the note takes three lines, as the Turkish and Spanish do, «تطبيقات crossbind» whole on one and «· React Native» on the next |
 | record | سجل (Microsoft) |
+| redirect | إعادة التوجيه |
+| registry (an extension entry's) | كائن registry |
+| remote (Conan's) | مستودع بعيد؛ Conan home: مجلد Conan الرئيسي |
 | render | تصيير، يُصيَّر، كما يكتبها ar.react.dev («تصيير القوائم»)؛ Microsoft's «يعرض» is the site's show |
-| required reason API (Apple's) | الواجهة البرمجية التي تتطلب سببًا (required reason API) عند أول ذكر |
+| required reason API (Apple's) | الواجهات البرمجية ذات السبب المطلوب (required reason API) عند أول ذكر |
+| resolve (a promise) | يُحَل: «يُحَل الوعد بالوحدة» |
+| resolver (a bundler's) | أداة حل الوحدات (resolver) عند أول ذكر |
+| revision (a recipe's) | مراجعة |
 | revocation (a certificate's) | إبطال الشهادة (Microsoft: الإبطال) |
 | roaming (a folder) | متجوّل (roaming) عند أول ذكر (Microsoft: تجوال) |
+| route | مسار (route) عند أول ذكر |
 | runtime library | مكتبة وقت التشغيل |
 | rvalue | قيمة يمنى (rvalue) عند أول ذكر |
 | sample (a pixel's value) | عينة (Microsoft) |
 | scale to zero | يُخفَّض إلى الصفر |
+| scene (iOS's) | المشهد (scene) عند أول ذكر |
 | scene delegate (iOS) | مفوَّض المشهد (scene delegate) عند أول ذكر (Microsoft: delegate, مفوّض) |
 | screenshot | لقطة شاشة، والجمع لقطات الشاشة (Microsoft) |
 | secure context (the web's) | سياق آمن (secure context) عند أول ذكر |
+| self-contained (headers) | مكتفية ذاتيًا: «لا تكون ملفات رأسها مكتفية ذاتيًا» |
+| separator (a menu's) | فاصل |
+| service worker | عامل الخدمة (service worker) عند أول ذكر |
+| share sheet | ورقة مشاركة (share sheet) عند أول ذكر |
+| sheet (macOS's) | ورقة (sheet) عند أول ذكر |
 | shell, hole, ring, sliver (a polygon's) | الحلقة الخارجية، ثقب، حلقة، شريط رفيع |
 | signed, unsigned (an integer); complex | ذو إشارة (Microsoft: عدد صحيح ذو إشارة)، بلا إشارة: «عدد صحيح بلا إشارة»؛ عدد مركّب (Microsoft) |
+| Simulator (iOS's) | محاكي iOS؛ Apple's app by its name: Simulator |
+| smart pointer | مؤشر ذكي (smart pointer) عند أول ذكر |
 | snippet (a full-text match's) | مقتطف |
 | socket | مأخذ توصيل (Microsoft)، والجمع مآخذ توصيل (sockets) عند أول ذكر |
 | stack (TLS's) | مكدّس: «مكدّس TLS» |
+| standalone package | الحزمة المستقلة |
 | staple (a notarization ticket) | يُلصق البناء التذكرة (staple) عند أول ذكر |
+| static initializer | مُهيِّئ ثابت (static initializer) عند أول ذكر |
 | stemming | البحث بأصل الكلمة (stemming) عند أول ذكر (Microsoft: أصل الكلمة) |
 | strip (a library's symbols) | مجرَّد من الرموز |
 | strip (a TIFF's rows) | شريط (strip) عند أول ذكر |
 | stub (a launcher) | ملف تمهيدي (stub) عند أول ذكر |
 | subpath | مسار فرعي |
 | symbolic link, hard link | ارتباط رمزي، ارتباط ثابت (Microsoft) |
+| symlink | رابط رمزي |
 | sysroot | sysroot كما يُكتب: «مجلدات sysroot لمكتبة musl» |
+| system bus | ناقل النظام (system bus) عند أول ذكر |
 | tag (HTML, git, npm, TIFF; an AEAD cipher's) | وسم، والجمع وسوم، كما يكتب ar.react.dev («وسم <img>») و ar.vuejs.org («وسم <script type="module">»). Microsoft's علامة («علامة HTML») is the site's flag, marker and tab |
 | terminal | الطرفية (Microsoft: الوحدة الطرفية) |
 | thread pool | مجمّع سلاسل التنفيذ (thread pool) عند أول ذكر |
@@ -475,22 +544,29 @@ Collection's entry; where the site writes otherwise, the row says why.
 | trailers (HTTP's) | الترويسات اللاحقة (trailers) عند أول ذكر |
 | trait (Rust's) | سمة (trait) عند أول ذكر (Microsoft: سمة, an attribute) |
 | transaction (a database's) | معاملة |
+| transformer (Metro's) | المحوِّل (transformer) عند أول ذكر |
 | trap (WebAssembly) | اعتراض (trap) عند أول ذكر |
 | trash (the system's) | سلة المحذوفات (Microsoft) |
 | tray (the system's) | علبة النظام (Microsoft: system tray) |
 | triangulation, Delaunay, Voronoi | تثليث، ديلوني، مخطط فورونوي |
 | trigger, view (SQL) | مشغّل، طريقة عرض (Microsoft) |
+| triple (a target's) | ثلاثية الهدف (triple) عند أول ذكر |
 | tuple | صف (tuple) عند أول ذكر، والجمع صفوف؛ Microsoft's «مجموعة» is a cube's |
 | typed array | مصفوفة ذات نوع (typed array) عند أول ذكر |
+| UI thread | سلسلة تنفيذ واجهة المستخدم (UI thread) عند أول ذكر |
 | umbrella package | الحزمة الجامعة |
 | uninstaller | برنامج إلغاء التثبيت (Microsoft: uninstall, إلغاء تثبيت) |
+| value object | كائن قيمة (value object) عند أول ذكر |
 | vendored copy | النسخة المضمَّنة في المصدر |
 | vertex (a geometry's) | رأس، والجمع رؤوس؛ Microsoft's «الذروة» names a curve's highest point |
 | view (a buffer's) | عرض (view) عند أول ذكر |
+| view controller | متحكم العرض (view controller) عند أول ذكر |
 | virtual (C++) | `virtual` كما يُكتب: «الدوال `virtual`» (Microsoft: ظاهري) |
 | virtual table | جدول افتراضي |
 | volume (a disk's) | وحدة التخزين (Microsoft) |
+| watcher | المراقِب (watcher) عند أول ذكر |
 | webview | عارض الويب (webview) عند أول ذكر |
+| widget (GTK's) | عنصر الواجهة (widget) عند أول ذكر |
 | workbook, deck | مصنف، مجموعة الشرائح (Microsoft) |
 | world (WIT's) | العالم (world) عند أول ذكر |
 

@@ -12,6 +12,6 @@ export default {
         'يبني الرفع تطبيق Android برقم versionCode التالي الذي يقبله Google Play، ويطرح حزمته المجمّعة لمن يختبرون التطبيق في مسار اختبار: `internal` ما لم يحدد `--track` مسارًا آخر. ويستخدمه `crossbind app upload -p android` دون اسم متجر. وعند طرح الإصدار يُنقل أحدث إصدار في مسارات الاختبار إلى مسار الإنتاج، دون بناء، ويعطيه `--rollout` لنسبة مئوية من المستخدمين أولًا. وتذهب صفحة المتجر في `store/google-play`، بنصوصها وصورها وإعداداتها، مع طرح الإصدار، أو وحدها باستخدام `crossbind app store google-play --send`؛ ويرسل الرفع ملاحظات الإصدار.',
     Platforms: 'المنصات',
     'An Android app.': 'تطبيق Android.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        'يضم [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) ما يحتاج إليه قبل البناء، وكيف يطلب ما ينقصه.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        'يضم [الدليل](/guide/google-play/) ما يحتاج إليه قبل البناء، وكيف يطلب ما ينقصه.',
 };

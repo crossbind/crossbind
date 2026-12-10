@@ -1,4 +1,4 @@
-// The guide's "C++" page (src/guide/pages/bindings.js) in Arabic, keyed by its English.
+// The guide's "C++" page (src/guide/pages/cpp.js) in Arabic, keyed by its English.
 export default {
     'C++': 'C++\u200e',
     'The subset of C++ that binds automatically, the type table, and how to wrap the rest.':
@@ -23,12 +23,14 @@ export default {
     'Fields are properties': 'الحقول خصائص',
     'Public fields of numbers, `bool` and `std::string`, in a class or a C struct, read and write as properties. Fields of vector, `shared_ptr` or class type need accessor methods, and arrays are not bound.':
         'تُقرأ الحقول العامة من الأعداد و `bool` و `std::string`، في فئة أو بنية C، وتُكتب كخصائص. أما حقول المتجهات أو `shared_ptr` أو أنواع الفئات فتحتاج إلى دوال وصول، ولا تُتاح المصفوفات.',
+    'Three static names are taken': 'ثلاثة أسماء ثابتة محجوزة',
+    'A JavaScript class is a function, which already has `length`, `name` and `prototype`. A static method with one of those names is skipped, and the build says so: `Static method length cannot become a property of a JavaScript class, skipped.` Give it another name in a wrapper.':
+        'الفئة في JavaScript دالة، ولها أصلًا `length` و `name` و `prototype`. لذا تُتخطى الدالة الثابتة (static) التي تحمل أحد هذه الأسماء، ويذكر البناء ذلك: `Static method length cannot become a property of a JavaScript class, skipped.` ويُرجى منحها اسمًا آخر في غلاف.',
     'unique_ptr parameters': 'مُعامِلات unique_ptr',
     'A function may return a `std::unique_ptr`: JavaScript gets the object and owns it. A function, method or constructor that takes one is left out, and the build prints a line for it: the call would destroy the object the JavaScript handle still holds. Take a reference, or a `std::shared_ptr` when C++ keeps the object.':
         'يمكن للدالة أن تعيد `std::unique_ptr`: فيحصل JavaScript على الكائن ويملكه. أما الدالة أو الدالة العضو أو الدالة الإنشائية التي تأخذه فتُستبعد، ويطبع البناء سطرًا عنها: لأن الاستدعاء سيدمّر الكائن الذي لا يزال مقبض JavaScript يحمله. ويمكن أخذ مرجع (reference) بدلًا من ذلك، أو `std::shared_ptr` حين يحتفظ C++\u200e بالكائن.',
     'Primitive types': 'الأنواع الأولية',
     JavaScript: 'JavaScript',
-    Note: 'ملاحظة',
     '`true` / `false`': '`true` / `false`',
     '`char`, `short`, `int` and unsigned forms': '`char` و `short` و `int` وصيغها غير الموقّعة',
     'a `char` parameter also takes a one-character string': 'يقبل مُعامِل `char` أيضًا سلسلة نصية من حرف واحد',
@@ -82,11 +84,11 @@ export default {
     'Constants and macros': 'الثوابت والماكروهات',
     'A `#define` with a number, character, string or boolean value, and a `const` or `constexpr` global of those types, bind as module constants. Only the names you import bind, so thousands of macros cost nothing until you use one:':
         'يُتاح `#define` ذو القيمة العددية أو الحرفية أو النصية أو المنطقية، والمتغير العام `const` أو `constexpr` من هذه الأنواع، كثوابت في الوحدة. ولا تُتاح إلا الأسماء المستوردة، فلا تكلّف آلاف الماكروهات شيئًا حتى يُستخدم أحدها:',
-    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).':
-        'ويُتاح أيضًا الماكرو الشبيه بالدالة الذي يستدعي دالة واحدة متاحة، والماكرو الذي يعيد تسمية دالة، والدالة متغيّرة عدد الوسائط، والمتغير العام القابل للتغيير، لكن فقط حين تُذكر أسماؤها في `import { ... }`؛ ولا يصل `import * as` إلى أي منها. التفاصيل: [cpp-binding-rules.md](https://github.com/crossbind/crossbind/blob/main/docs/api/cpp-binding-rules.md).',
+    'A function-like macro that calls one bound function, a macro that renames one, a variadic function and a mutable global bind as well, but only when you name them in an `import { ... }`; `import * as` reaches none of them. Details: [C++ types](/reference/bindings/cpp/).':
+        'ويُتاح أيضًا الماكرو الشبيه بالدالة الذي يستدعي دالة واحدة متاحة، والماكرو الذي يعيد تسمية دالة، والدالة متغيّرة عدد الوسائط، والمتغير العام القابل للتغيير، لكن فقط حين تُذكر أسماؤها في `import { ... }`؛ ولا يصل `import * as` إلى أي منها. التفاصيل: [أنواع C++\u200e](/reference/bindings/cpp/).',
     'What a library header binds': 'ما يتيحه ملف رأس المكتبة',
-    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
-        'تتيح ملفات الرأس الخاصة بك كل دالة وكل فئة. أما ملف رأس التبعية (إحدى [مكتبات crossbind](/guide/libraries/) أو حزمة من [ConanCenter](/guide/conan/)) فيتيح تعداداته، والدوال المستوردة، والفئات التي تصل إليها، مع فئاتها الأساسية. وما لا يصل إليه أي شيء مستورد يُستبعد، وكذلك كود المكتبة الذي لا يستخدمه إلا هو.',
+    "Your own headers bind every function and class. A dependency's header (one of crossbind's [libraries](/guide/prebuilt-libraries/) or a [ConanCenter](/guide/conan/) package) binds its enums, the functions you import and the classes they reach, with their bases. What nothing you import reaches is left out, and so is the library code only it uses.":
+        'تتيح ملفات الرأس الخاصة بك كل دالة وكل فئة. أما ملف رأس التبعية (إحدى [مكتبات crossbind](/guide/prebuilt-libraries/) أو حزمة من [ConanCenter](/guide/conan/)) فيتيح تعداداته، والدوال المستوردة، والفئات التي تصل إليها، مع فئاتها الأساسية. وما لا يصل إليه أي شيء مستورد يُستبعد، وكذلك كود المكتبة الذي لا يستخدمه إلا هو.',
     "`import * as`, `import()`, `require`, a bare `import 'x.h'` and an import of `initNative` alone bind the whole header. Otherwise a function you call through the module object (`m.GDALVersionInfo()`) still needs a named import; without one the call fails with `m.GDALVersionInfo is not a function`. Dev servers bind a newly imported function when you save the file.":
         "تتيح `import * as` و `import()` و `require`، و `import 'x.h'` المجرد، واستيراد `initNative` وحده، ملف الرأس كاملًا. وفي غير ذلك تحتاج الدالة التي تُستدعى عبر كائن الوحدة (`m.GDALVersionInfo()`) إلى استيراد مسمّى؛ ودونه يفشل الاستدعاء بالخطأ `m.GDALVersionInfo is not a function`. وتتيح خوادم التطوير الدالة المستوردة حديثًا عند حفظ الملف.",
     Exceptions: 'الاستثناءات',
@@ -95,19 +97,18 @@ export default {
     'On wasm the message is `"<type>: <what()>"`, with the halves also available as `e.cppType` and `e.cppMessage`. On React Native (JSI) and in a Node-API addon it is the plain `what()` text.':
         'على wasm تكون الرسالة `"<type>: <what()>"`، ويتاح نصفاها أيضًا في `e.cppType` و `e.cppMessage`. وعلى React Native (JSI)\u200e وفي إضافة Node-API تكون نص `what()` وحده.',
     Memory: 'الذاكرة',
-    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/runtime-api/#lifecycle).':
-        'لا يحرر المقبض إلا ما خصصه crossbind له. ومتى تُحرَّر الكائنات، ومتى يُستدعى `.delete()`: [مدة بقاء الكائن](/guide/runtime-api/#lifecycle).',
+    'A handle frees only what crossbind allocated for it. When objects are freed, and when to call `.delete()`: [Object lifetime](/guide/object-lifetime/).':
+        'لا يحرر المقبض إلا ما خصصه crossbind له. ومتى تُحرَّر الكائنات، ومتى يُستدعى `.delete()`: [مدة بقاء الكائن](/guide/object-lifetime/).',
     'Wrapping what does not fit': 'تغليف ما لا يناسب',
     'For a library full of templates, multiple inheritance or pointer-heavy calls, put a clean class in front of it. The wrapper binds; the upstream type stays inside it.':
         'للمكتبة المليئة بالقوالب أو الوراثة المتعددة أو الاستدعاءات كثيرة المؤشرات، يمكن وضع فئة نظيفة أمامها. فيُتاح الغلاف في JavaScript، ويبقى نوع المشروع الأصلي داخله.',
     'An app keeps its wrappers in `src/native`. A published package carries its own, so everyone who installs it gets them.':
         'يحتفظ التطبيق بأغلفته في `src/native`. وتحمل الحزمة المنشورة أغلفتها الخاصة، فيحصل عليها كل من يثبّتها.',
     TypeScript: 'TypeScript',
-    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/guide/runtime-api/#types).":
-        "تُولَّد الأنواع لكل ملف رأس وكل استيراد Rust في `.crossbind/`. وطريقة إعدادها، و `dts: 'promise'` لوضع العامل: [Runtime API](/guide/runtime-api/#types).",
+    "Types for every header and Rust import are generated under `.crossbind/`. Setting them up, and `dts: 'promise'` for worker mode: [Runtime API](/reference/js/init-native/#types).":
+        "تُولَّد الأنواع لكل ملف رأس وكل استيراد Rust في `.crossbind/`. وطريقة إعدادها، و `dts: 'promise'` لوضع العامل: [Runtime API](/reference/js/init-native/#types).",
     'The escape hatch': 'المخرج الاحتياطي',
-    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header and import it from JavaScript. It is also how you bind a template instantiation under a name, or register a container the generator does not cover:':
-        'حين لا تناسب القواعد ولا الغلاف، يُكتب ملف واجهة SWIG يدويًا بجوار ملف الرأس ويُستورد من JavaScript. وهي أيضًا طريقة إتاحة نسخة قالب باسم ما، أو تسجيل حاوية لا يغطيها المولِّد:',
-    'The module `initNative()` resolves to then has `BoxInt` and `MapStringDouble`, and a function that takes or returns a `Box<int>` can be called.':
-        'عندها تحتوي الوحدة التي يعيدها `initNative()` على `BoxInt` و `MapStringDouble`، ويمكن استدعاء دالة تأخذ `Box<int>` أو تعيده.',
+    'When neither the rules nor a wrapper fit, hand-write a SWIG interface file next to the header. It binds a template instance under a name, registers a container the generator does not cover, or adds a method a class lacks: see [Custom bindings](/guide/custom-bindings/).':
+        'حين لا تناسب القواعد ولا الغلاف، يُكتب ملف واجهة SWIG يدويًا بجوار ملف الرأس. فهو يتيح مثيل قالب باسم ما، أو يسجّل حاوية لا يغطيها المولِّد، أو يضيف دالة تفتقدها الفئة: والتفاصيل في [طبقات الربط المخصصة](/guide/custom-bindings/).',
+    Note: 'ملاحظة',
 };

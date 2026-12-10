@@ -4,13 +4,13 @@ export default {
     'Import a Rust crate from crates.io into JavaScript with the cargo: scheme, without writing Rust.':
         'استيراد حزمة crate بلغة Rust من crates.io إلى JavaScript باستخدام مخطط cargo:\u200e، دون كتابة Rust.',
     "Declare a crate in `cargo({ … })` in `crossbind.config.js` and import it with the `cargo:` prefix. crossbind reads the crate's sources and generates the bridge: you write no Rust and no glue.":
-        'أعلن حزمة crate في `cargo({ … })` في `crossbind.config.js` واستوردها بالبادئة `cargo:`. يقرأ crossbind مصادر الحزمة ويولّد الجسر: لا تكتب Rust ولا كود ربط.',
+        'تُعلَن حزمة crate في `cargo({ … })` في `crossbind.config.js`، وتُستورد بالبادئة `cargo:`. يقرأ crossbind مصادر الحزمة ويولّد الجسر: فلا يُكتب كود Rust ولا كود ربط.',
     'What you need': 'ما يلزم',
     'The same as for [Rust](/guide/rust/#setup): with the default Docker runner, you need Rust on your machine only for iOS and macOS builds. The first build of a crate needs the network to reach crates.io.':
         'كما في [Rust](/guide/rust/#setup): مع مشغّل Docker الافتراضي، لا يلزم Rust على جهازك إلا لعمليات بناء iOS و macOS. ويحتاج البناء الأول لحزمة crate إلى الشبكة للوصول إلى crates.io.',
     'Declare the crate': 'إعلان حزمة crate',
     '`crossbind add @crossbind/extension-cargo` installs cargo, which brings Rust, and lists it. Declare crates in its call: the key is the crate name; the value is a version requirement, as a `Cargo.toml` writes one, or `{ version, features, defaultFeatures }`.':
-        'يثبّت `crossbind add @crossbind/extension-cargo` الملحق cargo، الذي يجلب Rust، ويدرجه. أعلن حزم crate في استدعائه: المفتاح اسم الحزمة؛ والقيمة متطلب إصدار، كما يكتبه `Cargo.toml`، أو `{ version, features, defaultFeatures }`.',
+        'يثبّت `crossbind add @crossbind/extension-cargo` الملحق cargo، الذي يجلب Rust، ويدرجه. وتُعلَن حزم crate في استدعائه: المفتاح اسم الحزمة؛ والقيمة متطلب إصدار، كما يكتبه `Cargo.toml`، أو `{ version, features, defaultFeatures }`.',
     'Import it': 'الاستيراد',
     'The prefix keeps a crate apart from an npm package of the same name, as `node:` does. One `initNative()` binds every module. Importing a crate that `cargo({ … })` does not declare fails the build.':
         'تفصل البادئة حزمة crate عن حزمة npm بالاسم نفسه، كما يفعل `node:`. ويتيح `initNative()` واحد كل وحدة. واستيراد حزمة crate لا يعلنها `cargo({ … })` يُفشل البناء.',
@@ -27,8 +27,8 @@ export default {
     'A declared crate is also a dependency of your `.rs` files in `src/native`. Write a small Rust surface over it to reach an API that does not bind as it is, such as a generic one. See [Rust](/guide/rust/#local-rs).':
         'حزمة crate المعلنة تبعية أيضًا لملفات `.rs` لديك في `src/native`. ويمكن كتابة واجهة Rust صغيرة فوقها للوصول إلى واجهة API لا تُتاح كما هي، مثل الواجهة العامة النوع (generic). والتفاصيل في [Rust](/guide/rust/#local-rs).',
     'What binds': 'ما يُتاح',
-    "crossbind reads the crate's own sources with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
-        'يقرأ crossbind مصادر الحزمة نفسها مع الميزات المفعّلة. والعنصر المشروط بميزة معطّلة لا يُتاح، والعنصر الذي لا تحوّله برمجيًا إلا بعض الأهداف (`target_arch` و `target_os`) يُستبعد في كل مكان، ليُبنى جسر واحد على كل منصة.',
+    "crossbind reads the crate's own sources, following its `mod` trees, `pub use` re-exports and modules declared inside macros, with the features you enabled. An item behind a disabled feature does not bind, and one that only some targets compile (`target_arch`, `target_os`) is left out everywhere, so one bridge builds on every platform.":
+        'يقرأ crossbind مصادر حزمة crate نفسها، متتبعًا أشجار `mod` فيها، وعمليات إعادة التصدير `pub use`، والوحدات المعلنة داخل الماكرو، مع الميزات المفعّلة. والعنصر المشروط بميزة معطّلة لا يُتاح، والعنصر الذي لا تحوّله برمجيًا إلا بعض الأهداف (`target_arch` و `target_os`) يُستبعد في كل مكان، ليُبنى جسر واحد على كل منصة.',
     'Types map as on the [Rust](/guide/rust/#mapping) page. A crate whose API is generic, or that only re-exports other crates, may have nothing to bind; the build then warns.':
         'تتقابل الأنواع كما في صفحة [Rust](/guide/rust/#mapping). وحزمة crate التي تكون واجهتها عامة النوع (generic)، أو التي لا تفعل سوى إعادة تصدير حزم أخرى، قد لا يكون فيها ما يُتاح؛ وعندها ينبّه البناء.',
     'Where it builds': 'أين تُبنى',
@@ -46,11 +46,11 @@ export default {
     TypeScript: 'TypeScript',
     "Each `cargo:` import is typed by an ambient module, `declare module 'cargo:uuid'`, under `.crossbind/rust-crates/types/`, which `@crossbind/typescript-config` includes. A tsconfig that defines its own `include` replaces that list rather than adding to it, so keep the folder in yours:":
         "يحصل كل استيراد `cargo:` على أنواعه من وحدة محيطة (ambient module)، `declare module 'cargo:uuid'`، في `.crossbind/rust-crates/types/`، الذي يضمّه `@crossbind/typescript-config`. أما ملف tsconfig الذي يعرّف `include` خاصًا به فيستبدل تلك القائمة بدلًا من الإضافة إليها، لذا يُبقى المجلد فيه:",
-    "For worker mode, set `dts: 'promise'`; see [Runtime API](/guide/runtime-api/#types).":
-        "ولوضع العامل، يُعيَّن `dts: 'promise'`؛ والتفاصيل في [Runtime API](/guide/runtime-api/#types).",
+    "For worker mode, set `dts: 'promise'`; see [Runtime API](/reference/js/init-native/#types).":
+        "ولوضع العامل، يُعيَّن `dts: 'promise'`؛ والتفاصيل في [Runtime API](/reference/js/init-native/#types).",
     Limits: 'القيود',
     'No WASI builds: there is no `wasm32-wasip3` Rust target yet.':
         'لا عمليات بناء WASI: إذ لا يوجد هدف Rust باسم `wasm32-wasip3` بعد.',
-    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time is not found.':
-        'في React Native، يتعرف Metro على عمليات استيراد `cargo:<crate>/<module>` بفحص مصادرك عند بدئه، لذا لا يُعثر على المحدِّد الذي يُركَّب وقت التشغيل.',
+    'In React Native, Metro learns `cargo:<crate>/<module>` imports by scanning your sources when it starts, so a specifier assembled at run time, or written in a package outside the app, fails at first and is found from the next Metro start.':
+        'في React Native، يتعرف Metro على عمليات استيراد `cargo:<crate>/<module>` بفحص مصادرك عند بدئه، لذا يفشل في البداية مسار الاستيراد الذي يُركَّب وقت التشغيل، أو المكتوب في حزمة خارج التطبيق، ثم يُعثر عليه بدءًا من تشغيل Metro التالي.',
 };
