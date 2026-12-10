@@ -17,8 +17,8 @@ export default {
         'macOS, Linux và Windows. Ứng dụng Linux tự cập nhật từ những gì `tar-gz` tạo ra, và ứng dụng Windows từ những gì `nsis` tạo ra. Ứng dụng iOS hoặc Android cập nhật qua cửa hàng của nó, và ứng dụng Windows cài từ package MSIX cập nhật qua Windows: `updater.check()` reject ở đó.',
     "A store whose build takes no update of the app's own, as the Microsoft Store and the Mac App Store, leaves updater out of the build it publishes. GitHub Releases reads its url to warn where the app would not update from the newest release.":
         'Một cửa hàng mà bản build không nhận bản cập nhật riêng của ứng dụng, như Microsoft Store và Mac App Store, sẽ bỏ trình cập nhật khỏi bản build mà nó phát hành. GitHub Releases đọc url của nó để cảnh báo khi ứng dụng sẽ không cập nhật từ bản phát hành mới nhất.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) has the manifest and where to put it.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates) có manifest và nơi đặt nó.',
+    '[The reference](/reference/app/updates/) has the manifest and where to put it.':
+        '[Tài liệu tham khảo](/reference/app/updates/) có manifest và nơi đặt nó.',
     'It carries Monocypher 4.0.3 (BSD-2-Clause or CC0-1.0), whose Ed25519 and SHA-512 check an update, in `native/monocypher/`; provenance in its README.':
         'Extension mang theo Monocypher 4.0.3 (BSD-2-Clause hoặc CC0-1.0), thư viện có Ed25519 và SHA-512 dùng để kiểm tra bản cập nhật, trong `native/monocypher/`; nguồn gốc có trong README của thư mục đó.',
 };

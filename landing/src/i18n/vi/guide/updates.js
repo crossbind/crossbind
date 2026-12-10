@@ -53,6 +53,6 @@ export default {
     'What the build checks': 'Những gì bản build kiểm tra',
     "`crossbind app build` stops before compiling unless `url` is https (or http on localhost) and names a manifest, the public key is a valid one, the `package.json` version is semver, and the private key is the public key's pair.":
         '`crossbind app build` dừng lại trước khi biên dịch trừ khi `url` là https (hoặc http trên localhost) và nêu một manifest, khóa công khai hợp lệ, phiên bản trong `package.json` là semver, và khóa riêng tư là cặp của khóa công khai.',
-    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).':
-        'Extension [updater](/extensions/updater/) làm tất cả việc này; một ứng dụng desktop chỉ có nó khi cấu hình của ứng dụng khai báo nó. Tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#updates).',
+    'The [updater](/extensions/updater/) extension does all of this; a desktop app has it only where its config lists it. Full reference: [Updates](/reference/app/updates/).':
+        'Extension [updater](/extensions/updater/) làm tất cả việc này; một ứng dụng desktop chỉ có nó khi cấu hình của ứng dụng khai báo nó. Tài liệu tham khảo đầy đủ: [Cập nhật](/reference/app/updates/).',
 };

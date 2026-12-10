@@ -1,4 +1,4 @@
-// The guide's "Prebuilt libraries" page (src/guide/pages/libraries.js) in Vietnamese, keyed by its English.
+// The guide's "Prebuilt libraries" page (src/guide/pages/prebuilt-libraries.js) in Vietnamese, keyed by its English.
 export default {
     'Prebuilt libraries': 'Thư viện build sẵn',
     'Use a prebuilt C or C++ library from npm: add it, import its headers.':
@@ -8,8 +8,8 @@ export default {
     'Add, import': 'Thêm, import',
     '`crossbind add` installs the library with its packages for the platforms the project builds, the web, Android and iOS unless `-p` names others, and lists it in `extensions`. Your build compiles only the bindings for the headers you import, and links the prebuilt library.':
         '`crossbind add` cài thư viện cùng các package của nó cho những nền tảng mà dự án build, gồm web, Android và iOS trừ khi `-p` nêu nền tảng khác, và khai báo nó trong `extensions`. Bản build của bạn chỉ biên dịch binding cho các file header bạn import, và link thư viện build sẵn.',
-    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/bindings/#imports).":
-        'Đường dẫn sau `@crossbind/extension-gdal/` là tương đối so với thư mục include của thư viện: `@crossbind/extension-gdal/gdal.h` chính là `gdal.h` của GDAL. Chỉ những gì bạn import mới có binding; xem [file header của thư viện tạo binding cho những gì](/guide/bindings/#imports).',
+    "The path after `@crossbind/extension-gdal/` is relative to the library's include folder: `@crossbind/extension-gdal/gdal.h` is GDAL's own `gdal.h`. Only what you import binds; see [what a library header binds](/guide/cpp/#imports).":
+        'Đường dẫn sau `@crossbind/extension-gdal/` là tương đối so với thư mục include của thư viện: `@crossbind/extension-gdal/gdal.h` chính là `gdal.h` của GDAL. Chỉ những gì bạn import mới có binding; xem [file header của thư viện tạo binding cho những gì](/guide/cpp/#imports).',
     'Meta package and platform variants': 'Meta package và các biến thể nền tảng',
     'Each library is a family. The meta package, `@crossbind/extension-gdal`, holds the recipe and the license metadata, gives the name you import headers by and is what your config lists; every platform package depends on it. Each build links the platform package of its target: `-p` installs those of other platforms, and a build for a platform whose package is missing stops, naming it.':
         'Mỗi thư viện là một họ. Package meta, `@crossbind/extension-gdal`, chứa recipe và metadata giấy phép, cung cấp tên mà bạn dùng để import file header và là thứ cấu hình của bạn khai báo; mọi package nền tảng đều phụ thuộc vào nó. Mỗi bản build link package nền tảng của target của nó: `-p` cài package của các nền tảng khác, và một bản build cho nền tảng thiếu package sẽ dừng lại và nêu tên package đó.',
@@ -30,10 +30,10 @@ export default {
     'The upstream command-line tools, as npm commands that run on wasmtime.':
         'Các công cụ dòng lệnh của dự án gốc, dưới dạng lệnh npm chạy trên wasmtime.',
     Licenses: 'Giấy phép',
-    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/guide/cli/#licenses)).":
-        'Trường `license` trên npm của một thư viện là giấy phép gốc của nó, và mỗi package nền tảng phát hành văn bản giấy phép dưới dạng `LICENSE` (của GDAL còn có giấy phép của các thư viện mà nó biên dịch kèm, trong `dist/licenses/`). Package không kèm file thông báo hay SBOM: hãy tạo chúng cho những gì bản build của bạn link bằng `crossbind licenses --notices --sbom`, lệnh này cũng đánh dấu các giấy phép copyleft như LGPL của GEOS và libiconv ([CLI](/guide/cli/#licenses)).',
-    'Your own library can ship the same way: see [Publishing packages](/guide/publishing/).':
-        'Thư viện của bạn cũng có thể được phát hành theo cùng cách: xem [Phát hành package](/guide/publishing/).',
+    "A library's npm `license` field is its upstream license, and each platform package ships its license text as `LICENSE` (GDAL's also those of the libraries it compiles in, in `dist/licenses/`). Packages carry no notices file or SBOM: write them for what your build links with `crossbind licenses --notices --sbom`, which also flags copyleft licenses such as the LGPL of GEOS and libiconv ([CLI](/reference/cli/licenses/)).":
+        'Trường `license` trên npm của một thư viện là giấy phép gốc của nó, và mỗi package nền tảng phát hành văn bản giấy phép dưới dạng `LICENSE` (của GDAL còn có giấy phép của các thư viện mà nó biên dịch kèm, trong `dist/licenses/`). Package không kèm file thông báo hay SBOM: hãy tạo chúng cho những gì bản build của bạn link bằng `crossbind licenses --notices --sbom`, lệnh này cũng đánh dấu các giấy phép copyleft như LGPL của GEOS và libiconv ([CLI](/reference/cli/licenses/)).',
+    'Your own library can ship the same way: see [Publishing packages](/guide/publishing-a-library/).':
+        'Thư viện của bạn cũng có thể được phát hành theo cùng cách: xem [Phát hành package](/guide/publishing-a-library/).',
     'The catalog': 'Danh mục',
     "[The catalog](/extensions/#libraries) lists every library with its upstream version and license. Each library's page has the install commands for every platform and, where it has them, live apps that run in the browser, worked examples and command-line tools.":
         '[Danh mục](/extensions/#libraries) liệt kê mọi thư viện cùng phiên bản gốc và giấy phép. Trang của mỗi thư viện có các lệnh cài đặt cho mọi nền tảng và, nếu có, các ứng dụng chạy trực tiếp trong trình duyệt, ví dụ minh họa và công cụ dòng lệnh.',

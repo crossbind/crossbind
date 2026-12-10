@@ -14,6 +14,6 @@ export default {
     'Its own types alone': 'Chỉ các loại của riêng nó',
     'It declares the types its call lists and gets their activities. Another extension that declares types of its own gets theirs, and two that declare one type stop the build.':
         'Nó khai báo các loại mà lời gọi của nó liệt kê và nhận các hoạt động của chúng. Một extension khác khai báo loại của riêng mình sẽ nhận hoạt động của mình, còn hai extension khai báo cùng một loại sẽ làm bản build dừng lại.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) has the rules of a type.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#user-activities) có các quy tắc của một loại.',
+    '[The reference](/reference/app/links/#user-activities) has the rules of a type.':
+        '[Tài liệu tham khảo](/reference/app/links/#user-activities) có các quy tắc của một loại.',
 };

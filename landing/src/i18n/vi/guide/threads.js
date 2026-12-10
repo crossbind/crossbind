@@ -1,4 +1,4 @@
-// The guide's "Threads and workers" page (src/guide/pages/threading.js) in Vietnamese, keyed by its English.
+// The guide's "Threads and workers" page (src/guide/pages/threads.js) in Vietnamese, keyed by its English.
 export default {
     'Threads and workers': 'Thread và worker',
     'st versus mt, useWorker, and the COOP/COEP headers production needs.':
@@ -52,21 +52,32 @@ export default {
         '`add_header Cross-Origin-Opener-Policy same-origin;` và header COEP tương ứng',
     'Express or your own server': 'Express hoặc máy chủ của riêng bạn',
     'middleware that sets both on every response': 'middleware đặt cả hai trên mọi phản hồi',
+    '`serve`, for a static page': '`serve`, cho một trang tĩnh',
+    'a `serve.json` in the folder it starts in': 'một file `serve.json` trong thư mục mà nó khởi động',
+    'Amazon CloudFront': 'Amazon CloudFront',
+    'a response headers policy': 'một “Response headers policy”',
+    'GitHub Pages': 'GitHub Pages',
+    'none: it sends no headers of yours, so an `mt` build cannot run there':
+        'không có: nó không gửi header nào của bạn, nên một bản build `mt` không thể chạy ở đó',
     'require-corp blocks third-party assets': 'require-corp chặn tài nguyên bên thứ ba',
-    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Either switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy those assets through your own origin.':
-        'Hình ảnh, font và script cross-origin sẽ không tải được nữa trừ khi chúng gửi `Cross-Origin-Resource-Policy: cross-origin`. Hãy chuyển sang `Cross-Origin-Embedder-Policy: credentialless`, hoặc chuyển tiếp các tài nguyên đó qua origin của chính bạn.',
+    'Cross-origin images, fonts and scripts stop loading unless they send `Cross-Origin-Resource-Policy: cross-origin`. Load them with a `crossorigin` attribute from a server that answers CORS, switch to `Cross-Origin-Embedder-Policy: credentialless`, or proxy them through your own origin.':
+        'Hình ảnh, font và script cross-origin sẽ không tải được nữa trừ khi chúng gửi `Cross-Origin-Resource-Policy: cross-origin`. Hãy tải chúng với thuộc tính `crossorigin` từ một máy chủ có trả lời CORS, chuyển sang `Cross-Origin-Embedder-Policy: credentialless`, hoặc chuyển tiếp chúng qua origin của chính bạn.',
+    'The headers reach the whole page, and `Cross-Origin-Opener-Policy: same-origin` also cuts the link between it and a popup of another origin it opens, which a popup sign-in uses.':
+        'Các header ảnh hưởng đến toàn bộ trang, và `Cross-Origin-Opener-Policy: same-origin` còn cắt liên kết giữa trang và một popup thuộc origin khác mà trang mở, thứ mà đăng nhập bằng popup sử dụng.',
     'What changes with useWorker': 'useWorker thay đổi những gì',
-    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/guide/runtime-api/#worker) lists everything that changes.':
-        'Module chạy trong Web Worker riêng của nó, và trang giao tiếp với nó qua proxy: cùng một API, nhưng mọi lời gọi đều trả về promise. Nó được bật theo mặc định trên mọi trình duyệt; truyền `useWorker: false` để giữ module trên thread của trang. [Chế độ worker](/guide/runtime-api/#worker) liệt kê mọi thứ thay đổi.',
+    'The module runs in its own Web Worker, and the page talks to it through proxies: the same API, but every call returns a promise. It is on by default in every browser; pass `useWorker: false` to keep the module on the page thread. [Worker mode](/reference/js/init-native/#worker) lists everything that changes.':
+        'Module chạy trong Web Worker riêng của nó, và trang giao tiếp với nó qua proxy: cùng một API, nhưng mọi lời gọi đều trả về promise. Nó được bật theo mặc định trên mọi trình duyệt; truyền `useWorker: false` để giữ module trên thread của trang. [Chế độ worker](/reference/js/init-native/#worker) liệt kê mọi thứ thay đổi.',
     'Where it does not apply': 'Nơi không áp dụng',
     '**Edge runtimes** (Cloudflare Workers, Deno Deploy, Vercel Edge) have no Worker constructor and no `SharedArrayBuffer`: `st` only, with `m.FS` in memory.':
         '**Runtime edge** (Cloudflare Workers, Deno Deploy, Vercel Edge) không có constructor Worker và không có `SharedArrayBuffer`: chỉ `st`, với `m.FS` trong bộ nhớ.',
-    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply.":
-        'Bản build **React Native** luôn là `mt`, với các thread riêng của thiết bị: không cần header nào, và `useWorker` không áp dụng.',
+    "**React Native** builds are always `mt`, with the device's own threads: no headers are needed, and `useWorker` does not apply. An Expo app's web build is a browser build: `mt` there needs the headers.":
+        'Bản build **React Native** luôn là `mt`, với các thread riêng của thiết bị: không cần header nào, và `useWorker` không áp dụng. Bản build web của ứng dụng Expo là một bản build cho trình duyệt: `mt` ở đó cần các header.',
     '**Node.js** runs `mt` without any host configuration.': '**Node.js** chạy `mt` mà không cần cấu hình host nào.',
     Pitfalls: 'Những lỗi thường gặp',
     '**Works in dev, fails in production.** An `mt` build needs the headers the dev server sends and your host may not. Check `crossOriginIsolated`.':
         '**Chạy được khi phát triển, lỗi trên production.** Một bản build `mt` cần các header mà dev server gửi còn host của bạn có thể không gửi. Hãy kiểm tra `crossOriginIsolated`.',
     '**Mixed builds.** Mixing `mt` and `st` builds in one bundle fails with a streaming-compile error. Rebuild from clean after switching.':
         '**Bản build lẫn lộn.** Trộn bản build `mt` và `st` trong một bundle sẽ lỗi với một lỗi streaming-compile. Hãy build lại từ đầu sau khi chuyển đổi.',
+    '**A multithreaded start that hangs with no error.** Suspect a blocked storage backend first: an OPFS that is there need not work, as in the WebKit that Playwright bundles. The runtime tries it before mounting and falls back to `/memfs/` with a logged error.':
+        '**Khởi động đa luồng bị treo mà không báo lỗi.** Hãy nghi ngờ backend lưu trữ bị chặn trước tiên: một OPFS có mặt chưa chắc đã hoạt động, như trong bản WebKit mà Playwright đóng gói kèm. Runtime thử nó trước khi mount và quay về `/memfs/` kèm một lỗi được ghi log.',
 };

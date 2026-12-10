@@ -1,4 +1,4 @@
-// The guide's "How it works" page (src/guide/pages/architecture.js) in Vietnamese, keyed by its English.
+// The guide's "How it works" page (src/guide/pages/how-it-works.js) in Vietnamese, keyed by its English.
 export default {
     'How it works': 'Cách hoạt động',
     'What runs when you build: targets, bridges, the toolchain boundary, and the cache.':
@@ -37,11 +37,12 @@ export default {
     iOS: 'iOS',
     'the host': 'máy host',
     'macOS, Xcode, CocoaPods': 'macOS, Xcode, CocoaPods',
+    Rust: 'Rust',
     "Rust's tool image beside the platform's; the host for iOS and macOS":
         'Image công cụ của Rust bên cạnh image của nền tảng; máy host cho iOS và macOS',
     'Docker; on a Mac, the cargo toolchain': 'Docker; trên máy Mac, toolchain cargo',
-    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/guide/configuration/#paths)).':
-        'Docker không thấy gì phía trên thư mục dự án; trong monorepo, hãy đặt `paths.base` ([Cấu hình](/guide/configuration/#paths)).',
+    'Docker sees nothing above the project folder; in a monorepo, set `paths.base` ([Configuration](/reference/config/crossbind-config/#paths)).':
+        'Docker không thấy gì phía trên thư mục dự án; trong monorepo, hãy đặt `paths.base` ([Cấu hình](/reference/config/crossbind-config/#paths)).',
     'Cache and rebuilds': 'Cache và build lại',
     Path: 'Đường dẫn',
     'What it holds': 'Nội dung',
@@ -72,6 +73,6 @@ export default {
         'Tạo package: các hook trong `crossbind.build.js` - lấy mã nguồn, patch, tham số build, thư viện bổ sung.',
     'Machine-wide: `~/.crossbind/config.json` (runner, Xcode team, local wasi-sdk).':
         'Toàn máy: `~/.crossbind/config.json` (runner, team Xcode, wasi-sdk cục bộ).',
-    'Layers one to three are in [Configuration](/guide/configuration/), the fourth in [Publishing packages](/guide/publishing/#build-hooks). Every layer in full: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).':
-        'Tầng một đến ba có trong [Cấu hình](/guide/configuration/), tầng thứ tư trong [Phát hành package](/guide/publishing/#build-hooks). Đầy đủ mọi tầng: [overrides.md](https://github.com/crossbind/crossbind/blob/main/docs/api/overrides.md).',
+    'Layers one to three are in [Configuration](/reference/config/crossbind-config/), the fourth in [Publishing packages](/guide/publishing-a-library/#build-hooks). Every layer in full: [Override points](/reference/config/overrides/).':
+        'Tầng một đến ba có trong [Cấu hình](/reference/config/crossbind-config/), tầng thứ tư trong [Phát hành package](/guide/publishing-a-library/#build-hooks). Đầy đủ mọi tầng: [Điểm override](/reference/config/overrides/).',
 };

@@ -39,7 +39,7 @@ export default {
     'Tells a desktop page when the system sleeps and wakes': 'Báo cho trang desktop biết khi hệ thống ngủ và thức dậy',
     "Android's Back, which a page takes while it shows what Back closes":
         'Nút Quay lại của Android, mà trang nhận lấy khi đang hiển thị thứ mà Quay lại sẽ đóng',
-    'Links and launches': 'Liên kết và khởi chạy',
+    'Links, files and shortcuts': 'Liên kết, file và lối tắt',
     'URL schemes and, on a phone, the https links of your sites':
         'URL scheme và, trên điện thoại, các liên kết https của trang web của bạn',
     'The files the system opens the app with': 'Các file mà hệ thống mở ứng dụng cùng',
@@ -91,8 +91,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'Ứng dụng React Native và Expo: module native, các bản build và "plugins": ["crossbind"] trong cấu hình của Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Bạn có thể thay bất kỳ extension nào ở đây, bỏ một extension hoặc tự viết extension của mình: [hướng dẫn](/guide/extensions/) chỉ cách làm. Mọi extension đều mang từ khóa npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), kể cả những extension này; crossbind không xét duyệt các extension do người khác phát hành.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Bạn có thể thay bất kỳ extension nào ở đây, bỏ một extension hoặc tự viết extension của mình: [hướng dẫn](/guide/using-extensions/) chỉ cách làm. Mọi extension đều mang từ khóa npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), kể cả những extension này; crossbind không xét duyệt các extension do người khác phát hành.',
     Shipping: 'Phân phối',
     Tools: 'Công cụ',
     Other: 'Khác',

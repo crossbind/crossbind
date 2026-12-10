@@ -19,6 +19,6 @@ export default {
     Platforms: 'Nền tảng',
     'An iOS app, built on a Mac with Xcode, and a macOS app, built and uploaded on macOS.':
         'Ứng dụng iOS, build trên máy Mac có Xcode, và ứng dụng macOS, build và tải lên trên macOS.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) section what the App Sandbox changes.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#app-store-connect) có những gì nó cần trước khi build và cách nó hỏi những gì còn thiếu, và mục [Mac App Store](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#mac-app-store) của nó có những gì App Sandbox thay đổi.',
+    '[The guide](/guide/app-store/#needs) has what it needs before the build and how it asks for what is missing, and its [Mac App Store](/guide/app-store/#mac-app-store) section what the App Sandbox changes.':
+        '[Hướng dẫn](/guide/app-store/#needs) có những gì nó cần trước khi build và cách nó hỏi những gì còn thiếu, và mục [Mac App Store](/guide/app-store/#mac-app-store) của nó có những gì App Sandbox thay đổi.',
 };

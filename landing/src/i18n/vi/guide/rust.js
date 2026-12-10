@@ -40,16 +40,16 @@ export default {
     'shared ownership across several JS handles': 'sở hữu chung giữa nhiều handle JS',
     '`embind_rs::JsValue` / `JsFunction`': '`embind_rs::JsValue` / `JsFunction`',
     'live JS values by identity, and callbacks into JS': 'giá trị JS sống theo định danh, và callback vào JS',
-    'Slices, collections, serde types and `std::io` streams are in the [full table](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
-        'Slice, collection, kiểu serde và stream `std::io` có trong [bảng đầy đủ](https://github.com/crossbind/crossbind/blob/main/docs/api/rust.md#what-plain-rust-maps-to). Một hàm mà cầu nối không chuyển tải được, như hàm có hơn sáu tham số (bảy với `new`), sẽ bị bỏ qua.',
+    'Slices, collections, serde types and `std::io` streams are in the [full table](/reference/bindings/rust/). A function the bridge cannot carry, such as one with more than six parameters (seven for `new`), is left out.':
+        'Slice, collection, kiểu serde và stream `std::io` có trong [bảng đầy đủ](/reference/bindings/rust/). Một hàm mà cầu nối không chuyển tải được, như hàm có hơn sáu tham số (bảy với `new`), sẽ bị bỏ qua.',
     'JsValue and JsFunction need a synchronous runtime': 'JsValue và JsFunction cần một runtime đồng bộ',
     'They work on React Native, in a Node.js addon, and in wasm `st` on the page thread (`useWorker: false` in a browser). Behind a worker, the browser default, use `serde_json::Value`: functions cannot cross and identity is lost.':
         'Chúng hoạt động trên React Native, trong addon Node.js, và trong wasm `st` trên thread của trang (`useWorker: false` trên trình duyệt). Phía sau một worker, mặc định trên trình duyệt, hãy dùng `serde_json::Value`: hàm không đi qua được và định danh bị mất.',
     "A panic reaches JavaScript as an `Error` with the panic message. Treat it as a crash: on wasm the instance is unusable afterwards, so start a fresh module. A wasm build that links Rust gets a 1 MiB stack instead of Emscripten's 64 KiB; for more, set `-sSTACK_SIZE` in `targetSpecs` `binary.emccFlags`.":
         'Một panic đến JavaScript dưới dạng `Error` kèm thông báo của panic. Hãy coi nó như một lần crash: trên wasm, instance không dùng được nữa sau đó, nên hãy khởi động một module mới. Một bản build wasm có link Rust nhận stack 1 MiB thay vì 64 KiB của Emscripten; để có nhiều hơn, hãy đặt `-sSTACK_SIZE` trong `binary.emccFlags` của `targetSpecs`.',
-    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing/#rust).':
-        'Để phát hành Rust cho các dự án khác cài, hãy phát hành crate dưới dạng package: xem [Phát hành package](/guide/publishing/#rust).',
+    'To ship Rust for other projects to install, publish the crate as a package: see [Publishing packages](/guide/publishing-a-library/#rust).':
+        'Để phát hành Rust cho các dự án khác cài, hãy phát hành crate dưới dạng package: xem [Phát hành package](/guide/publishing-a-library/#rust).',
     TypeScript: 'TypeScript',
-    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/guide/runtime-api/#types).':
-        'Một import `.rs` có kiểu dữ liệu như một file header, qua `@crossbind/typescript-config`; hãy thiết lập như trong [Runtime API](/guide/runtime-api/#types).',
+    'A `.rs` import is typed like a header, through `@crossbind/typescript-config`; set it up as in [Runtime API](/reference/js/init-native/#types).':
+        'Một import `.rs` có kiểu dữ liệu như một file header, qua `@crossbind/typescript-config`; hãy thiết lập như trong [Runtime API](/reference/js/init-native/#types).',
 };

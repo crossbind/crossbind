@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` mở ứng dụng trên dev server của công cụ, còn `crossbind app build` build nó cho máy này hoặc cho nền tảng mà `-p` chỉ định: một ứng dụng macOS, Linux hoặc Windows, một dự án Xcode cho iOS, hoặc một APK Android. Trang import `crossbind/app` để dùng các hàm và sự kiện riêng của ứng dụng.',
     Options: 'Tùy chọn',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` nhận các thiết lập của ứng dụng, cái nào cũng không bắt buộc: tên, id, biểu tượng và cửa sổ, các liên kết và tệp mở nó, lý do nó đưa ra cho các thiết bị, các trình cài đặt và các store của nó. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) mô tả từng cái.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` nhận các thiết lập của ứng dụng, cái nào cũng không bắt buộc: tên, id, biểu tượng và cửa sổ, các liên kết và tệp mở nó, lý do nó đưa ra cho các thiết bị, các trình cài đặt và các store của nó. [Tài liệu tham khảo](/reference/app/window/) mô tả từng cái.',
     Platforms: 'Nền tảng',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS và Android. Các extension riêng của nó, như `links` và `files`, đi kèm với nó.',

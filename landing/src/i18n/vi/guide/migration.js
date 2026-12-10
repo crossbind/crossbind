@@ -24,7 +24,6 @@ export default {
     '`bugra9/cpp.js` Docker image': 'image Docker `bugra9/cpp.js`',
     '`ghcr.io/crossbind/web` and `ghcr.io/crossbind/android`, pinned by digest inside the CLI':
         '`ghcr.io/crossbind/web` và `ghcr.io/crossbind/android`, được ghim theo digest bên trong CLI',
-    Versions: 'Phiên bản',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current, on the npm `{tag}` tag; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, từ tháng 1 năm 2025, là bản phát hành 1.x cuối cùng. crossbind {release} là phiên bản hiện tại, trên tag npm `{tag}`; [nhật ký thay đổi](/changelog/) bao gồm cả hai dòng.',
     'Coming from a cpp.js 2.0 beta?': 'Bạn đến từ một bản beta cpp.js 2.0?',
@@ -45,19 +44,19 @@ export default {
         '**Thư viện trở thành extension.** `dependencies: [proj]` trở thành `extensions: [proj()]`, import từ `@crossbind/extension-proj/crossbind.extension.js`; `crossbind add @crossbind/extension-proj` cài nó cùng các package của nó cho những nền tảng bạn build.',
     "**Per-platform settings move.** `platform` becomes `targetSpecs`: its 1.x keys `Emscripten-x86_64`, `Android-arm64-v8a` and `iOS-iphoneos` become filters (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, with optional `arch`, `runtime`, `buildType` and `runtimeEnv`), and `data`, `env` and `ignoreLibName` move under `specs`.":
         "**Thiết lập theo nền tảng được chuyển đi.** `platform` trở thành `targetSpecs`: các key 1.x `Emscripten-x86_64`, `Android-arm64-v8a` và `iOS-iphoneos` trở thành bộ lọc (`platform: 'wasm' | 'android' | 'ios' | 'wasi'`, với `arch`, `runtime`, `buildType` và `runtimeEnv` tùy chọn), và `data`, `env` và `ignoreLibName` được chuyển vào dưới `specs`.",
-    'Everything else in the file is new and optional; see [Configuration](/guide/configuration/).':
-        'Mọi thứ khác trong file đều mới và là tùy chọn; xem [Cấu hình](/guide/configuration/).',
+    'Everything else in the file is new and optional; see [Configuration](/reference/config/crossbind-config/).':
+        'Mọi thứ khác trong file đều mới và là tùy chọn; xem [Cấu hình](/reference/config/crossbind-config/).',
     '4. Swap the bundler plugin': '4. Thay plugin bundler',
-    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/guide/bundler-plugins/) and [React Native](/guide/react-native/#metro).":
-        'Rollup, Webpack và Rspack nhận cùng `crossbind()` ở chỗ plugin cpp.js từng nằm; Webpack và Rspack còn bỏ các dòng `getRule()` và `getDevServerConfig()` của plugin, vì `crossbind()` thêm cả hai. Cấu hình của Metro nằm bên trong `crossbind(...)`, và một ứng dụng React Native cài `@crossbind/extension-react-native` và `@crossbind/extension-react-native-ios` thay cho `@cpp.js/plugin-react-native`. Xem [Plugin bundler](/guide/bundler-plugins/) và [React Native](/guide/react-native/#metro).',
+    "Rollup, Webpack and Rspack take the same `crossbind()` where the cpp.js plugin was; Webpack and Rspack also drop the plugin's `getRule()` and `getDevServerConfig()` lines, as `crossbind()` adds both. Metro's config goes inside `crossbind(...)`, and a React Native app installs `@crossbind/extension-react-native` and `@crossbind/extension-react-native-ios` in place of `@cpp.js/plugin-react-native`. See [Bundler plugins](/reference/extension-options/tools/) and [React Native](/guide/react-native/#metro).":
+        'Rollup, Webpack và Rspack nhận cùng `crossbind()` ở chỗ plugin cpp.js từng nằm; Webpack và Rspack còn bỏ các dòng `getRule()` và `getDevServerConfig()` của plugin, vì `crossbind()` thêm cả hai. Cấu hình của Metro nằm bên trong `crossbind(...)`, và một ứng dụng React Native cài `@crossbind/extension-react-native` và `@crossbind/extension-react-native-ios` thay cho `@cpp.js/plugin-react-native`. Xem [Plugin bundler](/reference/extension-options/tools/) và [React Native](/guide/react-native/#metro).',
     '5. Update the JavaScript': '5. Cập nhật code JavaScript',
-    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/guide/runtime-api/#options)).':
-        'Các import file header giữ nguyên đường dẫn, với tên package mới cho các thư viện, như `@crossbind/extension-gdal/gdal.h`. `initNative()` nhận tùy chọn, điều mà `initCppJs()` không làm: chế độ worker, lưu trữ bền vững, biến môi trường ([Runtime API](/guide/runtime-api/#options)).',
+    'Header imports keep their paths, with the new package names for libraries, such as `@crossbind/extension-gdal/gdal.h`. `initNative()` takes options, which `initCppJs()` did not: worker mode, persistent storage, environment variables ([Runtime API](/reference/js/init-native/#options)).':
+        'Các import file header giữ nguyên đường dẫn, với tên package mới cho các thư viện, như `@crossbind/extension-gdal/gdal.h`. `initNative()` nhận tùy chọn, điều mà `initCppJs()` không làm: chế độ worker, lưu trữ bền vững, biến môi trường ([Runtime API](/reference/js/init-native/#options)).',
     'The helpers on the returned module keep their names: `toArray`, `toVector`, `getFileBytes`, `getFileList` and `autoMountFiles`. Two things moved:':
         'Các hàm hỗ trợ trên module được trả về giữ nguyên tên: `toArray`, `toVector`, `getFileBytes`, `getFileList` và `autoMountFiles`. Hai thứ đã thay đổi:',
     '`generateVirtualPath()` is now `getRandomPath()`.': '`generateVirtualPath()` giờ là `getRandomPath()`.',
-    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/filesystem/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
-        'File trên trình duyệt không còn nằm dưới `/virtual/`. Chúng được mount dưới `/memfs/<app>/`, hoặc `/opfs/<app>/` với lưu trữ bền vững ([File](/guide/filesystem/)). `autoMountFiles` trả về các đường dẫn mới, nên code chỉ dùng những gì nó trả về vẫn hoạt động; các đường dẫn `/virtual/...` viết cứng thì không.',
+    'Browser files no longer live under `/virtual/`. They mount under `/memfs/<app>/`, or `/opfs/<app>/` with persistent storage ([Files](/guide/files/)). `autoMountFiles` returns the new paths, so code that only uses what it returns keeps working; hard-coded `/virtual/...` paths do not.':
+        'File trên trình duyệt không còn nằm dưới `/virtual/`. Chúng được mount dưới `/memfs/<app>/`, hoặc `/opfs/<app>/` với lưu trữ bền vững ([File](/guide/files/)). `autoMountFiles` trả về các đường dẫn mới, nên code chỉ dùng những gì nó trả về vẫn hoạt động; các đường dẫn `/virtual/...` viết cứng thì không.',
     '6. CLI and output names': '6. Tên CLI và đầu ra',
     '`crossbind build -p wasm|android|ios|wasi`, with `-a` arch, `-r` runtime (`st`, `mt`), `-e` runtime env (`browser`, `node`, `edge`, `wasi`: the binary to make) and `-b` build type.':
         '`crossbind build -p wasm|android|ios|wasi`, với `-a` là kiến trúc, `-r` là runtime (`st`, `mt`), `-e` là môi trường runtime (`browser`, `node`, `edge`, `wasi`: binary cần tạo) và `-b` là loại build.',
@@ -78,12 +77,12 @@ export default {
         '[Rust](/guide/rust/): import `.rs`, `cargo({ … })` và package `rust({ crate })`.',
     "[Executables](/guide/executables/): `platform: 'wasi'` builds and the `-standalone-wasi` command tools.":
         "[File thực thi](/guide/executables/): bản build `platform: 'wasi'` và các công cụ lệnh `-standalone-wasi`.",
-    "[Threads and workers](/guide/threading/): `target.runtime: 'mt'` and worker mode.":
-        "[Thread và worker](/guide/threading/): `target.runtime: 'mt'` và chế độ worker.",
-    '[Files](/guide/filesystem/): persistent OPFS storage in the browser.':
-        '[File](/guide/filesystem/): lưu trữ OPFS bền vững trong trình duyệt.',
-    'Generated TypeScript types through `dts`, see [Configuration](/guide/configuration/).':
-        'Kiểu TypeScript được tạo qua `dts`, xem [Cấu hình](/guide/configuration/).',
+    "[Threads and workers](/guide/threads/): `target.runtime: 'mt'` and worker mode.":
+        "[Thread và worker](/guide/threads/): `target.runtime: 'mt'` và chế độ worker.",
+    '[Files](/guide/files/): persistent OPFS storage in the browser.':
+        '[File](/guide/files/): lưu trữ OPFS bền vững trong trình duyệt.',
+    'Generated TypeScript types through `dts`, see [Configuration](/reference/config/crossbind-config/).':
+        'Kiểu TypeScript được tạo qua `dts`, xem [Cấu hình](/reference/config/crossbind-config/).',
     Checklist: 'Danh sách kiểm tra',
     'Node.js 24.20 or newer.': 'Node.js 24.20 trở lên.',
     'Packages swapped; one library variant per platform.': 'Đã thay package; một biến thể thư viện cho mỗi nền tảng.',
@@ -94,6 +93,7 @@ export default {
         '`initCppJs` là `initNative`; không có đường dẫn `/virtual/` viết cứng.',
     'Build scripts use the new CLI flags and output names.': 'Script build dùng các flag CLI và tên đầu ra mới.',
     'Mobile: pods reinstalled, both apps rebuilt.': 'Di động: đã cài lại pod, đã build lại cả hai ứng dụng.',
+    Versions: 'Phiên bản',
     'cpp.js 1.0.4, from January 2025, was the last 1.x release. crossbind {release} is current; the [changelog](/changelog/) covers both lines.':
         'cpp.js 1.0.4, từ tháng 1 năm 2025, là bản phát hành 1.x cuối cùng. crossbind {release} là phiên bản hiện tại; [nhật ký thay đổi](/changelog/) bao gồm cả hai dòng.',
     'crossbind needs **Node.js 24.20 or newer**; cpp.js needed 18. Docker, CMake 3.28+ for mobile, and Xcode with CocoaPods for iOS are unchanged.':

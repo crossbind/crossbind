@@ -17,21 +17,50 @@ export default {
     'Import a header': 'Import một file header',
     "`conan:<package>/<header>` names a header in the package's include folder, subfolders included: `conan:libxml2/libxml/parser.h`. Importing a package that `conan({ … })` does not declare fails the build. A package another one requires (zlib under libpng) is built and linked either way; declare it to import it too. A library your project lists may declare packages to conan as well: each builds once, as your project declares it, or else at the highest version where the options agree.":
         '`conan:<package>/<header>` chỉ một file header trong thư mục include của package, kể cả thư mục con: `conan:libxml2/libxml/parser.h`. Import một package mà `conan({ … })` không khai báo sẽ làm bản build thất bại. Một package mà package khác cần (zlib dưới libpng) vẫn được build và link; hãy khai báo nó nếu bạn cũng muốn import nó. Một thư viện mà dự án của bạn khai báo cũng có thể khai báo package cho conan: mỗi package được build một lần, theo cách dự án của bạn khai báo, nếu không thì ở phiên bản cao nhất mà các tùy chọn khớp nhau.',
-    'The header binds like any [library header](/guide/bindings/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
-        'File header tạo binding như mọi [file header của thư viện](/guide/bindings/#imports). Không có bundler, Node.js resolve các import `conan:` qua các hook mà `crossbind build -e node` ghi ra ([Node.js](/guide/node/)).',
+    'The header binds like any [library header](/guide/cpp/#imports). Without a bundler, Node.js resolves `conan:` imports through the hooks `crossbind build -e node` writes ([Node.js](/guide/node/)).':
+        'File header tạo binding như mọi [file header của thư viện](/guide/cpp/#imports). Không có bundler, Node.js resolve các import `conan:` qua các hook mà `crossbind build -e node` ghi ra ([Node.js](/guide/node/)).',
     'Through your own header': 'Qua file header của riêng bạn',
     "Every package's headers are on your native include path, so your own header can use them. That is also how to reach what cannot bind directly, such as templates and header-only libraries:":
         'File header của mọi package đều nằm trong đường dẫn include native của bạn, nên file header của bạn dùng được chúng. Đó cũng là cách dùng những gì không tạo binding trực tiếp được, như template và thư viện chỉ có header:',
     "An exception thrown inside a package, such as libfmt's `fmt::format_error`, reaches your `catch`. Your sources compile with the defines a recipe declares for its users, such as libcurl's `CURL_STATICLIB` on Windows.":
         'Một exception được throw bên trong package, như `fmt::format_error` của libfmt, sẽ đến được `catch` của bạn. Mã nguồn của bạn được biên dịch với các define mà một recipe khai báo cho người dùng của nó, như `CURL_STATICLIB` của libcurl trên Windows.',
     'React Native and Node.js': 'React Native và Node.js',
-    'The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator; run `pod install` again after you change `conan({ … })`.':
-        'Cùng các import đó hoạt động trong ứng dụng React Native trên Android và iOS. Package Android được build cho API level 33: trong một ứng dụng có `minSdkVersion` thấp hơn, một package gọi hàm libc mới hơn sẽ không link được. Package iOS được build cho iOS 15.1, thiết bị và simulator; hãy chạy lại `pod install` sau khi bạn thay đổi `conan({ … })`.',
+    "The same imports work in a React Native app on Android and iOS. Android packages build for API level 33: in an app with a lower `minSdkVersion`, a package that calls a newer libc function fails to link. iOS packages build for iOS 15.1, device and simulator, each library an xcframework the `react-native-crossbind` pod vendors; Metro reads Android's headers for arm64-v8a, so those packages build even for an app that builds x86_64 alone. The native build installs the packages before Metro bundles the bridges, and a Metro server started before that first build picks them up once they are staged; run `pod install` again after you change `conan({ … })`.":
+        'Cùng các import đó hoạt động trong ứng dụng React Native trên Android và iOS. Package Android được build cho API level 33: trong một ứng dụng có `minSdkVersion` thấp hơn, một package gọi hàm libc mới hơn sẽ không link được. Package iOS được build cho iOS 15.1, cho thiết bị và simulator, mỗi thư viện là một xcframework mà pod `react-native-crossbind` mang theo; Metro đọc header Android cho arm64-v8a, nên các package đó vẫn được build ngay cả với ứng dụng chỉ build x86_64. Bản build native cài các package trước khi Metro đóng gói các cầu nối, và một Metro server khởi động trước bản build đầu tiên đó sẽ nhận chúng khi chúng đã vào chỗ; hãy chạy lại `pod install` sau khi bạn thay đổi `conan({ … })`.',
     'A [Node.js addon](/guide/node/#addon) for macOS, Linux or Windows links the packages for its target, with the system libraries their recipes ask for. Their symbols stay inside the addon, so they never clash with the zlib and OpenSSL that Node.js exports.':
         'Một [addon Node.js](/guide/node/#addon) cho macOS, Linux hoặc Windows link các package cho target của nó, cùng các thư viện hệ thống mà recipe của chúng yêu cầu. Các symbol của chúng nằm trong addon, nên không bao giờ xung đột với zlib và OpenSSL mà Node.js export.',
     'What a build does': 'Một bản build làm gì',
-    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
-        'ConanCenter không phát hành binary cho các toolchain này, nên bản build đầu tiên của một package biên dịch nó từ mã nguồn. Các package đã build được giữ trong `~/.crossbind/cache/conan/store`, dùng chung cho mọi dự án (`~/.crossbind/cache/conan-local/store` cho iOS, macOS và `RUNNER=LOCAL`). Một target chỉ cài lại khi các package khai báo cho conan, toolchain hoặc `conan.lock` thay đổi. Một bản build debug link các archive bản release.',
+    "Packages install as a build starts: Vite's and Rollup's `buildStart`, Webpack's and Rspack's `beforeRun` and `watchRun`, `crossbind build`, and a React Native app's Gradle or Xcode build each run `conan install` for every release target they need, with a profile crossbind writes from its own toolchain:":
+        'Package được cài khi một bản build bắt đầu: `buildStart` của Vite và Rollup, `beforeRun` và `watchRun` của Webpack và Rspack, `crossbind build` và bản build Gradle hoặc Xcode của ứng dụng React Native đều chạy `conan install` cho mọi target release mà chúng cần, với một profile mà crossbind ghi từ toolchain của chính nó:',
+    Target: 'Target',
+    Built: 'Nơi build',
+    With: 'Bằng',
+    wasm: 'wasm',
+    'in the web image': 'trong image web',
+    "the image's `emcc`, `-fwasm-exceptions -msimd128`, `-pthread` on `mt`, `-sMEMORY64=1` on wasm64":
+        '`emcc` của image, `-fwasm-exceptions -msimd128`, `-pthread` với `mt`, `-sMEMORY64=1` với wasm64',
+    Android: 'Android',
+    'in the android image': 'trong image android',
+    "its NDK through the NDK's own CMake toolchain, API level 33 and `c++_static`":
+        'NDK của image qua toolchain CMake riêng của NDK, API level 33 và `c++_static`',
+    iOS: 'iOS',
+    'on your Mac': 'trên máy Mac của bạn',
+    'the clang and archive tools of `/Applications/Xcode.app`, arm64, iOS 15.1 and `libc++`':
+        'clang và các công cụ archive của `/Applications/Xcode.app`, arm64, iOS 15.1 và `libc++`',
+    'Linux addons': 'Addon Linux',
+    'in the linux image': 'trong image linux',
+    'clang against the glibc 2.28 or musl sysroot, with `libc++`, `-fPIC` and `-pthread`':
+        'clang với sysroot glibc 2.28 hoặc musl, cùng `libc++`, `-fPIC` và `-pthread`',
+    'macOS addons': 'Addon macOS',
+    'the clang `xcode-select` picks, for macOS 11.0, with `libc++` and `-pthread`':
+        'clang mà `xcode-select` chọn, cho macOS 11.0, với `libc++` và `-pthread`',
+    'Windows addons': 'Addon Windows',
+    'in the windows image': 'trong image windows',
+    'llvm-mingw clang, with `libc++` and `-pthread`': 'clang của llvm-mingw, với `libc++` và `-pthread`',
+    "Each matches the archives of crossbind's own libraries, and every package links in statically. On a Mac, Conan finds Xcode's `ar`, `nm`, `ranlib` and `strip` ahead of any on your `PATH`, such as Homebrew's binutils, whose archives Apple's linker cannot read, and CMake and pkg-config leave out what Homebrew and MacPorts installed.":
+        'Mỗi cấu hình khớp với các archive của chính các thư viện crossbind, và mọi package đều được link tĩnh. Trên máy Mac, Conan tìm `ar`, `nm`, `ranlib` và `strip` của Xcode trước mọi công cụ cùng tên trong `PATH` của bạn, như binutils của Homebrew, có archive mà linker của Apple không đọc được, và CMake cùng pkg-config bỏ qua những gì Homebrew và MacPorts đã cài.',
+    'ConanCenter publishes no binaries for these toolchains, so the first build of a package compiles it from source, slower in the android image, which runs emulated on Apple silicon. crossbind copies each package to `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, the layout of a prebuilt library, and links it like one. Built packages stay in `~/.crossbind/cache/conan/store`, shared by every project (`~/.crossbind/cache/conan-local/store` for iOS, macOS and `RUNNER=LOCAL`). A target installs again only when the packages declared to conan, the toolchain or `conan.lock` change. A debug build links the release archives.':
+        'ConanCenter không phát hành binary cho các toolchain này, nên bản build đầu tiên của một package biên dịch nó từ mã nguồn, chậm hơn trong image android, vốn chạy giả lập trên Apple silicon. crossbind sao chép mỗi package vào `.crossbind/conan/packages/<package>/dist/prebuilt/<target>/`, bố cục của một thư viện build sẵn, và link nó như một thư viện build sẵn. Các package đã build được giữ trong `~/.crossbind/cache/conan/store`, dùng chung cho mọi dự án (`~/.crossbind/cache/conan-local/store` cho iOS, macOS và `RUNNER=LOCAL`). Một target chỉ cài lại khi các package khai báo cho conan, toolchain hoặc `conan.lock` thay đổi. Một bản build debug link các archive bản release.',
     "Each install writes Conan's whole log to `.crossbind/conan/logs/<target>.log`; a failed one also prints its end.":
         'Mỗi lần cài ghi toàn bộ log của Conan vào `.crossbind/conan/logs/<target>.log`; một lần cài thất bại còn in ra phần cuối của nó.',
     'What a recipe can reach': 'Một recipe có thể chạm tới những gì',
@@ -52,8 +81,8 @@ export default {
     'Each `conan:` import is typed by a declaration in `.crossbind/conan/types/`, which `@crossbind/typescript-config` includes; a tsconfig with its own `include` needs `.crossbind/conan/types/**/*.d.ts` in it. The types list every function of the header, but only the ones you import are compiled in.':
         'Mỗi import `conan:` có kiểu dữ liệu nhờ một khai báo trong `.crossbind/conan/types/`, thư mục mà `@crossbind/typescript-config` bao gồm; một tsconfig có `include` riêng cần có `.crossbind/conan/types/**/*.d.ts` trong đó. Các kiểu liệt kê mọi hàm của file header, nhưng chỉ những hàm bạn import mới được biên dịch vào.',
     Licenses: 'Giấy phép',
-    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/guide/cli/#licenses)).':
-        '`crossbind licenses` liệt kê mọi package Conan của bản build cùng giấy phép, mã nguồn và văn bản giấy phép của nó. Nó đọc những gì bản build gần nhất đã cài, nên với một bản checkout mới hãy build trước ([CLI](/guide/cli/#licenses)).',
+    '`crossbind licenses` lists every Conan package of the build with its license, source and license texts. It reads what the last build installed, so on a fresh checkout build first ([CLI](/reference/cli/licenses/)).':
+        '`crossbind licenses` liệt kê mọi package Conan của bản build cùng giấy phép, mã nguồn và văn bản giấy phép của nó. Nó đọc những gì bản build gần nhất đã cài, nên với một bản checkout mới hãy build trước ([CLI](/reference/cli/licenses/)).',
     Limits: 'Giới hạn',
     'No WASI: Conan has no WASI target, so `crossbind build -p wasi` stops while conan is listed.':
         'Không có WASI: Conan không có target WASI, nên `crossbind build -p wasi` dừng lại khi conan còn được khai báo.',

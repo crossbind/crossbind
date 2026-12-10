@@ -13,8 +13,8 @@ export default {
     Platforms: 'Nền tảng',
     'macOS, iOS, Linux, Windows and Android.': 'macOS, iOS, Linux, Windows và Android.',
     'Replace or leave out': 'Thay thế hoặc bỏ đi',
-    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Extension này giữ vai trò `page-dialogs`. Một extension có `replaces: 'page-dialogs'` sẽ nhận vai trò đó; `without: ['page-dialogs']` trong `crossbind.config.js` bỏ nó đi. [Hướng dẫn](/guide/extensions/#replace) chỉ cách làm, và [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) nêu những gì một extension thay thế phải đáp ứng.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) có các hook mà một extension thay thế phải đáp ứng.',
+    "It holds the role `page-dialogs`. An extension with `replaces: 'page-dialogs'` takes it; `without: ['page-dialogs']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Extension này giữ vai trò `page-dialogs`. Một extension có `replaces: 'page-dialogs'` sẽ nhận vai trò đó; `without: ['page-dialogs']` trong `crossbind.config.js` bỏ nó đi. [Hướng dẫn](/guide/using-extensions/#replace) chỉ cách làm, và [tài liệu tham khảo](/reference/extension-api/host/#the-host-s-own-extensions) nêu những gì một extension thay thế phải đáp ứng.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Tài liệu tham khảo](/reference/extension-api/page/#the-page-s-requests) có các hook mà một extension thay thế phải đáp ứng.',
 };

@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'Chọn trình cài đặt',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'Một bản build chạy mọi trình cài đặt của nền tảng, trừ khi `app({ installers })` nêu những trình cài đặt cần chạy:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'Cấu hình đó chỉ phát hành một disk image và một package Debian. Khi trình cập nhật được khai báo, hãy giữ `tar-gz` cho Linux và `nsis` cho Windows: chúng mang [bản cập nhật](/guide/updates/) của ứng dụng. Mỗi trình cài đặt là một [extension](/guide/extensions/), nên một extension của riêng bạn có thể thêm định dạng như AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'Cấu hình đó chỉ phát hành một disk image và một package Debian. Khi trình cập nhật được khai báo, hãy giữ `tar-gz` cho Linux và `nsis` cho Windows: chúng mang [bản cập nhật](/guide/updates/) của ứng dụng. Mỗi trình cài đặt là một [extension](/guide/using-extensions/), nên một extension của riêng bạn có thể thêm định dạng như AppImage.',
     'Signing a macOS app': 'Ký ứng dụng macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'Không có khóa, bản build ký ứng dụng macOS theo kiểu ad hoc, và nó chỉ mở được trên máy Mac đã build nó. Với một danh tính Developer ID, bản build ký ứng dụng bằng danh tính đó, trong hardened runtime. Khi có thêm một khóa API App Store Connect, Apple notarize ứng dụng và bản build gắn ticket vào trước khi tạo ảnh đĩa, nên ứng dụng mở được trên mọi máy Mac, kể cả khi ngoại tuyến. Bản thân ảnh đĩa không được ký.',
@@ -65,6 +65,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'Ví dụ với Azure Artifact Signing:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'Token phần cứng không ký được: container không chạm tới nó. SmartScreen tin tưởng một chứng chỉ khi các lượt tải về của nó tạo dựng được uy tín, nên những lượt tải về đầu tiên của một chứng chỉ mới vẫn có thể bị cảnh báo.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'Tài liệu tham khảo đầy đủ: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'Tài liệu tham khảo đầy đủ: [Trình cài đặt và ký số](/reference/app/installers/).',
 };

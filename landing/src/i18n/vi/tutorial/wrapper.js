@@ -10,8 +10,8 @@ export default {
         'Vài dòng C++ biến một C API thành một class: constructor mở, destructor đóng và một mã trạng thái trở thành exception.',
     '`database.h` includes `sqlite3.h` and keeps the `sqlite3 *` private, so JavaScript sees no pointer. `await new Database()` opens the database, `run` executes a statement, and `delete()` runs the destructor, which closes it.':
         '`database.h` include `sqlite3.h` và giữ `sqlite3 *` ở dạng private, nên JavaScript không thấy con trỏ nào. `await new Database()` mở cơ sở dữ liệu, `run` thực thi một câu lệnh, và `delete()` chạy destructor, nơi đóng nó lại.',
-    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/bindings/#wrapper) has more of it.':
-        'Đây là cách làm cho bất cứ thứ gì mà trình tạo binding không tạo được nguyên như vậy, và cho một API mà bạn muốn định hình lại cho JavaScript. [Bọc những gì không phù hợp](/guide/bindings/#wrapper) có thêm chi tiết.',
+    'This is the pattern for whatever the generator does not bind as it is, and for an API you want shaped for JavaScript. [Wrapping what does not fit](/guide/cpp/#wrapper) has more of it.':
+        'Đây là cách làm cho bất cứ thứ gì mà trình tạo binding không tạo được nguyên như vậy, và cho một API mà bạn muốn định hình lại cho JavaScript. [Bọc những gì không phù hợp](/guide/cpp/#wrapper) có thêm chi tiết.',
     'Try it': 'Thử ngay',
     'Run a statement with a typo in it inside a `try`, and print the error the class throws.':
         'Chạy một câu lệnh có lỗi chính tả bên trong một `try`, và in lỗi mà class throw ra.',

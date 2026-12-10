@@ -9,8 +9,8 @@ export default {
     "That installs it with the app's package manager and lists it in the app's `crossbind.config.js`, whose host builds its native code in:":
         'Lệnh đó cài extension bằng trình quản lý package của ứng dụng và khai báo nó trong `crossbind.config.js` của ứng dụng, nơi host build code native của nó vào:',
     Use: 'Cách dùng',
-    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).":
-        'Một trang có vai trò `project`, thuộc một origin mà extension phục vụ, ghi được clipboard trên mọi nền tảng, và chỉ đọc được trên iOS và Android, hai nền tảng báo cho người dùng mỗi lần đọc: ở nơi khác, host từ chối cho trang đọc, giống như nó từ chối mọi hàm không nêu vai trò của trang (xem [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#origins)).',
+    "A page of the role `project`, of an origin an extension serves, writes the clipboard on every platform, and reads it on iOS and Android alone, which tell their user of each read: elsewhere the host refuses it the read, as it refuses a page every function that does not name the page's role (see [Origins](/reference/extension-api/routes/#origins)).":
+        'Một trang có vai trò `project`, thuộc một origin mà extension phục vụ, ghi được clipboard trên mọi nền tảng, và chỉ đọc được trên iOS và Android, hai nền tảng báo cho người dùng mỗi lần đọc: ở nơi khác, host từ chối cho trang đọc, giống như nó từ chối mọi hàm không nêu vai trò của trang (xem [Origin](/reference/extension-api/routes/#origins)).',
     Platforms: 'Nền tảng',
     'iOS asks its user before an app reads what another app copied.':
         'iOS hỏi người dùng trước khi một ứng dụng đọc những gì ứng dụng khác đã sao chép.',
