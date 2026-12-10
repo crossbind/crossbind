@@ -23,7 +23,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-sqlite3-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias sqlitew='wasmtime run --dir=.::/work $M-sqlite3-standalone-wasi/dist/prebuilt/$T/bin/sqlite3'
 

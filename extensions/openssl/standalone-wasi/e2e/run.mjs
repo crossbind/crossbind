@@ -114,13 +114,13 @@ try {
     const dgst = tool('openssl', ['dgst', '-sha256', '/work/data.txt']);
     expect(dgst.includes('748283c4'), 'sha256(crossbind) prefix', dgst);
 
-    // req reads a config, and the default path is the one the build had.
-    writeFileSync(join(work, 'req.cnf'), '[req]\ndistinguished_name = dn\n[dn]\n');
-    tool('openssl', [
-        'req', '-config', '/work/req.cnf', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes',
+    // req reads its configuration from the folder openssl-wasi mounts: the path compiled in is where the build ran.
+    execFileSync(process.execPath, [
+        join(pkgDir, 'bin', 'openssl-wasi.mjs'),
+        'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes',
         '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-days', '1',
-        '-keyout', '/work/key.pem', '-out', '/work/cert.pem',
-    ]);
+        '-keyout', 'key.pem', '-out', 'cert.pem',
+    ], { cwd: work, encoding: 'utf8', timeout: 120000 });
 
     // s_server answers one HTTPS request from Node's TLS client, then exits.
     const serverPort = await freePort();

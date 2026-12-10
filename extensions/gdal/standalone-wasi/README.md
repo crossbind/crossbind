@@ -24,7 +24,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-gdal-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias gdalw='wasmtime run -S inherit-network=y -S allow-ip-name-lookup=y -S tcp=y --dir=.::/work --dir=$M-gdal-standalone-wasi/dist/prebuilt/$T/share/gdal::/gdal --dir=$M-proj-wasi/dist/prebuilt/$T/share/proj::/proj --dir=$M-openssl-wasi/dist/prebuilt/$T/ssl/certs::/certs --env GDAL_DATA=/gdal --env PROJ_DATA=/proj --env GDAL_CACHEMAX=64 --env CURL_CA_BUNDLE=/certs/cacert.pem $M-gdal-standalone-wasi/dist/prebuilt/$T/bin/gdal'
 

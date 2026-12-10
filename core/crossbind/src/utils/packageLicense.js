@@ -74,6 +74,14 @@ export function writeNodePackageLicense(dir, meta) {
     return expression;
 }
 
+// The root of the checkout a package builds in, whose tree the source tag names; without one, its base.
+function checkoutRoot({ base, project }) {
+    for (let dir = project; ; dir = path.dirname(dir)) {
+        if (fs.existsSync(path.join(dir, '.git'))) return dir;
+        if (path.dirname(dir) === dir) return base;
+    }
+}
+
 // What a Node-API package's license names, from its manifest and its place in the repository it builds
 // from: an addon package's is the addon its own build writes.
 export function nodePackageMeta({ package: manifest = {}, paths, licenses }) {
@@ -82,7 +90,7 @@ export function nodePackageMeta({ package: manifest = {}, paths, licenses }) {
         name: manifest.name,
         version: manifest.version,
         repository,
-        projectPath: path.relative(paths.base, paths.project).split(path.sep).join('/') || '.',
+        projectPath: path.relative(checkoutRoot(paths), paths.project).split(path.sep).join('/') || '.',
         addonFile: manifest.os && /\.node$/.test(manifest.main ?? '') ? manifest.main : null,
         sourceTag: licenses?.sourceTag ?? null,
     };

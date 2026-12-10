@@ -44,7 +44,8 @@ export function formatNoticeSections(rows) {
         });
 }
 
-// meta, the package that publishes the artifact (packageMeta), adds the relinking steps an LGPL library asks for.
+// meta, the package that publishes the artifact (packageMeta), adds the relinking steps an LGPL library asks for, worded
+// for the artifact it names: a module unless it names another.
 export function formatNoticesMarkdown(rows, meta = null) {
     const sections = formatNoticeSections(rows);
     const relinked = meta?.repository ? lgplRows(rows) : [];
@@ -57,7 +58,7 @@ export function formatNoticesMarkdown(rows, meta = null) {
         '',
         'This artifact bundles the following native libraries through crossbind packages.',
         '',
-        ...(relinked.length ? [relinkSection({ ...meta, artifact: 'module', rows: relinked }), ''] : []),
+        ...(relinked.length ? [relinkSection({ artifact: 'module', ...meta, rows: relinked }), ''] : []),
         sections.join('\n\n'),
         '',
     ].join('\n');

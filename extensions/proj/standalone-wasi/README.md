@@ -23,7 +23,7 @@ Full control over preopens, permissions and env:
 ```bash
 npm i @crossbind/extension-proj-standalone-wasi@beta
 
-M=node_modules/@crossbind/port
+M=node_modules/@crossbind/extension
 T=wasi-wasm32-st-release
 alias projw='wasmtime run --dir=.::/work --dir=$M-proj-standalone-wasi/dist/prebuilt/$T/share/proj::/proj --env PROJ_DATA=/proj $M-proj-standalone-wasi/dist/prebuilt/$T/bin/proj'
 
