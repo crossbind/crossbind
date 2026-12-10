@@ -17,8 +17,8 @@ export default {
     'macOS, Linux and Windows. A phone keeps every app to one instance itself.':
         'macOS, Linux y Windows. Un teléfono ya mantiene cada app en una sola instancia por sí mismo.',
     'Replace or leave out': 'Reemplazar u omitir',
-    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Tiene el rol `instance`. Una extensión con `replaces: 'instance'` lo asume; `without: ['instance']` en `crossbind.config.js` la omite. [La guía](/guide/extensions/#replace) muestra cómo, y [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), qué responde un reemplazo.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) has how a launch is handed over.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#one-instance) explica cómo se pasa una apertura.',
+    "It holds the role `instance`. An extension with `replaces: 'instance'` takes it; `without: ['instance']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Tiene el rol `instance`. Una extensión con `replaces: 'instance'` lo asume; `without: ['instance']` en `crossbind.config.js` la omite. [La guía](/guide/using-extensions/#replace) muestra cómo, y [la referencia](/reference/extension-api/host/#the-host-s-own-extensions), qué responde un reemplazo.",
+    '[The reference](/reference/app/links/#one-instance) has how a launch is handed over.':
+        '[La referencia](/reference/app/links/#one-instance) explica cómo se pasa una apertura.',
 };

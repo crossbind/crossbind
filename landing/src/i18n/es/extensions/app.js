@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` abre la app en el servidor de desarrollo de la herramienta, y `crossbind app build` la compila para esta máquina o para la plataforma que nombra `-p`: una app de macOS, Linux o Windows, un proyecto de Xcode para iOS o un APK de Android. La página importa `crossbind/app` para las funciones y los eventos propios de la app.',
     Options: 'Opciones',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` toma los ajustes de la app, todos opcionales: su nombre, id, icono y ventana, los enlaces y archivos que la abren, los motivos que da para los dispositivos, sus instaladores y sus tiendas. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) describe cada uno.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` toma los ajustes de la app, todos opcionales: su nombre, id, icono y ventana, los enlaces y archivos que la abren, los motivos que da para los dispositivos, sus instaladores y sus tiendas. [La referencia](/reference/app/window/) describe cada uno.',
     Platforms: 'Plataformas',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS y Android. Sus propias extensiones, como `links` y `files`, vienen con él.',

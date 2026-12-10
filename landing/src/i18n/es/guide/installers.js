@@ -4,7 +4,7 @@ export default {
     'The disk image, Debian package, setup program and archives a desktop app build writes, and the keys that sign a macOS or Windows app.':
         'La imagen de disco, el paquete de Debian, el programa de instalación y los archivos comprimidos que escribe la compilación de una app de escritorio, y las claves que firman una app de macOS o de Windows.',
     "`crossbind app build` writes a desktop app's installers beside it: a disk image on macOS, a Debian package and a tar.gz on Linux, and a setup program, a zip and, on request, an MSIX package on Windows. Keys in the environment sign macOS and Windows apps; without them the app still builds, and the build warns what its users will see.":
-        '`crossbind app build` escribe los instaladores de una app de escritorio junto a ella: una imagen de disco en macOS, un paquete de Debian y un tar.gz en Linux, y un programa de instalación, un zip y, si se pide, un paquete MSIX en Windows. Las claves del entorno firman las apps de macOS y Windows; sin ellas la app se compila igualmente, y la compilación avisa de lo que verán sus usuarios.',
+        '`crossbind app build` escribe los instaladores de una app de escritorio junto a ella: una imagen de disco en macOS, un paquete de Debian y un tar.gz en Linux, y un programa de instalación, un zip y, si se pide, un paquete MSIX en Windows. Las claves del entorno firman las apps de macOS y Windows; sin ellas la app se compila igualmente, y la compilación avisa de lo que verán quienes usan la app.',
     'What each platform gets': 'Qué recibe cada plataforma',
     '`dist/<name>.dmg`: a disk image with the app beside a link to Applications, for its user to drag it there.':
         '`dist/<name>.dmg`: una imagen de disco con la app junto a un enlace a Aplicaciones, para que quien la usa la arrastre allí.',
@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'Elegir los instaladores',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'Una compilación ejecuta todos los instaladores de su plataforma, a menos que `app({ installers })` nombre los que se ejecutan:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'Eso solo distribuye una imagen de disco y un paquete Debian. Con el actualizador en la lista, conserva `tar-gz` para Linux y `nsis` para Windows: llevan las [actualizaciones](/guide/updates/) de la app. Cada instalador es una [extensión](/guide/extensions/), así que una propia puede añadir un formato como AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'Eso solo distribuye una imagen de disco y un paquete Debian. Con el actualizador en la lista, conserva `tar-gz` para Linux y `nsis` para Windows: llevan las [actualizaciones](/guide/updates/) de la app. Cada instalador es una [extensión](/guide/using-extensions/), así que una propia puede añadir un formato como AppImage.',
     'Signing a macOS app': 'Firmar una app de macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'Sin clave, la compilación firma una app de macOS ad hoc, y solo se abre en el equipo Mac que la compiló. Con una identidad Developer ID, la compilación firma la app con ella, en el hardened runtime. Si además hay una clave de API de App Store Connect, Apple notariza la app y la compilación le adjunta el ticket antes de crear la imagen de disco, así que la app se abre en cualquier equipo Mac, también sin conexión. La propia imagen de disco queda sin firmar.',
@@ -65,6 +65,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'Con Azure Artifact Signing, por ejemplo:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'Un token de hardware no puede firmar: el contenedor no llega a él. SmartScreen confía en un certificado a medida que sus descargas acumulan reputación, así que las primeras descargas de un certificado nuevo aún pueden mostrar un aviso.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'Referencia completa: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'Referencia completa: [Instaladores y firma](/reference/app/installers/).',
 };

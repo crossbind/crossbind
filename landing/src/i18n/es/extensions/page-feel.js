@@ -29,7 +29,7 @@ export default {
         'Sus estilos `:hover` se muestran como pulsado, mientras el dedo está apoyado',
     "Windows' status bar, autofill, swipe navigation and browser keys":
         'La barra de estado de Windows, el autocompletado, la navegación por deslizamiento y las teclas del navegador',
-    'Off in a build for its users': 'Desactivado en una compilación para sus usuarios',
+    'Off in a build for its users': 'Desactivado en una compilación para quienes usan la app',
     "A build for development keeps the right-click menu, for Inspect Element, and on Windows the browser's keys.":
         'Una compilación de desarrollo conserva el menú del clic derecho, para Inspect Element, y en Windows las teclas del navegador.',
     "Every style it adds loses to any rule of the app's, so the app can undo it where it wants:":

@@ -41,7 +41,7 @@ export default {
         'Avisa a una página de escritorio cuando el sistema entra en reposo y se reactiva',
     "Android's Back, which a page takes while it shows what Back closes":
         'El botón Atrás de Android, que una página toma mientras muestra lo que Atrás cierra',
-    'Links and launches': 'Enlaces y aperturas',
+    'Links, files and shortcuts': 'Enlaces, archivos y accesos directos',
     'URL schemes and, on a phone, the https links of your sites':
         'Esquemas de URL y, en un teléfono, los enlaces https de tus sitios',
     'The files the system opens the app with': 'Los archivos con los que el sistema abre la app',
@@ -52,7 +52,7 @@ export default {
         'Handoff en iOS y macOS, para las actividades de usuario que la página define y continúa',
     'Page behavior': 'Comportamiento de la página',
     "Loads the app's pages and the origins it lists, and opens other links the user follows in the browser":
-        'Carga las páginas de la app y los orígenes que enumera, y abre en el navegador los demás enlaces que sigue el usuario',
+        'Carga las páginas de la app y los orígenes que enumera, y abre en el navegador los demás enlaces que sigue quien usa la app',
     'What a page may use, such as the camera and the microphone':
         'Lo que puede usar una página, como la cámara y el micrófono',
     "The system's picker for a page's file input, on macOS and Android":
@@ -94,8 +94,8 @@ export default {
     'React Native and Expo apps: their native module, their builds and "plugins": ["crossbind"] in Expo\'s config':
         'Apps de React Native y Expo: su módulo nativo, sus compilaciones y "plugins": ["crossbind"] en la configuración de Expo',
     '[{name}]({href}): {shown}': '[{name}]({href}): {shown}',
-    'You can replace any of these, leave one out or write your own: [the guide](/guide/extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
-        'Puedes reemplazar cualquiera de ellas, dejar una fuera o escribir la tuya: [la guía](/guide/extensions/) muestra cómo. Todas las extensiones llevan la palabra clave de npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), estas incluidas; crossbind no revisa las que publican otras personas.',
+    'You can replace any of these, leave one out or write your own: [the guide](/guide/using-extensions/) shows how. Every extension carries the npm keyword [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), these included; crossbind does not review the ones others publish.':
+        'Puedes reemplazar cualquiera de ellas, dejar una fuera o escribir la tuya: [la guía](/guide/using-extensions/) muestra cómo. Todas las extensiones llevan la palabra clave de npm [crossbind-extension](https://www.npmjs.com/search?q=keywords%3Acrossbind-extension), estas incluidas; crossbind no revisa las que publican otras personas.',
     Shipping: 'Distribución',
     Tools: 'Herramientas',
     Other: 'Otros',

@@ -50,7 +50,7 @@ wording; the RAE's Ortografía sets numbers, quotation marks and capitals.
   that does not fit starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`), and Spanish capitals keep their accents:
   ATRÁS, VERSIÓN.
-- A link to a guide page names the page as its Spanish title does: "[Hilos y workers](/guide/threading/)".
+- A link to a guide page names the page as its Spanish title does: "[Hilos y workers](/guide/threads/)".
 - Product UI labels stay as the product shows them in English: Settings › Accounts, "Release apps to testing tracks".
 - Privacy, Terms and License are translated for information: each says "Esta traducción es solo informativa; el texto
   vinculante es el original en inglés." (DocumentPage, from the page's `bindingInEnglish`), and its dates and periods
@@ -67,10 +67,14 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | English | Spanish |
 |---|---|
 | About panel (macOS) | panel Acerca de |
+| accelerator (a menu item's) | atajo |
 | addon (Node-API) | complemento: complemento de Node-API |
+| advisory (security) | aviso de seguridad |
 | agent (coding) | agente de programación; agente |
+| ambient module (TypeScript) | módulo ambiental |
 | amplification (XML entities) | amplificación: límite de amplificación |
 | app | app (f), apps: "la app", "una app de escritorio", as Apple and Google write it |
+| app host | host de apps |
 | App Review, TestFlight | as Apple names them: "tras App Review", "a través de TestFlight" |
 | area of use (a CRS's) | área de uso |
 | array | array (m): "un array de JavaScript" |
@@ -82,8 +86,10 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | bind, bound (a C++ or Rust name) | exponer a JavaScript: "Los miembros public se exponen a JavaScript" |
 | binding | binding (m): "los bindings generados" |
 | blob | blob (m) |
+| bootstrapper (an installer's) | instalador de arranque |
 | bounding box | rectángulo envolvente |
 | bridge (generated) | puente |
+| Bridge library | biblioteca Bridge |
 | budget (an error budget) | margen de error |
 | buffer (memory) | búfer; in a title, memoria: "Punteros y memoria" |
 | build (verb) | compilar |
@@ -117,6 +123,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | data files (assets) | archivos de datos |
 | dataset (GDAL) | conjunto de datos |
 | decompress | descomprimir |
+| deployment target (Apple) | destino de implementación |
 | destructor | destructor |
 | dev server | servidor de desarrollo |
 | device | dispositivo |
@@ -125,9 +132,11 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | dictionary (compression) | diccionario |
 | Docs | Documentación |
 | driver (GDAL) | controlador |
+| drops (files dropped on the page) | archivos soltados: the section "Drops" is "Archivos soltados" |
 | effect (React) | Efecto, capitalized as es.react.dev writes React's own concepts |
 | element (XML) | elemento |
 | encoding (text), code page | codificación, página de códigos |
+| entitlement (Apple) | entitlement (m) |
 | entity (XML) | entidad: entidad externa, entidad de parámetro |
 | enum | enum (m): "el enum `GEOSBufCapStyles`" |
 | escape hatch | vía de escape |
@@ -135,9 +144,13 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | executable | ejecutable |
 | exit code | código de salida (VS Code) |
 | extension | extensión |
+| feature (a crate's or a library's optional part) | feature (f): "las features de un crate" |
 | feature (a GIS vector record) | objeto espacial, as QGIS names it; never entidad, which is XML's |
 | feature (Cargo) | feature (f): "las features de Cargo" |
+| file input (HTML) | entrada de archivos |
+| fingerprint files | archivos de huella |
 | flag (compiler) | flag (m): "los flags del compilador" |
+| flat binding ABI | ABI plana de bindings |
 | footprint (a raster's) | huella |
 | frame (HTML, a page's) | marco: "el marco superior de la página" |
 | frame (zstd) | trama |
@@ -151,6 +164,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | geotransform (GDAL) | geotransformación |
 | glue code | código de unión |
 | Google sign-in | sesión de Google |
+| graph (of extensions) | grafo |
 | graticule | retícula |
 | grid file (PROJ) | archivo de rejilla |
 | Guide | Guía |
@@ -163,6 +177,8 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | header (HTTP) | encabezado HTTP; a named one: los encabezados COOP/COEP |
 | heading (a direction) | rumbo |
 | heap (memory) | heap (m); the stack is pila |
+| heartbeat (a runner's) | señal de actividad |
+| held event | evento retenido; to hold one: retener |
 | hillshade | sombreado |
 | hook | hook (m) |
 | host (the machine a build runs on) | equipo: "una compilación en el equipo" |
@@ -173,9 +189,12 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | hot reload | recarga en caliente (hot reload) |
 | import (verb) | importar |
 | installer | instalador; setup program: programa de instalación |
+| intent filter (Android) | filtro de intents |
 | issue (GitHub) | issue (m): "abre un issue" |
+| issuer ID (App Store Connect) | ID del emisor |
 | JavaScript-only (a demo's) | Solo JavaScript |
 | keychain | llavero |
+| launch (an app's) | apertura: "una apertura posterior"; to launch: abrir, arrancar |
 | layer (GIS) | capa |
 | legacy provider (OpenSSL) | legacy provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | lección, paso |
@@ -184,6 +203,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | link (native code), linker | enlazar, enlazador: "el código se enlaza" |
 | listing (a store's) | ficha de la tienda |
 | loader (JavaScript) | cargador: cargador de JavaScript |
+| location (a device's) | ubicación |
 | lockfile | lockfile (m) |
 | log (what a program writes) | registro; a log callback: callback de registro |
 | Mac | Mac (m): "en un Mac" |
@@ -200,17 +220,21 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | notarize (Apple) | notarizar |
 | notices (the license texts an app carries) | avisos: "los avisos de licencia" |
 | optional (`std::optional`) | valor opcional; in a sample's title, optional: "Errores y optional" |
+| origin (a page's, a served one) | origen; to serve one: servir un origen |
 | out-parameter | parámetro de salida |
 | output (a run's) | salida |
 | overlay (GEOS: intersection, union, difference) | superposición |
 | overload | sobrecarga |
+| override point | punto de sobrescritura |
 | overrides (crossbind.overrides.js) | sobrescrituras |
 | overview (a raster's) | vista general; (overview) on first use |
 | Owner, Lens (EXIF) | Titular, Objetivo |
 | package | paquete |
+| package source | fuente de paquetes |
 | page thread | hilo de la página |
 | parse, parser | analizar, analizador |
 | Personal Team (Apple) | Personal Team, as Apple names it |
+| picker (the system's) | selector: "el selector de archivos" |
 | pitfalls, Limits, Where to next (sections) | Errores comunes, Límites, Siguientes pasos |
 | plain Rust | Rust puro |
 | playground | Playground (m), as MDN and TypeScript keep it in Spanish: the page's name and the navbar's label; el playground in a sentence; its address stays /es/playground/ |
@@ -224,6 +248,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | prerelease | versión preliminar (prerelease) |
 | preview (a project's, in the crossbind app) | vista previa |
 | private key, public key | clave privada, clave pública |
+| probe extension (a test's) | extensión de sondeo |
 | production | producción: "en producción" |
 | progressive, baseline (JPEG) | progresivo, secuencial (baseline) |
 | projection, projected CRS | proyección, CRS proyectado |
@@ -231,17 +256,25 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in tú as the page is: "Lee las instrucciones de {url} y síguelas para añadir crossbind a este proyecto."; the word itself: prompts (m), Prompts as a label |
 | publish (to an app store) | publicar: "Publicar en tiendas de apps"; enviar right after a publicar, as on the hero |
 | public (a package's headers or API) | público; public and private stay as C++ keywords for members |
+| publisher (a store extension) | publicador; a software publisher, as a signature names it: editor |
+| push (notification) | push (m): "un push silencioso" |
+| quick action (iOS, Android) | acción rápida |
 | recipe | receta |
 | registry (npm, crates.io, container images) | registro: el registro de npm, un registro de imágenes |
+| registry mirror | réplica del registro |
 | release (a version) | versión |
 | release (putting one out), GitHub release | publicación; release de GitHub |
 | release build | compilación de producción |
 | release train | tren de versiones |
 | relief, shaded relief | relieve, relieve sombreado |
+| relink kit | kit de reenlazado |
 | repository | repositorio |
 | reproject, reprojection | reproyectar, reproyección |
+| required reason API (Apple) | las API que exigen un motivo |
+| role (an extension's) | rol; to take one: asumir un rol |
 | rollout, staged rollout | lanzamiento, lanzamiento por etapas |
 | round trip (to the worker) | ida y vuelta |
+| route (an extension's URLs) | ruta |
 | runner | ejecutor |
 | runtime (where code runs: a browser, Node.js) | entorno de ejecución |
 | runtime (the layer, run time) | tiempo de ejecución |
@@ -259,6 +292,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | ship | publicar; incluir for files a package carries |
 | sign in, sign out | iniciar sesión, cerrar sesión |
 | sign-in (a way to sign in: GitHub, Apple) | método de inicio de sesión |
+| Simulator (iOS) | Simulator, as Apple names it: "el iOS Simulator" |
 | skill | skill (f): "la skill de crossbind" |
 | slice (Rust) | slice (m) |
 | sliver (a thin gap or overlap) | astilla |
@@ -266,10 +300,14 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | snapshot (a preview's web build) | instantánea |
 | spatial index, spatial filter | índice espacial, filtro espacial |
 | specifier (an import's) | especificador de módulo |
+| splash screen | pantalla de arranque |
 | stack (memory) | pila |
 | staging folder | carpeta de preparación |
+| standalone package | paquete independiente |
 | static export (Next.js) | exportación estática |
 | static library (a .a archive) | biblioteca estática |
+| status tray (Linux) | bandeja de estado |
+| store (a package source's) | almacén |
 | stream (data) | flujo: "por flujos" |
 | streaming compile (wasm) | compilación en streaming (streaming compile) |
 | string | string (m) |
@@ -291,6 +329,7 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | token | token (m) |
 | tool (a project's: Vite, Rsbuild, webpack…) | herramienta: "la herramienta del proyecto" |
 | toolchain | cadena de herramientas |
+| tooltip | información sobre herramientas |
 | track (Google Play) | segmento, as Google Play names it: segmento de prueba, segmento de producción |
 | track (GPS, GPX) | recorrido; a route is ruta, a waypoint punto de paso |
 | transliterate | transliterar |
@@ -301,13 +340,17 @@ page's description. A term es.react.dev keeps in English stays English: bundle, 
 | upload, upload key | subir, subida; clave de subida |
 | updater | actualizador |
 | upstream | upstream |
+| user activity (Apple) | actividad de usuario |
 | variadic | variádico: "una función variádica" |
 | variant (a library's) | variante |
+| vendored (sources) | copias incorporadas |
 | viewshed | cuenca visual |
 | warning; problem (what a check finds) | advertencia; problema (VS Code) |
 | warranty | garantía |
+| watch mode | modo watch |
 | webview | webview (m) |
 | well-formed (XML) | bien formado |
+| work directory | directorio de trabajo |
 | worker, worker mode | worker (m), modo worker |
 | workflow, job (GitHub Actions) | workflow (m), job (m) |
 | workspace (npm, pnpm) | workspace (m) |
