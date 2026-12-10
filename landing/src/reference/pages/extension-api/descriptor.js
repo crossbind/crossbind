@@ -62,7 +62,7 @@ export default {
                 },
                 {
                     name: '`contract`',
-                    text: 'The version of the contract it is written for, `1`, or a list of the versions, as [Versions](/reference/extension-api/descriptor/#versions) says.',
+                    text: 'The version of the contract it is written for, `11`, or a list of the versions, as [Versions](/reference/extension-api/descriptor/#versions) says.',
                 },
                 {
                     name: '`replaces`',

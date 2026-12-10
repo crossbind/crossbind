@@ -81,7 +81,7 @@ export default {
         '**تكاملات ومكتبات من crossbind نفسه.** تعيد المكوّنات الإضافية لأدوات التجميع بناء ما تغيّر فقط، وتجلب المكتبات المبنية مسبقًا GDAL و SQLite و OpenSSL و GEOS و PROJ وغيرها.',
     'When you may not need it': 'حين قد لا يُحتاج إليه',
     'A narrower problem may have a simpler answer:': 'قد يكون للمشكلة الأضيق حل أبسط:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'يمكن لمشروع Node.js الذي تؤدي حزم Node-API فيه ما يحتاجه أن يحتفظ بها: فوجود مكتبة crossbind مقابلة ليس سببًا كافيًا وحده لاستبدالها.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'يمكن لتطبيق Electron أن يبقى على Electron ويأخذ كود C++\u200e الخاص به عبر crossbind كإضافة Node-API في عمليته الرئيسية ([Electron](/guide/electron/)). أما تطبيق crossbind فيشغّل صفحته في عارض الويب الخاص بالنظام، دون Node.js.',

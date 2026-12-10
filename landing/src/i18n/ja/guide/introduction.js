@@ -77,8 +77,8 @@ export default {
         '**公式のインテグレーションとライブラリ。** バンドラープラグインは変更された部分だけを再ビルドし、ビルド済みのライブラリが GDAL、SQLite、OpenSSL、GEOS、PROJ などを提供します。',
     'When you may not need it': 'crossbind が必要ない場合',
     'A narrower problem may have a simpler answer:': '問題の範囲が狭ければ、もっと簡単な解決策があるかもしれません：',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
-        'Node-API のパッケージで必要なことがすでにできている Node.js のプロジェクトは、それを使い続けられます：移植すること自体は、置き換える理由になりません。',
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
+        'Node-API のパッケージで必要なことがすでにできている Node.js のプロジェクトは、それを使い続けられます：crossbind のライブラリがあるだけでは、置き換える理由になりません。',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Electron のアプリは Electron のままで、メインプロセスの Node-API アドオンとして crossbind 経由で C++ を取り込めます（[Electron](/guide/electron/)）。crossbind のアプリは、Node.js を含まないシステムの WebView でページを実行します。',
     'A small C module for the browser alone may need only Emscripten.':

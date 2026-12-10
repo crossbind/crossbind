@@ -235,7 +235,7 @@ export default {
         {
             type: 'callout',
             tone: 'note',
-            text: '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [Executables and WASI](/guide/executables/#wasi).',
+            text: '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [WASI commands](/guide/executables/#wasi).',
         },
         { type: 'h3', id: 'android', text: 'Android' },
         {

@@ -81,7 +81,7 @@ export default {
         '**Integrações e bibliotecas próprias.** Os plugins de bundlers recompilam só o que mudou, e as bibliotecas pré-compiladas trazem GDAL, SQLite, OpenSSL, GEOS, PROJ e mais.',
     'When you may not need it': 'Quando talvez você não precise dele',
     'A narrower problem may have a simpler answer:': 'Um problema mais restrito pode ter uma resposta mais simples:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Um projeto Node.js cujos pacotes de Node-API já fazem o que ele precisa pode mantê-los: uma biblioteca do crossbind não é, por si só, motivo para substituí-los.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Um app Electron pode continuar no Electron e usar o C++ dele pelo crossbind como um addon de Node-API no processo principal ([Electron](/guide/electron/)). Um app do crossbind roda a página na webview do sistema, sem Node.js.',

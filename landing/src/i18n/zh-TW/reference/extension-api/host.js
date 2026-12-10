@@ -26,13 +26,13 @@ export default {
         '`dialog`：`dialog.open`、`dialog.save` 和 `dialog.message`，使用頁面的選項；`dialog.message` 也適用於 `project` 角色的頁面，如[來源](/reference/extension-api/routes/#origins)所述。',
     '`shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with `{ path }`, in the places `shell({ openPath })` names.':
         '`shell`：帶 `{ url }` 的 `shell.openExternal`；帶 `{ path }` 的 `shell.openPath`、`shell.revealInFolder` 和 `shell.trash`，限於 `shell({ openPath })` 指定的位置。',
-    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page The events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
+    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page the events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
         '`menu`，擔任 `menu`、`tray` 和 `notification`：帶 `{ menus }` 的 `menu.set`；帶 `{ items, x, y }` 的 `menu.popup`，回傳被點按項目的 id 或 null；帶 `{ items }` 的 `menu.setDock`；使用頁面選項的 `tray.set`；不帶選項的 `tray.remove`；以及使用頁面選項的 `notification.show`；它向頁面傳送[選單](/reference/js/app/#menus)和[系統匣與通知](/reference/js/app/#tray-and-notifications)中的事件。',
-    '`power`: ; it sends the page The events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
+    '`power`: it sends the page the events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
         '`power`：它向頁面傳送[事件與回呼](/reference/js/app/#events-and-callbacks)中的 `suspend` 和 `resume` 事件。',
-    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page The held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
+    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page the held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
         '`links`：`onOpenUrl`，用於 `app({ urlSchemes })` 的連結和手機上 `app({ links })` 的連結；它向頁面傳送被保留的事件 `open-url`，即 `{ url }`，如[連結](/reference/app/links/#links)所述。',
-    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page The held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
+    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page the held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
         '`files`：`onOpenFiles`，用於 `app({ fileTypes })` 的檔案，以及沒有擴充功能擁有之類型的檔案；它向頁面傳送被保留的事件 `open-files`，即 `{ paths }`，如[檔案](/reference/app/links/#files)所述。',
     '`instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.':
         '`instance`：`onLaunch` 和 `onQuit`，以及 `launchedAgain()`，還有 `instance({ single })` 所要求的單一實例。',
@@ -42,7 +42,7 @@ export default {
         '`page-navigation`，擔任 `page-navigation` 和 `page-authentication`：[導覽](/reference/extension-api/page/#navigation)中的 hook，以 `pageNavigation({ load })` 作為其選項。',
     '`page-downloads`: The hook of [Downloads](/reference/extension-api/page/#downloads).':
         '`page-downloads`：[下載](/reference/extension-api/page/#downloads)中的 hook。',
-    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page The event `drop`, `{ paths, x, y }`.':
+    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page the event `drop`, `{ paths, x, y }`.':
         '`page-drops`：[拖放](/reference/extension-api/page/#drops)中的 hook；它向頁面傳送 `drop` 事件，即 `{ paths, x, y }`。',
     '`page-feel`: `onWindow`, or on Android `onCreate`, where it has the page behave as [How the page behaves](/reference/app/page/#how-the-page-behaves) tells.':
         '`page-feel`：`onWindow`（在 Android 上為 `onCreate`），它在其中讓頁面依[頁面的行為](/reference/app/page/#how-the-page-behaves)所述的方式運作。',
@@ -50,9 +50,9 @@ export default {
         '`page-location`：`onWindow`，它在其中為 macOS 上的頁面提供 `navigator.geolocation`；以及 `askPagePermission()`。',
     "crossbind's `activities`, `shortcuts` and `updater` are no host's: an app that uses one adds its package, as `crossbind add @crossbind/extension-updater`, and lists it with its options.":
         'crossbind 的 `activities`、`shortcuts` 和 `updater` 不屬於宿主：使用其中之一的應用程式要加入它的套件（例如 `crossbind add @crossbind/extension-updater`），並連同選項列出它。',
-    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page The held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
+    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page the held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
         '帶 `{ type, userInfo, webpageUrl }`（或表示沒有活動的 `{}`）的 `activities.set`，以 `activities({ types })` 作為其選項；以及 `onUserActivity`，用於這些類型的使用者活動；它向頁面傳送被保留的事件 `user-activity`，即 `{ type, userInfo, webpageUrl }`，如[使用者活動](/reference/app/links/#user-activities)所述。',
-    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page The held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
+    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`onShortcutItem`，用於使用者點一下 `shortcuts({ items })` 的快速動作時；它向頁面傳送被保留的事件 `shortcut-item`，即 `{ type }`，如[快速動作](/reference/app/links/#quick-actions)所述。',
     '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
         '不帶選項的 `updater.check` 和 `updater.install`，依據 `updater({ url, publicKey })` 的資訊清單。',

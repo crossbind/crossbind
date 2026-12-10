@@ -54,8 +54,8 @@ export default {
     WASI: 'WASI',
     wasi: 'wasi',
     http: 'http',
-    '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [Executables and WASI](/guide/executables/#wasi).':
-        '**단일 모듈 빌드**(`wasm32-wasip3`): `wasi`는 같은 아카이브로 명령을, `http`는 HTTP 컴포넌트(`wasi:http/handler` 내보내기)를 만듭니다. 둘 다 JS 호스트가 아닌 wasmtime 같은 WASI 런타임에서 실행됩니다. [실행 파일과 WASI](/guide/executables/#wasi)를 참고하세요.',
+    '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [WASI commands](/guide/executables/#wasi).':
+        '**단일 모듈 빌드**(`wasm32-wasip3`): `wasi`는 같은 아카이브로 명령을, `http`는 HTTP 컴포넌트(`wasi:http/handler` 내보내기)를 만듭니다. 둘 다 JS 호스트가 아닌 wasmtime 같은 WASI 런타임에서 실행됩니다. [WASI 명령](/guide/executables/#wasi)을 참고하세요.',
     Android: 'Android',
     android: 'android',
     'arm64-v8a': 'arm64-v8a',

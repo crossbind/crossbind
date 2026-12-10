@@ -174,7 +174,7 @@ export default {
                 },
                 {
                     name: '`target.runtimeEnv`',
-                    text: 'The binary a build makes: `\'browser\'`, `\'edge\'`, `\'node\'`, `\'native\'`, `\'wasi\'`, `\'http\'` or `\'app\'`. Usually unset: the bundler plugins pick their own, and on the command line `-e` picks one or more and wins over this. With neither, `crossbind build` makes only the static archives in `<paths.output>/prebuilt/<target>/`. `\'node\'` is a wasm module under `-p wasm` and a Node-API addon under `-p darwin`, `linux`, `linuxmusl` or `win32`, and `\'native\'` an executable on those four. Under `-p wasi`, `\'wasi\'` is a command and `\'http\'` a wasi:http service component ([Executables and WASI](/guide/executables/)). `\'app\'` is an app\'s host under `-p darwin` or `linux`, an Xcode project under `-p ios` and a Gradle project under `-p android`; set here, it also makes the Vite plugin\'s build the app\'s ([Apps](/guide/apps/)).',
+                    text: 'The binary a build makes: `\'browser\'`, `\'edge\'`, `\'node\'`, `\'native\'`, `\'wasi\'`, `\'http\'` or `\'app\'`. Usually unset: the bundler plugins pick their own, and on the command line `-e` picks one or more and wins over this. With neither, `crossbind build` makes only the static archives in `<paths.output>/prebuilt/<target>/`. `\'node\'` is a wasm module under `-p wasm` and a Node-API addon under `-p darwin`, `linux`, `linuxmusl` or `win32`, and `\'native\'` an executable on those four. Under `-p wasi`, `\'wasi\'` is a command and `\'http\'` a wasi:http service component ([Executables](/guide/executables/)). `\'app\'` is an app\'s host under `-p darwin` or `linux`, an Xcode project under `-p ios` and a Gradle project under `-p android`; set here, it also makes the Vite plugin\'s build the app\'s ([Apps](/guide/apps/)).',
                 },
             ],
         },
@@ -231,7 +231,7 @@ export default {
                 },
                 {
                     name: '`binary.wasiFlags`',
-                    text: 'Flags added to the link of a wasi command, on platform `\'wasi\'` alone ([Executables and WASI](/guide/executables/)).',
+                    text: 'Flags added to the link of a wasi command, on platform `\'wasi\'` alone ([Executables](/guide/executables/)).',
                 },
                 {
                     name: '`binary.addonFlags`',
@@ -351,7 +351,7 @@ export default {
                 },
                 {
                     name: '`bin`',
-                    text: 'The project\'s own WASI command as an npm command: `bin: { tools: { wordfreq: { kind: \'binary\', publish: true } } }` makes the `main()` of `src/native`, which `crossbind build -p wasi -e wasi` builds, the npm command `wordfreq-wasi`. It needs `paths: { output: \'dist\' }` and, in `package.json`, `"bin": { "wordfreq-wasi": "bin/wordfreq-wasi.mjs" }` ([Executables and WASI](/guide/executables/)).',
+                    text: 'The project\'s own WASI command as an npm command: `bin: { tools: { wordfreq: { kind: \'binary\', publish: true } } }` makes the `main()` of `src/native`, which `crossbind build -p wasi -e wasi` builds, the npm command `wordfreq-wasi`. It needs `paths: { output: \'dist\' }` and, in `package.json`, `"bin": { "wordfreq-wasi": "bin/wordfreq-wasi.mjs" }` ([Executables](/guide/executables/)).',
                 },
             ],
         },

@@ -154,7 +154,7 @@ export default {
     'The page runs in the system webview, with no Node.js or browser engine of its own; your C++ and Rust run natively inside the app.':
         'Trang chạy trong webview của hệ thống, không kèm Node.js hay engine trình duyệt riêng; code C++ và Rust của bạn chạy native bên trong ứng dụng.',
     'Turn this web app into a desktop and mobile app.': 'Biến ứng dụng web này thành ứng dụng desktop và di động.',
-    'Add a File menu that opens a SQLite database.': 'Thêm menu Tệp để mở một cơ sở dữ liệu SQLite.',
+    'Add a File menu that opens a SQLite database.': 'Thêm menu File để mở một cơ sở dữ liệu SQLite.',
     'Upload to testers, release to everyone': 'Tải lên cho người kiểm thử, phát hành cho mọi người',
     'crossbind builds each app and hands it to App Store Connect, Google Play, the Microsoft Store or GitHub Releases, along with the store page you keep in your project. Desktop apps update themselves, with updates you sign.':
         'crossbind build từng ứng dụng và chuyển nó đến App Store Connect, Google Play, Microsoft Store hoặc GitHub Releases, cùng với trang cửa hàng mà bạn lưu trong dự án. Ứng dụng desktop tự cập nhật, bằng các bản cập nhật do bạn ký.',
@@ -181,7 +181,7 @@ export default {
     libraries: 'thư viện',
     names: 'tên',
     'Install {version}?': 'Cài đặt phiên bản {version}?',
-    'Open a SQLite database from the File menu.': 'Mở một cơ sở dữ liệu SQLite từ menu Tệp.',
+    'Open a SQLite database from the File menu.': 'Mở một cơ sở dữ liệu SQLite từ menu File.',
     'Every library crossbind ships, by category, in a SQLite database.':
         'Mọi thư viện mà crossbind cung cấp, theo danh mục, trong một cơ sở dữ liệu SQLite.',
     'Open-source licenses': 'Giấy phép nguồn mở',
@@ -338,7 +338,7 @@ export default {
         'Các package được đánh phiên bản độc lập: hãy ghim phiên bản chính xác và giữ lockfile để có thể tái tạo lần cài đặt.',
     'live at {url}': 'bản chạy trực tiếp tại {url}',
     'Every page below is also served as Markdown at its own address plus `.md`, and at the address itself to a client that asks for `text/markdown`. [llms-full.txt]({url}) is all of them in one file.':
-        'Mỗi trang bên dưới cũng có bản Markdown tại địa chỉ của nó thêm `.md`, và tại chính địa chỉ đó cho client yêu cầu `text/markdown`. [llms-full.txt]({url}) gộp tất cả vào một tệp.',
+        'Mỗi trang bên dưới cũng có bản Markdown tại địa chỉ của nó thêm `.md`, và tại chính địa chỉ đó cho client yêu cầu `text/markdown`. [llms-full.txt]({url}) gộp tất cả vào một file.',
     Agents: 'Agent',
     "the skill's entry point: routing, product-fit and safety rules.":
         'điểm vào của skill: định tuyến, mức phù hợp với sản phẩm và quy tắc an toàn.',
@@ -349,7 +349,7 @@ export default {
     'Release notes for {version}': 'Ghi chú phát hành {version}',
     'This index in each language': 'Chỉ mục này bằng mọi ngôn ngữ',
     Optional: 'Tùy chọn',
-    'every page in this index as one Markdown file': 'mọi trang trong chỉ mục này gộp thành một tệp Markdown',
+    'every page in this index as one Markdown file': 'mọi trang trong chỉ mục này gộp thành một file Markdown',
     Sitemap: 'Sơ đồ trang web',
     'source, issues and releases': 'mã nguồn, issue và bản phát hành',
     Discussions: 'Thảo luận',

@@ -77,7 +77,7 @@ export default {
         '**공식 통합과 라이브러리.** 번들러 플러그인은 바뀐 것만 다시 빌드하고, 미리 빌드된 라이브러리는 GDAL, SQLite, OpenSSL, GEOS, PROJ 등을 제공합니다.',
     'When you may not need it': 'crossbind가 필요 없을 수도 있는 경우',
     'A narrower problem may have a simpler answer:': '더 좁은 문제에는 더 간단한 답이 있을 수 있습니다.',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Node-API 패키지가 이미 필요한 일을 하는 Node.js 프로젝트는 그대로 써도 됩니다. crossbind용으로 이식된 라이브러리가 있다는 것만으로는 바꿀 이유가 되지 않습니다.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Electron 앱은 Electron을 그대로 쓰면서 crossbind를 통해 C++를 메인 프로세스의 Node-API 애드온으로 가져올 수 있습니다([Electron](/guide/electron/)). crossbind 앱은 Node.js 없이 시스템 웹뷰에서 페이지를 실행합니다.',

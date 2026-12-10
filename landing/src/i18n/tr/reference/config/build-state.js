@@ -55,8 +55,8 @@ export default {
     WASI: 'WASI',
     wasi: 'wasi',
     http: 'http',
-    '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [Executables and WASI](/guide/executables/#wasi).':
-        "**Tek modüllü derlemeler** (`wasm32-wasip3`): `wasi` aynı arşivlerden bir komut, `http` de bir HTTP bileşeni (bir `wasi:http/handler` dışa aktarımı) üretir; ikisi de bir JS host'unda değil, wasmtime gibi bir WASI çalışma zamanında çalışır. Bkz. [Programlar ve WASI](/guide/executables/#wasi).",
+    '**Single-module builds** (`wasm32-wasip3`): `wasi` makes a command and `http` an HTTP component (a `wasi:http/handler` export) of the same archives; both run under a WASI runtime like wasmtime, not a JS host. See [WASI commands](/guide/executables/#wasi).':
+        "**Tek modüllü derlemeler** (`wasm32-wasip3`): `wasi` aynı arşivlerden bir komut, `http` de bir HTTP bileşeni (bir `wasi:http/handler` dışa aktarımı) üretir; ikisi de bir JS host'unda değil, wasmtime gibi bir WASI çalışma zamanında çalışır. Bkz. [WASI komutları](/guide/executables/#wasi).",
     Android: 'Android',
     android: 'android',
     'arm64-v8a': 'arm64-v8a',

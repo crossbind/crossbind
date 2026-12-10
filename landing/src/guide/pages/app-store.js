@@ -154,7 +154,7 @@ export default {
         },
         {
             type: 'p',
-            text: "Put copyright, categories, age rating and `review.signInRequired` in `store/app-store/store.json`: Apple's category ids, as `UTILITIES`, for `primaryCategory` and `secondaryCategory`, and Apple's API answers in `ageRating`, as `{ \"violenceCartoonOrFantasy\": \"NONE\", \"gambling\": false }`, which crossbind checks before it builds. Keep reviewer contacts and demo credentials in a Git-ignored `review_information/private.json`. Crossbind applies these fields with `--send` or a release.",
+            text: "Put copyright, categories, age rating and `review.signInRequired` in `store/app-store/store.json`: Apple's category ids, as `UTILITIES`, for `primaryCategory` and `secondaryCategory`, and Apple's API answers in `ageRating`, as `{ \"violenceCartoonOrFantasy\": \"NONE\", \"gambling\": false }`, which crossbind checks before it builds. Keep reviewer contacts and demo credentials in a Git-ignored `review_information/private.json`. crossbind applies these fields with `--send` or a release.",
         },
         {
             type: 'p',

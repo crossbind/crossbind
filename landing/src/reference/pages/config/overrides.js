@@ -373,7 +373,7 @@ export default {
         },
         {
             type: 'p',
-            text: 'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. Crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.',
+            text: 'Emscripten 6.0.13 enables WebAssembly BigInt integration for every supported engine. crossbind therefore relies on that toolchain default instead of passing the deprecated `WASM_BIGINT` setting; `i64` values still cross the JavaScript boundary as `bigint`.',
         },
         { type: 'h3', id: 'per-runtimeenv-flags', text: 'Per-runtimeEnv flags' },
         {

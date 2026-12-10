@@ -26,13 +26,13 @@ export default {
         '`dialog`: 페이지의 옵션을 받는 `dialog.open`, `dialog.save`, `dialog.message`. [출처](/reference/extension-api/routes/#origins)에서 설명하듯 `dialog.message`는 `project` 역할의 페이지에도 쓰입니다.',
     '`shell`: `shell.openExternal` with `{ url }`; `shell.openPath`, `shell.revealInFolder` and `shell.trash` with `{ path }`, in the places `shell({ openPath })` names.':
         '`shell`: `{ url }`을 받는 `shell.openExternal`, 그리고 `shell({ openPath })`가 지정한 위치에서 `{ path }`를 받는 `shell.openPath`, `shell.revealInFolder`, `shell.trash`.',
-    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page The events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
+    "`menu`, holding `menu`, `tray` and `notification`: `menu.set` with `{ menus }`, `menu.popup` with `{ items, x, y }`, which answers the id clicked or null, `menu.setDock` with `{ items }`, `tray.set` with the page's options, `tray.remove` with none, and `notification.show` with the page's options; it sends the page the events of [Menus](/reference/js/app/#menus) and [Tray and notifications](/reference/js/app/#tray-and-notifications).":
         '`menu`(`menu`, `tray`, `notification` 역할): `{ menus }`를 받는 `menu.set`, `{ items, x, y }`를 받아 클릭된 ID나 null을 반환하는 `menu.popup`, `{ items }`를 받는 `menu.setDock`, 페이지의 옵션을 받는 `tray.set`, 인자 없는 `tray.remove`, 페이지의 옵션을 받는 `notification.show`. 페이지에 [메뉴](/reference/js/app/#menus)와 [트레이와 알림](/reference/js/app/#tray-and-notifications)의 이벤트를 보냅니다.',
-    '`power`: ; it sends the page The events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
+    '`power`: it sends the page the events `suspend` and `resume` of [Events and callbacks](/reference/js/app/#events-and-callbacks).':
         '`power`: 페이지에 [이벤트와 콜백](/reference/js/app/#events-and-callbacks)의 `suspend`와 `resume` 이벤트를 보냅니다.',
-    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page The held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
+    "`links`: `onOpenUrl`, for the links of `app({ urlSchemes })` and a phone's `app({ links })`; it sends the page the held event `open-url`, `{ url }`, as [Links](/reference/app/links/#links) tells.":
         '`links`: `app({ urlSchemes })`의 링크와 휴대폰의 `app({ links })` 링크를 받는 `onOpenUrl`. [링크](/reference/app/links/#links)에서 설명하듯 페이지에 보류된 이벤트 `open-url`, `{ url }`을 보냅니다.',
-    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page The held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
+    '`files`: `onOpenFiles`, for the files of `app({ fileTypes })` and of a type no extension owns; it sends the page the held event `open-files`, `{ paths }`, as [Files](/reference/app/links/#files) tells.':
         '`files`: `app({ fileTypes })`의 파일과 어떤 확장도 소유하지 않은 유형의 파일을 받는 `onOpenFiles`. [파일](/reference/app/links/#files)에서 설명하듯 페이지에 보류된 이벤트 `open-files`, `{ paths }`를 보냅니다.',
     '`instance`: `onLaunch` and `onQuit`, with `launchedAgain()`, and the single instance `instance({ single })` asks for.':
         '`instance`: `launchedAgain()`과 함께 쓰는 `onLaunch`와 `onQuit`, 그리고 `instance({ single })`이 요청하는 단일 인스턴스.',
@@ -42,7 +42,7 @@ export default {
         '`page-navigation`(`page-navigation`, `page-authentication` 역할): `pageNavigation({ load })`를 옵션으로 받는 [탐색](/reference/extension-api/page/#navigation)의 훅.',
     '`page-downloads`: The hook of [Downloads](/reference/extension-api/page/#downloads).':
         '`page-downloads`: [다운로드](/reference/extension-api/page/#downloads)의 훅.',
-    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page The event `drop`, `{ paths, x, y }`.':
+    '`page-drops`: The hook of [Drops](/reference/extension-api/page/#drops); it sends the page the event `drop`, `{ paths, x, y }`.':
         '`page-drops`: [드롭](/reference/extension-api/page/#drops)의 훅. 페이지에 `drop` 이벤트 `{ paths, x, y }`를 보냅니다.',
     '`page-feel`: `onWindow`, or on Android `onCreate`, where it has the page behave as [How the page behaves](/reference/app/page/#how-the-page-behaves) tells.':
         '`page-feel`: [페이지의 동작 방식](/reference/app/page/#how-the-page-behaves)에서 설명하는 대로 페이지가 동작하게 하는 `onWindow`, Android에서는 `onCreate`.',
@@ -50,9 +50,9 @@ export default {
         '`page-location`: macOS 페이지에 `navigator.geolocation`을 제공하는 `onWindow`와 `askPagePermission()`.',
     "crossbind's `activities`, `shortcuts` and `updater` are no host's: an app that uses one adds its package, as `crossbind add @crossbind/extension-updater`, and lists it with its options.":
         'crossbind의 `activities`, `shortcuts`, `updater`는 호스트의 확장이 아닙니다. 이를 쓰는 앱은 `crossbind add @crossbind/extension-updater`처럼 패키지를 추가하고 옵션과 함께 나열합니다.',
-    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page The held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
+    '`activities.set` with `{ type, userInfo, webpageUrl }`, or `{}` for none, with `activities({ types })` as its options, and `onUserActivity`, for the user activities of those types; it sends the page the held event `user-activity`, `{ type, userInfo, webpageUrl }`, as [User activities](/reference/app/links/#user-activities) tells.':
         '`activities({ types })`를 옵션으로 받아, `{ type, userInfo, webpageUrl }`이나 없음을 뜻하는 `{}`를 받는 `activities.set`, 그리고 그 유형의 사용자 활동을 받는 `onUserActivity`. [사용자 활동](/reference/app/links/#user-activities)에서 설명하듯 페이지에 보류된 이벤트 `user-activity`, `{ type, userInfo, webpageUrl }`을 보냅니다.',
-    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page The held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
+    '`onShortcutItem`, for the taps of the quick actions of `shortcuts({ items })`; it sends the page the held event `shortcut-item`, `{ type }`, as [Quick actions](/reference/app/links/#quick-actions) tells.':
         '`shortcuts({ items })`의 빠른 동작 탭을 받는 `onShortcutItem`. [빠른 동작](/reference/app/links/#quick-actions)에서 설명하듯 페이지에 보류된 이벤트 `shortcut-item`, `{ type }`을 보냅니다.',
     '`updater.check` and `updater.install`, with none, from the manifest of `updater({ url, publicKey })`.':
         '`updater({ url, publicKey })`의 매니페스트를 쓰는, 인자 없는 `updater.check`와 `updater.install`.',

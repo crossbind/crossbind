@@ -141,7 +141,7 @@ export default {
         },
         {
             type: 'p',
-            text: "`crossbind app release google-play` puts the newest release the testing tracks have out to testers on the production track, with no build, with its name and release notes, after the [listing](#listing). `--rollout 10` (or `10%`) makes it a staged rollout, which gives it to that share of the users first; raise it later in Play Console, under Test and release. `100` releases to every user, as no `--rollout` does. Play stages only updates, so an app's first release reaches all of its users.",
+            text: "`crossbind app release google-play` puts on the production track the newest release the testing tracks have out to testers, with no build, with its name and release notes, after the [listing](#listing). `--rollout 10` (or `10%`) makes it a staged rollout, which gives it to that share of the users first; raise it later in Play Console, under Test and release. `100` releases to every user, as no `--rollout` does. Play stages only updates, so an app's first release reaches all of its users.",
         },
 
         { type: 'h2', id: 'listing', text: 'The listing' },

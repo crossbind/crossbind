@@ -102,7 +102,7 @@ const bytes = readBuffer(out, encode(out, 1024)); // Uint8Array`,
         },
         {
             type: 'p',
-            text: 'A function whose signature names another type still binds, and throws when it is called: `Cannot call minMax due to unbound types`. That goes for `std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` and `std::variant`, and for a vector, map or optional the list above leaves out, such as a vector of `bool`, of vectors, or of a class by value. Return a struct or a listed container, or register the type by hand ([Registering a type by hand](/guide/custom-bindings/#register)).',
+            text: 'A function whose signature names another type still binds, and throws when it is called: `Cannot call minMax due to unbound types`. That goes for `std::pair`, `std::tuple`, `std::array`, `std::set`, `std::unordered_map` and `std::variant`, and for a vector, map or optional the list above leaves out, such as a vector of `bool`, of vectors, or of a class by value. Return a struct or a listed container, or register the type by hand ([Register a type by hand](/guide/custom-bindings/#register)).',
         },
         { type: 'p', text: 'Avoid:' },
         {
@@ -181,7 +181,7 @@ int largerInt(int a, int b);`,
         },
         {
             type: 'p',
-            text: 'To bind `Buffer<int>` itself under a name, register it by hand: [Registering a type by hand](/guide/custom-bindings/#register).',
+            text: 'To bind `Buffer<int>` itself under a name, register it by hand: [Register a type by hand](/guide/custom-bindings/#register).',
         },
 
         {
@@ -263,7 +263,7 @@ int largerInt(int a, int b);`,
         },
         {
             type: 'p',
-            text: 'A header of a dependency (a port or a `conan:` package) binds the free functions the app imports from it and the classes those names reach, along with all its enums and the constants rule 8 binds. A class is reached when the app imports it by name, when a function bound for the app takes or returns it, or when a class already reached uses it: as a base, or in the signature of a public member, in this header or another. A function or class no import reaches is left out, and so is the library code only it reaches:',
+            text: 'A header of a dependency (one of crossbind\'s libraries or a `conan:` package) binds the free functions the app imports from it and the classes those names reach, along with all its enums and the constants rule 8 binds. A class is reached when the app imports it by name, when a function bound for the app takes or returns it, or when a class already reached uses it: as a base, or in the signature of a public member, in this header or another. A function or class no import reaches is left out, and so is the library code only it reaches:',
         },
         {
             type: 'code',

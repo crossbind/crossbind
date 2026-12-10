@@ -82,7 +82,7 @@ export default {
     'When you may not need it': 'Quando potrebbe non servirti',
     'A narrower problem may have a simpler answer:':
         'Un problema più circoscritto può avere una risposta più semplice:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Un progetto Node.js i cui pacchetti Node-API fanno già ciò che gli serve può tenerli: una libreria di crossbind non è di per sé un motivo per sostituirli.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Un’app Electron può restare su Electron e ricevere il suo C++ tramite crossbind come addon Node-API nel suo processo principale ([Electron](/guide/electron/)). Un’app crossbind esegue la sua pagina nella webview di sistema, senza Node.js al suo interno.',

@@ -81,7 +81,7 @@ export default {
         '**Własne integracje i biblioteki.** Wtyczki bundlerów budują ponownie tylko to, co się zmieniło, a gotowe biblioteki dostarczają GDAL, SQLite, OpenSSL, GEOS, PROJ i inne.',
     'When you may not need it': 'Kiedy może nie być potrzebny',
     'A narrower problem may have a simpler answer:': 'Węższy problem może mieć prostsze rozwiązanie:',
-    'A Node.js project whose Node-API packages already do what it needs can keep them: a port is no reason by itself to replace them.':
+    "A Node.js project whose Node-API packages already do what it needs can keep them: one of crossbind's libraries is no reason by itself to replace them.":
         'Projekt Node.js, którego pakiety Node-API już robią to, czego potrzebuje, może je zachować: samo istnienie biblioteki crossbind nie jest powodem, by je zastąpić.',
     "An Electron app can stay on Electron and take its C++ through crossbind as a Node-API addon in its main process ([Electron](/guide/electron/)). A crossbind app runs its page in the system's webview, with no Node.js in it.":
         'Aplikacja Electron może pozostać przy frameworku Electron i używać kodu C++ przez crossbind jako addonu Node-API w swoim procesie głównym ([Electron](/guide/electron/)). Aplikacja crossbind uruchamia swoją stronę w systemowym komponencie WebView, bez środowiska Node.js.',
