@@ -1,9 +1,14 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createServer as createTlsServer, connect as tlsConnect } from 'node:tls';
 
 const P = 'wasi-wasm32-st-release';
+// The network crossbind's wasi runner grants every command.
+const NETWORK = ['-S', 'inherit-network=y', '-S', 'allow-ip-name-lookup=y', '-S', 'tcp=y'];
+const NETWORK_TIMEOUT_MS = 60000;
 const pkgDir = resolve(import.meta.dirname, '..');
 const own = join(pkgDir, 'dist/prebuilt', P);
 const binJson = join(own, 'crossbind-bin.json');
@@ -22,17 +27,59 @@ const { tools } = JSON.parse(readFileSync(binJson, 'utf8'));
 const hostTool = Object.keys(tools).find((name) => tools[name].kind === 'binary');
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-bin-e2e-'));
-const runWasm = (name, args, { input } = {}) => {
+const wasmtimeArgs = (name, args, flags = []) => {
     const entry = tools[name];
     const file = join(own, 'bin', entry?.kind === 'multicall-entry' ? hostTool : name);
     const prefix = entry?.kind === 'multicall-entry' ? [name] : [];
-    return execFileSync('wasmtime', [
+    return [
         'run',
+        ...flags,
         `--dir=${work}::/work`,
         ...(existsSync(join(own, 'share/proj')) ? [`--dir=${join(own, 'share/proj')}::/proj`, '--env', 'PROJ_DATA=/proj'] : []),
         file, ...prefix, ...args,
-    ], { encoding: 'utf8', timeout: 120000, input });
+    ];
 };
+const runWasm = (name, args, { input } = {}) => execFileSync('wasmtime', wasmtimeArgs(name, args), { encoding: 'utf8', timeout: 120000, input });
+// A networked tool runs beside this process's event loop, which serves its TLS peer.
+const running = new Set();
+process.on('exit', () => running.forEach((child) => child.kill()));
+const startNetworked = (name, args) => {
+    const child = spawn('wasmtime', wasmtimeArgs(name, args, NETWORK), { stdio: ['pipe', 'pipe', 'pipe'] });
+    const run = { child, out: '' };
+    const collect = (data) => { run.out += data; };
+    child.stdout.on('data', collect);
+    child.stderr.on('data', collect);
+    child.stdin.end();
+    running.add(child);
+    const timer = setTimeout(() => child.kill(), NETWORK_TIMEOUT_MS);
+    run.exited = new Promise((done, fail) => child.on('error', fail).on('close', (code) => {
+        clearTimeout(timer);
+        running.delete(child);
+        done(code);
+    }));
+    return run;
+};
+const outputOf = (run, marker) => new Promise((done, fail) => {
+    const check = () => {
+        if (run.out.includes(marker)) done();
+        else if (run.child.exitCode !== null || run.child.signalCode !== null) fail(new Error(run.out));
+        else setTimeout(check, 50);
+    };
+    check();
+});
+const freePort = () => new Promise((done, fail) => {
+    const probe = createNetServer().on('error', fail).listen(0, '127.0.0.1', () => {
+        const { port } = probe.address();
+        probe.close(() => done(port));
+    });
+});
+const httpsGet = (port) => new Promise((done) => {
+    let text = '';
+    const socket = tlsConnect({ host: '127.0.0.1', port, servername: 'localhost', rejectUnauthorized: false },
+        () => socket.write('GET / HTTP/1.0\r\n\r\n'));
+    socket.setEncoding('utf8');
+    socket.on('data', (data) => { text += data; }).on('error', () => done(text)).on('close', () => done(text));
+});
 const tool = (name, args) => runWasm(name, args);
 const toolIn = (name, args, input) => runWasm(name, args, { input });
 const toolFail = (name, args) => {
@@ -66,7 +113,39 @@ try {
     expect(ver.includes('OpenSSL 4'), 'openssl version', ver);
     const dgst = tool('openssl', ['dgst', '-sha256', '/work/data.txt']);
     expect(dgst.includes('748283c4'), 'sha256(crossbind) prefix', dgst);
-    console.log('openssl-standalone-wasi: PASS (' + ver.trim() + ')');
+
+    // req reads a config, and the default path is the one the build had.
+    writeFileSync(join(work, 'req.cnf'), '[req]\ndistinguished_name = dn\n[dn]\n');
+    tool('openssl', [
+        'req', '-config', '/work/req.cnf', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes',
+        '-subj', '/CN=localhost', '-days', '1', '-keyout', '/work/key.pem', '-out', '/work/cert.pem',
+    ]);
+
+    // s_server answers one HTTPS request from Node's TLS client, then exits.
+    const serverPort = await freePort();
+    const server = startNetworked('openssl', [
+        's_server', '-accept', `127.0.0.1:${serverPort}`, '-cert', '/work/cert.pem', '-key', '/work/key.pem',
+        '-www', '-naccept', '1',
+    ]);
+    await outputOf(server, 'ACCEPT').catch((e) => expect(false, 's_server listens', e.message));
+    const page = await httpsGet(serverPort);
+    expect(page.includes('HTTP/1.0 200 ok'), 's_server answers an HTTPS request', page);
+    expect((await server.exited) === 0, 's_server exits after its one connection', server.out);
+
+    // s_client reads what Node's TLS server sends, then exits when it closes.
+    const peer = createTlsServer({
+        key: readFileSync(join(work, 'key.pem')),
+        cert: readFileSync(join(work, 'cert.pem')),
+    }, (socket) => socket.end('crossbind-s_client-ok\n'));
+    await new Promise((ready) => peer.listen(0, '127.0.0.1', ready));
+    const client = startNetworked('openssl', [
+        's_client', '-connect', `127.0.0.1:${peer.address().port}`, '-servername', 'localhost', '-quiet',
+    ]);
+    await client.exited;
+    peer.close();
+    expect(client.out.includes('crossbind-s_client-ok'), 's_client reads over TLS', client.out);
+
+    console.log('openssl-standalone-wasi: PASS (' + ver.trim() + '; s_server and s_client over TLS)');
     } finally {
     rmSync(work, { recursive: true, force: true });
 }

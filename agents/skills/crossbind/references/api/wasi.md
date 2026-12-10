@@ -128,8 +128,8 @@ Every library package has a dedicated wasi platform package —
 siblings — carrying the `wasi-wasm32-st-release` prebuilt: zlib, sqlite3,
 tiff, geotiff, proj, gdal, jpegturbo, zstd, lerc, webp, expat, geos, iconv,
 spatialite, openssl and curl. openssl builds against a custom `wasi-p3`
-Configure target (static, thread-less, `OPENSSL_NO_UNIX_SOCK`); curl is
-HTTP(S)-only over `wasi:sockets`, with TLS from `-wasi` openssl and no CA
+Configure target (static, thread-less, `OPENSSL_NO_UNIX_SOCK`); curl has the
+other platforms' protocols over `wasi:sockets`, with TLS from `-wasi` openssl and no CA
 path baked in (pass `CURLOPT_CAINFO`; the openssl prebuilt ships
 `ssl/certs/cacert.pem`).
 

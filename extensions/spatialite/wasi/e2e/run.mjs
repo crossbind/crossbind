@@ -54,6 +54,9 @@ const archives = [
     join(depDist('@crossbind/extension-iconv-wasi'), 'lib', 'libcharset.a'),
     join(depDist('@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
     join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-tiff-wasi', '@crossbind/extension-jpegturbo-wasi'), 'lib', 'libjpeg.a'),
+    join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-tiff-wasi', '@crossbind/extension-zstd-wasi'), 'lib', 'libzstd.a'),
+    join(depDist('@crossbind/extension-proj-wasi', '@crossbind/extension-tiff-wasi', '@crossbind/extension-lerc-wasi'), 'lib', 'libLerc.a'),
 ];
 
 const work = mkdtempSync(join(tmpdir(), 'crossbind-wasi-e2e-'));

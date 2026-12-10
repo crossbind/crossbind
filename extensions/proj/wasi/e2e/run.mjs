@@ -47,6 +47,9 @@ const archives = [
     join(own, 'lib', 'libproj.a'),
     join(depDist('@crossbind/extension-sqlite3-wasi'), 'lib', 'libsqlite3.a'),
     join(depDist('@crossbind/extension-tiff-wasi'), 'lib', 'libtiff.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-jpegturbo-wasi'), 'lib', 'libjpeg.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-zstd-wasi'), 'lib', 'libzstd.a'),
+    join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-lerc-wasi'), 'lib', 'libLerc.a'),
     join(depDist('@crossbind/extension-tiff-wasi', '@crossbind/extension-zlib-wasi'), 'lib', 'libz.a'),
 ];
 

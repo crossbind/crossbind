@@ -204,9 +204,8 @@ Setup for every platform: [crossbind.dev/extensions/tiff](https://crossbind.dev/
 
 ## What this build includes
 - libtiff 4.7.2 with libtiffxx, the C++ stream API (`TIFFStreamOpen`): static libraries on WebAssembly, iOS, macOS, Linux, Windows and WASI, shared ones (`libtiff.so`, `libtiffxx.so`) on Android.
-- Codecs on WebAssembly, as `TIFFGetConfiguredCODECs` lists them: None, LZW, PackBits, ThunderScan, NeXT, JPEG, Old-style JPEG, CCITT RLE, CCITT RLE/W, CCITT Group 3, CCITT Group 4, Deflate, AdobeDeflate, PixarLog, SGILog, SGILog24, ZSTD and LERC. Android and iOS are built from the same recipe with the same four codec libraries: zlib, libjpeg-turbo, zstd and LERC.
+- Codecs on WebAssembly, as `TIFFGetConfiguredCODECs` lists them: None, LZW, PackBits, ThunderScan, NeXT, JPEG, Old-style JPEG, CCITT RLE, CCITT RLE/W, CCITT Group 3, CCITT Group 4, Deflate, AdobeDeflate, PixarLog, SGILog, SGILog24, ZSTD and LERC. Android, iOS and WASI, the `-standalone-wasi` tools included, are built from the same recipe with the same four codec libraries: zlib, libjpeg-turbo, zstd and LERC.
 - No WebP, LZMA or JBIG: files that use them open and list their tags, but their pixels cannot be decoded.
-- The WASI build links zlib only, so it has None, LZW, PackBits, ThunderScan, NeXT, the CCITT codecs, Deflate, PixarLog and SGILog: no JPEG, ZSTD or LERC. The `-standalone-wasi` tools have the same set.
 - On WASI, a multi-page TIFF written straight to a file with `TIFFOpen` comes out corrupt: with wasi-sdk 34's `wasm32-wasip2` and `-wasip3` libc, a write after `lseek(fd, 0, SEEK_END)` lands at the previous position, and libtiff seeks that way before each page after the first. One-page files are not affected, and neither is a file built in memory with `TIFFClientOpen` and saved in one write, as the [WASI program](https://crossbind.dev/extensions/tiff/#wasi-program) does.
 
 ## Supported platforms

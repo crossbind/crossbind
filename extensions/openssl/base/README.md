@@ -224,7 +224,7 @@ Setup for every platform: [crossbind.dev/extensions/openssl](https://crossbind.d
 - No `openssl.cnf` either: OpenSSL runs on its built-in defaults. Keys and nonces draw on the browser's `crypto.getRandomValues`.
 - The module behind the examples and apps is about 4 MB of WebAssembly. Most of it is libcrypto with its default provider, which any use of EVP brings in; libssl adds about 0.9 MB.
 - OpenSSL 4 changes met on the way: `X509_get_subject_name` returns a `const X509_NAME*`, so build a name with `X509_NAME_new` and set it with `X509_set_subject_name`; and `-text` output now wraps hex dumps at 16 bytes, 24 for signatures, and gives an EC key's size as `256 bit field, 128 bit security level`.
-- The `openssl` command is not in the library packages; `@crossbind/extension-openssl-standalone-wasi` ships it as an `openssl-wasi` command for offline work, without `s_client` and `s_server`.
+- The `openssl` command is not in the library packages; `@crossbind/extension-openssl-standalone-wasi` ships it as an `openssl-wasi` command, `s_client` and `s_server` included.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:

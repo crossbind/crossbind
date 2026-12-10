@@ -114,7 +114,7 @@
     {
       "source": "docs/api/wasi.md",
       "output": "api/wasi.md",
-      "sha256": "547b67b1d68d3b3f159e9d6d44dd2ac5d292960f00e52cf003b95ad9dc629ef0"
+      "sha256": "63b068efd80f2aec93a95a9f97fd5ba2499c7455f183a14d55d90cbd48b46c59"
     },
     {
       "source": "docs/playbooks/integration/README.md",

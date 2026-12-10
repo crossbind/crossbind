@@ -34,7 +34,7 @@ The CA bundle is mounted straight from the `@crossbind/extension-openssl-wasi` d
 
 ## What's inside
 
-`bin/curl` exactly as curl's build produces it: an HTTP/HTTPS-only configuration (`HTTP_ONLY=ON`, threaded resolver and unix sockets off), statically linked against the `-wasi` prebuilts of openssl for TLS. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows covering wasmtime's current mid-connect introspection gap) ride along in every executable link.
+`bin/curl` exactly as curl's build produces it: the protocols of the other platforms (threaded resolver and unix sockets off), statically linked against the `-wasi` prebuilts of openssl for TLS. Single-threaded. crossbind's wasi runtime stubs (the dlopen family, `tmpfile`, plus `getsockname`/`getpeername` shadows covering wasmtime's current mid-connect introspection gap) ride along in every executable link.
 
 The machine-readable tool map ships as `dist/prebuilt/<target>/crossbind-bin.json`.
 

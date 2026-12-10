@@ -4,10 +4,9 @@ export default {
     ...base,
     // openssl's `make -j install` builds the apps objects from two goals at once; split the phases.
     makePhases: [['all'], ['install']],
-    // Apps on: drop no-apps; add no-sock (s_client/s_server need a socket surface wasi lacks).
+    // Apps on: drop no-apps.
     getBuildParams: (target) => [
         ...base.getBuildParams(target).filter((p) => p !== 'no-apps'),
-        'no-sock',
         'no-secure-memory',
         '-DHAVE_FORK=0',
         '-lwasi-emulated-signal', '-lwasi-emulated-mman', '-lwasi-emulated-getpid', '-lwasi-emulated-process-clocks',

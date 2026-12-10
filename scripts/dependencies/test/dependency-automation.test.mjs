@@ -350,16 +350,10 @@ test("openssl's Windows addons link the system libraries its own build lists in 
     }
 });
 
-test('native recipes use portable configure entrypoints and the container WASI SDK fallback', () => {
-    const configuredSdk = process.env.CROSSBIND_WASI_SDK_PATH;
-    try {
-        delete process.env.CROSSBIND_WASI_SDK_PATH;
-        assert.equal(opensslBuild.configureProgram, './Configure');
-        assert.ok(sqliteBuild.getBuildParams({ platform: 'wasi', runtime: 'st' }).includes('--with-wasi-sdk=/opt/wasi-sdk'));
-    } finally {
-        if (configuredSdk === undefined) delete process.env.CROSSBIND_WASI_SDK_PATH;
-        else process.env.CROSSBIND_WASI_SDK_PATH = configuredSdk;
-    }
+test('native recipes use portable configure entrypoints and the generic WASI cross setup', () => {
+    assert.equal(opensslBuild.configureProgram, './Configure');
+    // SQLite's --with-wasi-sdk mode would turn extension loading and thread safety off.
+    assert.deepEqual(sqliteBuild.getBuildParams({ platform: 'wasi', runtime: 'st' }), ['--disable-shared', '--host=x86_64-pc-linux-gnu']);
 });
 
 test('the GDAL iOS cross-build does not discover unused host Python bindings', () => {

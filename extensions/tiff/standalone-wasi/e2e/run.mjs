@@ -64,12 +64,21 @@ try {
     tool('tiffcmp', ['/work/a.tif', '/work/b.tif']);
     const dump = tool('tiffdump', ['/work/b.tif']);
     expect(dump.includes('ImageWidth'), 'tiffdump tags', dump);
+    // The codec libraries every platform links: ZSTD and LERC round-trip losslessly, JPEG encodes and decodes.
+    tool('tiffcp', ['-c', 'none', '/work/a.tif', '/work/plain.tif']);
+    for (const codec of ['zstd', 'lerc', 'jpeg']) {
+        tool('tiffcp', ['-c', codec, '/work/plain.tif', `/work/${codec}.tif`]);
+        const coded = tool('tiffinfo', [`/work/${codec}.tif`]);
+        expect(coded.includes(`Compression Scheme: ${codec.toUpperCase()}`), `tiffcp -c ${codec}`, coded);
+        tool('tiffcp', ['-c', 'none', `/work/${codec}.tif`, `/work/${codec}-back.tif`]);
+        if (codec !== 'jpeg') tool('tiffcmp', ['/work/plain.tif', `/work/${codec}-back.tif`]);
+    }
     // stdin mode needs tmpfile(), which the core stub declines on WASI; file arguments work.
     const faxErr = toolFail('fax2ps', [], '');
     expect(faxErr.includes('Could not obtain temporary file'), 'fax2ps stdin degrades cleanly', faxErr);
     const stub = execFileSync('node', [join(pkgDir, 'bin/tiffinfo-wasi.mjs'), 'a.tif'], { cwd: work, encoding: 'utf8', timeout: 120000 });
     expect(stub.includes('Image Width: 16'), 'tiffinfo-wasi command stub', stub);
-    console.log('tiff-standalone-wasi: PASS (ppm -> tiff, tiffinfo/tiffcp/tiffcmp/tiffdump; fax2ps stdin contract; command stub)');
+    console.log('tiff-standalone-wasi: PASS (ppm -> tiff, tiffinfo/tiffcp/tiffcmp/tiffdump; ZSTD, LERC and JPEG; fax2ps stdin contract; command stub)');
 } finally {
     rmSync(work, { recursive: true, force: true });
 }

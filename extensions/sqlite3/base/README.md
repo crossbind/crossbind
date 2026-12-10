@@ -156,7 +156,7 @@ Setup for every platform: [crossbind.dev/extensions/sqlite3](https://crossbind.d
 - Column metadata (`sqlite3_table_column_metadata`) and `sqlite3_normalized_sql`.
 - From SQLite's core: JSON and JSONB functions, window functions, upsert, `RETURNING`, `VACUUM INTO` and `sqlite3_serialize` / `sqlite3_deserialize`.
 - Not compiled in: the session extension (changesets), geopoly, dbstat and dbpage.
-- The WebAssembly builds are thread-safe (`THREADSAFE=1`), and `load_extension()` answers `not authorized` there. The WASI build is single-threaded (`THREADSAFE=0`) and leaves extension loading out (`OMIT_LOAD_EXTENSION`).
+- The WebAssembly and WASI builds are thread-safe (`THREADSAFE=1`), and `load_extension()` answers `not authorized` there.
 
 ## Supported platforms
 This is the main package; the binaries ship in one package per platform:

@@ -24,7 +24,10 @@
     },
     "dependencies": {
         "@crossbind/extension-tiff": "workspace:^",
-        "@crossbind/extension-zlib-wasi": "workspace:^"
+        "@crossbind/extension-zlib-wasi": "workspace:^",
+        "@crossbind/extension-jpegturbo-wasi": "workspace:^",
+        "@crossbind/extension-zstd-wasi": "workspace:^",
+        "@crossbind/extension-lerc-wasi": "workspace:^"
     },
     "devDependencies": {
         "crossbind": "workspace:^"

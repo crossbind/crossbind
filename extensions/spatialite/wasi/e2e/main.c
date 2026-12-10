@@ -31,8 +31,3 @@ char *dlerror(void) { return (char *)"no dynamic loading on WASI"; }
 void *dlsym(void *h, const char *s) { (void)h; (void)s; return 0; }
 int dlclose(void *h) { (void)h; return -1; }
 int pthread_atfork(void (*a)(void), void (*b)(void), void (*c)(void)) { (void)a; (void)b; (void)c; return 0; }
-
-/* The wasi sqlite3 is built with SQLITE_OMIT_LOAD_EXTENSION (no dlopen);
- * spatialite references the toggle unconditionally - satisfy it, loading
- * itself can never happen at runtime. */
-int sqlite3_enable_load_extension(sqlite3 *db, int onoff) { (void)db; (void)onoff; return 0; }

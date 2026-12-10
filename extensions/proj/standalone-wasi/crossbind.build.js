@@ -8,8 +8,9 @@ export default {
         ...base.getBuildParams(target, depPaths).filter((p) => p !== '-DBUILD_APPS=OFF'),
         '-DBUILD_APPS=ON',
         '-DBUILD_PROJSYNC=OFF',
-        // Static libtiff carries no dep metadata: append zlib at the end of C++ links.
-        ...(depPaths.z ? [`-DCMAKE_CXX_STANDARD_LIBRARIES=${depPaths.z.lib}`] : []),
+        // Static libtiff carries no dep metadata (it needs zlib, libjpeg, libzstd and libLerc): append every dependency
+        // archive at the end of C++ links.
+        `-DCMAKE_CXX_STANDARD_LIBRARIES=${Object.values(depPaths).map((dep) => dep.lib).join(' ')}`,
     ],
     bin: {
         // optargpm.h defines its helpers in each app object; identical copies are safe to fold.

@@ -1,5 +1,7 @@
 const platformBuild = {
     'wasm': ['--disable-shared', '--host=wasm32-unknown-emscripten'],
+    // Fake a known host to force cross mode; the wasi CC decides the real target.
+    'wasi': ['--disable-shared', '--host=x86_64-pc-linux-gnu'],
 
     'android-arm64-v8a': ['--disable-static', '--host=aarch64-linux-android', '--disable-rpath'],
     'android-x86_64': ['--disable-static', '--host=x86_64-linux-android', '--disable-rpath'],
@@ -31,6 +33,16 @@ const noShellReplaceList = [
     },
 ];
 
+// sqlite3.h leaves extension loading out of every __wasi__ build, and sqlite3ext.h's SQLITE_EXTENSION_INIT2 is
+// then a no-op, so a statically linked extension (GDAL's SQLite dialect) never gets its API. Keep it, as on wasm.
+export const wasiLoadExtensionReplaceList = [
+    {
+        regex: '#  define SQLITE_OMIT_LOAD_EXTENSION\\n',
+        replacement: '',
+        paths: ['sqlite3.h', 'sqlite3.c'],
+    },
+];
+
 export default {
     sha256: '926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e', // sqlite-autoconf-3540100.tar.gz
     // SQLite hosts each release under its release-year directory; bump RELEASE_YEAR together with
@@ -42,14 +54,12 @@ export default {
         return `https://www.sqlite.org/${RELEASE_YEAR}/sqlite-autoconf-${VERSION}.tar.gz`;
     },
     buildType: 'configure',
-    sourceReplaceList: () => noShellReplaceList,
+    sourceReplaceList: (target) => [
+        ...noShellReplaceList,
+        ...(target.platform === 'wasi' ? wasiLoadExtensionReplaceList : []),
+    ],
     getBuildParams: (target) => [
-        // sqlite's autosetup has first-class wasi support: --with-wasi-sdk
-        // wires the cross toolchain AND skips the shell binary (which needs
-        // getrusage/signal beyond the emulation set).
-        ...(target.platform === 'wasi'
-            ? ['--disable-shared', `--with-wasi-sdk=${process.env.CROSSBIND_WASI_SDK_PATH || '/opt/wasi-sdk'}`]
-            : (platformBuild[target.platform] || platformBuild[`${target.platform}-${target.arch}`] || [])),
+        ...(platformBuild[target.platform] || platformBuild[`${target.platform}-${target.arch}`] || []),
         ...(target.runtime === 'mt' ? ['--enable-threadsafe'] : []),
     ],
     // configure takes CFLAGS as given and adds no -O of its own: a release archive built without one ran

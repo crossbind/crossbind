@@ -1,16 +1,13 @@
-import base from '@crossbind/extension-sqlite3/build.mjs';
+import base, { wasiLoadExtensionReplaceList } from '@crossbind/extension-sqlite3/build.mjs';
 
 export default {
     ...base,
-    // Bin package: keep the shell - drop the family gate pin and avoid --with-wasi-sdk
-    // (that mode force-disables the CLI); the generic cross setup builds it instead.
-    sourceReplaceList: () => [],
-    getBuildParams: (target) => (target.platform === 'wasi'
-        ? ['--disable-shared', '--host=x86_64-pc-linux-gnu']
-        : base.getBuildParams(target)),
-    // The shell needs signal/getpid/clock beyond the core: link the wasi emulation libs.
+    // Bin package: keep the shell - drop the family gate pin.
+    sourceReplaceList: (target) => (target.platform === 'wasi' ? wasiLoadExtensionReplaceList : []),
+    // The shell needs signal/getpid/clock beyond the core, and dlopen for .load: its link takes LDFLAGS but not
+    // the LIBS that carry crossbind's runtime stubs, so link the wasi emulation libs and wasi-libc's libdl.
     getExtraLibs: (target) => (target.platform === 'wasi'
-        ? ['-lwasi-emulated-signal', '-lwasi-emulated-getpid', '-lwasi-emulated-process-clocks']
+        ? ['-lwasi-emulated-signal', '-lwasi-emulated-getpid', '-lwasi-emulated-process-clocks', '-ldl']
         : (base.getExtraLibs ? base.getExtraLibs(target) : [])),
     bin: { tools: { sqlite3: { kind: 'binary', publish: true } } },
 };

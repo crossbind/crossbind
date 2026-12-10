@@ -3639,27 +3639,51 @@ importers:
       '@crossbind/extension-curl-wasi':
         specifier: workspace:^
         version: link:../../curl/wasi
+      '@crossbind/extension-expat-wasi':
+        specifier: workspace:^
+        version: link:../../expat/wasi
       '@crossbind/extension-gdal':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-geos-wasi':
+        specifier: workspace:^
+        version: link:../../geos/wasi
       '@crossbind/extension-geotiff-wasi':
         specifier: workspace:^
         version: link:../../geotiff/wasi
+      '@crossbind/extension-iconv-wasi':
+        specifier: workspace:^
+        version: link:../../iconv/wasi
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
+      '@crossbind/extension-lerc-wasi':
+        specifier: workspace:^
+        version: link:../../lerc/wasi
       '@crossbind/extension-openssl-wasi':
         specifier: workspace:^
         version: link:../../openssl/wasi
       '@crossbind/extension-proj-wasi':
         specifier: workspace:^
         version: link:../../proj/wasi
+      '@crossbind/extension-spatialite-wasi':
+        specifier: workspace:^
+        version: link:../../spatialite/wasi
       '@crossbind/extension-sqlite3-wasi':
         specifier: workspace:^
         version: link:../../sqlite3/wasi
       '@crossbind/extension-tiff-wasi':
         specifier: workspace:^
         version: link:../../tiff/wasi
+      '@crossbind/extension-webp-wasi':
+        specifier: workspace:^
+        version: link:../../webp/wasi
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
+      '@crossbind/extension-zstd-wasi':
+        specifier: workspace:^
+        version: link:../../zstd/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
@@ -3669,24 +3693,48 @@ importers:
       '@crossbind/extension-curl-wasi':
         specifier: workspace:^
         version: link:../../curl/wasi
+      '@crossbind/extension-expat-wasi':
+        specifier: workspace:^
+        version: link:../../expat/wasi
       '@crossbind/extension-gdal':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-geos-wasi':
+        specifier: workspace:^
+        version: link:../../geos/wasi
       '@crossbind/extension-geotiff-wasi':
         specifier: workspace:^
         version: link:../../geotiff/wasi
+      '@crossbind/extension-iconv-wasi':
+        specifier: workspace:^
+        version: link:../../iconv/wasi
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
+      '@crossbind/extension-lerc-wasi':
+        specifier: workspace:^
+        version: link:../../lerc/wasi
       '@crossbind/extension-proj-wasi':
         specifier: workspace:^
         version: link:../../proj/wasi
+      '@crossbind/extension-spatialite-wasi':
+        specifier: workspace:^
+        version: link:../../spatialite/wasi
       '@crossbind/extension-sqlite3-wasi':
         specifier: workspace:^
         version: link:../../sqlite3/wasi
       '@crossbind/extension-tiff-wasi':
         specifier: workspace:^
         version: link:../../tiff/wasi
+      '@crossbind/extension-webp-wasi':
+        specifier: workspace:^
+        version: link:../../webp/wasi
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
+      '@crossbind/extension-zstd-wasi':
+        specifier: workspace:^
+        version: link:../../zstd/wasi
     devDependencies:
       crossbind:
         specifier: workspace:^
@@ -4398,6 +4446,9 @@ importers:
       '@crossbind/extension-geotiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
       '@crossbind/extension-proj-wasi':
         specifier: workspace:^
         version: link:../../proj/wasi
@@ -4416,6 +4467,9 @@ importers:
       '@crossbind/extension-geotiff':
         specifier: workspace:^
         version: link:../base
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
       '@crossbind/extension-proj-wasi':
         specifier: workspace:^
         version: link:../../proj/wasi
@@ -7093,24 +7147,42 @@ importers:
 
   extensions/tiff/standalone-wasi:
     dependencies:
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
+      '@crossbind/extension-lerc-wasi':
+        specifier: workspace:^
+        version: link:../../lerc/wasi
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
+      '@crossbind/extension-zstd-wasi':
+        specifier: workspace:^
+        version: link:../../zstd/wasi
       crossbind:
         specifier: workspace:^
         version: link:../../../core/crossbind
 
   extensions/tiff/wasi:
     dependencies:
+      '@crossbind/extension-jpegturbo-wasi':
+        specifier: workspace:^
+        version: link:../../jpegturbo/wasi
+      '@crossbind/extension-lerc-wasi':
+        specifier: workspace:^
+        version: link:../../lerc/wasi
       '@crossbind/extension-tiff':
         specifier: workspace:^
         version: link:../base
       '@crossbind/extension-zlib-wasi':
         specifier: workspace:^
         version: link:../../zlib/wasi
+      '@crossbind/extension-zstd-wasi':
+        specifier: workspace:^
+        version: link:../../zstd/wasi
     devDependencies:
       crossbind:
         specifier: workspace:^

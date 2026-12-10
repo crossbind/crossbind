@@ -15,12 +15,11 @@ const platformBuild = {
         '-DBUILD_SHARED_LIBS=OFF', '-DBUILD_STATIC_LIBS=ON',
         '-DCURL_USE_SCHANNEL=OFF', '-DCURL_USE_OPENSSL=ON', '-DCURL_DISABLE_LDAP=ON',
     ],
-    // wasi: HTTP(S)-only over wasi:sockets; no threads/socketpair/UNIX sockets; CA via CURLOPT_CAINFO.
+    // wasi: no threads for the threaded resolver, and no UNIX sockets (wasi-libc's sockaddr_un has no sun_path);
+    // CA via CURLOPT_CAINFO.
     'wasi': [
         '-DBUILD_SHARED_LIBS=OFF', '-DBUILD_STATIC_LIBS=ON',
-        '-DHTTP_ONLY=ON',
         '-DENABLE_THREADED_RESOLVER=OFF',
-        '-DCURL_DISABLE_SOCKETPAIR=ON',
         '-DENABLE_UNIX_SOCKETS=OFF',
         '-DCURL_CA_BUNDLE=none', '-DCURL_CA_PATH=none',
     ],
