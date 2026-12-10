@@ -15,8 +15,8 @@ export default {
     '`shell.openExternal` on macOS, Linux, Windows and iOS; the others on the desktop alone.':
         '`shell.openExternal` unter macOS, Linux, Windows und iOS; die übrigen nur auf dem Desktop.',
     'Replace or leave out': 'Ersetzen oder weglassen',
-    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Sie hat die Rolle `shell`. Eine Erweiterung mit `replaces: 'shell'` übernimmt sie; `without: ['shell']` in `crossbind.config.js` lässt sie weg. [Der Leitfaden](/guide/extensions/#replace) zeigt, wie, und [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), was ein Ersatz beantwortet.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) has each function.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#the-apps-functions) enthält jede Funktion.',
+    "It holds the role `shell`. An extension with `replaces: 'shell'` takes it; `without: ['shell']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Sie hat die Rolle `shell`. Eine Erweiterung mit `replaces: 'shell'` übernimmt sie; `without: ['shell']` in `crossbind.config.js` lässt sie weg. [Der Leitfaden](/guide/using-extensions/#replace) zeigt, wie, und [die Referenz](/reference/extension-api/host/#the-host-s-own-extensions), was ein Ersatz beantwortet.",
+    '[The reference](/reference/js/app/#the-app-s-functions) has each function.':
+        '[Die Referenz](/reference/js/app/#the-app-s-functions) enthält jede Funktion.',
 };

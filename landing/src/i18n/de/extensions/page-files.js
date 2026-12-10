@@ -14,8 +14,8 @@ export default {
     'macOS and Android; the other webviews show their own picker.':
         'macOS und Android; die anderen Webviews zeigen ihre eigene Auswahl.',
     'Replace or leave out': 'Ersetzen oder weglassen',
-    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `without: ['page-files']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Sie hat die Rolle `page-files`. Eine Erweiterung mit `replaces: 'page-files'` übernimmt sie; `without: ['page-files']` in `crossbind.config.js` lässt sie weg. [Der Leitfaden](/guide/extensions/#replace) zeigt, wie, und [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), was ein Ersatz beantwortet.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) enthält die Hooks, die ein Ersatz beantwortet.',
+    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `without: ['page-files']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Sie hat die Rolle `page-files`. Eine Erweiterung mit `replaces: 'page-files'` übernimmt sie; `without: ['page-files']` in `crossbind.config.js` lässt sie weg. [Der Leitfaden](/guide/using-extensions/#replace) zeigt, wie, und [die Referenz](/reference/extension-api/host/#the-host-s-own-extensions), was ein Ersatz beantwortet.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Die Referenz](/reference/extension-api/page/#the-page-s-requests) enthält die Hooks, die ein Ersatz beantwortet.',
 };

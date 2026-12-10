@@ -12,6 +12,6 @@ export default {
         'Ein Upload baut die Android-App mit dem nächsten versionCode, den Google Play annimmt, und gibt ihr Bundle an die Testgruppe eines Test-Tracks weiter: `internal`, sofern `--track` keinen anderen nennt. `crossbind app upload -p android` ohne Store-Namen nutzt sie. Eine Freigabe gibt die neueste Version der Test-Tracks ohne Build in der Produktion frei, und `--rollout` gibt sie zuerst einem Prozentsatz der Nutzer. Der Store-Eintrag in `store/google-play` mit seinen Texten, Bildern und Einstellungen geht mit einer Freigabe mit oder allein mit `crossbind app store google-play --send`; ein Upload sendet die Versionshinweise.',
     Platforms: 'Plattformen',
     'An Android app.': 'Eine Android-App.',
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) has what it needs before the build, and how it asks for what is missing.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#google-play) enthält, was sie vor dem Build braucht und wie sie nach Fehlendem fragt.',
+    '[The guide](/guide/google-play/) has what it needs before the build, and how it asks for what is missing.':
+        '[Der Leitfaden](/guide/google-play/) enthält, was sie vor dem Build braucht und wie sie nach Fehlendem fragt.',
 };

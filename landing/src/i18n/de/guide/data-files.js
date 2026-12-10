@@ -1,4 +1,4 @@
-// The guide's "Data files" page (src/guide/pages/assets.js) in German, keyed by its English.
+// The guide's "Data files" page (src/guide/pages/data-files.js) in German, keyed by its English.
 export default {
     'Data files': 'Datendateien',
     'Ship the data files a native library needs, and point it at them on every platform.':
@@ -6,8 +6,8 @@ export default {
     'Many C++ libraries need data files: PROJ its coordinate database, GDAL its format tables, OpenSSL a CA bundle. Declare them once in `targetSpecs`, and they are copied to the right place on every platform, with matching environment variables.':
         'Viele C++-Bibliotheken brauchen Datendateien: PROJ seine Koordinatendatenbank, GDAL seine Formattabellen, OpenSSL ein CA-Bundle. Deklariere sie einmal in `targetSpecs`, und sie werden auf jeder Plattform an den richtigen Ort kopiert, mit passenden Umgebungsvariablen.',
     'The shape': 'Der Aufbau',
-    'In a `targetSpecs` entry ([how entries match](/guide/configuration/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
-        'In einem `targetSpecs`-Eintrag ([wie Einträge passen](/guide/configuration/#target-specs)) kopiert `specs.data` Dateien, und `specs.env` setzt Umgebungsvariablen im laufenden Modul:',
+    'In a `targetSpecs` entry ([how entries match](/reference/config/crossbind-config/#target-specs)), `specs.data` copies files and `specs.env` sets environment variables in the running module:':
+        'In einem `targetSpecs`-Eintrag ([wie Einträge passen](/reference/config/crossbind-config/#target-specs)) kopiert `specs.data` Dateien, und `specs.env` setzt Umgebungsvariablen im laufenden Modul:',
     'How data paths resolve': 'Wie Datenpfade aufgelöst werden',
     'In `data`, the **key** is where the files are in the build (`share/proj`), and the **value** is where they land on the target platform.':
         'In `data` ist der **Schlüssel** der Ort der Dateien im Build (`share/proj`) und der **Wert** der Ort, an dem sie auf der Zielplattform landen.',
@@ -20,8 +20,8 @@ export default {
     'Environment variables': 'Umgebungsvariablen',
     '`specs.env` values reach the running module, with `_CROSSBIND_DATA_PATH_` replaced by the data folder. A value can also be a function of `(state, target)` that returns a string, for a path known only at build time.':
         'Die Werte von `specs.env` erreichen das laufende Modul, wobei `_CROSSBIND_DATA_PATH_` durch den Datenordner ersetzt wird. Ein Wert kann auch eine Funktion von `(state, target)` sein, die einen String zurückgibt, für einen Pfad, der erst beim Build bekannt ist.',
-    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/guide/runtime-api/#logging)).':
-        '`initNative()` nimmt ebenfalls `env` an, für Werte, die beim Build nicht bekannt sind ([Runtime-API](/guide/runtime-api/#logging)).',
+    '`initNative()` takes `env` as well, for values not known at build time ([Runtime API](/reference/js/init-native/#logging)).':
+        '`initNative()` nimmt ebenfalls `env` an, für Werte, die beim Build nicht bekannt sind ([Runtime-API](/reference/js/init-native/#logging)).',
     'Assets that come with a package': 'Dateien, die ein Paket mitbringt',
     "A prebuilt package declares its own data, so installing `@crossbind/extension-proj` brings the coordinate database and its `PROJ_LIB` setting along. Write `targetSpecs` only for data of your own, or to change where a dependency's data goes.":
         'Ein vorkompiliertes Paket deklariert seine eigenen Daten, daher bringt die Installation von `@crossbind/extension-proj` die Koordinatendatenbank und ihre Einstellung `PROJ_LIB` mit. Schreibe `targetSpecs` nur für eigene Daten oder um zu ändern, wohin die Daten einer Abhängigkeit kommen.',
@@ -41,6 +41,6 @@ export default {
         'Umgebungsvariablen für den Build und das laufende Modul',
     'data files to ship, as described above': 'auszuliefernde Datendateien, wie oben beschrieben',
     'drop a specific `.a` from the link line': 'eine bestimmte `.a`-Datei aus der Linker-Zeile entfernen',
-    'More in [Configuration](/guide/configuration/#target-specs).':
-        'Mehr unter [Konfiguration](/guide/configuration/#target-specs).',
+    'More in [Configuration](/reference/config/crossbind-config/#target-specs).':
+        'Mehr unter [Konfiguration](/reference/config/crossbind-config/#target-specs).',
 };

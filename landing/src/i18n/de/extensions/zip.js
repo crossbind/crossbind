@@ -13,8 +13,8 @@ export default {
     Platforms: 'Plattformen',
     'Windows, x64 and arm64.': 'Windows, x64 und arm64.',
     'Replace or leave out': 'Ersetzen oder weglassen',
-    "An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Eine Erweiterung namens `zip` mit einem Installer nimmt ihren Platz ein, und `without: ['zip']` in `crossbind.config.js` lässt sie weg. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) sagt, was ein Installer liefert.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) enthält jeden Installer, und `app({ installers })` nennt die, die ein Build ausführt, etwa `['dmg']`.",
+    "An extension named `zip` with an installer takes its place, and `without: ['zip']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Eine Erweiterung namens `zip` mit einem Installer nimmt ihren Platz ein, und `without: ['zip']` in `crossbind.config.js` lässt sie weg. [Die Referenz](/reference/extension-api/publishers/#installers) sagt, was ein Installer liefert.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[Die Referenz](/reference/app/installers/#installers) enthält jeden Installer, und `app({ installers })` nennt die, die ein Build ausführt, etwa `['dmg']`.",
 };

@@ -1,6 +1,6 @@
-// The guide's "Runtime API" page (src/guide/pages/runtime-api.js) in German, keyed by its English.
+// The reference's "Runtime API" page (src/reference/pages/js/init-native.js) in German, keyed by its English.
 export default {
-    'Runtime API': 'Runtime-API',
+    'initNative()': 'initNative()',
     'initNative(opts) in full: where it comes from, every option it takes, and the module it resolves to.':
         'initNative(opts) vollständig: woher es kommt, jede Option, die es annimmt, und das Modul, zu dem es aufgelöst wird.',
     "`initNative()` starts the native runtime and resolves to the module. Every generated module exports it, and one call serves every native import of the app. Its options are runtime choices: `crossbind.config.js` does not reach it, apart from the build's `env`.":
@@ -15,6 +15,8 @@ export default {
         'Mit einem Bundler-Plugin importierst du es aus einer beliebigen Header-Datei, `.rs`-Datei, einem `cargo:`-Crate oder einer `conan:`-Header-Datei, die du bereits importierst: Alle exportieren dieselbe Funktion. Der erste Aufruf startet die Laufzeit und macht jedes importierte Modul verfügbar. Spätere Aufrufe werden zum selben Modul aufgelöst und ignorieren ihre Optionen.',
     'Without a bundler, import the built loader from the output folder (`paths.output`, `dist` here) and call its default export. Node.js and edge builds also write an ES module per runtime that exports `initNative` and every bound name: `node/wasm.mjs`, `node/napi.mjs` and `edge/wasm.mjs`. On a plain page, a `<script>` tag with the browser loader defines a global `initNative`.':
         'Ohne Bundler importierst du den gebauten Loader aus dem Ausgabeordner (`paths.output`, hier `dist`) und rufst seinen Standardexport auf. Builds für Node.js und Edge-Laufzeitumgebungen schreiben außerdem je Laufzeit ein ES-Modul, das `initNative` und jeden verfügbaren Namen exportiert: `node/wasm.mjs`, `node/napi.mjs` und `edge/wasm.mjs`. Auf einer einfachen Seite definiert ein `<script>`-Tag mit dem Browser-Loader ein globales `initNative`.',
+    'A package publishes them under paths of its own, and a standalone package as its root:':
+        'Ein Paket veröffentlicht sie unter eigenen Pfaden und ein Standalone-Paket als seine Wurzel:',
     Options: 'Optionen',
     'The wasm runtimes (browser, Node.js and edge) take the same options with different defaults. A runtime ignores an option it has no use for.':
         'Die wasm-Laufzeitumgebungen (Browser, Node.js und Edge) nehmen dieselben Optionen mit unterschiedlichen Standardwerten an. Eine Laufzeitumgebung ignoriert eine Option, mit der sie nichts anfangen kann.',
@@ -24,8 +26,8 @@ export default {
     'Browser, worker mode: the script the worker starts from.':
         'Browser, Worker-Modus: das Skript, mit dem der Worker startet.',
     'the loader script': 'das Loader-Skript',
-    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/filesystem/).':
-        'Browser: bindet das Origin Private File System unter `/opfs` ein, nur im Worker. Siehe [Dateien](/guide/filesystem/).',
+    'Browser: mounts the Origin Private File System at `/opfs`, inside the worker only. See [Files](/guide/files/). It works in Chrome 86, Firefox 111 and Safari 15.2 and later.':
+        'Browser: bindet das Origin Private File System unter `/opfs` ein, nur innerhalb des Workers. Siehe [Dateien](/guide/files/). Es funktioniert ab Chrome 86, Firefox 111 und Safari 15.2.',
     '`true` in an `mt` browser build, `false` in an `st` one':
         '`true` in einem `mt`-Browser-Build, `false` in einem `st`-Build',
     "Environment variables of the native process, merged over the build's. `_CROSSBIND_DATA_PATH_` in a value becomes the data folder.":
@@ -43,8 +45,8 @@ export default {
         'Wo der Loader seine `.wasm`-, Daten- und Worker-Dateien findet: eine URL, ein Pfad ab dem Stamm oder ein Pfad relativ zur Seite.',
     "the bundler's base; `/` on a plain page; the loader's folder in Node.js":
         'die Basis des Bundlers; `/` auf einer einfachen Seite; der Ordner des Loaders in Node.js',
-    'File names under `path`. A bundler plugin sets them itself and ignores yours.':
-        'Dateinamen unter `path`. Ein Bundler-Plugin setzt sie selbst und ignoriert deine.',
+    'File names under `path`. A bundler plugin sets them itself and ignores yours. A full address, `https:` or `blob:`, or a root path is used as it is, so a file can come from another host or from `URL.createObjectURL()`.':
+        'Dateinamen unter `path`. Ein Bundler-Plugin setzt sie selbst und ignoriert deine. Eine vollständige Adresse, `https:` oder `blob:`, oder ein Wurzelpfad wird unverändert verwendet, sodass eine Datei von einem anderen Host oder aus `URL.createObjectURL()` kommen kann.',
     "the build's file names": 'die Dateinamen des Builds',
     'Function options do not cross into a worker': 'Funktionsoptionen gelangen nicht in einen Worker',
     'With `useWorker: true`, `logHandler`, `errorHandler`, `onRuntimeInitialized` and `getWasmFunction` are ignored: a function cannot be sent to a worker, so the worker logs with the default prefixes. Pass `useWorker: false` when you need them.':
@@ -58,27 +60,13 @@ export default {
     'The data folder. It cannot change once the addon has started.':
         'Der Datenordner. Er kann sich nicht mehr ändern, sobald das Add-on gestartet ist.',
     '`data/` next to the loader': '`data/` neben dem Loader',
+    'It has no Emscripten runtime: no worker, virtual file system or log redirection. Its module holds the bound classes and functions, with `toArray` and `toVector`.':
+        'Es hat keine Emscripten-Laufzeit: keinen Worker, kein virtuelles Dateisystem und keine Umleitung von Logs. Sein Modul enthält die in JavaScript verfügbaren Klassen und Funktionen, mit `toArray` und `toVector`.',
     "On React Native, `initNative()` takes no options; the build's `env` applies.":
         'In React Native nimmt `initNative()` keine Optionen an; es gilt das `env` des Builds.',
     'The module': 'Das Modul',
-    'The promise resolves to the module: the bound classes, functions, enums and constants (the same values the named imports get), plus these helpers:':
-        'Das Promise wird zum Modul aufgelöst: die verfügbaren Klassen, Funktionen, Enums und Konstanten (dieselben Werte, die die benannten Importe bekommen) sowie diese Hilfsfunktionen:',
-    'Returns a bound `std::vector` as an array. Every runtime.':
-        'Gibt einen verfügbaren `std::vector` als Array zurück. Jede Laufzeitumgebung.',
-    'Returns an array as a bound vector; takes the class or its name. Every runtime.':
-        'Gibt ein Array als verfügbaren Vektor zurück; nimmt die Klasse oder ihren Namen an. Jede Laufzeitumgebung.',
-    'The Emscripten virtual filesystem, in memory on the edge. Wasm builds only: browser, Node.js and edge.':
-        'Das virtuelle Dateisystem von Emscripten, in Edge-Laufzeitumgebungen im Arbeitsspeicher. Nur wasm-Builds: Browser, Node.js und Edge.',
-    'A file as a `Uint8Array`; a recursive `[{ path, size }]` listing. Browser and Node.js wasm builds.':
-        'Eine Datei als `Uint8Array`; eine rekursive Auflistung als `[{ path, size }]`. wasm-Builds für Browser und Node.js.',
-    'OPFS and in-memory mounts, and files the user picked; see [Files](/guide/filesystem/). Browser only.':
-        'Einbindungen von OPFS und im Arbeitsspeicher sowie Dateien, die jemand ausgewählt hat; siehe [Dateien](/guide/filesystem/). Nur Browser.',
-    'Where C++ takes a `std::vector`, a plain array converts on every call in worker mode. Elsewhere it converts only for functions and constructors, so pass `toVector(...)` to a method.':
-        'Wo C++ einen `std::vector` annimmt, wird ein einfaches Array im Worker-Modus bei jedem Aufruf konvertiert. Sonst wird es nur für Funktionen und Konstruktoren konvertiert, daher übergib einer Methode `toVector(...)`.',
-    'A module that binds a pointer also exports the pointer helpers (`cstring`, `allocBuffer`, `readBuffer` and the rest); see [C++](/guide/bindings/#pointers). Every header module also exports `AllSymbols`, the started module itself; importing it binds every function of that header.':
-        'Ein Modul, das einen Zeiger verfügbar macht, exportiert auch die Hilfsfunktionen für Zeiger (`cstring`, `allocBuffer`, `readBuffer` und den Rest); siehe [C++](/guide/bindings/#pointers). Jedes Modul einer Header-Datei exportiert außerdem `AllSymbols`, das gestartete Modul selbst; sein Import macht jede Funktion dieser Header-Datei verfügbar.',
-    'A C++ exception thrown by a call reaches JavaScript as an `Error`; see [Exceptions](/guide/bindings/#exceptions).':
-        'Eine C++-Ausnahme, die ein Aufruf wirft, erreicht JavaScript als `Error`; siehe [Ausnahmen](/guide/bindings/#exceptions).',
+    'The promise resolves to the module: the bound classes, functions, enums and constants, the same values the named imports get, with the helpers of [Module](/reference/js/module/).':
+        'Das Promise wird zum Modul aufgelöst: die in JavaScript verfügbaren Klassen, Funktionen, Enums und Konstanten, dieselben Werte, die die benannten Importe erhalten, mit den Hilfsfunktionen aus [Modul](/reference/js/module/).',
     'Worker mode': 'Worker-Modus',
     'In a browser the module runs in a Web Worker unless you pass `useWorker: false`. Every call, every `new` and every value you read, constants and fields included, then returns a promise:':
         'Im Browser läuft das Modul in einem Web Worker, sofern du nicht `useWorker: false` übergibst. Jeder Aufruf, jedes `new` und jeder Wert, den du liest, Konstanten und Felder eingeschlossen, gibt dann ein Promise zurück:',
@@ -105,38 +93,37 @@ export default {
         'funktioniert, solange `fs.opfs` eingeschaltet ist und der Browser OPFS unterstützt',
     "Set `dts: 'promise'` in `crossbind.config.js` so the generated types return promises too.":
         "Setze `dts: 'promise'` in `crossbind.config.js`, damit auch die generierten Typen Promises zurückgeben.",
-    '`initNative.terminate()` stops the worker, and the calls it has not answered reject with an `AbortError`: that is how a page stops a call that is still running. The next `initNative()` starts a fresh one.':
-        '`initNative.terminate()` stoppt den Worker, und die Aufrufe, die er noch nicht beantwortet hat, werden mit einem `AbortError` abgelehnt: So stoppt eine Seite einen Aufruf, der noch läuft. Das nächste `initNative()` startet einen neuen.',
+    'Stopping the module': 'Das Modul stoppen',
+    'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
+        'In wasm-Builds für Browser und Node.js verwirft `initNative.terminate()` das Modul (und stoppt im Worker-Modus den Worker), sodass das nächste `initNative()` ein neues startet. Ein Node-API-Add-on lässt sich nicht entladen: Der nächste Aufruf wird zum selben Modul aufgelöst, mit unverändertem nativem Zustand.',
+    'In worker mode it stops the worker. Every call the worker has not answered rejects with an `AbortError`, and so does an `initNative()` that is still starting; a call made later on the old module, or on an object it handed out, rejects the same way. That is how a page stops a call that is still running. Nothing of the old worker carries over: open the data again.':
+        'Im Worker-Modus stoppt es den Worker. Jeder Aufruf, den der Worker nicht beantwortet hat, wird mit einem `AbortError` abgelehnt, ebenso ein `initNative()`, das noch startet; ein späterer Aufruf am alten Modul oder an einem Objekt, das es herausgegeben hat, wird auf dieselbe Weise abgelehnt. So stoppt eine Seite einen Aufruf, der noch läuft. Nichts vom alten Worker wird übernommen: Öffne die Daten erneut.',
+    "The browser decides when the worker's code stops. Chromium lets the call the worker is in run for about two seconds more, so a shorter job still finishes and writes its output, although its call has rejected. What the stopped call wrote stays in the file system, a half-written output included: remove it before the job runs again.":
+        'Der Browser entscheidet, wann der Code des Workers stoppt. Chromium lässt den Aufruf, in dem sich der Worker befindet, noch etwa zwei Sekunden weiterlaufen, sodass ein kürzerer Job trotzdem fertig wird und seine Ausgabe schreibt, obwohl sein Aufruf abgelehnt wurde. Was der gestoppte Aufruf geschrieben hat, bleibt im Dateisystem, eine halb geschriebene Ausgabe eingeschlossen: Entferne sie, bevor der Job erneut läuft.',
+    'Without a worker there is nothing to stop: a call holds the thread it was made on until it returns, on the page thread and in a Node-API addon alike.':
+        'Ohne Worker gibt es nichts zu stoppen: Ein Aufruf belegt den Thread, in dem er gemacht wurde, bis er zurückkehrt, im Thread der Seite wie in einem Node-API-Add-on.',
     'Logging and environment': 'Protokollierung und Umgebung',
     'By default, stdout lines go to `console.debug` and stderr lines to `console.error`, prefixed `wasm stdout:` and `wasm stderr:`. To send them to your own logger, keep the module on the page thread:':
         'Standardmäßig gehen Zeilen aus stdout an `console.debug` und Zeilen aus stderr an `console.error`, mit den Präfixen `wasm stdout:` und `wasm stderr:`. Um sie an deinen eigenen Logger zu senden, behalte das Modul im Thread der Seite:',
-    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/assets/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
-        'Werte von `env` zur Laufzeit sind Strings, die über das `env` gelegt werden, das der Build in `targetSpecs` deklariert ([Datendateien](/guide/assets/#env)). `_CROSSBIND_DATA_PATH_` in einem Wert wird zum Datenordner: `/crossbind` im Browser und in Edge-Laufzeitumgebungen, `data/` neben dem Loader in Node.js.',
+    'Runtime `env` values are strings, merged over the `env` the build declares in `targetSpecs` ([Data files](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in a value becomes the data folder: `/crossbind` in the browser and on the edge, `data/` next to the loader in Node.js.':
+        'Werte von `env` zur Laufzeit sind Strings, die über das `env` gelegt werden, das der Build in `targetSpecs` deklariert ([Datendateien](/guide/data-files/#env)). `_CROSSBIND_DATA_PATH_` in einem Wert wird zum Datenordner: `/crossbind` im Browser und in Edge-Laufzeitumgebungen, `data/` neben dem Loader in Node.js.',
     'Object lifetime': 'Lebensdauer von Objekten',
-    'A C++ object is freed when the garbage collector reclaims its handle, at a time you do not control. That holds in the browser, in Node.js and in React Native 0.88 and later. `.delete()` frees it at once: call it when an object holds a file, a socket or a lot of memory, and on objects made in a loop. On React Native before 0.88, `.delete()` is the only way.':
-        'Ein C++-Objekt wird freigegeben, wenn der Garbage Collector sein Handle einsammelt, zu einem Zeitpunkt, den du nicht steuerst. Das gilt im Browser, in Node.js und in React Native ab 0.88. `.delete()` gibt es sofort frei: Rufe es auf, wenn ein Objekt eine Datei, einen Socket oder viel Speicher hält, und bei Objekten, die in einer Schleife entstehen. In React Native vor 0.88 ist `.delete()` der einzige Weg.',
-    "An object or memory a library returns through a raw pointer stays the library's: free it with the library's own function.":
-        'Ein Objekt oder Speicher, den eine Bibliothek über einen rohen Zeiger zurückgibt, gehört weiter der Bibliothek: Gib ihn mit der eigenen Funktion der Bibliothek frei.',
-    'In browser and Node.js wasm builds, `initNative.terminate()` drops the module (and stops the worker in worker mode), so the next `initNative()` starts a new one. A Node-API addon cannot be unloaded: the next call resolves the same module, its native state intact.':
-        'In wasm-Builds für Browser und Node.js verwirft `initNative.terminate()` das Modul (und stoppt im Worker-Modus den Worker), sodass das nächste `initNative()` ein neues startet. Ein Node-API-Add-on lässt sich nicht entladen: Der nächste Aufruf wird zum selben Modul aufgelöst, mit unverändertem nativem Zustand.',
+    'When the objects a module hands out are freed, and when to call `.delete()`: see [Object lifetime](/guide/object-lifetime/).':
+        'Wann die Objekte, die ein Modul herausgibt, freigegeben werden und wann du `.delete()` aufrufst: siehe [Lebensdauer von Objekten](/guide/object-lifetime/).',
     TypeScript: 'TypeScript',
-    'crossbind writes declarations for every native import under `.crossbind/types/`, `.crossbind/rust-crates/types/` and `.crossbind/conan/types/`. Install the shared config and extend it once (TypeScript 5.5 or later):':
-        'crossbind schreibt Deklarationen für jeden nativen Import unter `.crossbind/types/`, `.crossbind/rust-crates/types/` und `.crossbind/conan/types/`. Installiere die gemeinsame Konfiguration und erweitere sie einmal (TypeScript 5.5 oder neuer):',
-    "From a C++ header, classes get typed constructors, fields and methods; other names are `any`, and `initNative` returns `Promise<unknown>`. In worker mode, set `dts: 'promise'` so every generated return type is a `Promise`. Constructors stay typed as synchronous, since TypeScript has no async constructor: write `await new X()` anyway.":
-        "Aus einer C++-Header-Datei bekommen Klassen typisierte Konstruktoren, Felder und Methoden; andere Namen sind `any`, und `initNative` gibt `Promise<unknown>` zurück. Setze im Worker-Modus `dts: 'promise'`, damit jeder generierte Rückgabetyp ein `Promise` ist. Konstruktoren bleiben synchron typisiert, da TypeScript keinen asynchronen Konstruktor kennt: Schreibe trotzdem `await new X()`.",
+    'crossbind writes a `.d.ts` for every native import: see [TypeScript](/reference/js/typescript/).':
+        'crossbind schreibt eine `.d.ts` für jeden nativen Import: siehe [TypeScript](/reference/js/typescript/).',
     'Common pitfalls': 'Häufige Stolperfallen',
     '`useWorker: true` in `crossbind.config.js` does nothing: runtime options go to `initNative()`.':
         '`useWorker: true` in `crossbind.config.js` bewirkt nichts: Laufzeitoptionen gehören an `initNative()`.',
     '`x.method is not a function` in a browser usually means a `new X()` whose promise was never awaited.':
         '`x.method is not a function` im Browser bedeutet meist ein `new X()`, auf dessen Promise nie gewartet wurde.',
-    "`m.GDALVersionInfo is not a function` (or `crossbind: GDALVersionInfo is not bound in the native module` in a worker): a function of a dependency's header you reach only through the module needs a named import too; see [What a library header binds](/guide/bindings/#imports).":
-        '`m.GDALVersionInfo is not a function` (oder `crossbind: GDALVersionInfo is not bound in the native module` in einem Worker): Eine Funktion aus der Header-Datei einer Abhängigkeit, die du nur über das Modul erreichst, braucht ebenfalls einen benannten Import; siehe [Was die Header-Datei einer Bibliothek verfügbar macht](/guide/bindings/#imports).',
+    "`m.GDALVersionInfo is not a function` (or `crossbind: GDALVersionInfo is not bound in the native module` in a worker): a function of a dependency's header you reach only through the module needs a named import too; see [What a library header binds](/guide/cpp/#imports).":
+        '`m.GDALVersionInfo is not a function` (oder `crossbind: GDALVersionInfo is not bound in the native module` in einem Worker): Eine Funktion aus der Header-Datei einer Abhängigkeit, die du nur über das Modul erreichst, braucht ebenfalls einen benannten Import; siehe [Was die Header-Datei einer Bibliothek verfügbar macht](/guide/cpp/#imports).',
     'Mounting `/opfs/...` from the page thread throws, and so does any `/opfs` path while `fs.opfs` is off.':
         'Das Einbinden von `/opfs/...` im Thread der Seite wirft einen Fehler, ebenso jeder `/opfs`-Pfad, solange `fs.opfs` ausgeschaltet ist.',
-    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threading/).":
-        "`runtime: 'mt'` funktioniert im Entwicklungsserver, schlägt aber in der Produktion fehl, wenn der Server die COOP/COEP-Header nicht sendet; siehe [Threads und Worker](/guide/threading/).",
+    "`runtime: 'mt'` works in the dev server but fails in production when the host does not send the COOP/COEP headers; see [Threads and workers](/guide/threads/).":
+        "`runtime: 'mt'` funktioniert im Entwicklungsserver, schlägt aber in der Produktion fehl, wenn der Server die COOP/COEP-Header nicht sendet; siehe [Threads und Worker](/guide/threads/).",
     'Edge runtimes have no Web Workers: no `useWorker`, no OPFS and no `mt`.':
         'Edge-Laufzeitumgebungen haben keine Web Worker: kein `useWorker`, kein OPFS und kein `mt`.',
-    'Full reference: [init.md](https://github.com/crossbind/crossbind/blob/main/docs/api/init.md) and [lifecycle-and-types.md](https://github.com/crossbind/crossbind/blob/main/docs/api/lifecycle-and-types.md).':
-        'Vollständige Referenz: [init.md](https://github.com/crossbind/crossbind/blob/main/docs/api/init.md) und [lifecycle-and-types.md](https://github.com/crossbind/crossbind/blob/main/docs/api/lifecycle-and-types.md).',
 };

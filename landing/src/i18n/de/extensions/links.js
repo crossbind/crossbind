@@ -17,8 +17,8 @@ export default {
     'URL schemes on macOS, Linux, Windows, iOS and Android; https links on iOS and Android.':
         'URL-Schemas unter macOS, Linux, Windows, iOS und Android; https-Links unter iOS und Android.',
     'Replace or leave out': 'Ersetzen oder weglassen',
-    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Sie hat die Rolle `links`. Eine Erweiterung mit `replaces: 'links'` übernimmt sie; `without: ['links']` in `crossbind.config.js` lässt sie weg. Sie wegzulassen, während `app({ urlSchemes })` oder `app({ links })` gesetzt ist, stoppt den Build. [Der Leitfaden](/guide/extensions/#replace) zeigt, wie, und [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions), was ein Ersatz beantwortet.",
-    '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) has the rules of each.':
-        '[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#links) enthält die Regeln für beide.',
+    "It holds the role `links`. An extension with `replaces: 'links'` takes it; `without: ['links']` in `crossbind.config.js` leaves it out. Leaving it out while `app({ urlSchemes })` or `app({ links })` is set stops the build. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Sie hat die Rolle `links`. Eine Erweiterung mit `replaces: 'links'` übernimmt sie; `without: ['links']` in `crossbind.config.js` lässt sie weg. Sie wegzulassen, während `app({ urlSchemes })` oder `app({ links })` gesetzt ist, stoppt den Build. [Der Leitfaden](/guide/using-extensions/#replace) zeigt, wie, und [die Referenz](/reference/extension-api/host/#the-host-s-own-extensions), was ein Ersatz beantwortet.",
+    '[The reference](/reference/app/links/#links) has the rules of each.':
+        '[Die Referenz](/reference/app/links/#links) enthält die Regeln für beide.',
 };

@@ -65,7 +65,7 @@ plural where it lists the word.
   starts the next line whole. The share image draws them on one line.
 - Upper case goes through the page's language (`toLocaleUpperCase(lang)`): ß becomes SS, umlauts stay: SCHLIESSEN,
   ÜBERSICHT.
-- A link to a guide page names the page as its German title does: "[Threads und Worker](/guide/threading/)".
+- A link to a guide page names the page as its German title does: "[Threads und Worker](/guide/threads/)".
 - Product UI labels stay as the product shows them in English, each in quotation marks, a path's steps joined by ›:
   „Settings“ › „Accounts“ › „Manage Certificates“, „Release apps to testing tracks“. So do the menus the app host
   makes itself, which it names in English: die Menüs „Edit“, „View“ und „Window“.
@@ -87,11 +87,14 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | English | German |
 |---|---|
 | About panel (macOS) | Fenster „Über“ |
+| accelerator (a menu item's) | Tastenkürzel (das): "deren Tastenkürzel die Seite ändern darf" |
 | addon (Node-API) | Add-on (das), Add-ons: Node-API-Add-on |
 | agent (coding) | Coding-Agent (der), Coding-Agenten; Agent |
 | allowlist | Allowlist (die): "Eine URL-Allowlist mit dem eigenen Parser von libcurl" |
+| ambient module (TypeScript) | Ambient-Modul (das) |
 | amplification (XML entities) | Verstärkung: Verstärkungsgrenze |
 | app | App (die), Apps: "die App", "eine Desktop-App" |
+| App Group (Apple) | App Group (die), as Apple names it |
 | App Review, Data safety, required reason API (the stores' own names) | as written: "die Angaben für Data safety" |
 | Apple ID, Apple Account | Apple-ID (die); Apple Account (der) where the English uses Apple's newer name |
 | area of use (a CRS's) | Gültigkeitsbereich |
@@ -102,6 +105,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | autolinking (React Native) | Autolinking (das) |
 | Back (Android's) | Zurück-Taste: "die Zurück-Taste von Android"; a page takes it: übernehmen |
 | backslash | Backslash (der): "0x5C, dem Backslash-Byte" |
+| balloon (a Windows tray icon's notification) | Sprechblase: "eine Sprechblase des Tray-Symbols" |
 | band (a raster's) | Band (das), Bänder: Rasterband |
 | bind, bound (a C++ or Rust name) | in JavaScript verfügbar machen, in JavaScript verfügbar: "Öffentliche Member sind in JavaScript verfügbar" |
 | binding | Binding (das), Bindings: "die generierten Bindings" |
@@ -113,11 +117,14 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | buffer (memory) | Puffer (der); in a title, Speicher: "Zeiger und Speicher" |
 | build (verb) | bauen: "crossbind baut C++ für jedes Ziel" |
 | build (noun) | Build (der), Builds: "der erste Build" |
+| build number | Build-Nummer (die) |
 | bundle (a bundler's output), bundle id (Apple) | Bundle (das), Bundles; Bundle-ID (die): "der Bundle-Schritt" |
 | bundler | Bundler (der), Bundler |
+| button (a dialog's) | Schaltfläche: "der Index der Schaltfläche" |
 | CA bundle | CA-Bundle (das) |
 | cache | Cache (der), Caches |
 | callback | Callback (der), Callbacks |
+| certificate error | Zertifikatsfehler (der) |
 | Changelog | Änderungsprotokoll (das) |
 | certificate, certificate signing request (CSR) | Zertifikat, Zertifikatsignieranforderung (CSR) |
 | check (a run that checks) | Prüfung (die), Prüfungen: "Es läuft immer nur eine Prüfung oder Installation" |
@@ -141,18 +148,21 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | console | Konsole |
 | constructor | Konstruktor |
 | container | Container (der), Container |
+| context menu | Kontextmenü (das) |
 | contour lines | Höhenlinien |
 | contract (an extension's) | Vertrag: "der Vertrag der Erweiterung" |
 | coordinate pair | {x}; {y}: a semicolon between the two, as each number takes a decimal comma |
 | copyright notice, permission notice | Urheberrechtsvermerk, Erlaubnisvermerk |
 | coverage (GEOS, polygons that share borders) | Abdeckung; (Coverage) on first use |
 | crate | Crate (das), Crates |
+| credentials (a store's, an upload's) | Zugangsdaten (die) |
 | cross-origin isolation | Cross-Origin-Isolierung |
 | data files (assets) | Datendateien |
 | dataset (GDAL) | Datensatz |
 | debug build, release build, dev build | Debug-Build, Release-Build, Entwicklungs-Build; a build for its users is a Release-Build too, as page-feel's table says it: "Build zur Veröffentlichung" made the table scroll sideways at 320 px |
 | decompress | dekomprimieren |
 | deploy, deployment, deploy key | bereitstellen, Bereitstellung (die), Bereitstellungsschlüssel (der): "ein Ordner für die Bereitstellung"; a product's name stays: Deno Deploy |
+| descriptor (an extension's) | Deskriptor (der) |
 | designated requirement (code signing) | Designated Requirement, as Apple names it |
 | destructor | Destruktor |
 | dev server | Entwicklungsserver |
@@ -165,12 +175,15 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Docs | Dokumentation |
 | document picker, storage picker, export sheet (the system's) | Dokumentauswahl, Speicherauswahl, Exportfenster |
 | driver (GDAL) | Treiber |
+| drop (files on a page) | ablegen; drops: abgelegte Dateien |
 | edge runtime | Edge-Laufzeitumgebung (die), Edge-Laufzeitumgebungen |
 | effect (React) | Effekt, as de.react.dev writes React's own concepts |
 | element (XML) | Element |
 | encode, decode (an image, a codec) | kodieren, dekodieren; Kodierung, Dekodierung: "JPEG-Kodierung und -Dekodierung" |
 | encoding (text), code page | Kodierung (die), Kodierungen, as the German Wikipedia's Zeichenkodierung; Codepage |
+| entitlement (Apple) | Entitlement (das), Entitlements |
 | entity (XML) | Entität: externe Entität, Parameterentität |
+| entry (an extension's native code) | Einstiegspunkt (der) |
 | enum | Enum (das), Enums: "das Enum `GEOSBufCapStyles`" |
 | enum value | Enum-Wert (der), Enum-Werte |
 | environment variable | Umgebungsvariable (die), Umgebungsvariablen |
@@ -182,9 +195,13 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | exit code | Exit-Code, as the CLI page writes it (VS Code: Exitcode) |
 | export compliance (App Store Connect) | Exportkonformität |
 | extension | Erweiterung |
+| extension point (iOS) | Erweiterungspunkt (der) |
+| facade (typed) | Fassade: "eine typisierte Fassade" |
 | fail closed | im Zweifel ablehnen: "lehnt im Zweifel ab" |
 | feature (a GIS vector record) | Objekt, as QGIS's German names it |
 | feature (Cargo) | Feature (das), Features: "die Cargo-Features" |
+| file input (`<input type=file>`) | Dateieingabe |
+| file picker (a page's, the host's) | Dateiauswahl |
 | flag (compiler) | Flag (das), Flags: "die Compiler-Flags" |
 | fluent (a method that returns `*this`) | verkettbar: "verkettbare Methoden" |
 | footprint (a raster's) | Umriss |
@@ -194,9 +211,11 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | free (a license's: "free under the MIT license") | kostenlos und frei, both, as the MIT license grants both: "kostenlos und frei nutzbar unter der MIT-Lizenz"; beside "open source", kostenlos alone: "kostenlos und Open Source" |
 | free (a price: a Free plan, a free Personal Team) | kostenlos |
 | free (memory) | freigeben |
+| full screen (a page's) | Vollbild; an element's: Element-Vollbild |
 | full trust (a Windows app's) | volle Vertrauenswürdigkeit: "eine App mit voller Vertrauenswürdigkeit" |
 | garbage collector | Garbage Collector (der) |
 | garbled text | Zeichensalat |
+| gate (a capability's) | Zugangssperre |
 | geodesic, rhumb line | Geodäte, Loxodrome |
 | geotransform (GDAL) | Geotransformation |
 | glue code | Glue-Code (der) |
@@ -213,6 +232,8 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | header (HTTP) | HTTP-Header (der); named ones: die COOP/COEP-Header |
 | heading (a direction) | Kurs |
 | heap (memory) | Heap (der); the stack is Stack (der) |
+| held event, hold (an event) | zurückgehaltenes Ereignis; zurückhalten: "`holdEvent` hält es zurück" |
+| helper (a module's) | Hilfsfunktion: "die Hilfsfunktionen des Moduls" |
 | hillshade | Schummerung |
 | hillshade, slope, aspect, roughness, colour relief (gdaldem) | Schummerung, Neigung, Exposition, Rauheit, Farbrelief |
 | holder, issuer (a certificate's, a key's) | Inhaber (der), Aussteller (der): "die Aussteller-ID (Issuer ID)" |
@@ -232,7 +253,9 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | integration extension | Integrationserweiterung (die), Integrationserweiterungen |
 | issue (GitHub) | Issue (das), Issues: "erstelle ein Issue" |
 | JavaScript-only (a demo's) | Nur JavaScript |
+| JSON merge patch | JSON Merge Patch (der) |
 | keychain | Schlüsselbund (der) |
+| known issues | bekannte Probleme |
 | layer (GIS) | Layer (der), Layer |
 | legacy provider (OpenSSL) | Legacy-Provider, as OpenSSL names it |
 | lesson, step (the tutorial's) | Lektion, Schritt |
@@ -248,9 +271,11 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | Machine settings (~/.crossbind/config.json) | lokale Einstellungen |
 | macro | Makro (das), Makros |
 | member (a class's) | Member (der), Member: "Öffentliche Member" |
+| menu bar, notification area, status tray | Menüleiste (macOS), Infobereich (Windows), Statusbereich (Linux) |
+| menu item, submenu, separator, standard menu | Eintrag, Untermenü, Trennlinie, Standardmenü |
 | metadata | Metadaten |
 | middleware | Middleware (die) |
-| mount | einbinden: "den Ordner in den Container einbinden" |
+| mount | einbinden: "den Ordner in den Container einbinden"; the noun (a container's, a runner's): Mount (der), Mounts; a mount point: Einhängepunkt |
 | multithreaded, single-threaded | mit mehreren Threads, mit einem Thread; in a compound Multithread-, Single-Thread-: Multithread-Build |
 | namespace (XML) | Namensraum |
 | native | nativ |
@@ -260,6 +285,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | northing | Hochwert |
 | notarize (Apple) | notarisieren |
 | notices (the license texts an app carries) | Lizenzhinweise |
+| notification center (Apple) | Mitteilungszentrale (die) |
 | on the wire | auf der Leitung: "auf der Leitung lesbar" |
 | optional (`std::optional`) | optionaler Wert; in a sample's title, Optional: "Fehler und Optionals" |
 | optional peer (dependency) | optionale Peer-Abhängigkeit |
@@ -268,11 +294,13 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | output (a run's) | Ausgabe |
 | overlay (GEOS: intersection, union, difference) | Verschneidung; (Overlay) on first use |
 | overload | Überladung |
+| override point | Überschreibungspunkt (der), Überschreibungspunkte |
 | overrides (crossbind.overrides.js) | Überschreibungen |
 | overview (a raster's) | Übersicht; (Overview) on first use |
 | Owner, Lens (EXIF) | Besitzer, Objektiv |
 | package | Paket: npm-Paket |
 | package source (an extension's role) | Paketquelle (die), Paketquellen |
+| package store (Conan's) | Paketspeicher (der) |
 | page thread, the page's thread | Thread der Seite: "behalte das Modul im Thread der Seite" |
 | parse, parser | parsen, Parser (der) |
 | Personal Team (Apple) | Personal Team, as Apple names it |
@@ -292,6 +320,8 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | prerelease | Vorabversion (Prerelease) |
 | preset | Preset (das), Presets |
 | preview (a project's, in the crossbind app) | Vorschau |
+| principal class | Hauptklasse |
+| privacy manifest (Apple) | Datenschutzmanifest (das) |
 | private key, public key | privater Schlüssel, öffentlicher Schlüssel |
 | production | Produktion: "in der Produktion" |
 | progressive, baseline (JPEG) | progressiv, Baseline |
@@ -299,12 +329,15 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | promise | Promise (das), Promises |
 | prompt (the line a reader pastes into their agent) | the reader's own words to the agent, in du as the page is: "Lies die Anleitung unter {url} und befolge sie, um crossbind zu diesem Projekt hinzuzufügen."; the word itself: Prompts |
 | provenance (npm) | Herkunftsnachweis |
+| proxy | Proxy (der), Proxys |
 | publish (to an app store) | veröffentlichen: "In App-Stores veröffentlichen"; bringen right after a veröffentlichen, as on the hero |
 | public (a package's headers or API) | öffentlich; public and private stay as C++ keywords for members |
 | publisher (a store's extension) | Publisher (der), Publisher |
+| push, push token, silent push | Push (der), Pushes; Push-Token (das); stiller Push |
 | reader, writer (a library's) | Reader (der), Writer (der), their plurals as written |
 | README | README (die), READMEs: "die README des Plugins" |
 | recipe | Rezept |
+| recipe revision (Conan) | Rezeptrevision |
 | redirect | Weiterleitung (die), Weiterleitungen |
 | registry (npm, crates.io, container images) | Registry (die), Registrys: die npm-Registry |
 | release (a version) | Version |
@@ -317,23 +350,28 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | repository | Repository (das), Repositorys |
 | reproject, reprojection | umprojizieren, Umprojektion |
 | reserve (memory) | reservieren: "JavaScript reserviert den Speicher" |
+| Return, Escape (keys) | Eingabetaste, Esc-Taste |
 | roaming folder (Windows) | Roamingordner |
 | role (an extension's), replacement | Rolle; Ersatz: "ein Ersatz übernimmt die Rolle `back`" |
 | rollout, staged rollout | Roll-out (das), gestaffeltes Roll-out |
 | round trip (to the worker) | Roundtrip (der) |
+| route (an extension's) | Route (die), Routen |
 | runner | Runner (der), Runner |
 | runtime (where code runs: a browser, Node.js) | Laufzeitumgebung; Umgebung in the home page's heading, "Vom nativen Quellcode in jede Umgebung.", where "Laufzeitumgebung." ran 20 px out of a 320 px line |
 | runtime (the layer, run time) | Laufzeit |
 | Runtime API (the page) | Runtime-API |
 | sample (the playground's) | Beispiel; the Samples menu reads Beispiele |
 | sandbox | Sandbox (die); App Sandbox as Apple names it |
+| save panel (macOS) | Speichern-Dialog (der) |
 | SBOM | SBOM (die): "eine SBOM" |
 | scaffold, scaffolder | anlegen, Projektgenerator |
 | secret (CI) | Secret (das), Secrets |
 | second (a run's time) | s, the SI symbol: "Dauer 1,2 s" |
 | self-signed | selbstsigniert |
+| serve (an origin, a URL) | ausliefern: "ein ausgelieferter Ursprung" |
 | service account | Dienstkonto |
 | setter | Setter (der), Setter |
+| share extension, share sheet, share target | Share-Erweiterung (die); Teilen-Menü (das); Teilen-Ziel (das) |
 | shell (a desktop's: open, reveal, trash) | Shell (die): "die Funktionen der Shell" |
 | shell (a polygon's outer ring) | Außenring |
 | ship | veröffentlichen; ausliefern for files a package carries |
@@ -359,9 +397,11 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | struct (C, C++) | Struct (das), Structs: "ein C-Struct"; a class is Klasse |
 | sublicense | unterlizenzieren |
 | submission (a store's) | Einreichung |
+| SWIG interface file (`.i`) | SWIG-Interface-Datei |
 | tag (TIFF, git, npm) | Tag (das), Tags: "zwei TIFF-Tags", "mit dem Tag aus `v` und der Version" |
 | tarball | Tarball (der), Tarballs |
 | target | Ziel: Build-Ziel |
+| target (Xcode's), deployment target | Target (das), Targets: "ein eigenes Target im Xcode-Projekt"; Deployment-Target (das) |
 | team (Apple) | Team (das) |
 | template (C++) | Template (das), Templates |
 | template (create-crossbind) | Vorlage: "Mit einer Vorlage loslegen" |
@@ -379,6 +419,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | track (Google Play) | Track (der), as Google Play's German names it: Test-Track, Produktions-Track |
 | track (GPS, GPX) | Track (der); a route is Route, a waypoint Wegpunkt |
 | transliterate | transliterieren |
+| trash (the system's) | Papierkorb (der) |
 | tray icon | Tray-Symbol (das) |
 | Try (the hero window's short link to the playground) | Testen: "Ausprobieren" ran 4 px past its link at 320 px |
 | Try it (the tutorial's) | Ausprobieren |
@@ -389,6 +430,7 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | updater | Updater (der), Updater |
 | upsert | Upsert (das) |
 | upstream | Upstream (der); in a compound Upstream-Projekt |
+| user activity, quick action (Apple) | Benutzeraktivität; Schnellaktion |
 | variadic | variadisch: "eine variadische Funktion" |
 | variant (a library's) | Variante |
 | vendored copy (a library's) | mitgelieferte Kopie |
@@ -402,6 +444,8 @@ der Bundler, das Binding, der Callback, das Framework, der Hook, der String, der
 | watch mode | Watch-Modus (der) |
 | webview | Webview (die), Webviews |
 | well-formed (XML) | wohlgeformt |
+| Wi-Fi | WLAN (das) |
+| widget (iOS, Android) | Widget (das), Widgets |
 | worker, worker mode | Worker (der), Worker; Worker-Modus |
 | workflow, job (GitHub Actions) | Workflow (der), Job (der) |
 | workspace (npm, pnpm) | Workspace (der), Workspaces |
