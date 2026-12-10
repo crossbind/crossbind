@@ -14,8 +14,8 @@ export default {
     'macOS and Android; the other webviews show their own picker.':
         'macOS e Android; le altre webview mostrano la propria finestra di selezione.',
     'Replace or leave out': 'Sostituire o escludere',
-    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `without: ['page-files']` in `crossbind.config.js` leaves it out. [The guide](/guide/extensions/#replace) shows how, and [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) what a replacement answers.":
-        "Ha il ruolo `page-files`. Un’estensione con `replaces: 'page-files'` lo prende; `without: ['page-files']` in `crossbind.config.js` la esclude. [La guida](/guide/extensions/#replace) mostra come, e [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-hosts-own-extensions) a cosa risponde un’estensione sostitutiva.",
-    '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) has the hooks a replacement answers.':
-        '[extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#the-pages-requests) riporta gli hook a cui risponde un’estensione sostitutiva.',
+    "It holds the role `page-files`. An extension with `replaces: 'page-files'` takes it; `without: ['page-files']` in `crossbind.config.js` leaves it out. [The guide](/guide/using-extensions/#replace) shows how, and [the reference](/reference/extension-api/host/#the-host-s-own-extensions) what a replacement answers.":
+        "Ha il ruolo `page-files`. Un’estensione con `replaces: 'page-files'` lo prende; `without: ['page-files']` in `crossbind.config.js` la esclude. [La guida](/guide/using-extensions/#replace) mostra come, e [il riferimento](/reference/extension-api/host/#the-host-s-own-extensions) a cosa risponde un’estensione sostitutiva.",
+    '[The reference](/reference/extension-api/page/#the-page-s-requests) has the hooks a replacement answers.':
+        '[Il riferimento](/reference/extension-api/page/#the-page-s-requests) riporta gli hook a cui risponde un’estensione sostitutiva.',
 };

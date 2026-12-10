@@ -15,8 +15,8 @@ export default {
     "It carries NSIS 3.11's license (zlib, and MIT for its System plugin), whose stub and plugins the setup program holds, in `third_party/nsis/`; provenance in its README.":
         'Include la licenza di NSIS 3.11 (zlib, e MIT per il suo plugin System), di cui il programma di installazione contiene lo stub e i plugin, in `third_party/nsis/`; la provenienza è nel suo README.',
     'Replace or leave out': 'Sostituire o escludere',
-    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) says what one gives.":
-        "Un’estensione chiamata `nsis` con un installer ne prende il posto, e `without: ['nsis']` in `crossbind.config.js` la esclude. [extensions.md](https://github.com/crossbind/crossbind/blob/main/docs/api/extensions.md#installers) spiega cosa deve fornire.",
-    "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
-        "[app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers) elenca ogni installer, e `app({ installers })` indica quelli che una build esegue, come `['dmg']`.",
+    "An extension named `nsis` with an installer takes its place, and `without: ['nsis']` in `crossbind.config.js` leaves it out. [The reference](/reference/extension-api/publishers/#installers) says what one gives.":
+        "Un’estensione chiamata `nsis` con un installer ne prende il posto, e `without: ['nsis']` in `crossbind.config.js` la esclude. [Il riferimento](/reference/extension-api/publishers/#installers) spiega cosa deve fornire.",
+    "[The reference](/reference/app/installers/#installers) has every installer, and `app({ installers })` names those a build runs, as `['dmg']`.":
+        "[Il riferimento](/reference/app/installers/#installers) elenca ogni installer, e `app({ installers })` indica quelli che una build esegue, come `['dmg']`.",
 };

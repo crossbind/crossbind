@@ -71,7 +71,7 @@ documentation addresses its reader and which developer terms stay English.
 - The three claims under it, for Any framework, Every platform and Every app store, are "Ogni framework", "Ogni
   piattaforma" and "Ogni app store": one line with a dot between each two where they fit, and a claim that does not fit
   starts the next line whole. The share image draws them on one line.
-- A link to a guide page names the page as its Italian title does: "[Thread e worker](/guide/threading/)".
+- A link to a guide page names the page as its Italian title does: "[Thread e worker](/guide/threads/)".
 - Product UI labels stay as the product shows them in English, in « »: «Settings» › «Accounts», «Release apps to
   testing tracks».
 - The agent prompt speaks to the agent in tu too, as a request: "Recupera e segui le istruzioni su {url} per
@@ -90,12 +90,16 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 
 | English | Italian |
 |---|---|
+| accelerator (a menu item's) | scorciatoia da tastiera (f) |
 | addon (Node-API) | addon (m), invariable: un addon Node-API |
 | age rating | classificazione per età (f) |
 | agent (coding) | agente di programmazione (m); agente |
 | ambient module (TypeScript) | modulo ambient (m) |
 | amplification (XML entities) | amplificazione (f): limite di amplificazione |
 | app | app (f), invariable: "l’app", "le app", "un’app desktop", as Apple's Italian pages write it |
+| app extension (Apple: a widget, a share extension) | estensione di app (f): "le estensioni di app iOS" |
+| app extension (crossbind: an extension for apps) | estensione per app (f) |
+| App Group (Apple) | App Group (m), invariable: "l’App Group dell’app" |
 | App Review, TestFlight | as Apple names them: "dopo App Review", "tramite TestFlight" |
 | app signing key (Google Play) | chiave di firma dell’app (f) |
 | area of use (a CRS's) | area di utilizzo (f) |
@@ -103,6 +107,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | attack names (billion laughs, quadratic blowup) | as written: "l’attacco billion laughs" |
 | attribute (Rust; a GIS feature's; XML) | attributo (m); (attribute) on first use for Rust |
 | Back (Android's) | pulsante Indietro (m): "il pulsante Indietro di Android"; a page handles it: "gestisce il pulsante Indietro" |
+| balloon (a Windows tray icon's) | fumetto (m): "un fumetto dell’icona nell’area di notifica" |
 | band (a raster's) | banda (f) |
 | bind, bound (a C++ or Rust name) | esporre a JavaScript: "I membri public vengono esposti a JavaScript" |
 | binding | binding (m), invariable: "i binding generati" |
@@ -125,6 +130,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | checksum | checksum (m), invariable, as Microsoft Terminology keeps it |
 | chroma subsampling | sottocampionamento della crominanza (m); (chroma subsampling) on first use |
 | client component (React) | componente client (m) (Client Component) |
+| clipboard | appunti (m pl): "legge gli appunti" |
 | commit (git) | commit (m), invariable; the verb: eseguire il commit: "esegui il commit del file" |
 | compile (noun), compiler | compilazione (f), compilatore (m) |
 | config (a tool's) | configurazione (f): "la configurazione dello strumento" |
@@ -133,6 +139,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | constructor | costruttore (m) |
 | container | container (m), invariable, as Docker's users say it |
 | contour lines | curve di livello (f) |
+| contract (an extension's) | contratto (m) |
 | copyright notice, permission notice | avviso di copyright (m), avviso di autorizzazione (m) |
 | coverage (GEOS, polygons that share borders) | copertura (f); (coverage) on first use |
 | crate | crate (m), invariable: "il crate", "i crate" |
@@ -140,6 +147,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | data files (assets) | file di dati (m) |
 | decompress | decomprimere |
 | define (C preprocessor) | macro (f): "le macro che una ricetta definisce" |
+| descriptor (an extension's) | descrittore (m) |
 | destructor | distruttore (m) |
 | dev server | server di sviluppo (m) |
 | digest (a hash function's output) | digest (m), invariable, as Microsoft Terminology keeps it |
@@ -148,8 +156,12 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | draft (a release, a submission) | bozza (f); "in bozza" |
 | effect (React) | effetto (m) |
 | element (XML) | elemento (m) |
+| emit (an event) | emettere: "gli eventi che il C++ dell’app emette" |
+| emulator (Android) | emulatore (m) |
 | encoding (text), code page | codifica (f); tabella codici (f), as Microsoft Terminology names it |
+| entitlement (Apple) | entitlement (m), invariable |
 | entity (XML) | entità (f), invariable: entità esterna, entità parametro |
+| entry (an extension's native entry point) | punto di ingresso (m) |
 | enum | enum (m), invariable: "l’enum `GEOSBufCapStyles`" |
 | escape hatch | via d’uscita (f) |
 | exception | eccezione (f) |
@@ -159,20 +171,24 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | feature (a GIS vector record) | elemento (m), as QGIS's Italian names it: "gli elementi del layer" |
 | feature (Cargo) | feature (f), invariable: "le feature che dichiari" |
 | feature graphic (Google Play) | grafica in primo piano (f) |
+| file manager | file manager (m), invariable |
 | flag (compiler) | flag (m), invariable: i flag del compilatore |
 | fork (Git) | fork (m), invariable; creare un fork: "Crea un fork di `microsoft/winget-pkgs`" |
+| form (HTML) | form (m), invariable; never modulo, which is a JavaScript module |
 | frame (zstd) | frame (m), invariable |
 | framework | framework (m), invariable, as it.react.dev keeps it |
 | free (a license's: "free under the MIT license") | gratuito e libero, both, as the MIT license grants both: "utilizzabile gratuitamente e liberamente con licenza MIT" |
 | free (a price: a Free plan, a free Personal Team) | gratuito |
 | free (memory) | liberare |
 | garbage collector | garbage collector (m), as Microsoft Terminology keeps it |
+| gate (a preview's access gate) | controllo di accesso (m) |
 | geodesic, rhumb line | geodetica (f), lossodromia (f) |
 | glue code | codice di raccordo (m); (glue code) on first use |
 | graticule | reticolo (m) |
 | Guide | Guida (f) |
 | handle (a native object's) | handle (m), invariable |
 | handler (a parser's callback) | gestore (m): gestore di inizio elemento |
+| handler (a served origin's, a route's) | gestore (m), as a parser's |
 | handshake (TLS) | handshake TLS (m) |
 | hash | hash (m), invariable: funzione di hash |
 | header (a file format's: JPEG, gzip, a blob's) | intestazione (f): "l’intestazione JPEG" |
@@ -180,6 +196,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | header (HTTP) | intestazione HTTP (f); named ones: le intestazioni COOP/COEP |
 | header-only (library) | header-only, invariable: "le librerie header-only" |
 | heap (memory) | heap (m), invariable; the stack is lo stack |
+| held event, hold (an event) | evento trattenuto (m); trattenere |
 | hillshade | ombreggiatura (f) |
 | hook | hook (m), invariable: "gli hook", as it.react.dev keeps it |
 | idempotent | idempotente |
@@ -194,12 +211,14 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | keychain | portachiavi (m), as Apple's Italian names its app, Accesso Portachiavi |
 | keystore | keystore (m), invariable |
 | Latest (GitHub’s release label) | «Latest», GitHub’s own label |
+| launch screen | schermata di avvio (f) |
 | layer (GIS) | layer (m), invariable, as QGIS's Italian keeps it |
 | legacy provider (OpenSSL) | legacy provider (m), as OpenSSL names it |
 | lesson, step (the tutorial's) | lezione (f), passaggio (m) |
 | liability, liable | responsabilità (f), essere responsabile |
 | library | libreria (f), as Microsoft Terminology and Italian developers write it |
 | link (native code), linker | collegare: "il codice viene collegato"; the step: linking (m); linker (m) |
+| listener (an event's) | listener (m), invariable: "i listener del suo nome" |
 | listing (a store's) | scheda (f): "la scheda dello store", as Google Play's Italian says scheda dello Store |
 | loader (JavaScript) | loader (m), invariable |
 | lockfile | lockfile (m), invariable |
@@ -207,23 +226,32 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | macro | macro (f), invariable |
 | matrix (GitHub Actions) | matrice (f) |
 | metadata | metadati (m, pl) |
+| modal | modale: "è modale rispetto alla finestra" |
 | mount | montare: "montare la cartella nel container" |
 | multithreaded, single-threaded | multithread, single-thread (invariable): una build multithread |
 | namespace (XML) | spazio dei nomi (m), as Microsoft Terminology names it |
 | native | nativo |
 | notarize (Apple) | notarizzare, notarizzazione (f), as Apple's Italian pages write them |
 | notices (the license texts an app carries) | avvisi: "gli avvisi di licenza" |
+| notification center (Apple) | centro notifiche (m) |
 | Object lifetime (the Runtime API's section) | Ciclo di vita degli oggetti |
 | optional (`std::optional`) | valore opzionale (m); in a sample's title, optional |
+| origin (a page's), served origin | origine (f); origine servita |
 | out-parameter | parametro di output (m) |
 | output (a run's) | output (m), invariable |
 | overlay (GEOS: intersection, union, difference) | sovrapposizione (f); (overlay) on first use |
 | overload | overload (m), invariable, as Microsoft Terminology keeps it |
+| override point | punto di sostituzione (m) |
 | overview (a raster's) | overview (f), invariable; (piramide) where a GIS reader knows it so |
 | package | pacchetto (m): un pacchetto npm |
+| package manager | gestore di pacchetti (m) |
+| package source (an extension's role) | sorgente di pacchetti (f) |
+| package store (Conan's) | cartella dei pacchetti compilati (f) |
 | page thread | thread della pagina (m) |
 | panic (Rust) | panic (m), invariable |
+| parent window | finestra padre (f) |
 | parse, parser | analizzare; parser (m), as Microsoft Terminology keeps it |
+| picker (a system's) | selettore (m): "il selettore di file" |
 | plain Rust | Rust puro |
 | playground | Playground (m): the page's name and the navbar's label; il Playground in a sentence; "Prova nel Playground"; its address stays /it/playground/. Microsoft Terminology keeps playground |
 | playbook (docs/playbooks) | playbook (m), invariable |
@@ -245,6 +273,8 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | public (a package's headers or API) | pubblico |
 | publisher (a store's, an extension's) | modulo di pubblicazione (m) |
 | pull request | pull request (f), invariable, as GitHub labels it |
+| push (a push notification) | push (m), invariable: "un push silenzioso" |
+| quick action (iOS) | azione rapida (f) |
 | raw pointer | puntatore non elaborato (m), as Microsoft Learn's Italian names it |
 | recipe | ricetta (f) |
 | registry (npm, crates.io, container images) | registro (m): il registro npm, il registro delle immagini |
@@ -255,8 +285,11 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | remote (Conan, git) | remote (m), invariable |
 | repository | repository (m), invariable |
 | reproject, reprojection | riproiettare, riproiezione (f) |
+| Return, Escape (keys) | Invio, Esc |
+| role (an extension's) | ruolo (m) |
 | rollout, staged rollout | implementazione (f), implementazione graduale, as Google Play's Italian names them |
 | round trip (to the worker) | andata e ritorno (m): "ogni chiamata fa andata e ritorno al worker" |
+| route (an extension's URL) | route (f), invariable: "la route di un’estensione" |
 | route (Next.js) | route (f), invariable: "su ogni route" |
 | runner | runner (m), invariable |
 | runtime (where code runs: a browser, Node.js) | ambiente di esecuzione (m): "in ogni ambiente di esecuzione" |
@@ -271,9 +304,13 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | second (a run's time) | secondo (m); s after a number |
 | self-signed | autofirmato |
 | service account | account di servizio (m), as Google Cloud's Italian names it |
+| share extension (Apple) | estensione di condivisione (f) |
+| share sheet | foglio di condivisione (m) |
+| sheet (macOS, iOS) | foglio (m): "come foglio della finestra" |
 | ship | pubblicare: "Crea e pubblica app" |
 | sign in, sign out | accedere, uscire; the buttons Accedi, Esci, as Microsoft Terminology names them |
 | sign-in (a way to sign in: GitHub, Apple) | accesso (m): "l’accesso con GitHub" |
+| Simulator (iOS) | Simulator (m), invariable: "nel Simulator di iOS" |
 | skill | skill (f), invariable |
 | slice (Rust) | slice (f), invariable |
 | sliver (a thin gap or overlap) | sliver (m), invariable: poligoni sliver |
@@ -289,6 +326,7 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | struct (C, C++) | struct (f), invariable: "una struct" |
 | sublicense | concedere in sublicenza; sublicenza (f) |
 | submission (a store's) | invio (m), as Microsoft Terminology names a store submission |
+| System Settings (macOS) | Impostazioni di Sistema |
 | tag (Git) | tag (m), invariable |
 | tarball | tarball (m), invariable |
 | target | target (m), invariable |
@@ -300,19 +338,26 @@ keep them: build, bundle, bundler, cache, callback, framework, hook, plugin, run
 | thread, main thread | thread (m), invariable; thread principale |
 | tiepoint (GeoTIFF) | tiepoint (m), invariable |
 | tile (an image's, a map's) | tile (f), invariable: le tile della mappa |
+| title bar | barra del titolo (f) |
 | token | token (m), invariable |
 | tool (a project's: Vite, Rsbuild, webpack…) | strumento (m) |
 | toolchain | toolchain (f), invariable |
+| tooltip | descrizione comando (f), as Microsoft Terminology names it |
+| top frame | frame principale (m) |
 | track (Google Play) | canale (m): canale di test interno, canale di produzione, as Google Play's Italian names them |
 | track (GPS, GPX) | traccia (f) |
 | transliterate | traslitterare |
+| trash | cestino (m) |
+| tray (menu bar, notification area, status tray) | area di notifica (f); a Linux desktop's status tray: area di stato |
 | Try it (the tutorial's) | Prova |
 | Tutorial | Tutorial (m) |
+| UI thread (Android) | thread dell’interfaccia (m) |
 | union (C) | union (f), invariable |
 | upload key (Google Play) | chiave di caricamento (f); upload key reset: reimpostazione della chiave di caricamento |
 | upload, upload key | caricare, caricamento (m); chiave di caricamento (f), as Google Play's Italian names it |
 | updater | updater (m), invariable; the feature: aggiornamenti automatici |
 | upstream | upstream: "il progetto upstream" |
+| user activity (Apple) | attività utente (f) |
 | variadic | variadico: "una funzione variadica" |
 | variant (a library's) | variante (f) |
 | viewshed | bacino visivo (m); (viewshed) on first use |

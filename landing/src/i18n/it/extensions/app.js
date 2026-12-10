@@ -11,8 +11,8 @@ export default {
     "`crossbind app dev` opens the app on the tool's dev server, and `crossbind app build` makes it for this machine or the platform `-p` names: a macOS, Linux or Windows app, an Xcode project for iOS, or an Android APK. The page imports `crossbind/app` for the app's own functions and events.":
         '`crossbind app dev` apre l’app sul server di sviluppo dello strumento, e `crossbind app build` la compila per questa macchina o per la piattaforma che `-p` nomina: un’app macOS, Linux o Windows, un progetto Xcode per iOS o un APK Android. La pagina importa `crossbind/app` per le funzioni e gli eventi propri dell’app.',
     Options: 'Opzioni',
-    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) has each.":
-        '`app({ … })` prende le impostazioni dell’app, tutte facoltative: il suo nome, ID, icona e finestra, i link e i file che la aprono, i motivi che fornisce per i dispositivi, i suoi installer e i suoi store. [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md) le descrive tutte.',
+    "`app({ … })` takes the app's settings, each optional: its name, id, icon and window, the links and files that open it, the reasons it gives for devices, its installers and its stores. [The reference](/reference/app/window/) has each.":
+        '`app({ … })` prende le impostazioni dell’app, tutte facoltative: il suo nome, ID, icona e finestra, i link e i file che la aprono, i motivi che fornisce per i dispositivi, i suoi installer e i suoi store. [Il riferimento](/reference/app/window/) le descrive tutte.',
     Platforms: 'Piattaforme',
     'macOS, Linux, Windows, iOS and Android. Its own extensions, as `links` and `files`, come with it.':
         'macOS, Linux, Windows, iOS e Android. Le sue estensioni, come `links` e `files`, arrivano con lui.',

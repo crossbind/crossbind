@@ -29,8 +29,8 @@ export default {
     'Choosing installers': 'Scegliere gli installer',
     'A build runs every installer of its platform, unless `app({ installers })` names the ones to run:':
         'Una build esegue ogni installer della sua piattaforma, a meno che `app({ installers })` non indichi quelli da eseguire:',
-    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/extensions/), so one of your own can add a format such as AppImage.":
-        'Così si distribuiscono solo un’immagine disco e un pacchetto Debian. Con l’updater elencato, mantieni `tar-gz` per Linux e `nsis` per Windows: portano gli [aggiornamenti](/guide/updates/) dell’app. Ogni installer è un’[estensione](/guide/extensions/), quindi una tua può aggiungere un formato come AppImage.',
+    "That ships only a disk image and a Debian package. With the updater listed, keep `tar-gz` for Linux and `nsis` for Windows: they carry the app's [updates](/guide/updates/). Each installer is an [extension](/guide/using-extensions/), so one of your own can add a format such as AppImage.":
+        'Così si distribuiscono solo un’immagine disco e un pacchetto Debian. Con l’updater elencato, mantieni `tar-gz` per Linux e `nsis` per Windows: portano gli [aggiornamenti](/guide/updates/) dell’app. Ogni installer è un’[estensione](/guide/using-extensions/), quindi una tua può aggiungere un formato come AppImage.',
     'Signing a macOS app': 'Firmare un’app macOS',
     'Without a key, the build signs a macOS app ad hoc, and it opens only on the Mac that built it. With a Developer ID identity, the build signs the app with it, in the hardened runtime. With an App Store Connect API key as well, Apple notarizes the app and the build staples the ticket before making the disk image, so the app opens on any Mac, offline too. The disk image itself stays unsigned.':
         'Senza una chiave, la build firma un’app macOS ad hoc, e l’app si apre solo sul Mac che l’ha compilata. Con un’identità Developer ID, la build firma l’app con essa, con il runtime protetto (hardened runtime). Con anche una chiave API di App Store Connect, Apple notarizza l’app e la build allega il ticket prima di creare l’immagine disco, così l’app si apre su qualsiasi Mac, anche offline. L’immagine disco stessa resta non firmata.',
@@ -65,6 +65,6 @@ export default {
     'With Azure Artifact Signing, for example:': 'Con Azure Artifact Signing, per esempio:',
     'A hardware token cannot sign: the container does not reach it. SmartScreen trusts a certificate as its downloads build a reputation, so the first downloads of a new certificate may still warn.':
         'Un token hardware non può firmare: il container non lo raggiunge. SmartScreen si fida di un certificato man mano che i suoi download costruiscono una reputazione, quindi i primi download di un nuovo certificato possono ancora mostrare un avviso.',
-    'Full reference: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).':
-        'Riferimento completo: [app.md](https://github.com/crossbind/crossbind/blob/main/docs/api/app.md#installers).',
+    'Full reference: [Installers and signing](/reference/app/installers/).':
+        'Riferimento completo: [Installer e firma](/reference/app/installers/).',
 };
